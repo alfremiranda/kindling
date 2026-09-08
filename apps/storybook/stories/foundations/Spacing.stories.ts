@@ -1,21 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import { P, tokens, leaves, section, label, cssValue } from './_helpers';
+import { P, tokens, leaves, page, section, code, cssValue } from './_helpers';
 
 const meta: Meta = { title: 'Foundations/Spacing', parameters: { layout: 'fullscreen' } };
 export default meta;
 
-const bar = (path: string[], value: number) => html`
-  <div style="display:grid; grid-template-columns: 180px 1fr; align-items:center; gap: 12px">
-    ${label(`${path.join('/')} · ${cssValue(`--${P}-${path.join('-')}`)}`)}
-    <div style="height: 16px; width: calc(var(--${P}-${path.join('-')}) * 1px); min-width: 1px; background: var(--${P}-color-action-primary-default); border-radius: 2px" title="${value}"></div>
-  </div>`;
+const bar = (css: string) => html`<tr><td>${code(css.replace(`--${P}-`, '').replace(/-/g, '/'))}</td><td style="width:60px">${cssValue(css)}</td><td><div style="height: 14px; width: calc(var(${css}) * 1px); min-width: 2px; background: var(--${P}-color-action-primary-default); border-radius: 2px"></div></td></tr>`;
 
 export const Scales: StoryObj = {
-  render: () => html`${section('Spacing', 'inline/* is device-invariant (Semantic); stack/* and inset/* follow the Device toolbar (Layout, 05 F23). Values are unitless numbers — components wrap them in calc(var() * 1px) (F26).', html`
-    <div style="display:grid; gap: 8px">${leaves(tokens.spacing).map(([, t]) => bar(t.css.replace(`--${P}-`, '').split('-'), Number(t.value)))}</div>
-  `)}
-  ${section('Layout', 'layout/* — gutter, columns, container widths and breakpoints per device (10-multidevice).', html`
-    <div style="display:grid; gap: 6px">${leaves(tokens.layout).map(([, t]) => html`<div style="display:grid; grid-template-columns: 220px 1fr; gap:12px">${label(t.css.replace(`--${P}-`, '').replace(/-/g, '/'))}<span class="${P}-type-body-sm">${cssValue(t.css)}</span></div>`)}</div>
-  `)}`,
+  render: () => page('Spacing', 'Unitless numbers that components wrap in calc(var() * 1px) (05 F26). inline/* is the same on every device; stack/* and inset/* tighten on tablet and mobile (F23). The Layout tokens beneath carry gutters, columns, containers and breakpoints (10-multidevice).', ['05 §4 · F22–F24', `${leaves(tokens.spacing).length} spacing tokens`, `${leaves(tokens.layout).length} layout tokens`, `--${P}-spacing-*`], html`
+    ${section('Inline', 'Gaps and horizontal padding inside a component: icon-to-label, button padding, chip padding. Device-invariant.', html`<table class="k-table ${P}-type-body-sm"><tbody>${leaves(tokens.spacing.inline).map(([, t]) => bar(t.css))}</tbody></table>`)}
+    ${section('Stack', 'Vertical rhythm between blocks. Follows the Device toolbar.', html`<table class="k-table ${P}-type-body-sm"><tbody>${leaves(tokens.spacing.stack).map(([, t]) => bar(t.css))}</tbody></table>`)}
+    ${section('Inset', 'Padding of containers: cards, panels, sheets. Follows the Device toolbar.', html`<table class="k-table ${P}-type-body-sm"><tbody>${leaves(tokens.spacing.inset).map(([, t]) => bar(t.css))}</tbody></table>`)}
+    ${section('Layout', 'Gutter, column count, container widths and breakpoints per device. 0 means "none" (no max width on tablet/mobile; mobile starts at 0).', html`
+      <div class="k-grid" style="--k-col: 200px">${leaves(tokens.layout).map(([, t]) => html`<div class="k-card"><span class="${P}-type-heading-sm" style="color: var(--${P}-color-foreground-strong)">${cssValue(t.css)}</span>${code(t.css.replace(`--${P}-`, '').replace(/-/g, '/'))}</div>`)}</div>`)}
+  `),
 };

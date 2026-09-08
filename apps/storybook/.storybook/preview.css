@@ -2,3 +2,24 @@
 html { background: var(--ds-color-background-default); color: var(--ds-color-foreground-default); }
 body { font-family: var(--ds-typography-family-sans), system-ui, sans-serif; margin: 0; }
 .sb-show-main { padding: 0 !important; }
+
+/* Docs pages (MDX + autodocs) use Storybook's own light theme by default; re-skin the wrapper with tokens so
+   the Mode toolbar applies there too. Only chrome is touched — story canvases inside docs already use tokens. */
+.sbdocs.sbdocs-wrapper {
+  background: var(--ds-color-background-default);
+  color: var(--ds-color-foreground-default);
+  padding: calc(var(--ds-spacing-inset-lg) * 1px) calc(var(--ds-layout-gutter) * 1px) calc(var(--ds-spacing-stack-xl) * 2px);
+}
+.sbdocs.sbdocs-content { max-width: 1280px; }
+.sbdocs.sbdocs-content :is(h1, h2, h3, h4, p, li, td, th) { font-family: var(--ds-typography-family-sans), system-ui, sans-serif; color: inherit; }
+.sbdocs.sbdocs-content :is(h1, h2, h3) { color: var(--ds-color-foreground-strong); border-bottom: 0; }
+.sbdocs.sbdocs-content a { color: var(--ds-color-action-primary-default); }
+.sbdocs.sbdocs-content :is(code, pre) { font-family: var(--ds-typography-family-mono), ui-monospace, monospace; }
+.sbdocs.sbdocs-content code:not(pre code) { background: var(--ds-color-background-muted); color: var(--ds-color-foreground-muted); border: 0; }
+.sbdocs.sbdocs-content hr { border: 0; border-top: calc(var(--ds-size-border-default) * 1px) solid var(--ds-color-border-subtle); }
+.sbdocs.sbdocs-content .docs-story, .sbdocs.sbdocs-content .sb-story { background: var(--ds-color-background-default); }
+.sbdocs.sbdocs-content .docblock-source, .sbdocs.sbdocs-content .docblock-argstable { border-color: var(--ds-color-border-subtle); }
+
+/* Device global narrows the docs column so layout tokens can be judged at the right width. */
+html[data-device='tablet'] .sbdocs.sbdocs-content { max-width: 768px; }
+html[data-device='mobile'] .sbdocs.sbdocs-content { max-width: 390px; }
