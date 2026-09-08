@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kindling.dev/schemas/kindling-config.schema.json",
+  "title": "Kindling config",
+  "description": "kindling.config.json — the one place the kickoff interview answers live. AGENTS.md R0; kickoff/13-adoption.md §3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "prefix",
+    "modes",
+    "devices",
+    "icons",
+    "figma"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Product or system name."
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{1,5}$",
+      "description": "2–6 lowercase alphanumerics, starting with a letter. Drives element tags, CSS variables, events, React names and package scope."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "fresh",
+        "existing"
+      ],
+      "default": "fresh"
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "description": "Path or URL of the existing product repo (mode = existing)."
+        },
+        "figmaFileKey": {
+          "type": "string",
+          "description": "Existing product Figma file, if any."
+        }
+      }
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "description": "Semantic modes. light and dark are required.",
+      "allOf": [
+        {
+          "contains": {
+            "const": "light"
+          }
+        },
+        {
+          "contains": {
+            "const": "dark"
+          }
+        }
+      ]
+    },
+    "devices": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "desktop",
+          "tablet",
+          "mobile"
+        ]
+      }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hue": {
+          "type": "string",
+          "description": "Hex (#RRGGBB) or a description; placeholder if absent."
+        },
+        "gray": {
+          "type": "string",
+          "enum": [
+            "cool",
+            "neutral",
+            "warm"
+          ],
+          "default": "neutral"
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sans": {
+          "type": "string",
+          "default": "Inter Variable"
+        },
+        "display": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "mono": {
+          "type": "string"
+        }
+      }
+    },
+    "radius": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "personality": {
+          "type": "string",
+          "enum": [
+            "sharp",
+            "soft",
+            "round"
+          ],
+          "default": "soft"
+        }
+      }
+    },
+    "icons": {
+      "type": "string",
+      "enum": [
+        "lucide",
+        "phosphor",
+        "custom"
+      ],
+      "default": "lucide"
+    },
+    "example": {
+      "type": "string",
+      "enum": [
+        "keep",
+        "rename",
+        "delete"
+      ],
+      "default": "keep"
+    },
+    "exampleName": {
+      "type": "string",
+      "description": "Name of the example product when example = rename."
+    },
+    "figma": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileKey"
+      ],
+      "properties": {
+        "fileKey": {
+          "type": "string",
+          "description": "Empty until the kickoff creates or connects the file."
+        },
+        "branching": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether push-to-figma may use Figma branches."
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Probed by the kickoff skill on every run (04 W19a).",
+          "properties": {
+            "colorOpacity": {
+              "type": "boolean"
+            },
+            "paintOpacity": {
+              "type": "boolean"
+            },
+            "effectOpacity": {
+              "type": "boolean"
+            },
+            "probedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "strict": {
+      "type": "boolean",
+      "default": false,
+      "description": "Warnings from token validation fail the build (04 W19)."
+    },
+    "publish": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "type": "string",
+          "pattern": "^@[a-z0-9-]+$"
+        },
+        "registry": {
+          "type": "string",
+          "enum": [
+            "github",
+            "npm"
+          ]
+        }
+      }
+    },
+    "placeholders": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Interview answers still on their neutral default (13 A1)."
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kindling": {
+          "type": "string",
+          "description": "Kindling version this copy started from."
+        },
+        "figmaSpecsheet": {
+          "type": "string",
+          "description": "Pinned figma-specsheet release."
+        }
+      }
+    },
+    "_comment": {
+      "type": "string"
+    }
+  }
+}

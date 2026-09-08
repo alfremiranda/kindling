@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kindling.dev/schemas/qa-report.schema.json",
+  "title": "QA report",
+  "description": "Front-matter of <name>.qa.md, written by qa-component. kickoff/08-accessibility-and-qa.md §6. Also used by the bug issue template.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["component", "specVersion", "run", "trigger", "verdict", "automated", "manual", "aiLook", "dod", "findings"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "component": { "type": "string", "pattern": "^([a-z][a-z0-9-]*|lumen/[a-z][a-z0-9-]*)$", "description": "Component folder name, or lumen/<screen>." },
+    "specVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "run": { "type": "string", "format": "date-time" },
+    "trigger": { "type": "string", "enum": ["build", "change", "scheduled", "manual"] },
+    "verdict": { "type": "string", "enum": ["pass", "pass-with-improvements", "fail"] },
+    "automated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tests", "axe", "contrast", "tokens", "modes", "devices"],
+      "properties": {
+        "tests": { "type": "string", "pattern": "^\\d+/\\d+$" },
+        "axe": { "type": "integer", "minimum": 0, "description": "Violations across all stories." },
+        "contrast": { "$ref": "#/$defs/passFail" },
+        "tokens": { "$ref": "#/$defs/passFail" },
+        "modes": { "$ref": "#/$defs/passFail" },
+        "devices": { "$ref": "#/$defs/passFail" },
+        "reducedMotion": { "$ref": "#/$defs/passFail" },
+        "codeConnect": { "$ref": "#/$defs/passFail" }
+      }
+    },
+    "manual": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["screen-reader", "visual-matrix", "keyboard-review", "zoom-review"] },
+      "description": "Passes left for the designer."
+    },
+    "aiLook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hits", "verdict"],
+      "properties": {
+        "hits": { "type": "integer", "minimum": 0 },
+        "verdict": { "$ref": "#/$defs/passFail" },
+        "codes": { "type": "array", "items": { "type": "string", "pattern": "^A\\d+$" } }
+      }
+    },
+    "dod": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[CSR]\\d+$" },
+      "description": "Definition-of-done items asserted by this run (12 E2)."
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Paths to screenshot matrix, traces."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "category", "source", "observed", "expected"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9/-]*-qa-\\d+$" },
+          "type": { "type": "string", "enum": ["bug", "improvement"] },
+          "severity": { "type": "string", "enum": ["blocker", "major", "minor"], "description": "Bugs only (Q7)." },
+          "category": { "type": "string", "enum": ["a11y", "rule", "ac", "ai-look", "ux", "drift", "visual", "motion", "responsive", "content"] },
+          "source": { "type": "string", "description": "SC number and name, rule id, AC id, or 'judgement' (Q3)." },
+          "link": { "type": "string", "format": "uri" },
+          "where": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "story": { "type": "string" },
+              "mode": { "type": "string" },
+              "device": { "type": "string", "enum": ["mobile", "tablet", "desktop"] },
+              "figmaNode": { "type": "string" },
+              "file": { "type": "string" }
+            }
+          },
+          "observed": { "type": "string", "minLength": 1 },
+          "expected": { "type": "string", "minLength": 1 },
+          "repro": { "type": "string" },
+          "fix": { "type": "string" },
+          "ac": { "type": "array", "items": { "type": "string" } },
+          "proposedAc": { "type": "string", "description": "When a bug has no AC (Q9)." },
+          "drift": {
+            "type": "object",
+            "description": "Present when category = drift (04 W16).",
+            "additionalProperties": false,
+            "required": ["kind", "figma", "code", "proposed", "breaking"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["token", "spec", "behaviour", "mapping", "screen"] },
+              "figma": { "type": "string" },
+              "code": { "type": "string" },
+              "proposed": { "type": "string" },
+              "breaking": { "type": "boolean" }
+            }
+          }
+        },
+        "allOf": [
+          { "if": { "properties": { "type": { "const": "bug" } } }, "then": { "required": ["severity", "repro", "ac"] } },
+          { "if": { "properties": { "category": { "const": "drift" } } }, "then": { "required": ["drift"] } }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "passFail": { "type": "string", "enum": ["pass", "fail", "skipped"] }
+  }
+}

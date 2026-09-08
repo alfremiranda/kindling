@@ -1,0 +1,728 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$extensions": {
+    "kindling": {
+      "collection": "Layout",
+      "modes": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ]
+    }
+  },
+  "typography": {
+    "size": {
+      "display-lg": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.56}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.56}",
+              "tablet": "{primitive.typography.size.48}",
+              "mobile": "{primitive.typography.size.40}"
+            }
+          }
+        }
+      },
+      "display-md": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.44}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.44}",
+              "tablet": "{primitive.typography.size.40}",
+              "mobile": "{primitive.typography.size.32}"
+            }
+          }
+        }
+      },
+      "heading-lg": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.32}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.32}",
+              "tablet": "{primitive.typography.size.28}",
+              "mobile": "{primitive.typography.size.26}"
+            }
+          }
+        }
+      },
+      "heading-md": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.24}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.24}",
+              "tablet": "{primitive.typography.size.22}",
+              "mobile": "{primitive.typography.size.20}"
+            }
+          }
+        }
+      },
+      "heading-sm": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.18}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.18}",
+              "tablet": "{primitive.typography.size.18}",
+              "mobile": "{primitive.typography.size.17}"
+            }
+          }
+        }
+      },
+      "body-lg": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.18}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.18}",
+              "tablet": "{primitive.typography.size.18}",
+              "mobile": "{primitive.typography.size.17}"
+            }
+          }
+        }
+      },
+      "body-md": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.16}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.16}",
+              "tablet": "{primitive.typography.size.16}",
+              "mobile": "{primitive.typography.size.16}"
+            }
+          }
+        }
+      },
+      "body-sm": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.14}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.14}",
+              "tablet": "{primitive.typography.size.14}",
+              "mobile": "{primitive.typography.size.14}"
+            }
+          }
+        }
+      },
+      "label-md": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.14}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.14}",
+              "tablet": "{primitive.typography.size.14}",
+              "mobile": "{primitive.typography.size.14}"
+            }
+          }
+        }
+      },
+      "label-sm": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.12}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.12}",
+              "tablet": "{primitive.typography.size.12}",
+              "mobile": "{primitive.typography.size.12}"
+            }
+          }
+        }
+      },
+      "code-md": {
+        "$type": "number",
+        "$value": "{primitive.typography.size.14}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.size.14}",
+              "tablet": "{primitive.typography.size.14}",
+              "mobile": "{primitive.typography.size.14}"
+            }
+          }
+        }
+      }
+    },
+    "weight": {
+      "display-lg": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.600}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.600}",
+              "tablet": "{primitive.typography.weight.600}",
+              "mobile": "{primitive.typography.weight.600}"
+            }
+          }
+        }
+      },
+      "display-md": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.600}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.600}",
+              "tablet": "{primitive.typography.weight.600}",
+              "mobile": "{primitive.typography.weight.600}"
+            }
+          }
+        }
+      },
+      "heading-lg": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.600}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.600}",
+              "tablet": "{primitive.typography.weight.600}",
+              "mobile": "{primitive.typography.weight.600}"
+            }
+          }
+        }
+      },
+      "heading-md": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.600}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.600}",
+              "tablet": "{primitive.typography.weight.600}",
+              "mobile": "{primitive.typography.weight.600}"
+            }
+          }
+        }
+      },
+      "heading-sm": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.600}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.600}",
+              "tablet": "{primitive.typography.weight.600}",
+              "mobile": "{primitive.typography.weight.600}"
+            }
+          }
+        }
+      },
+      "body-lg": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.400}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.400}",
+              "tablet": "{primitive.typography.weight.400}",
+              "mobile": "{primitive.typography.weight.400}"
+            }
+          }
+        }
+      },
+      "body-md": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.400}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.400}",
+              "tablet": "{primitive.typography.weight.400}",
+              "mobile": "{primitive.typography.weight.400}"
+            }
+          }
+        }
+      },
+      "body-sm": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.400}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.400}",
+              "tablet": "{primitive.typography.weight.400}",
+              "mobile": "{primitive.typography.weight.400}"
+            }
+          }
+        }
+      },
+      "label-md": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.500}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.500}",
+              "tablet": "{primitive.typography.weight.500}",
+              "mobile": "{primitive.typography.weight.500}"
+            }
+          }
+        }
+      },
+      "label-sm": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.500}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.500}",
+              "tablet": "{primitive.typography.weight.500}",
+              "mobile": "{primitive.typography.weight.500}"
+            }
+          }
+        }
+      },
+      "code-md": {
+        "$type": "fontWeight",
+        "$value": "{primitive.typography.weight.400}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.typography.weight.400}",
+              "tablet": "{primitive.typography.weight.400}",
+              "mobile": "{primitive.typography.weight.400}"
+            }
+          }
+        }
+      }
+    },
+    "line-height": {
+      "display-lg": {
+        "$type": "number",
+        "$value": 62,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 62,
+              "tablet": 53,
+              "mobile": 44
+            }
+          }
+        }
+      },
+      "display-md": {
+        "$type": "number",
+        "$value": 48,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 48,
+              "tablet": 44,
+              "mobile": 35
+            }
+          }
+        }
+      },
+      "heading-lg": {
+        "$type": "number",
+        "$value": 38,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 38,
+              "tablet": 34,
+              "mobile": 31
+            }
+          }
+        }
+      },
+      "heading-md": {
+        "$type": "number",
+        "$value": 30,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 30,
+              "tablet": 28,
+              "mobile": 25
+            }
+          }
+        }
+      },
+      "heading-sm": {
+        "$type": "number",
+        "$value": 23,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 23,
+              "tablet": 23,
+              "mobile": 22
+            }
+          }
+        }
+      },
+      "body-lg": {
+        "$type": "number",
+        "$value": 27,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 27,
+              "tablet": 27,
+              "mobile": 26
+            }
+          }
+        }
+      },
+      "body-md": {
+        "$type": "number",
+        "$value": 24,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 24,
+              "tablet": 24,
+              "mobile": 24
+            }
+          }
+        }
+      },
+      "body-sm": {
+        "$type": "number",
+        "$value": 20,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 20,
+              "tablet": 20,
+              "mobile": 20
+            }
+          }
+        }
+      },
+      "label-md": {
+        "$type": "number",
+        "$value": 17,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 17,
+              "tablet": 17,
+              "mobile": 17
+            }
+          }
+        }
+      },
+      "label-sm": {
+        "$type": "number",
+        "$value": 14,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 14,
+              "tablet": 14,
+              "mobile": 14
+            }
+          }
+        }
+      },
+      "code-md": {
+        "$type": "number",
+        "$value": 21,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 21,
+              "tablet": 21,
+              "mobile": 21
+            }
+          }
+        }
+      }
+    },
+    "letter-spacing": {
+      "display-lg": {
+        "$type": "number",
+        "$value": -2,
+        "$description": "Percent of font size (Figma PERCENT). Sync emits em (÷100). Same on every device (05 F19a).",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": -2,
+              "tablet": -2,
+              "mobile": -2
+            }
+          }
+        }
+      },
+      "display-md": {
+        "$type": "number",
+        "$value": -2,
+        "$description": "Percent of font size (Figma PERCENT). Sync emits em (÷100). Same on every device (05 F19a).",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": -2,
+              "tablet": -2,
+              "mobile": -2
+            }
+          }
+        }
+      },
+      "heading-lg": {
+        "$type": "number",
+        "$value": -1,
+        "$description": "Percent of font size (Figma PERCENT). Sync emits em (÷100). Same on every device (05 F19a).",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": -1,
+              "tablet": -1,
+              "mobile": -1
+            }
+          }
+        }
+      }
+    }
+  },
+  "spacing": {
+    "stack": {
+      "xs": {
+        "$type": "number",
+        "$value": "{primitive.spacing.8}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.8}",
+              "tablet": "{primitive.spacing.8}",
+              "mobile": "{primitive.spacing.8}"
+            }
+          }
+        }
+      },
+      "sm": {
+        "$type": "number",
+        "$value": "{primitive.spacing.16}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.16}",
+              "tablet": "{primitive.spacing.16}",
+              "mobile": "{primitive.spacing.12}"
+            }
+          }
+        }
+      },
+      "md": {
+        "$type": "number",
+        "$value": "{primitive.spacing.24}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.24}",
+              "tablet": "{primitive.spacing.24}",
+              "mobile": "{primitive.spacing.16}"
+            }
+          }
+        }
+      },
+      "lg": {
+        "$type": "number",
+        "$value": "{primitive.spacing.32}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.32}",
+              "tablet": "{primitive.spacing.32}",
+              "mobile": "{primitive.spacing.24}"
+            }
+          }
+        }
+      },
+      "xl": {
+        "$type": "number",
+        "$value": "{primitive.spacing.48}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.48}",
+              "tablet": "{primitive.spacing.40}",
+              "mobile": "{primitive.spacing.32}"
+            }
+          }
+        }
+      }
+    },
+    "inset": {
+      "sm": {
+        "$type": "number",
+        "$value": "{primitive.spacing.12}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.12}",
+              "tablet": "{primitive.spacing.12}",
+              "mobile": "{primitive.spacing.12}"
+            }
+          }
+        }
+      },
+      "md": {
+        "$type": "number",
+        "$value": "{primitive.spacing.24}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.24}",
+              "tablet": "{primitive.spacing.20}",
+              "mobile": "{primitive.spacing.16}"
+            }
+          }
+        }
+      },
+      "lg": {
+        "$type": "number",
+        "$value": "{primitive.spacing.32}",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.32}",
+              "tablet": "{primitive.spacing.24}",
+              "mobile": "{primitive.spacing.20}"
+            }
+          }
+        }
+      }
+    }
+  },
+  "layout": {
+    "gutter": {
+      "$type": "number",
+      "$value": "{primitive.spacing.32}",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "desktop": "{primitive.spacing.32}",
+            "tablet": "{primitive.spacing.24}",
+            "mobile": "{primitive.spacing.16}"
+          }
+        }
+      }
+    },
+    "container": {
+      "max": {
+        "$type": "number",
+        "$value": 1280,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 1280,
+              "tablet": 0,
+              "mobile": 0
+            }
+          }
+        }
+      },
+      "sm": {
+        "$type": "number",
+        "$value": 320,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 320,
+              "tablet": 320,
+              "mobile": 320
+            }
+          }
+        }
+      },
+      "md": {
+        "$type": "number",
+        "$value": 480,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 480,
+              "tablet": 480,
+              "mobile": 480
+            }
+          }
+        }
+      },
+      "lg": {
+        "$type": "number",
+        "$value": 720,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 720,
+              "tablet": 720,
+              "mobile": 720
+            }
+          }
+        }
+      }
+    },
+    "column": {
+      "$type": "number",
+      "$value": 12,
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "desktop": 12,
+            "tablet": 8,
+            "mobile": 4
+          }
+        }
+      }
+    },
+    "breakpoint": {
+      "tablet": {
+        "$type": "number",
+        "$value": 768,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 768,
+              "tablet": 768,
+              "mobile": 768
+            }
+          }
+        }
+      },
+      "desktop": {
+        "$type": "number",
+        "$value": 1280,
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 1280,
+              "tablet": 1280,
+              "mobile": 1280
+            }
+          }
+        }
+      },
+      "mobile": {
+        "$type": "number",
+        "$value": 0,
+        "$description": "Mobile starts at 0 (mobile-first). Listed for completeness; media queries use tablet and desktop.",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": 0,
+              "tablet": 0,
+              "mobile": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

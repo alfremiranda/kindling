@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kindling.dev/schemas/component-spec.schema.json",
+  "title": "Component spec",
+  "description": "<name>.spec.json — output of read-figma-component. The JSON form of the figma-specsheet `08 · Spec` block plus what Read extracts from the canvas. kickoff/06-component-spec-template.md §2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "tag", "layer", "figma", "specVersion", "props", "parts", "stateModel", "matrix", "anatomy", "tokens", "a11y", "events", "flags", "needsToken", "needsHumanReview"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "Title Case design name, e.g. 'Form field'." },
+    "tag": { "type": "string", "pattern": "^[a-z][a-z0-9]*-[a-z][a-z0-9-]*$", "description": "<prefix>-<name>." },
+    "className": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+    "folder": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "layer": { "type": "string", "enum": ["atom", "molecule", "organism", "template"] },
+    "figma": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node", "frame"],
+      "properties": {
+        "fileKey": { "type": "string" },
+        "node": { "$ref": "#/$defs/figmaNodeId", "description": "The component set / master." },
+        "frame": { "$ref": "#/$defs/figmaNodeId", "description": "The handoff frame." },
+        "version": { "$ref": "#/$defs/semver", "description": "Version from the handoff frame header." },
+        "auditedAt": { "type": "string", "format": "date-time" },
+        "auditScore": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "specVersion": { "$ref": "#/$defs/semver" },
+    "status": { "type": "string", "enum": ["draft", "in-review", "ready-for-dev", "published", "deprecated"] },
+    "description": { "type": "string", "description": "Purpose sentence from the Figma description panel." },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "kebab-case; identical to the Figma property name (lowercased)." },
+          "type": { "type": "string", "enum": ["enum", "boolean", "string", "number", "slot"] },
+          "values": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "default": {},
+          "note": { "type": "string" },
+          "figmaProperty": { "type": "string", "description": "Original Figma property name (Title Case)." }
+        },
+        "allOf": [
+          { "if": { "properties": { "type": { "const": "enum" } } }, "then": { "required": ["values"] } }
+        ]
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "public"],
+        "properties": {
+          "name": { "type": "string" },
+          "figmaNode": { "$ref": "#/$defs/figmaNodeId" },
+          "public": { "type": "boolean" },
+          "reason": { "type": "string" },
+          "tokenNamespace": { "type": "string" }
+        }
+      }
+    },
+    "stateModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variant", "booleans"],
+      "properties": {
+        "variant": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "values"],
+          "properties": {
+            "name": { "type": "string", "const": "state" },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "enum": ["default", "hover", "focus", "active", "disabled", "loading"] }
+            }
+          }
+        },
+        "booleans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "precedence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["when", "renders"],
+            "properties": {
+              "when": { "type": "string" },
+              "renders": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "description": "Every variant × size × state that exists as a Figma variant.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state"],
+        "properties": {
+          "variant": { "type": "string" },
+          "size": { "type": "string", "enum": ["xs", "sm", "md", "lg", "xl"] },
+          "state": { "type": "string" },
+          "booleans": { "type": "array", "items": { "type": "string" } },
+          "figmaNode": { "$ref": "#/$defs/figmaNodeId" }
+        }
+      }
+    },
+    "anatomy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["part", "role"],
+        "properties": {
+          "part": { "type": "string" },
+          "role": { "type": "string", "description": "root · label · icon · container · indicator · slot · …" },
+          "slot": { "type": ["string", "null"] },
+          "optional": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["part", "property", "path", "tier", "modeInvariant"],
+        "properties": {
+          "part": { "type": "string" },
+          "property": { "type": "string", "enum": ["background", "foreground", "border", "shadow", "padding", "gap", "radius", "height", "width", "icon", "font", "duration", "easing"] },
+          "variant": { "type": "string" },
+          "state": { "type": "string" },
+          "path": { "$ref": "#/$defs/tokenPath" },
+          "tier": { "type": "string", "enum": ["component", "semantic"] },
+          "aliasOf": { "$ref": "#/$defs/tokenPath" },
+          "modeInvariant": { "type": "boolean" },
+          "justification": { "type": "string", "description": "Required when modeInvariant is true (the primitive-justified flag text)." }
+        },
+        "allOf": [
+          { "if": { "properties": { "modeInvariant": { "const": true } } }, "then": { "required": ["justification"] } }
+        ]
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy"],
+      "properties": {
+        "strategy": { "type": "string", "enum": ["text-style", "typography-variables"] },
+        "bindings": { "type": "object", "additionalProperties": { "type": "string" } },
+        "note": { "type": "string" }
+      }
+    },
+    "a11y": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern", "role", "accessibleName", "keyboard", "focus"],
+      "properties": {
+        "pattern": { "type": "string", "pattern": "^https://www\\.w3\\.org/WAI/ARIA/apg/patterns/.+" },
+        "role": { "type": "string" },
+        "accessibleName": { "type": "string" },
+        "requiredAttrs": { "type": "array", "items": { "type": "string" } },
+        "keyboard": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["keys", "action"],
+            "properties": { "keys": { "type": "string" }, "action": { "type": "string" } }
+          }
+        },
+        "focus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model"],
+          "properties": {
+            "model": { "type": "string", "enum": ["single", "roving-tabindex", "trap", "none"] },
+            "initial": { "type": "string" },
+            "note": { "type": "string" }
+          }
+        },
+        "targetSize": { "type": "integer", "minimum": 24 },
+        "reducedMotion": { "type": "string" }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "when"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9]*-[a-z][a-z-]*$" },
+          "detail": { "type": "string" },
+          "when": { "type": "string" }
+        }
+      }
+    },
+    "behavior": { "type": "array", "items": { "type": "string" } },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "note": { "type": "string" },
+        "budget": { "type": "integer", "minimum": 1, "description": "Character budget for the primary label." },
+        "rtl": { "type": "string" }
+      }
+    },
+    "motion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "preset"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "preset": { "type": "string", "enum": ["state", "enter", "exit", "overlay", "expand", "collapse", "indicator", "layout", "emphasis", "sequence", "page", "skeleton"] },
+          "duration": { "$ref": "#/$defs/tokenPath" },
+          "easing": { "$ref": "#/$defs/tokenPath" },
+          "properties": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "responsive": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["device", "change"],
+        "properties": {
+          "device": { "type": "string", "enum": ["mobile", "tablet", "desktop"] },
+          "change": { "type": "string" },
+          "container": { "type": "string", "enum": ["sm", "md", "lg"], "description": "Container-query threshold if the change is container-driven." }
+        }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "storybook": { "type": "string" },
+        "docs": { "type": "string" },
+        "source": { "type": "string" },
+        "codeConnect": { "type": "string" }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "description": "Copied untouched from the spec block (W8a).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "code", "detail"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["info", "warning", "blocker"] },
+          "code": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "needsToken": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "proposedAlias"],
+        "properties": {
+          "path": { "$ref": "#/$defs/tokenPath" },
+          "proposedAlias": { "$ref": "#/$defs/tokenPath" },
+          "for": { "type": "string", "description": "part/property/variant/state this token serves." }
+        }
+      }
+    },
+    "needsHumanReview": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "where", "question", "options"],
+        "properties": {
+          "code": { "type": "string", "enum": ["ambiguous-variant", "state-collision", "part-visibility", "size-mismatch", "mode-invariant-unjustified", "contrast-fail", "a11y-pattern-unclear", "motion-undefined", "responsive-undefined", "ai-look"] },
+          "where": { "type": "string" },
+          "question": { "type": "string" },
+          "options": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "resolved": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["by", "answer", "at"],
+            "properties": {
+              "by": { "type": "string", "enum": ["designer"] },
+              "answer": { "type": "string" },
+              "at": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      }
+    },
+    "storyPlan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "args": { "type": "object" },
+          "kind": { "type": "string", "enum": ["playground", "variant", "size", "state", "composition", "overview", "motion", "responsive"] }
+        }
+      }
+    },
+    "acOutline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["section", "id", "source"],
+        "properties": {
+          "section": { "type": "string", "enum": ["building", "interaction", "transition", "responsive", "accessibility", "content", "composition"] },
+          "id": { "type": "string" },
+          "source": { "type": "string" },
+          "hint": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "figmaNodeId": { "type": "string", "pattern": "^\\d+[:-]\\d+$" },
+    "tokenPath": { "type": "string", "pattern": "^[a-z0-9]+(/[a-z0-9-]+)+$" }
+  }
+}

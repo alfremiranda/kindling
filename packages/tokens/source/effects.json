@@ -1,0 +1,168 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$extensions": {
+    "kindling": {
+      "source": "Figma Effect Styles",
+      "note": "Shadow colours reference color.shadow.* so one style renders both modes (05 \u00a77). Offsets/blur/spread are px numbers."
+    }
+  },
+  "elevation": {
+    "0": {
+      "$type": "shadow",
+      "$value": [],
+      "$extensions": {
+        "kindling": {
+          "figmaStyle": "elevation/0"
+        }
+      }
+    },
+    "1": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "offsetX": 0,
+          "offsetY": 1,
+          "blur": 2,
+          "spread": 0,
+          "color": "{color.shadow.soft}"
+        }
+      ],
+      "$extensions": {
+        "kindling": {
+          "figmaStyle": "elevation/1"
+        }
+      }
+    },
+    "2": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "offsetX": 0,
+          "offsetY": 2,
+          "blur": 6,
+          "spread": -1,
+          "color": "{color.shadow.soft}"
+        },
+        {
+          "offsetX": 0,
+          "offsetY": 1,
+          "blur": 2,
+          "spread": 0,
+          "color": "{color.shadow.soft}"
+        }
+      ],
+      "$extensions": {
+        "kindling": {
+          "figmaStyle": "elevation/2"
+        }
+      }
+    },
+    "3": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "offsetX": 0,
+          "offsetY": 8,
+          "blur": 24,
+          "spread": -4,
+          "color": "{color.shadow.medium}"
+        },
+        {
+          "offsetX": 0,
+          "offsetY": 2,
+          "blur": 6,
+          "spread": -1,
+          "color": "{color.shadow.soft}"
+        }
+      ],
+      "$extensions": {
+        "kindling": {
+          "figmaStyle": "elevation/3"
+        }
+      }
+    },
+    "4": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "offsetX": 0,
+          "offsetY": 16,
+          "blur": 40,
+          "spread": -8,
+          "color": "{color.shadow.medium}"
+        },
+        {
+          "offsetX": 0,
+          "offsetY": 4,
+          "blur": 12,
+          "spread": -2,
+          "color": "{color.shadow.soft}"
+        }
+      ],
+      "$extensions": {
+        "kindling": {
+          "figmaStyle": "elevation/4"
+        }
+      }
+    },
+    "5": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "offsetX": 0,
+          "offsetY": 24,
+          "blur": 64,
+          "spread": -12,
+          "color": "{color.shadow.strong}"
+        }
+      ],
+      "$extensions": {
+        "kindling": {
+          "figmaStyle": "elevation/5"
+        }
+      }
+    },
+    "inner": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "offsetX": 0,
+          "offsetY": 2,
+          "blur": 2,
+          "spread": 0,
+          "color": "{color.shadow.soft}",
+          "inset": true
+        }
+      ],
+      "$extensions": {
+        "kindling": {
+          "figmaStyle": "elevation/inner"
+        }
+      }
+    }
+  },
+  "effect": {
+    "blur": {
+      "sm": {
+        "$type": "blur",
+        "$value": 8,
+        "$extensions": {
+          "kindling": {
+            "figmaType": "LAYER_BLUR",
+            "css": "filter"
+          }
+        }
+      },
+      "md": {
+        "$type": "blur",
+        "$value": 24,
+        "$extensions": {
+          "kindling": {
+            "figmaType": "BACKGROUND_BLUR",
+            "css": "backdrop-filter"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$extensions": {
+    "kindling": {
+      "collection": "Motion",
+      "modes": [
+        "default",
+        "reduced"
+      ]
+    }
+  },
+  "duration": {
+    "instant": {
+      "$type": "duration",
+      "$value": "0ms",
+      "$description": "Duration token. UI shows ms, API stores seconds. reduced = 0.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": "0ms",
+            "reduced": "0ms"
+          }
+        }
+      }
+    },
+    "fast": {
+      "$type": "duration",
+      "$value": "120ms",
+      "$description": "Duration token. UI shows ms, API stores seconds. reduced = 0.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": "120ms",
+            "reduced": "0ms"
+          }
+        }
+      }
+    },
+    "base": {
+      "$type": "duration",
+      "$value": "200ms",
+      "$description": "Duration token. UI shows ms, API stores seconds. reduced = 0.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": "200ms",
+            "reduced": "0ms"
+          }
+        }
+      }
+    },
+    "slow": {
+      "$type": "duration",
+      "$value": "320ms",
+      "$description": "Duration token. UI shows ms, API stores seconds. reduced = 0.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": "320ms",
+            "reduced": "0ms"
+          }
+        }
+      }
+    },
+    "deliberate": {
+      "$type": "duration",
+      "$value": "480ms",
+      "$description": "Duration token. UI shows ms, API stores seconds. reduced = 0.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": "480ms",
+            "reduced": "0ms"
+          }
+        }
+      }
+    },
+    "stagger": {
+      "$type": "duration",
+      "$value": "30ms",
+      "$description": "Gap between staggered children in sequence() (09 M15). UI shows ms, API stores seconds. reduced = 0.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": "30ms",
+            "reduced": "0ms"
+          }
+        }
+      }
+    }
+  },
+  "easing": {
+    "standard": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": [
+              0.2,
+              0,
+              0,
+              1
+            ],
+            "reduced": [
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "enter": {
+      "$type": "cubicBezier",
+      "$value": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "reduced": [
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "exit": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.3,
+        0,
+        1,
+        1
+      ],
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": [
+              0.3,
+              0,
+              1,
+              1
+            ],
+            "reduced": [
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "emphasis": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1.2
+      ],
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": [
+              0.2,
+              0,
+              0,
+              1.2
+            ],
+            "reduced": [
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  },
+  "spring": {
+    "gentle": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "$description": "Spring preset (GENTLE). Code: Motion library spring; reduced = instant.",
+      "$extensions": {
+        "kindling": {
+          "spring": {
+            "preset": "GENTLE",
+            "bounce": 0.25,
+            "stiffness": 120,
+            "damping": 14
+          },
+          "modes": {
+            "default": [
+              0.2,
+              0,
+              0,
+              1
+            ],
+            "reduced": [
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "snappy": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1.1
+      ],
+      "$description": "Spring preset (QUICK). Code: Motion library spring; reduced = instant.",
+      "$extensions": {
+        "kindling": {
+          "spring": {
+            "preset": "QUICK",
+            "bounce": 0.423,
+            "stiffness": 260,
+            "damping": 20
+          },
+          "modes": {
+            "default": [
+              0.2,
+              0,
+              0,
+              1.1
+            ],
+            "reduced": [
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kindling.dev/schemas/mini-log.schema.json",
+  "title": "Mini-log entry",
+  "description": "One entry of a component CHANGELOG.md (the JSON inside the HTML comment under each heading). kickoff/11-mini-log-template.md §2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "date", "version", "type", "by", "requestedBy", "specVersion", "qa", "breaking", "stories", "decisions", "open"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9/-]*-log-\\d+$" },
+    "date": { "type": "string", "format": "date" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "type": { "type": "string", "enum": ["feature", "fix", "visual", "a11y", "tokens", "docs", "refactor", "revert", "spec"] },
+    "by": { "type": "string", "enum": ["agent", "designer"] },
+    "requestedBy": { "type": "string", "enum": ["designer", "qa", "drift", "agent", "kickoff"] },
+    "specVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "qa": { "type": "string", "enum": ["pass", "pass-with-improvements", "fail", "not-run"] },
+    "breaking": { "type": "boolean" },
+    "diff": { "type": "string", "description": "Link to the confirmed diff when breaking is true (R22)." },
+    "figma": { "type": "string", "description": "Figma node or frame id." },
+    "stories": { "type": "array", "items": { "type": "string" } },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "added": { "type": "array", "items": { "type": "string" } },
+        "removed": { "type": "array", "items": { "type": "string" } },
+        "renamed": { "type": "array", "items": { "type": "object", "required": ["from", "to"], "properties": { "from": { "type": "string" }, "to": { "type": "string" } }, "additionalProperties": false } }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "status", "summary"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["taste", "rule", "tradeoff"] },
+          "status": { "type": "string", "enum": ["unreviewed", "accepted", "reverted"] },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "open": { "type": "array", "items": { "type": "string" } },
+    "answers": {
+      "type": "array",
+      "description": "Open questions from earlier entries answered by this one.",
+      "items": { "type": "object", "required": ["entry", "answer"], "properties": { "entry": { "type": "string" }, "answer": { "type": "string" } }, "additionalProperties": false }
+    },
+    "supersedes": { "type": "string", "description": "Id of the entry this one corrects (L2)." }
+  },
+  "allOf": [
+    { "if": { "properties": { "breaking": { "const": true } } }, "then": { "required": ["diff"] } }
+  ]
+}

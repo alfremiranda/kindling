@@ -1,0 +1,186 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$extensions": {
+    "kindling": {
+      "source": "Figma Text Styles",
+      "note": "Every property is a reference into layout.json/semantic.json (05 F19). letterSpacing: Figma binds letter-spacing variables in px, not percent \u2014 see PHASE2 findings."
+    }
+  },
+  "typography": {
+    "display": {
+      "lg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.display}",
+          "fontWeight": "{typography.weight.display-lg}",
+          "fontSize": "{typography.size.display-lg}",
+          "lineHeight": "{typography.line-height.display-lg}",
+          "letterSpacing": "{typography.letter-spacing.display-lg}"
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/display/lg"
+          }
+        }
+      },
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.display}",
+          "fontWeight": "{typography.weight.display-md}",
+          "fontSize": "{typography.size.display-md}",
+          "lineHeight": "{typography.line-height.display-md}",
+          "letterSpacing": "{typography.letter-spacing.display-md}"
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/display/md"
+          }
+        }
+      }
+    },
+    "heading": {
+      "lg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontWeight": "{typography.weight.heading-lg}",
+          "fontSize": "{typography.size.heading-lg}",
+          "lineHeight": "{typography.line-height.heading-lg}",
+          "letterSpacing": "{typography.letter-spacing.heading-lg}"
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/heading/lg"
+          }
+        }
+      },
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontWeight": "{typography.weight.heading-md}",
+          "fontSize": "{typography.size.heading-md}",
+          "lineHeight": "{typography.line-height.heading-md}",
+          "letterSpacing": 0
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/heading/md"
+          }
+        }
+      },
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontWeight": "{typography.weight.heading-sm}",
+          "fontSize": "{typography.size.heading-sm}",
+          "lineHeight": "{typography.line-height.heading-sm}",
+          "letterSpacing": 0
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/heading/sm"
+          }
+        }
+      }
+    },
+    "body": {
+      "lg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontWeight": "{typography.weight.body-lg}",
+          "fontSize": "{typography.size.body-lg}",
+          "lineHeight": "{typography.line-height.body-lg}",
+          "letterSpacing": 0
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/body/lg"
+          }
+        }
+      },
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontWeight": "{typography.weight.body-md}",
+          "fontSize": "{typography.size.body-md}",
+          "lineHeight": "{typography.line-height.body-md}",
+          "letterSpacing": 0
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/body/md"
+          }
+        }
+      },
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontWeight": "{typography.weight.body-sm}",
+          "fontSize": "{typography.size.body-sm}",
+          "lineHeight": "{typography.line-height.body-sm}",
+          "letterSpacing": 0
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/body/sm"
+          }
+        }
+      }
+    },
+    "label": {
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontWeight": "{typography.weight.label-md}",
+          "fontSize": "{typography.size.label-md}",
+          "lineHeight": "{typography.line-height.label-md}",
+          "letterSpacing": 0
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/label/md"
+          }
+        }
+      },
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontWeight": "{typography.weight.label-sm}",
+          "fontSize": "{typography.size.label-sm}",
+          "lineHeight": "{typography.line-height.label-sm}",
+          "letterSpacing": 0
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/label/sm"
+          }
+        }
+      }
+    },
+    "code": {
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.mono}",
+          "fontWeight": "{typography.weight.code-md}",
+          "fontSize": "{typography.size.code-md}",
+          "lineHeight": "{typography.line-height.code-md}",
+          "letterSpacing": 0
+        },
+        "$extensions": {
+          "kindling": {
+            "figmaStyle": "typography/code/md"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+.turbo/
+dist/
+!packages/tokens/dist/
+storybook-static/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+packages/tokens/.sync/
+_incoming/

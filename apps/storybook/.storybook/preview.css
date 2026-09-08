@@ -1,0 +1,4 @@
+/* Storybook chrome only — everything visible in a story comes from tokens.css. */
+html { background: var(--ds-color-background-default); color: var(--ds-color-foreground-default); }
+body { font-family: var(--ds-typography-family-sans), system-ui, sans-serif; margin: 0; }
+.sb-show-main { padding: 0 !important; }

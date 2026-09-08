@@ -1,0 +1,28 @@
+{
+  "$schema": "./kickoff/schemas/kindling-config.schema.json",
+  "name": "Kindling",
+  "prefix": "ds",
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "devices": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "icons": "lucide",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "branching": false
+  },
+  "strict": false,
+  "placeholders": [
+    "brand hue",
+    "display font"
+  ],
+  "upstream": {
+    "kindling": "0.2.0-phase2",
+    "figmaSpecsheet": "ba9b0c5"
+  }
+}

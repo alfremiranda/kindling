@@ -1,0 +1,12 @@
+{
+  "name": "@ds/motion",
+  "version": "0.1.0",
+  "description": "Kindling motion: duration/easing tokens, WAAPI helpers and Motion presets with reduced-motion handling (09-motion-guide). Filled in Phase 3.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["dist"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run --passWithNoTests", "lint": "echo 'lint: configured in Phase 3' && exit 0" },
+  "dependencies": { "@ds/tokens": "workspace:*", "motion": "^13.0.0" },
+  "devDependencies": { "typescript": "^5.9.0", "vitest": "^5.0.0" }
+}

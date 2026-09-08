@@ -1,0 +1,418 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$extensions": {
+    "kindling": {
+      "collection": "Component",
+      "modes": [
+        "value"
+      ]
+    }
+  },
+  "button": {
+    "background": {
+      "primary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.action.primary.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.action.primary.hover}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.action.primary.default}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.action.primary.active}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.action.primary.disabled}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.action.primary.default}"
+        }
+      },
+      "secondary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.action.secondary.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.action.secondary.hover}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.action.secondary.default}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.action.secondary.active}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.action.secondary.disabled}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.action.secondary.default}"
+        }
+      },
+      "ghost": {
+        "default": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.overlay.hover}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.overlay.pressed}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        }
+      },
+      "danger": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.action.danger.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.action.danger.hover}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.action.danger.default}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.action.danger.active}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.action.danger.disabled}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.action.danger.default}"
+        }
+      },
+      "outline": {
+        "default": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.overlay.hover}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.overlay.pressed}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        }
+      }
+    },
+    "foreground": {
+      "primary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        }
+      },
+      "secondary": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.disabled}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        }
+      },
+      "ghost": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.disabled}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        }
+      },
+      "danger": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        }
+      },
+      "outline": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.disabled}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        }
+      }
+    },
+    "border": {
+      "primary": {
+        "default": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        }
+      },
+      "secondary": {
+        "default": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        }
+      },
+      "ghost": {
+        "default": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        }
+      },
+      "danger": {
+        "default": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{primitive.color.transparent}"
+        }
+      },
+      "outline": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.border.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.border.default}"
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.border.default}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.border.strong}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.border.muted}"
+        },
+        "loading": {
+          "$type": "color",
+          "$value": "{color.border.default}"
+        }
+      }
+    }
+  },
+  "icon": {
+    "foreground": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.foreground.default}",
+        "$description": "Glyph colour. Instances override it per placement (button label colour, status foreground…)."
+      }
+    }
+  }
+}

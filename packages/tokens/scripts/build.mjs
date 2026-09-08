@@ -1,0 +1,284 @@
+#!/usr/bin/env node
+/**
+ * Kindling token build — Style Dictionary v4.
+ *
+ * Input:  source/*.json (DTCG, one file per Figma collection or style kind; see 04 §2.1)
+ * Output: dist/tokens.css · theme.css · tokens.ts · typography.css · effects.css · motion.css (05 §12)
+ *
+ * Rules honoured here:
+ *  - prefix from kindling.config.json (AGENTS.md R0): --<prefix>-… ; primitives as --<prefix>-primitive-…
+ *  - size/spacing/radius are emitted UNITLESS numbers (05 F26); consumers wrap them in calc(var() * 1px)
+ *  - Semantic modes → [data-theme="light|dark"] blocks; Layout modes → media queries; Motion reduced → prefers-reduced-motion
+ *  - alpha primitives (Figma COMPOSE_COLOR) → 8-digit hex
+ *  - durations in ms, easings as cubic-bezier(); springs carry the nearest bezier in CSS and the real spring in tokens.ts (05 F38d)
+ */
+import StyleDictionary from 'style-dictionary';
+import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const pkg = resolve(here, '..');
+const repoRoot = resolve(pkg, '../..');
+const check = process.argv.includes('--check');
+
+const configPath = join(repoRoot, 'kindling.config.json');
+const config = existsSync(configPath) ? JSON.parse(readFileSync(configPath, 'utf8')) : { prefix: 'ds', modes: ['light', 'dark'], devices: ['desktop', 'tablet', 'mobile'] };
+const P = config.prefix;
+const src = (name) => JSON.parse(readFileSync(join(pkg, 'source', name + '.json'), 'utf8'));
+const files = { primitives: src('primitives'), semantic: src('semantic'), component: src('component'), layout: src('layout'), motion: src('motion'), typography: src('typography'), effects: src('effects') };
+
+const semanticModes = files.semantic.$extensions.kindling.modes; // ['light','dark',…]
+const layoutModes = files.layout.$extensions.kindling.modes; // ['desktop','tablet','mobile']
+const motionModes = files.motion.$extensions.kindling.modes; // ['default','reduced']
+
+// ---------- helpers ----------
+const cssName = (path) => `--${P}-${path.join('-')}`;
+const hexToRgb = (hex) => { const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const withAlpha = (hex, alpha) => { const a = Math.round(alpha * 255).toString(16).padStart(2, '0'); return hex.slice(0, 7) + a; };
+const isRef = (v) => typeof v === 'string' && /^\{[^}]+\}$/.test(v);
+const refToCss = (v) => `var(${cssName(v.slice(1, -1).split('.'))})`;
+
+/** Deep merge of DTCG trees — collections share top-level groups (Semantic and Layout both have `typography`). */
+function deepMerge(a, b) { const out = { ...a }; for (const [k, v] of Object.entries(b)) { out[k] = v && typeof v === 'object' && !Array.isArray(v) && !('$value' in v) && a[k] && typeof a[k] === 'object' && !('$value' in a[k]) ? deepMerge(a[k], v) : v; } return out; }
+/** Deep-clone a DTCG tree and pick the value for `mode` from $extensions.kindling.modes (preprocessor per mode). */
+function pickMode(tree, mode) {
+  const out = Array.isArray(tree) ? [] : {};
+  for (const [k, v] of Object.entries(tree)) {
+    if (v && typeof v === 'object' && '$value' in v) {
+      const modes = v.$extensions?.kindling?.modes;
+      out[k] = { ...v, $value: modes && mode in modes ? modes[mode] : v.$value };
+    } else if (v && typeof v === 'object') out[k] = pickMode(v, mode);
+    else out[k] = v;
+  }
+  return out;
+}
+
+// ---------- Style Dictionary setup ----------
+StyleDictionary.registerTransform({
+  name: 'kindling/alpha-color',
+  type: 'value',
+  transitive: true,
+  filter: (t) => t.$type === 'color' && t.$value && typeof t.$value === 'object' && 'alpha' in t.$value,
+  transform: (t) => withAlpha(t.$value.base, t.$value.alpha),
+});
+StyleDictionary.registerTransform({
+  name: 'kindling/duration',
+  type: 'value',
+  filter: (t) => t.$type === 'duration',
+  transform: (t) => (typeof t.$value === 'number' ? t.$value + 'ms' : t.$value),
+});
+StyleDictionary.registerTransform({
+  name: 'kindling/bezier',
+  type: 'value',
+  filter: (t) => t.$type === 'cubicBezier',
+  transform: (t) => (Array.isArray(t.$value) ? `cubic-bezier(${t.$value.join(', ')})` : t.$value),
+});
+StyleDictionary.registerTransform({
+  name: 'kindling/name-css',
+  type: 'name',
+  transform: (t) => cssName(t.path),
+});
+StyleDictionary.registerTransformGroup({ name: 'kindling/css', transforms: ['kindling/alpha-color', 'kindling/duration', 'kindling/bezier', 'kindling/name-css'] });
+
+/** Build the resolved token list for one combination of modes (semantic, layout, motion). */
+async function resolveTokens({ semantic = semanticModes[0], layout = layoutModes[0], motion = motionModes[0] } = {}) {
+  const tokens = [pickMode(files.primitives, 'value'), pickMode(files.semantic, semantic), pickMode(files.component, 'value'), pickMode(files.layout, layout), pickMode(files.motion, motion)].reduce(deepMerge, {});
+  delete tokens.$schema; delete tokens.$extensions;
+  const sd = new StyleDictionary({
+    tokens,
+    log: { verbosity: 'silent', warnings: 'disabled' },
+    platforms: { css: { transformGroup: 'kindling/css', files: [] } },
+  });
+  await sd.hasInitialized;
+  const dict = await sd.getPlatformTokens('css');
+  return dict.allTokens;
+}
+
+const collectionOf = (t) => (t.path[0] === 'primitive' ? 'primitives' : t.path[0] === 'button' || t.path[0] === 'icon' || !!files.component[t.path[0]] ? 'component' : files.motion[t.path[0]] ? 'motion' : files.layout[t.path[0]] && !(files.semantic[t.path[0]] && findIn(files.semantic, t.path)) ? 'layout' : 'semantic');
+function findIn(tree, path) { let n = tree; for (const p of path) { n = n?.[p]; if (!n) return false; } return '$value' in n; }
+const fmt = (t) => (typeof t.$value === 'number' ? String(t.$value) : t.$type === 'string' && /\s/.test(t.$value) ? JSON.stringify(t.$value) : t.$value);
+
+// ---------- 1. tokens.css ----------
+async function buildTokensCss() {
+  const base = await resolveTokens();
+  const byCol = { primitives: [], semantic: [], component: [], layout: [], motion: [] };
+  for (const t of base) byCol[collectionOf(t)].push(t);
+  const lines = [];
+  lines.push(`/* Generated by @${P}/tokens — do not edit. Source: Figma "${config.name || 'Kindling'}" → packages/tokens/source/*.json */`);
+  lines.push(`:root {`);
+  lines.push(`  /* primitives (never consumed by components — AGENTS.md R1) */`);
+  for (const t of byCol.primitives) lines.push(`  ${t.name}: ${fmt(t)};`);
+  lines.push(`  /* semantic — ${semanticModes[0]} */`);
+  for (const t of byCol.semantic) lines.push(`  ${t.name}: ${fmt(t)};`);
+  lines.push(`  /* component */`);
+  for (const t of byCol.component) lines.push(`  ${t.name}: ${fmt(t)};`);
+  lines.push(`  /* layout — ${layoutModes[0]} */`);
+  for (const t of byCol.layout) lines.push(`  ${t.name}: ${fmt(t)};`);
+  lines.push(`  /* motion — ${motionModes[0]} */`);
+  for (const t of byCol.motion) lines.push(`  ${t.name}: ${fmt(t)};`);
+  lines.push(`  color-scheme: ${semanticModes[0]};`);
+  lines.push(`}`);
+  // other semantic modes
+  const baseVal = new Map(base.map((t) => [t.name, fmt(t)]));
+  const changed = (all, col) => all.filter((x) => collectionOf(x) === col && baseVal.get(x.name) !== fmt(x));
+  for (const mode of semanticModes.slice(1)) {
+    const all = await resolveTokens({ semantic: mode });
+    lines.push(`\n[data-theme="${mode}"] {`);
+    for (const t of changed(all, 'semantic')) lines.push(`  ${t.name}: ${fmt(t)};`);
+    lines.push(`  color-scheme: ${mode};`);
+    lines.push(`}`);
+  }
+  lines.push(`\n[data-theme="${semanticModes[0]}"] { color-scheme: ${semanticModes[0]}; }`);
+  // devices (layout): mobile-first — desktop is the :root default in the file; media queries follow 10-multidevice
+  const bp = Object.fromEntries(base.filter((t) => t.path[0] === 'layout' && t.path[1] === 'breakpoint').map((t) => [t.path[2], Number(t.$value)]));
+  const ordered = [...layoutModes].sort((a, b) => (bp[a] ?? 0) - (bp[b] ?? 0)); // mobile, tablet, desktop
+  lines.push(`\n[data-device="${layoutModes[0]}"] {`);
+  for (const t of base.filter((x) => collectionOf(x) === 'layout')) lines.push(`  ${t.name}: ${fmt(t)};`);
+  lines.push(`}`);
+  for (const mode of ordered) {
+    if (mode === layoutModes[0]) continue;
+    const all = await resolveTokens({ layout: mode });
+    const min = bp[mode] ?? 0;
+    const max = ordered[ordered.indexOf(mode) + 1] ? bp[ordered[ordered.indexOf(mode) + 1]] - 0.02 : null;
+    const q = max !== null ? `(min-width: ${min}px) and (max-width: ${max}px)` : `(min-width: ${min}px)`;
+    const diff = changed(all, 'layout');
+    lines.push(`\n@media ${q} {\n  :root {`);
+    for (const t of diff) lines.push(`    ${t.name}: ${fmt(t)};`);
+    lines.push(`  }\n}`);
+    lines.push(`[data-device="${mode}"] {`);
+    for (const t of diff) lines.push(`  ${t.name}: ${fmt(t)};`);
+    lines.push(`}`);
+  }
+  // reduced motion
+  for (const mode of motionModes.slice(1)) {
+    const all = await resolveTokens({ motion: mode });
+    lines.push(`\n@media (prefers-reduced-motion: reduce) {\n  :root, [data-motion="reduced"] {`);
+    for (const t of changed(all, 'motion')) lines.push(`    ${t.name}: ${fmt(t)};`);
+    lines.push(`  }\n}`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+// ---------- 2. theme.css (Tailwind v4 @theme) ----------
+async function buildThemeCss() {
+  const base = await resolveTokens();
+  const lines = [`/* Generated by @${P}/tokens — Tailwind v4 theme. Utilities read the CSS custom properties from tokens.css, so modes and devices work unchanged. */`, `@import "./tokens.css";`, `@theme {`];
+  const add = (name, ref) => lines.push(`  ${name}: var(${ref});`);
+  for (const t of base) {
+    const p = t.path;
+    if (p[0] === 'color' && p[1] !== 'shadow') add(`--color-${p.slice(1).join('-')}`, t.name);
+    if (p[0] === 'spacing' && p[1] === 'inline') add(`--spacing-${p[2]}`, t.name);
+    if (p[0] === 'radius' && p.length === 2) add(`--radius-${p[1]}`, t.name);
+    if (p[0] === 'typography' && p[1] === 'family') add(`--font-${p[2]}`, t.name);
+    if (p[0] === 'duration') add(`--duration-${p[1]}`, t.name);
+    if (p[0] === 'easing' || p[0] === 'spring') add(`--ease-${p[0] === 'spring' ? 'spring-' : ''}${p[1]}`, t.name);
+    if (p[0] === 'layout' && p[1] === 'breakpoint' && Number(t.$value) > 0) lines.push(`  --breakpoint-${p[2]}: ${t.$value}px;`);
+  }
+  lines.push(`}`);
+  return lines.join('\n') + '\n';
+}
+
+// ---------- 3. tokens.ts ----------
+async function buildTokensTs() {
+  const base = await resolveTokens();
+  const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+  const tree = {};
+  for (const t of base) {
+    if (t.path[0] === 'primitive') continue; // primitives are not part of the public API (R1)
+    let n = tree; const keys = t.path.map((k) => (/^\d/.test(k) ? '_' + k : camel(k)));
+    for (const k of keys.slice(0, -1)) n = n[k] = n[k] || {};
+    n[keys[keys.length - 1]] = { css: t.name, value: t.$value };
+  }
+  const springs = {};
+  for (const [name, tok] of Object.entries(files.motion.spring || {})) springs[name] = tok.$extensions?.kindling?.spring;
+  const ts = `/* Generated by @${P}/tokens — do not edit. */
+export const prefix = ${JSON.stringify(P)} as const;
+export type Mode = ${semanticModes.map((m) => JSON.stringify(m)).join(' | ')};
+export type Device = ${layoutModes.map((m) => JSON.stringify(m)).join(' | ')};
+/** Token map: every semantic, component, layout and motion token → its CSS custom property name and its ${semanticModes[0]}/${layoutModes[0]}/${motionModes[0]} value. */
+export const tokens = ${JSON.stringify(tree, null, 2)} as const;
+/** Real spring parameters for the @${P}/motion presets (CSS only gets the nearest cubic-bezier, 05 F38d). */
+export const springs = ${JSON.stringify(springs, null, 2)} as const;
+/** cssVar('color.action.primary.default') → 'var(--${P}-color-action-primary-default)'; a fallback can be passed for unitless sizes. */
+export function cssVar(path: string, fallback?: string | number): string {
+  const name = \`--${P}-\${path.replace(/\\./g, '-')}\`;
+  return fallback === undefined ? \`var(\${name})\` : \`var(\${name}, \${fallback})\`;
+}
+/** px('size.component.md', 40) → 'calc(var(--${P}-size-component-md, 40) * 1px)' — size tokens are unitless (05 F26). */
+export function px(path: string, fallback?: number): string {
+  return \`calc(\${cssVar(path, fallback)} * 1px)\`;
+}
+`;
+  return ts;
+}
+
+// ---------- 4. typography.css ----------
+async function buildTypographyCss() {
+  const lines = [`/* Generated by @${P}/tokens — one class per Figma Text Style; sizes/line-heights follow the Layout device tokens via tokens.css. */`];
+  for (const [style, sizes] of Object.entries(files.typography.typography)) {
+    for (const [size, tok] of Object.entries(sizes)) {
+      const v = tok.$value;
+      const ls = isRef(v.letterSpacing) ? `calc(${refToCss(v.letterSpacing)} * 1px)` : `${v.letterSpacing}`;
+      lines.push(`.${P}-type-${style}-${size} {`);
+      lines.push(`  font-family: ${refToCss(v.fontFamily)}, system-ui, sans-serif;`);
+      lines.push(`  font-weight: ${refToCss(v.fontWeight)};`);
+      lines.push(`  font-size: calc(${refToCss(v.fontSize)} / 16 * 1rem);`);
+      lines.push(`  line-height: calc(${refToCss(v.lineHeight)} / 16 * 1rem);`);
+      lines.push(`  letter-spacing: ${ls};`);
+      lines.push(`}`);
+    }
+  }
+  return lines.join('\n') + '\n';
+}
+
+// ---------- 5. effects.css ----------
+function buildEffectsCss() {
+  const lines = [`/* Generated by @${P}/tokens — elevation and blur from Figma Effect Styles (05 §7). Shadow colours are mode-aware via color/shadow/*. */`, `:root {`];
+  for (const [level, tok] of Object.entries(files.effects.elevation)) {
+    const parts = tok.$value.map((s) => `${s.inset ? 'inset ' : ''}${s.offsetX}px ${s.offsetY}px ${s.blur}px ${s.spread}px ${refToCss(s.color)}`);
+    lines.push(`  --${P}-elevation-${level}: ${parts.length ? parts.join(', ') : 'none'};`);
+  }
+  for (const [k, tok] of Object.entries(files.effects.effect.blur)) lines.push(`  --${P}-blur-${k}: ${tok.$value}px;`);
+  lines.push(`}`);
+  for (const level of Object.keys(files.effects.elevation)) lines.push(`.${P}-elevation-${level} { box-shadow: var(--${P}-elevation-${level}); }`);
+  lines.push(`.${P}-blur-sm { filter: blur(var(--${P}-blur-sm)); }`);
+  lines.push(`.${P}-blur-md { backdrop-filter: blur(var(--${P}-blur-md)); -webkit-backdrop-filter: blur(var(--${P}-blur-md)); }`);
+  return lines.join('\n') + '\n';
+}
+
+// ---------- 6. motion.css ----------
+async function buildMotionCss() {
+  const base = await resolveTokens();
+  const reduced = await resolveTokens({ motion: motionModes[1] || motionModes[0] });
+  const m = (all) => all.filter((t) => collectionOf(t) === 'motion');
+  const lines = [`/* Generated by @${P}/tokens — durations in ms, easings as cubic-bezier(); springs carry the nearest curve (05 F38d). */`, `:root {`];
+  for (const t of m(base)) lines.push(`  ${t.name}: ${fmt(t)};`);
+  lines.push(`}`, `@media (prefers-reduced-motion: reduce) {`, `  :root {`);
+  for (const t of m(reduced)) lines.push(`    ${t.name}: ${fmt(t)};`);
+  lines.push(`  }`, `}`);
+  lines.push(`[data-motion="reduced"] {`);
+  for (const t of m(reduced)) lines.push(`  ${t.name}: ${fmt(t)};`);
+  lines.push(`}`);
+  return lines.join('\n') + '\n';
+}
+
+// ---------- run ----------
+const outputs = {
+  'tokens.css': await buildTokensCss(),
+  'theme.css': await buildThemeCss(),
+  'tokens.ts': await buildTokensTs(),
+  'typography.css': await buildTypographyCss(),
+  'effects.css': buildEffectsCss(),
+  'motion.css': await buildMotionCss(),
+};
+const dist = join(pkg, 'dist');
+mkdirSync(dist, { recursive: true });
+let drift = 0;
+for (const [name, content] of Object.entries(outputs)) {
+  const path = join(dist, name);
+  if (check) { const cur = existsSync(path) ? readFileSync(path, 'utf8') : ''; if (cur !== content) { drift++; console.error(`✗ ${name} is out of date — run \`bun run build\` in packages/tokens`); } continue; }
+  writeFileSync(path, content);
+  console.log(`✓ dist/${name} (${content.length} bytes)`);
+}
+if (check) { if (drift) process.exit(1); console.log('✓ dist is up to date'); }

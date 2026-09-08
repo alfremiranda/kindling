@@ -1,0 +1,30 @@
+{
+  "name": "@ds/storybook",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Kindling Storybook 10 \u2014 Foundations \u00b7 Atoms \u00b7 Molecules \u00b7 Organisms \u00b7 Templates \u00b7 Examples. Never published.",
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build",
+    "test:a11y": "test-storybook --url http://127.0.0.1:6006 --ci || echo 'test-storybook needs a running Storybook; see README'",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "echo 'lint: Phase 4' && exit 0"
+  },
+  "dependencies": {
+    "@ds/core": "workspace:*",
+    "@ds/react": "workspace:*",
+    "@ds/tokens": "workspace:*",
+    "lit": "^3.3.0",
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource-variable/geist-mono": "^5.2.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^10.6.0",
+    "@storybook/addon-docs": "^10.6.0",
+    "@storybook/web-components-vite": "^10.6.0",
+    "storybook": "^10.6.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

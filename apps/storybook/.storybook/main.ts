@@ -1,0 +1,17 @@
+import type { StorybookConfig } from '@storybook/web-components-vite';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const config: StorybookConfig = {
+  framework: '@storybook/web-components-vite',
+  stories: ['../stories/**/*.mdx', '../stories/**/*.stories.@(ts|tsx)'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+  // Aliases point at TypeScript source so HMR works without `bun run build` in packages (project rule).
+  viteFinal: async (cfg) => ({
+    ...cfg,
+    resolve: { ...cfg.resolve, alias: { ...(cfg.resolve?.alias as object), '@ds/core': resolve(here, '../../../packages/core/src/index.ts'), '@ds/react': resolve(here, '../../../packages/react/src/index.ts') } },
+  }),
+  typescript: { check: false },
+};
+export default config;
