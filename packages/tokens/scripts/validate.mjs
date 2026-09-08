@@ -69,6 +69,15 @@ for (const col of ['semantic', 'component', 'layout']) for (const t of tokens[co
   }
 }
 
+// ---- 3b. springs (P3-motion D1–D2): bounce in [0,1], paired duration resolves to a duration token ----
+for (const t of tokens.motion.filter((t) => t.$type === 'spring')) {
+  const vals = t.$extensions?.kindling?.modes ? Object.values(t.$extensions.kindling.modes) : [t.$value];
+  for (const v of vals) {
+    if (typeof v?.bounce !== 'number' || v.bounce < 0 || v.bounce > 1) fail(`spring: ${t.path.join('/')} bounce must be a number in [0, 1]`);
+    try { const d = resolve1(v.duration); if (!/^\d+ms$/.test(String(d))) fail(`spring: ${t.path.join('/')} duration "${v.duration}" does not resolve to a duration token`); } catch (e) { fail(`spring: ${t.path.join('/')} — ${e.message}`); }
+  }
+}
+
 // ---- 4. ramp completeness ----
 for (const concept of ['background', 'foreground', 'border']) {
   const steps = tokens.semantic.filter((t) => t.path[0] === 'color' && t.path[1] === concept).map((t) => t.path[2]);

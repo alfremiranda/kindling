@@ -10,7 +10,16 @@ const config: StorybookConfig = {
   // Aliases point at TypeScript source so HMR works without `bun run build` in packages (project rule).
   viteFinal: async (cfg) => ({
     ...cfg,
-    resolve: { ...cfg.resolve, alias: { ...(cfg.resolve?.alias as object), '@ds/core': resolve(here, '../../../packages/core/src/index.ts'), '@ds/react': resolve(here, '../../../packages/react/src/index.ts') } },
+    resolve: {
+      ...cfg.resolve,
+      alias: {
+        ...(cfg.resolve?.alias as object),
+        '@ds/core': resolve(here, '../../../packages/core/src/index.ts'),
+        '@ds/react': resolve(here, '../../../packages/react/src/index.ts'),
+        '@ds/motion/layout': resolve(here, '../../../packages/motion/src/layout.ts'),
+        '@ds/motion': resolve(here, '../../../packages/motion/src/index.ts'),
+      },
+    },
   }),
   typescript: { check: false },
 };

@@ -26,9 +26,10 @@ last_reviewed: 2026-09-08
 
 **Verify (linked machine, session VM):** `bun install` · `bun run test` ✔ · `bun run typecheck` ✔ · `storybook build` ✔ — run from a fast local copy because the mounted folder is too slow for a full install through the bridge; the repo folder itself holds a partial `node_modules` that a native `bun install` reconciles.
 
+**CI first run (2026-09-08):** all three workflows failed on the first push and all three were scaffold bugs, fixed in `fdc39a6`: `build -- --check` forwarded `--check` to `tsc` (now a `build:check` script); changesets `ignore` listed `lumen`, which has no package.json; `url: ${{ }}` inside a YAML flow mapping broke `storybook-deploy.yml`. Two policy changes rode along: npm publish is opt-in behind the repository variable `PUBLISH_PACKAGES=true` (the template ships the placeholder `@ds` scope), and the `a11y` job emits a notice instead of a false green until Phase 4. Second run: ci · release · storybook-deploy all green; Storybook is live at https://alfremiranda.github.io/kindling (public even while the repo is private — Pages on a personal plan has no access control).
+
 ## Designer to-do
 
-1. In the repo folder, natively: `bun install && bun run test && bun run storybook`.
-2. First git commit — the bridge cannot remove `.git/index.lock`, so commits must come from Claude Code or GitHub Desktop (two stale lock files were moved aside as `.git/index.lock.stale*`; delete them). Suggested message: `chore: phase 0–2 — kickoff docs, Figma foundation audit, repo scaffold, first token sync`.
-3. GitHub: create `alfremiranda/kindling` as a **template** repository, public; enable Pages (source: GitHub Actions) for `storybook-deploy`; add `NPM_TOKEN` only when a package is meant to publish.
-4. Decide finding 1 (letter-spacing px vs percent) and glance at findings 2–3 in Figma.
+1. ~~Native install + first commit~~ done — `0e2e3e0`, `e172f2b`, `9149a36`, `fdc39a6` on `alfremiranda/kindling` (private).
+2. GitHub: flip to **public** after a last `git ls-files` glance, tick **Template repository** (Settings → General), add `NPM_TOKEN` only when a package is meant to publish.
+3. Decide finding 1 (letter-spacing px vs percent) and glance at findings 2–3 in Figma.

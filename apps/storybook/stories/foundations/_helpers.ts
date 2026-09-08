@@ -1,7 +1,7 @@
 import { html, type TemplateResult } from 'lit';
-import { tokens, prefix } from '@ds/tokens';
+import { tokens, prefix, springs } from '@ds/tokens';
 
-export { tokens, prefix };
+export { tokens, prefix, springs };
 export const P = prefix;
 type Leaf = { css: string; value: string | number };
 export const isLeaf = (v: unknown): v is Leaf => !!v && typeof v === 'object' && 'css' in (v as object);

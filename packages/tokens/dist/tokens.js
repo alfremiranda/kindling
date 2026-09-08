@@ -1230,28 +1230,46 @@ export const tokens = {
     },
     "spring": {
         "gentle": {
-            "css": "--ds-spring-gentle",
-            "value": "cubic-bezier(0.2, 0, 0, 1)"
+            "duration": {
+                "css": "--ds-spring-gentle-duration",
+                "value": "350ms"
+            },
+            "easing": {
+                "css": "--ds-spring-gentle-easing",
+                "value": "linear(0, 0.2687, 0.6541, 0.9001, 1.0044, 1.0283, 1.0218, 1.0107, 1.0033, 1, 0.9992, 1)"
+            }
         },
         "snappy": {
-            "css": "--ds-spring-snappy",
-            "value": "cubic-bezier(0.2, 0, 0, 1.1)"
+            "duration": {
+                "css": "--ds-spring-snappy-duration",
+                "value": "200ms"
+            },
+            "easing": {
+                "css": "--ds-spring-snappy-easing",
+                "value": "linear(0, 0.7556, 1.1085, 1.0291, 0.9883, 0.9965, 1)"
+            }
         }
     }
 };
-/** Real spring parameters for the @ds/motion presets (CSS only gets the nearest cubic-bezier, 05 F38d). */
+/** Spring pairs for the @ds/motion presets: Motion's spring({ duration, bounce }) form, plus the CSS names of the compiled linear() easing (P3-motion F1–F2). */
 export const springs = {
     "gentle": {
-        "preset": "GENTLE",
         "bounce": 0.25,
-        "stiffness": 120,
-        "damping": 14
+        "duration": 320,
+        "preset": "GENTLE",
+        "css": {
+            "duration": "--ds-spring-gentle-duration",
+            "easing": "--ds-spring-gentle-easing"
+        }
     },
     "snappy": {
-        "preset": "QUICK",
         "bounce": 0.423,
-        "stiffness": 260,
-        "damping": 20
+        "duration": 200,
+        "preset": "QUICK",
+        "css": {
+            "duration": "--ds-spring-snappy-duration",
+            "easing": "--ds-spring-snappy-easing"
+        }
     }
 };
 /** cssVar('color.action.primary.default') → 'var(--ds-color-action-primary-default)'; a fallback can be passed for unitless sizes. */

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@ds/core": "workspace:*",
+    "@ds/motion": "workspace:*",
     "@ds/react": "workspace:*",
     "@ds/tokens": "workspace:*",
     "lit": "^3.3.0",

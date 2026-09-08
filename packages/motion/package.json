@@ -1,12 +1,35 @@
 {
   "name": "@ds/motion",
   "version": "0.1.0",
-  "description": "Kindling motion: duration/easing tokens, WAAPI helpers and Motion presets with reduced-motion handling (09-motion-guide). Filled in Phase 3.",
+  "description": "Kindling motion presets on Motion (motion/mini + spring, WAAPI only): state \u00b7 enter \u00b7 exit \u00b7 emphasis \u00b7 expand \u00b7 collapse \u00b7 overlay \u00b7 indicator \u00b7 sequence \u00b7 skeleton \u00b7 page, plus layout() FLIP behind @ds/motion/layout. Token-driven, reduced-motion contract from 09-motion-guide \u00a74.",
   "license": "MIT",
   "type": "module",
-  "files": ["dist"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit", "test": "vitest run --passWithNoTests", "lint": "echo 'lint: configured in Phase 3' && exit 0" },
-  "dependencies": { "@ds/tokens": "workspace:*", "motion": "^13.0.0" },
-  "devDependencies": { "typescript": "^5.9.0", "vitest": "^5.0.0" }
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "import": "./dist/layout.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "echo 'lint: configured in Phase 3' && exit 0"
+  },
+  "dependencies": {
+    "@ds/tokens": "workspace:*",
+    "motion": "^13.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.0",
+    "happy-dom": "^20.0.0"
+  }
 }

@@ -1231,28 +1231,46 @@ export declare const tokens: {
     };
     readonly spring: {
         readonly gentle: {
-            readonly css: "--ds-spring-gentle";
-            readonly value: "cubic-bezier(0.2, 0, 0, 1)";
+            readonly duration: {
+                readonly css: "--ds-spring-gentle-duration";
+                readonly value: "350ms";
+            };
+            readonly easing: {
+                readonly css: "--ds-spring-gentle-easing";
+                readonly value: "linear(0, 0.2687, 0.6541, 0.9001, 1.0044, 1.0283, 1.0218, 1.0107, 1.0033, 1, 0.9992, 1)";
+            };
         };
         readonly snappy: {
-            readonly css: "--ds-spring-snappy";
-            readonly value: "cubic-bezier(0.2, 0, 0, 1.1)";
+            readonly duration: {
+                readonly css: "--ds-spring-snappy-duration";
+                readonly value: "200ms";
+            };
+            readonly easing: {
+                readonly css: "--ds-spring-snappy-easing";
+                readonly value: "linear(0, 0.7556, 1.1085, 1.0291, 0.9883, 0.9965, 1)";
+            };
         };
     };
 };
-/** Real spring parameters for the @ds/motion presets (CSS only gets the nearest cubic-bezier, 05 F38d). */
+/** Spring pairs for the @ds/motion presets: Motion's spring({ duration, bounce }) form, plus the CSS names of the compiled linear() easing (P3-motion F1–F2). */
 export declare const springs: {
     readonly gentle: {
-        readonly preset: "GENTLE";
         readonly bounce: 0.25;
-        readonly stiffness: 120;
-        readonly damping: 14;
+        readonly duration: 320;
+        readonly preset: "GENTLE";
+        readonly css: {
+            readonly duration: "--ds-spring-gentle-duration";
+            readonly easing: "--ds-spring-gentle-easing";
+        };
     };
     readonly snappy: {
-        readonly preset: "QUICK";
         readonly bounce: 0.423;
-        readonly stiffness: 260;
-        readonly damping: 20;
+        readonly duration: 200;
+        readonly preset: "QUICK";
+        readonly css: {
+            readonly duration: "--ds-spring-snappy-duration";
+            readonly easing: "--ds-spring-snappy-easing";
+        };
     };
 };
 /** cssVar('color.action.primary.default') → 'var(--ds-color-action-primary-default)'; a fallback can be passed for unitless sizes. */

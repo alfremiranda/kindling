@@ -40,7 +40,7 @@ last_reviewed: 2026-09-02
 | `spring/gentle` | Easing (spring) | Figma `GENTLE` preset; code: stiffness 120, damping 20 | linear / instant | drag release, toggles |
 | `spring/snappy` | Easing (spring) | Figma `QUICK` preset; code: stiffness 300, damping 24 | linear / instant | menus, popovers |
 
-- M7. Springs are real Figma tokens now (Easing variables of spring type) and library presets in code (CSS has no spring). The sync records Figma's normalized `bounce` next to the code's stiffness/damping so a designer tuning the spring in Figma Motion and an engineer reading the token see the same thing; in `reduced` mode they resolve to an instant change.
+- M7. Springs are real Figma tokens now (Easing variables of spring type). In code they are `{ bounce, duration }` pairs; the build compiles them to a CSS `linear()` easing + duration so plain transitions get real springs, and the same pair drives Motion's `spring()` in presets (P3-motion F1–F2). The sync records Figma's normalized `bounce` next to the code's stiffness/damping so a designer tuning the spring in Figma Motion and an engineer reading the token see the same thing; in `reduced` mode they resolve to an instant change.
 - M8. Duration scales with distance for moves: a 40 px move uses `fast`, a full-screen sheet uses `slow`. The preset picks; the component does not compute.
 
 ---
@@ -109,8 +109,8 @@ Requirements: free for commercial use with a licence compatible with an MIT temp
 
 | Candidate | Version / date checked | Licence | Vanilla + React | Engine | Springs | Size | Verdict |
 |---|---|---|---|---|---|---|---|
-| **Motion** (motion.dev, formerly Framer Motion) | 13.x, Sep 2026 | MIT | yes (`animate`, `scroll`, `inView`, sequences) + first-class React | hybrid: WAAPI where hardware-accelerable (`opacity`, `transform`, `filter`), JS elsewhere | yes | `animate()` mini ≈ 2.3 kB, full ≈ 18 kB | **Chosen** |
-| GSAP | 3.15, Apr 2026 | Webflow "Standard 'no charge' licence" — free incl. commercial, **not** OSI open source; prohibits use in no-code animation builders competing with Webflow | vanilla; React via `@gsap/react` | JS timeline engine (not WAAPI) | via plugins | ≈ 23 kB core, plugins extra | Excellent, but a proprietary licence inside an MIT template creates friction for adopters and a use restriction the template can't enforce. Documented as a supported swap. |
+| **Motion** (motion.dev, formerly Framer Motion) | 13.x, Sep 2026 | MIT | yes (`animate`, `scroll`, `inView`, sequences) + first-class React | hybrid: WAAPI where hardware-accelerable (`opacity`, `transform`, `filter`), JS elsewhere | yes | `animate()` mini 3.1 kB gzip (4.6 kB with `spring`), full engine 23 kB gzip (measured, P3-motion §1) | **Chosen** |
+| GSAP | 3.15, Apr 2026 | Webflow "Standard 'no charge' licence" — free incl. commercial, **not** OSI open source; prohibits use in no-code animation builders competing with Webflow | vanilla; React via `@gsap/react` | JS timeline engine (not WAAPI) | via plugins | 27.6 kB gzip core (measured), plugins extra | Excellent, but a proprietary licence inside an MIT template creates friction for adopters and a use restriction the template can't enforce. Documented as a supported swap. |
 | anime.js | 4.5, Jun 2026 | MIT | vanilla; no React layer | JS engine (own scheduler, WAAPI adapter in v4) | yes | ≈ 20 kB | Solid MIT alternative; loses on the React layer and on WAAPI-first. Second choice. |
 | Native only (CSS + WAAPI + View Transitions) | — | — | yes | browser | no (CSS `linear()` approximations) | 0 | Used for everything M1 covers; not enough for FLIP, springs, sequences without writing a small engine. |
 | `@formkit/auto-animate` | 0.10, Jul 2026 | MIT | yes | mutation observer + WAAPI | no | 3 kB | Nice for `layout()` only; too narrow to be *the* library. May be used inside the `layout()` preset. |

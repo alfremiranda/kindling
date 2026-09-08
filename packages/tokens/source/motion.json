@@ -201,69 +201,51 @@
   },
   "spring": {
     "gentle": {
-      "$type": "cubicBezier",
-      "$value": [
-        0.2,
-        0,
-        0,
-        1
-      ],
+      "$type": "spring",
+      "$value": {
+        "bounce": 0.25,
+        "duration": "{duration.slow}"
+      },
       "$description": "Spring preset (GENTLE). Code: Motion library spring; reduced = instant.",
       "$extensions": {
         "kindling": {
-          "spring": {
-            "preset": "GENTLE",
-            "bounce": 0.25,
-            "stiffness": 120,
-            "damping": 14
+          "figma": {
+            "spring": "GENTLE"
           },
           "modes": {
-            "default": [
-              0.2,
-              0,
-              0,
-              1
-            ],
-            "reduced": [
-              0,
-              0,
-              1,
-              1
-            ]
+            "default": {
+              "bounce": 0.25,
+              "duration": "{duration.slow}"
+            },
+            "reduced": {
+              "bounce": 0,
+              "duration": "{duration.instant}"
+            }
           }
         }
       }
     },
     "snappy": {
-      "$type": "cubicBezier",
-      "$value": [
-        0.2,
-        0,
-        0,
-        1.1
-      ],
+      "$type": "spring",
+      "$value": {
+        "bounce": 0.423,
+        "duration": "{duration.base}"
+      },
       "$description": "Spring preset (QUICK). Code: Motion library spring; reduced = instant.",
       "$extensions": {
         "kindling": {
-          "spring": {
-            "preset": "QUICK",
-            "bounce": 0.423,
-            "stiffness": 260,
-            "damping": 20
+          "figma": {
+            "spring": "QUICK"
           },
           "modes": {
-            "default": [
-              0.2,
-              0,
-              0,
-              1.1
-            ],
-            "reduced": [
-              0,
-              0,
-              1,
-              1
-            ]
+            "default": {
+              "bounce": 0.423,
+              "duration": "{duration.base}"
+            },
+            "reduced": {
+              "bounce": 0,
+              "duration": "{duration.instant}"
+            }
           }
         }
       }

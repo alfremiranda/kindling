@@ -27,7 +27,10 @@ const primitivePaths = new Set();
 for (const file of inputs) { let inPrim = false; for (const line of readFileSync(file, 'utf8').split('\n')) { if (line.startsWith('#')) { inPrim = line.startsWith('#Primitives|'); continue; } if (inPrim && line.trim()) primitivePaths.add(line.split('|')[0]); } }
 const ref = (s) => { const p = s.slice(1, -1); return '{' + (primitivePaths.has(p) ? 'primitive.' : '') + p.replace(/\//g, '.') + '}'; };
 const round = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
-const SPRING = { GENTLE: { bezier: [0.2, 0, 0, 1], stiffness: 120, damping: 14 }, QUICK: { bezier: [0.2, 0, 0, 1.1], stiffness: 260, damping: 20 }, BOUNCY: { bezier: [0.2, 0, 0, 1.3], stiffness: 300, damping: 12 }, SLOW: { bezier: [0.3, 0, 0, 1], stiffness: 80, damping: 16 } };
+// Springs: Figma stores a preset + bounce (0–1) and no duration (the transition supplies it). Code pairs each preset
+// with a duration token (P3-motion D1); Motion's `spring({ duration, bounce })` and the build's CSS `linear()` read the pair.
+const SPRING_DURATION = { GENTLE: '{duration.slow}', QUICK: '{duration.base}', BOUNCY: '{duration.base}', SLOW: '{duration.deliberate}' };
+const SPRING_REDUCED = { bounce: 0, duration: '{duration.instant}' };
 
 function typeFor(path, kind) {
   if (kind !== 'n') return TYPE[kind];
@@ -42,7 +45,7 @@ function value(kind, path, raw, ext) {
   if (kind === 'n') return Number(raw);
   if (kind === 'b') return raw === 'true';
   if (kind === 't') return Math.round(Number(raw) * 1000) + 'ms';
-  if (kind === 'e') { const e = JSON.parse(raw); if (e.easingFunctionSpring) { const p = SPRING[e.type] || SPRING.GENTLE; ext.spring = { preset: e.type, bounce: round(e.easingFunctionSpring.bounce, 3), stiffness: p.stiffness, damping: p.damping }; return p.bezier; } const b = e.easingFunctionCubicBezier; return [b.x1, b.y1, b.x2, b.y2].map((x) => round(x)); }
+  if (kind === 'e') { const e = JSON.parse(raw); if (e.easingFunctionSpring) { ext.figma = { spring: e.type }; ext.isSpring = true; return { bounce: round(e.easingFunctionSpring.bounce, 3), duration: SPRING_DURATION[e.type] || SPRING_DURATION.GENTLE }; } const b = e.easingFunctionCubicBezier; return [b.x1, b.y1, b.x2, b.y2].map((x) => round(x)); }
   return raw;
 }
 for (const file of inputs) {
@@ -55,7 +58,8 @@ for (const file of inputs) {
     const parts = line.split('|'); const path = parts[0], kind = parts[1]; const vals = parts.slice(2, 2 + modes.length); const desc = parts[2 + modes.length];
     const segs = (col === 'Primitives' ? 'primitive/' + path : path).split('/'); let node = root; for (const s of segs.slice(0, -1)) { node[s] = node[s] || {}; node = node[s]; }
     const ext = {}; const perMode = {}; for (let i = 0; i < modes.length; i++) perMode[modes[i]] = value(kind, path, vals[i], ext);
-    const token = { $type: typeFor(path, kind), $value: perMode[modes[0]] };
+    if (ext.isSpring) { delete ext.isSpring; for (const m of modes) if (Array.isArray(perMode[m])) perMode[m] = { ...SPRING_REDUCED }; }
+    const token = { $type: typeof perMode[modes[0]] === 'object' && 'bounce' in perMode[modes[0]] ? 'spring' : typeFor(path, kind), $value: perMode[modes[0]] };
     if (desc) token.$description = desc;
     if (modes.length > 1) ext.modes = perMode;
     if (Object.keys(ext).length) token.$extensions = { kindling: ext };
