@@ -12,11 +12,14 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: "1.4.2" }
       - run: bun install --frozen-lockfile
+      # Publishing is opt-in: the template ships with the placeholder `@ds` scope, which must never reach npm.
+      # A fork sets its real scope (kickoff skill), then adds the repository variable PUBLISH_PACKAGES=true.
+      # Until then this job only opens the "Version Packages" PR.
       - name: Create release PR or publish
         uses: changesets/action@v1
         with:
           version: bun run version
-          publish: bun run release
+          publish: ${{ vars.PUBLISH_PACKAGES == 'true' && 'bun run release' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
