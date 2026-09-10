@@ -3,3 +3,4 @@
  * Custom events map to `on<PrefixEvent>` props; the wrapper adds nothing visual. Generated in Phase 4.
  */
 export { KINDLING_CORE_VERSION } from '@ds/core';
+export { Icon } from './Icon/Icon.js';
