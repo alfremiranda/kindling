@@ -6,10 +6,12 @@
   --ds-duration-slow: 320ms;
   --ds-duration-deliberate: 480ms;
   --ds-duration-stagger: 30ms;
+  --ds-duration-loop: 1000ms;
   --ds-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --ds-easing-enter: cubic-bezier(0, 0, 0, 1);
   --ds-easing-exit: cubic-bezier(0.3, 0, 1, 1);
   --ds-easing-emphasis: cubic-bezier(0.2, 0, 0, 1.2);
+  --ds-easing-linear: cubic-bezier(0, 0, 1, 1);
   --ds-spring-gentle-duration: 350ms;
   --ds-spring-gentle-easing: linear(0, 0.2687, 0.6541, 0.9001, 1.0044, 1.0283, 1.0218, 1.0107, 1.0033, 1, 0.9992, 1);
   --ds-spring-snappy-duration: 200ms;
@@ -23,10 +25,12 @@
     --ds-duration-slow: 0ms;
     --ds-duration-deliberate: 0ms;
     --ds-duration-stagger: 0ms;
+    --ds-duration-loop: 0ms;
     --ds-easing-standard: cubic-bezier(0, 0, 1, 1);
     --ds-easing-enter: cubic-bezier(0, 0, 1, 1);
     --ds-easing-exit: cubic-bezier(0, 0, 1, 1);
     --ds-easing-emphasis: cubic-bezier(0, 0, 1, 1);
+    --ds-easing-linear: cubic-bezier(0, 0, 1, 1);
     --ds-spring-gentle-duration: 0ms;
     --ds-spring-gentle-easing: linear;
     --ds-spring-snappy-duration: 0ms;
@@ -40,10 +44,12 @@
   --ds-duration-slow: 0ms;
   --ds-duration-deliberate: 0ms;
   --ds-duration-stagger: 0ms;
+  --ds-duration-loop: 0ms;
   --ds-easing-standard: cubic-bezier(0, 0, 1, 1);
   --ds-easing-enter: cubic-bezier(0, 0, 1, 1);
   --ds-easing-exit: cubic-bezier(0, 0, 1, 1);
   --ds-easing-emphasis: cubic-bezier(0, 0, 1, 1);
+  --ds-easing-linear: cubic-bezier(0, 0, 1, 1);
   --ds-spring-gentle-duration: 0ms;
   --ds-spring-gentle-easing: linear;
   --ds-spring-snappy-duration: 0ms;

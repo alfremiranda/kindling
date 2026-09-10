@@ -1210,6 +1210,10 @@ export const tokens = {
     "stagger": {
       "css": "--ds-duration-stagger",
       "value": "30ms"
+    },
+    "loop": {
+      "css": "--ds-duration-loop",
+      "value": "1000ms"
     }
   },
   "easing": {
@@ -1228,6 +1232,10 @@ export const tokens = {
     "emphasis": {
       "css": "--ds-easing-emphasis",
       "value": "cubic-bezier(0.2, 0, 0, 1.2)"
+    },
+    "linear": {
+      "css": "--ds-easing-linear",
+      "value": "cubic-bezier(0, 0, 1, 1)"
     }
   },
   "spring": {

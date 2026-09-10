@@ -103,10 +103,12 @@
   --duration-slow: var(--ds-duration-slow);
   --duration-deliberate: var(--ds-duration-deliberate);
   --duration-stagger: var(--ds-duration-stagger);
+  --duration-loop: var(--ds-duration-loop);
   --ease-standard: var(--ds-easing-standard);
   --ease-enter: var(--ds-easing-enter);
   --ease-exit: var(--ds-easing-exit);
   --ease-emphasis: var(--ds-easing-emphasis);
+  --ease-linear: var(--ds-easing-linear);
   --ease-spring-gentle: var(--ds-spring-gentle-easing);
   --duration-spring-gentle: var(--ds-spring-gentle-duration);
   --ease-spring-snappy: var(--ds-spring-snappy-easing);

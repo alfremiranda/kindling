@@ -87,6 +87,19 @@
           }
         }
       }
+    },
+    "loop": {
+      "$type": "duration",
+      "$value": "1000ms",
+      "$description": "Duration token for continuous looped animation (spinner rotation). UI shows ms, API stores seconds. reduced = 0 (loop stops; static glyph remains, 09 M12).",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": "1000ms",
+            "reduced": "0ms"
+          }
+        }
+      }
     }
   },
   "easing": {
@@ -187,6 +200,34 @@
               0,
               0,
               1.2
+            ],
+            "reduced": [
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "linear": {
+      "$type": "cubicBezier",
+      "$value": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "$description": "Constant-rate easing for continuous rotation (spinners). Same value in both modes; duration/loop stops it under reduced motion.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "default": [
+              0,
+              0,
+              1,
+              1
             ],
             "reduced": [
               0,

@@ -146,7 +146,11 @@ async function buildTokensCss() {
   for (const mode of semanticModes.slice(1)) {
     const all = await resolveTokens({ semantic: mode });
     lines.push(`\n[data-theme="${mode}"] {`);
-    for (const t of changed(all, 'semantic')) lines.push(...css(t));
+    // A component-tier token (e.g. icon/foreground/default) that aliases a semantic one resolves to a
+    // different value per mode too, even though it carries no $extensions.kindling.modes of its own —
+    // Style Dictionary resolves its {alias} reference against this mode's semantic tree. Emit both
+    // collections here, or a component alias silently freezes at its light-mode value in dark mode.
+    for (const t of [...changed(all, 'semantic'), ...changed(all, 'component')]) lines.push(...css(t));
     lines.push(`  color-scheme: ${mode};`);
     lines.push(`}`);
   }

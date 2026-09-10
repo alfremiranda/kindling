@@ -1210,6 +1210,10 @@ export declare const tokens: {
             readonly css: "--ds-duration-stagger";
             readonly value: "30ms";
         };
+        readonly loop: {
+            readonly css: "--ds-duration-loop";
+            readonly value: "1000ms";
+        };
     };
     readonly easing: {
         readonly standard: {
@@ -1227,6 +1231,10 @@ export declare const tokens: {
         readonly emphasis: {
             readonly css: "--ds-easing-emphasis";
             readonly value: "cubic-bezier(0.2, 0, 0, 1.2)";
+        };
+        readonly linear: {
+            readonly css: "--ds-easing-linear";
+            readonly value: "cubic-bezier(0, 0, 1, 1)";
         };
     };
     readonly spring: {
