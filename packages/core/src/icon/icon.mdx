@@ -1,0 +1,91 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as IconStories from './icon.stories';
+
+<Meta of={IconStories} />
+
+# Icon
+
+A single Lucide glyph on a 24-grid, sized by the control that places it and coloured by the text it
+sits next to. The first atom: it composes into Button, Input, Badge and every status pattern.
+
+<Canvas of={IconStories.Playground} />
+<Controls of={IconStories.Playground} />
+
+## Usage
+
+```html
+<ds-icon name="plus" size="lg"></ds-icon>
+```
+
+```tsx
+import { Icon } from '@ds/react';
+
+<Icon name="plus" size="lg" />;
+```
+
+Masters stay at 24px. Every placed instance is resized and bound to `size/icon/<size>` (05 F27b):
+`sm` 16 — in `sm` controls and inline with `body/sm`; `md` 20 — in `md` controls and inline with
+`body/md`; `lg` 24 — in `lg` controls and standalone.
+
+<Story of={IconStories.Small} />
+<Story of={IconStories.Medium} />
+<Story of={IconStories.Large} />
+
+## Loader
+
+`name="loader"` rotates continuously (`duration/loop` + `easing/linear`, native CSS — not a
+`@ds/motion` preset, see icon.spec.json `flags[].native-css-motion`) and stops under
+*prefers-reduced-motion*, leaving the static glyph in place.
+
+<Story of={IconStories.Loader} />
+
+## Props
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `name` | `enum` — one Lucide id per shipped glyph | `plus` | Glyph set = Lucide, MIT. Add a glyph by adding a Figma variant named after the Lucide id. |
+| `size` | `sm · md · lg` | `md` | Code-only — no Figma variant; instances are resized and bound to `size/icon/<size>` on the canvas. |
+| `label` | `string` | `''` (empty) | Accessible name. Empty = decorative. |
+
+## Accessibility
+
+Decorative by default: with no label the SVG is `aria-hidden` and screen readers skip it — the
+adjacent text carries the meaning. With a label it becomes `role="img"` with that `aria-label`
+(WAI-ARIA 1.2 img role); use this only for standalone meaning (a status glyph with no text). It is
+never focusable (SC 2.1.1 is the control's job). Contrast is inherited: a glyph next to body text
+passes because the text does (SC 1.4.11 applies when the icon alone conveys state — then the
+placing component checks ≥ 3:1). The loader respects *prefers-reduced-motion* (SC 2.3.3).
+
+## Content
+
+Names are Lucide ids, not meanings: `trash`, never `delete`; `x`, never `close`. Meaning lives in
+the label or the surrounding text, so one glyph can serve many intents. An icon-only control always
+gets an `aria-label` from its owner; the Icon's own `label` is for standalone status only.
+
+## Do / Don't
+
+**Do**
+- bind every instance to `size/icon/<size>`
+- let colour come from the text beside it
+- pair with a label in buttons; `aria-label` on icon-only controls
+- add glyphs as variants named after the Lucide id
+
+**Don't**
+- resize an instance to 18 or 22 — only the three sizes exist
+- bind the glyph stroke to `size/border/*` (it is not a border)
+- draw custom glyphs at 2px or mix sets in one screen
+- use an icon alone to convey state without ≥ 3:1 contrast
+
+<Story of={IconStories.Overview} />
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).
+
+### 2026-09-09 · v0.1.0 · First build: 22 Lucide glyphs, three sizes, decorative-by-default a11y
+
+First build of Icon: a single Lucide glyph on the 24-grid, three sizes, and an optional `label` for
+standalone status use. Ships with the 22 glyphs in the Figma component set. `loader` spins
+continuously and stops under *prefers-reduced-motion*. Also fixed a dark-mode token bug in
+`packages/tokens/scripts/build.mjs` (a component-tier color alias with no mode block of its own was
+frozen at its light value in dark mode) — see `icon.qa.md` and `CHANGELOG.md` for the full writeup.

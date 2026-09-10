@@ -1,0 +1,241 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Icon",
+  "tag": "ds-icon",
+  "className": "DsIcon",
+  "folder": "icon",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "63:560",
+    "frame": "64:256",
+    "version": "0.1.0",
+    "auditedAt": "2026-09-08T00:00:00Z",
+    "auditScore": 91
+  },
+  "specVersion": "0.1.0",
+  "status": "ready-for-dev",
+  "description": "A single Lucide glyph on a 24-grid, sized by the control that places it and coloured by the text it sits next to. The first atom: it composes into Button, Input, Badge and every status pattern.",
+  "props": [
+    {
+      "name": "name",
+      "type": "enum",
+      "values": ["plus", "minus", "x", "check", "chevron-down", "chevron-up", "chevron-left", "chevron-right", "arrow-left", "arrow-right", "search", "info", "alert-circle", "alert-triangle", "check-circle", "loader", "eye", "calendar", "trash", "external-link", "copy", "more-horizontal"],
+      "default": "plus",
+      "note": "glyph set = Lucide, MIT; add by adding a Figma variant named after the Lucide id",
+      "figmaProperty": "Name"
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "note": "code-only — no Figma variant; instances are resized and bound to size/icon/<size> on the canvas (05 F27b)"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "",
+      "note": "accessible name; empty = decorative"
+    }
+  ],
+  "parts": [],
+  "stateModel": {
+    "variant": { "name": "state", "values": ["default"] },
+    "booleans": []
+  },
+  "matrix": [
+    { "variant": "plus", "state": "default", "figmaNode": "63:443" },
+    { "variant": "minus", "state": "default", "figmaNode": "63:446" },
+    { "variant": "x", "state": "default", "figmaNode": "63:452" },
+    { "variant": "check", "state": "default", "figmaNode": "63:455" },
+    { "variant": "chevron-down", "state": "default", "figmaNode": "63:458" },
+    { "variant": "chevron-up", "state": "default", "figmaNode": "63:461" },
+    { "variant": "chevron-left", "state": "default", "figmaNode": "63:464" },
+    { "variant": "chevron-right", "state": "default", "figmaNode": "63:467" },
+    { "variant": "arrow-left", "state": "default", "figmaNode": "63:473" },
+    { "variant": "arrow-right", "state": "default", "figmaNode": "63:479" },
+    { "variant": "search", "state": "default", "figmaNode": "63:485" },
+    { "variant": "info", "state": "default", "figmaNode": "63:492" },
+    { "variant": "alert-circle", "state": "default", "figmaNode": "63:499" },
+    { "variant": "alert-triangle", "state": "default", "figmaNode": "63:506" },
+    { "variant": "check-circle", "state": "default", "figmaNode": "63:512" },
+    { "variant": "loader", "state": "default", "figmaNode": "63:515" },
+    { "variant": "eye", "state": "default", "figmaNode": "63:521" },
+    { "variant": "calendar", "state": "default", "figmaNode": "63:529" },
+    { "variant": "trash", "state": "default", "figmaNode": "63:538" },
+    { "variant": "external-link", "state": "default", "figmaNode": "63:545" },
+    { "variant": "copy", "state": "default", "figmaNode": "63:551" },
+    { "variant": "more-horizontal", "state": "default", "figmaNode": "63:558" }
+  ],
+  "anatomy": [
+    { "part": "root", "role": "root" },
+    { "part": "glyph", "role": "icon" }
+  ],
+  "tokens": [
+    {
+      "part": "glyph",
+      "property": "foreground",
+      "path": "icon/foreground/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "variant": "lg",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "lg",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "note": "not applicable — Icon renders no text; typography.strategy is set to satisfy the schema only."
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/",
+    "role": "img when label is set; otherwise aria-hidden=\"true\"",
+    "accessibleName": "label prop → aria-label on the svg; decorative icons expose nothing",
+    "requiredAttrs": [
+      "aria-hidden=\"true\" when label is empty",
+      "aria-label = label when label is set"
+    ],
+    "keyboard": [],
+    "focus": { "model": "none" },
+    "reducedMotion": "loader rotation stops; static glyph remains"
+  },
+  "events": [],
+  "behavior": [
+    "renders the Lucide glyph as inline SVG, viewBox 0 0 24 24, stroke 2, round caps/joins; width/height from size/icon/<size> via the internal alias block (R5)",
+    "color: currentColor by default; icon/foreground/default only when the host sets no colour",
+    "name=loader adds a continuous rotation: duration/loop, easing/linear, paused under prefers-reduced-motion",
+    "unknown name renders nothing and logs a dev-only warning; never a broken box"
+  ],
+  "content": {
+    "note": "glyph set = Lucide, MIT; 22 shipped; add by adding a variant named after the Lucide id. Source: https://lucide.dev/icons/"
+  },
+  "motion": [],
+  "links": {
+    "storybook": "pending",
+    "source": "packages/core/src/icon/ds-icon.ts (pending)",
+    "codeConnect": "not mapped"
+  },
+  "flags": [
+    {
+      "severity": "info",
+      "code": "primitive-justified",
+      "detail": "glyph stroke width = 2 (Lucide literal, F27c) — hardcoded by design, not a border; never size/border/*."
+    },
+    {
+      "severity": "info",
+      "code": "code-only-props",
+      "detail": "size and label have no Figma property by design (F27b); this is not a spec conflict."
+    },
+    {
+      "severity": "info",
+      "code": "icon-set-subset",
+      "detail": "22 of ~1500 Lucide glyphs shipped; the kickoff interview can replace the set (icons: lucide|phosphor|custom)."
+    },
+    {
+      "severity": "info",
+      "code": "chrome-not-kit",
+      "detail": "figma-specsheet AUDIT ran clean (score 91, 0 blockers) on 2026-09-08. The handoff frame's chrome was then reverted to hand-built plain-text sections to match Button's current style, per designer preference (2026-09-09) — this is a deliberate visual choice, not an unaudited handoff."
+    },
+    {
+      "severity": "info",
+      "code": "native-css-motion",
+      "detail": "duration/loop and easing/linear did not exist until this build (2026-09-09) — added to the Motion collection in Figma and synced. The loader's continuous rotation is implemented as a native CSS @keyframes animation reading those two tokens directly; it is not a @ds/motion preset (09 M1/M2 — a single-element, non-orchestrated loop is native-first territory, not sequencing/layout/spring/scroll-linked work the library is for)."
+    },
+    {
+      "severity": "info",
+      "code": "token-pipeline-fix",
+      "detail": "Writing icon-a11y-3 (standalone contrast) surfaced a real bug in packages/tokens/scripts/build.mjs: the dark-mode diff in buildTokensCss() only ever emitted changed 'semantic' tokens, so a component-tier alias with no $extensions.kindling.modes of its own (icon/foreground/default \u2192 color/foreground/default) froze at its light value in dark mode \u2014 #2e3134 on a #1e1f22 background is 1.26:1, failing SC 1.4.11 outright. Fixed at the source (2026-09-09): the dark block now also emits changed 'component' tokens, since Style Dictionary already resolves the {alias} correctly per mode \u2014 the bug was only in which collections got written out. This affects every component-tier token that aliases a semantic one, not just Icon; rebuilt and re-validated (0 failures) on both the cloud checkout and the Mac repo."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "a11y-pattern-unclear",
+      "where": "a11y.pattern",
+      "question": "Icon's accessible-name behaviour follows the APG 'Accessible Name and Description' practice page (.../apg/practices/names-and-descriptions/), which is the correct real-world reference — but component-spec.schema.json's a11y.pattern regex only accepted .../apg/patterns/... URLs, since Icon has no interactive APG pattern of its own. How should this be resolved?",
+      "options": [
+        "Widen the schema regex to also accept /apg/practices/ URLs (recommended — every non-interactive atom, e.g. Badge/Avatar, will hit this same wall)",
+        "Keep the schema as-is and treat this one field as a documented, permanent schema exception for Icon",
+        "Point a11y.pattern at a generic image/decorative-icon APG pattern URL instead, even though none matches Icon's behaviour exactly"
+      ],
+      "resolved": {
+        "by": "designer",
+        "answer": "Widen the schema regex to also accept /apg/practices/ URLs (recommended — every non-interactive atom, e.g. Badge/Avatar, will hit this same wall)",
+        "at": "2026-09-09T00:00:00Z"
+      }
+    }
+  ],
+  "storyPlan": [
+    { "name": "Playground", "kind": "playground" },
+    { "name": "Small", "kind": "size", "args": { "size": "sm" } },
+    { "name": "Medium", "kind": "size", "args": { "size": "md" } },
+    { "name": "Large", "kind": "size", "args": { "size": "lg" } },
+    { "name": "Loader", "kind": "composition", "args": { "name": "loader" } },
+    { "name": "Overview", "kind": "overview" }
+  ],
+  "acOutline": [
+    { "section": "building", "id": "icon-bld-1", "source": "matrix · tokens · 05 F3", "hint": "every glyph × size × mode renders from size/icon/<size> and icon/foreground/default" },
+    { "section": "building", "id": "icon-bld-2", "source": "props[].default", "hint": "no props given → name=plus, size=md, label=\"\"" },
+    { "section": "interaction", "id": "icon-int-1", "source": "stateModel · 06 States", "hint": "Not applicable — Icon has no interaction states of its own; the placing control owns hover/focus/active/disabled" },
+    { "section": "transition", "id": "icon-trn-1", "source": "motion", "hint": "name=loader rotates continuously on duration/loop + easing/linear; pauses under prefers-reduced-motion" },
+    { "section": "responsive", "id": "icon-rsp-1", "source": "responsive", "hint": "Not applicable — no per-device differences documented" },
+    { "section": "accessibility", "id": "icon-a11y-1", "source": "a11y · SC 4.1.2", "hint": "role and accessible name computed per a11y.role/accessibleName" },
+    { "section": "accessibility", "id": "icon-a11y-2", "source": "a11y.role", "hint": "decorative by default: aria-hidden=\"true\" when label is empty" },
+    { "section": "accessibility", "id": "icon-a11y-3", "source": "tokens · SC 1.4.11", "hint": "standalone fallback (icon/foreground/default → color/foreground/default) meets 3:1 non-text contrast against background/default in both modes" },
+    { "section": "content", "id": "icon-cnt-1", "source": "behavior", "hint": "an unknown name renders nothing and logs a dev-only warning; never a broken box" },
+    { "section": "composition", "id": "icon-cmp-1", "source": "behavior · description", "hint": "composes into Button, Input, Badge and status patterns; size and colour are inherited from the placing component, never set standalone" }
+  ]
+}
