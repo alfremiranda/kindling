@@ -176,7 +176,7 @@
       "additionalProperties": false,
       "required": ["pattern", "role", "accessibleName", "keyboard", "focus"],
       "properties": {
-        "pattern": { "type": "string", "pattern": "^https://www\\.w3\\.org/WAI/ARIA/apg/patterns/.+" },
+        "pattern": { "type": "string", "pattern": "^https://www\\.w3\\.org/WAI/ARIA/apg/(patterns|practices)/.+" },
         "role": { "type": "string" },
         "accessibleName": { "type": "string" },
         "requiredAttrs": { "type": "array", "items": { "type": "string" } },
