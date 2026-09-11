@@ -2,17 +2,18 @@ import { LitElement, css, html, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 /**
- * `<ds-doc-section>` — a titled block of prose: an `h2` and the slotted body under it. The
- * quiet counterpart to Foundations' `section()` (apps/storybook/stories/foundations/_helpers.ts) —
- * no border, no background, no card. A component docs page is a reference scanned while building
- * something else, not a destination like Foundations; the Canvas and Controls are the real
- * content, so this primitive stays out of their way.
+ * `<ds-doc-section>` — a titled block: an `h2` and the slotted body under it. No border, no
+ * background, no card. Used for both component docs pages (a prose paragraph as the body) and,
+ * since 03 §3's Foundations migration, Foundations pages (a wide grid or table as the body) —
+ * the body is not assumed to be prose, so nothing here constrains its width. A component that
+ * wants prose measure (icon.mdx's sections) gets it from the page's own max-width, same as
+ * Foundations always has.
  *
  * @element ds-doc-section
  *
  * @attr {string} heading - the h2 text, e.g. "Accessibility". Omit for an unheaded block.
  *
- * @slot - the body prose.
+ * @slot - the body: prose, a grid, a table, whatever the section holds.
  */
 export class DsDocSection extends LitElement {
   static readonly tagName = 'ds-doc-section';
@@ -33,11 +34,13 @@ export class DsDocSection extends LitElement {
       line-height: calc(var(--ds-typography-line-height-heading-md, 28) / 16 * 1rem);
     }
 
-    /* Body prose: style the slot directly (inheriting properties reach bare text and any
-       wrapped element alike), not ::slotted() — see ds-doc-hero for why. */
+    /* Body: style the slot directly (inheriting properties reach bare text and any wrapped
+       element alike), not ::slotted() — see ds-doc-hero for why. No max-width here: the body
+       is not assumed to be prose (Foundations' grids and tables need the full column width);
+       a consumer that wants a prose measure sets it on its own content, same as _helpers.ts's
+       .k-section h2 + p always did rather than the section wrapper itself. */
     slot:not([name]) {
       display: block;
-      max-width: 80ch;
       color: var(--ds-color-foreground-default);
       font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
       font-weight: var(--ds-typography-weight-body-md);
