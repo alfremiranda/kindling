@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "storybook dev -p 6006",
     "build": "storybook build",
-    "test:a11y": "echo 'Phase 4: @storybook/test-runner + axe (12 C20-C27)' && exit 0",
+    "test": "storybook build --quiet -o storybook-static && start-server-and-test \"http-server storybook-static -p 6007 -s\" http://127.0.0.1:6007 \"test-storybook --url http://127.0.0.1:6007 --ci\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo 'lint: Phase 4' && exit 0"
   },
@@ -22,9 +22,13 @@
     "@fontsource-variable/geist-mono": "^5.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@storybook/addon-a11y": "^10.6.0",
     "@storybook/addon-docs": "^10.6.0",
+    "@storybook/test-runner": "^0.24.5",
     "@storybook/web-components-vite": "^10.6.0",
+    "http-server": "^14.1.1",
+    "start-server-and-test": "^3.0.12",
     "storybook": "^10.6.0",
     "typescript": "^5.9.0",
     "vite": "^7.0.0"

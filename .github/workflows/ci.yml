@@ -25,7 +25,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build --filter='./packages/*'
       - run: bun run typecheck
-      - run: bun run test
+      - run: bun run test --filter='./packages/*'
   storybook:
     name: storybook · build + stories present (12 S1–S11)
     runs-on: ubuntu-latest
@@ -39,9 +39,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: storybook-static, path: apps/storybook/storybook-static }
   a11y:
+    # Scoped narrow (12 C20-C27's "ci" items only): renders without throwing, axe clean per
+    # story via @storybook/addon-a11y's own test integration. No custom postVisit hooks --
+    # @storybook/test-runner's config-file loading is currently broken against this Storybook
+    # 10 project (Storybook's serverRequire calls node:module.register() unconditionally when
+    # loading any .storybook/test-runner.{js,ts}, which Jest's sandboxed runtime hard-rejects;
+    # confirmed with an empty config file of either extension, not specific to what the config
+    # contains -- see storybookjs/storybook#35336). No console-error or slot-assignment check
+    # here as a result -- revisit once that's fixed upstream, or via @storybook/addon-vitest,
+    # which sidesteps Jest (and this bug) entirely by running through Vite's own module system.
     name: a11y · axe on every story (08 §3, 12 C20–C27)
     runs-on: ubuntu-latest
     needs: storybook
     steps:
-      # Placeholder until Phase 4 wires @storybook/test-runner + axe. Emits a notice instead of a false green.
-      - run: echo "::notice title=a11y::Story-level axe checks land in Phase 4 (12 C20–C27). Nothing was tested here yet."
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: "1.4.2" }
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run --filter @ds/storybook test
