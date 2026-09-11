@@ -197,6 +197,7 @@ Overview        ← full matrix variants × sizes × states, both modes
 - N11. `Playground` first, `Overview` last, always.
 - N12. Story exports in code are PascalCase of the story name: `export const WithIcon`.
 - N13. Real content in every story except Playground (01-principles U10).
+- N13a. Docs is generated from `<name>.mdx`, never from a CSF `tags: ['autodocs']`. The two conflict — a CSF file tagged `autodocs` while an `.mdx` for the same stories also declares `<Meta of={...}/>` makes Storybook refuse to index the whole project, not just that component. `<name>.mdx` is required because Docs must carry purpose, usage, do/don't, a props table, an a11y summary and the mini log (06 §4, DoD C17) — autodocs cannot produce any of that from a CSF file alone.
 
 ---
 
