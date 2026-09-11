@@ -64,19 +64,22 @@ import { Icon } from '@ds/react';
   gets an <code>aria-label</code> from its owner; the Icon's own <code>label</code> is for standalone status only.
 </ds-doc-section>
 
-## Do / Don't
-
-**Do**
-- bind every instance to `size/icon/<size>`
-- let colour come from the text beside it
-- pair with a label in buttons; `aria-label` on icon-only controls
-- add glyphs as variants named after the Lucide id
-
-**Don't**
-- resize an instance to 18 or 22 — only the three sizes exist
-- bind the glyph stroke to `size/border/*` (it is not a border)
-- draw custom glyphs at 2px or mix sets in one screen
-- use an icon alone to convey state without ≥ 3:1 contrast
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>bind every instance to <code>size/icon/&lt;size&gt;</code></li>
+      <li>let colour come from the text beside it</li>
+      <li>pair with a label in buttons; <code>aria-label</code> on icon-only controls</li>
+      <li>add glyphs as variants named after the Lucide id</li>
+    </ul>
+    <ul slot="dont">
+      <li>resize an instance to 18 or 22 — only the three sizes exist</li>
+      <li>bind the glyph stroke to <code>size/border/*</code> (it is not a border)</li>
+      <li>draw custom glyphs at 2px or mix sets in one screen</li>
+      <li>use an icon alone to convey state without ≥ 3:1 contrast</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
 
 <Story of={IconStories.Overview} />
 
