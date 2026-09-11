@@ -1,12 +1,16 @@
 import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
 import * as IconStories from './icon.stories';
+import '@ds/docs-kit';
 
 <Meta of={IconStories} />
 
-# Icon
-
-A single Lucide glyph on a 24-grid, sized by the control that places it and coloured by the text it
-sits next to. The first atom: it composes into Button, Input, Badge and every status pattern.
+<ds-doc-hero eyebrow="Atoms" heading="Icon">
+  A single Lucide glyph on a 24-grid, sized by the control that places it and coloured by the text
+  it sits next to. The first atom: it composes into Button, Input, Badge and every status pattern.
+  <span slot="meta">Spec 0.1.0</span>
+  <span slot="meta">Figma 63:560</span>
+  <span slot="meta">22 glyphs</span>
+</ds-doc-hero>
 
 <Canvas of={IconStories.Playground} />
 <Controls of={IconStories.Playground} />
@@ -82,10 +86,6 @@ gets an `aria-label` from its owner; the Icon's own `label` is for standalone st
 
 Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).
 
-### 2026-09-09 · v0.1.0 · First build: 22 Lucide glyphs, three sizes, decorative-by-default a11y
-
-First build of Icon: a single Lucide glyph on the 24-grid, three sizes, and an optional `label` for
-standalone status use. Ships with the 22 glyphs in the Figma component set. `loader` spins
-continuously and stops under *prefers-reduced-motion*. Also fixed a dark-mode token bug in
-`packages/tokens/scripts/build.mjs` (a component-tier color alias with no mode block of its own was
-frozen at its light value in dark mode) — see `icon.qa.md` and `CHANGELOG.md` for the full writeup.
+{/* Entries used to be re-typed here too — one source of truth now, this pointer. A `ds-doc-changelog`
+    that reads CHANGELOG.md directly (so this section is never stale) is deferred until docs-kit
+    has more than one primitive — see .changeset/docs-kit-hero-and-icon-atoms.md. */}
