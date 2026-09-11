@@ -8,7 +8,8 @@ import { ICON_NAMES } from '@ds/core';
  * per size, one composition story for the loader, Overview last. No "Size …" / "State …" prefixes.
  */
 const meta: Meta = {
-  title: 'Components/Icon',
+  // Storybook title = atomic layer + component (03 §3): icon.spec.json layer = "atom".
+  title: 'Atoms/Icon',
   component: 'ds-icon',
   argTypes: {
     name: {
