@@ -15,11 +15,15 @@ import '@ds/docs-kit';
 <Canvas of={IconStories.Playground} />
 <Controls of={IconStories.Playground} />
 
-## Usage
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
 
 ```html
 <ds-icon name="plus" size="lg"></ds-icon>
 ```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
 
 ```tsx
 import { Icon } from '@ds/react';
@@ -27,44 +31,38 @@ import { Icon } from '@ds/react';
 <Icon name="plus" size="lg" />;
 ```
 
-Masters stay at 24px. Every placed instance is resized and bound to `size/icon/<size>` (05 F27b):
-`sm` 16 — in `sm` controls and inline with `body/sm`; `md` 20 — in `md` controls and inline with
-`body/md`; `lg` 24 — in `lg` controls and standalone.
+  </ds-doc-code>
+  Masters stay at 24px. Every placed instance is resized and bound to <code>size/icon/&lt;size&gt;</code> (05 F27b):
+  <code>sm</code> 16 — in <code>sm</code> controls and inline with <code>body/sm</code>; <code>md</code> 20 — in <code>md</code> controls and inline with
+  <code>body/md</code>; <code>lg</code> 24 — in <code>lg</code> controls and standalone.
+</ds-doc-section>
 
 <Story of={IconStories.Small} />
 <Story of={IconStories.Medium} />
 <Story of={IconStories.Large} />
 
-## Loader
-
-`name="loader"` rotates continuously (`duration/loop` + `easing/linear`, native CSS — not a
-`@ds/motion` preset, see icon.spec.json `flags[].native-css-motion`) and stops under
-*prefers-reduced-motion*, leaving the static glyph in place.
+<ds-doc-section id="loader" heading="Loader">
+  <code>name="loader"</code> rotates continuously (<code>duration/loop</code> + <code>easing/linear</code>, native CSS — not a
+  <code>@ds/motion</code> preset, see icon.spec.json <code>flags[].native-css-motion</code>) and stops under
+  <em>prefers-reduced-motion</em>, leaving the static glyph in place.
+</ds-doc-section>
 
 <Story of={IconStories.Loader} />
 
-## Props
+<ds-doc-section id="accessibility" heading="Accessibility">
+  Decorative by default: with no label the SVG is <code>aria-hidden</code> and screen readers skip it — the
+  adjacent text carries the meaning. With a label it becomes <code>role="img"</code> with that <code>aria-label</code>
+  (WAI-ARIA 1.2 img role); use this only for standalone meaning (a status glyph with no text). It is
+  never focusable (SC 2.1.1 is the control's job). Contrast is inherited: a glyph next to body text
+  passes because the text does (SC 1.4.11 applies when the icon alone conveys state — then the
+  placing component checks ≥ 3:1). The loader respects <em>prefers-reduced-motion</em> (SC 2.3.3).
+</ds-doc-section>
 
-| Prop | Type | Default | Notes |
-|---|---|---|---|
-| `name` | `enum` — one Lucide id per shipped glyph | `plus` | Glyph set = Lucide, MIT. Add a glyph by adding a Figma variant named after the Lucide id. |
-| `size` | `sm · md · lg` | `md` | Code-only — no Figma variant; instances are resized and bound to `size/icon/<size>` on the canvas. |
-| `label` | `string` | `''` (empty) | Accessible name. Empty = decorative. |
-
-## Accessibility
-
-Decorative by default: with no label the SVG is `aria-hidden` and screen readers skip it — the
-adjacent text carries the meaning. With a label it becomes `role="img"` with that `aria-label`
-(WAI-ARIA 1.2 img role); use this only for standalone meaning (a status glyph with no text). It is
-never focusable (SC 2.1.1 is the control's job). Contrast is inherited: a glyph next to body text
-passes because the text does (SC 1.4.11 applies when the icon alone conveys state — then the
-placing component checks ≥ 3:1). The loader respects *prefers-reduced-motion* (SC 2.3.3).
-
-## Content
-
-Names are Lucide ids, not meanings: `trash`, never `delete`; `x`, never `close`. Meaning lives in
-the label or the surrounding text, so one glyph can serve many intents. An icon-only control always
-gets an `aria-label` from its owner; the Icon's own `label` is for standalone status only.
+<ds-doc-section id="content" heading="Content">
+  Names are Lucide ids, not meanings: <code>trash</code>, never <code>delete</code>; <code>x</code>, never <code>close</code>. Meaning lives in
+  the label or the surrounding text, so one glyph can serve many intents. An icon-only control always
+  gets an <code>aria-label</code> from its owner; the Icon's own <code>label</code> is for standalone status only.
+</ds-doc-section>
 
 ## Do / Don't
 
