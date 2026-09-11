@@ -4,3 +4,4 @@
  */
 export { DsDocHero } from './hero/ds-doc-hero.js';
 export { DsDocSection } from './section/ds-doc-section.js';
+export { DsDocTable } from './table/ds-doc-table.js';

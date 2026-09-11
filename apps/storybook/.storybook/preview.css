@@ -13,6 +13,10 @@ body { font-family: var(--ds-typography-family-sans), system-ui, sans-serif; mar
 .sbdocs.sbdocs-content { max-width: 1280px; }
 .sbdocs.sbdocs-content :is(h1, h2, h3, h4, p, li, td, th) { font-family: var(--ds-typography-family-sans), system-ui, sans-serif; color: inherit; }
 .sbdocs.sbdocs-content :is(h1, h2, h3) { color: var(--ds-color-foreground-strong); border-bottom: 0; }
+/* Table cells: any <table> on a Docs page needs this, ds-doc-table included — ::slotted() cannot
+   reach cells nested inside a slotted table, so this is the one place it can live. */
+.sbdocs.sbdocs-content :is(td, th) { text-align: left; padding: 10px 12px; border-bottom: calc(var(--ds-size-border-default) * 1px) solid var(--ds-color-border-subtle); }
+.sbdocs.sbdocs-content th { color: var(--ds-color-foreground-subtle); font-weight: 500; }
 .sbdocs.sbdocs-content a { color: var(--ds-color-action-primary-default); }
 .sbdocs.sbdocs-content :is(code, pre) { font-family: var(--ds-typography-family-mono), ui-monospace, monospace; }
 .sbdocs.sbdocs-content code:not(pre code) { background: var(--ds-color-background-muted); color: var(--ds-color-foreground-muted); border: 0; }
