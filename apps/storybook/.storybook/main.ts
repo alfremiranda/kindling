@@ -23,6 +23,7 @@ const config: StorybookConfig = {
         '@ds/react': resolve(here, '../../../packages/react/src/index.ts'),
         '@ds/motion/layout': resolve(here, '../../../packages/motion/src/layout.ts'),
         '@ds/motion': resolve(here, '../../../packages/motion/src/index.ts'),
+        '@ds/docs-kit': resolve(here, '../../../packages/docs-kit/src/index.ts'),
       },
     },
   }),

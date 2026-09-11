@@ -15,6 +15,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@ds/core": "workspace:*",
+        "@ds/docs-kit": "workspace:*",
         "@ds/motion": "workspace:*",
         "@ds/react": "workspace:*",
         "@ds/tokens": "workspace:*",
@@ -35,6 +36,7 @@
       "name": "@ds/core",
       "version": "0.1.0",
       "dependencies": {
+        "@ds/docs-kit": "workspace:*",
         "@ds/tokens": "workspace:*",
         "lit": "^3.3.0",
       },
@@ -42,6 +44,19 @@
         "@storybook/web-components-vite": "^10.6.0",
         "@types/node": "^26.5.0",
         "axe-core": "^4.13.0",
+        "happy-dom": "^20.14.0",
+        "typescript": "^5.9.0",
+        "vitest": "^5.0.0",
+      },
+    },
+    "packages/docs-kit": {
+      "name": "@ds/docs-kit",
+      "version": "0.1.0",
+      "dependencies": {
+        "@ds/tokens": "workspace:*",
+        "lit": "^3.3.0",
+      },
+      "devDependencies": {
         "happy-dom": "^20.14.0",
         "typescript": "^5.9.0",
         "vitest": "^5.0.0",
@@ -138,6 +153,8 @@
     "@changesets/write": ["@changesets/write@0.4.0", "", { "dependencies": { "@changesets/types": "^6.1.0", "fs-extra": "^7.0.1", "human-id": "^4.1.1", "prettier": "^2.7.1" } }, "sha512-CdTLvIOPiCNuH71pyDu3rA+Q0n65cmAbXnwWH84rKGiFumFzkmHNT8KHTMEchcxN+Kl8I54xGUhJ7l3E7X396Q=="],
 
     "@ds/core": ["@ds/core@workspace:packages/core"],
+
+    "@ds/docs-kit": ["@ds/docs-kit@workspace:packages/docs-kit"],
 
     "@ds/motion": ["@ds/motion@workspace:packages/motion"],
 
