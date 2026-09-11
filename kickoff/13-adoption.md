@@ -68,6 +68,7 @@ The product already has code, probably its own CSS, maybe a Figma file. Kindling
 - A3. The product repo is never edited by the design-system agent except through the `legacy-map.css` and the install steps the designer approves. Product screens are the product team's (or the product agent's) work; the design system ships components and tokens.
 - A4. Tailwind: the product can keep its own Tailwind config; `theme.css` from `@<prefix>/tokens` is imported *additively* (Tailwind v4 `@theme` merges), so Kindling utilities exist beside the old ones until the old ones are removed.
 - A5. Two Figma files (old + Kindling) are acceptable during migration; the Kindling file is the source of truth for anything already migrated, and `sync-figma-tokens` reads only the Kindling file.
+- A6. **Known gap:** `@<prefix>/core`'s `package.json` publishes `"files": ["dist"]`, and `tsc` cannot compile `.mdx` — so `bun add @<prefix>/core` (step 3) does not bring a component's docs page with it, only the Lit component and its Storybook stories (which `tsc` does compile into `dist/`, `.stories.ts` being plain TypeScript). Every `.mdx` currently only works because Kindling's own Storybook reads it straight from workspace `src/`. Not fixed yet — the adopting team gets the component and its stories, not its Docs page, until this is.
 
 ---
 
