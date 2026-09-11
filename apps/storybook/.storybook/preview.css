@@ -3,6 +3,14 @@ html { background: var(--ds-color-background-default); color: var(--ds-color-for
 body { font-family: var(--ds-typography-family-sans), system-ui, sans-serif; margin: 0; }
 .sb-show-main { padding: 0 !important; }
 
+/* Prose measure: SC 1.4.8 caps line length at 80ch for AAA; 65-75ch is the typographic
+   convention — 70ch lands inside both. Flowing text only (p, li); tables, grids, cards and code
+   blocks aren't prose and keep the full column. Global, not .sbdocs-scoped: Foundations'
+   section() note (_helpers.ts's .k-note) renders in plain story view, not wrapped in
+   .sbdocs-content, so a docs-only rule would miss it. Cannot reach a component's own shadow DOM
+   either way — this only ever matches light-DOM p/li, which is exactly the prose it's for. */
+p, li { max-width: 70ch; }
+
 /* Docs pages (MDX + autodocs) use Storybook's own light theme by default; re-skin the wrapper with tokens so
    the Mode toolbar applies there too. Only chrome is touched — story canvases inside docs already use tokens. */
 .sbdocs.sbdocs-wrapper {

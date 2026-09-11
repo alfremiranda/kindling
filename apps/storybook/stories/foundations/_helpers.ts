@@ -27,7 +27,7 @@ export const pathOf = (css: string) => css.replace(`--${P}-`, '').replace(/-/g, 
  */
 export const styles = html`<style>
   .k-page { display: grid; gap: calc(var(--${P}-spacing-stack-xl) * 1px); padding: calc(var(--${P}-spacing-inset-lg) * 1px) calc(var(--${P}-layout-gutter) * 1px) calc(var(--${P}-spacing-stack-xl) * 2px); max-width: 1280px; color: var(--${P}-color-foreground-default); }
-  .k-note { margin: 0; max-width: 80ch; color: var(--${P}-color-foreground-muted); }
+  .k-note { margin: 0; color: var(--${P}-color-foreground-muted); }
   .k-grid { display: grid; gap: calc(var(--${P}-spacing-inline-md) * 1px); grid-template-columns: repeat(auto-fill, minmax(var(--k-col, 160px), 1fr)); align-items: start; }
   .k-row { display: flex; flex-wrap: wrap; gap: calc(var(--${P}-spacing-inline-md) * 1px); align-items: flex-end; }
   .k-card { display: grid; gap: calc(var(--${P}-spacing-stack-xs) * 1px); padding: calc(var(--${P}-spacing-inset-sm) * 1px); border-radius: calc(var(--${P}-radius-container) * 1px); background: var(--${P}-color-background-default); border: calc(var(--${P}-size-border-default) * 1px) solid var(--${P}-color-border-subtle); }
