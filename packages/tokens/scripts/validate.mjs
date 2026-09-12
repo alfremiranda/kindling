@@ -92,8 +92,14 @@ const semModes = F.semantic.$extensions.kindling.modes;
 const colorIn = (path, mode) => { const t = byPath.get(path); if (!t) return null; const v = t.$extensions?.kindling?.modes?.[mode] ?? t.$value; const r = resolve1(v); return typeof r === 'string' ? r : null; };
 const pair = (fg, bg, min, rule, mode, severity = 'fail') => { const a = colorIn(fg, mode), b = colorIn(bg, mode); if (!a || !b) return; const c = contrast(a, b); if (c < min) (severity === 'fail' ? fail : warn)(`contrast [${mode}] ${fg.replace(/\./g, '/')} on ${bg.replace(/\./g, '/')} = ${c.toFixed(2)}:1 < ${min}:1 (${rule})`); };
 for (const mode of semModes) {
-  for (const fg of ['default', 'strong', 'muted']) for (const bg of ['default', 'subtle', 'muted']) pair(`color.foreground.${fg}`, `color.background.${bg}`, 4.5, 'F10', mode);
-  pair('color.foreground.subtle', 'color.background.default', 4.5, 'F11', mode);
+  // F10/F11: every same-mode foreground emphasis step against every same-mode background it's
+  // permitted to sit on -- subtle was previously only checked against background/default (F11),
+  // never against background/subtle or background/muted, which is exactly the gap that let
+  // foreground/subtle on background/subtle ship unvalidated at 4.32:1 (a real semantic pairing,
+  // not a demo artifact -- see kickoff/CHANGELOG.md). background/strong and background/inverse
+  // stay separate, narrower checks (F12): the ramp deliberately doesn't promise subtle/muted text
+  // reads on a strong or inverse surface.
+  for (const fg of ['default', 'strong', 'muted', 'subtle']) for (const bg of ['default', 'subtle', 'muted']) pair(`color.foreground.${fg}`, `color.background.${bg}`, 4.5, 'F10', mode);
   pair('color.foreground.default', 'color.background.strong', 4.5, 'F12', mode); pair('color.foreground.strong', 'color.background.strong', 4.5, 'F12', mode); pair('color.foreground.inverse', 'color.background.inverse', 4.5, 'F12', mode);
   for (const b of ['default', 'strong']) for (const bg of ['default', 'subtle', 'muted']) pair(`color.border.${b}`, `color.background.${bg}`, 3, 'F13', mode);
   pair('color.border.muted', 'color.background.default', 1.5, 'F13', mode);
@@ -102,7 +108,23 @@ for (const mode of semModes) {
   for (const intent of ['secondary', 'neutral']) for (const st of ['default', 'hover', 'active']) pair('color.foreground.default', `color.action.${intent}.${st}`, 4.5, 'F14b', mode);
   pair('color.border.inverse', 'color.background.inverse', 3, '§2.2', mode);
   for (const intent of ['danger', 'success', 'warning', 'info', 'neutral']) pair(`color.status.${intent}.foreground`, `color.status.${intent}.background`, 4.5, 'status', mode);
-  const dis = colorIn('color.foreground.disabled', mode), bgd = colorIn('color.background.default', mode); if (dis && bgd && contrast(dis, bgd) > 3) warn(`contrast [${mode}] foreground/disabled = ${contrast(dis, bgd).toFixed(2)}:1 > 3:1 — no longer reads as disabled (F12a)`);
+  // F12a: disabled text is exempt from 1.4.3, but two things can still go wrong. Too much
+  // contrast (> 3:1) and it no longer reads as disabled -- the existing check, now swept across
+  // every action/*/disabled fill too, not just background/default: Button ships disabled action
+  // fills next, and this is the only thing standing between it and 12 C20-C27's "the third bug
+  // where generated CSS looked right and behaved wrong" pattern repeating a fourth time. Too
+  // little (< 1.5:1) and the text is functionally invisible -- no rule sets this floor yet, so
+  // it's a warning, not a failure, but 1.21:1 (found on action/primary/disabled, the mismatch
+  // #4 fixed) is well under it and worth a designer's eyes regardless of the exemption.
+  const dis = colorIn('color.foreground.disabled', mode);
+  const disabledSurfaces = [['color.background.default', 'background/default'], ...['primary', 'secondary', 'danger', 'success', 'warning', 'info', 'neutral'].map((i) => [`color.action.${i}.disabled`, `action/${i}/disabled`])];
+  for (const [path, label] of disabledSurfaces) {
+    const bg = colorIn(path, mode);
+    if (!dis || !bg) continue;
+    const c = contrast(dis, bg);
+    if (c > 3) warn(`contrast [${mode}] foreground/disabled on ${label} = ${c.toFixed(2)}:1 > 3:1 — no longer reads as disabled (F12a)`);
+    else if (c < 1.5) warn(`contrast [${mode}] foreground/disabled on ${label} = ${c.toFixed(2)}:1 < 1.5:1 — likely illegible even for exempt disabled text (no rule sets this floor yet; flagging, not failing)`);
+  }
 }
 
 // ---- 6. alpha steps ----
