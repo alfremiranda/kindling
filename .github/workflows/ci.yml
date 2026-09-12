@@ -46,8 +46,10 @@ jobs:
     # loading any .storybook/test-runner.{js,ts}, which Jest's sandboxed runtime hard-rejects;
     # confirmed with an empty config file of either extension, not specific to what the config
     # contains -- see storybookjs/storybook#35336). No console-error or slot-assignment check
-    # here as a result -- revisit once that's fixed upstream, or via @storybook/addon-vitest,
-    # which sidesteps Jest (and this bug) entirely by running through Vite's own module system.
+    # here as a result -- accepted as the baseline for now (ds-doc-hero.test.ts already covers
+    # the slot-assignment regression class directly). Tracked follow-up, not forgotten: issue #1
+    # (pivot to @storybook/addon-vitest, which sidesteps Jest -- and this bug -- by running
+    # through Vite's own module system).
     name: a11y · axe on every story (08 §3, 12 C20–C27)
     runs-on: ubuntu-latest
     needs: storybook
