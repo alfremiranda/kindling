@@ -1,3 +1,18 @@
+## 2026-09-12 · v0.1.0 · Screen-reader QA pass completed (VoiceOver)
+<!-- {"id":"icon-log-2","date":"2026-09-12","version":"0.1.0","type":"a11y","by":"designer","requestedBy":"designer","specVersion":"0.1.0","qa":"pass-with-improvements","breaking":false,"stories":["Playground"],"decisions":[],"open":["visual-matrix (Overview × light/dark × desktop/tablet/mobile screenshot matrix) still not captured"]} -->
+
+**What changed.** `icon.qa.md`'s `manual` list drops `screen-reader` — verified directly by the designer with VoiceOver against the Playground story, both `label` states: decorative (no `label`) is correctly skipped (`aria-hidden` holds), labelled (`label` set) is correctly announced with the label as the accessible name (`role="img"`). No behavior change to the component; this is a manual-QA completion, not a code change.
+
+**Why.** The automated pass could confirm the ARIA wiring exists (axe, the component's own tests) but not that a real screen reader actually announces it the way the spec intends — that check was left for the designer in the original QA report.
+
+**Look at.** `packages/core/src/icon/icon.qa.md` (`manual`, new "Manual — completed by designer" section).
+
+**QA.** pass-with-improvements — unchanged from the original run; this entry only closes one of its two manual items. `visual-matrix` is still open.
+
+**Open.** `visual-matrix` (Overview × {light, dark} × {desktop, tablet, mobile} screenshot matrix) has not been captured.
+
+---
+
 ## 2026-09-09 · v0.1.0 · First build: 22 Lucide glyphs, three sizes, decorative-by-default a11y
 <!-- {"id":"icon-log-1","date":"2026-09-09","version":"0.1.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"pass-with-improvements","breaking":false,"figma":"63:560","stories":["Playground","Small","Medium","Large","Loader","Overview"],"decisions":[{"kind":"rule","status":"accepted","summary":"loader spin uses a native CSS @keyframes, not a @ds/motion preset — single-element non-orchestrated loops are native-CSS territory per 09-motion-guide.md M1/M2"},{"kind":"taste","status":"unreviewed","summary":"unknown name renders nothing + a dev console.warn rather than a fallback glyph, so a typo'd name is silent in production and loud in dev"}],"open":["Should the glyph set grow past the 22 Lucide ids already shipped, or wait for a real consumer request per name?"]} -->
 

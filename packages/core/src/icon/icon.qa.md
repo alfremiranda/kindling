@@ -13,7 +13,7 @@ automated:
   devices: skipped
   reducedMotion: pass
   codeConnect: skipped
-manual: [screen-reader, visual-matrix]
+manual: [visual-matrix]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C1, C2, C3, C4, C7, C9, C10, C14, C15, C17, C18, C19, C20, C21, C22, C23, C30, C31, C32, C33]
 findings:
@@ -56,9 +56,12 @@ findings:
 - **Reduced motion** — pass. `duration/loop` resolves to `0ms` under `prefers-reduced-motion: reduce` in the real generated `motion.css`, stopping the loader's `@keyframes` rotation; asserted directly rather than via a rendered animation (happy-dom does not run CSS animations).
 - **Code Connect** — skipped. `figma/code-connect/icon.figma.ts` exists, but the dry-run tooling isn't installed yet (icon-qa-1).
 
+## Manual — completed by designer
+
+- **screen-reader** (2026-09-12) — VoiceOver pass on the Playground story, both `label` states. Decorative (no `label`) correctly skipped by VoiceOver — `aria-hidden` on the SVG holds. Labelled (`label` set) correctly announced with the label text as the accessible name, `role="img"`. Matches icon.mdx's Accessibility section and `icon.ac.md`'s icon-a11y AC ids.
+
 ## Manual (left for the designer)
 
-- **screen-reader** — 5-minute VoiceOver/NVDA pass on the Playground and Overview stories once Storybook is running against these files.
 - **visual-matrix** — Overview × {light, dark} × {desktop, tablet, mobile} screenshot matrix; not captured this run (no screenshot tooling invoked).
 
 ## Anti-"AI look"
