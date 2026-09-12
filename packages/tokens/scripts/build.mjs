@@ -155,10 +155,18 @@ async function buildTokensCss() {
     lines.push(`}`);
   }
   lines.push(`\n[data-theme="${semanticModes[0]}"] { color-scheme: ${semanticModes[0]}; }`);
-  // devices (layout): mobile-first — desktop is the :root default in the file; media queries follow 10-multidevice
+  // devices (layout): mobile-first — desktop is the :root default in the file; media queries follow
+  // 10-multidevice, mirrored as [data-device] attribute blocks for Storybook/tests to force a mode
+  // (10 D8, 05 F36). The attribute must WIN when both could apply -- a narrow real viewport with
+  // data-device="desktop" forced is exactly the case the attribute exists for. Media queries add
+  // nothing to specificity (0,0,0) regardless of the selector they wrap, so a bare `:root` inside
+  // one is only as specific as `:root` itself (0,1,0) -- tying a bare attribute selector
+  // `[data-device="x"]` (also 0,1,0) and losing on source order alone, which is exactly what broke.
+  // `:root[data-device="x"]` (0,2,0) beats the media query's `:root` (0,1,0) unconditionally, so the
+  // override holds regardless of where either block lands in the file.
   const bp = Object.fromEntries(base.filter((t) => t.path[0] === 'layout' && t.path[1] === 'breakpoint').map((t) => [t.path[2], Number(t.$value)]));
   const ordered = [...layoutModes].sort((a, b) => (bp[a] ?? 0) - (bp[b] ?? 0)); // mobile, tablet, desktop
-  lines.push(`\n[data-device="${layoutModes[0]}"] {`);
+  lines.push(`\n:root[data-device="${layoutModes[0]}"] {`);
   for (const t of base.filter((x) => collectionOf(x) === 'layout')) lines.push(...css(t));
   lines.push(`}`);
   for (const mode of ordered) {
@@ -171,7 +179,7 @@ async function buildTokensCss() {
     lines.push(`\n@media ${q} {\n  :root {`);
     for (const t of diff) lines.push(...css(t, '    '));
     lines.push(`  }\n}`);
-    lines.push(`[data-device="${mode}"] {`);
+    lines.push(`:root[data-device="${mode}"] {`);
     for (const t of diff) lines.push(...css(t));
     lines.push(`}`);
   }

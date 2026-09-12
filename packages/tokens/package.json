@@ -24,7 +24,7 @@
     "build": "node scripts/build.mjs && tsc -p tsconfig.dist.json",
     "build:check": "node scripts/build.mjs --check",
     "validate": "node scripts/validate.mjs",
-    "test": "node scripts/validate.mjs && node scripts/build.mjs --check",
+    "test": "node scripts/validate.mjs && node scripts/build.mjs --check && node scripts/verify-device-override.mjs",
     "typecheck": "tsc -p tsconfig.dist.json --noEmit",
     "lint": "node scripts/validate.mjs"
   },

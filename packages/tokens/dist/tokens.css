@@ -594,7 +594,7 @@
 
 [data-theme="light"] { color-scheme: light; }
 
-[data-device="desktop"] {
+:root[data-device="desktop"] {
   --ds-spacing-stack-xs: 8;
   --ds-spacing-stack-sm: 16;
   --ds-spacing-stack-md: 24;
@@ -675,7 +675,7 @@
     --ds-layout-column: 4;
   }
 }
-[data-device="mobile"] {
+:root[data-device="mobile"] {
   --ds-spacing-stack-sm: 12;
   --ds-spacing-stack-md: 16;
   --ds-spacing-stack-lg: 24;
@@ -717,7 +717,7 @@
     --ds-layout-column: 8;
   }
 }
-[data-device="tablet"] {
+:root[data-device="tablet"] {
   --ds-spacing-stack-xl: 40;
   --ds-spacing-inset-md: 20;
   --ds-spacing-inset-lg: 24;
