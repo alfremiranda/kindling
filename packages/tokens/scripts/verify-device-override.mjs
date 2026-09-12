@@ -112,6 +112,48 @@ for (const device of ['mobile', 'tablet']) {
   }
 }
 
+// Desktop has no @media block of its own -- its values are the unconditional base :root at the
+// top of the file (mobile-first in spirit, desktop-as-base in this build's actual layout; see the
+// separate D1 finding), so it can't be paired with "the preceding @media block" the way mobile
+// and tablet are above. The real risk 10 D8 / 05 F36 describe is data-device="desktop" forced
+// while the actual viewport is narrow enough to match mobile's or tablet's own @media condition
+// -- so check the desktop attribute block against BOTH of those, not just one.
+{
+  const attrSelector = ':root[data-device="desktop"]';
+  const attrHeaderIdx = css.indexOf(`${attrSelector} {`);
+  if (attrHeaderIdx === -1) {
+    fail(`${attrSelector} not found in dist/tokens.css`);
+  } else {
+    const attrBody = blockBodyAt(css, attrHeaderIdx + `${attrSelector} {`.length - 1);
+    const attrDecls = declarations(attrBody);
+    if (attrDecls.size === 0) {
+      fail(`${attrSelector} declares nothing -- a high-specificity empty block forces no values at all, silently defeating the point of it existing`);
+    } else {
+      const attrSpec = specificity(attrSelector);
+      const mediaSpec = specificity(':root');
+      if (!higher(attrSpec, mediaSpec)) {
+        fail(`${attrSelector} has specificity ${JSON.stringify(attrSpec)}, not higher than a competing ':root' at ${JSON.stringify(mediaSpec)} -- a real narrow viewport would silently override the forced desktop device (10 D8, 05 F36)`);
+      } else {
+        const mediaBlocks = [...css.matchAll(/@media \(min-width: \d+px\)(?: and \(max-width: [\d.]+px\))? \{\s*:root \{/g)];
+        if (mediaBlocks.length === 0) fail('no @media (min-width...) { :root { blocks found at all while checking desktop (regex out of sync with build.mjs\'s output shape)');
+        for (const m of mediaBlocks) {
+          const label = m[0].replace(/\s*\{\s*:root\s*\{$/, '');
+          const mediaDecls = declarations(blockBodyAt(css, m.index + m[0].length - 1));
+          for (const [prop, attrValue] of attrDecls) {
+            const mediaValue = mediaDecls.get(prop);
+            if (mediaValue === undefined) continue;
+            // attrSpec already confirmed higher than any bare :root, so it always wins regardless
+            // of source order -- this documents which properties would be in conflict if that
+            // stopped being true, rather than re-deriving the winner from scratch per block.
+            if (mediaValue === attrValue) continue;
+            if (!higher(attrSpec, mediaSpec)) fail(`desktop: at a viewport matching ${label}, ${prop} resolves to "${mediaValue}" instead of "${attrValue}" (the forced ${attrSelector} value)`);
+          }
+        }
+      }
+    }
+  }
+}
+
 for (const f of failures) console.error('✗ ' + f);
 console.log(`device override: ${failures.length} failures`);
 if (failures.length) process.exit(1);
