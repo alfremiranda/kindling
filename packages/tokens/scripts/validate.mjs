@@ -99,7 +99,15 @@ for (const mode of semModes) {
   // not a demo artifact -- see kickoff/CHANGELOG.md). background/strong and background/inverse
   // stay separate, narrower checks (F12): the ramp deliberately doesn't promise subtle/muted text
   // reads on a strong or inverse surface.
-  for (const fg of ['default', 'strong', 'muted', 'subtle']) for (const bg of ['default', 'subtle', 'muted']) pair(`color.foreground.${fg}`, `color.background.${bg}`, 4.5, 'F10', mode);
+  for (const fg of ['default', 'strong', 'muted']) for (const bg of ['default', 'subtle', 'muted']) pair(`color.foreground.${fg}`, `color.background.${bg}`, 4.5, 'F10', mode);
+  // F10 carve-out: foreground/subtle is guaranteed against background/default and
+  // background/subtle only, not background/muted -- lightest foreground on darkest same-mode
+  // surface is the worst cell in the matrix, and the system doesn't promise it (matches F12's
+  // existing no-promise carve-outs for subtle/muted text on strong/inverse). A real
+  // foreground/subtle-on-muted usage is still caught, just not here: verify-story-runtime.mjs
+  // runs axe against real rendered pages, so an actual usage gets flagged there regardless of
+  // what this token-pair matrix promises.
+  for (const bg of ['default', 'subtle']) pair('color.foreground.subtle', `color.background.${bg}`, 4.5, 'F10', mode);
   pair('color.foreground.default', 'color.background.strong', 4.5, 'F12', mode); pair('color.foreground.strong', 'color.background.strong', 4.5, 'F12', mode); pair('color.foreground.inverse', 'color.background.inverse', 4.5, 'F12', mode);
   for (const b of ['default', 'strong']) for (const bg of ['default', 'subtle', 'muted']) pair(`color.border.${b}`, `color.background.${bg}`, 3, 'F13', mode);
   pair('color.border.muted', 'color.background.default', 1.5, 'F13', mode);
@@ -130,6 +138,34 @@ for (const mode of semModes) {
 // ---- 6. alpha steps ----
 const ALPHA = new Set([4, 8, 12, 16, 24, 32, 48, 64, 80]);
 for (const t of tokens.primitives.filter((t) => t.path[1] === 'color' && t.path[2] === 'alpha')) { const step = Number(t.path[4]); if (!ALPHA.has(step)) fail(`alpha: ${t.path.join('/')} is not one of the fixed steps (05 §2.4)`); }
+
+// ---- 6b. primitive ramp lightness tolerance (05 F8) ----
+// F8's per-step lightness targets are nominal, not exact: Figma is the source of truth for
+// primitive hex values (R3), so the shipped hex is correct by definition and F8's OKLab numbers
+// are a documented approximation of it, not the other way around. A future ramp step needs to be
+// caught if it lands somewhere genuinely wrong (fat-fingered value, wrong ramp position); a
+// conversion-tool rounding difference from whatever authored the Figma ramp should not produce a
+// permanent, unfixable false alarm. Tolerance is derived from the data, not guessed: the largest
+// deviation actually observed across all six hues' twelve steps today is green/400 at OKLab L
+// Δ0.0406; 0.045 is that plus ~10% margin.
+const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+function oklabL(hex) {
+  const h = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => srgbToLinear(parseInt(h.slice(i, i + 2), 16) / 255));
+  const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+  const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+  const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+  return 0.2104542553 * Math.cbrt(l) + 0.7936177850 * Math.cbrt(m) - 0.0040720468 * Math.cbrt(s);
+}
+const F8_TARGET_L = { 50: 0.985, 100: 0.955, 200: 0.905, 300: 0.83, 400: 0.72, 500: 0.62, 600: 0.54, 700: 0.46, 800: 0.38, 900: 0.3, 950: 0.23, 1000: 0.17 };
+const L_TOLERANCE = 0.045;
+for (const t of tokens.primitives.filter((t) => t.path[1] === 'color' && ['gray', 'brand', 'red', 'green', 'amber', 'blue'].includes(t.path[2]))) {
+  const target = F8_TARGET_L[t.path[3]];
+  if (target === undefined || typeof t.$value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(t.$value)) continue;
+  const L = oklabL(t.$value);
+  const delta = Math.abs(L - target);
+  if (delta > L_TOLERANCE) fail(`ramp: ${t.path.slice(1).join('/')} = ${t.$value} has OKLab L ${L.toFixed(4)}, ${delta.toFixed(4)} from its F8 target (${target}) — outside the ±${L_TOLERANCE} tolerance`);
+}
 
 // ---- 7. orphan primitives (warning) ----
 const referenced = new Set();

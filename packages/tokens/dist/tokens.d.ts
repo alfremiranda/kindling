@@ -33,7 +33,7 @@ export declare const tokens: {
             };
             readonly subtle: {
                 readonly css: "--ds-color-foreground-subtle";
-                readonly value: "#6d7279";
+                readonly value: "#6a6f76";
             };
             readonly muted: {
                 readonly css: "--ds-color-foreground-muted";

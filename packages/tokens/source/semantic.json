@@ -87,13 +87,14 @@
       },
       "subtle": {
         "$type": "color",
-        "$value": "{primitive.color.gray.600}",
+        "$value": "#6a6f76",
         "$extensions": {
           "kindling": {
             "modes": {
-              "light": "{primitive.color.gray.600}",
+              "light": "#6a6f76",
               "dark": "{primitive.color.gray.400}"
-            }
+            },
+            "note": "light is a raw value, not a primitive alias (deliberate F5b exception, designer-directed) -- no gray step lands at the lightness foreground/subtle vs background/subtle needs to clear 4.5:1 (F10) without colliding with foreground/muted's gray/700. See kickoff/CHANGELOG.md."
           }
         }
       },

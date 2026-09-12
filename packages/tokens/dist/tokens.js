@@ -32,7 +32,7 @@ export const tokens = {
             },
             "subtle": {
                 "css": "--ds-color-foreground-subtle",
-                "value": "#6d7279"
+                "value": "#6a6f76"
             },
             "muted": {
                 "css": "--ds-color-foreground-muted",
