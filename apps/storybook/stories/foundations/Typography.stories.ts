@@ -21,7 +21,7 @@ export const TypeScale: StoryObj = {
       </tbody></table>`)}
     ${section('Paragraph', 'body/md at the current device with a display heading above it — the pairing every docs page and Lumen screen starts from.', html`
       <div class="k-card k-well" style="max-width: 72ch; padding: calc(var(--${P}-spacing-inset-lg) * 1px)">
-        <span class="${P}-type-label-sm" style="color: var(--${P}-color-action-primary-default)">Kindling</span>
+        <span class="${P}-type-label-sm" style="color: var(--${P}-color-foreground-muted)">Kindling</span>
         <h3 class="${P}-type-heading-lg" style="margin:0; color: var(--${P}-color-foreground-strong)">The small stuff that starts the fire</h3>
         <p class="${P}-type-body-md" style="margin:0">A design-system kickoff kit owned by designers and built with agents. Tokens are the contract: every colour, size, radius and duration on this page is a variable synced from Figma, and this paragraph is set in body/md with the line-height the Layout collection resolves for the device you picked in the toolbar.</p>
         <p class="${P}-type-body-sm" style="margin:0; color: var(--${P}-color-foreground-subtle)">body/sm · foreground/subtle — helper text, never under 14 px for readable content.</p>

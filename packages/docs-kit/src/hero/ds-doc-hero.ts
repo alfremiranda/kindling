@@ -34,7 +34,7 @@ export class DsDocHero extends LitElement {
        shadow DOM does not see global class rules, only inherited CSS custom properties. */
     .eyebrow {
       margin: 0;
-      color: var(--ds-color-action-primary-default);
+      color: var(--ds-color-foreground-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
       font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
