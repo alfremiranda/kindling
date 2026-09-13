@@ -105,7 +105,7 @@ Beyond WCAG, QA verifies the house rules that CI cannot fully see:
 |---|---|---|
 | K1 | no literal visual values in `static styles` | R2 |
 | K2 | component tokens used where they exist; no primitives | R1 |
-| K3 | `aria-disabled`, not `disabled` | R8 |
+| K3 | `aria-disabled="true"` (not native `disabled`) is present **in the rendered DOM** whenever the component is in its disabled state — checked via 07 I-f's AC, not by code review alone | R8 |
 | K4 | `min-height` on inner element, no vertical padding | R10 |
 | K5 | kebab-case boolean attributes | R11 |
 | K6 | events `<prefix>-<verb>`, `bubbles + composed`; React wrapper cleans up listeners | R12 |
@@ -117,6 +117,8 @@ Beyond WCAG, QA verifies the house rules that CI cannot fully see:
 | K12 | story order and names per 03 §3; real content outside Playground | N10–N13 |
 | K13 | mini log has an entry for this change | R23 |
 | K14 | Code Connect dry-run passes | W14 |
+
+K3 is the durable guard for F12a's disabled-text contrast exemption, not an advisory style preference: the exemption belongs to the *element*, not the token, and a checker (axe-core's `color-contrast` rule included) only grants it to an element that actually carries `aria-disabled="true"` or native `disabled` — a disabled-looking element that merely uses `foreground/disabled` without the attribute is a real, unflagged-by-color-alone 1.4.3 failure, not an exempt one. This is why 07 I-f is required, not optional, for every component with a disabled state: it's the one AC that actually renders the component and asserts the attribute is present, rather than trusting that using the right token implies the right markup. A hand-authored Foundations story is not generated through this pipeline and gets no automatic AC — if a story renders "looks disabled" styling, it needs the attribute added by hand for the same reason a component needs it.
 
 ---
 

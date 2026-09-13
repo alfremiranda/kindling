@@ -1,5 +1,26 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-09-12 · v0.1.5 · State F12a's disabled-contrast exemption as element-scoped, not token-scoped; fix the Foundations/Colors demo bug it explained
+<!-- {"id":"kickoff-log-5","date":"2026-09-12","version":"0.1.5","type":"a11y","by":"agent","requestedBy":"designer","specVersion":"0.1.5","qa":"not-run","breaking":false,"stories":["Foundations/Colors"],"decisions":[{"kind":"rule","status":"accepted","summary":"F12a and 08 K3 now state explicitly that the SC 1.4.3 disabled-text exemption belongs to the element (via aria-disabled=\"true\" or native disabled), not the token -- a checker grants it only when the attribute is actually present"}],"open":[]} -->
+
+**What changed.** Foundations/Colors' Action-states table still failed axe's `color-contrast` rule on every disabled-state cell after the v0.1.4 token fix landed. Traced to a real, narrow cause: the demo renders `foreground/disabled` on a plain `<div>` with no `disabled`/`aria-disabled` attribute at all, so axe-core has no way to know the element represents disabled state and correctly (per WCAG) declines to exempt it from 1.4.3. Confirmed axe-core already implements this exemption precisely and narrowly — its `color-contrast` rule's own `matches` gate skips any element for which the shared `isDisabled()` commons check returns true (native `disabled` on form elements, or `aria-disabled="true"` on anything, checked up the ancestor chain) — this has shipped in axe-core since 2016 (dequelabs/axe-core#95); nothing needed configuring. An initial attempt to verify this empirically was itself wrong: `${st === 'disabled' ? 'aria-disabled="true"' : ''}` spliced into a Lit `html\`\`` template does not render as an attribute (Lit only binds `${}` inside a fixed attribute's value, not as raw template text), so the first test silently exercised markup identical to the unfixed original and appeared to show axe ignoring `aria-disabled`. Corrected to `aria-disabled="${st === 'disabled' ? 'true' : 'false'}"`, confirmed the attribute actually renders in real output, and confirmed axe passes clean: 10/10 suites, 18/18 tests.
+
+F12a (05-foundations.md) and K3 (08-accessibility-and-qa.md) now state this explicitly and checkably: the exemption is the element's, not the token's, and a disabled-state element must carry the attribute for any checker to grant it. K3 cross-references 07 I-f as the durable, testable guard for real components (already required, already asserts `aria-disabled="true"` is exposed) and notes that hand-authored Foundations stories get no such AC automatically and need the attribute added by hand for the same reason.
+
+**Why.** The token fix alone couldn't resolve this — the gap was in the demo's markup, not any token value, and it would have recurred identically on Button's own Overview story (which does carry `aria-disabled` per R8) if the underlying mechanism weren't understood and stated as a rule first.
+
+**Look at.** `kickoff/05-foundations.md` (F12a). `kickoff/08-accessibility-and-qa.md` (K3, §3 note). `apps/storybook/stories/foundations/Colors.stories.ts` (Action table, `aria-disabled` binding).
+
+**Decisions I made.** Stated in the front-matter `decisions` field — *rule, accepted*, made against the designer's explicit instruction, not independent judgement.
+
+**Tokens.** None changed in this entry.
+
+**QA.** not-run — a demo/docs fix and a rules clarification, not a component change; no `<name>.qa.md` applies.
+
+**Open.** None.
+
+---
+
 ## 2026-09-12 · v0.1.4 · Fix `color/foreground/subtle`'s contrast gap; state F8's ramp targets as a tolerance, not an exact value
 <!-- {"id":"kickoff-log-4","date":"2026-09-12","version":"0.1.4","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.1.4","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"color/foreground/subtle (light) is a raw hex value, not a primitive alias -- a deliberate, designer-directed F5b exception, because no gray ramp step lands at the lightness this pairing needs without colliding with foreground/muted"},{"kind":"rule","status":"accepted","summary":"F10 narrowed: foreground/subtle is guaranteed against background/default and background/subtle only, not background/muted -- the gap is covered by verify-story-runtime.mjs's real-page axe run instead of the token-pair matrix"},{"kind":"rule","status":"accepted","summary":"F8's per-step lightness targets are now stated as nominal with a ±0.045 OKLab L tolerance, derived from the largest deviation actually observed across all six hues (green/400, Δ0.0406) rather than assumed exact"}],"open":[]} -->
 
