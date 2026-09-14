@@ -104,6 +104,7 @@
       "name": "@ds/tokens",
       "version": "0.1.0",
       "devDependencies": {
+        "motion": "^13.0.0",
         "style-dictionary": "^4.4.0",
         "typescript": "^5.9.0",
       },
