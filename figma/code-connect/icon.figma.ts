@@ -10,7 +10,7 @@ import { Icon } from '@ds/react';
 
 figma.connect(
   Icon,
-  'https://www.figma.com/design/UfH2I5boiVBx7SVspDFNQy/Design-System?node-id=63-560',
+  'https://www.figma.com/design/llucUVF9uhsKKOhCMVuSpx/Kindling-%E2%80%94-Design-System?node-id=63-560',
   {
     props: {
       name: figma.enum('Name', {
