@@ -1,0 +1,5 @@
+---
+"@ds/tokens": patch
+---
+
+`color/foreground/disabled` (dark) changes from `{primitive.color.gray.700}` (`#575b61`) to a raw `#62666c` — it previously fell under F12a's 1.5:1 floor against `action/primary/disabled` (1.42:1), `action/success/disabled` (1.34:1), `action/warning/disabled` (1.43:1), `action/info/disabled` (1.39:1) and, once the surface set widened, `background/muted` (1.41:1). No gray ramp step lands inside the `[1.5, 3]:1` band every disabled surface needs (`gray/600` clears the floor but breaks the 3:1 ceiling on `background/default`), so this is a deliberate F5b exception: the midpoint of that band in OKLab (`a`/`b` held fixed, `L` centred rather than nudged to the nearest edge), landing at 1.59–2.85:1 against all ten surfaces. Light is unchanged (already inside the band). `validate.mjs`'s F12a check is also promoted from a warning to a build failure on both bounds, and its surface set widens to include `background/subtle` and `background/muted` alongside `background/default` and every `action/<intent>/disabled` fill.

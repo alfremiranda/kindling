@@ -1,5 +1,46 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-09-17 · v0.1.6 · Fix dark `foreground/disabled`'s sub-1.5:1 floor misses; promote F12a's disabled band from warning to failure
+
+<!-- {"id":"kickoff-log-6","date":"2026-09-17","version":"0.1.6","type":"a11y","by":"agent","requestedBy":"designer","specVersion":"0.1.6","qa":"not-run","breaking":false,"stories":["Foundations/Colors"],"decisions":[{"kind":"rule","status":"accepted","summary":"color/foreground/disabled (dark) is a raw hex value, not a primitive alias -- a deliberate, designer-directed F5b exception, because no gray ramp step lands inside the [1.5, 3]:1 band every disabled surface needs; the value is the midpoint of that band (OKLab a/b held fixed, L centred) rather than the nearest edge, on the designer's explicit instruction that minimality buys nothing on a single already-committed token and costs robustness"},{"kind":"rule","status":"accepted","summary":"F12a's disabled-contrast band (1.5-3:1) is promoted from a warning to a build failure on both bounds, and its surface set widens from background/default + action/*/disabled to also include background/subtle and background/muted -- a warning that sat unread (action/primary/disabled at 1.42:1) is the same as no check"}],"open":[]} -->
+
+**What changed.** `color/foreground/disabled` (dark) was `gray/700` (`#575b61`), which sat under F12a's 1.5:1 floor against four of the eight disabled surfaces the sync already checked: `action/primary/disabled` (1.42:1), `action/success/disabled` (1.34:1), `action/warning/disabled` (1.43:1), `action/info/disabled` (1.39:1) — all warnings, none acted on. Widening the surface set to match F12a's actual promise ("every surface it can land on") added a fifth miss the old 8-surface check couldn't see: `background/muted` at 1.41:1.
+
+Checked the gray ramp for a step that clears the whole band first, before computing anything: `gray/700` (`#575b61`, relative luminance 0.1037) is under the floor; `gray/600` (`#6d7279`, luminance 0.1667) clears the floor everywhere but breaks the 3:1 ceiling against `background/default` (2.99:1 → over). Neither existing step lands inside `[1.5, 3]:1` for every surface — the ramp's granularity is too coarse here, same category of gap as v0.1.4's `foreground/subtle` fix.
+
+Computed the valid window directly: holding `gray/700`'s OKLab `a`/`b` fixed and moving `L` only, enumerated every distinct sRGB hex reachable across the range and kept the contiguous run where all ten surfaces (`background/default`, `background/subtle`, `background/muted`, and the seven `action/<intent>/disabled` fills) stay inside `[1.5, 3]:1`. Floor edge: `#5e6369` (`L` 0.4964, luminance 0.1232) — `background/muted` 1.588:1, `success/disabled` 1.511:1. Ceiling edge: `#656970` (`L` 0.5205, luminance 0.1404) — `background/default` 2.988:1. An initial proposal took the floor edge (smallest move off `gray/700`); the designer rejected minimality here specifically — it's one token either way, so "smallest move" buys nothing and only produces a lopsided result (`success/disabled` 0.011:1 of floor margin against `background/default`'s 0.281:1 of ceiling margin), fragile to the next intent added. Recomputed the midpoint of the same window: `L` 0.5073 (luminance 0.1318), which resolves to `#62666c`. All ten ratios at the midpoint:
+
+| Surface | Contrast |
+|---|---|
+| `background/default` | 2.85:1 |
+| `background/subtle` | 2.27:1 |
+| `background/muted` | 1.67:1 |
+| `action/primary/disabled` | 1.68:1 |
+| `action/secondary/disabled` | 2.27:1 |
+| `action/danger/disabled` | 1.79:1 |
+| `action/success/disabled` | 1.59:1 |
+| `action/warning/disabled` | 1.69:1 |
+| `action/info/disabled` | 1.64:1 |
+| `action/neutral/disabled` | 2.27:1 |
+
+No gray ramp step lands at `L` 0.5073, so this is a deliberate, explicit F5b exception, recorded on the token via `$extensions.kindling.note` (same category of move as v0.1.4's `foreground/subtle` fix). Light `foreground/disabled` (`gray/400`) already sits inside the band against all ten surfaces (1.67–2.06:1) and is unchanged.
+
+With every pair inside the band, F12a's check is promoted from `warn` to `fail` on both bounds in `validate.mjs`, and its surface set is widened to the ten above (previously eight; `background/subtle` and `background/muted` were the gap). A warning that sits unread is the same as no check — `action/primary/disabled` at 1.42:1 shipped unnoticed until Button's disabled fills were about to make it visible; now a future intent added outside the window fails the build immediately instead of waiting for a component to expose it.
+
+**Why.** Requested via `.bus/to-code.md` (F5b exception approved in direction; midpoint over floor-edge on the designer's explicit correction — see the entry for the exact reasoning) as a follow-up to v0.1.5, which fixed the *element*-scoping question but left the *value* itself — the sub-1.5:1 floor misses `validate.mjs` had been warning about since before v0.1.4 — unresolved.
+
+**Look at.** `packages/tokens/source/semantic.json` (`color.foreground.disabled`, dark). `packages/tokens/scripts/validate.mjs` (F12a: `warn` → `fail`, surface set widened). `kickoff/05-foundations.md` (F12a, F14a).
+
+**Decisions I made.** Both listed in the front-matter `decisions` field — the F5b exception and the warn→fail promotion — are *rule, accepted*, made against the designer's explicit instructions in this task (`.bus/to-code.md`), not independent judgement calls. The midpoint-over-floor-edge correction itself was the designer's, not mine — recorded here as the reasoning that produced the shipped value, not as something I decided.
+
+**Tokens.** `color/foreground/disabled` (dark): `{primitive.color.gray.700}` → `#62666c` (raw value). Light unchanged.
+
+**QA.** not-run — a token-value and validation-rule change, not a component change; no `<name>.qa.md` applies.
+
+**Open.** A specsheet audit was requested as the last step of this task but has no real target yet: Icon (the only shipped component) has no disabled state of its own (`icon.ac.md` icon-int-1: "the placing control owns hover/focus/active/disabled"), and Button — the component that will actually consume `foreground/disabled` and `action/*/disabled` — hasn't been built. Flagged in `.bus/to-cowork.md` rather than run against nothing.
+
+---
+
 ## 2026-09-12 · v0.1.5 · State F12a's disabled-contrast exemption as element-scoped, not token-scoped; fix the Foundations/Colors demo bug it explained
 <!-- {"id":"kickoff-log-5","date":"2026-09-12","version":"0.1.5","type":"a11y","by":"agent","requestedBy":"designer","specVersion":"0.1.5","qa":"not-run","breaking":false,"stories":["Foundations/Colors"],"decisions":[{"kind":"rule","status":"accepted","summary":"F12a and 08 K3 now state explicitly that the SC 1.4.3 disabled-text exemption belongs to the element (via aria-disabled=\"true\" or native disabled), not the token -- a checker grants it only when the attribute is actually present"}],"open":[]} -->
 

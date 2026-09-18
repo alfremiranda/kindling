@@ -117,21 +117,29 @@ for (const mode of semModes) {
   pair('color.border.inverse', 'color.background.inverse', 3, '§2.2', mode);
   for (const intent of ['danger', 'success', 'warning', 'info', 'neutral']) pair(`color.status.${intent}.foreground`, `color.status.${intent}.background`, 4.5, 'status', mode);
   // F12a: disabled text is exempt from 1.4.3, but two things can still go wrong. Too much
-  // contrast (> 3:1) and it no longer reads as disabled -- the existing check, now swept across
-  // every action/*/disabled fill too, not just background/default: Button ships disabled action
-  // fills next, and this is the only thing standing between it and 12 C20-C27's "the third bug
-  // where generated CSS looked right and behaved wrong" pattern repeating a fourth time. Too
-  // little (< 1.5:1) and the text is functionally invisible -- no rule sets this floor yet, so
-  // it's a warning, not a failure, but 1.21:1 (found on action/primary/disabled, the mismatch
-  // #4 fixed) is well under it and worth a designer's eyes regardless of the exemption.
+  // contrast (> 3:1) and it no longer reads as disabled; too little (< 1.5:1) and it's
+  // functionally invisible even for exempt text. Both bounds are checked against every
+  // surface foreground/disabled can actually land on -- background/default, background/subtle
+  // and background/muted (a disabled control can sit inside a card or panel, not only the page
+  // background), plus every action/<intent>/disabled fill. This was a warning while the band
+  // sat unenforced: validate.mjs flagged action/primary/disabled at 1.42:1 and nobody acted on
+  // it until Button forced the issue. A warning that sits unread is the same as no check --
+  // now that every pair is inside the band (the dark foreground/disabled fix that closed the
+  // gap is a deliberate F5b exception, see semantic.json's note on the token), both bounds fail
+  // the build instead, so a future intent added outside the window is caught immediately.
   const dis = colorIn('color.foreground.disabled', mode);
-  const disabledSurfaces = [['color.background.default', 'background/default'], ...['primary', 'secondary', 'danger', 'success', 'warning', 'info', 'neutral'].map((i) => [`color.action.${i}.disabled`, `action/${i}/disabled`])];
+  const disabledSurfaces = [
+    ['color.background.default', 'background/default'],
+    ['color.background.subtle', 'background/subtle'],
+    ['color.background.muted', 'background/muted'],
+    ...['primary', 'secondary', 'danger', 'success', 'warning', 'info', 'neutral'].map((i) => [`color.action.${i}.disabled`, `action/${i}/disabled`]),
+  ];
   for (const [path, label] of disabledSurfaces) {
     const bg = colorIn(path, mode);
     if (!dis || !bg) continue;
     const c = contrast(dis, bg);
-    if (c > 3) warn(`contrast [${mode}] foreground/disabled on ${label} = ${c.toFixed(2)}:1 > 3:1 — no longer reads as disabled (F12a)`);
-    else if (c < 1.5) warn(`contrast [${mode}] foreground/disabled on ${label} = ${c.toFixed(2)}:1 < 1.5:1 — likely illegible even for exempt disabled text (no rule sets this floor yet; flagging, not failing)`);
+    if (c > 3) fail(`contrast [${mode}] foreground/disabled on ${label} = ${c.toFixed(2)}:1 > 3:1 — no longer reads as disabled (F12a)`);
+    else if (c < 1.5) fail(`contrast [${mode}] foreground/disabled on ${label} = ${c.toFixed(2)}:1 < 1.5:1 — illegible even for exempt disabled text (F12a)`);
   }
 }
 

@@ -456,7 +456,7 @@
   --ds-color-foreground-muted: #c9ccd1;
   --ds-color-foreground-strong: #f9fafb;
   --ds-color-foreground-inverse: #1e1f22;
-  --ds-color-foreground-disabled: #575b61;
+  --ds-color-foreground-disabled: #62666c;
   --ds-color-border-subtle: #42454a;
   --ds-color-border-muted: #575b61;
   --ds-color-border-default: #adb1b8;
@@ -562,13 +562,13 @@
   --ds-button-foreground-secondary-hover: #f0f2f3;
   --ds-button-foreground-secondary-focus: #f0f2f3;
   --ds-button-foreground-secondary-active: #f0f2f3;
-  --ds-button-foreground-secondary-disabled: #575b61;
+  --ds-button-foreground-secondary-disabled: #62666c;
   --ds-button-foreground-secondary-loading: #f0f2f3;
   --ds-button-foreground-ghost-default: #f0f2f3;
   --ds-button-foreground-ghost-hover: #f0f2f3;
   --ds-button-foreground-ghost-focus: #f0f2f3;
   --ds-button-foreground-ghost-active: #f0f2f3;
-  --ds-button-foreground-ghost-disabled: #575b61;
+  --ds-button-foreground-ghost-disabled: #62666c;
   --ds-button-foreground-ghost-loading: #f0f2f3;
   --ds-button-foreground-danger-default: #1e1f22;
   --ds-button-foreground-danger-hover: #1e1f22;
@@ -580,7 +580,7 @@
   --ds-button-foreground-outline-hover: #f0f2f3;
   --ds-button-foreground-outline-focus: #f0f2f3;
   --ds-button-foreground-outline-active: #f0f2f3;
-  --ds-button-foreground-outline-disabled: #575b61;
+  --ds-button-foreground-outline-disabled: #62666c;
   --ds-button-foreground-outline-loading: #f0f2f3;
   --ds-button-border-outline-default: #adb1b8;
   --ds-button-border-outline-hover: #adb1b8;
