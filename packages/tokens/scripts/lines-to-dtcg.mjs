@@ -11,7 +11,7 @@
  *
  * Usage: node scripts/lines-to-dtcg.mjs <lines.txt…> --out source/
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -27,6 +27,47 @@ const primitivePaths = new Set();
 for (const file of inputs) { let inPrim = false; for (const line of readFileSync(file, 'utf8').split('\n')) { if (line.startsWith('#')) { inPrim = line.startsWith('#Primitives|'); continue; } if (inPrim && line.trim()) primitivePaths.add(line.split('|')[0]); } }
 const ref = (s) => { const p = s.slice(1, -1); return '{' + (primitivePaths.has(p) ? 'primitive.' : '') + p.replace(/\//g, '.') + '}'; };
 const round = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
+// Guard: a hand-added `$extensions.kindling.note` marks a deliberate exception (e.g. F5b) that
+// this converter itself never writes — it only exists because a human edited the output file
+// directly. This script has no merge step (`flush` always overwrites), so a note's presence is
+// the only signal that a token might be about to lose one. Figma stays the source of truth (the
+// point isn't to preserve the override — it's to stop the overwrite from being silent), so the
+// write still happens; this only decides whether the run ends up non-zero.
+let hadNoteConflict = false;
+function notedTokens(node, path, into) {
+  for (const key of Object.keys(node)) {
+    if (key.startsWith('$')) continue;
+    const child = node[key];
+    if (!child || typeof child !== 'object') continue;
+    const childPath = path ? `${path}/${key}` : key;
+    if ('$value' in child) {
+      const note = child.$extensions?.kindling?.note;
+      if (note) into.push({ path: childPath, value: child.$value, modes: child.$extensions?.kindling?.modes, note });
+    } else {
+      notedTokens(child, childPath, into);
+    }
+  }
+}
+function checkNoteConflicts(outPath, col, newRoot) {
+  if (!existsSync(outPath)) return;
+  let existing;
+  try { existing = JSON.parse(readFileSync(outPath, 'utf8')); } catch { return; } // unreadable/new file — nothing to compare against
+  const notes = [];
+  notedTokens(existing, '', notes);
+  for (const n of notes) {
+    let node = newRoot;
+    for (const seg of n.path.split('/')) node = node?.[seg];
+    if (!node || !('$value' in node)) continue; // token removed entirely — a different problem, not this guard's
+    const newModes = node.$extensions?.kindling?.modes;
+    const same = newModes !== undefined || n.modes !== undefined
+      ? JSON.stringify(newModes) === JSON.stringify(n.modes)
+      : JSON.stringify(node.$value) === JSON.stringify(n.value);
+    if (!same) {
+      console.error(`✗ ${col}/${n.path} carries a documented exception ($extensions.kindling.note: "${n.note}") but the incoming Figma value no longer matches it.\n    existing: ${JSON.stringify(n.modes ?? n.value)}\n    incoming: ${JSON.stringify(newModes ?? node.$value)}\n  Figma stays authoritative — this file will still be overwritten. Push the exception to Figma first, or update/remove the note if the drift is intended.`);
+      hadNoteConflict = true;
+    }
+  }
+}
 // Springs: Figma stores a preset + bounce (0–1) and no duration (the transition supplies it). Code pairs each preset
 // with a duration token (P3-motion D1); Motion's `spring({ duration, bounce })` and the build's CSS `linear()` read the pair.
 const SPRING_DURATION = { GENTLE: '{duration.slow}', QUICK: '{duration.base}', BOUNCY: '{duration.base}', SLOW: '{duration.deliberate}' };
@@ -51,7 +92,7 @@ function value(kind, path, raw, ext) {
 for (const file of inputs) {
   const text = readFileSync(file, 'utf8');
   let col = null, modes = [], root = null, count = 0;
-  const flush = () => { if (col) { writeFileSync(join(outDir, col.toLowerCase() + '.json'), JSON.stringify(root, null, 2) + '\n'); console.log(`${col}: ${count} tokens → ${outDir}/${col.toLowerCase()}.json`); } };
+  const flush = () => { if (col) { const outPath = join(outDir, col.toLowerCase() + '.json'); checkNoteConflicts(outPath, col, root); writeFileSync(outPath, JSON.stringify(root, null, 2) + '\n'); console.log(`${col}: ${count} tokens → ${outPath}`); } };
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     if (line.startsWith('#')) { flush(); const [name, m] = line.slice(1).split('|'); col = name; modes = m.split(','); root = { $schema: 'https://tr.designtokens.org/format/', $extensions: { kindling: { collection: col, modes } } }; count = 0; continue; }
@@ -67,3 +108,4 @@ for (const file of inputs) {
   }
   flush();
 }
+if (hadNoteConflict) process.exitCode = 1;
