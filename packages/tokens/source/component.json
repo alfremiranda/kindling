@@ -161,7 +161,7 @@
         },
         "disabled": {
           "$type": "color",
-          "$value": "{color.foreground.inverse}"
+          "$value": "{color.foreground.disabled}"
         },
         "loading": {
           "$type": "color",
@@ -239,7 +239,7 @@
         },
         "disabled": {
           "$type": "color",
-          "$value": "{color.foreground.inverse}"
+          "$value": "{color.foreground.disabled}"
         },
         "loading": {
           "$type": "color",

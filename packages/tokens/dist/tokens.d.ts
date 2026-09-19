@@ -890,7 +890,7 @@ export declare const tokens: {
                 };
                 readonly disabled: {
                     readonly css: "--ds-button-foreground-primary-disabled";
-                    readonly value: "#f9fafb";
+                    readonly value: "#adb1b8";
                 };
                 readonly loading: {
                     readonly css: "--ds-button-foreground-primary-loading";
@@ -968,7 +968,7 @@ export declare const tokens: {
                 };
                 readonly disabled: {
                     readonly css: "--ds-button-foreground-danger-disabled";
-                    readonly value: "#f9fafb";
+                    readonly value: "#adb1b8";
                 };
                 readonly loading: {
                     readonly css: "--ds-button-foreground-danger-loading";

@@ -219,7 +219,7 @@
         1,
         1
       ],
-      "$description": "Constant-rate easing for continuous rotation (spinners). Same value in both modes; duration/loop stops it under reduced motion.",
+      "$description": "Constant-rate easing for continuous rotation (spinners). Same value in both modes; duration/loop is what stops it under reduced motion.",
       "$extensions": {
         "kindling": {
           "modes": {

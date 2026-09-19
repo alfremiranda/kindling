@@ -93,8 +93,7 @@
             "modes": {
               "light": "#6a6f76",
               "dark": "{primitive.color.gray.400}"
-            },
-            "note": "light is a raw value, not a primitive alias (deliberate F5b exception, designer-directed) -- no gray step lands at the lightness foreground/subtle vs background/subtle needs to clear 4.5:1 (F10) without colliding with foreground/muted's gray/700. See kickoff/CHANGELOG.md."
+            }
           }
         }
       },
@@ -143,8 +142,7 @@
             "modes": {
               "light": "{primitive.color.gray.400}",
               "dark": "#62666c"
-            },
-            "note": "dark is a raw value, not a primitive alias (deliberate F5b exception, designer-directed) -- gray/700 (#575b61) sat below 1.5:1 against action/primary, action/success, action/warning and action/info's disabled fills (F12a's floor); gray/600 (#6d7279) clears the floor but breaks the 3:1 ceiling against background/default. No gray ramp step lands inside the [1.5, 3]:1 window every disabled surface must sit in. #62666c is the midpoint of that window -- same OKLab a/b as gray/700, L raised from 0.4697 to 0.5073 (relative luminance 0.1037 -> 0.1318) -- centred deliberately rather than nudged to the nearest edge, so future disabled fills keep margin on both sides. See kickoff/CHANGELOG.md."
+            }
           }
         }
       }

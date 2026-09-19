@@ -889,7 +889,7 @@ export const tokens = {
                 },
                 "disabled": {
                     "css": "--ds-button-foreground-primary-disabled",
-                    "value": "#f9fafb"
+                    "value": "#adb1b8"
                 },
                 "loading": {
                     "css": "--ds-button-foreground-primary-loading",
@@ -967,7 +967,7 @@ export const tokens = {
                 },
                 "disabled": {
                     "css": "--ds-button-foreground-danger-disabled",
-                    "value": "#f9fafb"
+                    "value": "#adb1b8"
                 },
                 "loading": {
                     "css": "--ds-button-foreground-danger-loading",
