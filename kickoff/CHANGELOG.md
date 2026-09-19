@@ -1,5 +1,25 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-09-19 · v0.1.9 · Correct `07` T-c: the spinner follows the shipped `ds-icon` loader (`duration/loop` + `easing/linear`), and stops under reduced motion
+
+<!-- {"id":"kickoff-log-9","date":"2026-09-19","version":"0.1.9","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.9","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"07 T-c now says the loading spinner animates with duration/loop and easing/linear looped, and that under reduced motion the rotation stops and the static glyph remains (09 M12) -- the doc was stale against the shipped ds-icon loader, and Button's spinner is a ds-icon, so the same glyph must not spin at two speeds depending on which component renders it; the old 'pulses opacity' half was also internally impossible, because duration/loop resolves to 0 under reduced motion and leaves no duration to pulse over"}],"open":["Whether Button's leading/trailing icons should swap sides under dir=rtl is undecided; the Button spec's RTL/responsive decision stays marked taste/unreviewed until someone rules on it"]} -->
+
+**What changed.** One line in `kickoff/07-acceptance-criteria-template.md` §4.3, criterion **T-c**. Before: *the spinner animates with `duration/slow` looped; under reduced motion it pulses opacity instead.* After: *the spinner animates with `duration/loop` and `easing/linear` looped; under reduced motion the rotation stops and the static glyph remains (09 M12).* `AGENTS.md` goes 0.1.8 → 0.1.9.
+
+**Why.** Button's spinner is a `ds-icon` in its loading state, and Icon already ships `duration/loop` + `easing/linear` (`ds-icon.ts`). T-c was the stale side: the same glyph turning at two different speeds depending on which component renders it is exactly the drift a design system exists to prevent, and the component that ships is stronger evidence of intent than a doc line nobody had exercised. The designer chose to change T-c, not Icon or Button.
+
+**The reduced-motion half is the one to guard.** "Pulses opacity" sounds like a reasonable reduced-motion affordance until you notice that `duration/loop` resolves to **0** under reduced motion (`motion.json`, and `ds-icon.ts` says the same in a comment) — there is no duration left to pulse over. So it was not merely inconsistent with the other sources; it was impossible. Every other source agrees the spinner stops: the token description, the shipped Icon, Button's approved `a11y.reducedMotion`, and 09 §4 ("static indicator preferred"). The pulse wording looks lifted from 09's *skeleton* row. Do not reintroduce a pulse here.
+
+**Look at.** `kickoff/07-acceptance-criteria-template.md` line 80 (T-c). `kickoff/09-motion-guide.md` §4 reduced-motion table and M12 (unchanged, and consistent with the new wording).
+
+**Decisions I made.** None beyond the designer's; wording is the designer-approved text verbatim. Recorded as *rule, accepted*.
+
+**QA.** not-run — a documentation change. No other line in 07 or 09 referenced the spinner's duration or its reduced-motion behaviour, so nothing else needed reconciling.
+
+**Open.** Whether Button's leading/trailing icons should swap under `dir=rtl` is still undecided; the RTL/responsive `taste` decision in Button's mini-log stays `unreviewed` on purpose ("upheld" is not "reviewed").
+
+---
+
 ## 2026-09-19 · v0.1.8 · Extend `component-spec.schema.json` so the spec can carry the ARIA state contract, the focus-ring note and a target-size nuance
 
 <!-- {"id":"kickoff-log-8","date":"2026-09-19","version":"0.1.8","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.1.8","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"extended the schema with optional a11y.states, a11y.focus.ring and an integer-or-{min,note} a11y.targetSize instead of trimming Button's spec block to fit -- R8 requires aria-disabled (not the disabled attribute) precisely to keep keyboard focus, so a spec format that cannot state that contract would quietly delete the accessibility requirements at the step meant to validate them"}],"open":["Known limitation: the spec block's `slots` list (e.g. the `default` slot and `accepts: Icon`) has no home in component-spec.schema.json, so it does not survive into the emitted spec JSON -- decide later whether `slots` earns a schema key or anatomy[] should absorb it"]} -->

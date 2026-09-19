@@ -77,7 +77,7 @@ Read's `acOutline` and Build's `<name>.ac.md` apply these mechanically. Numbers 
 ### 4.3 Transition
 - T-a. For every state change listed in `motion`: *Given state A — When → B — Then the transition uses `duration/<x>` and `easing/<y>` on <properties>.* [1 per listed change]
 - T-b. *Given `prefers-reduced-motion: reduce` — When any state change — Then duration resolves to the `reduced` mode value and no transform-based motion occurs (F38, R16).* [1]
-- T-c. *Given loading — Then the spinner animates with `duration/slow` looped; under reduced motion it pulses opacity instead.* [1 if loading exists]
+- T-c. *Given loading — Then the spinner animates with `duration/loop` and `easing/linear` looped; under reduced motion the rotation stops and the static glyph remains (09 M12).* [1 if loading exists]
 - T-d. Enter/exit for overlays (`open` boolean): *uses the `enter` / `exit` presets from `@<prefix>/motion`; focus moves in on enter and returns on exit.* [2 if `open` exists]
 
 ### 4.4 Responsive
