@@ -1,0 +1,2582 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Button",
+  "tag": "ds-button",
+  "className": "DsButton",
+  "folder": "button",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "8:1054",
+    "frame": "70:361",
+    "version": "0.2.0"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Button — triggers an action. One primary per view (01 U1).",
+  "props": [
+    {
+      "name": "variant",
+      "type": "enum",
+      "values": [
+        "primary",
+        "secondary",
+        "outline",
+        "ghost",
+        "danger"
+      ],
+      "default": "primary",
+      "figmaProperty": "Variant"
+    },
+    {
+      "name": "size",
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "note": "Figma values Small/Medium/Large (03 N8a); Figma's component-set default is currently Small (defaultVariant 8:2) — the documented default is md, Alfredo is switching it in Figma (Set as default variant). Drop this clause once it reads Medium.",
+      "figmaProperty": "Size"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "renders aria-disabled, never the disabled attribute (R8); maps to State=Disabled"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": false,
+      "note": "maps to State=Loading; aria-busy=true"
+    },
+    {
+      "name": "leading-icon",
+      "type": "boolean",
+      "default": false,
+      "figmaProperty": "Leading icon"
+    },
+    {
+      "name": "trailing-icon",
+      "type": "boolean",
+      "default": false,
+      "figmaProperty": "Trailing icon"
+    },
+    {
+      "name": "full-width",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only"
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "values": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "default": "button",
+      "note": "code-only; forwarded to the inner <button>"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the element consumers style and target"
+    },
+    {
+      "name": "label",
+      "public": true,
+      "reason": "text slot"
+    },
+    {
+      "name": "leading",
+      "public": true,
+      "reason": "instance-swap slot — the consumer supplies the icon"
+    },
+    {
+      "name": "trailing",
+      "public": true,
+      "reason": "instance-swap slot — the consumer supplies the icon"
+    },
+    {
+      "name": "spinner",
+      "public": false,
+      "reason": "implementation detail of the loading state; exists only while loading is true, nothing to swap or target"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "active",
+        "disabled",
+        "loading"
+      ]
+    },
+    "booleans": [],
+    "precedence": [
+      {
+        "when": "loading",
+        "renders": "loading over every other state",
+        "note": "spinner replaces the leading slot when leading-icon is true, otherwise it is prepended; label stays for width; trailing stays; activation is ignored"
+      },
+      {
+        "when": "disabled AND loading",
+        "renders": "disabled",
+        "note": "both stay true in DOM/ARIA"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "variant": "primary",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "8:49"
+    },
+    {
+      "variant": "primary",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "8:57"
+    },
+    {
+      "variant": "primary",
+      "size": "md",
+      "state": "active",
+      "figmaNode": "8:73"
+    },
+    {
+      "variant": "primary",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "8:65"
+    },
+    {
+      "variant": "primary",
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "8:81"
+    },
+    {
+      "variant": "primary",
+      "size": "md",
+      "state": "loading",
+      "figmaNode": "8:89"
+    },
+    {
+      "variant": "primary",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "8:2"
+    },
+    {
+      "variant": "primary",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "8:10"
+    },
+    {
+      "variant": "primary",
+      "size": "sm",
+      "state": "active",
+      "figmaNode": "8:26"
+    },
+    {
+      "variant": "primary",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "8:18"
+    },
+    {
+      "variant": "primary",
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "8:34"
+    },
+    {
+      "variant": "primary",
+      "size": "sm",
+      "state": "loading",
+      "figmaNode": "8:42"
+    },
+    {
+      "variant": "primary",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "8:96"
+    },
+    {
+      "variant": "primary",
+      "size": "lg",
+      "state": "hover",
+      "figmaNode": "8:104"
+    },
+    {
+      "variant": "primary",
+      "size": "lg",
+      "state": "active",
+      "figmaNode": "8:120"
+    },
+    {
+      "variant": "primary",
+      "size": "lg",
+      "state": "focus",
+      "figmaNode": "8:112"
+    },
+    {
+      "variant": "primary",
+      "size": "lg",
+      "state": "disabled",
+      "figmaNode": "8:128"
+    },
+    {
+      "variant": "primary",
+      "size": "lg",
+      "state": "loading",
+      "figmaNode": "8:136"
+    },
+    {
+      "variant": "secondary",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "8:202"
+    },
+    {
+      "variant": "secondary",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "8:210"
+    },
+    {
+      "variant": "secondary",
+      "size": "md",
+      "state": "active",
+      "figmaNode": "8:226"
+    },
+    {
+      "variant": "secondary",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "8:218"
+    },
+    {
+      "variant": "secondary",
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "8:234"
+    },
+    {
+      "variant": "secondary",
+      "size": "md",
+      "state": "loading",
+      "figmaNode": "8:242"
+    },
+    {
+      "variant": "secondary",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "8:155"
+    },
+    {
+      "variant": "secondary",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "8:163"
+    },
+    {
+      "variant": "secondary",
+      "size": "sm",
+      "state": "active",
+      "figmaNode": "8:179"
+    },
+    {
+      "variant": "secondary",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "8:171"
+    },
+    {
+      "variant": "secondary",
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "8:187"
+    },
+    {
+      "variant": "secondary",
+      "size": "sm",
+      "state": "loading",
+      "figmaNode": "8:195"
+    },
+    {
+      "variant": "secondary",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "8:249"
+    },
+    {
+      "variant": "secondary",
+      "size": "lg",
+      "state": "hover",
+      "figmaNode": "8:257"
+    },
+    {
+      "variant": "secondary",
+      "size": "lg",
+      "state": "active",
+      "figmaNode": "8:273"
+    },
+    {
+      "variant": "secondary",
+      "size": "lg",
+      "state": "focus",
+      "figmaNode": "8:265"
+    },
+    {
+      "variant": "secondary",
+      "size": "lg",
+      "state": "disabled",
+      "figmaNode": "8:281"
+    },
+    {
+      "variant": "secondary",
+      "size": "lg",
+      "state": "loading",
+      "figmaNode": "8:289"
+    },
+    {
+      "variant": "outline",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "69:303"
+    },
+    {
+      "variant": "outline",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "69:309"
+    },
+    {
+      "variant": "outline",
+      "size": "md",
+      "state": "active",
+      "figmaNode": "69:315"
+    },
+    {
+      "variant": "outline",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "69:321"
+    },
+    {
+      "variant": "outline",
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "69:328"
+    },
+    {
+      "variant": "outline",
+      "size": "md",
+      "state": "loading",
+      "figmaNode": "69:334"
+    },
+    {
+      "variant": "outline",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "69:340"
+    },
+    {
+      "variant": "outline",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "69:346"
+    },
+    {
+      "variant": "outline",
+      "size": "sm",
+      "state": "active",
+      "figmaNode": "69:352"
+    },
+    {
+      "variant": "outline",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "69:358"
+    },
+    {
+      "variant": "outline",
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "69:365"
+    },
+    {
+      "variant": "outline",
+      "size": "sm",
+      "state": "loading",
+      "figmaNode": "69:371"
+    },
+    {
+      "variant": "outline",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "69:377"
+    },
+    {
+      "variant": "outline",
+      "size": "lg",
+      "state": "hover",
+      "figmaNode": "69:383"
+    },
+    {
+      "variant": "outline",
+      "size": "lg",
+      "state": "active",
+      "figmaNode": "69:389"
+    },
+    {
+      "variant": "outline",
+      "size": "lg",
+      "state": "focus",
+      "figmaNode": "69:395"
+    },
+    {
+      "variant": "outline",
+      "size": "lg",
+      "state": "disabled",
+      "figmaNode": "69:402"
+    },
+    {
+      "variant": "outline",
+      "size": "lg",
+      "state": "loading",
+      "figmaNode": "69:408"
+    },
+    {
+      "variant": "ghost",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "8:343"
+    },
+    {
+      "variant": "ghost",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "8:351"
+    },
+    {
+      "variant": "ghost",
+      "size": "md",
+      "state": "active",
+      "figmaNode": "8:367"
+    },
+    {
+      "variant": "ghost",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "8:359"
+    },
+    {
+      "variant": "ghost",
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "8:375"
+    },
+    {
+      "variant": "ghost",
+      "size": "md",
+      "state": "loading",
+      "figmaNode": "8:383"
+    },
+    {
+      "variant": "ghost",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "8:296"
+    },
+    {
+      "variant": "ghost",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "8:304"
+    },
+    {
+      "variant": "ghost",
+      "size": "sm",
+      "state": "active",
+      "figmaNode": "8:320"
+    },
+    {
+      "variant": "ghost",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "8:312"
+    },
+    {
+      "variant": "ghost",
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "8:328"
+    },
+    {
+      "variant": "ghost",
+      "size": "sm",
+      "state": "loading",
+      "figmaNode": "8:336"
+    },
+    {
+      "variant": "ghost",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "8:390"
+    },
+    {
+      "variant": "ghost",
+      "size": "lg",
+      "state": "hover",
+      "figmaNode": "8:398"
+    },
+    {
+      "variant": "ghost",
+      "size": "lg",
+      "state": "active",
+      "figmaNode": "8:414"
+    },
+    {
+      "variant": "ghost",
+      "size": "lg",
+      "state": "focus",
+      "figmaNode": "8:406"
+    },
+    {
+      "variant": "ghost",
+      "size": "lg",
+      "state": "disabled",
+      "figmaNode": "8:422"
+    },
+    {
+      "variant": "ghost",
+      "size": "lg",
+      "state": "loading",
+      "figmaNode": "8:430"
+    },
+    {
+      "variant": "danger",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "8:484"
+    },
+    {
+      "variant": "danger",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "8:492"
+    },
+    {
+      "variant": "danger",
+      "size": "md",
+      "state": "active",
+      "figmaNode": "8:508"
+    },
+    {
+      "variant": "danger",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "8:500"
+    },
+    {
+      "variant": "danger",
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "8:516"
+    },
+    {
+      "variant": "danger",
+      "size": "md",
+      "state": "loading",
+      "figmaNode": "8:524"
+    },
+    {
+      "variant": "danger",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "8:437"
+    },
+    {
+      "variant": "danger",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "8:445"
+    },
+    {
+      "variant": "danger",
+      "size": "sm",
+      "state": "active",
+      "figmaNode": "8:461"
+    },
+    {
+      "variant": "danger",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "8:453"
+    },
+    {
+      "variant": "danger",
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "8:469"
+    },
+    {
+      "variant": "danger",
+      "size": "sm",
+      "state": "loading",
+      "figmaNode": "8:477"
+    },
+    {
+      "variant": "danger",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "8:531"
+    },
+    {
+      "variant": "danger",
+      "size": "lg",
+      "state": "hover",
+      "figmaNode": "8:539"
+    },
+    {
+      "variant": "danger",
+      "size": "lg",
+      "state": "active",
+      "figmaNode": "8:555"
+    },
+    {
+      "variant": "danger",
+      "size": "lg",
+      "state": "focus",
+      "figmaNode": "8:547"
+    },
+    {
+      "variant": "danger",
+      "size": "lg",
+      "state": "disabled",
+      "figmaNode": "8:563"
+    },
+    {
+      "variant": "danger",
+      "size": "lg",
+      "state": "loading",
+      "figmaNode": "8:571"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "label",
+      "role": "label"
+    },
+    {
+      "part": "leading",
+      "role": "icon",
+      "slot": "leading",
+      "optional": true
+    },
+    {
+      "part": "trailing",
+      "role": "icon",
+      "slot": "trailing",
+      "optional": true
+    },
+    {
+      "part": "spinner",
+      "role": "status",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "primary",
+      "state": "default",
+      "path": "button/background/primary/default",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "primary",
+      "state": "default",
+      "path": "button/border/primary/default",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "primary",
+      "state": "default",
+      "path": "button/foreground/primary/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "primary",
+      "state": "hover",
+      "path": "button/background/primary/hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "primary",
+      "state": "hover",
+      "path": "button/border/primary/hover",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "primary",
+      "state": "hover",
+      "path": "button/foreground/primary/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "primary",
+      "state": "focus",
+      "path": "button/background/primary/focus",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "primary",
+      "state": "focus",
+      "path": "button/border/primary/focus",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "primary",
+      "state": "focus",
+      "path": "button/foreground/primary/focus",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "primary",
+      "state": "active",
+      "path": "button/background/primary/active",
+      "tier": "component",
+      "aliasOf": "color/action/primary/active",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "primary",
+      "state": "active",
+      "path": "button/border/primary/active",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "primary",
+      "state": "active",
+      "path": "button/foreground/primary/active",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "primary",
+      "state": "disabled",
+      "path": "button/background/primary/disabled",
+      "tier": "component",
+      "aliasOf": "color/action/primary/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "primary",
+      "state": "disabled",
+      "path": "button/border/primary/disabled",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "primary",
+      "state": "disabled",
+      "path": "button/foreground/primary/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "primary",
+      "state": "loading",
+      "path": "button/background/primary/loading",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "primary",
+      "state": "loading",
+      "path": "button/border/primary/loading",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "primary",
+      "state": "loading",
+      "path": "button/foreground/primary/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "secondary",
+      "state": "default",
+      "path": "button/background/secondary/default",
+      "tier": "component",
+      "aliasOf": "color/action/secondary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "secondary",
+      "state": "default",
+      "path": "button/border/secondary/default",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "secondary",
+      "state": "default",
+      "path": "button/foreground/secondary/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "secondary",
+      "state": "hover",
+      "path": "button/background/secondary/hover",
+      "tier": "component",
+      "aliasOf": "color/action/secondary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "secondary",
+      "state": "hover",
+      "path": "button/border/secondary/hover",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "secondary",
+      "state": "hover",
+      "path": "button/foreground/secondary/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "secondary",
+      "state": "focus",
+      "path": "button/background/secondary/focus",
+      "tier": "component",
+      "aliasOf": "color/action/secondary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "secondary",
+      "state": "focus",
+      "path": "button/border/secondary/focus",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "secondary",
+      "state": "focus",
+      "path": "button/foreground/secondary/focus",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "secondary",
+      "state": "active",
+      "path": "button/background/secondary/active",
+      "tier": "component",
+      "aliasOf": "color/action/secondary/active",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "secondary",
+      "state": "active",
+      "path": "button/border/secondary/active",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "secondary",
+      "state": "active",
+      "path": "button/foreground/secondary/active",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "secondary",
+      "state": "disabled",
+      "path": "button/background/secondary/disabled",
+      "tier": "component",
+      "aliasOf": "color/action/secondary/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "secondary",
+      "state": "disabled",
+      "path": "button/border/secondary/disabled",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "secondary",
+      "state": "disabled",
+      "path": "button/foreground/secondary/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "secondary",
+      "state": "loading",
+      "path": "button/background/secondary/loading",
+      "tier": "component",
+      "aliasOf": "color/action/secondary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "secondary",
+      "state": "loading",
+      "path": "button/border/secondary/loading",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "secondary",
+      "state": "loading",
+      "path": "button/foreground/secondary/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "outline",
+      "state": "default",
+      "path": "button/background/outline/default",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "outline",
+      "state": "default",
+      "path": "button/border/outline/default",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "outline",
+      "state": "default",
+      "path": "button/foreground/outline/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "outline",
+      "state": "hover",
+      "path": "button/background/outline/hover",
+      "tier": "component",
+      "aliasOf": "color/overlay/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "outline",
+      "state": "hover",
+      "path": "button/border/outline/hover",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "outline",
+      "state": "hover",
+      "path": "button/foreground/outline/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "outline",
+      "state": "focus",
+      "path": "button/background/outline/focus",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "outline",
+      "state": "focus",
+      "path": "button/border/outline/focus",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "outline",
+      "state": "focus",
+      "path": "button/foreground/outline/focus",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "outline",
+      "state": "active",
+      "path": "button/background/outline/active",
+      "tier": "component",
+      "aliasOf": "color/overlay/pressed",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "outline",
+      "state": "active",
+      "path": "button/border/outline/active",
+      "tier": "component",
+      "aliasOf": "color/border/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "outline",
+      "state": "active",
+      "path": "button/foreground/outline/active",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "outline",
+      "state": "disabled",
+      "path": "button/background/outline/disabled",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "outline",
+      "state": "disabled",
+      "path": "button/border/outline/disabled",
+      "tier": "component",
+      "aliasOf": "color/border/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "outline",
+      "state": "disabled",
+      "path": "button/foreground/outline/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "outline",
+      "state": "loading",
+      "path": "button/background/outline/loading",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "outline",
+      "state": "loading",
+      "path": "button/border/outline/loading",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "outline",
+      "state": "loading",
+      "path": "button/foreground/outline/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "ghost",
+      "state": "default",
+      "path": "button/background/ghost/default",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "ghost",
+      "state": "default",
+      "path": "button/border/ghost/default",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "ghost",
+      "state": "default",
+      "path": "button/foreground/ghost/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "ghost",
+      "state": "hover",
+      "path": "button/background/ghost/hover",
+      "tier": "component",
+      "aliasOf": "color/overlay/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "ghost",
+      "state": "hover",
+      "path": "button/border/ghost/hover",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "ghost",
+      "state": "hover",
+      "path": "button/foreground/ghost/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "ghost",
+      "state": "focus",
+      "path": "button/background/ghost/focus",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "ghost",
+      "state": "focus",
+      "path": "button/border/ghost/focus",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "ghost",
+      "state": "focus",
+      "path": "button/foreground/ghost/focus",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "ghost",
+      "state": "active",
+      "path": "button/background/ghost/active",
+      "tier": "component",
+      "aliasOf": "color/overlay/pressed",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "ghost",
+      "state": "active",
+      "path": "button/border/ghost/active",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "ghost",
+      "state": "active",
+      "path": "button/foreground/ghost/active",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "ghost",
+      "state": "disabled",
+      "path": "button/background/ghost/disabled",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "ghost",
+      "state": "disabled",
+      "path": "button/border/ghost/disabled",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "ghost",
+      "state": "disabled",
+      "path": "button/foreground/ghost/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "ghost",
+      "state": "loading",
+      "path": "button/background/ghost/loading",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "ghost",
+      "state": "loading",
+      "path": "button/border/ghost/loading",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "ghost",
+      "state": "loading",
+      "path": "button/foreground/ghost/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger",
+      "state": "default",
+      "path": "button/background/danger/default",
+      "tier": "component",
+      "aliasOf": "color/action/danger/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "danger",
+      "state": "default",
+      "path": "button/border/danger/default",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "danger",
+      "state": "default",
+      "path": "button/foreground/danger/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger",
+      "state": "hover",
+      "path": "button/background/danger/hover",
+      "tier": "component",
+      "aliasOf": "color/action/danger/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "danger",
+      "state": "hover",
+      "path": "button/border/danger/hover",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "danger",
+      "state": "hover",
+      "path": "button/foreground/danger/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger",
+      "state": "focus",
+      "path": "button/background/danger/focus",
+      "tier": "component",
+      "aliasOf": "color/action/danger/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "danger",
+      "state": "focus",
+      "path": "button/border/danger/focus",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "danger",
+      "state": "focus",
+      "path": "button/foreground/danger/focus",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger",
+      "state": "active",
+      "path": "button/background/danger/active",
+      "tier": "component",
+      "aliasOf": "color/action/danger/active",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "danger",
+      "state": "active",
+      "path": "button/border/danger/active",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "danger",
+      "state": "active",
+      "path": "button/foreground/danger/active",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger",
+      "state": "disabled",
+      "path": "button/background/danger/disabled",
+      "tier": "component",
+      "aliasOf": "color/action/danger/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "danger",
+      "state": "disabled",
+      "path": "button/border/danger/disabled",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "danger",
+      "state": "disabled",
+      "path": "button/foreground/danger/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger",
+      "state": "loading",
+      "path": "button/background/danger/loading",
+      "tier": "component",
+      "aliasOf": "color/action/danger/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "danger",
+      "state": "loading",
+      "path": "button/border/danger/loading",
+      "tier": "component",
+      "aliasOf": "color/transparent",
+      "modeInvariant": true,
+      "justification": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "danger",
+      "state": "loading",
+      "path": "button/foreground/danger/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "foreground",
+      "variant": "primary",
+      "state": "loading",
+      "path": "button/foreground/primary/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "foreground",
+      "variant": "secondary",
+      "state": "loading",
+      "path": "button/foreground/secondary/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "foreground",
+      "variant": "outline",
+      "state": "loading",
+      "path": "button/foreground/outline/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "foreground",
+      "variant": "ghost",
+      "state": "loading",
+      "path": "button/foreground/ghost/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "foreground",
+      "variant": "danger",
+      "state": "loading",
+      "path": "button/foreground/danger/loading",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "sm",
+      "path": "size/component/sm",
+      "tier": "semantic",
+      "aliasOf": "size/32",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "variant": "sm",
+      "path": "spacing/inline/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "variant": "sm",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "width",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "height",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "trailing",
+      "property": "width",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "trailing",
+      "property": "height",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "width",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "height",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "md",
+      "path": "size/component/md",
+      "tier": "semantic",
+      "aliasOf": "size/40",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "variant": "md",
+      "path": "spacing/inline/lg",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "variant": "md",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "width",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "height",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "trailing",
+      "property": "width",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "trailing",
+      "property": "height",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "width",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "height",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "lg",
+      "path": "size/component/lg",
+      "tier": "semantic",
+      "aliasOf": "size/48",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "variant": "lg",
+      "path": "spacing/inline/xl",
+      "tier": "semantic",
+      "aliasOf": "spacing/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "variant": "lg",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "width",
+      "variant": "lg",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "height",
+      "variant": "lg",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "trailing",
+      "property": "width",
+      "variant": "lg",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "trailing",
+      "property": "height",
+      "variant": "lg",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "width",
+      "variant": "lg",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "spinner",
+      "property": "height",
+      "variant": "lg",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "primary",
+      "state": "focus",
+      "path": "color/background/default",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "primary",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "primary",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "secondary",
+      "state": "focus",
+      "path": "color/background/default",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "secondary",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "secondary",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "danger",
+      "state": "focus",
+      "path": "color/background/default",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "danger",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "danger",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "outline",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "outline",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "ghost",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "ghost",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "style": "typography/label/md"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+    "role": "button (native <button>, no role attribute)",
+    "accessibleName": "the label; icon-only usage requires aria-label and is not a variant",
+    "keyboard": [
+      {
+        "keys": "Enter, Space",
+        "action": "activate"
+      }
+    ],
+    "focus": {
+      "model": "single",
+      "initial": "n/a",
+      "ring": "05 F13a double ring via :focus-visible outline + outline-offset"
+    },
+    "targetSize": {
+      "min": 44,
+      "note": "sm renders 32 visual + extender, 05 F28"
+    },
+    "states": "disabled → aria-disabled=true; loading → aria-busy=true and the spinner has aria-hidden",
+    "reducedMotion": "hover/active transitions drop to duration/instant; spinner stops (05 §10)"
+  },
+  "events": [
+    {
+      "name": "ds-click",
+      "detail": "{}",
+      "when": "activated and not disabled/loading"
+    }
+  ],
+  "behavior": [
+    "renders <button part=root> with the label in the default slot; leading/trailing slots reveal by the booleans",
+    "hover/active/focus are CSS states on the inner button; the State variant in Figma is documentation, not a prop",
+    "loading keeps the current width (label stays), sets aria-busy, swaps the leading slot for the spinner",
+    "disabled keeps keyboard focus (R8), blocks activation and events, shows foreground/disabled on neutral fills",
+    "full-width sets display:flex; width:100% on the host"
+  ],
+  "content": {
+    "note": "labels are verbs in sentence case, ≤ 3 words: Save changes, Delete, Cancel; never Yes/No/OK — name the action"
+  },
+  "motion": [
+    {
+      "from": "default",
+      "to": "hover",
+      "preset": "state",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "background",
+        "foreground",
+        "border"
+      ]
+    },
+    {
+      "from": "default",
+      "to": "active",
+      "preset": "state",
+      "duration": "duration/instant",
+      "easing": "easing/standard",
+      "properties": [
+        "background",
+        "foreground",
+        "border"
+      ]
+    }
+  ],
+  "links": {
+    "storybook": "pending",
+    "source": "packages/core/src/button/ds-button.ts (pending)",
+    "codeConnect": "not mapped"
+  },
+  "flags": [
+    {
+      "severity": "warning",
+      "code": "needs-specsheet",
+      "detail": "handoff frame hand-built by the agent without the figma-specsheet kit — run figma-specsheet AUDIT/CREATE to normalise"
+    },
+    {
+      "severity": "warning",
+      "code": "modes-default-state-only",
+      "detail": "03 · Modes only renders State=Default; audit F4 expects the state matrix in light and dark"
+    },
+    {
+      "severity": "info",
+      "code": "code-only-props",
+      "detail": "full-width and type have no Figma property by design; Read must not flag them"
+    },
+    {
+      "severity": "info",
+      "code": "focus-outer-figma-only",
+      "detail": "size/border/focus-outer exists for the Figma ring recipe only (04 W9e); code uses outline-offset"
+    },
+    {
+      "severity": "info",
+      "code": "primitive-justified",
+      "detail": "background/{ghost,outline}/* and border/{primary,secondary,ghost,danger}/* alias primitive.color.transparent. Transparent is the absence of a fill or stroke, which is identical in light and dark — mode-invariant by definition, not an unthemed value."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Primary",
+      "kind": "variant",
+      "args": {
+        "variant": "primary"
+      }
+    },
+    {
+      "name": "Secondary",
+      "kind": "variant",
+      "args": {
+        "variant": "secondary"
+      }
+    },
+    {
+      "name": "Outline",
+      "kind": "variant",
+      "args": {
+        "variant": "outline"
+      }
+    },
+    {
+      "name": "Ghost",
+      "kind": "variant",
+      "args": {
+        "variant": "ghost"
+      }
+    },
+    {
+      "name": "Danger",
+      "kind": "variant",
+      "args": {
+        "variant": "danger"
+      }
+    },
+    {
+      "name": "Small",
+      "kind": "size",
+      "args": {
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "kind": "size",
+      "args": {
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "kind": "size",
+      "args": {
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Hover",
+      "kind": "state",
+      "args": {
+        "forceState": "hover"
+      }
+    },
+    {
+      "name": "Focus",
+      "kind": "state",
+      "args": {
+        "forceState": "focus"
+      }
+    },
+    {
+      "name": "Active",
+      "kind": "state",
+      "args": {
+        "forceState": "active"
+      }
+    },
+    {
+      "name": "Disabled",
+      "kind": "state",
+      "args": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "Loading",
+      "kind": "state",
+      "args": {
+        "loading": true
+      }
+    },
+    {
+      "name": "Disabled Loading",
+      "kind": "state",
+      "args": {
+        "disabled": true,
+        "loading": true
+      }
+    },
+    {
+      "name": "With Leading Icon",
+      "kind": "composition",
+      "args": {
+        "leading-icon": true
+      }
+    },
+    {
+      "name": "With Trailing Icon",
+      "kind": "composition",
+      "args": {
+        "trailing-icon": true
+      }
+    },
+    {
+      "name": "With Both Icons",
+      "kind": "composition",
+      "args": {
+        "leading-icon": true,
+        "trailing-icon": true
+      }
+    },
+    {
+      "name": "Full Width",
+      "kind": "composition",
+      "args": {
+        "full-width": true
+      }
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "button-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "parameterised over variant × size × state × mode: background, foreground, border equal button/<property>/<variant>/<state>"
+    },
+    {
+      "section": "building",
+      "id": "button-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "sm: min-height size/component/sm, padding spacing/inline/md, gap spacing/inline/xs"
+    },
+    {
+      "section": "building",
+      "id": "button-bld-3",
+      "source": "tokens · 05 F3",
+      "hint": "md: min-height size/component/md, padding spacing/inline/lg, gap spacing/inline/sm"
+    },
+    {
+      "section": "building",
+      "id": "button-bld-4",
+      "source": "tokens · 05 F3",
+      "hint": "lg: min-height size/component/lg, padding spacing/inline/xl, gap spacing/inline/sm"
+    },
+    {
+      "section": "building",
+      "id": "button-bld-5",
+      "source": "props[].default",
+      "hint": "no props given → variant=primary, size=md, disabled/loading/leading-icon/trailing-icon/full-width=false, type=button"
+    },
+    {
+      "section": "building",
+      "id": "button-bld-6",
+      "source": "props[full-width]",
+      "hint": "full-width fills the container inline axis; otherwise hugs content"
+    },
+    {
+      "section": "building",
+      "id": "button-bld-7",
+      "source": "parts[leading] · slots",
+      "hint": "leading slot filled / empty: layout adapts, no reserved gap; icon sized by size/icon/<size>"
+    },
+    {
+      "section": "building",
+      "id": "button-bld-8",
+      "source": "parts[trailing] · slots",
+      "hint": "trailing slot filled / empty: layout adapts, no reserved gap; icon sized by size/icon/<size>"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-1",
+      "source": "stateModel.variant",
+      "hint": "hover: pointer over → hover tokens apply"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-2",
+      "source": "stateModel.variant · a11y.focus",
+      "hint": "focus: keyboard focus (:focus-visible only, not mouse click) → focus tokens and the double ring apply"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-3",
+      "source": "stateModel.variant",
+      "hint": "active: pointer down or Enter/Space down → active tokens apply"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-4",
+      "source": "stateModel.variant · props[disabled]",
+      "hint": "disabled prop → disabled tokens apply, aria-disabled=\"true\""
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-5",
+      "source": "stateModel.variant · props[loading]",
+      "hint": "loading prop → loading tokens apply, aria-busy=\"true\", spinner shown"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-6",
+      "source": "a11y.keyboard",
+      "hint": "focus on the button; Enter and Space each activate"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-7",
+      "source": "a11y.focus.model",
+      "hint": "Tab lands on the button; it is one tab stop"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-8",
+      "source": "events[ds-click]",
+      "hint": "activated and not disabled/loading → ds-click dispatched once, bubbling and composed"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-9",
+      "source": "events[ds-click] · R8",
+      "hint": "disabled or loading → no ds-click dispatched"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-10",
+      "source": "a11y.states · 05 R8",
+      "hint": "disabled + keyboard focus → focus is received and aria-disabled=\"true\" is exposed; the disabled attribute is never used"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-11",
+      "source": "stateModel.precedence[0]",
+      "hint": "loading with leading-icon true / false: spinner replaces the leading slot / is prepended; label and trailing stay; activation ignored"
+    },
+    {
+      "section": "interaction",
+      "id": "button-int-12",
+      "source": "stateModel.precedence[1]",
+      "hint": "disabled AND loading → renders disabled; aria-disabled and aria-busy both stay true"
+    },
+    {
+      "section": "transition",
+      "id": "button-trn-1",
+      "source": "motion[0] · 09 M1",
+      "hint": "default → hover uses duration/fast and easing/standard on background, foreground, border"
+    },
+    {
+      "section": "transition",
+      "id": "button-trn-2",
+      "source": "motion[1] · 09 M19",
+      "hint": "default → active is duration/instant"
+    },
+    {
+      "section": "transition",
+      "id": "button-trn-3",
+      "source": "a11y.reducedMotion · 09 M4",
+      "hint": "prefers-reduced-motion: reduce → hover/active transitions resolve to duration/instant and the spinner stops"
+    },
+    {
+      "section": "responsive",
+      "id": "button-rsp-1",
+      "source": "responsive",
+      "hint": "Not applicable — no per-device differences documented"
+    },
+    {
+      "section": "responsive",
+      "id": "button-rsp-2",
+      "source": "a11y.targetSize · 05 F28",
+      "hint": "sm renders 32 px visual with an extender so the hit area is ≥ size/touch/target on tablet and mobile"
+    },
+    {
+      "section": "accessibility",
+      "id": "button-a11y-1",
+      "source": "a11y.role · a11y.accessibleName · SC 4.1.2",
+      "hint": "native <button>, no role attribute; accessible name is the label"
+    },
+    {
+      "section": "accessibility",
+      "id": "button-a11y-2",
+      "source": "a11y.states · SC 4.1.2",
+      "hint": "disabled → aria-disabled=true; loading → aria-busy=true and the spinner has aria-hidden"
+    },
+    {
+      "section": "accessibility",
+      "id": "button-a11y-3",
+      "source": "tokens · SC 1.4.3 · SC 1.4.11",
+      "hint": "every variant × state in both modes: label ≥ 4.5:1 against its fill, border and focus ring ≥ 3:1; alpha composited (F16b)"
+    },
+    {
+      "section": "accessibility",
+      "id": "button-a11y-4",
+      "source": "a11y.focus.ring · 05 F13a · SC 2.4.7 · SC 2.4.11",
+      "hint": "focus ring is size/border/focus in color/action/primary/focus offset by a background gap, ≥ 3:1 against background/default"
+    },
+    {
+      "section": "accessibility",
+      "id": "button-a11y-5",
+      "source": "a11y.targetSize · SC 2.5.8",
+      "hint": "target ≥ 24×24 CSS px on every device, every size"
+    },
+    {
+      "section": "accessibility",
+      "id": "button-a11y-6",
+      "source": "SC 1.4.4 · SC 1.4.10",
+      "hint": "200 % zoom / 320 px width: no content or functionality lost"
+    },
+    {
+      "section": "accessibility",
+      "id": "button-a11y-7",
+      "source": "axe",
+      "hint": "zero axe violations on every story"
+    },
+    {
+      "section": "accessibility",
+      "id": "button-a11y-8",
+      "source": "a11y.reducedMotion · SC 2.3.3",
+      "hint": "the reducedMotion line holds"
+    },
+    {
+      "section": "content",
+      "id": "button-cnt-1",
+      "source": "content.note",
+      "hint": "a long label never overflows the button"
+    },
+    {
+      "section": "content",
+      "id": "button-cnt-2",
+      "source": "a11y.accessibleName",
+      "hint": "no label + an icon → aria-label is required and the build warns without it"
+    },
+    {
+      "section": "content",
+      "id": "button-cnt-3",
+      "source": "content.rtl",
+      "hint": "Not applicable — the block declares no rtl rule (content.budget and content.rtl left out by decision)"
+    },
+    {
+      "section": "composition",
+      "id": "button-cmp-1",
+      "source": "parts[]",
+      "hint": "root, label, leading and trailing are public parts: importable on their own and documented separately; spinner is internal"
+    },
+    {
+      "section": "composition",
+      "id": "button-cmp-2",
+      "source": "behavior[0]",
+      "hint": "renders <button part=root> with the label in the default slot; leading/trailing slots reveal by the booleans"
+    },
+    {
+      "section": "composition",
+      "id": "button-cmp-3",
+      "source": "behavior[1]",
+      "hint": "hover/active/focus are CSS states on the inner button; the State variant in Figma is documentation, not a prop"
+    },
+    {
+      "section": "composition",
+      "id": "button-cmp-4",
+      "source": "behavior[2]",
+      "hint": "loading keeps the current width (label stays), sets aria-busy, swaps the leading slot for the spinner"
+    },
+    {
+      "section": "composition",
+      "id": "button-cmp-5",
+      "source": "behavior[3]",
+      "hint": "disabled keeps keyboard focus (R8), blocks activation and events, shows foreground/disabled on neutral fills"
+    },
+    {
+      "section": "composition",
+      "id": "button-cmp-6",
+      "source": "behavior[4]",
+      "hint": "full-width sets display:flex; width:100% on the host"
+    },
+    {
+      "section": "composition",
+      "id": "button-cmp-7",
+      "source": "layer",
+      "hint": "Not applicable — no parent component declared"
+    }
+  ]
+}
