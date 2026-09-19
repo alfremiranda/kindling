@@ -51,7 +51,7 @@ Read checks these in order and stops at the first group that fails, reporting ev
 | `anatomy[]` | canvas + `02 · Anatomy` section | part name, role in layout, slot or not |
 | `tokens[]` | canvas bindings + `07 · Tokens` table | per part × property × variant × state: `path`, `tier`, `aliasOf`, `modeInvariant` |
 | `typography` | spec block | strategy + bindings |
-| `a11y` | spec block `a11y` | pattern, role, name, required attrs, keyboard, focus, target size, reduced motion |
+| `a11y` | spec block `a11y` | pattern, role, name, required attrs, keyboard, focus (+ optional `ring`), ARIA `states` contract (R8), target size (an integer, or `{min, note}` when a size reaches it via an extender), reduced motion |
 | `events[]` | spec block `events` | name (`<prefix>-<verb>`), detail, when |
 | `behavior[]` | spec block `behavior` | free text lines the ACs turn into criteria |
 | `content` | spec block `content` + `10 · Content` | label rules, budget, RTL |

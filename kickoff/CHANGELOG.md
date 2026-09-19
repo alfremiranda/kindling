@@ -1,5 +1,29 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-09-19 · v0.1.8 · Extend `component-spec.schema.json` so the spec can carry the ARIA state contract, the focus-ring note and a target-size nuance
+
+<!-- {"id":"kickoff-log-8","date":"2026-09-19","version":"0.1.8","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.1.8","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"extended the schema with optional a11y.states, a11y.focus.ring and an integer-or-{min,note} a11y.targetSize instead of trimming Button's spec block to fit -- R8 requires aria-disabled (not the disabled attribute) precisely to keep keyboard focus, so a spec format that cannot state that contract would quietly delete the accessibility requirements at the step meant to validate them"}],"open":["Known limitation: the spec block's `slots` list (e.g. the `default` slot and `accepts: Icon`) has no home in component-spec.schema.json, so it does not survive into the emitted spec JSON -- decide later whether `slots` earns a schema key or anatomy[] should absorb it"]} -->
+
+**What changed.** `kickoff/schemas/component-spec.schema.json` gains three optional keys under `a11y`, and one existing key is widened:
+
+- `a11y.states` — string. The ARIA state contract: which attribute each state sets (`aria-disabled`, `aria-busy`, `aria-hidden`).
+- `a11y.focus.ring` — string. How the focus indicator is drawn (the double ring of 05 F13a).
+- `a11y.targetSize` — was a bare integer (≥ 24); now an integer **or** `{ "min": integer ≥ 24, "note": string }`, so "44, and `sm` renders 32 visual + extender (05 F28)" survives as structured data instead of prose.
+
+All three are optional and the integer form of `targetSize` is unchanged, so every existing spec stays valid. `kickoff/06-component-spec-template.md`'s `a11y` mapping row is updated to name them.
+
+**Why.** Requested via `.bus/to-code.md`. Button's `08 · Spec` block states all three, and the Read validation found the schema had nowhere to put them (`additionalProperties: false`) — the alternative was trimming the block. The designer chose to extend: R8 requires `aria-disabled` rather than the HTML `disabled` attribute specifically to preserve keyboard focus, so a spec format unable to state that contract would drop the rule it exists to enforce, at exactly the step meant to validate it. Every component after Button now has a real place to put this.
+
+**Look at.** `kickoff/schemas/component-spec.schema.json` (`a11y` → `focus.ring`, `states`, `targetSize`). `kickoff/06-component-spec-template.md` (mapping table, `a11y` row).
+
+**Decisions I made.** None beyond the designer's; the shapes follow the Button block as authored — `states` and `ring` are strings because the block carries them as strings, and `targetSize` requires both `min` and `note` so the object form can never be a bare number in disguise. Recorded as *rule, accepted*.
+
+**QA.** not-run — a schema/rules change, not a component change. Verified with ajv 8.18 (draft 2020-12, strict): `packages/core/src/icon/icon.spec.json` still validates unchanged; both `targetSize` forms and the new `a11y` keys validate; `{min}` without `note`, `min < 24`, a string, an extra key, and an object `states` are all rejected.
+
+**Open.** Known limitation, logged not fixed: the spec block's `slots` list (Button's `default` slot and `accepts: Icon`) has no home in `component-spec.schema.json`, so it does not survive into the emitted spec JSON. Read maps `parts[]` → `anatomy[]` (part, role, slot, optional), which carries the slot *names* but not what a slot accepts. Later decision: either `slots` earns a schema key, or `anatomy[]` absorbs it.
+
+---
+
 ## 2026-09-19 · v0.1.7 · Complete the Figma push round-trip; rebind Button's disabled foreground to `color.foreground.disabled`
 
 <!-- {"id":"kickoff-log-7","date":"2026-09-19","version":"0.1.7","type":"tokens","by":"agent","requestedBy":"designer","specVersion":"0.1.7","qa":"not-run","breaking":false,"stories":["Foundations/Colors"],"decisions":[{"kind":"rule","status":"accepted","summary":"button/foreground/{primary,secondary}/disabled now follow color.foreground.disabled instead of color.foreground.inverse -- Figma's live Component collection already bound both this way, matching ghost and outline, so the repo's inverse binding (unchanged since the first scaffold commit) was the stale side, not Figma's"}],"open":[]} -->

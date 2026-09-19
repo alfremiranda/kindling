@@ -196,10 +196,26 @@
           "properties": {
             "model": { "type": "string", "enum": ["single", "roving-tabindex", "trap", "none"] },
             "initial": { "type": "string" },
+            "ring": { "type": "string", "description": "How the focus indicator is drawn, e.g. the double ring of 05 F13a." },
             "note": { "type": "string" }
           }
         },
-        "targetSize": { "type": "integer", "minimum": 24 },
+        "states": { "type": "string", "description": "The ARIA state contract: which attribute each state sets (aria-disabled, aria-busy, aria-hidden, …). R8 makes this part of every interactive component's spec." },
+        "targetSize": {
+          "description": "Minimum target size in CSS px. An integer when the whole component meets it; {min, note} when a size variant reaches it another way (e.g. a smaller visual plus a hit-area extender).",
+          "oneOf": [
+            { "type": "integer", "minimum": 24 },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["min", "note"],
+              "properties": {
+                "min": { "type": "integer", "minimum": 24 },
+                "note": { "type": "string" }
+              }
+            }
+          ]
+        },
         "reducedMotion": { "type": "string" }
       }
     },
