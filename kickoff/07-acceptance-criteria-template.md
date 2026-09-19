@@ -105,9 +105,10 @@ Every criterion here cites the WCAG 2.2 success criterion or APG requirement in 
 - C-d. For data components: *Given zero, one, many items — Then empty, single and list states render per spec.* [3 where applicable]
 
 ### 4.7 Composition
-- P-a. For each public part: *Then it is importable on its own and documented separately.* [1 per public part]
+- P-a. For each public **sub-component** (a part that is its own element, `<prefix>-<component>-<part>`): *Then it is importable on its own and documented separately.* [1 per sub-component]
 - P-b. For each `behavior` line: *turned into a Given/When/Then; if it cannot be, it becomes `testable: false` with a manual check.* [1 per line]
 - P-c. *Given the component inside <parent it is designed for> — Then spacing and alignment come from the parent's tokens, not the child's margins.* [1]
+- P-d. For each public **part** of a single element (a `::part()` name or a named slot, with no export of its own): *Then it is addressable as `::part(<name>)` or `slot="<name>"`, and anatomy the spec marks internal is not exposed.* [1 per public part]
 
 ---
 

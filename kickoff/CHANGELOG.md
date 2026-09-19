@@ -1,5 +1,28 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-09-19 · v0.1.10 · Distinguish a public *part* from a *sub-component* in `03` N9 and `07` P-a
+
+<!-- {"id":"kickoff-log-10","date":"2026-09-19","version":"0.1.10","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.10","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"03 N9, 07 P-a and the glossary's Part row now separate a public sub-component (its own element, export and eight files) from a public part of a single element (a ::part() name or named slot, no export of its own); 07 gains P-d for the latter -- the docs were written with composite components in mind, and Button's root/label/leading/trailing are anatomy of one element, so reading them as four sub-components would have meant thirty-two files for one button"},{"kind":"rule","status":"accepted","summary":"the glossary's Part row was reworded as well although the designer named only 07 P-a and 03 N9 -- left alone it would still have defined a part as 'itself a component' and contradicted the new N9 (AGENTS.md section 9: two documents must not contradict)"}],"open":["The figma-specsheet skill's references/sub-components.md is vendored from its own repo and still frames public/internal as sub-component only; it was not edited here -- it should learn the same distinction upstream"]} -->
+
+**What changed.** Three wording edits and one added criterion; no rule was added or removed.
+
+- `kickoff/03-naming-conventions.md` N9: a public part is now one of two things. A **sub-component** is its own element (own export, handoff frame and eight files: `ds-tabs-item`). A **public part** of a single element is anatomy a consumer may address through `::part(<name>)` or a named slot, with no export of its own (`root`, `label`, `leading`, `trailing` on `ds-button`). An **internal** part is not exposed (Button's spinner). Renaming or removing a public part or slot is a breaking change (R22), as promoting internal → public already was.
+- `kickoff/07-acceptance-criteria-template.md` §4.7: P-a now applies to sub-components only; new **P-d** covers a public part of one element (*addressable as `::part(<name>)` or `slot="<name>"`, internal anatomy not exposed*).
+- `kickoff/02-glossary.md`, *Part* row: same distinction, so it stops defining a part as "itself a component".
+- `AGENTS.md` 0.1.9 → 0.1.10.
+
+**Why.** Building Button found that P-a and N9 were written for composite components. The spec marks `root`, `label`, `leading` and `trailing` public; read literally, that is four exports and thirty-two files for one button. The build read them as a `::part()` / named-slot surface and tested that reading (`button-cmp-1`); the designer upheld it and asked for the docs to say so, so the next component with named slots does not have to rediscover it.
+
+**Look at.** `kickoff/03-naming-conventions.md` N9; `kickoff/07-acceptance-criteria-template.md` P-a and P-d.
+
+**Decisions I made.** Two, both *rule, accepted*, in the `decisions` array: the wording itself (the designer's ruling), and the glossary edit, which was not asked for but would otherwise have contradicted N9.
+
+**QA.** not-run — documentation. Button's `button-cmp-1` already tests the P-d reading.
+
+**Open.** The vendored `figma-specsheet` skill (`references/sub-components.md`) still speaks only of sub-components; it belongs to its own repo, so it was not touched.
+
+---
+
 ## 2026-09-19 · v0.1.9 · Correct `07` T-c: the spinner follows the shipped `ds-icon` loader (`duration/loop` + `easing/linear`), and stops under reduced motion
 
 <!-- {"id":"kickoff-log-9","date":"2026-09-19","version":"0.1.9","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.9","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"07 T-c now says the loading spinner animates with duration/loop and easing/linear looped, and that under reduced motion the rotation stops and the static glyph remains (09 M12) -- the doc was stale against the shipped ds-icon loader, and Button's spinner is a ds-icon, so the same glyph must not spin at two speeds depending on which component renders it; the old 'pulses opacity' half was also internally impossible, because duration/loop resolves to 0 under reduced motion and leaves no duration to pulse over"}],"open":["Whether Button's leading/trailing icons should swap sides under dir=rtl is undecided; the Button spec's RTL/responsive decision stays marked taste/unreviewed until someone rules on it"]} -->
