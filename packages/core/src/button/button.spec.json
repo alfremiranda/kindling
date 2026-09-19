@@ -126,7 +126,7 @@
       {
         "when": "loading",
         "renders": "loading over every other state",
-        "note": "spinner replaces the leading slot when leading-icon is true, otherwise it is prepended; label stays for width; trailing stays; activation is ignored"
+        "note": "spinner replaces the leading slot when leading-icon is true, otherwise it is prepended into the space the idle button already reserves for it (size/icon/<size> + one gap); label and trailing stay; the width does not change; activation is ignored"
       },
       {
         "when": "disabled AND loading",
@@ -2099,7 +2099,7 @@
     },
     "targetSize": {
       "min": 44,
-      "note": "sm renders 32 visual + extender, 05 F28"
+      "note": "sm (32) and md (40) render their visual size + a transparent extender up to 44 on tablet and mobile, 05 F28; lg (48) needs none"
     },
     "states": "disabled → aria-disabled=true; loading → aria-busy=true and the spinner has aria-hidden",
     "reducedMotion": "hover/active transitions drop to duration/instant; spinner stops (05 §10)"
@@ -2114,7 +2114,7 @@
   "behavior": [
     "renders <button part=root> with the label in the default slot; leading/trailing slots reveal by the booleans",
     "hover/active/focus are CSS states on the inner button; the State variant in Figma is documentation, not a prop",
-    "loading keeps the current width (label stays), sets aria-busy, swaps the leading slot for the spinner",
+    "loading keeps the current width: with a leading icon the spinner takes that slot's box, without one the idle button already reserves the spinner's box (size/icon/<size> + one gap) so nothing resizes; the label stays; sets aria-busy",
     "disabled keeps keyboard focus (R8), blocks activation and events, shows foreground/disabled on neutral fills",
     "full-width sets display:flex; width:100% on the host"
   ],
@@ -2468,7 +2468,7 @@
       "section": "responsive",
       "id": "button-rsp-2",
       "source": "a11y.targetSize · 05 F28",
-      "hint": "sm renders 32 px visual with an extender so the hit area is ≥ size/touch/target on tablet and mobile"
+      "hint": "sm (32) and md (40) render their visual size with an extender so the hit area is ≥ size/touch/target on tablet and mobile; lg needs none"
     },
     {
       "section": "accessibility",
@@ -2558,7 +2558,7 @@
       "section": "composition",
       "id": "button-cmp-4",
       "source": "behavior[2]",
-      "hint": "loading keeps the current width (label stays), sets aria-busy, swaps the leading slot for the spinner"
+      "hint": "loading keeps the current width: with a leading icon the spinner takes that slot's box, without one the idle button already reserves the spinner's box (size/icon/<size> + one gap) so nothing resizes; the label stays; sets aria-busy"
     },
     {
       "section": "composition",

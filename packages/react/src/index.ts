@@ -4,3 +4,4 @@
  */
 export { KINDLING_CORE_VERSION } from '@ds/core';
 export { Icon } from './Icon/Icon.js';
+export { Button } from './Button/Button.js';
