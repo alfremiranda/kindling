@@ -1,159 +1,208 @@
 #!/usr/bin/env node
-// Verifies that :root[data-device="x"] actually outranks the mobile-first @media blocks it
-// competes with in the generated tokens.css -- the third bug in this repo where generated CSS
-// looked right in the file and behaved wrong in the cascade (10 D8, 05 F36: data-device must
-// force the mode even at a conflicting real viewport width).
+// Verifies the device cascade of the generated dist/tokens.css: that the Layout tokens are emitted
+// mobile-first (10 D1) AND that every real viewport width and every forced `data-device` resolves each
+// Layout token to the value its mode actually has (10 D8, 05 F36, F37).
 //
-// Not a browser test: happy-dom (this repo's existing test environment) does not evaluate
-// @media queries against a simulated viewport at all -- matchMedia() never matches and the
-// @media rule never applies, so a happy-dom test would pass whether or not the real fix works,
-// which is exactly the failure mode this check exists to prevent. CSS specificity is a spec
-// algorithm, not an engine behavior (MDN: a @media wrapper itself contributes nothing to the
-// specificity of the selector it wraps), so it's computed here directly from the real generated
-// file instead -- same shape as icon-a11y-3: parse real output, compute the real answer, no
-// pinned literals.
-import { readFileSync } from 'node:fs';
+// It works from the real generated file and an independent source of truth: expected per-mode values are
+// read straight from source/layout.json and resolved through source/primitives.json, not from anything the
+// build computed. Then the cascade is simulated the way a browser does it (media match, specificity, source
+// order) at widths either side of every breakpoint, for no forced device and for each forced device.
+//
+// Not a browser test: happy-dom (this repo's existing test environment) does not evaluate @media queries
+// against a simulated viewport at all -- matchMedia() never matches and the @media rule never applies, so a
+// happy-dom test would pass whether or not the emission is right, which is exactly the failure mode this
+// check exists to prevent. CSS specificity and the cascade are spec algorithms, not engine behaviour (MDN: a
+// @media wrapper itself contributes nothing to the specificity of the selector it wraps), so they are
+// computed directly -- same shape as icon-a11y-3: parse real output, compute the real answer, no pinned
+// literals. A real-Chromium spot check of the same claims is recorded with each change to build.mjs.
+//
+// What it guards, and why each is not vacuous:
+//   shape      no `max-width` in the file; the base :root carries the smallest breakpoint's values; one
+//              `@media (min-width: <breakpoint>)` block per larger mode, ascending. (The old desktop-base +
+//              max-width emission fails this.)
+//   cascade    unforced, every width resolves to the mode whose range it is in, including the widths just
+//              under a breakpoint, where a `max-width: N.98px` / `min-width: N` pair leaves a gap.
+//   override   forced, every width resolves to the forced mode's values, including a forced mode that is not
+//              the one the real width would pick. A forced block that lists only the tokens differing from
+//              one neighbour leaks the other mode's value here (a token equal in tablet and desktop but not
+//              mobile, forced to tablet at a mobile width).
+//   exercised  the run must contain at least one width/force pair where the media blocks and the forced block
+//              disagree, or the override check proves nothing and the guard fails as vacuous.
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const css = readFileSync(resolve(here, '../dist/tokens.css'), 'utf8');
+const pkg = resolve(here, '..');
+const repoRoot = resolve(pkg, '../..');
+const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const cssText = readFileSync(join(pkg, 'dist/tokens.css'), 'utf8');
+const configPath = join(repoRoot, 'kindling.config.json');
+const P = existsSync(configPath) ? readJson(configPath).prefix : 'ds';
+const primitives = readJson(join(pkg, 'source/primitives.json'));
+const semantic = readJson(join(pkg, 'source/semantic.json'));
+const layout = readJson(join(pkg, 'source/layout.json'));
+const modes = layout.$extensions.kindling.modes;
 
 const failures = [];
 const fail = (msg) => failures.push(msg);
 
-/** MDN's specificity algorithm: (#id, .class/[attr]/:pseudo-class, element/::pseudo-element). */
-function specificity(selector) {
-  let a = 0, b = 0, c = 0;
-  // Strip pseudo-classes/attribute selectors/classes first so their contents don't get
-  // mis-read as element names, then count what's left as element/pseudo-element selectors.
-  let rest = selector;
-  a += (rest.match(/#[\w-]+/g) ?? []).length;
-  rest = rest.replace(/#[\w-]+/g, '');
-  const bMatches = rest.match(/(\.[\w-]+)|(\[[^\]]*\])|(:[\w-]+(\([^)]*\))?)/g) ?? [];
-  b += bMatches.length;
-  rest = rest.replace(/(\.[\w-]+)|(\[[^\]]*\])|(:[\w-]+(\([^)]*\))?)/g, '');
-  c += (rest.match(/::[\w-]+/g) ?? []).length;
-  rest = rest.replace(/::[\w-]+/g, '');
-  c += (rest.match(/[a-zA-Z][\w-]*/g) ?? []).length;
-  return [a, b, c];
-}
-function higher([a1, b1, c1], [a2, b2, c2]) {
-  if (a1 !== a2) return a1 > a2;
-  if (b1 !== b2) return b1 > b2;
-  return c1 > c2;
-}
-
-/** Extract "prop: value;" declarations from one {...} block's body. */
-function declarations(body) {
-  const map = new Map();
-  for (const m of body.matchAll(/(--[\w-]+):\s*([^;]+);/g)) map.set(m[1], m[2].trim());
-  return map;
-}
-
-/** Find the top-level {...} body following a selector/@media header at `from`. */
-function blockBodyAt(text, headerEnd) {
-  let depth = 0, start = -1;
-  for (let i = headerEnd; i < text.length; i++) {
-    if (text[i] === '{') {
-      if (depth === 0) start = i + 1;
-      depth++;
-    } else if (text[i] === '}') {
-      depth--;
-      if (depth === 0) return text.slice(start, i);
-    }
+// ---------- expected values, from source ----------
+const at = (tree, path) => path.reduce((n, k) => n?.[k], tree);
+function resolveValue(v, depth = 0) {
+  if (depth > 8) throw new Error(`alias chain too deep at ${v}`);
+  if (typeof v === 'string' && /^\{[^}]+\}$/.test(v)) {
+    const path = v.slice(1, -1).split('.');
+    const node = at(primitives, path) ?? at(semantic, path);
+    if (!node || !('$value' in node)) throw new Error(`cannot resolve ${v} from primitives or semantic`);
+    return resolveValue(node.$value, depth + 1);
   }
-  throw new Error('unbalanced braces while scanning tokens.css');
+  return v;
 }
-
-for (const device of ['mobile', 'tablet']) {
-  const mediaHeaderMatch = css.match(new RegExp(`@media \\(min-width: \\d+px\\)(?: and \\(max-width: [\\d.]+px\\))? \\{\\s*(:root)\\s*\\{`));
-  if (!mediaHeaderMatch) { fail(`no @media block found while checking ${device} (regex out of sync with build.mjs's output shape)`); continue; }
-
-  const attrSelector = `:root[data-device="${device}"]`;
-  const attrHeaderIdx = css.indexOf(`${attrSelector} {`);
-  if (attrHeaderIdx === -1) { fail(`${attrSelector} not found in dist/tokens.css`); continue; }
-
-  // The @media block immediately preceding this device's attribute block is the one build.mjs
-  // paired with it (mobile-first: each device's media query is emitted right before its
-  // [data-device] twin -- see build.mjs's device loop).
-  const precedingCss = css.slice(0, attrHeaderIdx);
-  const lastMediaOpen = precedingCss.lastIndexOf('@media (min-width:');
-  if (lastMediaOpen === -1) { fail(`no @media block precedes ${attrSelector}`); continue; }
-  const mediaRootOpen = precedingCss.indexOf(':root {', lastMediaOpen);
-  const mediaBody = blockBodyAt(css, mediaRootOpen + ':root {'.length - 1);
-  const mediaDecls = declarations(mediaBody);
-
-  const attrBody = blockBodyAt(css, attrHeaderIdx + `${attrSelector} {`.length - 1);
-  const attrDecls = declarations(attrBody);
-  if (attrDecls.size === 0) {
-    fail(`${attrSelector} declares nothing -- a high-specificity empty block forces no values at all, silently defeating the point of it existing`);
-    continue;
+const layoutTokens = []; // { name, byMode: { mode: string } }
+(function walk(node, path) {
+  for (const [k, v] of Object.entries(node)) {
+    if (k.startsWith('$')) continue;
+    if (v && typeof v === 'object' && '$value' in v) {
+      const perMode = v.$extensions?.kindling?.modes ?? {};
+      const byMode = {};
+      for (const m of modes) byMode[m] = String(resolveValue(m in perMode ? perMode[m] : v.$value));
+      layoutTokens.push({ name: `--${P}-${[...path, k].join('-')}`, byMode });
+    } else if (v && typeof v === 'object') walk(v, [...path, k]);
   }
+})(layout, []);
 
-  const mediaSpec = specificity(':root');
-  const attrSpec = specificity(attrSelector);
-  if (!higher(attrSpec, mediaSpec)) {
-    fail(`${attrSelector} has specificity ${JSON.stringify(attrSpec)}, not higher than the competing @media block's ':root' at ${JSON.stringify(mediaSpec)} -- a real viewport matching that @media query would silently override the forced device (10 D8, 05 F36)`);
-    continue;
-  }
-
-  // Simulate the cascade for every property the attribute block sets: given a real viewport
-  // width inside the @media block's range (both rules apply simultaneously), the higher-
-  // specificity rule wins regardless of source order (CSS cascade order: origin > specificity >
-  // source order, and specificity settles it here before source order is ever consulted).
-  for (const [prop, attrValue] of attrDecls) {
-    const mediaValue = mediaDecls.get(prop);
-    if (mediaValue === undefined) continue; // only in the attribute block, nothing to conflict with
-    const winner = higher(attrSpec, mediaSpec) ? attrValue : mediaValue;
-    if (winner !== attrValue) {
-      fail(`${device}: at a conflicting viewport, ${prop} resolves to "${winner}" (the @media value) instead of "${attrValue}" (the forced ${attrSelector} value)`);
-    }
-  }
+const bp = {};
+for (const m of modes) {
+  const t = layoutTokens.find((x) => x.name === `--${P}-layout-breakpoint-${m}`);
+  if (!t) fail(`no layout/breakpoint/${m} token in source/layout.json -- cannot derive the ranges`);
+  else bp[m] = Number(t.byMode[m]);
 }
+if (failures.length) finish();
+const ordered = [...modes].sort((a, b) => bp[a] - bp[b]); // smallest first: mobile, tablet, desktop
+const baseMode = ordered[0];
+const modeAt = (w) => [...ordered].reverse().find((m) => w >= bp[m]) ?? baseMode;
 
-// Desktop has no @media block of its own -- its values are the unconditional base :root at the
-// top of the file (mobile-first in spirit, desktop-as-base in this build's actual layout; see the
-// separate D1 finding), so it can't be paired with "the preceding @media block" the way mobile
-// and tablet are above. The real risk 10 D8 / 05 F36 describe is data-device="desktop" forced
-// while the actual viewport is narrow enough to match mobile's or tablet's own @media condition
-// -- so check the desktop attribute block against BOTH of those, not just one.
+// ---------- parse the generated file ----------
+const stripped = cssText.replace(/\/\*[\s\S]*?\*\//g, '');
+const matchBrace = (s, open) => {
+  let d = 0;
+  for (let k = open; k < s.length; k++) {
+    if (s[k] === '{') d++;
+    else if (s[k] === '}' && --d === 0) return k;
+  }
+  throw new Error('unbalanced braces in tokens.css');
+};
+const declsOf = (body) => [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);
+const rules = []; // { media, selector, decls, order }
 {
-  const attrSelector = ':root[data-device="desktop"]';
-  const attrHeaderIdx = css.indexOf(`${attrSelector} {`);
-  if (attrHeaderIdx === -1) {
-    fail(`${attrSelector} not found in dist/tokens.css`);
-  } else {
-    const attrBody = blockBodyAt(css, attrHeaderIdx + `${attrSelector} {`.length - 1);
-    const attrDecls = declarations(attrBody);
-    if (attrDecls.size === 0) {
-      fail(`${attrSelector} declares nothing -- a high-specificity empty block forces no values at all, silently defeating the point of it existing`);
+  let order = 0;
+  for (let i = 0; i < stripped.length; ) {
+    const open = stripped.indexOf('{', i);
+    if (open === -1) break;
+    const head = stripped.slice(i, open).trim();
+    const close = matchBrace(stripped, open);
+    if (head.startsWith('@media')) {
+      const inner = stripped.slice(open + 1, close);
+      for (let j = 0; j < inner.length; ) {
+        const o = inner.indexOf('{', j);
+        if (o === -1) break;
+        const c = matchBrace(inner, o);
+        rules.push({ media: head, selector: inner.slice(j, o).trim(), decls: declsOf(inner.slice(o + 1, c)), order: order++ });
+        j = c + 1;
+      }
     } else {
-      const attrSpec = specificity(attrSelector);
-      const mediaSpec = specificity(':root');
-      if (!higher(attrSpec, mediaSpec)) {
-        fail(`${attrSelector} has specificity ${JSON.stringify(attrSpec)}, not higher than a competing ':root' at ${JSON.stringify(mediaSpec)} -- a real narrow viewport would silently override the forced desktop device (10 D8, 05 F36)`);
-      } else {
-        const mediaBlocks = [...css.matchAll(/@media \(min-width: \d+px\)(?: and \(max-width: [\d.]+px\))? \{\s*:root \{/g)];
-        if (mediaBlocks.length === 0) fail('no @media (min-width...) { :root { blocks found at all while checking desktop (regex out of sync with build.mjs\'s output shape)');
-        for (const m of mediaBlocks) {
-          const label = m[0].replace(/\s*\{\s*:root\s*\{$/, '');
-          const mediaDecls = declarations(blockBodyAt(css, m.index + m[0].length - 1));
-          for (const [prop, attrValue] of attrDecls) {
-            const mediaValue = mediaDecls.get(prop);
-            if (mediaValue === undefined) continue;
-            // attrSpec already confirmed higher than any bare :root, so it always wins regardless
-            // of source order -- this documents which properties would be in conflict if that
-            // stopped being true, rather than re-deriving the winner from scratch per block.
-            if (mediaValue === attrValue) continue;
-            if (!higher(attrSpec, mediaSpec)) fail(`desktop: at a viewport matching ${label}, ${prop} resolves to "${mediaValue}" instead of "${attrValue}" (the forced ${attrSelector} value)`);
-          }
-        }
+      rules.push({ media: null, selector: head, decls: declsOf(stripped.slice(open + 1, close)), order: order++ });
+    }
+    i = close + 1;
+  }
+}
+
+/** MDN's specificity algorithm, as a single comparable number: (#id, .class/[attr]/:pseudo-class, element). */
+function specificity(selector) {
+  let rest = selector;
+  const a = (rest.match(/#[\w-]+/g) ?? []).length;
+  rest = rest.replace(/#[\w-]+/g, '');
+  const classy = /(\.[\w-]+)|(\[[^\]]*\])|(:[\w-]+(\([^)]*\))?)/g;
+  const b = (rest.match(classy) ?? []).length;
+  rest = rest.replace(classy, '');
+  const c = (rest.match(/[a-zA-Z][\w-]*/g) ?? []).length;
+  return a * 10000 + b * 100 + c;
+}
+
+// ---------- shape (10 D1) ----------
+if (/max-width/.test(stripped)) fail('tokens.css contains `max-width`: 10 D1 says base is mobile and `@media (min-width)` adds larger devices, never `max-width` overrides that undo desktop rules');
+const deviceMedia = rules.filter((r) => r.media && /-width/.test(r.media) && r.selector === ':root');
+const mins = deviceMedia.map((r) => Number(r.media.match(/^@media \(min-width:\s*([\d.]+)px\)$/)?.[1]));
+if (mins.some((n) => Number.isNaN(n))) fail(`a width @media block is not a bare \`(min-width: Npx)\`: ${deviceMedia.map((r) => r.media).join(' | ')}`);
+else if (JSON.stringify(mins) !== JSON.stringify(ordered.slice(1).map((m) => bp[m]))) {
+  fail(`expected one \`@media (min-width)\` block per larger mode at ${JSON.stringify(ordered.slice(1).map((m) => bp[m]))} in ascending order, found ${JSON.stringify(mins)}`);
+}
+{
+  const base = new Map(rules.filter((r) => !r.media && r.selector === ':root').flatMap((r) => r.decls));
+  for (const t of layoutTokens) {
+    if (!base.has(t.name)) fail(`${t.name} is not declared in the base :root`);
+    else if (base.get(t.name) !== t.byMode[baseMode]) fail(`base :root has ${t.name}: ${base.get(t.name)}, but the ${baseMode} value (the mobile-first base) is ${t.byMode[baseMode]}`);
+  }
+}
+for (const m of ordered) {
+  if (!rules.some((r) => r.selector === `:root[data-device="${m}"]` && r.decls.length > 0)) fail(`:root[data-device="${m}"] is missing or declares nothing -- a forced device would force no values at all`);
+}
+
+// ---------- cascade ----------
+const mediaMatches = (media, w) => {
+  if (!media) return true;
+  const conds = [...media.matchAll(/\((min|max)-width:\s*([\d.]+)px\)/g)];
+  if (conds.length === 0) return false; // e.g. prefers-reduced-motion: not a width query, not what is being resolved
+  return conds.every(([, kind, n]) => (kind === 'min' ? w >= Number(n) : w <= Number(n)));
+};
+function resolveAt(w, forced) {
+  const winner = new Map();
+  for (const r of rules) {
+    if (!mediaMatches(r.media, w)) continue;
+    const forcedMatch = r.selector.match(/^:root\[data-device="([\w-]+)"\]$/);
+    if (!(r.selector === ':root' || (forcedMatch && forcedMatch[1] === forced))) continue;
+    const sp = specificity(r.selector);
+    for (const [prop, value] of r.decls) {
+      const cur = winner.get(prop);
+      if (!cur || sp > cur.sp || (sp === cur.sp && r.order > cur.order)) winner.set(prop, { value, sp, order: r.order });
+    }
+  }
+  return (prop) => winner.get(prop)?.value;
+}
+
+// Widths either side of every breakpoint, plus a fractional pair, plus the extremes.
+const widths = new Set([0, 1, 320, 3840]);
+for (const m of ordered.slice(1)) for (const d of [1, 0.5, 0.02, 0.01, 0.001]) { widths.add(bp[m] - d); widths.add(bp[m]); widths.add(bp[m] + d); }
+let exercised = 0;
+let cases = 0;
+const seen = new Set();
+const report = (msg) => { if (!seen.has(msg)) { seen.add(msg); fail(msg); } };
+for (const w of [...widths].sort((a, b) => a - b)) {
+  for (const forced of [null, ...modes]) {
+    const expectMode = forced ?? modeAt(w);
+    const got = resolveAt(w, forced);
+    cases++;
+    for (const t of layoutTokens) {
+      const want = t.byMode[expectMode];
+      const have = got(t.name);
+      if (have !== want) {
+        report(forced
+          ? `data-device="${forced}" at a ${w}px viewport: ${t.name} resolves to ${have}, not the ${forced} value ${want} (10 D8, 05 F36)`
+          : `no forced device at a ${w}px viewport (${expectMode}): ${t.name} resolves to ${have}, not ${want}`);
       }
     }
+    // Exercised when the forced mode is not the mode the real width would pick AND some token differs between them.
+    if (forced && forced !== modeAt(w) && layoutTokens.some((t) => t.byMode[forced] !== t.byMode[modeAt(w)])) exercised++;
   }
 }
+if (exercised === 0) fail('vacuous: no width/forced-device pair in this run has the media blocks and the forced block disagreeing, so the override was never tested');
 
-for (const f of failures) console.error('✗ ' + f);
-console.log(`device override: ${failures.length} failures`);
-if (failures.length) process.exit(1);
+finish(cases, exercised);
+
+function finish(cases = 0, exercised = 0) {
+  for (const f of failures.slice(0, 40)) console.error('✗ ' + f);
+  if (failures.length > 40) console.error(`… and ${failures.length - 40} more`);
+  console.log(`device cascade: ${failures.length} failures · ${layoutTokens.length} layout tokens · ${cases} width × forced-device cases (${exercised} with a conflicting real width)`);
+  if (failures.length) process.exit(1);
+}

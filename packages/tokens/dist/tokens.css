@@ -371,21 +371,21 @@
   --ds-button-border-outline-disabled: #c9ccd1;
   --ds-button-border-outline-loading: #6d7279;
   --ds-icon-foreground-default: #2e3134;
-  /* layout — desktop */
+  /* layout — mobile (base); tablet and desktop add with @media (min-width) below */
   --ds-spacing-stack-xs: 8;
-  --ds-spacing-stack-sm: 16;
-  --ds-spacing-stack-md: 24;
-  --ds-spacing-stack-lg: 32;
-  --ds-spacing-stack-xl: 48;
+  --ds-spacing-stack-sm: 12;
+  --ds-spacing-stack-md: 16;
+  --ds-spacing-stack-lg: 24;
+  --ds-spacing-stack-xl: 32;
   --ds-spacing-inset-sm: 12;
-  --ds-spacing-inset-md: 24;
-  --ds-spacing-inset-lg: 32;
-  --ds-typography-size-display-lg: 56;
-  --ds-typography-size-display-md: 44;
-  --ds-typography-size-heading-lg: 32;
-  --ds-typography-size-heading-md: 24;
-  --ds-typography-size-heading-sm: 18;
-  --ds-typography-size-body-lg: 18;
+  --ds-spacing-inset-md: 16;
+  --ds-spacing-inset-lg: 20;
+  --ds-typography-size-display-lg: 40;
+  --ds-typography-size-display-md: 32;
+  --ds-typography-size-heading-lg: 26;
+  --ds-typography-size-heading-md: 20;
+  --ds-typography-size-heading-sm: 17;
+  --ds-typography-size-body-lg: 17;
   --ds-typography-size-body-md: 16;
   --ds-typography-size-body-sm: 14;
   --ds-typography-size-label-md: 14;
@@ -402,12 +402,12 @@
   --ds-typography-weight-label-md: 500;
   --ds-typography-weight-label-sm: 500;
   --ds-typography-weight-code-md: 400;
-  --ds-typography-line-height-display-lg: 62;
-  --ds-typography-line-height-display-md: 48;
-  --ds-typography-line-height-heading-lg: 38;
-  --ds-typography-line-height-heading-md: 30;
-  --ds-typography-line-height-heading-sm: 23;
-  --ds-typography-line-height-body-lg: 27;
+  --ds-typography-line-height-display-lg: 44;
+  --ds-typography-line-height-display-md: 35;
+  --ds-typography-line-height-heading-lg: 31;
+  --ds-typography-line-height-heading-md: 25;
+  --ds-typography-line-height-heading-sm: 22;
+  --ds-typography-line-height-body-lg: 26;
   --ds-typography-line-height-body-md: 24;
   --ds-typography-line-height-body-sm: 20;
   --ds-typography-line-height-label-md: 17;
@@ -416,12 +416,12 @@
   --ds-typography-letter-spacing-display-lg: -2;
   --ds-typography-letter-spacing-display-md: -2;
   --ds-typography-letter-spacing-heading-lg: -1;
-  --ds-layout-gutter: 32;
-  --ds-layout-container-max: 1280;
+  --ds-layout-gutter: 16;
+  --ds-layout-container-max: 0;
   --ds-layout-container-sm: 320;
   --ds-layout-container-md: 480;
   --ds-layout-container-lg: 720;
-  --ds-layout-column: 12;
+  --ds-layout-column: 4;
   --ds-layout-breakpoint-tablet: 768;
   --ds-layout-breakpoint-desktop: 1280;
   --ds-layout-breakpoint-mobile: 0;
@@ -594,87 +594,50 @@
 
 [data-theme="light"] { color-scheme: light; }
 
-:root[data-device="desktop"] {
-  --ds-spacing-stack-xs: 8;
-  --ds-spacing-stack-sm: 16;
-  --ds-spacing-stack-md: 24;
-  --ds-spacing-stack-lg: 32;
-  --ds-spacing-stack-xl: 48;
-  --ds-spacing-inset-sm: 12;
-  --ds-spacing-inset-md: 24;
-  --ds-spacing-inset-lg: 32;
-  --ds-typography-size-display-lg: 56;
-  --ds-typography-size-display-md: 44;
-  --ds-typography-size-heading-lg: 32;
-  --ds-typography-size-heading-md: 24;
-  --ds-typography-size-heading-sm: 18;
-  --ds-typography-size-body-lg: 18;
-  --ds-typography-size-body-md: 16;
-  --ds-typography-size-body-sm: 14;
-  --ds-typography-size-label-md: 14;
-  --ds-typography-size-label-sm: 12;
-  --ds-typography-size-code-md: 14;
-  --ds-typography-weight-display-lg: 600;
-  --ds-typography-weight-display-md: 600;
-  --ds-typography-weight-heading-lg: 600;
-  --ds-typography-weight-heading-md: 600;
-  --ds-typography-weight-heading-sm: 600;
-  --ds-typography-weight-body-lg: 400;
-  --ds-typography-weight-body-md: 400;
-  --ds-typography-weight-body-sm: 400;
-  --ds-typography-weight-label-md: 500;
-  --ds-typography-weight-label-sm: 500;
-  --ds-typography-weight-code-md: 400;
-  --ds-typography-line-height-display-lg: 62;
-  --ds-typography-line-height-display-md: 48;
-  --ds-typography-line-height-heading-lg: 38;
-  --ds-typography-line-height-heading-md: 30;
-  --ds-typography-line-height-heading-sm: 23;
-  --ds-typography-line-height-body-lg: 27;
-  --ds-typography-line-height-body-md: 24;
-  --ds-typography-line-height-body-sm: 20;
-  --ds-typography-line-height-label-md: 17;
-  --ds-typography-line-height-label-sm: 14;
-  --ds-typography-line-height-code-md: 21;
-  --ds-typography-letter-spacing-display-lg: -2;
-  --ds-typography-letter-spacing-display-md: -2;
-  --ds-typography-letter-spacing-heading-lg: -1;
-  --ds-layout-gutter: 32;
-  --ds-layout-container-max: 1280;
-  --ds-layout-container-sm: 320;
-  --ds-layout-container-md: 480;
-  --ds-layout-container-lg: 720;
-  --ds-layout-column: 12;
-  --ds-layout-breakpoint-tablet: 768;
-  --ds-layout-breakpoint-desktop: 1280;
-  --ds-layout-breakpoint-mobile: 0;
-}
-
-@media (min-width: 0px) and (max-width: 767.98px) {
+@media (min-width: 768px) {
   :root {
-    --ds-spacing-stack-sm: 12;
-    --ds-spacing-stack-md: 16;
-    --ds-spacing-stack-lg: 24;
-    --ds-spacing-stack-xl: 32;
-    --ds-spacing-inset-md: 16;
-    --ds-spacing-inset-lg: 20;
-    --ds-typography-size-display-lg: 40;
-    --ds-typography-size-display-md: 32;
-    --ds-typography-size-heading-lg: 26;
-    --ds-typography-size-heading-md: 20;
-    --ds-typography-size-heading-sm: 17;
-    --ds-typography-size-body-lg: 17;
-    --ds-typography-line-height-display-lg: 44;
-    --ds-typography-line-height-display-md: 35;
-    --ds-typography-line-height-heading-lg: 31;
-    --ds-typography-line-height-heading-md: 25;
-    --ds-typography-line-height-heading-sm: 22;
-    --ds-typography-line-height-body-lg: 26;
-    --ds-layout-gutter: 16;
-    --ds-layout-container-max: 0;
-    --ds-layout-column: 4;
+    --ds-spacing-stack-sm: 16;
+    --ds-spacing-stack-md: 24;
+    --ds-spacing-stack-lg: 32;
+    --ds-spacing-stack-xl: 40;
+    --ds-spacing-inset-md: 20;
+    --ds-spacing-inset-lg: 24;
+    --ds-typography-size-display-lg: 48;
+    --ds-typography-size-display-md: 40;
+    --ds-typography-size-heading-lg: 28;
+    --ds-typography-size-heading-md: 22;
+    --ds-typography-size-heading-sm: 18;
+    --ds-typography-size-body-lg: 18;
+    --ds-typography-line-height-display-lg: 53;
+    --ds-typography-line-height-display-md: 44;
+    --ds-typography-line-height-heading-lg: 34;
+    --ds-typography-line-height-heading-md: 28;
+    --ds-typography-line-height-heading-sm: 23;
+    --ds-typography-line-height-body-lg: 27;
+    --ds-layout-gutter: 24;
+    --ds-layout-column: 8;
   }
 }
+
+@media (min-width: 1280px) {
+  :root {
+    --ds-spacing-stack-xl: 48;
+    --ds-spacing-inset-md: 24;
+    --ds-spacing-inset-lg: 32;
+    --ds-typography-size-display-lg: 56;
+    --ds-typography-size-display-md: 44;
+    --ds-typography-size-heading-lg: 32;
+    --ds-typography-size-heading-md: 24;
+    --ds-typography-line-height-display-lg: 62;
+    --ds-typography-line-height-display-md: 48;
+    --ds-typography-line-height-heading-lg: 38;
+    --ds-typography-line-height-heading-md: 30;
+    --ds-layout-gutter: 32;
+    --ds-layout-container-max: 1280;
+    --ds-layout-column: 12;
+  }
+}
+
 :root[data-device="mobile"] {
   --ds-spacing-stack-sm: 12;
   --ds-spacing-stack-md: 16;
@@ -699,25 +662,10 @@
   --ds-layout-column: 4;
 }
 
-@media (min-width: 768px) and (max-width: 1279.98px) {
-  :root {
-    --ds-spacing-stack-xl: 40;
-    --ds-spacing-inset-md: 20;
-    --ds-spacing-inset-lg: 24;
-    --ds-typography-size-display-lg: 48;
-    --ds-typography-size-display-md: 40;
-    --ds-typography-size-heading-lg: 28;
-    --ds-typography-size-heading-md: 22;
-    --ds-typography-line-height-display-lg: 53;
-    --ds-typography-line-height-display-md: 44;
-    --ds-typography-line-height-heading-lg: 34;
-    --ds-typography-line-height-heading-md: 28;
-    --ds-layout-gutter: 24;
-    --ds-layout-container-max: 0;
-    --ds-layout-column: 8;
-  }
-}
 :root[data-device="tablet"] {
+  --ds-spacing-stack-sm: 16;
+  --ds-spacing-stack-md: 24;
+  --ds-spacing-stack-lg: 32;
   --ds-spacing-stack-xl: 40;
   --ds-spacing-inset-md: 20;
   --ds-spacing-inset-lg: 24;
@@ -725,13 +673,41 @@
   --ds-typography-size-display-md: 40;
   --ds-typography-size-heading-lg: 28;
   --ds-typography-size-heading-md: 22;
+  --ds-typography-size-heading-sm: 18;
+  --ds-typography-size-body-lg: 18;
   --ds-typography-line-height-display-lg: 53;
   --ds-typography-line-height-display-md: 44;
   --ds-typography-line-height-heading-lg: 34;
   --ds-typography-line-height-heading-md: 28;
+  --ds-typography-line-height-heading-sm: 23;
+  --ds-typography-line-height-body-lg: 27;
   --ds-layout-gutter: 24;
   --ds-layout-container-max: 0;
   --ds-layout-column: 8;
+}
+
+:root[data-device="desktop"] {
+  --ds-spacing-stack-sm: 16;
+  --ds-spacing-stack-md: 24;
+  --ds-spacing-stack-lg: 32;
+  --ds-spacing-stack-xl: 48;
+  --ds-spacing-inset-md: 24;
+  --ds-spacing-inset-lg: 32;
+  --ds-typography-size-display-lg: 56;
+  --ds-typography-size-display-md: 44;
+  --ds-typography-size-heading-lg: 32;
+  --ds-typography-size-heading-md: 24;
+  --ds-typography-size-heading-sm: 18;
+  --ds-typography-size-body-lg: 18;
+  --ds-typography-line-height-display-lg: 62;
+  --ds-typography-line-height-display-md: 48;
+  --ds-typography-line-height-heading-lg: 38;
+  --ds-typography-line-height-heading-md: 30;
+  --ds-typography-line-height-heading-sm: 23;
+  --ds-typography-line-height-body-lg: 27;
+  --ds-layout-gutter: 32;
+  --ds-layout-container-max: 1280;
+  --ds-layout-column: 12;
 }
 
 @media (prefers-reduced-motion: reduce) {

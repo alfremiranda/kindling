@@ -8,7 +8,8 @@
  * Rules honoured here:
  *  - prefix from kindling.config.json (AGENTS.md R0): --<prefix>-… ; primitives as --<prefix>-primitive-…
  *  - size/spacing/radius are emitted UNITLESS numbers (05 F26); consumers wrap them in calc(var() * 1px)
- *  - Semantic modes → [data-theme="light|dark"] blocks; Layout modes → media queries; Motion reduced → prefers-reduced-motion
+ *  - Semantic modes → [data-theme="light|dark"] blocks; Layout modes → mobile-first: the smallest breakpoint is the :root base, each larger one adds a
+ *    cumulative @media (min-width) block (10 D1); Motion reduced → prefers-reduced-motion
  *  - alpha primitives (Figma COMPOSE_COLOR) → 8-digit hex
  *  - durations in ms, easings as cubic-bezier(); springs are { bounce, duration } pairs compiled to a CSS linear() easing
  *    plus a settle duration (P3-motion F1) — `--<p>-spring-<name>-easing` and `--<p>-spring-<name>-duration`
@@ -122,7 +123,12 @@ const key = (t) => JSON.stringify(decls(t));
 
 // ---------- 1. tokens.css ----------
 async function buildTokensCss() {
-  const base = await resolveTokens();
+  // Layout modes ordered by breakpoint, smallest first: mobile, tablet, desktop. The smallest is the :root base
+  // and the rest are min-width additions (10-multidevice D1). Breakpoints are constants, so any resolution reads them.
+  const bp = Object.fromEntries((await resolveTokens()).filter((t) => t.path[0] === 'layout' && t.path[1] === 'breakpoint').map((t) => [t.path[2], Number(t.$value)]));
+  const ordered = [...layoutModes].sort((a, b) => (bp[a] ?? 0) - (bp[b] ?? 0));
+  const baseMode = ordered[0];
+  const base = await resolveTokens({ layout: baseMode });
   const byCol = { primitives: [], semantic: [], component: [], layout: [], motion: [] };
   for (const t of base) byCol[collectionOf(t)].push(t);
   const lines = [];
@@ -134,7 +140,7 @@ async function buildTokensCss() {
   for (const t of byCol.semantic) lines.push(...css(t));
   lines.push(`  /* component */`);
   for (const t of byCol.component) lines.push(...css(t));
-  lines.push(`  /* layout — ${layoutModes[0]} */`);
+  lines.push(`  /* layout — ${baseMode} (base); ${ordered.slice(1).join(' and ')} add with @media (min-width) below */`);
   for (const t of byCol.layout) lines.push(...css(t));
   lines.push(`  /* motion — ${motionModes[0]} */`);
   for (const t of byCol.motion) lines.push(...css(t));
@@ -144,7 +150,7 @@ async function buildTokensCss() {
   const baseVal = new Map(base.map((t) => [t.name, key(t)]));
   const changed = (all, col) => all.filter((x) => collectionOf(x) === col && baseVal.get(x.name) !== key(x));
   for (const mode of semanticModes.slice(1)) {
-    const all = await resolveTokens({ semantic: mode });
+    const all = await resolveTokens({ semantic: mode, layout: baseMode });
     lines.push(`\n[data-theme="${mode}"] {`);
     // A component-tier token (e.g. icon/foreground/default) that aliases a semantic one resolves to a
     // different value per mode too, even though it carries no $extensions.kindling.modes of its own —
@@ -155,32 +161,34 @@ async function buildTokensCss() {
     lines.push(`}`);
   }
   lines.push(`\n[data-theme="${semanticModes[0]}"] { color-scheme: ${semanticModes[0]}; }`);
-  // devices (layout): mobile-first — desktop is the :root default in the file; media queries follow
-  // 10-multidevice, mirrored as [data-device] attribute blocks for Storybook/tests to force a mode
-  // (10 D8, 05 F36). The attribute must WIN when both could apply -- a narrow real viewport with
-  // data-device="desktop" forced is exactly the case the attribute exists for. Media queries add
-  // nothing to specificity (0,0,0) regardless of the selector they wrap, so a bare `:root` inside
-  // one is only as specific as `:root` itself (0,1,0) -- tying a bare attribute selector
-  // `[data-device="x"]` (also 0,1,0) and losing on source order alone, which is exactly what broke.
-  // `:root[data-device="x"]` (0,2,0) beats the media query's `:root` (0,1,0) unconditionally, so the
-  // override holds regardless of where either block lands in the file.
-  const bp = Object.fromEntries(base.filter((t) => t.path[0] === 'layout' && t.path[1] === 'breakpoint').map((t) => [t.path[2], Number(t.$value)]));
-  const ordered = [...layoutModes].sort((a, b) => (bp[a] ?? 0) - (bp[b] ?? 0)); // mobile, tablet, desktop
-  lines.push(`\n:root[data-device="${layoutModes[0]}"] {`);
-  for (const t of base.filter((x) => collectionOf(x) === 'layout')) lines.push(...css(t));
-  lines.push(`}`);
-  for (const mode of ordered) {
-    if (mode === layoutModes[0]) continue;
-    const all = await resolveTokens({ layout: mode });
-    const min = bp[mode] ?? 0;
-    const max = ordered[ordered.indexOf(mode) + 1] ? bp[ordered[ordered.indexOf(mode) + 1]] - 0.02 : null;
-    const q = max !== null ? `(min-width: ${min}px) and (max-width: ${max}px)` : `(min-width: ${min}px)`;
-    const diff = changed(all, 'layout');
-    lines.push(`\n@media ${q} {\n  :root {`);
+  // devices (layout), mobile-first (10 D1): the :root block above already carries the smallest breakpoint's
+  // values. Each larger mode is a cumulative `@media (min-width)` block holding only the tokens that differ from
+  // the mode one step below it, so a token that does not change at a step inherits the previous step's value.
+  // Blocks are emitted in ascending width, so at equal specificity the widest matching one wins by source order.
+  const layoutOf = (all) => all.filter((x) => collectionOf(x) === 'layout');
+  const byMode = {};
+  for (const mode of ordered) byMode[mode] = layoutOf(mode === baseMode ? base : await resolveTokens({ layout: mode }));
+  const valueIn = (mode) => new Map(byMode[mode].map((t) => [t.name, key(t)]));
+  for (let i = 1; i < ordered.length; i++) {
+    const before = valueIn(ordered[i - 1]);
+    const diff = byMode[ordered[i]].filter((t) => before.get(t.name) !== key(t));
+    lines.push(`\n@media (min-width: ${bp[ordered[i]] ?? 0}px) {\n  :root {`);
     for (const t of diff) lines.push(...css(t, '    '));
     lines.push(`  }\n}`);
-    lines.push(`:root[data-device="${mode}"] {`);
-    for (const t of diff) lines.push(...css(t));
+  }
+  // `[data-device="x"]` forces a mode for Storybook and tests (10 D8, 05 F36), even at a conflicting real viewport
+  // width, so it must win when both could apply. Media queries add nothing to specificity (0,0,0) regardless of the
+  // selector they wrap, so a bare `:root` inside one is only as specific as `:root` itself (0,1,0) -- tying a bare
+  // attribute selector `[data-device="x"]` (also 0,1,0) and losing on source order alone, which is exactly what broke.
+  // `:root[data-device="x"]` (0,2,0) beats it unconditionally. Because a forced mode has to undo whichever
+  // min-width blocks the real viewport has applied, each block carries every token that varies across ANY pair of
+  // modes, at that mode's value -- not just the tokens that differ from the base.
+  const varies = new Set();
+  const first = valueIn(ordered[0]);
+  for (const mode of ordered.slice(1)) for (const t of byMode[mode]) if (first.get(t.name) !== key(t)) varies.add(t.name);
+  for (const mode of ordered) {
+    lines.push(`\n:root[data-device="${mode}"] {`);
+    for (const t of byMode[mode]) if (varies.has(t.name)) lines.push(...css(t));
     lines.push(`}`);
   }
   // reduced motion
