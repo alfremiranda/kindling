@@ -1,11 +1,11 @@
 ---
 component: button
 specVersion: 0.2.0
-run: "2026-09-19T21:20:00Z"
+run: "2026-09-19T22:15:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 134/134
+  tests: 135/135
   axe: 0
   contrast: pass
   tokens: pass
@@ -21,7 +21,7 @@ findings:
     type: improvement
     category: responsive
     source: "05 F28 · 10 §5"
-    observed: "The hit-area extender is gated by @media (max-width: 1279.98px), the Layout-mode boundary the token build uses, because CSS cannot read a custom property inside @media. The Storybook Device toolbar sets [data-device], which does not toggle it, so the extender can only be seen by resizing the viewport. The spec note now says `sm` and `md` (40 < 44); `lg` is never extended."
+    observed: "The hit-area extender is in the mobile-first base and removed by one @media (min-width: 1280px) block, the Layout-mode boundary the token build uses, because CSS cannot read a custom property inside @media. The Storybook Device toolbar sets [data-device], which does not toggle it, so the extender can only be seen by resizing the viewport. The spec note now says `sm` and `md` (40 < 44); `lg` is never extended."
     expected: "Forcing a device in Storybook shows the extender."
     fix: "Known testing limitation, accepted. If a device-aware mechanism for component CSS ever exists (a token-driven touch-target size that differs per Layout mode would let the extender read it directly), switch to it. Until then resize the viewport, or rely on the browser check, which does."
     ac: [button-rsp-2]
@@ -49,13 +49,13 @@ findings:
 
 ## Automated
 
-- **Unit tests** — 134/134 (`cd packages/core && bunx vitest run src/button`). One `describe` per testable criterion id in `button.ac.md`; the 7 `testable: false` ids are `button-int-6`, `int-7`, `rsp-1`, `a11y-6`, `cnt-1`, `cnt-3`, `cmp-7`. The suite is honest about what happy-dom cannot do (no layout, no `:hover`, no `@media`): styling criteria are asserted against the token references in `static styles`, cross-checked with the real `tokens.css` / `motion.css` and with `button.spec.json` (exactly the 90 `button/*` tokens the spec lists, no more, no fewer). It was mutation-tested: swapping the loading/disabled rule order, adding the native `disabled` attribute, and pointing the hover rule at the default token each fail the right tests.
+- **Unit tests** — 135/135 (`cd packages/core && bunx vitest run src/button`). One `describe` per testable criterion id in `button.ac.md`; the 7 `testable: false` ids are `button-int-6`, `int-7`, `rsp-1`, `a11y-6`, `cnt-1`, `cnt-3`, `cmp-7`. The suite is honest about what happy-dom cannot do (no layout, no `:hover`, no `@media`): styling criteria are asserted against the token references in `static styles`, cross-checked with the real `tokens.css` / `motion.css` and with `button.spec.json` (exactly the 90 `button/*` tokens the spec lists, no more, no fewer). It was mutation-tested: swapping the loading/disabled rule order, adding the native `disabled` attribute, and pointing the hover rule at the default token each fail the right tests.
 - **Contrast (SC 1.4.3, 1.4.11)** — pass. For every variant × state except `disabled` (exempt as an inactive component), in light and dark: label ≥ 4.5:1 on its fill and any visible border ≥ 3:1, with alpha composited over `background/default` (F16b). Focus ring (`color/action/primary/focus`) ≥ 3:1 against `background/default` in both modes (SC 2.4.11). Dark mode inherits mode-invariant tokens from `:root`, as the cascade does.
 - **Tokens (R1, R2, R5)** — pass. No colour literal, no raw `px` outside the `calc(… * 1px)` wrapper, no primitive token; every `var()` fallback equals the value the token build emits.
 - **axe** — 0 violations, twice: in happy-dom on 12 configurations × 2 modes, and in real Chromium on all 20 stories × 2 modes with real layout and real colour contrast.
 - **Full repo, forced (no cache)** — `bun run typecheck --force` 11/11, `bun run build --force` 6/6, `bun run test --force` 11/11; storybook test-runner 11 suites / 38 tests pass, story runtime "41 entries checked · 0 failures".
 
-## Real browser (Chromium via Playwright, built Storybook, 72 checks, all pass)
+## Real browser (Chromium via Playwright, built Storybook, 74 checks, all pass)
 
 These are the checks happy-dom cannot make. The script is `apps/storybook/scripts/verify-button-browser.mjs` and runs from the storybook `test` script, so CI guards them. It was mutation-tested: removing the width reservation from the built bundle fails 7 of its checks.
 
@@ -67,7 +67,7 @@ These are the checks happy-dom cannot make. The script is `apps/storybook/script
 - **Slots** — a slot that is off reserves no width of its own; a spinner is a `ds-icon` loader, 1 s, `linear`, infinite, in the label colour.
 - **Loading keeps the width (button-cmp-4)** — idle and loading widths are identical at `sm`, `md` and `lg`, with no icon, a leading icon, a trailing icon and both (e.g. `md`, no icon: 155.8 px idle and loading; it was 127.8 → 155.8). An idle button with no leading icon reserves the spinner's box, `(size/icon/<size> + gap) / 2` on each side of the label, so the label stays centred; while busy the spinner sits at the padding edge.
 - **Reduced motion** — with `prefers-reduced-motion: reduce` forced, the spinner's animation duration is `0s` and the button's transition duration is `0s`; there is no opacity pulse (07 T-c as corrected in 0.1.9).
-- **Hit area (F28)** — at 800 and 390 px `sm` is 32 visual and hittable 6 px beyond each edge (44), `md` 40 visual and 2 px beyond each edge, `lg` never extended; at 1400 px nothing is extended.
+- **Hit area (F28)** — at 800, 390 and 1279 px `sm` is 32 visual and hittable 6 px beyond each edge (44), `md` 40 visual and 2 px beyond each edge, `lg` never extended; at 1280 and 1400 px nothing is extended. The extender is the mobile-first base and one `min-width: 1280px` block removes it (10 D1); forcing `data-device` still does not toggle it, checked at 800 px (desktop forced: still extended) and 1400 px (mobile and tablet forced: still not).
 - **Content and reflow** — a long label with spaces wraps inside a 200 px container, an unbreakable 70-character label stays inside it, `full-width` fills the container, and Overview has no horizontal overflow at 320 px or 640 px.
 
 Two real defects were found by this pass and fixed before this report: the extender was 1 px short on each side (it was measured from the padding box, not the border box), and an unbreakable long label blew the button out to 527 px inside a 200 px container. Both now have wiring assertions in `button.test.ts` and are covered by the browser run.

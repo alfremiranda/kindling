@@ -211,15 +211,20 @@ export class DsButton extends LitElement {
 
       /* F28: on tablet and mobile a button whose visual height is below size/touch/target keeps that visual
          size and gets a transparent extender up to it (sm 32 → 44, md 40 → 44; lg needs none, hence the
-         min()). inset is measured from the padding box, so the border width is folded in. The breakpoint is
-         the Layout-mode boundary the token build uses (--ds-layout-breakpoint-desktop, 1280): CSS cannot
-         read a custom property inside @media. */
-      @media (max-width: 1279.98px) {
+         min()). inset is measured from the padding box, so the border width is folded in. Mobile-first
+         (10 D1): the extender is the base and desktop removes it. The breakpoint is the Layout-mode
+         boundary the token build uses (--ds-layout-breakpoint-desktop, 1280): CSS cannot read a custom
+         property inside @media. */
+      button::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block: min(0px, calc((var(--_h) - var(--_touch)) / 2 - var(--_bw)));
+      }
+
+      @media (min-width: 1280px) {
         button::after {
-          content: '';
-          position: absolute;
-          inset-inline: 0;
-          inset-block: min(0px, calc((var(--_h) - var(--_touch)) / 2 - var(--_bw)));
+          content: none;
         }
       }
     `,

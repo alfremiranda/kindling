@@ -162,7 +162,7 @@ describe('button-bld-1', () => {
     const withoutAllowed = css
       .replace(/\*\s*1px/g, '')
       .replace(/min\(0px/g, 'min(0')
-      .replace(/max-width:\s*1279\.98px/g, '');
+      .replace(/min-width:\s*1280px/g, '');
     expect(withoutAllowed).not.toMatch(/\d+(\.\d+)?px/);
   });
 
@@ -527,16 +527,30 @@ describe('button-trn-3 / button-a11y-8', () => {
 
 // button-rsp-2 — the hit area reaches size/touch/target on tablet and mobile
 describe('button-rsp-2', () => {
-  it('extends the hit area with a transparent ::after inside the tablet+mobile media query, visual size untouched', () => {
-    const start = css.indexOf('@media (max-width');
-    const media = css.slice(start, css.indexOf('}\n      }', start) + 3); // the media block only, not the variant rules that follow
-    expect(media).toContain('@media (max-width: 1279.98px)');
-    expect(media).toMatch(/button::after\s*\{\s*content: '';\s*position: absolute;\s*inset-inline: 0;\s*inset-block: min\(0px, calc\(\(var\(--_h\) - var\(--_touch\)\) \/ 2 - var\(--_bw\)\)\);/);
-    expect(media).not.toMatch(/background|border|outline/);
+  it('extends the hit area with a transparent ::after in the mobile-first base, visual size untouched', () => {
+    const at = css.indexOf("button::after {\n        content: '';");
+    expect(at).toBeGreaterThan(-1);
+    const rule = css.slice(at, css.indexOf('}', at) + 1);
+    expect(rule).toMatch(/button::after\s*\{\s*content: '';\s*position: absolute;\s*inset-inline: 0;\s*inset-block: min\(0px, calc\(\(var\(--_h\) - var\(--_touch\)\) \/ 2 - var\(--_bw\)\)\);\s*\}/);
+    expect(rule).not.toMatch(/background|border|outline/);
+    // the rule sits at brace depth 0 (in the base, not inside any @media) -- 10 D1: mobile is the base
+    const before = css.slice(0, at);
+    expect(before.split('{').length - before.split('}').length).toBe(0);
+  });
+
+  it('desktop removes the extender with one min-width block, and no max-width media query exists (10 D1)', () => {
+    expect(css).not.toMatch(/@media\s*\(\s*max-width/);
+    const medias = [...css.matchAll(/@media\s*\(min-width:\s*(\d+)px\)\s*\{([^@]*?\n {6}\})/g)];
+    const desktop = medias.filter((m) => m[1] === '1280');
+    expect(desktop).toHaveLength(1);
+    expect(desktop[0][2]).toMatch(/button::after\s*\{\s*content: none;\s*\}/);
+    // the removal must follow the base rule, or the base would win the cascade
+    expect(css.indexOf('@media (min-width: 1280px)')).toBeGreaterThan(css.indexOf("button::after {\n        content: '';"));
   });
 
   it('the breakpoint is the Layout-mode boundary the token build uses; the target is size/touch/target', () => {
     expect(readNumber('ds-layout-breakpoint-desktop')).toBe(1280);
+    expect(css).toContain('@media (min-width: 1280px)');
     expect(css).toContain('--_touch: calc(var(--ds-size-touch-target, 44) * 1px)');
     expect(readNumber('ds-size-touch-target')).toBe(44);
   });

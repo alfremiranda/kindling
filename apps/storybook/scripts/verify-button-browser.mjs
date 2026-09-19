@@ -379,7 +379,7 @@ for (const theme of ['light', 'dark']) {
 
 // ---- 10. hit-area extender: tablet/mobile only, sm & md, visual size unchanged -----------------------------
 {
-  for (const [w, expectExtended] of [[800, true], [390, true], [1400, false]]) {
+  for (const [w, expectExtended] of [[800, true], [390, true], [1279, true], [1280, false], [1400, false]]) {
     await page.setViewportSize({ width: w, height: 900 });
     await open('atoms-button--playground');
     const r = await page.evaluate(async () => {
