@@ -53,17 +53,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: storybook-static, path: apps/storybook/storybook-static }
   a11y:
-    # Scoped narrow (12 C20-C27's "ci" items only): renders without throwing, axe clean per
-    # story via @storybook/addon-a11y's own test integration. No custom postVisit hooks --
-    # @storybook/test-runner's config-file loading is currently broken against this Storybook
-    # 10 project (Storybook's serverRequire calls node:module.register() unconditionally when
-    # loading any .storybook/test-runner.{js,ts}, which Jest's sandboxed runtime hard-rejects;
-    # confirmed with an empty config file of either extension, not specific to what the config
-    # contains -- see storybookjs/storybook#35336). No console-error or slot-assignment check
-    # here as a result -- accepted as the baseline for now (ds-doc-hero.test.ts already covers
-    # the slot-assignment regression class directly). Tracked follow-up, not forgotten: issue #1
-    # (pivot to @storybook/addon-vitest, which sidesteps Jest -- and this bug -- by running
-    # through Vite's own module system).
+    # `bun run --filter @ds/storybook test` runs three things: test-storybook (every story
+    # renders without throwing, axe clean per story via @storybook/addon-a11y's own test
+    # integration), scripts/verify-story-runtime.mjs (no console or page errors, every named
+    # slot with light-DOM children has something assigned) and scripts/verify-button-browser.mjs.
+    # No custom postVisit hooks in test-storybook: @storybook/test-runner's config-file loading
+    # is broken against this Storybook 10 project (Storybook's serverRequire calls
+    # node:module.register() unconditionally when loading any .storybook/test-runner.{js,ts},
+    # which Jest's sandboxed runtime hard-rejects; see storybookjs/storybook#35336), so the
+    # console-error and slot-assignment checks run in the standalone Playwright script instead.
+    # Issue #1 (pivot to @storybook/addon-vitest) is therefore no longer needed to close that
+    # gap; it stays open only as a tooling preference.
     name: a11y · axe on every story (08 §3, 12 C20–C27)
     runs-on: ubuntu-latest
     needs: storybook
