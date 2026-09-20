@@ -244,6 +244,10 @@ export const tokens = {
         "border": {
           "css": "--ds-color-status-danger-border",
           "value": "#febfb9"
+        },
+        "borderStrong": {
+          "css": "--ds-color-status-danger-border-strong",
+          "value": "#a9131f"
         }
       },
       "success": {
@@ -258,6 +262,10 @@ export const tokens = {
         "border": {
           "css": "--ds-color-status-success-border",
           "value": "#a7e2b2"
+        },
+        "borderStrong": {
+          "css": "--ds-color-status-success-border-strong",
+          "value": "#016e30"
         }
       },
       "warning": {
@@ -272,6 +280,10 @@ export const tokens = {
         "border": {
           "css": "--ds-color-status-warning-border",
           "value": "#f6c889"
+        },
+        "borderStrong": {
+          "css": "--ds-color-status-warning-border-strong",
+          "value": "#7b5100"
         }
       },
       "info": {
@@ -286,6 +298,10 @@ export const tokens = {
         "border": {
           "css": "--ds-color-status-info-border",
           "value": "#9ddafe"
+        },
+        "borderStrong": {
+          "css": "--ds-color-status-info-border-strong",
+          "value": "#02628a"
         }
       },
       "neutral": {
@@ -300,6 +316,10 @@ export const tokens = {
         "border": {
           "css": "--ds-color-status-neutral-border",
           "value": "#c9ccd1"
+        },
+        "borderStrong": {
+          "css": "--ds-color-status-neutral-border-strong",
+          "value": "#575b61"
         }
       }
     },
@@ -1141,6 +1161,64 @@ export const tokens = {
       "default": {
         "css": "--ds-icon-foreground-default",
         "value": "#2e3134"
+      }
+    }
+  },
+  "select": {
+    "background": {
+      "default": {
+        "css": "--ds-select-background-default",
+        "value": "#f9fafb"
+      },
+      "disabled": {
+        "css": "--ds-select-background-disabled",
+        "value": "#e2e5e8"
+      }
+    },
+    "foreground": {
+      "placeholder": {
+        "css": "--ds-select-foreground-placeholder",
+        "value": "#575b61"
+      },
+      "value": {
+        "css": "--ds-select-foreground-value",
+        "value": "#2e3134"
+      },
+      "disabled": {
+        "css": "--ds-select-foreground-disabled",
+        "value": "#adb1b8"
+      }
+    },
+    "border": {
+      "default": {
+        "css": "--ds-select-border-default",
+        "value": "#6d7279"
+      },
+      "hover": {
+        "css": "--ds-select-border-hover",
+        "value": "#575b61"
+      },
+      "focus": {
+        "css": "--ds-select-border-focus",
+        "value": "#115aa9"
+      },
+      "disabled": {
+        "css": "--ds-select-border-disabled",
+        "value": "#e2e5e8"
+      },
+      "error": {
+        "css": "--ds-select-border-error",
+        "value": "#a9131f"
+      }
+    },
+    "icon": {
+      "default": {
+        "css": "--ds-select-icon-default",
+        "value": "#575b61"
+      },
+      "disabled": {
+        "css": "--ds-select-icon-disabled",
+        "value": "#adb1b8"
       }
     }
   },

@@ -3,7 +3,7 @@
 > You are reading the entry point of **Kindling**, a design-system kickoff kit owned by designers and built with AI agents.
 > Read this file completely before touching anything. It tells you what Kindling is, what you may and may not do, and which document to open for each kind of task.
 
-**Version:** 0.1.16 · **Project phase:** 0 — Kickoff documentation (see `kickoff/00-KICKOFF-PLAN.md` §4)
+**Version:** 0.1.17 · **Project phase:** 0 — Kickoff documentation (see `kickoff/00-KICKOFF-PLAN.md` §4)
 **License:** MIT · **Repo:** github.com/alfremiranda/kindling
 
 ---

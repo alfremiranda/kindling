@@ -682,6 +682,19 @@
               }
             }
           }
+        },
+        "border-strong": {
+          "$type": "color",
+          "$value": "{primitive.color.red.700}",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/danger/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.red.700}",
+                "dark": "{primitive.color.red.300}"
+              }
+            }
+          }
         }
       },
       "success": {
@@ -717,6 +730,19 @@
               "modes": {
                 "light": "{primitive.color.green.300}",
                 "dark": "{primitive.color.green.700}"
+              }
+            }
+          }
+        },
+        "border-strong": {
+          "$type": "color",
+          "$value": "{primitive.color.green.700}",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/success/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.green.700}",
+                "dark": "{primitive.color.green.300}"
               }
             }
           }
@@ -758,6 +784,19 @@
               }
             }
           }
+        },
+        "border-strong": {
+          "$type": "color",
+          "$value": "{primitive.color.amber.700}",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/warning/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.amber.700}",
+                "dark": "{primitive.color.amber.300}"
+              }
+            }
+          }
         }
       },
       "info": {
@@ -796,6 +835,19 @@
               }
             }
           }
+        },
+        "border-strong": {
+          "$type": "color",
+          "$value": "{primitive.color.blue.700}",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/info/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.blue.700}",
+                "dark": "{primitive.color.blue.300}"
+              }
+            }
+          }
         }
       },
       "neutral": {
@@ -831,6 +883,19 @@
               "modes": {
                 "light": "{primitive.color.gray.300}",
                 "dark": "{primitive.color.gray.700}"
+              }
+            }
+          }
+        },
+        "border-strong": {
+          "$type": "color",
+          "$value": "{primitive.color.gray.700}",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/neutral/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.gray.700}",
+                "dark": "{primitive.color.gray.300}"
               }
             }
           }

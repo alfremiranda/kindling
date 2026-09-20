@@ -244,6 +244,10 @@ export declare const tokens: {
                     readonly css: "--ds-color-status-danger-border";
                     readonly value: "#febfb9";
                 };
+                readonly borderStrong: {
+                    readonly css: "--ds-color-status-danger-border-strong";
+                    readonly value: "#a9131f";
+                };
             };
             readonly success: {
                 readonly background: {
@@ -257,6 +261,10 @@ export declare const tokens: {
                 readonly border: {
                     readonly css: "--ds-color-status-success-border";
                     readonly value: "#a7e2b2";
+                };
+                readonly borderStrong: {
+                    readonly css: "--ds-color-status-success-border-strong";
+                    readonly value: "#016e30";
                 };
             };
             readonly warning: {
@@ -272,6 +280,10 @@ export declare const tokens: {
                     readonly css: "--ds-color-status-warning-border";
                     readonly value: "#f6c889";
                 };
+                readonly borderStrong: {
+                    readonly css: "--ds-color-status-warning-border-strong";
+                    readonly value: "#7b5100";
+                };
             };
             readonly info: {
                 readonly background: {
@@ -286,6 +298,10 @@ export declare const tokens: {
                     readonly css: "--ds-color-status-info-border";
                     readonly value: "#9ddafe";
                 };
+                readonly borderStrong: {
+                    readonly css: "--ds-color-status-info-border-strong";
+                    readonly value: "#02628a";
+                };
             };
             readonly neutral: {
                 readonly background: {
@@ -299,6 +315,10 @@ export declare const tokens: {
                 readonly border: {
                     readonly css: "--ds-color-status-neutral-border";
                     readonly value: "#c9ccd1";
+                };
+                readonly borderStrong: {
+                    readonly css: "--ds-color-status-neutral-border-strong";
+                    readonly value: "#575b61";
                 };
             };
         };
@@ -1140,6 +1160,64 @@ export declare const tokens: {
             readonly default: {
                 readonly css: "--ds-icon-foreground-default";
                 readonly value: "#2e3134";
+            };
+        };
+    };
+    readonly select: {
+        readonly background: {
+            readonly default: {
+                readonly css: "--ds-select-background-default";
+                readonly value: "#f9fafb";
+            };
+            readonly disabled: {
+                readonly css: "--ds-select-background-disabled";
+                readonly value: "#e2e5e8";
+            };
+        };
+        readonly foreground: {
+            readonly placeholder: {
+                readonly css: "--ds-select-foreground-placeholder";
+                readonly value: "#575b61";
+            };
+            readonly value: {
+                readonly css: "--ds-select-foreground-value";
+                readonly value: "#2e3134";
+            };
+            readonly disabled: {
+                readonly css: "--ds-select-foreground-disabled";
+                readonly value: "#adb1b8";
+            };
+        };
+        readonly border: {
+            readonly default: {
+                readonly css: "--ds-select-border-default";
+                readonly value: "#6d7279";
+            };
+            readonly hover: {
+                readonly css: "--ds-select-border-hover";
+                readonly value: "#575b61";
+            };
+            readonly focus: {
+                readonly css: "--ds-select-border-focus";
+                readonly value: "#115aa9";
+            };
+            readonly disabled: {
+                readonly css: "--ds-select-border-disabled";
+                readonly value: "#e2e5e8";
+            };
+            readonly error: {
+                readonly css: "--ds-select-border-error";
+                readonly value: "#a9131f";
+            };
+        };
+        readonly icon: {
+            readonly default: {
+                readonly css: "--ds-select-icon-default";
+                readonly value: "#575b61";
+            };
+            readonly disabled: {
+                readonly css: "--ds-select-icon-disabled";
+                readonly value: "#adb1b8";
             };
         };
     };
