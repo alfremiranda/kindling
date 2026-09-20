@@ -1,0 +1,33 @@
+{
+  "recordedAt": "2026-09-19",
+  "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+  "recordedBy": "use_figma read of componentPropertyDefinitions on each component set (see README.md, \"Re-recording\")",
+  "note": "A recording of Figma's values, not a live read. Nothing in CI can refresh it (no token, no seat on this plan): re-record it whenever a component set's properties change in Figma, or the drift test is comparing the templates against a stale copy.",
+  "components": {
+    "Button": {
+      "node": "8:1054",
+      "properties": [
+        { "name": "Label", "figmaKey": "Label#8:370", "type": "TEXT", "default": "Save changes" },
+        { "name": "Leading icon", "figmaKey": "Leading icon#8:443", "type": "BOOLEAN", "default": false },
+        { "name": "Trailing icon", "figmaKey": "Trailing icon#8:516", "type": "BOOLEAN", "default": false },
+        { "name": "Leading", "figmaKey": "Leading#8:589", "type": "INSTANCE_SWAP", "default": "63:443" },
+        { "name": "Trailing", "figmaKey": "Trailing#8:662", "type": "INSTANCE_SWAP", "default": "63:479" },
+        { "name": "Variant", "figmaKey": "Variant", "type": "VARIANT", "default": "Primary", "options": ["Primary", "Secondary", "Ghost", "Danger", "Outline"] },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Small", "options": ["Medium", "Small", "Large"] },
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Active", "Disabled", "Loading"] }
+      ]
+    },
+    "Icon": {
+      "node": "63:560",
+      "properties": [
+        {
+          "name": "Name",
+          "figmaKey": "Name",
+          "type": "VARIANT",
+          "default": "Plus",
+          "options": ["Plus", "Minus", "X", "Check", "Chevron down", "Chevron up", "Chevron left", "Chevron right", "Arrow left", "Arrow right", "Search", "Info", "Alert circle", "Alert triangle", "Check circle", "Loader", "Eye", "Calendar", "Trash", "External link", "Copy", "More horizontal"]
+        }
+      ]
+    }
+  }
+}

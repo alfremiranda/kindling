@@ -1,43 +1,51 @@
-/**
- * Code Connect — Icon.
- * Maps the Figma "DS · Icon" component set (node 63:560) to the @ds/react wrapper.
- * `size` and `label` have no Figma variant (code-only, 03 N8a / icon.spec.json) — the example
- * shows their defaults (`size="md"`, no label) rather than a figma.enum/figma.string binding.
- * Web Component tag: <ds-icon>.
- */
-import figma from '@figma/code-connect';
-import { Icon } from '@ds/react';
+// url=https://www.figma.com/design/llucUVF9uhsKKOhCMVuSpx/Kindling-%E2%80%94-Design-System?node-id=63-560
+// source=packages/react/src/Icon/Icon.tsx
+// component=Icon
+//
+// Code Connect v2 template — Icon. Maps the Figma "Icon" component set (node 63:560) to the
+// @ds/react wrapper (Web Component tag <ds-icon>).
+//
+// The keys of the `Name` map are the Figma variant values, in Figma's own sentence case
+// ("Chevron down", "X"), not the code-side kebab-case ids; the values are the ids in glyphs.ts.
+// A key that does not match a Figma value makes `name` undefined for that variant (v1 shipped
+// kebab-case keys and would have rendered `name={undefined}` for every icon, and still parsed).
+// figma/code-connect.test.ts compares both sides against the recorded Figma values and glyphs.ts.
+//
+// `size` and `label` have no Figma property (code-only, 03 N8a / icon.spec.json), so the snippet
+// shows neither. `metadata.props.name` hands the resolved id to a parent template (Button reads
+// it for its Leading / Trailing instance swaps).
+import figma from 'figma'
 
-figma.connect(
-  Icon,
-  'https://www.figma.com/design/llucUVF9uhsKKOhCMVuSpx/Kindling-%E2%80%94-Design-System?node-id=63-560',
-  {
-    props: {
-      name: figma.enum('Name', {
-        plus: 'plus',
-        minus: 'minus',
-        x: 'x',
-        check: 'check',
-        'chevron-down': 'chevron-down',
-        'chevron-up': 'chevron-up',
-        'chevron-left': 'chevron-left',
-        'chevron-right': 'chevron-right',
-        'arrow-left': 'arrow-left',
-        'arrow-right': 'arrow-right',
-        search: 'search',
-        info: 'info',
-        'alert-circle': 'alert-circle',
-        'alert-triangle': 'alert-triangle',
-        'check-circle': 'check-circle',
-        loader: 'loader',
-        eye: 'eye',
-        calendar: 'calendar',
-        trash: 'trash',
-        'external-link': 'external-link',
-        copy: 'copy',
-        'more-horizontal': 'more-horizontal',
-      }),
-    },
-    example: (props) => <Icon name={props.name} />,
-  },
-);
+const instance = figma.selectedInstance
+
+const name = instance.getEnum('Name', {
+  'Plus': 'plus',
+  'Minus': 'minus',
+  'X': 'x',
+  'Check': 'check',
+  'Chevron down': 'chevron-down',
+  'Chevron up': 'chevron-up',
+  'Chevron left': 'chevron-left',
+  'Chevron right': 'chevron-right',
+  'Arrow left': 'arrow-left',
+  'Arrow right': 'arrow-right',
+  'Search': 'search',
+  'Info': 'info',
+  'Alert circle': 'alert-circle',
+  'Alert triangle': 'alert-triangle',
+  'Check circle': 'check-circle',
+  'Loader': 'loader',
+  'Eye': 'eye',
+  'Calendar': 'calendar',
+  'Trash': 'trash',
+  'External link': 'external-link',
+  'Copy': 'copy',
+  'More horizontal': 'more-horizontal',
+})
+
+export default {
+  example: figma.tsx`<Icon name="${name}" />`,
+  imports: ["import { Icon } from '@ds/react'"],
+  id: 'icon',
+  metadata: { nestable: true, props: { name } },
+}

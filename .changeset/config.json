@@ -6,6 +6,7 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [
-    "@ds/storybook"
+    "@ds/storybook",
+    "@ds/figma"
   ]
 }

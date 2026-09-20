@@ -1,0 +1,197 @@
+/**
+ * Code Connect drift test (04 W13–W15, 12 C13).
+ *
+ * Tier 1 of the two-tier check: needs no Figma token and no seat, so it runs for everyone,
+ * including forks. It compares each template with values the template does not own (see drift.ts),
+ * then proves the comparison can fail by running it against deliberately broken copies of the
+ * templates. Tier 2 (`figma connect publish --dry-run`, which needs a token and a Dev/Full seat) is
+ * documented in code-connect/README.md and deliberately not wired up here.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { GLYPHS } from '../../packages/core/src/icon/glyphs.ts';
+import { assertParsedCount, checkComponent, type Expectation, type Spec } from './drift.ts';
+import { evaluate, type ComponentSnapshot, type Registry } from './harness.ts';
+
+const figmaDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+const coreDir = join(figmaDir, '..', 'packages', 'core', 'src');
+const read = (path: string) => readFileSync(path, 'utf8');
+
+const recording = JSON.parse(read(join(figmaDir, 'code-connect', 'figma-properties.json'))) as {
+  fileKey: string;
+  components: Record<string, ComponentSnapshot>;
+};
+const specs = Object.fromEntries(
+  readdirSync(coreDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(coreDir, entry.name, `${entry.name}.spec.json`))
+    .filter((path) => existsSync(path))
+    .map((path) => JSON.parse(read(path)) as Spec)
+    .map((spec) => [spec.name, spec]),
+);
+const templateSources = (): Record<string, string> =>
+  Object.fromEntries(Object.keys(specs).map((name) => [name, read(join(figmaDir, 'code-connect', `${name.toLowerCase()}.figma.ts`))]));
+const registry = (sources = templateSources()): Registry => ({ snapshot: recording.components, sources });
+
+// Naming rules the templates must satisfy. They come from 03 N8a and from glyphs.ts, not from a template.
+const N8A_SIZE: Record<string, string> = { 'Extra small': 'xs', Small: 'sm', Medium: 'md', Large: 'lg', 'Extra large': 'xl' };
+const kebab = (value: string) => value.toLowerCase().replaceAll(' ', '-');
+const icon = (name: string) => ({ component: 'Icon', values: { Name: name } });
+const expectations: Record<string, Expectation> = {
+  Button: {
+    variantValue: { Variant: (v) => v.toLowerCase(), Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover/focus/active are CSS states, disabled/loading are booleans (button.spec.json behavior[])',
+    },
+    swaps: { Leading: icon('Chevron down'), Trailing: icon('X') },
+  },
+  Icon: { variantValue: { Name: kebab }, deliberatelyUnmapped: {}, swaps: {} },
+};
+
+const camel = (kebabName: string) => kebabName.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+const wrapperAttributes = (component: string) => new Set([...specs[component]!.props.map((p) => camel(p.name)), 'slot']);
+
+/** Behaviour the generic comparison cannot see: what the snippet actually says. */
+function behaviour(reg: Registry): string[] {
+  const failures: string[] = [];
+  const button = (values: Record<string, unknown>) =>
+    evaluate('Button', reg, { Label: 'Save changes', 'Leading icon': false, 'Trailing icon': false, Leading: icon('Plus'), Trailing: icon('Arrow right'), Variant: 'Primary', Size: 'Medium', State: 'Default', ...values } as never);
+
+  try {
+    // W15: Label is the children, not a fixed string.
+    const label = button({ Label: 'Send it now' }).example;
+    if (!label.includes('>Send it now</Button>')) failures.push(`Label is not passed through as children:\n${label}`);
+
+    // Variant and Size come out as the naming rule says.
+    for (const variant of recording.components.Button!.properties.find((p) => p.name === 'Variant')!.options!) {
+      for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md', Large: 'lg' })) {
+        const out = button({ Variant: variant, Size: size }).example;
+        if (!out.includes(`variant="${variant.toLowerCase()}"`) || !out.includes(`size="${code}"`)) failures.push(`Variant=${variant}, Size=${size} rendered:\n${out}`);
+      }
+    }
+
+    // W15: the swap decides the icon; the boolean decides whether it is there at all.
+    const both = button({ 'Leading icon': true, 'Trailing icon': true, Leading: icon('Chevron down'), Trailing: icon('X') }).example;
+    for (const expected of ['<Icon slot="leading" name="chevron-down" />', '<Icon slot="trailing" name="x" />', ' leadingIcon', ' trailingIcon']) {
+      if (!both.includes(expected)) failures.push(`with both icons on and swapped, the snippet lacks ${expected}:\n${both}`);
+    }
+    const off = button({ Leading: icon('Chevron down'), Trailing: icon('X') }).example;
+    if (/Icon|leadingIcon|trailingIcon/.test(off)) failures.push(`with both icon booleans off, the snippet still mentions an icon:\n${off}`);
+    const trailingOnly = button({ 'Trailing icon': true, Trailing: icon('Search') }).example;
+    if (!trailingOnly.includes('<Icon slot="trailing" name="search" />') || trailingOnly.includes('leading')) failures.push(`trailing-only rendered:\n${trailingOnly}`);
+
+    // Only props that exist on the wrapper.
+    for (const out of [both, label, off, trailingOnly]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Button|Icon)\s([^>]*?)\/?>/g)) {
+        for (const [, attribute] of attributes!.matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
+    // Icon: every Figma value renders its own glyph id and hands the same id to a parent.
+    for (const name of recording.components.Icon!.properties[0]!.options!) {
+      const result = evaluate('Icon', reg, { Name: name });
+      if (result.example !== `<Icon name="${kebab(name)}" />` || result.metadata?.props?.name !== kebab(name)) failures.push(`Icon ${name} rendered ${result.example}, metadata ${JSON.stringify(result.metadata)}`);
+    }
+  } catch (error) {
+    failures.push((error as Error).message);
+  }
+  return failures;
+}
+
+const checkAll = (reg: Registry): string[] => [
+  ...Object.keys(specs).flatMap((name) => checkComponent(name, reg, specs[name]!, expectations[name]!).map((f) => `${name}: ${f}`)),
+  ...behaviour(reg),
+];
+
+describe('the recorded Figma properties', () => {
+  it('cover every component that has a spec, at the node the spec names', () => {
+    expect(Object.keys(specs).sort()).toEqual(Object.keys(recording.components).sort());
+    for (const [name, spec] of Object.entries(specs)) {
+      expect(recording.components[name]!.node, name).toBe(spec.figma.node);
+      expect(spec.figma.fileKey, name).toBe(recording.fileKey);
+    }
+  });
+
+  it("Icon's Figma values are exactly the shipped glyph ids, in Figma's sentence case", () => {
+    const options = recording.components.Icon!.properties.find((p) => p.name === 'Name')!.options!;
+    expect(options.map(kebab).sort()).toEqual(Object.keys(GLYPHS).sort());
+    expect(specs.Icon!.props.find((p) => p.figmaProperty === 'Name')!.values!.sort()).toEqual(Object.keys(GLYPHS).sort());
+    // The kebab-case ids are what v1's mapping used as keys; none of them is a Figma value except the one-word ids.
+    expect(options.filter((o) => Object.keys(GLYPHS).includes(o))).toEqual([]);
+  });
+});
+
+describe('the templates', () => {
+  it('agree with the recorded Figma properties, the specs, glyphs.ts and 03 N8a', () => {
+    expect(checkAll(registry())).toEqual([]);
+  });
+});
+
+describe('the drift test itself: each broken template must be caught', () => {
+  const mutations: { name: string; component: 'Button' | 'Icon'; change: (source: string) => string; expect: RegExp }[] = [
+    {
+      name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
+      component: 'Icon',
+      change: (s) => s.replace(/^ {2}'([^']+)': '([^']+)',$/gm, (_, _key: string, value: string) => `  '${value}': '${value}',`),
+      expect: /not Figma values|no entry for Figma value/,
+    },
+    { name: 'Icon without one of its 22 entries', component: 'Icon', change: (s) => s.replace("  'More horizontal': 'more-horizontal',\n", ''), expect: /no entry for Figma value\(s\) "More horizontal"/ },
+    { name: 'Icon mapping X to a glyph that does not exist', component: 'Icon', change: (s) => s.replace("'X': 'x'", "'X': 'close'"), expect: /"X" maps to "close"/ },
+    { name: 'Button with its label hard-coded', component: 'Button', change: (s) => s.replace("instance.getString('Label')", "'Save changes'"), expect: /Label|children/ },
+    { name: 'Button reading "Leading Icon" (wrong case)', component: 'Button', change: (s) => s.replaceAll("'Leading icon'", "'Leading Icon'"), expect: /Figma does not have/ },
+    { name: 'Button that stopped mapping Size Large', component: 'Button', change: (s) => s.replace("  'Large': 'lg',\n", ''), expect: /no entry for Figma value\(s\) "Large"/ },
+    { name: 'Button that ignores the Trailing swap and boolean', component: 'Button', change: (s) => s.replace("iconName('Trailing icon', 'Trailing')", 'undefined'), expect: /"Trailing icon" is neither mapped|"Trailing" is neither mapped/ },
+    { name: "Button with its icon hard-coded, as v1's example was", component: 'Button', change: (s) => s.replace('swap.executeTemplate().metadata?.props?.name', "'plus'"), expect: /lacks <Icon slot="leading" name="chevron-down"/ },
+    { name: 'Button that starts mapping State without updating the list', component: 'Button', change: (s) => s.replace("const label = instance.getString('Label')", "const label = instance.getString('Label')\ninstance.getEnum('State', { 'Default': 'default' })"), expect: /listed as deliberately unmapped/ },
+    { name: 'Button emitting a prop the wrapper does not have', component: 'Button', change: (s) => s.replace("`size=\"${size}\"`]", "`size=\"${size}\"`, 'busy']"), expect: /"busy", which is not a prop/ },
+  ];
+
+  for (const mutation of mutations) {
+    it(mutation.name, () => {
+      const sources = templateSources();
+      const before = sources[mutation.component]!;
+      sources[mutation.component] = mutation.change(before);
+      expect(sources[mutation.component], 'the mutation did not change the source, so this case proves nothing').not.toBe(before);
+      const failures = checkAll(registry(sources));
+      expect(failures.length, 'the drift test passed a broken template').toBeGreaterThan(0);
+      expect(failures.join('\n')).toMatch(mutation.expect);
+    });
+  }
+});
+
+describe('figma connect parse (tokenless)', () => {
+  const bin = join(figmaDir, 'node_modules', '.bin', 'figma');
+  const parse = (args: string[] = []) =>
+    spawnSync(bin, ['connect', 'parse', '--skip-update-check', '--exit-on-unreadable-files', ...args], { cwd: figmaDir, encoding: 'utf8', env: { ...process.env, FIGMA_ACCESS_TOKEN: '' } });
+
+  it('parses one connection per component that has a spec, each pointing at the spec’s Figma node', () => {
+    const run = parse();
+    expect(run.status, run.stderr).toBe(0);
+    const parsed = JSON.parse(run.stdout) as { figmaNode: string; component: string; templateData: { isParserless: boolean } }[];
+    assertParsedCount(parsed, Object.keys(specs).length);
+    for (const [name, spec] of Object.entries(specs)) {
+      const connection = parsed.find((p) => p.component === name);
+      expect(connection, `no parsed connection for ${name}`).toBeDefined();
+      expect(connection!.figmaNode).toContain(`/design/${spec.figma.fileKey}/`);
+      expect(new URL(connection!.figmaNode).searchParams.get('node-id')).toBe(spec.figma.node.replace(':', '-'));
+      expect(connection!.templateData.isParserless, `${name} is not a v2 template`).toBe(true);
+    }
+  });
+
+  it('is not satisfied by a parse that found nothing', () => {
+    expect(() => assertParsedCount([], 2)).toThrow(/found 0 connection/);
+    expect(() => assertParsedCount([{}], 2)).toThrow(/found 1 connection/);
+    expect(() => assertParsedCount([], 0)).toThrow(/nothing to compare/);
+    expect(() => assertParsedCount('not json', 2)).toThrow(/JSON array/);
+  });
+
+  it('exits non-zero when the include globs match no file (the CLI itself, v2)', () => {
+    const empty = parse(['--dir', join(figmaDir, 'tests')]);
+    expect(empty.status).not.toBe(0);
+  });
+});

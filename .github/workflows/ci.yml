@@ -26,6 +26,20 @@ jobs:
       - run: bun run build --filter='./packages/*'
       - run: bun run typecheck
       - run: bun run test --filter='./packages/*'
+  figma:
+    # Tier 1 of the Code Connect check (04 W14): tokenless, so it runs on forks too. Parses the v2
+    # templates with the real CLI (`figma connect parse`, no token) and runs the drift test against
+    # the recorded Figma properties. Tier 2 (`figma connect publish --dry-run`) needs a Figma token
+    # and a Dev/Full seat, so it is not wired here; see figma/code-connect/README.md.
+    name: figma · Code Connect parse + drift (04 W13–W15, 12 C13)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: "1.4.2" }
+      - run: bun install --frozen-lockfile
+      - run: bun run --filter @ds/figma typecheck
+      - run: bun run --filter @ds/figma test
   storybook:
     name: storybook · build + stories present (12 S1–S11)
     runs-on: ubuntu-latest

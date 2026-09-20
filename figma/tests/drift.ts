@@ -1,0 +1,128 @@
+/**
+ * The drift check: run a component's template against Figma's recorded property definitions and
+ * compare what it does with values that do NOT come from the template: the recorded Figma
+ * properties, the component spec (`figmaProperty`, prop values), glyphs.ts, and the naming rule
+ * 03 N8a. Comparing a template with itself would pass whatever it said.
+ */
+import { evaluate, type Access, type ComponentSnapshot, type PropValue, type Registry } from './harness.ts';
+
+export interface SpecProp {
+  name: string;
+  type: string;
+  values?: string[];
+  figmaProperty?: string;
+}
+export interface Spec {
+  name: string;
+  figma: { fileKey: string; node: string };
+  props: SpecProp[];
+}
+export interface Expectation {
+  /** For a VARIANT property: the code value a Figma value must map to, from a naming rule, not the template. */
+  variantValue: Record<string, (figmaValue: string) => string>;
+  /** Figma properties that are left unmapped on purpose, with the reason. Must really be unmapped. */
+  deliberatelyUnmapped: Record<string, string>;
+  /** What a swap property holds in the test instances (an Icon variant), per Figma property name. */
+  swaps: Record<string, PropValue>;
+}
+
+const sorted = (values: Iterable<string>) => [...values].sort();
+const same = (a: string[], b: string[]) => a.length === b.length && sorted(a).every((v, i) => v === sorted(b)[i]);
+const diff = (a: string[], b: string[]) => a.filter((v) => !b.includes(v));
+
+/** Every combination of the VARIANT/BOOLEAN values the template can read, one value of each unmapped property. */
+function matrix(snapshot: ComponentSnapshot, expectation: Expectation): Record<string, PropValue>[] {
+  let rows: Record<string, PropValue>[] = [{}];
+  for (const prop of snapshot.properties) {
+    let choices: PropValue[];
+    if (prop.type === 'VARIANT') choices = prop.name in expectation.deliberatelyUnmapped ? [prop.options![0]!] : prop.options!;
+    else if (prop.type === 'BOOLEAN') choices = [false, true];
+    else if (prop.type === 'TEXT') choices = ['Label text'];
+    else {
+      const swap = expectation.swaps[prop.name];
+      if (!swap) throw new Error(`the test has no swap target for Figma property "${prop.name}"`);
+      choices = [swap];
+    }
+    rows = rows.flatMap((row) => choices.map((choice) => ({ ...row, [prop.name]: choice })));
+  }
+  return rows;
+}
+
+export function checkComponent(component: string, registry: Registry, spec: Spec, expectation: Expectation): string[] {
+  const failures: string[] = [];
+  const snapshot = registry.snapshot[component]!;
+  const figmaNames = snapshot.properties.map((p) => p.name);
+
+  // The spec and the recording must agree on which Figma property each prop comes from.
+  for (const prop of spec.props) {
+    if (prop.figmaProperty && !figmaNames.includes(prop.figmaProperty)) {
+      failures.push(`spec prop "${prop.name}" names Figma property "${prop.figmaProperty}", which the recorded Figma properties do not have (${figmaNames.join(', ')})`);
+    }
+  }
+
+  const accesses: Access[] = [];
+  const renders: string[] = [];
+  for (const values of matrix(snapshot, expectation)) {
+    try {
+      const result = evaluate(component, registry, values, accesses);
+      renders.push(result.example);
+    } catch (error) {
+      failures.push(`evaluating ${JSON.stringify(values)}: ${(error as Error).message}`);
+      return failures;
+    }
+  }
+
+  // Property coverage: mapped, or deliberately unmapped and really unmapped.
+  const read = new Set(accesses.filter((a) => a.owner === component).map((a) => a.name));
+  for (const name of figmaNames) {
+    const listed = name in expectation.deliberatelyUnmapped;
+    if (!read.has(name) && !listed) failures.push(`Figma property "${name}" is neither mapped nor listed as deliberately unmapped (W13)`);
+    if (read.has(name) && listed) failures.push(`"${name}" is listed as deliberately unmapped (${expectation.deliberatelyUnmapped[name]}) but the template reads it; update the list`);
+  }
+
+  // Enum maps: exactly Figma's values on the left, the naming rule and the spec on the right.
+  const enums = new Map<string, Record<string, unknown>>();
+  for (const access of accesses.filter((a) => a.owner === component && a.kind === 'enum')) enums.set(access.name, access.options!);
+  for (const [name, options] of enums) {
+    const figmaOptions = snapshot.properties.find((p) => p.name === name)!.options!;
+    const keys = Object.keys(options);
+    const missing = diff(figmaOptions, keys);
+    const extra = diff(keys, figmaOptions);
+    if (missing.length) failures.push(`${name}: the map has no entry for Figma value(s) ${missing.map((v) => `"${v}"`).join(', ')}`);
+    if (extra.length) failures.push(`${name}: the map keys ${extra.map((v) => `"${v}"`).join(', ')} are not Figma values (Figma has ${figmaOptions.join(' | ')})`);
+
+    const rule = expectation.variantValue[name];
+    if (!rule) failures.push(`${name}: the test has no naming rule to compare the code values against`);
+    else {
+      for (const key of figmaOptions) {
+        if (options[key] !== rule(key)) failures.push(`${name}: "${key}" maps to ${JSON.stringify(options[key])}, the naming rule gives "${rule(key)}"`);
+      }
+    }
+
+    const specProp = spec.props.find((p) => p.figmaProperty === name);
+    if (!specProp?.values) failures.push(`${name}: no spec prop lists its values (figmaProperty "${name}")`);
+    else {
+      const codeValues = Object.values(options).map(String);
+      const outside = diff(codeValues, specProp.values);
+      const unreachable = diff(specProp.values, codeValues);
+      if (outside.length) failures.push(`${name}: maps to ${outside.join(', ')}, which spec prop "${specProp.name}" does not allow`);
+      if (unreachable.length) failures.push(`${name}: spec prop "${specProp.name}" allows ${unreachable.join(', ')}, which no Figma value maps to`);
+      if (new Set(codeValues).size !== codeValues.length) failures.push(`${name}: two Figma values map to the same code value`);
+    }
+  }
+
+  // A value the template could not resolve prints as the word "undefined".
+  const bad = renders.find((r) => /undefined|null|\[object/.test(r));
+  if (bad) failures.push(`a render contains an unresolved value:\n${bad}`);
+
+  return failures;
+}
+
+/** The count check, as its own function so it can be shown to fail on an empty parse. */
+export function assertParsedCount(parsed: unknown, expected: number): void {
+  if (!Array.isArray(parsed)) throw new Error('figma connect parse did not print a JSON array');
+  if (expected < 1) throw new Error('no components with a spec were found, so there is nothing to compare the parse against');
+  if (parsed.length !== expected) {
+    throw new Error(`figma connect parse found ${parsed.length} connection(s); ${expected} component(s) have a spec and must each have one`);
+  }
+}
