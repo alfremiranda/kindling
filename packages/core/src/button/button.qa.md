@@ -30,9 +30,9 @@ findings:
     type: improvement
     category: rule
     source: "W13-W14 Code Connect dry-run"
-    observed: "figma/code-connect/button.figma.ts was written but @figma/code-connect is not a dependency anywhere in this repo, so `figma connect publish --dry-run` cannot run (C13). Its mapping was not exercised."
-    expected: "Dry-run passes once Code Connect tooling is wired into the repo (W13-W15)."
-    fix: "Same as icon-qa-1: add @figma/code-connect and a task that dry-runs every *.figma.ts. Also confirm that the Figma property names `Variant`, `Size`, `Leading icon`, `Trailing icon` in the file match the strings in the mapping; they come from the spec's figmaProperty values."
+    observed: "figma/code-connect/button.figma.ts was a v1 mapping that nothing in CI exercised. Read against the live file on 2026-09-19 its figmaProperty names were all correct (Variant, Size, Leading icon, Trailing icon), but it ignored two W15 requirements: the `Label` text property (hard-coded 'Save changes' instead of children) and the Leading / Trailing instance swaps (hard-coded `plus` / `arrow-right`). A v1 dry-run over it would have exited 0 with `[]`."
+    expected: "Code Connect in CI fails on a mapping that parses but disagrees with Figma, and fails when it parses nothing (W13-W15)."
+    fix: "Done 2026-09-19 (button-log-5): a v2 template mapping Label to children and both swaps through Icon's metadata, with `State` deliberately unmapped and said so in the file; covered by the Tier 1 check (see icon-qa-1). Not verifiable on this plan: Dev Mode rendering of the swap chain (getInstanceSwap to Icon's executeTemplate to metadata.props.name), which needs a Dev/Full seat."
   - id: button-qa-6
     type: improvement
     category: drift
@@ -45,7 +45,7 @@ findings:
 
 # Button — QA report
 
-**Verdict: pass-with-improvements.** No blockers or majors. Three improvements remain open below (qa-3 a known limitation, qa-4 Code Connect tooling, qa-6 Figma changelog drift). The other three from the first build are resolved in the review pass (see *Resolved in review*).
+**Verdict: pass-with-improvements.** No blockers or majors. Three improvements remain open below (qa-3 a known limitation, qa-4 Code Connect, qa-6 Figma changelog drift). The other three from the first build are resolved in the review pass (see *Resolved in review*).
 
 ## Automated
 
@@ -90,4 +90,4 @@ Two real defects were found by this pass and fixed before this report: the exten
 
 ## Not checked
 
-Code Connect (dry-run cannot run, `button-qa-4`), whether Figma's Size default now reads Medium, the Figma `12 · Changelog` headline, and the React wrapper's runtime behaviour (it typechecks; no test renders it — `createComponent` is the same call Icon uses). The Figma `08 · Spec` block still carries the pre-review wording of `behavior[2]`, `precedence[0]` and the target-size note; the repo's spec now differs from it until that is pushed.
+Code Connect rendering in Dev Mode (not verifiable on this plan; the tokenless check is wired since `button-log-5`, `button-qa-4`), whether Figma's Size default now reads Medium, the Figma `12 · Changelog` headline, and the React wrapper's runtime behaviour (it typechecks; no test renders it — `createComponent` is the same call Icon uses). The Figma `08 · Spec` block still carries the pre-review wording of `behavior[2]`, `precedence[0]` and the target-size note; the repo's spec now differs from it until that is pushed.

@@ -1,3 +1,23 @@
+## 2026-09-19 · v0.1.1 · Code Connect mapping fixed: keys are Figma's values, not the code ids
+
+<!-- {"id":"icon-log-3","date":"2026-09-19","version":"0.1.1","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"pass-with-improvements","breaking":false,"figma":"63:560","stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"recorded as a fix, not a port: the v1 Icon mapping shipped wrong -- it keyed figma.enum('Name', ...) by kebab-case ids that are not Figma's values, so every lookup missed -- and no check caught it"},{"kind":"rule","status":"accepted","summary":"Icon's template exposes its resolved glyph id as metadata.props.name so a parent template (Button's Leading / Trailing swaps) reads the icon name from the swapped instance instead of hard-coding one"},{"kind":"tradeoff","status":"unreviewed","summary":"the 22 Figma-value keys are written out by hand, in the same order as glyphs.ts, and checked by the drift test rather than derived at run time: a template cannot import glyphs.ts, and 'derive the key from the id' would put the rule inside the thing being checked"}],"open":["Dev Mode rendering of the snippet is not verifiable on this plan (no Dev/Full seat); a forker with a seat can confirm it","visual-matrix (Overview × light/dark × desktop/tablet/mobile screenshot matrix) still not captured"]} -->
+
+**What changed.** `figma/code-connect/icon.figma.ts` is a Code Connect v2 template and its `Name` mapping is fixed. The old mapping keyed the lookup by the code-side ids (`chevron-down`, `arrow-right`, …) while the Figma variant values are sentence case (`Chevron down`, `Arrow right`, `X`, …), so for every real Figma value the lookup missed and the snippet would have shown `name={undefined}`. All 22 Figma values now map to the 22 ids in `glyphs.ts`.
+
+**Why.** It shipped wrong. It parsed, the migration tool carried it across "successfully", and no check compared it with Figma; it surfaced only because the live component set was read. `icon-qa-1` said the dry-run "has never been run"; the truth was that it would have passed while parsing nothing. That finding's wording is corrected in this pass.
+
+**Look at.** `figma/code-connect/icon.figma.ts`. The snippet appears in Figma Dev Mode, which this plan cannot open, so it has not been seen there.
+
+**Decisions I made.** See the `decisions` array. Recording this as a fix and exposing `metadata.props.name` are the designer's direction; writing the keys out by hand is mine and *unreviewed*.
+
+**Tokens.** None.
+
+**QA.** pass-with-improvements, unchanged (`icon-qa-1` reworded, not closed). The `figma` CI job now compares the template with the recorded Figma values and `glyphs.ts` and asserts the mapping is total (22 Figma values, 22 distinct ids, all in `glyphs.ts`). Mutation-tested: putting the old kebab-case keys back fails it, as do dropping an entry and mapping a value to a glyph that does not exist.
+
+**Open.** See the `open` array.
+
+---
+
 ## 2026-09-12 · v0.1.0 · Screen-reader QA pass completed (VoiceOver)
 <!-- {"id":"icon-log-2","date":"2026-09-12","version":"0.1.0","type":"a11y","by":"designer","requestedBy":"designer","specVersion":"0.1.0","qa":"pass-with-improvements","breaking":false,"stories":["Playground"],"decisions":[],"open":["visual-matrix (Overview × light/dark × desktop/tablet/mobile screenshot matrix) still not captured"]} -->
 

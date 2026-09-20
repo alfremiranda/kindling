@@ -21,9 +21,9 @@ findings:
     type: improvement
     category: rule
     source: "W13-W14 Code Connect dry-run"
-    observed: "figma/code-connect/icon.figma.ts was written, but @figma/code-connect is not yet a dependency anywhere in this repo, so `figma connect publish --dry-run` cannot be run (C13)."
-    expected: "Dry-run passes in CI once Code Connect tooling is wired into the repo (W13-W15)."
-    fix: "Add @figma/code-connect as a devDependency (likely on packages/react or a new figma/code-connect package) and a turbo/CI task that runs the dry-run for every *.figma.ts file."
+    observed: "As first written this finding was wrong. It said the dry-run could not be run because @figma/code-connect was absent. The truth was worse: had the tool been installed, a v1 dry-run over these files exits 0 with `[]`, passing having parsed nothing. And the mapping it would have passed was defective: icon.figma.ts keyed figma.enum('Name', ...) by the code-side kebab-case ids (`chevron-down`) while the Figma values are sentence case (`Chevron down`), so every lookup missed and every icon would have rendered name={undefined}. The tool migrated that mapping 'successfully' too. It surfaced on 2026-09-19 only because the live component set was read; no tool flagged it."
+    expected: "Code Connect in CI fails on a mapping that parses but disagrees with Figma, and fails when it parses nothing (W13-W15)."
+    fix: "Done 2026-09-19 (icon-log-3): a v2 template keyed by Figma's own values, and Tier 1 wired in CI: `figma connect parse` with a parsed-count assertion, plus a mutation-tested drift test against recorded Figma values, the spec and glyphs.ts (Icon's kebab keys fail it). Tier 2, `figma connect publish --dry-run`, is deliberately not wired: it needs a Figma token and a Dev/Full seat this plan does not have."
   - id: icon-qa-2
     type: improvement
     category: rule
@@ -54,7 +54,7 @@ findings:
 - **Modes** — both `light` and `dark` covered by the contrast test and both axe runs; no full visual screenshot comparison was captured (see *Manual*, `visual-matrix`).
 - **Devices** — skipped. Icon has no responsive behavior (`icon-rsp-1` is `notApplicable` in `icon.ac.md`); `size` is a code-only prop with no device binding.
 - **Reduced motion** — pass. `duration/loop` resolves to `0ms` under `prefers-reduced-motion: reduce` in the real generated `motion.css`, stopping the loader's `@keyframes` rotation; asserted directly rather than via a rendered animation (happy-dom does not run CSS animations).
-- **Code Connect** — skipped. `figma/code-connect/icon.figma.ts` exists, but the dry-run tooling isn't installed yet (icon-qa-1).
+- **Code Connect** — skipped in this run. `figma/code-connect/icon.figma.ts` existed but nothing checked it, and its mapping was wrong (icon-qa-1, reworded 2026-09-19). Since `icon-log-3` the tokenless check runs in CI (`bun run --filter @ds/figma test`); Dev Mode rendering of the snippet is not verifiable on this plan.
 
 ## Manual — completed by designer
 
