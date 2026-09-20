@@ -126,3 +126,11 @@ export function assertParsedCount(parsed: unknown, expected: number): void {
     throw new Error(`figma connect parse found ${parsed.length} connection(s); ${expected} component(s) have a spec and must each have one`);
   }
 }
+
+/** R0: a template's import names the configured package scope, never a literal one that survived a rename (13 K3). */
+export function checkPackageScope(source: string, prefix: string): string[] {
+  const expected = `@${prefix}/react`;
+  const named = [...source.matchAll(/@[a-z0-9][a-z0-9-]*\/react\b/g)].map((m) => m[0]);
+  if (!named.length) return [`the template never names the React wrapper package (${expected})`];
+  return [...new Set(named)].filter((scope) => scope !== expected).map((scope) => `the template names ${scope}, but the configured package is ${expected} (kindling.config.json prefix "${prefix}", R0, 13 K3)`);
+}

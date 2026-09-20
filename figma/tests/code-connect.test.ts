@@ -13,13 +13,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { GLYPHS } from '../../packages/core/src/icon/glyphs.ts';
-import { assertParsedCount, checkComponent, type Expectation, type Spec } from './drift.ts';
+import { assertParsedCount, checkComponent, checkPackageScope, type Expectation, type Spec } from './drift.ts';
 import { evaluate, type ComponentSnapshot, type Registry } from './harness.ts';
 
 const figmaDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreDir = join(figmaDir, '..', 'packages', 'core', 'src');
 const read = (path: string) => readFileSync(path, 'utf8');
 
+const repoRoot = join(figmaDir, '..');
+const config = JSON.parse(read(join(repoRoot, 'kindling.config.json'))) as { prefix: string };
 const recording = JSON.parse(read(join(figmaDir, 'code-connect', 'figma-properties.json'))) as {
   fileKey: string;
   components: Record<string, ComponentSnapshot>;
@@ -129,6 +131,25 @@ describe('the recorded Figma properties', () => {
 describe('the templates', () => {
   it('agree with the recorded Figma properties, the specs, glyphs.ts and 03 N8a', () => {
     expect(checkAll(registry())).toEqual([]);
+  });
+});
+
+describe('the templates name the configured React package (R0, 13 K3)', () => {
+  const reactPackage = JSON.parse(read(join(repoRoot, 'packages', 'react', 'package.json'))) as { name: string };
+
+  it('the configured scope is the one the React package really has', () => {
+    expect(reactPackage.name).toBe(`@${config.prefix}/react`);
+  });
+
+  it('every template imports it and names no other scope', () => {
+    for (const [name, source] of Object.entries(templateSources())) expect(checkPackageScope(source, config.prefix), name).toEqual([]);
+  });
+
+  it('fails for a template a rename step missed, and for one that names no package at all', () => {
+    const source = templateSources().Button!;
+    expect(checkPackageScope(source.replaceAll('@ds/react', '@acme/react'), config.prefix).join('\n')).toMatch(/names @acme\/react, but the configured package is @ds\/react/);
+    expect(checkPackageScope(source.replace("import { Button, Icon } from '@ds/react'", '').replaceAll('@ds/react', 'the wrapper'), config.prefix).join('\n')).toMatch(/never names the React wrapper package/);
+    expect(checkPackageScope(source, 'acme').join('\n')).toMatch(/names @ds\/react, but the configured package is @acme\/react/);
   });
 });
 
