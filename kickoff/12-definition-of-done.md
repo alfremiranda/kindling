@@ -37,7 +37,7 @@ A component is done when all of the following pass. The agent reports the list w
 | C10 | No literal visual values in `static styles`; internal alias block present for size tokens | R2, R5, F26 | ci (lint) |
 | C11 | `aria-disabled` not `disabled`; `min-height` on inner element; kebab-case booleans; events `<prefix>-<verb>` bubbling + composed | R8, R10–R12 | ci (lint + tests) |
 | C12 | React wrapper forwards every prop and every event, cleans up listeners | R6, R12 | ci (tests) |
-| C13 | Code Connect Tier 1 passes (parse finds one connection per component; drift test); every Figma property maps to a prop | W13–W14 | ci |
+| C13 | Code Connect Tier 1 passes (parse finds one connection per component; drift test); every Figma property maps to a prop, or is named in the drift test's `deliberatelyUnmapped` list with a reason (W13) | W13–W14 | ci |
 
 ### Stories
 | Id | Item | Rule | Checked by |

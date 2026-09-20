@@ -144,8 +144,8 @@ The full loop, starting from a **brief**. First **Icon** (one property, Lucide s
 **Verify:** every item in `12-definition-of-done.md` ticks green. Templates are corrected from what we learned before any other component is built.
 
 ### Phase 5 — Component set (atomic order)
-Atoms: Button, Icon, Input, Textarea, Checkbox, Radio, Switch, Badge, Avatar, Link, Spinner, Divider.
-Molecules: Form field (label + input + help + error), Select, Card, Toast, Tooltip, Tabs, Breadcrumb, Pagination.
+Atoms: Button, Icon, Field (`<prefix>-field`: the shared wrapper for label, helper text, error message, required marker and aria wiring; built before Input, Checkbox, Radio and Switch, which all depend on it), Input, Textarea, Checkbox, Radio, Switch, Badge, Avatar, Link, Spinner, Divider.
+Molecules: Select (a styled native `<select>` that renders the control only; it takes its label from Field), Card, Toast, Tooltip, Tabs, Breadcrumb, Pagination.
 Organisms: Dialog, Navigation bar, Sidebar, Data table (light), Form (composed).
 Templates: App shell (desktop/tablet/mobile), Auth layout, Settings layout.
 Built in batches of 3–4; each batch is QA'd before the next.
