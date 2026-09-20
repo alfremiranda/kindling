@@ -116,7 +116,7 @@ Beyond WCAG, QA verifies the house rules that CI cannot fully see:
 | K11 | every AC with `testable: true` has a test; every `false` has a manual line | AC2 |
 | K12 | story order and names per 03 §3; real content outside Playground | N10–N13 |
 | K13 | mini log has an entry for this change | R23 |
-| K14 | Code Connect dry-run passes | W14 |
+| K14 | Code Connect Tier 1 passes (parse finds one connection per component; drift test); Tier 2 dry-run passes where a token and a seat exist | W14 |
 
 K3 is the durable guard for F12a's disabled-text contrast exemption, not an advisory style preference: the exemption belongs to the *element*, not the token, and a checker (axe-core's `color-contrast` rule included) only grants it to an element that actually carries `aria-disabled="true"` or native `disabled` — a disabled-looking element that merely uses `foreground/disabled` without the attribute is a real, unflagged-by-color-alone 1.4.3 failure, not an exempt one. This is why 07 I-f is required, not optional, for every component with a disabled state: it's the one AC that actually renders the component and asserts the attribute is present, rather than trusting that using the right token implies the right markup. A hand-authored Foundations story is not generated through this pipeline and gets no automatic AC — if a story renders "looks disabled" styling, it needs the attribute added by hand for the same reason a component needs it.
 
@@ -202,7 +202,7 @@ findings:
 | Visual matrix | Storybook test runner screenshots (Playwright) | Overview × modes × devices; diffed against the last accepted run |
 | Zoom / reflow | Playwright viewport + zoom | Playground |
 | Reduced motion | Playwright `emulateMedia` | Playground + overlays |
-| Code Connect | `figma connect publish --dry-run` | CI |
+| Code Connect | Tier 1: `figma connect parse` + drift test (tokenless). Tier 2: `figma connect publish --dry-run` (opt-in; token + Dev/Full seat) | CI |
 | Lumen screens | Playwright + axe per route | Phase 6 |
 
 - Q12. CI runs the automated layer on every PR and blocks on `fail`. Manual passes are recorded by the designer in the mini log, not by CI.
