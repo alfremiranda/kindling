@@ -52,6 +52,10 @@ A validation failure stops here with the report (W19); `"strict": true` promotes
 
 `git diff --stat packages/tokens/source` plus a designer-vocabulary summary: added / removed / renamed / value-changed per collection, with affected components (from `packages/core/src/*/*.spec.json` `tokens[]`). A rename or removal used by a component is breaking → show the diff and **wait** (R22). Otherwise add a changeset for `@<prefix>/tokens` and report.
 
+## 8. Re-record the Code Connect properties
+
+Sync is already reading the file, so refresh `figma/code-connect/figma-properties.json` in the same session: run the snippet in `figma/code-connect/README.md` with `use_figma`, paste the result, update `recordedAt`, and run `bun run --filter @ds/figma test`. The recording is what the Code Connect drift test compares the templates with; CI cannot read Figma, so a stale recording passes silently. The test fails on its own only when a spec was read from Figma after the recording was made (`figma.readAt`), so a component set that changed since the last read is caught here or not at all. A property, variant value or property type that changed is reported as drift (W13, W16), not absorbed.
+
 ## Known Figma facts (keep)
 
 - Timing values are seconds in the API, ms in the UI (05 F38b) — the converter multiplies by 1000.

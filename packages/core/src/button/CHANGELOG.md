@@ -1,3 +1,21 @@
+## 2026-09-20 · v0.2.3 · Spec gains `figma.readAt` (backfilled)
+
+<!-- {"id":"button-log-6","date":"2026-09-20","version":"0.2.3","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"8:1054","stories":[],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"button.spec.json gains figma.readAt = 2026-09-19T21:16:57Z, backfilled from the commit that last touched button.spec.json (2026-09-19), because no Figma read time was ever captured for it; the Code Connect drift test now compares it with figma-properties.json's recordedAt (kickoff-log-14)"}],"open":[]} -->
+
+**What changed.** `button.spec.json` carries `figma.readAt`, the time the component was last read from Figma. Nothing else in the spec, and no component file, changed; the version stays 0.2.3.
+
+**Why.** The Code Connect drift test fails when `figma-properties.json` was recorded before a spec was read from Figma (`kickoff-log-14`). Specs had no timestamp of their own. The value is backfilled from the commit that last touched button.spec.json (2026-09-19), not from a captured read time; from the next Read it is written by the skill.
+
+**Look at.** `figma/tests/drift.ts` `checkRecordingFresh`.
+
+**Decisions I made.** The backfill source is mine and *unreviewed*.
+
+**QA.** Unchanged. `@ds/figma` tests green; the spec validates against `component-spec.schema.json`.
+
+**Open.** Nothing.
+
+---
+
 ## 2026-09-19 · v0.2.3 · Code Connect v2 template: Label, Leading and Trailing now map (W15)
 
 <!-- {"id":"button-log-5","date":"2026-09-19","version":"0.2.3","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"8:1054","stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"Code Connect moves from v1 (figma.connect, parsed against the React source) to v2 templates (a script Figma runs against the instance); the designer chose v2 over pinning the deprecated major, and Tier 1 only -- this plan has no Dev/Full seat, so publish --dry-run cannot be wired"},{"kind":"rule","status":"accepted","summary":"Label maps to children (W15) instead of the hard-coded string, and Leading / Trailing map through Icon's metadata.props.name instead of hard-coding plus / arrow-right; State stays unmapped on purpose and the file's header says so"},{"kind":"tradeoff","status":"unreviewed","summary":"when a Leading / Trailing swap cannot be resolved, or its boolean is off, the snippet emits neither the icon nor the leadingIcon / trailingIcon prop: no hard-coded fallback, at the cost that an unresolvable swap silently disappears from the snippet"},{"kind":"taste","status":"unreviewed","summary":"the snippet is one line when there is no icon and one child per line when there is; variant and size are always written, even at their defaults, as v1's example did; tagged with figma.tsx rather than figma.code so Dev Mode can highlight it as TSX"}],"open":["Dev Mode rendering of the snippet is not verifiable on this plan (no Dev/Full seat), the getInstanceSwap -> Icon executeTemplate() -> metadata.props.name chain especially; a forker with a seat is the one who can confirm it","Figma's Size default still reads Small in the recorded properties (defaultVariant 8:2) while the spec says md -- Alfredo is switching it; then drop the note on props[size]","Alfredo is redrawing the no-icon Figma variants to match the 28 px reservation; RTL icon order stays unreviewed; the manual passes (VoiceOver/NVDA, tablet/mobile matrix, 200% zoom) stay with the designer"]} -->

@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { GLYPHS } from '../../packages/core/src/icon/glyphs.ts';
-import { assertParsedCount, checkComponent, checkPackageScope, type Expectation, type Spec } from './drift.ts';
+import { assertParsedCount, checkComponent, checkPackageScope, checkRecordingFresh, type Expectation, type Spec } from './drift.ts';
 import { evaluate, type ComponentSnapshot, type Registry } from './harness.ts';
 
 const figmaDir = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,6 +23,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
 const repoRoot = join(figmaDir, '..');
 const config = JSON.parse(read(join(repoRoot, 'kindling.config.json'))) as { prefix: string };
 const recording = JSON.parse(read(join(figmaDir, 'code-connect', 'figma-properties.json'))) as {
+  recordedAt: string;
   fileKey: string;
   components: Record<string, ComponentSnapshot>;
 };
@@ -131,6 +132,27 @@ describe('the recorded Figma properties', () => {
 describe('the templates', () => {
   it('agree with the recorded Figma properties, the specs, glyphs.ts and 03 N8a', () => {
     expect(checkAll(registry())).toEqual([]);
+  });
+});
+
+describe('the recording is not older than the specs it is compared with', () => {
+  it('was made on or after the day every spec was read from Figma', () => {
+    expect(checkRecordingFresh(recording.recordedAt, specs)).toEqual([]);
+  });
+
+  it('fails for a stale recording, a spec with no readAt, and an unreadable date', () => {
+    const readAt = specs.Button!.figma.readAt!;
+    const later = new Date(Date.parse(readAt) + 2 * 86_400_000).toISOString();
+    const stale = { ...specs, Button: { ...specs.Button!, figma: { ...specs.Button!.figma, readAt: later } } };
+    expect(checkRecordingFresh(recording.recordedAt, stale).join('\n')).toMatch(/before Button's spec was read from Figma/);
+    const undated = { ...specs, Button: { ...specs.Button!, figma: { fileKey: specs.Button!.figma.fileKey, node: specs.Button!.figma.node } } };
+    expect(checkRecordingFresh(recording.recordedAt, undated).join('\n')).toMatch(/Button: the spec has no figma\.readAt/);
+    expect(checkRecordingFresh('yesterday', specs).join('\n')).toMatch(/no valid recordedAt/);
+  });
+
+  it('does not call a same-day pair stale', () => {
+    const sameDay = { ...specs, Button: { ...specs.Button!, figma: { ...specs.Button!.figma, readAt: `${recording.recordedAt}T23:59:59Z` } } };
+    expect(checkRecordingFresh(recording.recordedAt, sameDay)).toEqual([]);
   });
 });
 

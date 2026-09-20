@@ -11,4 +11,6 @@ description: Code → Figma: creates missing component tokens, adds code-side va
 
 **Trigger:** `Push to figma <what>`
 
+**Also:** a push that adds a variant or a property changes what the Code Connect drift test must compare against; re-record `figma/code-connect/figma-properties.json` afterwards (snippet in `figma/code-connect/README.md`).
+
 **Filled in:** Phase 3–4

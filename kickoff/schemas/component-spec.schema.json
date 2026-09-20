@@ -22,6 +22,7 @@
         "node": { "$ref": "#/$defs/figmaNodeId", "description": "The component set / master." },
         "frame": { "$ref": "#/$defs/figmaNodeId", "description": "The handoff frame." },
         "version": { "$ref": "#/$defs/semver", "description": "Version from the handoff frame header." },
+        "readAt": { "type": "string", "format": "date-time", "description": "When read-figma-component last read this component from Figma. The Code Connect drift test fails if figma/code-connect/figma-properties.json was recorded before it (04 W14)." },
         "auditedAt": { "type": "string", "format": "date-time" },
         "auditScore": { "type": "number", "minimum": 0, "maximum": 100 }
       }

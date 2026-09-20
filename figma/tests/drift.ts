@@ -14,7 +14,7 @@ export interface SpecProp {
 }
 export interface Spec {
   name: string;
-  figma: { fileKey: string; node: string };
+  figma: { fileKey: string; node: string; readAt?: string };
   props: SpecProp[];
 }
 export interface Expectation {
@@ -125,6 +125,29 @@ export function assertParsedCount(parsed: unknown, expected: number): void {
   if (parsed.length !== expected) {
     throw new Error(`figma connect parse found ${parsed.length} connection(s); ${expected} component(s) have a spec and must each have one`);
   }
+}
+
+/**
+ * The recording is only as fresh as its last re-record (README, "figma-properties.json is a
+ * recording"). Nothing in CI can read Figma, so freshness is judged against the one thing that
+ * moves when Figma is read: each spec's `figma.readAt`. A spec read from Figma after the recording
+ * was made means the recording may be older than the spec it is compared with. Whole days on
+ * purpose: `recordedAt` is a date, and a same-day pair is not called stale.
+ */
+export function checkRecordingFresh(recordedAt: string, specs: Record<string, Spec>): string[] {
+  const failures: string[] = [];
+  const day = (value: string) => new Date(value).toISOString().slice(0, 10);
+  if (Number.isNaN(Date.parse(recordedAt))) return [`figma-properties.json has no valid recordedAt (got ${JSON.stringify(recordedAt)})`];
+  for (const [name, spec] of Object.entries(specs)) {
+    if (!spec.figma.readAt || Number.isNaN(Date.parse(spec.figma.readAt))) {
+      failures.push(`${name}: the spec has no figma.readAt, so the recording cannot be shown to be at least as new as the spec (read-figma-component writes it)`);
+    } else if (day(recordedAt) < day(spec.figma.readAt)) {
+      failures.push(
+        `figma-properties.json was recorded ${day(recordedAt)}, before ${name}'s spec was read from Figma (${spec.figma.readAt}): re-record the property definitions (figma/code-connect/README.md) and update recordedAt`,
+      );
+    }
+  }
+  return failures;
 }
 
 /** R0: a template's import names the configured package scope, never a literal one that survived a rename (13 K3). */

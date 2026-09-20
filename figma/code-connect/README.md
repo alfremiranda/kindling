@@ -32,7 +32,11 @@ Templates are executed by Figma's Dev Mode, and there is no local evaluator: the
 
 ## `figma-properties.json` is a recording
 
-CI has no way to read Figma, so the drift test compares against a **recording** of each component set's property definitions. If a component set's properties change in Figma and the recording is not refreshed, the test compares the templates against a stale copy and passes. Re-record whenever a property, a variant value or a property type changes (read-figma-component, push-to-figma and sync are the moments), by running this with `use_figma` on the file and pasting the result into `figma-properties.json` (strip the `#id` suffix from the property name into `name`, keep it in `figmaKey`, and update `recordedAt`):
+CI has no way to read Figma, so the drift test compares against a **recording** of each component set's property definitions. A recording nobody refreshes would compare the templates with a stale copy and pass, so the refresh is a step in the skills, not a habit: `read-figma-component` (which also writes the spec's `figma.readAt`) and `sync-figma-tokens` re-record it, and `push-to-figma` after it adds a variant.
+
+**The test enforces the one part it can.** It fails when `recordedAt` is earlier than any spec's `figma.readAt` (whole days: `recordedAt` is a date), and when a spec has no `readAt` at all. What it cannot see is a component set that changed in Figma with no Read since: nothing in CI can, so that case is caught by the next Read or Sync or not at all. That is the honest limit of a tokenless check.
+
+To re-record, run this with `use_figma` on the file and paste the result into `figma-properties.json` (strip the `#id` suffix from the property name into `name`, keep it in `figmaKey`, and update `recordedAt`); the `[name, node]` pairs are the components in that file:
 
 ```js
 const out = {};

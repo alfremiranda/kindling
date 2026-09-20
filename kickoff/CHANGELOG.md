@@ -1,5 +1,29 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-09-20 · v0.1.14 · Tie the Code Connect recording to the skills and fail the drift test when it is stale
+
+<!-- {"id":"kickoff-log-14","date":"2026-09-20","version":"0.1.14","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.1.14","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"the Code Connect recording (figma-properties.json) is no longer kept fresh by discipline: read-figma-component and sync-figma-tokens each carry an explicit re-record step, push-to-figma a reminder, and the drift test fails when recordedAt is earlier than a spec's timestamp -- a forgotten re-record becomes a red build instead of a green lie"},{"kind":"rule","status":"unreviewed","summary":"component-spec.schema.json gains an optional figma.readAt (date-time, when Read last read the component from Figma): specs had no timestamp of their own (only Icon's audit-time auditedAt), and the drift test needs one to compare with; additive, so every existing spec still validates. The drift test requires it, so a spec without one fails naming read-figma-component"},{"kind":"tradeoff","status":"unreviewed","summary":"freshness is compared in whole days because recordedAt is a date; a recording and a spec read on the same day are not called stale, so a same-day change after a Read still passes -- accepted as the honest limit of a tokenless check, stated in the README"},{"kind":"tradeoff","status":"unreviewed","summary":"readAt on Button and Icon is backfilled from the commit that last touched each spec file (Button 2026-09-19T21:16:57Z, Icon 2026-09-11T01:38:49Z), not from a recorded Figma read time, which was never captured; from the next Read on it is written by the skill"}],"open":["the test can only catch a recording older than a spec's readAt; a component set that changed in Figma with no Read since is caught by the next Read or Sync or not at all (nothing in CI can read Figma)","read-figma-component, push-to-figma are still stubs: the re-record and readAt steps are written into their contracts (and into 04 section 2.2), and sync-figma-tokens carries the step as section 8, but no executable skill performs them until the stubs are filled -- the drift test is what enforces them today"]} -->
+
+**What changed.**
+
+- `kickoff/schemas/component-spec.schema.json`: optional `figma.readAt` (date-time), written by Read. `button.spec.json` and `icon.spec.json` carry a backfilled value.
+- `figma/tests/drift.ts` + `code-connect.test.ts`: `checkRecordingFresh`. It fails when `figma-properties.json`'s `recordedAt` is earlier than any spec's `readAt`, when a spec has no `readAt`, and when `recordedAt` is not a date. Tested against a stale recording, an undated spec, an unreadable date and a same-day pair; also run against the real files with `recordedAt` set back to 2026-09-01 (red, naming both specs) and restored.
+- `kickoff/04-workflow-figma-code.md` §2.2 step 6 and W14, `.claude/skills/read-figma-component`, `sync-figma-tokens` (new §8) and `push-to-figma`: the re-record is an explicit step.
+- `figma/code-connect/README.md`: what is enforced and what cannot be.
+- `AGENTS.md` 0.1.13 → 0.1.14.
+
+**Why.** `kickoff-log-12` called an unenforced re-record "the honest limit of a tokenless check". The limit is real, but an unenforced re-record is the silent-staleness failure this repo keeps finding: a green run that compared the templates with an old copy. The designer asked for it to be tied into the skills and for the test to fail when the recording is older than the newest spec's timestamp. Specs had no timestamp, hence `readAt`.
+
+**Look at.** `figma/code-connect/README.md`, *`figma-properties.json` is a recording*, for what the test can and cannot see.
+
+**Decisions I made.** The `decisions` array. Adding `readAt` to the schema, the whole-day comparison and the backfill are mine and *unreviewed*.
+
+**QA.** not-run — no component behaviour changed. `@ds/figma` typecheck and tests green (22/22); specs and every changelog entry validate against their schemas.
+
+**Open.** See the `open` array: the two limits above.
+
+---
+
 ## 2026-09-20 · v0.1.13 · Make the templates' React package scope a checked part of the K3 rename
 
 <!-- {"id":"kickoff-log-13","date":"2026-09-20","version":"0.1.13","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.1.13","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"13 K3 now says the package scope is also written literally in figma/code-connect/*.figma.ts (each template's imports and header) and that the rename must reach those files; a Code Connect template runs inside Figma and cannot read kindling.config.json, so it cannot derive the scope the way source code does (R0)"},{"kind":"rule","status":"accepted","summary":"the check is the enforcement and K3's wording follows it: the @ds/figma test fails if any template names a package scope other than @<prefix>/react from kindling.config.json, and if packages/react/package.json is not named that; the check is tested against a template a rename step missed, one that names no package, and a different configured prefix"}],"open":[]} -->

@@ -1,3 +1,21 @@
+## 2026-09-20 · v0.1.1 · Spec gains `figma.readAt` (backfilled)
+
+<!-- {"id":"icon-log-4","date":"2026-09-20","version":"0.1.1","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"pass-with-improvements","breaking":false,"figma":"63:560","stories":[],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"icon.spec.json gains figma.readAt = 2026-09-11T01:38:49Z, backfilled from the commit that last touched icon.spec.json (2026-09-10 local), because no Figma read time was ever captured for it; the Code Connect drift test now compares it with figma-properties.json's recordedAt (kickoff-log-14)"}],"open":[]} -->
+
+**What changed.** `icon.spec.json` carries `figma.readAt`, the time the component was last read from Figma. Nothing else in the spec, and no component file, changed; the version stays 0.1.1.
+
+**Why.** The Code Connect drift test fails when `figma-properties.json` was recorded before a spec was read from Figma (`kickoff-log-14`). Specs had no timestamp of their own. The value is backfilled from the commit that last touched icon.spec.json (2026-09-10 local), not from a captured read time; from the next Read it is written by the skill.
+
+**Look at.** `figma/tests/drift.ts` `checkRecordingFresh`.
+
+**Decisions I made.** The backfill source is mine and *unreviewed*.
+
+**QA.** Unchanged. `@ds/figma` tests green; the spec validates against `component-spec.schema.json`.
+
+**Open.** Nothing.
+
+---
+
 ## 2026-09-19 · v0.1.1 · Code Connect mapping fixed: keys are Figma's values, not the code ids
 
 <!-- {"id":"icon-log-3","date":"2026-09-19","version":"0.1.1","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"pass-with-improvements","breaking":false,"figma":"63:560","stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"recorded as a fix, not a port: the v1 Icon mapping shipped wrong -- it keyed figma.enum('Name', ...) by kebab-case ids that are not Figma's values, so every lookup missed -- and no check caught it"},{"kind":"rule","status":"accepted","summary":"Icon's template exposes its resolved glyph id as metadata.props.name so a parent template (Button's Leading / Trailing swaps) reads the icon name from the swapped instance instead of hard-coding one"},{"kind":"tradeoff","status":"unreviewed","summary":"the 22 Figma-value keys are written out by hand, in the same order as glyphs.ts, and checked by the drift test rather than derived at run time: a template cannot import glyphs.ts, and 'derive the key from the id' would put the rule inside the thing being checked"}],"open":["Dev Mode rendering of the snippet is not verifiable on this plan (no Dev/Full seat); a forker with a seat can confirm it","visual-matrix (Overview × light/dark × desktop/tablet/mobile screenshot matrix) still not captured"]} -->
