@@ -79,7 +79,7 @@
               "type": "array",
               "minItems": 1,
               "uniqueItems": true,
-              "items": { "type": "string", "enum": ["default", "hover", "focus", "active", "disabled", "loading"] }
+              "items": { "type": "string", "enum": ["default", "hover", "focus", "active", "disabled", "loading", "filled", "error"] }
             }
           }
         },
@@ -177,7 +177,7 @@
       "additionalProperties": false,
       "required": ["pattern", "role", "accessibleName", "keyboard", "focus"],
       "properties": {
-        "pattern": { "type": "string", "pattern": "^https://www\\.w3\\.org/WAI/ARIA/apg/(patterns|practices)/.+" },
+        "pattern": { "type": "string", "pattern": "^https://(www\\.w3\\.org/WAI/ARIA/apg/(patterns|practices)/|developer\\.mozilla\\.org/|html\\.spec\\.whatwg\\.org/).+", "description": "The authoritative reference for the behaviour. An APG pattern for a component the platform does not provide; MDN or the HTML spec for a native control (a styled <select> has no APG pattern, and pointing at APG's combobox would tell an implementer to build the custom listbox the component deliberately does not build)." },
         "role": { "type": "string" },
         "accessibleName": { "type": "string" },
         "requiredAttrs": { "type": "array", "items": { "type": "string" } },

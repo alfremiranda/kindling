@@ -1,5 +1,28 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-09-20 · v0.1.16 · Widen `a11y.pattern` to native-control references and add `filled` and `error` to the state model
+
+<!-- {"id":"kickoff-log-16","date":"2026-09-20","version":"0.1.16","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.1.16","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"component-spec a11y.pattern also accepts https://developer.mozilla.org/... and https://html.spec.whatwg.org/...: a native <select> has no APG pattern, and pointing at APG's combobox would satisfy the regex while instructing an implementer to build the roving-focus custom listbox the component deliberately does not build -- a spec that misleads is worse than one that fails validation; Input, Checkbox, Radio and Switch hit the same case next, so one change covers the family"},{"kind":"rule","status":"accepted","summary":"stateModel.variant.values gains exactly filled and error (was default, hover, focus, active, disabled, loading): re-expressing error as the invalid boolean and filled as value-presence would be tidier in isolation but would leave the Figma State axis carrying two values the spec does not, the design/code drift this pipeline exists to catch; Button already uses the axis for states that are not props (hover, focus and active are CSS-derived) and filled and error are the same kind of thing"},{"kind":"rule","status":"accepted","summary":"readonly and indeterminate are deliberately not pre-added: the component that needs them must prove it"}],"open":["the vendored figma-specsheet references (spec-block.md: 'a11y.pattern is a real APG URL', and its state values default, hover, focus-visible, active, disabled) were not edited -- they come from their own repo -- so an audit or the specsheet's own spec-block validation list may still flag an MDN or WHATWG pattern, or a filled/error state, until that skill is updated upstream"]} -->
+
+**What changed.** Two additive edits to `kickoff/schemas/component-spec.schema.json`; nothing removed or narrowed. `AGENTS.md` 0.1.15 → 0.1.16.
+
+- `a11y.pattern` accepts `https://developer.mozilla.org/…` and `https://html.spec.whatwg.org/…` beside the APG URLs. Checked against the new regex: the three accepted hosts match; `https://developer.mozilla.org.evil.com/…`, a bare host and a non-APG path do not.
+- `stateModel.variant.values` gains `filled` and `error`.
+
+**Why.** Select is a styled native `<select>` (the OS draws the option list, so keyboard, typeahead and mobile behaviour come from the platform), and its Figma `State` axis is Default / Hover / Focus / Filled / Disabled / Error. Both edits were decided before they were written; the reasoning is in the `decisions` array and is the part to keep.
+
+**Verified, not assumed.** The schema is a valid draft 2020-12 document, and `button.spec.json` and `icon.spec.json` still validate against it. Widening a pattern and extending an enum are strictly permissive, and this confirms it.
+
+**Look at.** `kickoff/schemas/component-spec.schema.json`, the `a11y.pattern` description.
+
+**Decisions I made.** None beyond the wording of the `description`.
+
+**QA.** not-run — schema only.
+
+**Open.** See the `open` array: the vendored specsheet reference was not touched.
+
+---
+
 ## 2026-09-20 · v0.1.15 · Word the `State` exception in `04` W13 and `12` C13; add Field to the component list
 
 <!-- {"id":"kickoff-log-15","date":"2026-09-20","version":"0.1.15","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.15","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"04 W13 gets a narrow exception to total property mapping: a Figma property may be deliberately unmapped when it documents states the code expresses another way (Button's State); it must be named with a reason in the drift test's deliberatelyUnmapped list, and a stale list is itself a failure (the test fails when a listed property is mapped and when an unmapped one is not listed) -- the last clause is what stops the exception becoming a loophole; 12 C13 repeats the qualifier"},{"kind":"rule","status":"accepted","summary":"the two table rows reworded beyond the three named rules in kickoff-log-12 (04 section 4 Mapping drift, 08 section 5 Code Connect) are upheld: both named the dry-run as the CI check and would have contradicted the rewritten W14; kickoff-log-12's decision flips from unreviewed to accepted"},{"kind":"rule","status":"accepted","summary":"Field (<prefix>-field) joins the component list ahead of Input, Checkbox, Radio and Switch: label, helper text, error message, required marker and aria wiring live in one shared wrapper rather than being rebuilt inside every control; Select renders the control only and takes its label from Field"},{"kind":"tradeoff","status":"unreviewed","summary":"the request said to add Field to the Component Inventory in AGENTS.md, but AGENTS.md has no inventory; the component list lives in Phase 5 of kickoff/00-KICKOFF-PLAN.md, so it went there, and the plan's existing 'Form field (label + input + help + error)' molecule was replaced by it (same job, earlier position) rather than listed twice"}],"open":[]} -->
