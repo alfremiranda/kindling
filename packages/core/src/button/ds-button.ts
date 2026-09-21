@@ -202,9 +202,15 @@ export class DsButton extends LitElement {
         flex-shrink: 0;
       }
 
-      /* The spinner is a <ds-icon> (name="loader"). It rotates with duration/loop + easing/linear and stops
-         under reduced motion because duration/loop resolves to 0 there (09 M12); no second code path. It
-         takes the label colour, not the icon token. */
+      /* Every icon in the button takes the label's colour, not the icon token (Figma binds each glyph to
+         button/foreground/<variant>/<state>). ds-icon colours itself with --ds-icon-foreground-default, which
+         tokens.css defines on :root, so without this a slotted <ds-icon> never reaches currentColor. Custom
+         properties inherit along the flat tree, so setting it on the slot wrappers reaches the slotted icon.
+         The spinner is a <ds-icon> (name="loader") in the button's own tree. It rotates with duration/loop +
+         easing/linear and stops under reduced motion because duration/loop resolves to 0 there (09 M12); no
+         second code path. */
+      [part='leading'],
+      [part='trailing'],
       ds-icon.spinner {
         --ds-icon-foreground-default: currentColor;
       }

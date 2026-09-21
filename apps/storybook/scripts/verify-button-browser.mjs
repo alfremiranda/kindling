@@ -150,6 +150,71 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
+// ---- 2b. slotted icons take the button's foreground colour, every variant × state, both modes --------------
+// ds-icon colours itself with --ds-icon-foreground-default, which tokens.css defines on :root. Unless ds-button
+// resets it to currentColor on the slot wrappers, a slotted <ds-icon> resolves to icon/foreground/default and
+// renders dark on the blue fill while the label is light (Figma binds every glyph to button/foreground/…).
+// Both the ds-icon host colour and the drawn stroke are compared with the inner <button>'s colour.
+{
+  const ICON_STATES = ['default', 'hover', 'focus', 'active', 'disabled', 'loading'];
+  const readIcons = () => page.evaluate(() => {
+    const host = document.querySelector('ds-button');
+    const btn = host.shadowRoot.querySelector('button');
+    const fg = getComputedStyle(btn).color;
+    // a light-DOM icon with no slot to land in (the leading slot while loading) is not rendered, so is skipped
+    const icons = [...[...host.querySelectorAll('ds-icon')].filter((i) => i.assignedSlot), ...host.shadowRoot.querySelectorAll('ds-icon')];
+    return {
+      fg,
+      icons: icons.map((i) => ({
+        slot: i.getAttribute('slot') ?? i.className,
+        color: getComputedStyle(i).color,
+        stroke: getComputedStyle(i.shadowRoot.querySelector('svg')).stroke,
+      })),
+    };
+  });
+  const prepIcons = async (theme, variant, state) => {
+    await open('atoms-button--playground', theme);
+    await page.evaluate(({ variant, state }) => {
+      const el = document.querySelector('ds-button');
+      el.setAttribute('variant', variant);
+      el.setAttribute('leading-icon', '');
+      el.setAttribute('trailing-icon', '');
+      el.innerHTML = '<ds-icon slot="leading" name="plus"></ds-icon>Label<ds-icon slot="trailing" name="arrow-right"></ds-icon>';
+      el.disabled = state === 'disabled';
+      el.loading = state === 'loading';
+      return el.updateComplete.then(() => { el.shadowRoot.querySelector('button').style.transition = 'none'; });
+    }, { variant, state });
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(50);
+  };
+  for (const theme of ['light', 'dark']) {
+    for (const variant of VARIANTS) {
+      const bad = [];
+      let cells = 0;
+      for (const state of ICON_STATES) {
+        await prepIcons(theme, variant, state);
+        if (state === 'hover' || state === 'active') {
+          const box = await page.locator('ds-button').boundingBox();
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          if (state === 'active') await page.mouse.down();
+          await page.waitForTimeout(80);
+        } else if (state === 'focus') {
+          await page.keyboard.press('Tab');
+          await page.waitForTimeout(80);
+        }
+        const r = await readIcons();
+        if (r.icons.length === 0) bad.push(`${state}: no icons found`);
+        for (const i of r.icons) {
+          cells++;
+          if (i.color !== r.fg || i.stroke !== r.fg) bad.push(`${state}/${i.slot}: colour ${i.color}, stroke ${i.stroke}, button ${r.fg}`);
+        }
+        if (state === 'active') await page.mouse.up();
+      }
+      check(`slotted and spinner icons = button foreground (6 states) · ${variant} · ${theme}`, bad.length === 0 && cells > 0, `${cells} icons; ${bad.slice(0, 3).join(' | ')}`);
+    }
+  }
+}
+
 // ---- 3. focus ring geometry and colour ---------------------------------------------------------------------
 {
   await open('atoms-button--playground');

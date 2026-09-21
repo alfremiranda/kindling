@@ -731,6 +731,43 @@ describe('button-cmp-2', () => {
   });
 });
 
+// button-cmp-2 (icon colour) — every icon in the button takes the label's colour, not icon/foreground/default.
+// ds-icon colours itself with --ds-icon-foreground-default, which tokens.css defines on :root, so a slotted
+// icon only reaches currentColor if ds-button resets the property on the slot wrappers. Figma binds every
+// glyph to button/foreground/<variant>/<state>.
+// happy-dom inherits a slotted node from its light-DOM parent, not from its slot (the flat tree the browser
+// uses), so it cannot show the wrapper's reset reaching a slotted icon: that is asserted in Chromium
+// (verify-button-browser.mjs, section 2b, every variant × state × mode). Here: the spinner, which lives in the
+// button's own shadow tree and so does resolve, and the wiring of the rule that covers the slot wrappers.
+describe('button-cmp-2 (icon colour)', () => {
+  it('the premise holds: tokens.css defines icon/foreground/default on :root, so an unreset ds-icon would not follow the label', () => {
+    expect(block('light')).toMatch(/--ds-icon-foreground-default:/);
+  });
+
+  it.each(VARIANTS)('%s · loading: the spinner computes to the button foreground, not the icon token', async (variant) => {
+    const sheet = document.createElement('style');
+    sheet.textContent = tokensCss;
+    document.head.appendChild(sheet);
+    try {
+      const el = await mount({ variant, loading: '' }, 'Save');
+      const spinner = el.shadowRoot!.querySelector('ds-icon.spinner')!;
+      const resolve = (node: Element): string => {
+        const c = getComputedStyle(node).color;
+        return c.toLowerCase() === 'currentcolor' ? resolve(node.parentElement ?? (node.getRootNode() as ShadowRoot).host) : c;
+      };
+      expect(resolve(spinner)).toBe(getComputedStyle(inner(el)).color);
+    } finally {
+      sheet.remove();
+    }
+  });
+
+  it('resets the icon token to currentColor on both slot wrappers and the spinner, in one rule', () => {
+    const rule = css.match(/\[part='leading'\],\s*\[part='trailing'\],\s*ds-icon\.spinner\s*\{([^}]*)\}/);
+    expect(rule, 'one rule covering leading, trailing and the spinner').not.toBeNull();
+    expect(rule![1]).toContain('--ds-icon-foreground-default: currentColor');
+  });
+});
+
 // button-cmp-3 — states are CSS, not a prop
 describe('button-cmp-3', () => {
   it('has no state property or attribute, and hover, active and focus are pseudo-class rules on the inner button', async () => {

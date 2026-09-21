@@ -1,3 +1,23 @@
+## 2026-09-21 · v0.2.4 · Slotted and spinner icons take the button's foreground colour
+
+<!-- {"id":"button-log-7","date":"2026-09-21","version":"0.2.4","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"8:1054","stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"Figma is the reference: every icon glyph in the Button set is bound to button/foreground/<variant>/<state>, the same token as the label, so the code was wrong and the design right; no new token"},{"kind":"tradeoff","status":"unreviewed","summary":"the fix resets --ds-icon-foreground-default to currentColor on the leading and trailing slot wrappers, in one rule with the spinner, rather than restyling ::slotted(ds-icon): custom properties inherit along the flat tree so a slotted ds-icon picks it up, and a plain <svg stroke=currentColor> keeps working"},{"kind":"tradeoff","status":"unreviewed","summary":"the slotted-icon colour is proven in Chromium only (verify-button-browser.mjs section 2b, 5 variants x 6 states x 2 modes); happy-dom inherits a slotted node from its light-DOM parent, not its slot, so the unit suite proves the spinner's computed colour and the wiring of the rule, not the slotted case"}],"open":["button.spec.json has no colour rows for the leading and trailing parts (the icons), so the spec cannot express what Figma binds; not hand-added, left for the next Read pass"]} -->
+
+**What changed.** A `<ds-icon>` slotted into `leading` or `trailing` now renders in the button's label colour, in every variant and state, light and dark. Before, it rendered in `icon/foreground/default`: dark on the blue primary fill while the label was light.
+
+**Why.** `ds-icon` colours itself with `--ds-icon-foreground-default`, which `tokens.css` defines on `:root`, so a slotted icon never reached `currentColor`. `ds-button` overrode it only for the spinner. The override now covers `[part='leading']` and `[part='trailing']` as well, in the same rule as `ds-icon.spinner`.
+
+**Look at.** Storybook › Atoms › Button › *With Both Icons*, primary, light and dark.
+
+**Decisions I made.** See the `decisions` array. Figma is the reference; the mechanism and the where-it-is-proven split are mine and *unreviewed*.
+
+**Tokens.** None added or renamed.
+
+**QA.** pass-with-improvements, unchanged. Chromium: the new check compares the computed colour and the drawn stroke of every icon with the inner button's colour across 5 variants × 6 states × 2 modes, 10/10; with the new selectors removed all 10 fail and the rest of the battery is unaffected. Unit: 272 tests, the new ones mutation-tested (spinner rule dropped, slot-wrapper rule dropped). No other component slots a `ds-icon`; Select's chevron is its own internal icon on `select/icon/*` on purpose.
+
+**Open.** `button.spec.json` has no colour rows for the leading and trailing parts; record for the next Read pass, not hand-added.
+
+---
+
 ## 2026-09-20 · v0.2.3 · Spec gains `figma.readAt` (backfilled)
 
 <!-- {"id":"button-log-6","date":"2026-09-20","version":"0.2.3","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"8:1054","stories":[],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"button.spec.json gains figma.readAt = 2026-09-19T21:16:57Z, backfilled from the commit that last touched button.spec.json (2026-09-19), because no Figma read time was ever captured for it; the Code Connect drift test now compares it with figma-properties.json's recordedAt (kickoff-log-14)"}],"open":[]} -->
