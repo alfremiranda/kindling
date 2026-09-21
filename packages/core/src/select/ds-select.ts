@@ -1,0 +1,408 @@
+import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import '../icon/ds-icon.js';
+
+export type DsSelectSize = 'sm' | 'md' | 'lg';
+
+/** Keys that would open the list or change the value of a native select. Blocked while disabled (R8). */
+const BLOCKED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ']);
+
+/**
+ * `<ds-select>` — the styled native select control. Renders the control only: the visible label, helper text,
+ * error message and required marker belong to `ds-field` (select.spec.json flags[field-dependency]).
+ * Generated from select.spec.json (0.2.0) · Figma 214:1255.
+ *
+ * Options are the host's own `<option>` and `<optgroup>` children. A `<slot>` inside a native `<select>`
+ * projects nothing (checked in Chromium: `options.length` stays 0), so they are mirrored into the internal
+ * select and kept in sync with the host's children.
+ *
+ * @element ds-select
+ *
+ * @slot - `<option>` and `<optgroup>` children. Mirrored into the native select.
+ *
+ * @attr {'sm'|'md'|'lg'} size - Default `md`.
+ * @attr {string} label - Placeholder text, shown until a value is chosen. Not the accessible name.
+ * @attr {string} value - The selected option's value. `''` shows the placeholder.
+ * @attr {string} name - Form field name.
+ * @attr {boolean} required - The form is invalid until a value is chosen.
+ * @attr {boolean} disabled - Renders `aria-disabled="true"` on the control and keeps keyboard focus (R8).
+ * @attr {boolean} invalid - Draws the error border and sets `aria-invalid="true"`. Set by `ds-field`.
+ *
+ * @fires ds-change - The user commits a different option. `detail` is `{ value }`. Bubbles and is composed.
+ *
+ * @csspart root - The native `<select>`.
+ * @csspart value - The selected or placeholder text. The native control paints its own text, so this is a
+ *   second part name on the same element as `root`.
+ */
+export class DsSelect extends LitElement {
+  static readonly tagName = 'ds-select';
+
+  // Form-associated so `name`, `value` and `required` take part in a real form and `<label for>` reaches the
+  // host (Q5). Caveat, checked in Chromium only: a `disabled` attribute on a form-associated host would make
+  // the browser treat it as disabled; focus into the shadow root survived there, but see select-qa-1.
+  static formAssociated = true;
+
+  // R7: focus is delegated to the inner <select>; createRenderRoot() is never overridden.
+  static override shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
+  static override styles = css`
+    :host {
+      /* Internal alias block (AGENTS.md R5, R10 · internal-alias-block.md). Tokens are unitless; the calc()
+         wrapper is the only place px appears. */
+      --_sz-sm: calc(var(--ds-size-component-sm, 32) * 1px);
+      --_sz-md: calc(var(--ds-size-component-md, 40) * 1px);
+      --_sz-lg: calc(var(--ds-size-component-lg, 48) * 1px);
+      --_ico-sm: calc(var(--ds-size-icon-sm, 16) * 1px);
+      --_ico-md: calc(var(--ds-size-icon-md, 20) * 1px);
+      --_ico-lg: calc(var(--ds-size-icon-lg, 24) * 1px);
+      --_bw: calc(var(--ds-size-border-default, 1) * 1px);
+      --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
+      --_rad: calc(var(--ds-radius-control, 6) * 1px);
+      --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
+      --_pad-sm: calc(var(--ds-spacing-inline-md, 12) * 1px);
+      --_pad-md: calc(var(--ds-spacing-inline-lg, 16) * 1px);
+      --_pad-lg: calc(var(--ds-spacing-inline-xl, 20) * 1px);
+      --_gap-sm: calc(var(--ds-spacing-inline-xs, 4) * 1px);
+      --_gap-md: calc(var(--ds-spacing-inline-sm, 8) * 1px);
+
+      /* Per-size values, defaulting to md; :host([size]) below swaps them. */
+      --_h: var(--_sz-md);
+      --_pad: var(--_pad-md);
+      --_gap: var(--_gap-md);
+      --_ico: var(--_ico-md);
+
+      /* The control fills its container's inline axis and has no intrinsic width (select.spec.json
+         behavior[5]); a change of value never changes its width. */
+      display: block;
+      min-width: 0;
+    }
+
+    :host([size='sm']) {
+      --_h: var(--_sz-sm);
+      --_pad: var(--_pad-sm);
+      --_gap: var(--_gap-sm);
+      --_ico: var(--_ico-sm);
+    }
+
+    :host([size='lg']) {
+      --_h: var(--_sz-lg);
+      --_pad: var(--_pad-lg);
+      --_gap: var(--_gap-md);
+      --_ico: var(--_ico-lg);
+    }
+
+    .control {
+      position: relative;
+      /* Contains the hit-area extender's negative z-index: it sits above neighbouring content but below the
+         select, so it never intercepts a click meant for the control itself. */
+      isolation: isolate;
+    }
+
+    select {
+      --_bg: var(--ds-select-background-default);
+      --_bd: var(--ds-select-border-default);
+      --_fg: var(--ds-select-foreground-placeholder);
+
+      display: block;
+      box-sizing: border-box;
+      inline-size: 100%;
+      min-height: var(--_h); /* R10: on the inner element, never on :host */
+      margin: 0;
+      padding-block: 0; /* R10: height comes from min-height, never vertical padding */
+      padding-inline-start: var(--_pad);
+      padding-inline-end: calc(var(--_pad) + var(--_ico) + var(--_gap)); /* clears the chevron */
+      border: var(--_bw) solid var(--_bd);
+      border-radius: var(--_rad);
+      background: var(--_bg);
+      color: var(--_fg);
+      /* the native control draws its own arrow; the chevron below replaces it */
+      appearance: none;
+      -webkit-appearance: none;
+      /* typography/label/md — mirrors .ds-type-label-md in typography.css */
+      font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
+      font-weight: var(--ds-typography-weight-label-md);
+      font-size: calc(var(--ds-typography-size-label-md) / 16 * 1rem);
+      line-height: calc(var(--ds-typography-line-height-label-md) / 16 * 1rem);
+      letter-spacing: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: pointer;
+      transition-property: border-color;
+      transition-duration: var(--ds-duration-fast, 120ms);
+      transition-timing-function: var(--ds-easing-standard, ease);
+    }
+
+    /* Source order is the precedence (select.spec.json stateModel.precedence): default → filled → hover →
+       error → focus → disabled. */
+    select.is-filled {
+      --_fg: var(--ds-select-foreground-value);
+    }
+
+    select:hover {
+      --_bd: var(--ds-select-border-hover);
+    }
+
+    /* error stays visible under hover and under the focus ring (behavior[4], precedence[1]). */
+    select[aria-invalid='true'] {
+      --_bd: var(--ds-select-border-error);
+    }
+
+    select:focus-visible:not([aria-invalid='true']) {
+      --_bd: var(--ds-select-border-focus);
+    }
+
+    /* F13a double ring: size/border/focus in color/action/primary/focus, outside the element with a gap of the
+       same width that shows the surrounding background. Drawn for keyboard focus only. It stays visible while
+       disabled (R8: focus survives). */
+    select:focus-visible {
+      outline: var(--_bw-focus) solid var(--ds-color-action-primary-focus);
+      outline-offset: var(--_bw-focus);
+    }
+
+    select[aria-disabled='true'] {
+      --_bg: var(--ds-select-background-disabled);
+      --_bd: var(--ds-select-border-disabled);
+      --_fg: var(--ds-select-foreground-disabled);
+      cursor: not-allowed;
+    }
+
+    /* The native list is painted by the platform; give it the control's own colours so it reads in both modes. */
+    option,
+    optgroup {
+      background: var(--ds-select-background-default);
+      color: var(--ds-select-foreground-value);
+    }
+
+    .chevron {
+      position: absolute;
+      inset-inline-end: var(--_pad);
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      pointer-events: none;
+      --ds-icon-foreground-default: var(--ds-select-icon-default);
+    }
+
+    :host([disabled]) .chevron {
+      --ds-icon-foreground-default: var(--ds-select-icon-disabled);
+    }
+
+    /* F28: on tablet and mobile a control whose visual height is below size/touch/target keeps that visual size
+       and gets a transparent extender up to it (sm 32 → 44, md 40 → 44; lg needs none, hence the min()). A
+       <select> cannot carry a pseudo-element, so the extender belongs to .control and a click on it is
+       forwarded to the select. Mobile-first (10 D1): the extender is the base and desktop removes it. The
+       breakpoint is the Layout-mode boundary the token build uses (--ds-layout-breakpoint-desktop, 1280): CSS
+       cannot read a custom property inside @media. */
+    .control::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset-inline: 0;
+      inset-block: min(0px, calc((var(--_h) - var(--_touch)) / 2));
+    }
+
+    @media (min-width: 1280px) {
+      .control::after {
+        content: none;
+      }
+    }
+  `;
+
+  /** Size scale (props[size]). Figma's Small/Medium/Large map to sm/md/lg (03 N8a). */
+  @property({ reflect: true })
+  size: DsSelectSize = 'md';
+
+  /** Placeholder text (props[label]). The visible field label belongs to ds-field. */
+  @property()
+  label = 'Choose an option';
+
+  /** The selected option's value (props[value]); `''` shows the placeholder. */
+  @property()
+  value = '';
+
+  /** Form field name (props[name]). */
+  @property({ reflect: true })
+  name = '';
+
+  @property({ type: Boolean, reflect: true })
+  required = false;
+
+  /** Renders `aria-disabled`, keeps keyboard focus, blocks activation (R8). */
+  @property({ type: Boolean, reflect: true })
+  disabled = false;
+
+  /** Draws the error border and sets `aria-invalid`; set by ds-field. */
+  @property({ type: Boolean, reflect: true })
+  invalid = false;
+
+  /**
+   * Accessible name. Mirrored onto the inner <select>, because the host's own aria-label would not name the
+   * element that actually has the role. When absent, the text of the associated `<label for>` elements is used.
+   */
+  @property({ attribute: 'aria-label' })
+  override ariaLabel: string | null = null;
+
+  @state()
+  private optionNodes: Node[] = [];
+
+  @state()
+  private labelText = '';
+
+  private readonly internals = this.attachInternals();
+  private defaultValue = '';
+  private optionObserver?: MutationObserver;
+  private labelObserver?: MutationObserver;
+
+  private get control(): HTMLSelectElement | null {
+    return this.renderRoot?.querySelector('select') ?? null;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.defaultValue = this.getAttribute('value') ?? '';
+    this.mirrorOptions();
+    this.optionObserver = new MutationObserver(() => this.mirrorOptions());
+    this.optionObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['value', 'disabled', 'label', 'selected', 'hidden'] });
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.optionObserver?.disconnect();
+    this.labelObserver?.disconnect();
+  }
+
+  /** Copy the host's option / optgroup children into the native select. */
+  private mirrorOptions(): void {
+    const nodes = Array.from(this.children)
+      .filter((el) => el instanceof HTMLOptionElement || el instanceof HTMLOptGroupElement)
+      .map((el) => el.cloneNode(true));
+    // Honour `selected` on a child option when no value was given.
+    if (this.value === '') {
+      const chosen = Array.from(this.children).find((el): el is HTMLOptionElement => el instanceof HTMLOptionElement && el.hasAttribute('selected'));
+      if (chosen) this.value = chosen.value;
+    }
+    this.optionNodes = nodes;
+  }
+
+  /** Text of the `<label for>` elements associated with the host: the name a label association cannot deliver alone. */
+  private syncLabels(): void {
+    const labels = Array.from(this.internals.labels ?? []) as HTMLElement[];
+    const text = labels.map((l) => (l.textContent ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
+    if (text !== this.labelText) this.labelText = text;
+    this.labelObserver?.disconnect();
+    if (labels.length) {
+      this.labelObserver = this.labelObserver ?? new MutationObserver(() => this.syncLabels());
+      for (const l of labels) this.labelObserver.observe(l, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  private get accessibleName(): string | undefined {
+    return this.ariaLabel || this.labelText || undefined;
+  }
+
+  private handleChange = (event: Event): void => {
+    event.stopPropagation();
+    const select = event.target as HTMLSelectElement;
+    if (this.disabled) {
+      // Safety net: keyboard and pointer are blocked below, but a platform path (touch picker) can still commit.
+      select.value = this.value;
+      this.syncControlState();
+      return;
+    }
+    if (select.value === this.value) return;
+    this.value = select.value;
+    this.syncControlState();
+    this.dispatchEvent(new CustomEvent('ds-change', { detail: { value: this.value }, bubbles: true, composed: true }));
+  };
+
+  private handleInput = (event: Event): void => {
+    if (this.disabled) event.stopImmediatePropagation();
+  };
+
+  private handleKeydown = (event: KeyboardEvent): void => {
+    if (!this.disabled || event.ctrlKey || event.metaKey) return;
+    if (BLOCKED_KEYS.has(event.key) || event.key.length === 1) event.preventDefault();
+  };
+
+  private handleMousedown = (event: MouseEvent): void => {
+    if (!this.disabled) return;
+    // preventDefault stops the list opening but would also stop the click focusing the control: focus it here.
+    event.preventDefault();
+    this.control?.focus();
+  };
+
+  /** A click on the F28 extender (outside the select's own box) opens the control the way a tap on it would. */
+  private handleControlClick = (event: MouseEvent): void => {
+    if (event.target !== event.currentTarget) return;
+    const select = this.control;
+    if (!select) return;
+    select.focus();
+    if (!this.disabled) select.showPicker?.();
+  };
+
+  /** Filled state, form value and validity follow the control's actual selection. */
+  private syncControlState(): void {
+    const select = this.control;
+    if (!select) return;
+    const filled = select.selectedIndex >= 0 && select.value !== '';
+    select.classList.toggle('is-filled', filled);
+    this.internals.setFormValue(this.disabled ? null : filled ? select.value : '');
+    if (this.required && !filled) this.internals.setValidity({ valueMissing: true }, select.validationMessage || 'Choose an option.', select);
+    else this.internals.setValidity({});
+  }
+
+  formResetCallback(): void {
+    this.value = this.defaultValue;
+  }
+
+  formStateRestoreCallback(restored: string | File | FormData | null): void {
+    if (typeof restored === 'string') this.value = restored;
+  }
+
+  protected override firstUpdated(): void {
+    this.syncLabels();
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    const select = this.control;
+    if (!select) return;
+    // Options are re-created when they change, and a fresh select defaults to its first enabled option:
+    // always restore the wanted value (the placeholder option has the value '').
+    if (select.value !== this.value) select.value = this.value;
+    if (select.selectedIndex < 0) select.selectedIndex = 0;
+    this.syncControlState();
+    if (changed.has('optionNodes') || changed.has('ariaLabel')) this.syncLabels();
+  }
+
+  protected override render(): TemplateResult {
+    return html`<div class="control" @click=${this.handleControlClick}>
+      <select
+        part="root value"
+        name=${ifDefined(this.name || undefined)}
+        ?required=${this.required}
+        aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
+        aria-invalid=${ifDefined(this.invalid ? 'true' : undefined)}
+        aria-label=${ifDefined(this.accessibleName)}
+        @change=${this.handleChange}
+        @input=${this.handleInput}
+        @keydown=${this.handleKeydown}
+        @mousedown=${this.handleMousedown}
+      >
+        <option value="" disabled hidden>${this.label}</option>
+        ${this.optionNodes}
+      </select>
+      <ds-icon class="chevron" name="chevron-down" size=${this.size} aria-hidden="true"></ds-icon>
+    </div>`;
+  }
+}
+
+if (!customElements.get(DsSelect.tagName)) {
+  customElements.define(DsSelect.tagName, DsSelect);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'ds-select': DsSelect;
+  }
+}
