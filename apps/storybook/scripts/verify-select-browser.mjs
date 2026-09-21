@@ -42,6 +42,10 @@ const check = (name, ok, detail = '') => {
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
 const page = await ctx.newPage();
+// CPU_THROTTLE=6 reproduces a slow CI runner: Storybook's a11y addon runs its own axe pass in the iframe after render,
+// and the timing of that pass is what an axe run of ours has to wait out (section 12).
+const throttle = Number(process.env.CPU_THROTTLE ?? 1);
+if (throttle > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: throttle });
 const consoleErrors = [];
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
 page.on('pageerror', (e) => consoleErrors.push(String(e)));
@@ -387,13 +391,28 @@ for (const [id, want] of [['hover', 'hover'], ['focus', 'focus']]) {
   check(`${id} story forces the ${want} tokens${want === 'focus' ? ' and the ring' : ''}`, ok, JSON.stringify(r));
 }
 
+// Storybook's a11y addon runs its own axe pass inside the story iframe shortly after render. axe-core refuses to start
+// while another run is in flight ("Axe is already running"), so a fixed sleep only works on a fast machine: it passed
+// locally and failed on CI, and CPU_THROTTLE=4 reproduces it. Wait for the addon's pass to finish, and retry on the
+// collision instead of guessing a delay.
+async function analyze(include) {
+  await page.waitForFunction(() => window.axe && !window.axe._running, null, { timeout: 5000 }).catch(() => {});
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await new AxeBuilder({ page }).include(include).analyze();
+    } catch (e) {
+      if (!/already running/.test(String(e)) || attempt === 8) throw e;
+      await page.waitForTimeout(250 * attempt);
+    }
+  }
+}
+
 // ---- 12. axe with real contrast on every Select story, both themes ------------------------------------------------------
 for (const theme of ['light', 'dark']) {
   const bad = [];
   for (const id of SELECT_STORIES) {
     await open(`atoms-select--${id}`, theme);
-    await page.waitForTimeout(80);
-    const res = await new AxeBuilder({ page }).include('#storybook-root').analyze();
+    const res = await analyze('#storybook-root');
     for (const v of res.violations) bad.push(`${id}: ${v.id} (${v.nodes.length})`);
   }
   check(`axe: zero violations on every Select story (${SELECT_STORIES.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));

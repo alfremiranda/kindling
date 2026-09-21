@@ -84,6 +84,8 @@ findings:
 
 `apps/storybook/scripts/verify-select-browser.mjs`, run from the storybook `test` script (exit codes of all four batteries are combined, checked by feeding it a failing fourth). Mutation-tested against the built bundle: native `disabled` fails 6 checks, the key block removed fails 1, the hover token pointed at the default fails 3, the label sync removed fails 4.
 
+One defect was found by CI, not locally: the axe step waited a fixed 80 ms after each story loaded, but Storybook's a11y addon runs its own axe pass in the story iframe shortly after render, and axe-core refuses to start while another run is in flight. On a fast laptop the wait was enough; on the CI runner the harness crashed with "Axe is already running". `CPU_THROTTLE=4 node scripts/verify-select-browser.mjs` reproduces it; the step now waits for the addon's pass and retries on the collision, and the battery passes at 1×, 4× and 8× throttle. Button's battery has the same shape and passes at 6× throttle, so it is not known to be affected.
+
 - **Computed colours equal the tokens** for background, border, text and chevron in default, filled, error and disabled, in both modes, and on real `:hover` and Tab focus.
 - **Focus** — Tab lands on the inner select, the ring is `3px solid` in `color/action/primary/focus` with a `3px` offset, error plus focus keeps the error border and draws the ring, and a mouse click draws the same outline as a bare `<select>` (select-qa-2).
 - **Sizes** — heights, inline padding, gap and chevron size from tokens; width independent of the chosen value; a long option is clipped inside the control; Overview has no horizontal overflow at 320 px.
