@@ -1,7 +1,7 @@
 {
   "name": "@ds/motion",
-  "version": "0.1.0",
-  "description": "Kindling motion presets on Motion (motion/mini + spring, WAAPI only): state \u00b7 enter \u00b7 exit \u00b7 emphasis \u00b7 expand \u00b7 collapse \u00b7 overlay \u00b7 indicator \u00b7 sequence \u00b7 skeleton \u00b7 page, plus layout() FLIP behind @ds/motion/layout. Token-driven, reduced-motion contract from 09-motion-guide \u00a74.",
+  "version": "0.2.0",
+  "description": "Kindling motion presets on Motion (motion/mini + spring, WAAPI only): state · enter · exit · emphasis · expand · collapse · overlay · indicator · sequence · skeleton · page, plus layout() FLIP behind @ds/motion/layout. Token-driven, reduced-motion contract from 09-motion-guide §4.",
   "license": "MIT",
   "type": "module",
   "files": [

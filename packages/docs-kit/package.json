@@ -1,17 +1,32 @@
 {
   "name": "@ds/docs-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Kindling docs-kit: framework-neutral Lit custom elements for component docs-page chrome (hero, section, table, …), shared with the Foundations pages so every Storybook Docs page matches. Consumed from packages/*/src/<name>.mdx.",
   "license": "MIT",
   "type": "module",
-  "files": ["dist"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --passWithNoTests",
     "lint": "echo 'lint: configured in Phase 4' && exit 0"
   },
-  "dependencies": { "lit": "^3.3.0", "@ds/tokens": "workspace:*" },
-  "devDependencies": { "typescript": "^5.9.0", "vitest": "^5.0.0", "happy-dom": "^20.14.0", "@types/node": "^26.5.0" }
+  "dependencies": {
+    "lit": "^3.3.0",
+    "@ds/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.0",
+    "happy-dom": "^20.14.0",
+    "@types/node": "^26.5.0"
+  }
 }
