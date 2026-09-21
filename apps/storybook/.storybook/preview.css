@@ -2,6 +2,10 @@
 html { background: var(--ds-color-background-default); color: var(--ds-color-foreground-default); }
 body { font-family: var(--ds-typography-family-sans), system-ui, sans-serif; margin: 0; }
 .sb-show-main { padding: 0 !important; }
+/* Canvas breathing room for component stories (Storybook's default `padded` layout). Fullscreen
+   stories (Foundations) keep 0 and pad themselves; centered stories are centered by Storybook.
+   Token-driven, so it tightens on tablet and mobile with inset/lg like the Docs wrapper. */
+.sb-show-main.sb-main-padded { padding: calc(var(--ds-spacing-inset-lg) * 1px) !important; }
 
 /* Prose measure: SC 1.4.8 caps line length at 80ch for AAA; 65-75ch is the typographic
    convention — 70ch lands inside both. Flowing text only (p, li); tables, grids, cards and code
