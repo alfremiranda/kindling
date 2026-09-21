@@ -62,3 +62,4 @@ Sync is already reading the file, so refresh `figma/code-connect/figma-propertie
 - TIMING/EASING variables reject `scopes` (03 N5b) — `ALL_SCOPES` on them is not a finding.
 - A letter-spacing variable bound to a Text Style is applied in **px** by Figma even when the style used percent before binding — see `kickoff/PHASE2-SCAFFOLD-REPORT.md` finding 1.
 - Anything on the `Archive` page is ignored (W4); local unpublished variables count (W5).
+- `setBoundVariable('strokeWeight', …)` silently does nothing on a RECTANGLE: no error, and the binding is absent on re-read. The four per-side fields (`strokeTopWeight`, `strokeRightWeight`, `strokeBottomWeight`, `strokeLeftWeight`) do take it. `boundVariables.strokeWeight` also reads empty when they are bound, so verify a stroke-weight binding through the per-side fields, and always re-read after a bind instead of trusting the call.

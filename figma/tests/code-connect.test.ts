@@ -52,6 +52,13 @@ const expectations: Record<string, Expectation> = {
     swaps: { Leading: icon('Chevron down'), Trailing: icon('X') },
   },
   Icon: { variantValue: { Name: kebab }, deliberatelyUnmapped: {}, swaps: {} },
+  Select: {
+    variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover/focus are CSS states, disabled/invalid are booleans (select.spec.json behavior[])',
+    },
+    swaps: {},
+  },
 };
 
 const camel = (kebabName: string) => kebabName.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
@@ -94,6 +101,21 @@ function behaviour(reg: Registry): string[] {
         }
       }
     }
+
+    // Select: Label is the placeholder (the `label` prop), not the children, which are the option slot; Size follows N8a.
+    const select = (values: Record<string, unknown>) => evaluate('Select', reg, { Label: 'Choose a country', Size: 'Medium', State: 'Default', ...values } as never).example;
+    if (!select({}).includes('label="Choose a country"')) failures.push(`Select's Label is not passed through as the label prop:\n${select({})}`);
+    for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md', Large: 'lg' })) {
+      const out = select({ Size: size });
+      if (!out.includes(`size="${code}"`)) failures.push(`Select Size=${size} rendered:\n${out}`);
+      for (const [, tag, attributes] of out.matchAll(/<(Select)\s([^>]*?)\/?>/g)) {
+        // Attribute values (the placeholder text) are not attributes.
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+    if (/full-?width|fullWidth/i.test(select({}))) failures.push(`Select must not carry a width prop (the control fills its container):\n${select({})}`);
 
     // Icon: every Figma value renders its own glyph id and hands the same id to a parent.
     for (const name of recording.components.Icon!.properties[0]!.options!) {
@@ -141,8 +163,8 @@ describe('the recording is not older than the specs it is compared with', () => 
   });
 
   it('fails for a stale recording, a spec with no readAt, and an unreadable date', () => {
-    const readAt = specs.Button!.figma.readAt!;
-    const later = new Date(Date.parse(readAt) + 2 * 86_400_000).toISOString();
+    // Two days after the recording, whatever day it was made: a spec read that late is newer than it.
+    const later = new Date(Date.parse(recording.recordedAt) + 2 * 86_400_000).toISOString();
     const stale = { ...specs, Button: { ...specs.Button!, figma: { ...specs.Button!.figma, readAt: later } } };
     expect(checkRecordingFresh(recording.recordedAt, stale).join('\n')).toMatch(/before Button's spec was read from Figma/);
     const undated = { ...specs, Button: { ...specs.Button!, figma: { fileKey: specs.Button!.figma.fileKey, node: specs.Button!.figma.node } } };
@@ -176,7 +198,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -191,6 +213,10 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Button that ignores the Trailing swap and boolean', component: 'Button', change: (s) => s.replace("iconName('Trailing icon', 'Trailing')", 'undefined'), expect: /"Trailing icon" is neither mapped|"Trailing" is neither mapped/ },
     { name: "Button with its icon hard-coded, as v1's example was", component: 'Button', change: (s) => s.replace('swap.executeTemplate().metadata?.props?.name', "'plus'"), expect: /lacks <Icon slot="leading" name="chevron-down"/ },
     { name: 'Button that starts mapping State without updating the list', component: 'Button', change: (s) => s.replace("const label = instance.getString('Label')", "const label = instance.getString('Label')\ninstance.getEnum('State', { 'Default': 'default' })"), expect: /listed as deliberately unmapped/ },
+    { name: 'Select with its label hard-coded', component: 'Select', change: (s) => s.replace("instance.getString('Label')", "'Choose an option'"), expect: /Label|label prop/ },
+    { name: 'Select that stopped mapping Size Large', component: 'Select', change: (s) => s.replace("  'Large': 'lg',\n", ''), expect: /no entry for Figma value\(s\) "Large"/ },
+    { name: 'Select that starts mapping State without updating the list', component: 'Select', change: (s) => s.replace("const label = instance.getString('Label')", "const label = instance.getString('Label')\ninstance.getEnum('State', { 'Default': 'default' })"), expect: /listed as deliberately unmapped/ },
+    { name: 'Select emitting a width prop the spec dropped', component: 'Select', change: (s) => s.replace('label="${label}" />', 'label="${label}" fullWidth />'), expect: /"fullWidth", which is not a prop|must not carry a width prop/ },
     { name: 'Button emitting a prop the wrapper does not have', component: 'Button', change: (s) => s.replace("`size=\"${size}\"`]", "`size=\"${size}\"`, 'busy']"), expect: /"busy", which is not a prop/ },
   ];
 
