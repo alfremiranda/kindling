@@ -460,7 +460,7 @@
       "error": {
         "$type": "color",
         "$value": "{color.status.danger.border-strong}",
-        "$description": "Error-state border. Aliases color/status/danger/border-strong (&gt;=3:1, WCAG 1.4.11). Not status/danger/border, which is a ~1.4:1 hairline tint for status surfaces."
+        "$description": "Error-state border. Aliases color/status/danger/border-strong (≥3:1, WCAG 1.4.11). Not status/danger/border, which is a ~1.4:1 hairline tint for status surfaces."
       }
     },
     "icon": {

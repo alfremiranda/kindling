@@ -1,5 +1,25 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-09-21 · v0.1.18 · Sync: six token descriptions lose their HTML escape
+
+<!-- {"id":"kickoff-log-18","date":"2026-09-21","version":"0.1.18","type":"tokens","by":"agent","requestedBy":"designer","specVersion":"0.1.18","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"the six descriptions that held a literal '&gt;=3:1' (the 5 color/status/*/border-strong tokens and select/border/error) were fixed in Figma by the designer's session, not in the source (R3), and this sync carries the corrected text: '≥3:1', with the real character so nothing needs escaping"},{"kind":"tradeoff","status":"unreviewed","summary":"Figma now lists color/foreground/default before color/background/inverse in the Semantic collection; the lines file was patched by swapping those two lines to match, verified by Figma's own checksums. The DTCG output is keyed, so the order change does not appear in source/ or dist/"}],"open":[]} -->
+
+**What changed.** `packages/tokens/source/semantic.json` (5 descriptions) and `component.json` (1 description): `&gt;=3:1` became `≥3:1`. Nothing else: no token added, removed or renamed, no value or alias changed. `AGENTS.md` 0.1.17 → 0.1.18. A Changeset for `@ds/tokens` (patch).
+
+**How it was read.** `sync-figma-tokens` §1 through `use_figma`, read-only, two chunks (25,794 characters, 24 fewer than before: six times `&gt;=` → `≥`). The previous lines file was patched and checked against Figma's chunk checksums (chunk 0 = 5623718, chunk 1 = 4586352): both exact. The first patch did not match chunk 0; a per-line checksum comparison found the one cause, the two swapped Semantic variables above, and nothing else differed.
+
+**Result.** `tokens:validate`: 0 failures, the same 42-orphan warning. `tokens:build`: 6/6, `build.mjs --check` clean, and `dist/` did not change (descriptions are not emitted). The `source/` diff is six changed lines.
+
+**Look at.** `git diff packages/tokens/source`.
+
+**Decisions I made.** See the `decisions` array. The reorder note is mine and *unreviewed*.
+
+**QA.** not-run.
+
+**Open.** Nothing. This closes the `&gt;` item left open in `kickoff-log-17`.
+
+---
+
 ## 2026-09-20 · v0.1.17 · Sync: 5 `status/*/border-strong` and 12 `select/*` tokens
 
 <!-- {"id":"kickoff-log-17","date":"2026-09-20","version":"0.1.17","type":"tokens","by":"agent","requestedBy":"designer","specVersion":"0.1.17","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"the sync added exactly the 17 tokens the design file was said to carry -- 5 Semantic color/status/<intent>/border-strong (700 light / 300 dark of each status ramp, the same steps as the foregrounds) and 12 Component select/* tokens -- and changed nothing else: Primitives, Layout and Motion are byte-identical, and the diff has no deletions"},{"kind":"rule","status":"accepted","summary":"status/*/border-strong exists because status/*/border is a ~1.4:1 hairline tint and cannot convey state (WCAG 1.4.11); the two are two roles, so the existing token was left alone rather than redefined for future Alert, Toast and Badge"}],"open":["the descriptions of the 5 border-strong tokens and of select/border/error hold a literal HTML entity, '&gt;=3:1', not '>=3:1': Figma itself stores it that way (the checksum of Figma's own read matches only the escaped text, 25818 chars, not the plain 25800), so it is a defect in the design file and R3 forbids hand-editing the source; fix it in Figma and re-sync","the audit of whether success, warning, info and neutral status ramps behave like danger was answered in the designer's own entry (internally consistent, the plain border is a hairline for all five) and is not repeated here"]} -->

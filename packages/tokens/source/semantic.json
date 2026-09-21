@@ -686,7 +686,7 @@
         "border-strong": {
           "$type": "color",
           "$value": "{primitive.color.red.700}",
-          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/danger/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (≥3:1). Use color/status/danger/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
           "$extensions": {
             "kindling": {
               "modes": {
@@ -737,7 +737,7 @@
         "border-strong": {
           "$type": "color",
           "$value": "{primitive.color.green.700}",
-          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/success/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (≥3:1). Use color/status/success/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
           "$extensions": {
             "kindling": {
               "modes": {
@@ -788,7 +788,7 @@
         "border-strong": {
           "$type": "color",
           "$value": "{primitive.color.amber.700}",
-          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/warning/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (≥3:1). Use color/status/warning/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
           "$extensions": {
             "kindling": {
               "modes": {
@@ -839,7 +839,7 @@
         "border-strong": {
           "$type": "color",
           "$value": "{primitive.color.blue.700}",
-          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/info/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (≥3:1). Use color/status/info/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
           "$extensions": {
             "kindling": {
               "modes": {
@@ -890,7 +890,7 @@
         "border-strong": {
           "$type": "color",
           "$value": "{primitive.color.gray.700}",
-          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (&gt;=3:1). Use color/status/neutral/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
+          "$description": "State-carrying border for a status on a neutral surface: meets WCAG 1.4.11 (≥3:1). Use color/status/neutral/border only as a hairline tint around a status-tinted surface — it is ~1.4:1 and cannot convey state on its own.",
           "$extensions": {
             "kindling": {
               "modes": {
