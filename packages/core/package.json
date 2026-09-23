@@ -1,18 +1,33 @@
 {
   "name": "@ds/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Kindling Web Components (Lit). Built from Figma specs by build-figma-component; component runtime consumes @ds/tokens only, docs pages (<name>.mdx) consume @ds/docs-kit.",
   "license": "MIT",
   "type": "module",
-  "files": ["dist"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }, "./*": { "types": "./dist/*/index.d.ts", "import": "./dist/*/index.js" } },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*/index.d.ts",
+      "import": "./dist/*/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --passWithNoTests",
     "lint": "echo 'lint: configured in Phase 4' && exit 0"
   },
-  "dependencies": { "lit": "^3.3.0", "@ds/tokens": "workspace:*", "@ds/docs-kit": "workspace:*" },
+  "dependencies": {
+    "lit": "^3.3.0",
+    "@ds/tokens": "workspace:*",
+    "@ds/docs-kit": "workspace:*"
+  },
   "devDependencies": {
     "@storybook/web-components-vite": "^10.6.0",
     "@types/node": "^26.5.0",

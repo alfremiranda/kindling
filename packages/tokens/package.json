@@ -1,7 +1,7 @@
 {
   "name": "@ds/tokens",
-  "version": "0.1.0",
-  "description": "Kindling design tokens \u2014 DTCG source synced from Figma, built with Style Dictionary v4",
+  "version": "0.2.0",
+  "description": "Kindling design tokens — DTCG source synced from Figma, built with Style Dictionary v4",
   "license": "MIT",
   "type": "module",
   "files": [
