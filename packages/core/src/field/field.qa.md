@@ -1,11 +1,11 @@
 ---
 component: field
 specVersion: 0.2.0
-run: "2026-10-20T22:30:00Z"
+run: "2026-10-21T00:10:00Z"
 trigger: build
 verdict: pass-with-improvements
 automated:
-  tests: 61/61
+  tests: 67/67
   axe: 0
   contrast: pass
   tokens: pass
@@ -21,10 +21,10 @@ findings:
     type: improvement
     category: a11y
     source: "judgement · slots[default] · behavior[1] · flags[shadow-wiring]"
-    observed: "The block's original wiring (<label for> and aria-describedby) cannot work: the label and the message are public parts in the field's shadow root and the control is slotted into the page, and an id reference does not cross that boundary. Checked in Chromium 153 against the real accessibility tree: a shadow-root <label for> gives a light-DOM control an empty name, an aria-describedby from the shadow root gives it no description, and even a light-DOM <label for> does not name a ds-select. Mirrored attributes on the native element do work. The designer accepted the public-API wiring and the block now says so (flag shadow-wiring). Its weak link is aria-description: ARIA 1.3, working in Chromium, not verified anywhere else."
-    expected: "The control's accessible name is the label and its description is the message, in every browser and screen reader the system targets."
-    fix: "Not done until Safari with VoiceOver confirms the helper and error text are read (designer's ruling). If they are not, switch to the light-DOM label and message with element reflection (real id semantics, but ::part(label) and ::part(message) would go). Recorded as a manual item for the designer below; VoiceOver is not automated."
-    ac: [field-a11y-2, field-a11y-3, field-a11y-4, field-cmp-5, field-cmp-7]
+    observed: "The block's original wiring (<label for> and aria-describedby) cannot work across the shadow boundary, so the field wires the control through its public API (accepted by the designer; the block now says so). Its weak link was aria-description, ARIA 1.3. Safari with VoiceOver passed on 2026-10-20 (field-qa-7); Chrome with VoiceOver found two further problems in the wiring, now fixed (field-qa-9)."
+    expected: "The control's accessible name is the label and its description is the message, announced once, in every browser and screen reader the system targets."
+    fix: "Accepted as built. The light-DOM fallback is not needed. Chrome with VoiceOver and NVDA still need a re-check by the designer after this pass (field-qa-9)."
+    ac: [field-a11y-2, field-a11y-3, field-a11y-4, field-a11y-13, field-cmp-5, field-cmp-7, field-cmp-8]
     where: { file: "packages/core/src/field/ds-field.ts" }
   - id: field-qa-2
     type: improvement
@@ -69,69 +69,84 @@ findings:
     type: improvement
     category: a11y
     source: "flags[shadow-wiring] · SC 4.1.2"
-    observed: "Safari with VoiceOver has not been run. aria-description is ARIA 1.3 and was confirmed only in Chromium's accessibility tree. Firefox was not run either."
-    expected: "VoiceOver in Safari reads the helper text, and in the error state the error message, when the select is focused."
-    fix: "Designer's manual item, and the condition for calling Field done: open Storybook › Atoms/Field › Playground and Error in Safari with VoiceOver and listen for the message after the label and role. If it is not read, switch to light-DOM label and message with element reflection (field-qa-1)."
+    observed: "Safari with VoiceOver, run by the designer on 2026-10-20 against the live Storybook at b222a88, Required story. With a value chosen: 'United States, Country, Choose where we ship your order., required, collapsed, pop up button'. First Tab after load, empty: 'United States, Country, Choose where we ship your order., required, collapsed, pop up button, has keyboard focus' (the value is from the designer's own earlier selection in that tab). So the value, the name from the label, the description from the message (aria-description is read in Safari), required and the role are all read."
+    expected: "VoiceOver in Safari reads the helper text when the select is focused."
+    fix: "PASSED. Manual, recorded with the captions and the date; the light-DOM fallback is not needed. One further caption, after touching and leaving the select empty, added 'invalid data' while the field still described it with the helper text: that is field-qa-8, resolved below."
     ac: [field-a11y-3, field-a11y-4, field-cmp-7]
   - id: field-qa-8
     type: improvement
     category: ux
-    source: "judgement · SC 1.4.1"
-    observed: "Following the ruling that the error shows once the control is touched, an empty required select that has been tabbed past turns its border to the error colour and is reported aria-invalid, while the field still shows its helper text in the helper colour: the field's own error state (message, icon) is set by the form through invalid and message, not by the control's validity. Between the touch and the form setting them, the visible error cue is the border colour alone (aria-invalid carries it for assistive technology)."
-    expected: "Colour is never the only visible channel for an error (SC 1.4.1)."
-    fix: "Not changed: how the field learns that its control is invalid (listening for the control's invalid event, or an invalid-on-touch rule in the field) was not in the ruling, and it would have the field choose the error text. Needs a decision; the form-level pattern in the docs covers the submit path."
-    ac: [field-a11y-7, field-int-9]
+    source: "behavior[3] · SC 1.4.1"
+    observed: "An empty required select that had been tabbed past turned its border to the error colour and was reported invalid while the field still showed its helper text: the visible cue was the border alone, and Safari with VoiceOver confirmed it ('required, invalid data'). The designer ruled: error appears together, on submit."
+    expected: "Border, icon and message always appear together (SC 1.4.1)."
+    fix: "Resolved. Inside a field the control shows no error of its own: the field sets in-field on it and the select shows aria-invalid and the error border only when invalid is set, which the form does after a failed submit, together with the message. A standalone select keeps its blur, change and failed-submit behaviour. Asserted in Chromium with a real form and the Form Submit story: touching or a failed submit alone shows nothing; setting invalid and the message shows border, icon, message and aria-invalid together on one node; choosing a value clears them together."
+    ac: [field-int-9, field-int-10, field-a11y-7, field-a11y-13]
+  - id: field-qa-9
+    type: bug
+    severity: major
+    category: a11y
+    source: "SC 4.1.2 · SC 3.3.1"
+    observed: "Chrome with VoiceOver on the Required story (b222a88), first Tab after load: the select was announced correctly (name, description, required, not invalid) and then an ancestor 'group' repeated the name and description and said 'invalid data'. My batteries only read the native select, so they never saw it. Reproduced in Chromium's full accessibility tree: the ds-select host was a generic node named by the field's aria-label and aria-description attributes, and invalid: true from its ElementInternals validity (value-missing from first render, which is what blocks the form)."
+    expected: "Exactly one named node, no node invalid before a failed submit, the form still blocked."
+    fix: "Fixed in two parts, each isolated in the browser first. (1) The field sets the name, description and required state through the control's properties, not as attributes on its host: on a ds-select they are plain properties, so the host has no name or description and the browser drops it from the tree, which removes both the group and the invalid state in this context. On a native element the property reflects to the attribute, which is what it needs. (2) ds-select tells the browser through ElementInternals.ariaInvalid that the host is not invalid, without a DOM attribute and without touching the validity, so a named host (a consumer's own aria-label) is not exposed as invalid either; requestSubmit() is still blocked. The full tree is now asserted from the page root down: one node named by the label and one described by the message, none invalid on load or after touching, one invalid node after the form sets invalid, no ARIA attribute on the host. Needs the designer to re-run VoiceOver in Chrome and Safari."
+    repro: "Open Storybook › Atoms/Field › Required at b222a88 in Chrome with VoiceOver on and press Tab once after load: the select is announced, then a second node, 'Country, Choose where we ship your order., invalid data, group'. In Chromium's full accessibility tree (CDP Accessibility.getFullAXTree) the ds-select host is a generic node named 'Country', described 'Choose where we ship your order.', with invalid: true, beside the combobox."
+    ac: [field-a11y-13, field-cmp-8]
+    where: { file: "packages/core/src/select/ds-select.ts" }
+  - id: field-qa-10
+    type: improvement
+    category: a11y
+    source: "SC 4.1.2"
+    observed: "The same duplicate named node exists for a standalone ds-select named with an aria-label attribute on its host, which is how Select's own stories name it (checked in Chromium: a generic node 'Country' beside the combobox 'Country'). Select mirrors the attribute onto its native select, but the attribute also names the host."
+    expected: "A standalone select is announced once."
+    fix: "Not changed: outside this ruling. The invalid half is covered for any host by ElementInternals.ariaInvalid. The name half is avoided by naming a standalone select with a label for or inside a ds-field, which select.mdx now says; the stories could be moved to a label for. Say if you want Select to take the name in some other way."
+    ac: [select-a11y-1]
+  - id: field-qa-11
+    type: improvement
+    category: drift
+    source: "06 §spec-block"
+    observed: "The updated block is inconsistent with itself: props[required].note still says value-missing is 'shown only after a submit attempt or once the control is touched', and the new behavior line says the control shows no error styling of its own and the form sets it after a failed submit. field.spec.json copies the block as written. Also, ds-field now sets an in-field attribute on its control, which the slot note's list of wired attributes (aria-label, aria-description, aria-required, size, invalid, required) does not name."
+    expected: "The block states one behaviour, and its list of what the field sets is complete."
+    fix: "Reword props[required].note and add in-field to the slot note in the Figma block, then re-run Read; the spec was not edited by hand."
+    drift: { kind: screen, figma: "253:2041 · 08 · Spec (props[required].note, slots[default].note)", code: "packages/core/src/field/field.spec.json", proposed: "Reword props[required].note to match behavior[3] (no error of its own inside a Field; the form sets it after a failed submit) and add in-field to the slot note, then re-run Read.", breaking: false }
+    ac: [field-int-9, field-int-10]
+
 ---
 
 # Field — QA report
 
-**Verdict: pass-with-improvements. Not done until Safari with VoiceOver confirms the message is read (field-qa-7).** No blockers or majors. This is the second pass: the designer's rulings on the first (field-log-2, select-log-5) are built, the block was re-read from Figma and `field.spec.json` regenerated from it (the diff is the block's own changes). Two open items need the designer: qa-7 (the Safari check, which gates done) and qa-8 (the visible error cue between a touch and the form setting `invalid`).
+**Verdict: pass-with-improvements, with one bug found and fixed in this pass (field-qa-9). Needs the designer to re-run VoiceOver in Chrome and Safari after it lands.** Safari with VoiceOver passed (field-qa-7), so the light-DOM fallback is not needed. Chrome with VoiceOver failed on b222a88 (field-qa-9, a major): a second node announced the name and description again and said "invalid data". It is reproduced, fixed and asserted from the page root down.
 
 ## Automated
 
-- **Unit tests** — 61/61 (`cd packages/core && bunx vitest run src/field`; Select 128; 344 in `@ds/core`). One `describe` per testable criterion id in `field.ac.md` (30 testable, 9 manual; every testable id has a `describe` of the same name and none is orphaned). happy-dom has no layout, accessibility tree, form submission or ElementInternals, so styling criteria are asserted against the token references in `static styles` (cross-checked with the real `tokens.css` and with `field.spec.json`: exactly the 5 `field/*` tokens), and what the field does to the slotted control is asserted as the attributes it sets, including on a real `ds-select` down to its native element. Mutation-tested: 18 mutations of the component from the first pass and 8 of the new behaviour, all caught. The 8: the native `required` back on Select's inner select, the invalid state shown before any interaction, blur not counting as a touch, a failed submit (the `invalid` event) not noticed, a form reset keeping the error, validity no longer reported to the form, the field not setting `required` on the control, the field generating an id again.
-- **Contrast (SC 1.4.3, 1.4.11)** — pass. Label, asterisk, helper and error text ≥ 4.5:1 and the error icon ≥ 3:1 against `color/background/default` and `color/background/subtle` in light and dark. The sheet's own numbers (for example 12.60:1 for the light label, here 12.52:1) agree to within about 0.1, the known difference between its plain sRGB formula and the repo's helper; every pair clears its threshold either way.
-- **Tokens (R1, R2, R5)** — pass. No colour literal, no raw `px` outside the `calc(… * 1px)` wrapper, no primitive token; every `var()` fallback equals the value the token build emits; the five `field/*` tokens resolve and differ between light and dark.
-- **axe** — 0 violations, twice: in happy-dom on 7 configurations × 2 modes, and in real Chromium on all 9 stories × 2 themes with real layout and real colour contrast.
-- **Code Connect Tier 1** — pass: `figma connect parse` finds 4 connections for 4 specs; 34 drift tests; the recorded properties were re-checked against Figma for this Read and are unchanged.
-- **Full repo, forced (no cache)** — `bun run typecheck --force` 12/12, `build --force` 6/6, `test --force` 12/12; storybook test-runner 13 suites / 58 tests; story runtime "63 entries checked · 0 failures"; Button battery 84/84, Select battery 55/55.
+- **Unit tests** — 67/67 (`cd packages/core && bunx vitest run src/field`; Select 133; 355 in `@ds/core`). One `describe` per testable criterion id in `field.ac.md` (32 testable, 10 manual; every testable id has a `describe` of the same name and none is orphaned: this pass found one that was not and fixed it). happy-dom has no layout, accessibility tree, form submission or ElementInternals, so styling is asserted against the token references, and what the field does to the slotted control is asserted as the attributes and properties it sets, including on a real `ds-select` down to its native element. Mutation-tested: the earlier 26, and 5 more for this pass, all caught (the ElementInternals override removed, `in-field` ignored by the select, the field not setting `in-field`, ARIA written as host attributes again, a control that is not defined yet not waited for).
+- **Contrast (SC 1.4.3, 1.4.11)** — pass, unchanged (label, asterisk, helper and error text ≥ 4.5:1, the error icon ≥ 3:1, against `background/default` and `/subtle`, both modes).
+- **Tokens (R1, R2, R5)** — pass, unchanged.
+- **axe** — 0 violations, twice: in happy-dom on 7 configurations × 2 modes, and in real Chromium on all 10 stories × 2 themes with real layout and real colour contrast (Form Submit is the tenth).
+- **Code Connect Tier 1** — pass: 34 drift tests; the recorded properties were re-checked against Figma for this Read and are unchanged.
+- **Full repo, forced (no cache)** — `bun run typecheck --force` 12/12, `build --force` 6/6, `test --force` 12/12; storybook test-runner 13 suites / 59 tests; story runtime "64 entries checked · 0 failures"; Button battery 84/84, Select battery 56/56.
 
-## Real browser (Chromium 153 via Playwright, built Storybook, 34 checks, all pass)
+## Real browser (Chromium 153 via Playwright, built Storybook, 42 checks, all pass)
 
-`apps/storybook/scripts/verify-field-browser.mjs`, run from the storybook `test` script (the exit codes of all four batteries are combined). Also stable at 4× CPU throttle. Mutation-tested against the built bundle in the first pass (aria-label mirror removed, native `required` for `aria-required`, label click relay removed, message row reserved, wrong gap token: all caught).
+`apps/storybook/scripts/verify-field-browser.mjs`, run from the storybook `test` script (the exit codes of all four batteries are combined). Stable at 4× CPU throttle. Mutation-tested against the built bundle in Chromium: the three that reproduce the Chrome + VoiceOver findings (the ElementInternals override removed, name and description back on the host as attributes, the control showing its own error from being touched) are all caught, and so is a host the consumer named being exposed as invalid.
 
-- **Computed colours equal the tokens** for label, asterisk, message and the error icon (the custom property and the real glyph stroke), default and error, both modes.
-- **The accessibility tree of a real `ds-select` in the field** — the name is the label (never the placeholder) and follows an edit; the description is the message, becomes the error while invalid and is gone when the row is off; `invalid` is reported only when the field is invalid.
-- **Required is enforced, and its error is deferred** — on load the select has `required` and `aria-required` and is not reported invalid (attributes and tree); a real `form.requestSubmit()` is blocked and focuses the select; afterwards it carries `aria-invalid`, is invalid in the tree and has the error border colour; choosing a value clears it and the form submits; tabbing into and past an empty required select shows invalid only once it is left.
-- **Focus** — Tab goes before, select, after (the label and message are not stops); a real click on the label focuses the select, and beside a disabled one still does (aria-disabled, never the attribute); the control draws its own 3px ring and the field none.
-- **The message row** — helper to error keeps the height (93 px at `md`), keeps the same node and never has two; with the row off the field is exactly label row + gap + control (65 px).
-- **Spacing, type and icon at `sm`, `md` and `lg`** — rows 8 px apart, inline gaps 4 px, icon 16 px, label 12/14 at `sm` and 14/17 otherwise, message 14/20 at every size, Inter, the control forwarded to 32, 40 and 48 px.
-- **No box of its own** — transparent, no border, no padding, no shadow, and it fills 260 and 480 px containers exactly.
-- **Wiring is reversible** — while wrapped the select carries the field's attributes; once removed its own are back.
-- **Content and reflow** — an unbreakable 70-character label and message wrap inside 200 px; Overview has no horizontal scroll at 320 px.
-- **No motion** — under `prefers-reduced-motion: reduce` every part has a `0s` transition, no animation and no transform.
-- **Label beside a disabled control** keeps `field/label/foreground` in both modes.
-
-Real findings of this pass: my own measurement read the error border mid-transition (168,20,32 against 169,19,31) and failed once; it now waits for `duration/fast` to settle. Nothing in the component changed for it.
-
-## Resolved in this pass (field-log-2, select-log-5)
-
-- **field-qa-2** — `required` enforces: the field sets `required` and `aria-required`; `ds-select` reports value-missing through ElementInternals and shows it only after a touch or a failed submit; the inner select no longer carries the native `required`.
-- **field-qa-3** — errors are announced form-level, not by the field: no role, no live region (field-a11y-12), documented in field.mdx.
-- **field-qa-6** — the row renders only when `message` has text; `show-message="false"` force-hides it (spec note updated; the code already did this).
-- **No generated id** — the block no longer says the field generates one, so it stopped: nothing depends on ids and the field adds none (`for` only picks the control).
-- **Select's stale text** — `select-cmp-8`, `select-a11y-2` and `select-a11y-6`'s manual note, and the two hints in `select.spec.json`, now describe a ds-field that exists.
+- **The full accessibility tree, from the page root down (new)** — the earlier checks read only the native select and missed the host node. Now: exactly one node is named by the label and one described by the message, and it is the select; no node is exposed as invalid on load, host included; the select's host carries no ARIA attribute; even a host the consumer named is not exposed as invalid.
+- **Required, enforced, with the error owned by the field** — a real `form.requestSubmit()` is blocked and focuses the select; a failed submit alone shows nothing (no border, no aria-invalid, no icon, the helper text unchanged, no invalid node); tabbing into and past it empty shows nothing; when the form sets `invalid` and the message, the border, the icon, the message and `aria-invalid` appear together on one node (the select, with the error as its description); choosing a value and clearing `invalid` removes them together and the form submits.
+- **The Form Submit story, driven by a real mouse** — on load one named node and nothing invalid; pressing Place order with nothing chosen focuses the select and shows border, icon, message and invalid together; choosing a country clears them together and the form submits. (It first failed because the story's button host stretched across the grid and the click landed on empty host space: a story layout bug, fixed with `justify-self: start`.)
+- **Name, description and focus** — the name is the label (never the placeholder) and follows an edit; the description is the message, becomes the error and is gone with the row; Tab goes before, select, after; a real click on the label focuses the select, also beside a disabled one (aria-disabled, never the attribute); the control draws its own ring and the field none.
+- **Layout and tokens** — computed colours equal the tokens in both modes; rows 8 px apart, inline gaps 4 px, icon 16 px, label 12/14 at `sm` and 14/17 otherwise, message 14/20; the control forwarded to 32, 40 and 48 px; the field paints no box and fills 260 and 480 px; the label is not dimmed beside a disabled control.
+- **Wiring is reversible** — while wrapped the select carries the field's properties and `in-field` and `required`; once removed its own are back.
+- **Content, reflow and motion** — an unbreakable 70-character label and message wrap inside 200 px; no horizontal scroll at 320 px; no transition, animation or transform under reduced motion.
 
 ## Anti-"AI look" (01 §4)
 
-0 hits, judged from the rendered Overview in light and dark in the first pass; nothing visual changed in this one. No gradients, glass or glow; the asterisk is muted and not danger red; the error is an icon and text; there is no hover or motion; the label beside the disabled select is not dimmed.
+0 hits, judged from the rendered Overview in light and dark in the first pass; the only visual change since is the new Form Submit story, a form with the field and a button.
 
 ## Manual — left for the designer
 
-- **screen-reader, Safari + VoiceOver: the condition for calling Field done (field-qa-7).** Open Storybook › Atoms/Field › Playground and Error in Safari with VoiceOver and listen: after the label and role the helper text is read, and in the error state the error message. `aria-description` is ARIA 1.3 and was confirmed only in Chromium's accessibility tree. If it is not read, switch to light-DOM label and message with element reflection (field-qa-1). Then VoiceOver or NVDA in Chrome on Required: announced as required and not as invalid before interaction.
+- **screen-reader — re-run after this pass.** VoiceOver in Chrome and in Safari on Required and Form Submit: the select is announced once, with its label, the helper text and "required", not a second time as a group, and not as "invalid data" before a failed submit; after pressing Place order empty, focus lands on the select and the border, icon, message and "invalid" arrive together. NVDA in Chrome the same. Safari passed once already (field-qa-7).
 - **visual-matrix** — Overview × light/dark × desktop/tablet/mobile; tablet and mobile captures were not taken.
 - **zoom-review** — a real 200 % browser zoom; checked here only as the viewport-width equivalent.
 
 ## Not checked
 
-Dev Mode rendering of the Code Connect snippet (field-qa-5); the 12 · Changelog headline (the designer's); the React wrapper at runtime (it typechecks and builds, no test renders it, so C12 is not asserted, as for Select); Firefox and Safari behaviour; and any control other than `ds-select` and a native `<input>` in the slot.
+Dev Mode rendering of the Code Connect snippet (field-qa-5); the 12 · Changelog headline (the designer's); the React wrapper at runtime (it typechecks and builds, no test renders it, so C12 is not asserted); Firefox; and any control other than `ds-select` and a native `<input>` in the slot.

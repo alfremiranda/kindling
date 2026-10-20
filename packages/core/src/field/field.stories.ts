@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, type TemplateResult } from 'lit';
+import { ref } from 'lit/directives/ref.js';
 import '@ds/core';
+import type { DsField } from '@ds/core';
 
 /**
  * Story order and naming come from field.spec.json storyPlan (03 §3, N10–N13): Docs (auto), Playground first,
@@ -100,6 +102,48 @@ export const DisabledControl: Story = {
   name: 'Disabled Control',
   args: { label: 'Country', message: 'Shipping is unavailable for this order.' },
   render: (args) => field(args, { disabled: true, value: 'br' }),
+};
+
+const HELPER = 'Choose where we ship your order.';
+
+/**
+ * The form's half of the contract. The field announces nothing and owns the error state, so the form validates on
+ * submit, sets `invalid` and the error `message` on the field that failed, and clears them when the user chooses.
+ * The failed submit itself is the browser's: an empty required select blocks `requestSubmit()` and takes focus.
+ * `invalid` does not bubble, so it is captured on the form.
+ */
+function wireForm(form?: Element): void {
+  if (!(form instanceof HTMLFormElement) || form.dataset.wired) return;
+  form.dataset.wired = 'true';
+  const field = form.querySelector('ds-field') as DsField;
+  const status = form.querySelector('[data-status]') as HTMLElement;
+  form.addEventListener(
+    'invalid',
+    () => {
+      field.invalid = true;
+      field.message = 'Choose a country';
+      status.textContent = '';
+    },
+    true,
+  );
+  form.addEventListener('ds-change', () => {
+    field.invalid = false;
+    field.message = HELPER;
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    status.textContent = 'Order placed.';
+  });
+}
+
+/** Press Place order with nothing chosen: the select takes focus, and the field shows border, icon and message together. */
+export const FormSubmit: Story = {
+  name: 'Form Submit',
+  render: () => html`<form style="width: 320px; max-width: 100%; display: grid; gap: 16px;" ${ref(wireForm)}>
+    <ds-field label="Country" message=${HELPER} required>${control()}</ds-field>
+    <ds-button type="submit" style="justify-self: start;">Place order</ds-button>
+    <p data-status role="status" style="margin: 0; font: 14px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-default);"></p>
+  </form>`,
 };
 
 const STATES: ReadonlyArray<{ name: string; args: Partial<Args>; disabled?: boolean }> = [

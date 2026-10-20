@@ -65,11 +65,13 @@ import { Field, Select } from '@ds/react';
   The field has two states. In <code>default</code> the message is the helper text in <code>field/helper/foreground</code>. With
   <code>invalid</code> the same message node becomes the error: its colour swaps to <code>field/error/foreground</code>, an
   alert-circle icon appears beside it (so colour is never the only channel, SC 1.4.1) and the control is told it is invalid.
-  The error replaces the helper in one node, so the layout never jumps and the description never doubles up.
+  The error replaces the helper in one node, so the layout never jumps and the description never doubles up. <strong>The field owns
+  the error state</strong>: the border, the icon and the message always appear together, set by the form after a failed submit,
+  so colour is never the only cue (SC 1.4.1).
   <code>required</code> shows an asterisk in <code>field/required/foreground</code> — deliberately not danger red: required is
   not an error — and sets <code>required</code> and <code>aria-required</code> on the control, which enforces it: an empty
-  required select blocks its form, and shows its error only once it has been left or a submit has failed, so it is not reported
-  invalid on page load. <strong>Disabled is the control's state, not the field's:</strong>
+  required select blocks its form and takes focus on a failed submit. Inside a field the control shows no error of its own, so
+  it is not reported invalid on load, after being touched or after a failed submit until the form sets <code>invalid</code>. <strong>Disabled is the control's state, not the field's:</strong>
   the label keeps its colour because it is still the accessible name.
 </ds-doc-section>
 
@@ -77,14 +79,17 @@ import { Field, Select } from '@ds/react';
 <Story of={FieldStories.Error} />
 <Story of={FieldStories.WithoutMessage} />
 <Story of={FieldStories.DisabledControl} />
+<Story of={FieldStories.FormSubmit} />
 
 <ds-doc-section id="wiring" heading="How the control is wired">
   The label and the message are public parts, so they live in the field's shadow root, and the control is slotted, so it
   lives in the page. A <code>&lt;label for&gt;</code> or an <code>aria-describedby</code> cannot cross that boundary, so the
   field uses the control's own public API instead, from one place: it sets <code>size</code>, <code>invalid</code> and
   <code>required</code> on the control, <code>aria-required</code>, and the label and message text as <code>aria-label</code> and
-  <code>aria-description</code>, which the control mirrors onto its native element. Nothing depends on ids and the field adds
-  none; <code>for</code> only picks the control when more than one is slotted. Clicking the label focuses the control. Whatever
+  <code>aria-description</code>, which the control mirrors onto its native element. The name, description and required state are
+  set through the control's properties, not as attributes on its host, so the host is not exposed as a second named node beside
+  the real control. It also sets <code>in-field</code>, which tells the control not to show an error of its own. Nothing depends
+  on ids and the field adds none; <code>for</code> only picks the control when more than one is slotted. Clicking the label focuses the control. Whatever
   the field set is put back when the control leaves. A control that is not a <code>ds-*</code> component must accept those
   attributes the same way.
 </ds-doc-section>
@@ -93,8 +98,10 @@ import { Field, Select } from '@ds/react';
   The field does not announce a newly shown error: it has no role and no live region (SC 4.1.3). The form does. Validate on
   submit, then move focus to the first invalid field or to an error summary, set <code>invalid</code> and the error
   <code>message</code> on each failing field, and the control is read with its label and the error as its description. An
-  empty required <code>ds-select</code> already blocks the form and takes focus on a failed submit. The full pattern is for
-  the form documentation.
+  empty required <code>ds-select</code> already blocks the form and takes focus on a failed submit. The failed submit does not
+  turn the field red by itself: the form listens for <code>invalid</code>, sets <code>invalid</code> and the error
+  <code>message</code> on the field, and clears them when the user chooses. The error text is the form's, not the field's.
+  <em>Form Submit</em> shows exactly that, with a real form. The full pattern is for the form documentation.
 </ds-doc-section>
 
 <ds-doc-section id="parts" heading="Parts">

@@ -556,6 +556,84 @@ describe('wiring with a real ds-select (what happy-dom can see)', () => {
   });
 });
 
+describe('field-int-10', () => {
+  const touch = (el: DsField) => {
+    const select = ctl(el) as DsSelect;
+    innerSelect(el).dispatchEvent(new Event('blur'));
+    select.dispatchEvent(new Event('invalid'));
+  };
+
+  it('a touched, empty required select inside the field shows no error of its own: no aria-invalid, the helper still shows', async () => {
+    const el = await mount({ required: '', message: 'Choose where we ship' }, SELECT);
+    await (ctl(el) as DsSelect).updateComplete;
+    expect(ctl(el).hasAttribute('in-field')).toBe(true);
+    touch(el);
+    await (ctl(el) as DsSelect).updateComplete;
+    expect(innerSelect(el).hasAttribute('aria-invalid')).toBe(false);
+    expect(root(el).querySelector('ds-icon')).toBeNull();
+    expect(messageEl(el)!.querySelector('.message-text')!.textContent).toBe('Choose where we ship');
+  });
+
+  it('when the form sets invalid and the message, the border state, the icon and the message appear together', async () => {
+    const el = await mount({ required: '', message: 'Choose where we ship' }, SELECT);
+    touch(el);
+    el.invalid = true;
+    el.message = 'Choose a country';
+    await el.updateComplete;
+    await (ctl(el) as DsSelect).updateComplete;
+    expect(innerSelect(el).getAttribute('aria-invalid')).toBe('true');
+    expect(root(el).querySelector('ds-icon.icon')).not.toBeNull();
+    expect(messageEl(el)!.querySelector('.message-text')!.textContent).toBe('Choose a country');
+    expect(innerSelect(el).getAttribute('aria-description')).toBe('Choose a country');
+  });
+
+  it('choosing a value clears them together once the form clears invalid', async () => {
+    const el = await mount({ required: '', invalid: '', message: 'Choose a country' }, SELECT);
+    await (ctl(el) as DsSelect).updateComplete;
+    el.invalid = false;
+    el.message = 'Choose where we ship';
+    await el.updateComplete;
+    await (ctl(el) as DsSelect).updateComplete;
+    expect(innerSelect(el).hasAttribute('aria-invalid')).toBe(false);
+    expect(root(el).querySelector('ds-icon')).toBeNull();
+  });
+});
+
+describe('field-cmp-8 / field-cmp-5 (wiring): nothing lands on the host as an attribute', () => {
+  it('a ds-select gets its name, description and required through properties, so the host is not a second named node', async () => {
+    const el = await mount({ label: 'Country', message: 'Hint', required: '' }, SELECT);
+    await (ctl(el) as DsSelect).updateComplete;
+    for (const name of ['aria-label', 'aria-description', 'aria-required']) expect(ctl(el).hasAttribute(name), name).toBe(false);
+    expect((ctl(el) as DsSelect).ariaLabel).toBe('Country');
+    expect((ctl(el) as DsSelect).ariaDescription).toBe('Hint');
+    expect(innerSelect(el).getAttribute('aria-label')).toBe('Country');
+  });
+
+  it('waits for a control that is not defined yet, then sets its own properties and no attribute', async () => {
+    const el = await mount({ label: 'Late' }, '<x-late-control></x-late-control>');
+    const late = ctl(el);
+    expect(late.hasAttribute('aria-label')).toBe(false);
+    class XLate extends HTMLElement {
+      ariaLabel: string | null = null;
+      ariaDescription: string | null = null;
+      ariaRequired: string | null = null;
+    }
+    customElements.define('x-late-control', XLate);
+    await tick();
+    expect((late as unknown as XLate).ariaLabel).toBe('Late');
+    expect(late.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('in-field is set on the control and put back when it leaves', async () => {
+    const el = await mount({}, '<input>');
+    const input = ctl(el);
+    expect(input.hasAttribute('in-field')).toBe(true);
+    el.removeChild(input);
+    await tick();
+    expect(input.hasAttribute('in-field')).toBe(false);
+  });
+});
+
 describe('field-a11y-9', () => {
   const cases: Array<[string, Record<string, string>, string]> = [
     ['default', {}, SELECT],

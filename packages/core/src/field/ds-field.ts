@@ -4,6 +4,10 @@ import '../icon/ds-icon.js';
 
 export type DsFieldSize = 'sm' | 'md' | 'lg';
 
+/** The ARIA attributes the field sets through the element's property rather than its attribute (see setAria). */
+const ARIA_PROPERTY = { 'aria-label': 'ariaLabel', 'aria-description': 'ariaDescription', 'aria-required': 'ariaRequired' } as const;
+type AriaAttribute = keyof typeof ARIA_PROPERTY;
+
 /**
  * `<ds-field>` — the wrapper that turns a bare control into a labelled form field: label, required marker, one
  * slotted control and one message line. It paints no box of its own: the background, border, padding, focus ring
@@ -140,8 +144,23 @@ export class DsField extends LitElement {
     return (this.for && candidates.find((element) => element.id === this.for)) || candidates[0] || null;
   }
 
+  /** What the attribute (or, for an ARIA string, the property) held before the field first set it. */
   private remember(name: string): void {
-    if (this.control && !this.wasSet.has(name)) this.wasSet.set(name, this.control.getAttribute(name));
+    if (!this.control || this.wasSet.has(name)) return;
+    this.wasSet.set(name, this.read(name));
+  }
+
+  private read(name: string): string | null {
+    const control = this.control as unknown as Record<string, string | null>;
+    const property = ARIA_PROPERTY[name as AriaAttribute];
+    return property && property in control ? control[property]! : this.control!.getAttribute(name);
+  }
+
+  private write(control: Element, name: string, value: string | null): void {
+    const property = ARIA_PROPERTY[name as AriaAttribute];
+    if (property && property in control) (control as unknown as Record<string, string | null>)[property] = value;
+    else if (value === null) control.removeAttribute(name);
+    else control.setAttribute(name, value);
   }
 
   private setText(name: string, value: string | null): void {
@@ -149,6 +168,17 @@ export class DsField extends LitElement {
     this.remember(name);
     if (value === null) control.removeAttribute(name);
     else if (control.getAttribute(name) !== value) control.setAttribute(name, value);
+  }
+
+  /**
+   * An ARIA string set through the element's property, not its attribute. On a native element the property reflects to
+   * the attribute, which is what it needs; on a `ds-*` control it is a plain property, so the host gets no attribute
+   * and therefore no accessible name or description of its own. Chromium exposed the host as a named group beside the
+   * real control when these were attributes, a second announcement of the same name and description.
+   */
+  private setAria(attribute: AriaAttribute, value: string | null): void {
+    this.remember(attribute);
+    this.write(this.control!, attribute, value);
   }
 
   private setFlag(name: string, on: boolean): void {
@@ -160,10 +190,7 @@ export class DsField extends LitElement {
   private release(): void {
     const control = this.control;
     if (control) {
-      for (const [name, value] of this.wasSet) {
-        if (value === null) control.removeAttribute(name);
-        else control.setAttribute(name, value);
-      }
+      for (const [name, value] of this.wasSet) this.write(control, name, value);
     }
     this.wasSet.clear();
     this.control = null;
@@ -177,12 +204,20 @@ export class DsField extends LitElement {
       this.control = next;
     }
     if (!this.control) return;
+    // A custom element that is not defined yet has only the native reflecting ARIA properties: wait for its own, so
+    // the name and description do not land on the host as attributes.
+    const tag = this.control.localName;
+    if (tag.includes('-') && !customElements.get(tag)) {
+      void customElements.whenDefined(tag).then(this.wire);
+      return;
+    }
     this.setText('size', this.size);
+    this.setFlag('in-field', true);
     this.setFlag('required', this.required);
-    this.setText('aria-required', this.required ? 'true' : null);
     this.setFlag('invalid', this.invalid);
-    this.setText('aria-label', this.label || null);
-    this.setText('aria-description', this.showMessage && this.message ? this.message : null);
+    this.setAria('aria-required', this.required ? 'true' : null);
+    this.setAria('aria-label', this.label || null);
+    this.setAria('aria-description', this.showMessage && this.message ? this.message : null);
   };
 
   /** A label is not a labelled control to the platform from inside a shadow root, so a click is relayed. */
