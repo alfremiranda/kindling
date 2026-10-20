@@ -46,7 +46,10 @@ import { Select } from '@ds/react';
   draws the list, so there is no custom listbox. The select emits <code>ds-change</code> (React:
   <code>onDsChange</code>) with <code>{'{ value }'}</code> when the user commits a different option; it bubbles and is
   composed. It is form-associated, so <code>name</code>, <code>value</code> and <code>required</code> take part in a
-  real form and a <code>&lt;label for&gt;</code> focuses it.
+  real form and a <code>&lt;label for&gt;</code> focuses it. <code>required</code> is enforced through the form (an empty
+  required select blocks submission) but its error shows only once the control has been left or a submit has failed, so it is
+  not reported invalid on page load; the native control carries <code>aria-required</code> and not the native
+  <code>required</code> attribute, because Chromium reports a natively required empty select as invalid from the start.
 </ds-doc-section>
 
 <ds-doc-section id="sizes" heading="Sizes">

@@ -8,6 +8,17 @@ export type DsSelectSize = 'sm' | 'md' | 'lg';
 /** Keys that would open the list or change the value of a native select. Blocked while disabled (R8). */
 const BLOCKED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ']);
 
+let missingMessage: string | undefined;
+/** The browser's own (localised) "choose an item" text, read from a detached required select; English as a fallback. */
+function valueMissingMessage(): string {
+  if (missingMessage === undefined) {
+    const probe = document.createElement('select');
+    probe.required = true;
+    missingMessage = probe.validationMessage || 'Choose an option.';
+  }
+  return missingMessage;
+}
+
 /**
  * `<ds-select>` — the styled native select control. Renders the control only: the visible label, helper text,
  * error message and required marker belong to `ds-field` (select.spec.json flags[field-dependency]).
@@ -25,7 +36,10 @@ const BLOCKED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
  * @attr {string} label - Placeholder text, shown until a value is chosen. Not the accessible name.
  * @attr {string} value - The selected option's value. `''` shows the placeholder.
  * @attr {string} name - Form field name.
- * @attr {boolean} required - The form is invalid until a value is chosen.
+ * @attr {boolean} required - The form is invalid until a value is chosen (reported through ElementInternals, so an
+ *   empty required select blocks submission). The error is shown only after the control has been touched or a submit
+ *   was attempted, and the native select carries `aria-required`, never the native `required` attribute: Chromium
+ *   reports a natively required empty select as invalid from page load.
  * @attr {boolean} disabled - Renders `aria-disabled="true"` on the control and keeps keyboard focus (R8).
  * @attr {boolean} invalid - Draws the error border and sets `aria-invalid="true"`. Set by `ds-field`.
  * @attr {string} aria-label - Accessible name, mirrored onto the native select. Set by `ds-field`.
@@ -266,6 +280,10 @@ export class DsSelect extends LitElement {
   @state()
   private labelText = '';
 
+  /** The user has blurred or changed the control, or a form tried to submit with it empty: the earliest an error shows. */
+  @state()
+  private interacted = false;
+
   private readonly internals = this.attachInternals();
   private defaultValue = '';
   private optionObserver?: MutationObserver;
@@ -281,13 +299,24 @@ export class DsSelect extends LitElement {
     this.mirrorOptions();
     this.optionObserver = new MutationObserver(() => this.mirrorOptions());
     this.optionObserver.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['value', 'disabled', 'label', 'selected', 'hidden'] });
+    // A form that cannot submit fires `invalid` at the control: that is a submit attempt.
+    this.addEventListener('invalid', this.handleInvalid);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.optionObserver?.disconnect();
     this.labelObserver?.disconnect();
+    this.removeEventListener('invalid', this.handleInvalid);
   }
+
+  private handleInvalid = (): void => {
+    this.interacted = true;
+  };
+
+  private handleBlur = (): void => {
+    this.interacted = true;
+  };
 
   /** Copy the host's option / optgroup children into the native select. */
   private mirrorOptions(): void {
@@ -327,6 +356,7 @@ export class DsSelect extends LitElement {
       this.syncControlState();
       return;
     }
+    this.interacted = true;
     if (select.value === this.value) return;
     this.value = select.value;
     this.syncControlState();
@@ -365,11 +395,12 @@ export class DsSelect extends LitElement {
     const filled = select.selectedIndex >= 0 && select.value !== '';
     select.classList.toggle('is-filled', filled);
     this.internals.setFormValue(this.disabled ? null : filled ? select.value : '');
-    if (this.required && !filled) this.internals.setValidity({ valueMissing: true }, select.validationMessage || 'Choose an option.', select);
+    if (this.required && !filled) this.internals.setValidity({ valueMissing: true }, valueMissingMessage(), select);
     else this.internals.setValidity({});
   }
 
   formResetCallback(): void {
+    this.interacted = false;
     this.value = this.defaultValue;
   }
 
@@ -397,15 +428,15 @@ export class DsSelect extends LitElement {
       <select
         part="root value"
         name=${ifDefined(this.name || undefined)}
-        ?required=${this.required}
         aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
-        aria-invalid=${ifDefined(this.invalid ? 'true' : undefined)}
+        aria-invalid=${ifDefined(this.invalid || (this.required && this.interacted && !this.value) ? 'true' : undefined)}
         aria-label=${ifDefined(this.accessibleName)}
         aria-description=${ifDefined(this.ariaDescription || undefined)}
-        aria-required=${ifDefined(this.ariaRequired || undefined)}
+        aria-required=${ifDefined(this.required || this.ariaRequired === 'true' ? 'true' : undefined)}
         @change=${this.handleChange}
         @input=${this.handleInput}
         @keydown=${this.handleKeydown}
+        @blur=${this.handleBlur}
         @mousedown=${this.handleMousedown}
       >
         <option value="" disabled hidden>${this.label}</option>

@@ -949,7 +949,7 @@
       "section": "accessibility",
       "id": "select-a11y-2",
       "source": "a11y.states · SC 4.1.2",
-      "hint": "disabled → aria-disabled=true; invalid → aria-invalid=true and aria-describedby the ds-field message"
+      "hint": "disabled → aria-disabled=true; invalid → aria-invalid=true (a required empty select once touched or after a failed submit); aria-description and aria-required from ds-field are mirrored onto the native select"
     },
     {
       "section": "accessibility",
@@ -1063,7 +1063,7 @@
       "section": "composition",
       "id": "select-cmp-8",
       "source": "layer · flags[field-dependency]",
-      "hint": "Not applicable yet — ds-field, the parent this is designed for, is not built; revisit when it exists"
+      "hint": "a ds-select in a ds-field is named, described, marked required and enforced; the criteria live with the field (field-cmp-7)"
     }
   ]
 }

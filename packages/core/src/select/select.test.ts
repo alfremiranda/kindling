@@ -854,8 +854,17 @@ describe('form association (wiring)', () => {
     expect(el.value).toBe('br');
   });
 
-  it('forwards required to the native control so its own validation message can be used', async () => {
-    expect(inner(await mount({ required: '' })).required).toBe(true);
+  it('required marks the native select aria-required and never makes it natively required', async () => {
+    const el = await mount({ required: '' });
+    expect(inner(el).getAttribute('aria-required')).toBe('true');
+    expect(inner(el).required).toBe(false);
+    expect(inner(await mount()).hasAttribute('aria-required')).toBe(false);
+  });
+
+  it('the value-missing message is the browser\'s own text or the fallback, never empty', async () => {
+    const el = await mount({ required: '' });
+    expect(typeof internals(el).validity?.message).toBe('string');
+    expect(internals(el).validity!.message!.length).toBeGreaterThan(0);
   });
 });
 
@@ -888,5 +897,66 @@ describe('aria-description (set by ds-field)', () => {
     el.removeAttribute('aria-description');
     await el.updateComplete;
     expect(inner(el).hasAttribute('aria-description')).toBe(false);
+  });
+});
+
+// required is enforced through ElementInternals, but the error is shown only after the control is touched or a submit fails
+describe('required: shown only after interaction', () => {
+  const blur = (el: DsSelect) => inner(el).dispatchEvent(new Event('blur'));
+
+  it('a pristine required select is invalid to the form but not marked aria-invalid', async () => {
+    const el = await mount({ required: '' });
+    expect(internals(el).validity?.flags).toEqual({ valueMissing: true });
+    expect(inner(el).hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('is marked aria-invalid once the control has been blurred empty', async () => {
+    const el = await mount({ required: '' });
+    blur(el);
+    await el.updateComplete;
+    expect(inner(el).getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('is marked aria-invalid when a form reports the failed submit (the invalid event)', async () => {
+    const el = await mount({ required: '' });
+    el.dispatchEvent(new Event('invalid'));
+    await el.updateComplete;
+    expect(inner(el).getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('clears when a value is chosen, and comes back if the value is emptied again', async () => {
+    const el = await mount({ required: '' });
+    blur(el);
+    inner(el).value = 'br';
+    inner(el).dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+    expect(inner(el).hasAttribute('aria-invalid')).toBe(false);
+    expect(internals(el).validity?.flags).toEqual({});
+    el.value = '';
+    await el.updateComplete;
+    expect(inner(el).getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('a form reset puts it back to pristine', async () => {
+    const el = await mount({ required: '' });
+    blur(el);
+    await el.updateComplete;
+    el.formResetCallback();
+    await el.updateComplete;
+    expect(inner(el).hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('a select that is not required never shows it, and the invalid property still wins', async () => {
+    const plain = await mount();
+    blur(plain);
+    plain.dispatchEvent(new Event('invalid'));
+    await plain.updateComplete;
+    expect(inner(plain).hasAttribute('aria-invalid')).toBe(false);
+    const flagged = await mount({ invalid: '' });
+    expect(inner(flagged).getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('the error border follows aria-invalid, so it shows with it and not before', () => {
+    expect(rule("select[aria-invalid='true']")).toContain('--_bd: var(--ds-select-border-error)');
   });
 });

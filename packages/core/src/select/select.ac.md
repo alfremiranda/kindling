@@ -34,7 +34,7 @@ criteria:
   - { id: select-rsp-1, section: responsive, title: "no per-device differences", given: "n/a", when: "n/a", then: "Not applicable — no per-device differences are documented", source: "responsive", testable: false, manual: "Not applicable — the block documents no per-device differences; the only device-dependent rule is the hit-area extender, covered by select-rsp-2.", stories: ["Overview"], notApplicable: true }
   - { id: select-rsp-2, section: responsive, title: "hit area reaches the touch target", given: "tablet or mobile, size = sm or md", when: "the select is rendered", then: "a transparent extender lifts the hit area to `size/touch/target` while the visual size stays `size/component/<size>`; lg needs none", source: "a11y.targetSize · 05 F28", testable: true, stories: ["Small", "Medium"], wcag: ["2.5.8"] }
   - { id: select-a11y-1, section: accessibility, title: "role and accessible name", given: "a select with a label association or an `aria-label`", when: "it is rendered", then: "the role is combobox from a native `<select>` with no role attribute; the name comes from `aria-label` or, when there is none, from the associated `<label for>` text (a label alone does not reach a select inside a shadow root, so its text is copied onto the control)", source: "a11y.role · a11y.accessibleName · SC 4.1.2", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
-  - { id: select-a11y-2, section: accessibility, title: "ARIA states", given: "`disabled`, then `invalid`", when: "the select is rendered", then: "`aria-disabled=\"true\"` reflects disabled and `aria-invalid=\"true\"` reflects invalid; `aria-describedby` for the message is set by ds-field, which cannot cross the shadow boundary from here", source: "a11y.states · SC 4.1.2", testable: true, stories: ["Disabled", "Error"], wcag: ["4.1.2"] }
+  - { id: select-a11y-2, section: accessibility, title: "ARIA states", given: "`disabled`, then `invalid`", when: "the select is rendered", then: "`aria-disabled=\"true\"` reflects disabled and `aria-invalid=\"true\"` reflects invalid (and, for a required select, an empty one once it has been touched or a submit failed); `aria-description` and `aria-required` set on the host by ds-field are mirrored onto the native select, because an id reference cannot cross the shadow boundary", source: "a11y.states · SC 4.1.2", testable: true, stories: ["Disabled", "Error"], wcag: ["4.1.2"] }
   - { id: select-a11y-3, section: accessibility, title: "contrast in every state", given: "mode ∈ {light, dark}, every state except disabled", when: "the select is rendered", then: "the value text is ≥ 4.5:1 against the fill (placeholder and filled) and the visible border is ≥ 3:1 (default, hover, focus, error)", source: "tokens · SC 1.4.3 · SC 1.4.11", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"], parameters: {"mode": ["light", "dark"]} }
   - { id: select-a11y-4, section: accessibility, title: "focus ring contrast", given: "mode ∈ {light, dark}, keyboard focus", when: "the select is focused", then: "the ring is `size/border/focus` in `color/action/primary/focus`, offset by a gap of the same width, and is ≥ 3:1 against `background/default`, `background/subtle` and `background/muted`", source: "a11y.focus.ring · 05 F13a · SC 2.4.7 · SC 2.4.11", testable: true, stories: ["Focus"], wcag: ["2.4.7", "2.4.11"], parameters: {"mode": ["light", "dark"]} }
   - { id: select-a11y-5, section: accessibility, title: "target size", given: "every size, every device", when: "the select is rendered", then: "the target is at least 24×24 CSS px", source: "a11y.targetSize · SC 2.5.8", testable: true, stories: ["Small", "Medium", "Large"], wcag: ["2.5.8"] }
@@ -53,7 +53,7 @@ criteria:
   - { id: select-cmp-5, section: composition, title: "disabled behaviour", given: "`disabled` is true", when: "the select is focused and activated", then: "it keeps keyboard focus, blocks opening and changing, and shows `select/foreground/disabled` on the muted fill", source: "behavior[3]", testable: true, stories: ["Disabled"] }
   - { id: select-cmp-6, section: composition, title: "error is set from outside", given: "`invalid` is set by a parent", when: "the select is rendered", then: "the error border and `aria-invalid` follow the property; colour is never the only channel (the message is ds-field's)", source: "behavior[4]", testable: true, stories: ["Error"], wcag: ["1.4.1"] }
   - { id: select-cmp-7, section: composition, title: "no intrinsic width", given: "the select in containers of different widths", when: "the select is rendered", then: "the control fills its container and has no width prop; the fixed 240 px drawn in Figma is a drawing convenience, not a spec", source: "behavior[5]", testable: true, stories: ["Medium"] }
-  - { id: select-cmp-8, section: composition, title: "no parent component yet", given: "n/a", when: "n/a", then: "Not applicable yet — ds-field, the parent this is designed for, is not built", source: "layer · flags[field-dependency]", testable: false, manual: "Not applicable yet — ds-field is not built; revisit when it exists.", stories: ["Overview"], notApplicable: true }
+  - { id: select-cmp-8, section: composition, title: "named, described and enforced inside ds-field", given: "a `ds-select` in a `ds-field`", when: "the field is rendered", then: "the select's accessible name is the field's label, its description is the field's message, it is marked required and exposes invalid while the field is, and an empty required one blocks its form", source: "layer · flags[field-dependency]", testable: false, manual: "Storybook › Atoms/Field › Playground, Required and Error. The criteria live with the field (field-cmp-7) and verify-field-browser.mjs asserts them in Chromium with a real ds-select; select.test.ts asserts the attributes the select mirrors and the required gating.", stories: ["Overview"] }
 ---
 
 ### select-bld-1 — renders every matrix cell from tokens
@@ -304,7 +304,7 @@ Then the role is combobox from a native `<select>` with no role attribute; the n
 ### select-a11y-2 — ARIA states
 Given `disabled`, then `invalid`
 When the select is rendered
-Then `aria-disabled="true"` reflects disabled and `aria-invalid="true"` reflects invalid; `aria-describedby` for the message is set by ds-field, which cannot cross the shadow boundary from here
+Then `aria-disabled="true"` reflects disabled and `aria-invalid="true"` reflects invalid (and, for a required select, an empty one once it has been touched or a submit failed); `aria-description` and `aria-required` set on the host by ds-field are mirrored onto the native select, because an id reference cannot cross the shadow boundary
 - source: a11y.states · SC 4.1.2
 - testable: true
 - stories: [Disabled, Error]
@@ -343,7 +343,7 @@ When the select is rendered
 Then a second channel exists: `aria-invalid="true"` is exposed; the visible message is ds-field's
 - source: behavior[4] · SC 1.4.1
 - testable: false
-- manual: The visible message belongs to ds-field, which is not built yet, so a colour-independent cue cannot be checked end to end here. What this component owns, `aria-invalid="true"`, is asserted by select-a11y-2. Revisit when ds-field exists.
+- manual: The visible message belongs to ds-field. What this component owns, `aria-invalid="true"`, is asserted by select-a11y-2, and field-a11y-7 asserts the icon and text that ds-field adds beside it.
 - stories: [Error]
 - wcag: 1.4.1
 
@@ -467,11 +467,11 @@ Then the control fills its container and has no width prop; the fixed 240 px dra
 - testable: true
 - stories: [Medium]
 
-### select-cmp-8 — no parent component yet
-Given n/a
-When n/a
-Then Not applicable yet — ds-field, the parent this is designed for, is not built
+### select-cmp-8 — named, described and enforced inside ds-field
+Given a `ds-select` in a `ds-field`
+When the field is rendered
+Then the select's accessible name is the field's label, its description is the field's message, it is marked required and exposes invalid while the field is, and an empty required one blocks its form
 - source: layer · flags[field-dependency]
 - testable: false
-- manual: Not applicable yet — ds-field is not built; revisit when it exists.
+- manual: Storybook › Atoms/Field › Playground, Required and Error. The criteria live with the field (field-cmp-7) and verify-field-browser.mjs asserts them in Chromium with a real ds-select; select.test.ts asserts the attributes the select mirrors and the required gating.
 - stories: [Overview]

@@ -1,3 +1,23 @@
+## 2026-10-20 · v0.1.2 · required is enforced through the form and its error is shown only after interaction
+
+<!-- {"id":"select-log-5","date":"2026-10-20","version":"0.1.2","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"214:1255","stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"an empty required select is invalid to the form (ElementInternals value-missing) but is marked aria-invalid, with the error border, only once it has been blurred or changed or a submit has failed, so it is never reported invalid on page load; the designer's ruling for ds-field"},{"kind":"tradeoff","status":"unreviewed","summary":"the native select no longer carries the native required attribute and carries aria-required instead: Chromium reports a natively required empty select as invalid from page load (checked against plain native controls); validation is unchanged because it already ran through ElementInternals, and the validation message is read from a detached required select so it stays the browser's own localised text, with English as the fallback"},{"kind":"tradeoff","status":"unreviewed","summary":"select-cmp-8, select-a11y-2 and the manual note of select-a11y-6 were rewritten in select.ac.md and the two hints in select.spec.json by hand, at the designer's instruction, because they described a ds-field that did not exist; select.spec.json's a11y.accessibleName still says the name comes from ds-field's label for, which is the Figma block's wording and is left for the next Read"}],"open":["select.spec.json's a11y.accessibleName and states still describe label[for] and aria-describedby, the Figma block's old wording; correct at the next Read"]} -->
+
+**What changed.** `ds-select`'s `required` is enforced through the form as before (value-missing reported through ElementInternals, so an empty required select blocks submission and takes focus on a failed submit), but the native `required` attribute is gone from the inner select, which now carries `aria-required`. The control tracks whether it has been interacted with (blurred, changed, or a form reported the failed submit through the `invalid` event) and shows its error (`aria-invalid` and the error border) only then; a form reset puts it back. Seven new unit tests and a replaced one (128 in all); the Select browser battery is unchanged and passes (55/55). Three acceptance criteria and two spec hints that described a parent that did not exist now describe `ds-field`.
+
+**Why.** The designer ruled that `ds-field`'s `required` must enforce, and that nobody should hear "invalid" on page load. Chromium reports a natively required empty select as invalid from the start, so the native attribute had to go, and the gating had to move into the control.
+
+**Look at.** `packages/core/src/select/ds-select.ts` (`interacted`, `handleBlur`, `handleInvalid`, the two attributes in `render()`); the Field *Required* story shows it in a form.
+
+**Decisions I made.** See the `decisions` array. The first is the designer's ruling; the other two are mine and *unreviewed*.
+
+**Tokens.** None.
+
+**QA.** pass-with-improvements, unchanged: 128 unit tests and the 55-check Chromium battery, both green; the Field battery asserts it end to end with a real form.
+
+**Open.** See the `open` array.
+
+---
+
 ## 2026-10-20 · v0.1.1 · aria-description and aria-required are mirrored onto the native select
 
 <!-- {"id":"select-log-4","date":"2026-10-20","version":"0.1.1","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"214:1255","stories":[],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"ds-select mirrors aria-description and aria-required from the host onto its native select, as it already did aria-label, so ds-field can describe and mark it: an attribute on the host does not reach the element that has the role, and an id reference from outside cannot enter the select's shadow root; aria-required does not take part in form validation, unlike the existing required property"},{"kind":"tradeoff","status":"unreviewed","summary":"neither attribute is added to select.spec.json props, as aria-label is not: they are global ARIA attributes set by a parent, not part of the Figma component's API"}],"open":["select.spec.json's select-cmp-8 ('no parent component yet') and select-a11y-2 (which says ds-field sets aria-describedby) are out of date now that ds-field exists; revisit at the next Read"]} -->
