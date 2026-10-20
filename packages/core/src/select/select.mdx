@@ -49,7 +49,12 @@ import { Select } from '@ds/react';
   real form and a <code>&lt;label for&gt;</code> focuses it. <code>required</code> is enforced through the form (an empty
   required select blocks submission) but its error shows only once the control has been left or a submit has failed, so it is
   not reported invalid on page load; the native control carries <code>aria-required</code> and not the native
-  <code>required</code> attribute, because Chromium reports a natively required empty select as invalid from the start.
+  <code>required</code> attribute, because Chromium reports a natively required empty select as invalid from the start. Inside a
+  <code>ds-field</code> (which sets <code>in-field</code>) the select never shows an error of its own: the field owns the error
+  state, so the border, the icon and the message appear together when the form sets <code>invalid</code>. The host element
+  never reports itself invalid (<code>ElementInternals.ariaInvalid</code>): the state lives on the native select, so a screen
+  reader is not told twice. Name a standalone select with a <code>&lt;label for&gt;</code> or <code>ds-field</code>, not with an
+  <code>aria-label</code> attribute on the host, which Chromium also exposes as a second named node.
 </ds-doc-section>
 
 <ds-doc-section id="sizes" heading="Sizes">

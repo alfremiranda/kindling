@@ -18,13 +18,14 @@ import axe from 'axe-core';
 
 // happy-dom has no ElementInternals. The stub keeps what the component sends so the wiring can be asserted;
 // `labels` follows `<label for>` the way the platform does for a form-associated element.
-type InternalsRecord = { value: unknown; validity: { flags: Record<string, boolean>; message?: string; anchor?: Element } | undefined };
+type InternalsRecord = { ariaInvalid?: string | null; value: unknown; validity: { flags: Record<string, boolean>; message?: string; anchor?: Element } | undefined };
 const internalsOf = new WeakMap<HTMLElement, InternalsRecord>();
 (HTMLElement.prototype as unknown as { attachInternals: () => unknown }).attachInternals = function (this: HTMLElement) {
   const host = this;
   const record: InternalsRecord = { value: undefined, validity: undefined };
   internalsOf.set(host, record);
   return {
+    set ariaInvalid(v: string | null) { record.ariaInvalid = v; },
     setFormValue: (v: unknown) => { record.value = v; },
     setValidity: (flags: Record<string, boolean>, message?: string, anchor?: Element) => { record.validity = { flags, message, anchor }; },
     get labels() {
@@ -958,5 +959,59 @@ describe('required: shown only after interaction', () => {
 
   it('the error border follows aria-invalid, so it shows with it and not before', () => {
     expect(rule("select[aria-invalid='true']")).toContain('--_bd: var(--ds-select-border-error)');
+  });
+});
+
+// The host is a wrapper: the state that matters lives on the native select
+describe('the host never exposes validity', () => {
+  it('says through ElementInternals that the host is not invalid, even while the form is blocked', async () => {
+    const el = await mount({ required: '' });
+    expect(internals(el).validity?.flags).toEqual({ valueMissing: true });
+    expect(internals(el).ariaInvalid).toBe('false');
+  });
+
+  it('puts no ARIA attribute on the host itself when named through the properties', async () => {
+    const el = await mount();
+    el.ariaLabel = 'Country';
+    el.ariaDescription = 'Hint';
+    el.ariaRequired = 'true';
+    await el.updateComplete;
+    expect(inner(el).getAttribute('aria-label')).toBe('Country');
+    expect(inner(el).getAttribute('aria-description')).toBe('Hint');
+    expect(inner(el).getAttribute('aria-required')).toBe('true');
+    for (const name of ['aria-label', 'aria-description', 'aria-required']) expect(el.hasAttribute(name), name).toBe(false);
+  });
+});
+
+// Inside a field the field owns the error state: the select shows one only when `invalid` is set
+describe('in-field: no error of its own', () => {
+  const touch = (el: DsSelect) => {
+    inner(el).dispatchEvent(new Event('blur'));
+    el.dispatchEvent(new Event('invalid'));
+  };
+
+  it('a touched or failed-submit empty required select shows no aria-invalid inside a field', async () => {
+    const el = await mount({ required: '', 'in-field': '' });
+    touch(el);
+    await el.updateComplete;
+    expect(inner(el).hasAttribute('aria-invalid')).toBe(false);
+    expect(internals(el).validity?.flags).toEqual({ valueMissing: true });
+  });
+
+  it('the invalid property still shows the error there, so the field can set it', async () => {
+    const el = await mount({ required: '', 'in-field': '' });
+    el.invalid = true;
+    await el.updateComplete;
+    expect(inner(el).getAttribute('aria-invalid')).toBe('true');
+    el.invalid = false;
+    await el.updateComplete;
+    expect(inner(el).hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('the same select outside a field still shows its own error after a touch', async () => {
+    const el = await mount({ required: '' });
+    touch(el);
+    await el.updateComplete;
+    expect(inner(el).getAttribute('aria-invalid')).toBe('true');
   });
 });

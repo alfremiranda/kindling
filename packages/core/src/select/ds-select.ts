@@ -42,6 +42,7 @@ function valueMissingMessage(): string {
  *   reports a natively required empty select as invalid from page load.
  * @attr {boolean} disabled - Renders `aria-disabled="true"` on the control and keeps keyboard focus (R8).
  * @attr {boolean} invalid - Draws the error border and sets `aria-invalid="true"`. Set by `ds-field`.
+ * @attr {boolean} in-field - Set by `ds-field`: the field owns the error state, so the select never shows one from being touched.
  * @attr {string} aria-label - Accessible name, mirrored onto the native select. Set by `ds-field`.
  * @attr {string} aria-description - Accessible description, mirrored onto the native select. Set by `ds-field`.
  * @attr {string} aria-required - `"true"` marks the control required for assistive technology, without native validation. Set by `ds-field`.
@@ -280,6 +281,14 @@ export class DsSelect extends LitElement {
   @state()
   private labelText = '';
 
+  /**
+   * Set by `ds-field` on the control it wraps: the field owns the error state, so the select shows an error only when
+   * `invalid` is set (by the form, after a failed submit) and never from being touched. A standalone select keeps
+   * showing its own after a blur, a change or a failed submit.
+   */
+  @property({ type: Boolean, attribute: 'in-field' })
+  inField = false;
+
   /** The user has blurred or changed the control, or a form tried to submit with it empty: the earliest an error shows. */
   @state()
   private interacted = false;
@@ -288,6 +297,15 @@ export class DsSelect extends LitElement {
   private defaultValue = '';
   private optionObserver?: MutationObserver;
   private labelObserver?: MutationObserver;
+
+  constructor() {
+    super();
+    // An empty required select is invalid to the form (ElementInternals, so it blocks submission), and Chromium exposes
+    // that on the host as an invalid generic node next to the real combobox: a second announcement, "invalid data", on
+    // load. Default ARIA through ElementInternals says the host is not invalid without a DOM attribute and without
+    // touching the validity; the state that matters lives on the native select (`aria-invalid`).
+    this.internals.ariaInvalid = 'false';
+  }
 
   private get control(): HTMLSelectElement | null {
     return this.renderRoot?.querySelector('select') ?? null;
@@ -429,7 +447,7 @@ export class DsSelect extends LitElement {
         part="root value"
         name=${ifDefined(this.name || undefined)}
         aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
-        aria-invalid=${ifDefined(this.invalid || (this.required && this.interacted && !this.value) ? 'true' : undefined)}
+        aria-invalid=${ifDefined(this.invalid || (!this.inField && this.required && this.interacted && !this.value) ? 'true' : undefined)}
         aria-label=${ifDefined(this.accessibleName)}
         aria-description=${ifDefined(this.ariaDescription || undefined)}
         aria-required=${ifDefined(this.required || this.ariaRequired === 'true' ? 'true' : undefined)}

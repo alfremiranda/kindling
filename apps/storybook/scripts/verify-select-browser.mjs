@@ -298,6 +298,20 @@ await fixture(`<label id="lab" for="n1">Shipping country</label><ds-select id="n
   check('the chevron is decorative: aria-hidden, no pointer events', chev.hidden === 'true' && chev.pe === 'none', JSON.stringify(chev));
 }
 
+// ---- 7b. required: blocks its form, but is not exposed as invalid until it has been touched or a submit fails --------
+await fixture(`<form id="rf"><ds-select id="rq" required aria-label="Country" label="Choose a country">${OPTIONS}</ds-select></form>`);
+{
+  const cdp = await ctx.newCDPSession(page);
+  // Every node, not only the combobox: the host is exposed too, and Chromium reports a form-associated element whose
+  // validity is value-missing as invalid on the host unless it says otherwise (ElementInternals.ariaInvalid).
+  const invalidNodes = async () => (await cdp.send('Accessibility.getFullAXTree')).nodes.filter((n) => !n.ignored && (n.properties ?? []).some((p) => p.name === 'invalid' && p.value?.value === 'true')).map((n) => n.role?.value);
+  const onLoad = await invalidNodes();
+  const blocked = await page.evaluate(() => { const f = document.getElementById('rf'); let n = 0; f.addEventListener('submit', (e) => { e.preventDefault(); n++; }); f.requestSubmit(); return { submits: n, valid: f.checkValidity(), host: document.getElementById('rq').internals?.validity?.valueMissing }; });
+  await page.waitForTimeout(200);
+  const afterAttempt = await invalidNodes();
+  check('a required select blocks its form, and no node is exposed as invalid on load; after a failed submit only the native select is', onLoad.length === 0 && blocked.submits === 0 && blocked.valid === false && afterAttempt.length === 1 && afterAttempt[0] === 'combobox', JSON.stringify({ onLoad, blocked, afterAttempt }));
+}
+
 // ---- 8. F28 hit-area extender at three widths ---------------------------------------------------------------------
 for (const width of [390, 800, 1400]) {
   await fixture(['sm', 'md', 'lg'].map((s) => `<div style="margin: 24px 0;"><ds-select aria-label="${s}" size="${s}" data-s="${s}">${OPTIONS}</ds-select></div>`).join(''), 'light', width);

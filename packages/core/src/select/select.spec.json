@@ -949,7 +949,7 @@
       "section": "accessibility",
       "id": "select-a11y-2",
       "source": "a11y.states · SC 4.1.2",
-      "hint": "disabled → aria-disabled=true; invalid → aria-invalid=true (a required empty select once touched or after a failed submit); aria-description and aria-required from ds-field are mirrored onto the native select"
+      "hint": "disabled → aria-disabled=true; invalid → aria-invalid=true (a standalone required empty select once touched or after a failed submit; inside a ds-field only when the field sets invalid); aria-description and aria-required from ds-field are mirrored onto the native select"
     },
     {
       "section": "accessibility",
