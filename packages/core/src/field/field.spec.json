@@ -10,7 +10,7 @@
     "node": "246:1628",
     "frame": "253:1564",
     "version": "0.1.0",
-    "readAt": "2026-10-20T21:14:21Z"
+    "readAt": "2026-10-20T22:28:46Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -387,6 +387,7 @@
     "renders a label part, the slotted control, and one message node, all with the control kept in light DOM",
     "names and describes the control through its public API (aria-label, aria-description); a click on the label relays focus to the control",
     "helper and error share the message node; invalid swaps the colour token and reveals the icon",
+    "inside a Field the control shows no error styling of its own: the field owns the error state, so border, icon and message appear together, set by the form after a failed submit (colour is never the only cue, WCAG 1.4.1)",
     "the label keeps field/label/foreground when the control is disabled: it is still the accessible name",
     "the field paints no background, border or padding; every box belongs to the control",
     "size is forwarded to the control and switches the label text style at sm"
@@ -470,6 +471,10 @@
       "kind": "composition"
     },
     {
+      "name": "Form Submit",
+      "kind": "composition"
+    },
+    {
       "name": "Overview",
       "kind": "overview"
     }
@@ -502,7 +507,7 @@
     {
       "section": "building",
       "id": "field-bld-5",
-      "source": "behavior[4] · 02 · Anatomy",
+      "source": "behavior[5] · 02 · Anatomy",
       "hint": "the field paints no background, border or padding; every box belongs to the control"
     },
     {
@@ -544,13 +549,13 @@
     {
       "section": "interaction",
       "id": "field-int-6",
-      "source": "behavior[3] · flags[label-on-disabled]",
+      "source": "behavior[4] · flags[label-on-disabled]",
       "hint": "the label is not dimmed when the control is disabled: it is still the accessible name"
     },
     {
       "section": "interaction",
       "id": "field-int-7",
-      "source": "props[size] · behavior[5]",
+      "source": "props[size] · behavior[6]",
       "hint": "size is forwarded to the control and switches the label text style at sm"
     },
     {
@@ -562,8 +567,14 @@
     {
       "section": "interaction",
       "id": "field-int-9",
-      "source": "props[required] · a11y.states · SC 3.3.1",
-      "hint": "value-missing is reported through ElementInternals and shown only after a submit attempt or once the control is touched"
+      "source": "props[required] · behavior[3] · a11y.states · SC 3.3.1",
+      "hint": "value-missing is reported through ElementInternals; the form, after a failed submit, sets invalid and message and the control takes focus"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-10",
+      "source": "behavior[3] · a11y.states · SC 1.4.1",
+      "hint": "inside a Field the control shows no error styling of its own: the field owns the error state, so border, icon and message appear together"
     },
     {
       "section": "transition",
@@ -650,6 +661,12 @@
       "hint": "a newly shown error is not announced by the field; the form announces it"
     },
     {
+      "section": "accessibility",
+      "id": "field-a11y-13",
+      "source": "behavior[1] · behavior[3] · a11y.states · SC 4.1.2 · SC 3.3.1",
+      "hint": "the control is announced once, with its name and description, and is not invalid until the form says so"
+    },
+    {
       "section": "content",
       "id": "field-cnt-1",
       "source": "content.note · 07 C-a",
@@ -708,6 +725,12 @@
       "id": "field-cmp-7",
       "source": "behavior[1] · a11y.states",
       "hint": "a real ds-select slotted in the field is named, described, flagged and enforced through the browser"
+    },
+    {
+      "section": "composition",
+      "id": "field-cmp-8",
+      "source": "slots[default] · behavior[1] · flags[shadow-wiring]",
+      "hint": "the control is named and described once: on its native element, not also on its host"
     }
   ]
 }
