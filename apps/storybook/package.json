@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "storybook dev -p 6006",
     "build": "storybook build",
-    "test": "storybook build --quiet -o storybook-static && start-server-and-test \"http-server storybook-static -p 6007 -s\" http://127.0.0.1:6007 \"test-storybook --url http://127.0.0.1:6007 --ci; s1=\\$?; node scripts/verify-story-runtime.mjs; s2=\\$?; node scripts/verify-button-browser.mjs; s3=\\$?; node scripts/verify-select-browser.mjs; s4=\\$?; m=\\$s1; for s in \\$s2 \\$s3 \\$s4; do [ \\$s -gt \\$m ] && m=\\$s; done; exit \\$m\"",
+    "test": "storybook build --quiet -o storybook-static && start-server-and-test \"http-server storybook-static -p 6007 -s\" http://127.0.0.1:6007 \"test-storybook --url http://127.0.0.1:6007 --ci; s1=\\$?; node scripts/verify-story-runtime.mjs; s2=\\$?; node scripts/verify-button-browser.mjs; s3=\\$?; node scripts/verify-select-browser.mjs; s4=\\$?; node scripts/verify-field-browser.mjs; s5=\\$?; m=\\$s1; for s in \\$s2 \\$s3 \\$s4 \\$s5; do [ \\$s -gt \\$m ] && m=\\$s; done; exit \\$m\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo 'lint: Phase 4' && exit 0"
   },
