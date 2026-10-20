@@ -80,6 +80,19 @@ const ax = async () => {
     .map((n) => ({ name: n.name?.value ?? '', desc: n.description?.value ?? '', props: Object.fromEntries((n.properties ?? []).map((p) => [p.name, p.value?.value])) }));
 };
 
+/**
+ * Every node the browser exposes from the page root down, not only the combobox: a second node (the control's host)
+ * once announced the same name and description as a "group", and said "invalid data" on load, and a check on the native
+ * select alone never saw it. Text and option nodes are left out; what is left is what a screen reader can land on.
+ */
+const fullTree = async () => {
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  return nodes
+    .filter((n) => !n.ignored && !['StaticText', 'InlineTextBox', 'LineBreak', 'LabelText', 'option', 'MenuListPopup', 'RootWebArea'].includes(n.role?.value))
+    .map((n) => ({ role: n.role?.value, name: n.name?.value ?? '', desc: n.description?.value ?? '', props: Object.fromEntries((n.properties ?? []).map((p) => [p.name, p.value?.value])) }));
+};
+const summarise = (t) => JSON.stringify(t.filter((n) => n.name || n.desc || n.props.invalid === 'true').map((n) => `${n.role}|${n.name}|${n.desc}|invalid=${n.props.invalid}`));
+
 // ---- 1. computed colours = tokens, both modes ---------------------------------------------------------------------
 for (const theme of ['light', 'dark']) {
   await fixture('', theme);
@@ -152,34 +165,82 @@ await page.waitForTimeout(60);
 tree = (await ax())[0];
 check('a11y tree: editing the label updates the name', tree?.name === 'Billing country', JSON.stringify(tree));
 
-// ---- 2b. required is enforced; its error shows only after a submit attempt or a touch ---------------------------------
-await fixture(`<form id="f"><ds-field label="Country" required>${SELECT}</ds-field><button id="go" type="submit">Go</button></form>`);
-const sel = () => page.evaluate(() => { const s = document.querySelector('ds-select'); return { host: s.hasAttribute('required'), aria: s.shadowRoot.querySelector('select').getAttribute('aria-required'), inv: s.shadowRoot.querySelector('select').getAttribute('aria-invalid'), focused: document.activeElement === s && s.shadowRoot.activeElement?.tagName === 'SELECT', native: s.shadowRoot.querySelector('select').required }; });
+// ---- 2b. the tree from the field host down: one named node, nothing invalid before the form says so ----------------
+await fixture(`<ds-field label="Country" message="Choose where we ship your order." required>${SELECT}</ds-field>`);
+let full = await fullTree();
+const named = full.filter((n) => n.name === 'Country'), described = full.filter((n) => n.desc === 'Choose where we ship your order.');
+check('the full tree has exactly one node named by the label and one described by the message, and it is the select (no host group)',
+  named.length === 1 && named[0].role === 'combobox' && described.length === 1 && described[0].role === 'combobox', summarise(full));
+check('no node is exposed as invalid on load, host included', !full.some((n) => n.props.invalid === 'true'), summarise(full));
+const hostAttrs = await page.evaluate(() => { const s = document.querySelector('ds-select'); return ['aria-label', 'aria-description', 'aria-required', 'aria-invalid'].filter((a) => s.hasAttribute(a)); });
+check('the select\'s host carries no ARIA attribute: everything is on the native select', hostAttrs.length === 0, JSON.stringify(hostAttrs));
+
+// A host the consumer named themselves (aria-label as an attribute, as Select's own stories do) is exposed by the browser
+// as a node of its own, and a form-associated element whose validity is value-missing would be reported invalid on it.
+await fixture(`<ds-field label="Country" message="Choose where we ship your order." required><ds-select aria-label="Country" label="Choose a country">${OPTIONS}</ds-select></ds-field>`);
+full = await fullTree();
+check('even a host the consumer named is not exposed as invalid on load (ElementInternals.ariaInvalid)', !full.some((n) => n.props.invalid === 'true'), summarise(full));
+
+// ---- 2c. required is enforced; inside a field the error appears together, set by the form after a failed submit --------
+await fixture(`<form id="f"><ds-field label="Country" message="Choose where we ship your order." required>${SELECT}</ds-field><button id="go" type="submit">Go</button></form>`);
+const sel = () => page.evaluate(() => {
+  const f = document.querySelector('ds-field'); const s = document.querySelector('ds-select'); const i = s.shadowRoot.querySelector('select');
+  const probe = document.createElement('div'); document.body.appendChild(probe); probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ds-select-border-error').trim();
+  const err = getComputedStyle(probe).color; probe.remove();
+  return { host: s.hasAttribute('required'), inField: s.hasAttribute('in-field'), aria: i.getAttribute('aria-required'), inv: i.getAttribute('aria-invalid'), native: i.required, focused: document.activeElement === s && s.shadowRoot.activeElement?.tagName === 'SELECT',
+    border: getComputedStyle(i).borderTopColor === err, icon: !!f.shadowRoot.querySelector('ds-icon'), msg: f.shadowRoot.querySelector('.message-text')?.textContent ?? null };
+});
 let state = await sel();
-tree = (await ax())[0];
-check('a required field sets required on the select and is not reported invalid on page load', state.host && state.aria === 'true' && state.native === false && state.inv === null && tree?.props.invalid === 'false', JSON.stringify({ state, props: tree?.props }));
+check('a required field sets required and in-field on the select, which is marked aria-required and not natively required', state.host && state.inField && state.aria === 'true' && state.native === false, JSON.stringify(state));
 const attempt = await page.evaluate(() => { const f = document.getElementById('f'); window.__submits = 0; f.addEventListener('submit', (e) => { e.preventDefault(); window.__submits++; }); f.requestSubmit(); return { submits: window.__submits, valid: f.checkValidity() }; });
 await page.waitForTimeout(300); // the border colour transitions over duration/fast: read it once it has settled
 state = await sel();
-tree = (await ax())[0];
-const errBorder = await page.evaluate(() => { const probe = document.createElement('div'); document.body.appendChild(probe); probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ds-select-border-error').trim(); return { got: getComputedStyle(document.querySelector('ds-select').shadowRoot.querySelector('select')).borderTopColor, want: getComputedStyle(probe).color }; });
+full = await fullTree();
 check('an empty required field blocks a real form submit and focuses the select', attempt.submits === 0 && attempt.valid === false && state.focused, JSON.stringify({ attempt, state }));
-check('after the failed submit it shows invalid: aria-invalid, the tree, and the error border', state.inv === 'true' && tree?.props.invalid === 'true' && errBorder.got === errBorder.want, JSON.stringify({ inv: state.inv, props: tree?.props, errBorder }));
-await page.evaluate(() => { const i = document.querySelector('ds-select').shadowRoot.querySelector('select'); i.value = 'br'; i.dispatchEvent(new Event('change', { bubbles: true })); });
-await page.waitForTimeout(60);
+check('a failed submit alone shows nothing: the field owns the error and the form has not set it (no border, no aria-invalid, no icon, helper text, no invalid node)',
+  state.inv === null && !state.border && !state.icon && state.msg === 'Choose where we ship your order.' && !full.some((n) => n.props.invalid === 'true'), JSON.stringify({ state, tree: summarise(full) }));
+await page.evaluate(() => { const f = document.querySelector('ds-field'); f.invalid = true; f.message = 'Choose a country'; });
+await page.waitForTimeout(300);
+state = await sel();
+full = await fullTree();
+const invalidNodes = full.filter((n) => n.props.invalid === 'true');
+check('when the form sets invalid and the message the border, the icon, the message and aria-invalid appear together, on one node',
+  state.inv === 'true' && state.border && state.icon && state.msg === 'Choose a country' && invalidNodes.length === 1 && invalidNodes[0].role === 'combobox' && invalidNodes[0].desc === 'Choose a country', JSON.stringify({ state, tree: summarise(full) }));
+await page.evaluate(() => { const i = document.querySelector('ds-select').shadowRoot.querySelector('select'); i.value = 'br'; i.dispatchEvent(new Event('change', { bubbles: true })); const f = document.querySelector('ds-field'); f.invalid = false; f.message = 'Choose where we ship your order.'; });
+await page.waitForTimeout(300);
 const sent = await page.evaluate(() => { document.getElementById('f').requestSubmit(); return window.__submits; });
 state = await sel();
-check('once a value is chosen the error clears and the form submits', sent === 1 && state.inv === null, JSON.stringify({ sent, state }));
+full = await fullTree();
+check('choosing a value and clearing invalid removes them together and the form submits', sent === 1 && state.inv === null && !state.border && !state.icon && !full.some((n) => n.props.invalid === 'true'), JSON.stringify({ sent, state }));
 
-await fixture(`<button id="before">before</button><ds-field label="Country" required>${SELECT}</ds-field><button id="after">after</button>`);
+await fixture(`<button id="before">before</button><ds-field label="Country" message="Choose where we ship your order." required>${SELECT}</ds-field><button id="after">after</button>`);
 await page.focus('#before');
 await page.keyboard.press('Tab');
-state = await sel();
-const whileFocused = state.inv;
 await page.keyboard.press('Tab');
-await page.waitForTimeout(60);
+await page.waitForTimeout(300);
 state = await sel();
-check('tabbing into and past an empty required select shows invalid only once it is left', whileFocused === null && state.inv === 'true', JSON.stringify({ whileFocused, after: state.inv }));
+full = await fullTree();
+check('tabbing into and past an empty required select shows nothing: no aria-invalid, no error border, helper text, no invalid node', state.inv === null && !state.border && !state.icon && state.msg === 'Choose where we ship your order.' && !full.some((n) => n.props.invalid === 'true'), JSON.stringify({ state, tree: summarise(full) }));
+
+// The Form Submit story, driven by a real mouse the way a person would try it.
+await open('atoms-field--form-submit');
+await page.waitForTimeout(200);
+full = await fullTree();
+check('Form Submit on load: one named node, nothing invalid', full.filter((n) => n.name === 'Country').length === 1 && !full.some((n) => n.props.invalid === 'true'), summarise(full));
+await page.click('ds-button');
+await page.waitForTimeout(400);
+state = await sel();
+full = await fullTree();
+const flipped = full.filter((n) => n.props.invalid === 'true');
+check('Form Submit: pressing Place order with nothing chosen focuses the select and shows border, icon, message and invalid together',
+  state.focused && state.inv === 'true' && state.border && state.icon && state.msg === 'Choose a country' && flipped.length === 1 && flipped[0].role === 'combobox' && flipped[0].desc === 'Choose a country', JSON.stringify({ state, tree: summarise(full) }));
+await page.evaluate(() => { const i = document.querySelector('ds-select').shadowRoot.querySelector('select'); i.value = 'br'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+await page.waitForTimeout(300);
+state = await sel();
+await page.click('ds-button');
+await page.waitForTimeout(200);
+const done = await page.evaluate(() => document.querySelector('[data-status]').textContent);
+check('Form Submit: choosing a country clears them together and the form submits', state.inv === null && !state.border && !state.icon && state.msg === 'Choose where we ship your order.' && done === 'Order placed.', JSON.stringify({ state, done }));
 
 // ---- 3. focus: the label relays a click, Tab skips label and message ----------------------------------------------
 await fixture(`<button id="before">before</button><ds-field label="Country" message="Hint">${SELECT}</ds-field><button id="after">after</button>`);
@@ -282,13 +343,16 @@ for (const boxWidth of [260, 480]) {
 await fixture(`<ds-field label="Country" message="Hint" size="lg" required invalid><ds-select id="s" aria-label="Mine" label="Choose a country">${OPTIONS}</ds-select></ds-field>`);
 const restore = await page.evaluate(async () => {
   const f = document.querySelector('ds-field'); const s = document.getElementById('s');
-  const during = { name: s.getAttribute('aria-label'), desc: s.getAttribute('aria-description'), size: s.getAttribute('size'), req: s.getAttribute('aria-required'), inv: s.hasAttribute('invalid') };
+  // The field sets the ARIA strings through the select's properties, so the host gets no attribute: read them there.
+  const read = () => ({ name: s.ariaLabel, desc: s.ariaDescription, req: s.ariaRequired, size: s.getAttribute('size'), inv: s.hasAttribute('invalid'), inField: s.hasAttribute('in-field'), required: s.hasAttribute('required'), hostAria: ['aria-label', 'aria-description', 'aria-required'].filter((a) => s.hasAttribute(a)) });
+  const during = read();
   f.removeChild(s); await new Promise((r) => setTimeout(r, 50)); await s.updateComplete;
-  const after = { name: s.getAttribute('aria-label'), desc: s.getAttribute('aria-description'), size: s.getAttribute('size'), req: s.getAttribute('aria-required'), inv: s.hasAttribute('invalid'), inner: s.shadowRoot.querySelector('select').getAttribute('aria-label') };
+  const after = { ...read(), inner: s.shadowRoot.querySelector('select').getAttribute('aria-label') };
   return { during, after };
 });
-check('while wrapped the select is wired; once removed its own attributes are back', restore.during.name === 'Country' && restore.during.desc === 'Hint' && restore.during.size === 'lg' && restore.during.req === 'true' && restore.during.inv
-  && restore.after.name === 'Mine' && restore.after.desc === null && restore.after.size === null && restore.after.req === null && !restore.after.inv && restore.after.inner === 'Mine', JSON.stringify(restore));
+check('while wrapped the select is wired; once removed its own attributes are back', restore.during.name === 'Country' && restore.during.desc === 'Hint' && restore.during.size === 'lg' && restore.during.req === 'true' && restore.during.inv && restore.during.inField && restore.during.required
+  && restore.during.hostAria.length === 1 && restore.during.hostAria[0] === 'aria-label'
+  && restore.after.name === 'Mine' && restore.after.desc === null && restore.after.size === null && restore.after.req === null && !restore.after.inv && !restore.after.inField && !restore.after.required && restore.after.inner === 'Mine', JSON.stringify(restore));
 
 // ---- 8. long content and reflow --------------------------------------------------------------------------------------
 await fixture(`<ds-field label="${'L'.repeat(70)}" message="${'m'.repeat(70)}" required invalid>${SELECT}</ds-field>`, 'light', 1400, 200);
