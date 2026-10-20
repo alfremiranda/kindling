@@ -152,6 +152,35 @@ await page.waitForTimeout(60);
 tree = (await ax())[0];
 check('a11y tree: editing the label updates the name', tree?.name === 'Billing country', JSON.stringify(tree));
 
+// ---- 2b. required is enforced; its error shows only after a submit attempt or a touch ---------------------------------
+await fixture(`<form id="f"><ds-field label="Country" required>${SELECT}</ds-field><button id="go" type="submit">Go</button></form>`);
+const sel = () => page.evaluate(() => { const s = document.querySelector('ds-select'); return { host: s.hasAttribute('required'), aria: s.shadowRoot.querySelector('select').getAttribute('aria-required'), inv: s.shadowRoot.querySelector('select').getAttribute('aria-invalid'), focused: document.activeElement === s && s.shadowRoot.activeElement?.tagName === 'SELECT', native: s.shadowRoot.querySelector('select').required }; });
+let state = await sel();
+tree = (await ax())[0];
+check('a required field sets required on the select and is not reported invalid on page load', state.host && state.aria === 'true' && state.native === false && state.inv === null && tree?.props.invalid === 'false', JSON.stringify({ state, props: tree?.props }));
+const attempt = await page.evaluate(() => { const f = document.getElementById('f'); window.__submits = 0; f.addEventListener('submit', (e) => { e.preventDefault(); window.__submits++; }); f.requestSubmit(); return { submits: window.__submits, valid: f.checkValidity() }; });
+await page.waitForTimeout(300); // the border colour transitions over duration/fast: read it once it has settled
+state = await sel();
+tree = (await ax())[0];
+const errBorder = await page.evaluate(() => { const probe = document.createElement('div'); document.body.appendChild(probe); probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ds-select-border-error').trim(); return { got: getComputedStyle(document.querySelector('ds-select').shadowRoot.querySelector('select')).borderTopColor, want: getComputedStyle(probe).color }; });
+check('an empty required field blocks a real form submit and focuses the select', attempt.submits === 0 && attempt.valid === false && state.focused, JSON.stringify({ attempt, state }));
+check('after the failed submit it shows invalid: aria-invalid, the tree, and the error border', state.inv === 'true' && tree?.props.invalid === 'true' && errBorder.got === errBorder.want, JSON.stringify({ inv: state.inv, props: tree?.props, errBorder }));
+await page.evaluate(() => { const i = document.querySelector('ds-select').shadowRoot.querySelector('select'); i.value = 'br'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+await page.waitForTimeout(60);
+const sent = await page.evaluate(() => { document.getElementById('f').requestSubmit(); return window.__submits; });
+state = await sel();
+check('once a value is chosen the error clears and the form submits', sent === 1 && state.inv === null, JSON.stringify({ sent, state }));
+
+await fixture(`<button id="before">before</button><ds-field label="Country" required>${SELECT}</ds-field><button id="after">after</button>`);
+await page.focus('#before');
+await page.keyboard.press('Tab');
+state = await sel();
+const whileFocused = state.inv;
+await page.keyboard.press('Tab');
+await page.waitForTimeout(60);
+state = await sel();
+check('tabbing into and past an empty required select shows invalid only once it is left', whileFocused === null && state.inv === 'true', JSON.stringify({ whileFocused, after: state.inv }));
+
 // ---- 3. focus: the label relays a click, Tab skips label and message ----------------------------------------------
 await fixture(`<button id="before">before</button><ds-field label="Country" message="Hint">${SELECT}</ds-field><button id="after">after</button>`);
 const stops = [];
