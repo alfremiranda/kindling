@@ -473,5 +473,40 @@
         "$value": "{color.foreground.disabled}"
       }
     }
+  },
+  "field": {
+    "label": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.default}",
+        "$description": "Label text. Stays default when the control is disabled: the label is still the accessible name and the control keeps focus (R8)."
+      }
+    },
+    "required": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}",
+        "$description": "Required asterisk. Deliberately not danger red: required is not an error. The asterisk is aria-hidden; the control carries aria-required."
+      }
+    },
+    "helper": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}",
+        "$description": "Helper text below the control. The same slot shows the error message in the Error state (error replaces helper)."
+      }
+    },
+    "error": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.status.danger.foreground}",
+        "$description": "Error message text. Paired with the alert-circle icon so colour is never the only channel (WCAG 1.4.1)."
+      },
+      "icon": {
+        "$type": "color",
+        "$value": "{color.status.danger.foreground}",
+        "$description": "Alert-circle icon beside the error message. Decorative (aria-hidden); the message text carries the meaning."
+      }
+    }
   }
 }

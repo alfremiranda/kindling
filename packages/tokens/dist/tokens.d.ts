@@ -1221,6 +1221,36 @@ export declare const tokens: {
             };
         };
     };
+    readonly field: {
+        readonly label: {
+            readonly foreground: {
+                readonly css: "--ds-field-label-foreground";
+                readonly value: "#2e3134";
+            };
+        };
+        readonly required: {
+            readonly foreground: {
+                readonly css: "--ds-field-required-foreground";
+                readonly value: "#575b61";
+            };
+        };
+        readonly helper: {
+            readonly foreground: {
+                readonly css: "--ds-field-helper-foreground";
+                readonly value: "#575b61";
+            };
+        };
+        readonly error: {
+            readonly foreground: {
+                readonly css: "--ds-field-error-foreground";
+                readonly value: "#a9131f";
+            };
+            readonly icon: {
+                readonly css: "--ds-field-error-icon";
+                readonly value: "#a9131f";
+            };
+        };
+    };
     readonly layout: {
         readonly gutter: {
             readonly css: "--ds-layout-gutter";

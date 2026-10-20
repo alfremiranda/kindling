@@ -388,6 +388,11 @@
   --ds-select-border-error: #a9131f;
   --ds-select-icon-default: #575b61;
   --ds-select-icon-disabled: #adb1b8;
+  --ds-field-label-foreground: #2e3134;
+  --ds-field-required-foreground: #575b61;
+  --ds-field-helper-foreground: #575b61;
+  --ds-field-error-foreground: #a9131f;
+  --ds-field-error-icon: #a9131f;
   /* layout — mobile (base); tablet and desktop add with @media (min-width) below */
   --ds-spacing-stack-xs: 8;
   --ds-spacing-stack-sm: 12;
@@ -623,6 +628,11 @@
   --ds-select-border-error: #febfb9;
   --ds-select-icon-default: #c9ccd1;
   --ds-select-icon-disabled: #62666c;
+  --ds-field-label-foreground: #f0f2f3;
+  --ds-field-required-foreground: #c9ccd1;
+  --ds-field-helper-foreground: #c9ccd1;
+  --ds-field-error-foreground: #febfb9;
+  --ds-field-error-icon: #febfb9;
   color-scheme: dark;
 }
 

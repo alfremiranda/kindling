@@ -1220,6 +1220,36 @@ export const tokens = {
             }
         }
     },
+    "field": {
+        "label": {
+            "foreground": {
+                "css": "--ds-field-label-foreground",
+                "value": "#2e3134"
+            }
+        },
+        "required": {
+            "foreground": {
+                "css": "--ds-field-required-foreground",
+                "value": "#575b61"
+            }
+        },
+        "helper": {
+            "foreground": {
+                "css": "--ds-field-helper-foreground",
+                "value": "#575b61"
+            }
+        },
+        "error": {
+            "foreground": {
+                "css": "--ds-field-error-foreground",
+                "value": "#a9131f"
+            },
+            "icon": {
+                "css": "--ds-field-error-icon",
+                "value": "#a9131f"
+            }
+        }
+    },
     "layout": {
         "gutter": {
             "css": "--ds-layout-gutter",
