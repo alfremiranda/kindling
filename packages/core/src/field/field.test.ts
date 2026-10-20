@@ -1,0 +1,572 @@
+/**
+ * field.test.ts — field.ac.md turned into tests, one `describe` per testable criterion id (AC2).
+ *
+ * happy-dom renders shadow DOM and slots and computes attributes, events and focus, but has no layout or paint
+ * engine, no `:hover` / `@media`, no accessibility tree and no ElementInternals. So the styling criteria are
+ * asserted against the token references baked into `static styles` (cross-checked with the generated
+ * packages/tokens/dist/*.css and field.spec.json), and what the field does to the slotted control is asserted as
+ * the attributes it sets on it. What a screen reader is told (the accessibility tree), the computed colours and
+ * the layout are the browser's job: apps/storybook/scripts/verify-field-browser.mjs checks them in Chromium with a
+ * real ds-select in the slot, and the criteria only a person can judge are `testable: false` in field.ac.md.
+ */
+import { describe, it, expect, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { CSSResult } from 'lit';
+import axe from 'axe-core';
+
+// ds-select (used as a real control below) is form-associated; happy-dom has no ElementInternals.
+(HTMLElement.prototype as unknown as { attachInternals: () => unknown }).attachInternals = function () {
+  return { setFormValue() {}, setValidity() {}, labels: [] };
+};
+import { DsField } from './ds-field.js';
+import '../select/ds-select.js';
+import type { DsSelect } from '../select/ds-select.js';
+
+// process.cwd() is this package's root (packages/core) under vitest.
+const tokensCss = readFileSync(resolve(process.cwd(), '../tokens/dist/tokens.css'), 'utf8');
+const spec = JSON.parse(readFileSync(resolve(process.cwd(), 'src/field/field.spec.json'), 'utf8'));
+
+const css = ([DsField.styles].flat(Infinity) as CSSResult[]).map((s) => s.cssText).join('\n');
+
+/** The declaration block of `selector { … }`. Throws when the rule does not exist. */
+function rule(selector: string): string {
+  const start = css.indexOf(`${selector} {`);
+  if (start === -1) throw new Error(`no rule for ${selector}`);
+  return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+}
+
+function block(mode: 'light' | 'dark'): string {
+  const i = tokensCss.indexOf('[data-theme="dark"]');
+  return mode === 'light' ? tokensCss.slice(0, i) : tokensCss.slice(i);
+}
+/** Dark lists only the tokens that differ from `:root`; a mode-invariant token is inherited, as in the cascade. */
+function readColor(name: string, mode: 'light' | 'dark'): string {
+  const pattern = new RegExp(`--${name}:\\s*(#[0-9a-f]{6,8})\\b`, 'i');
+  const m = block(mode).match(pattern) ?? (mode === 'dark' ? block('light').match(pattern) : null);
+  if (!m) throw new Error(`token --${name} not found for ${mode} in tokens.css`);
+  return m[1];
+}
+function readNumber(name: string): number {
+  const m = tokensCss.match(new RegExp(`--${name}:\\s*(\\d+(?:\\.\\d+)?)\\s*;`));
+  if (!m) throw new Error(`token --${name} not found in tokens.css`);
+  return Number(m[1]);
+}
+
+type RGB = [number, number, number];
+const parseHex = (hex: string): RGB => {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const luminance = ([r, g, b]: RGB): number => {
+  const f = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+const contrast = (a: RGB, b: RGB): number => {
+  const [hi, lo] = luminance(a) > luminance(b) ? [luminance(a), luminance(b)] : [luminance(b), luminance(a)];
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+const SELECT = '<ds-select label="Choose a country"><option value="ar">Argentina</option><option value="br">Brazil</option></ds-select>';
+
+async function mount(attrs: Record<string, string> = {}, control = '<input type="text" placeholder="Placeholder">'): Promise<DsField> {
+  const el = document.createElement('ds-field') as DsField;
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  el.innerHTML = control;
+  document.body.appendChild(el);
+  await el.updateComplete;
+  await tick();
+  return el;
+}
+const tick = () => new Promise((r) => setTimeout(r, 20));
+const root = (el: DsField) => el.shadowRoot!;
+const ctl = (el: DsField) => el.firstElementChild as HTMLElement;
+const labelEl = (el: DsField) => root(el).querySelector('label')!;
+const messageEl = (el: DsField) => root(el).querySelector('.message');
+const innerSelect = (el: DsField) => (ctl(el) as DsSelect).shadowRoot!.querySelector('select')!;
+
+afterEach(() => {
+  document.body.innerHTML = '';
+  document.documentElement.removeAttribute('data-theme');
+});
+
+describe('field-bld-1', () => {
+  const wired: Array<[string, string, string]> = [
+    ['.label', 'color', 'field-label-foreground'],
+    ['.required', 'color', 'field-required-foreground'],
+    ['.message', 'color', 'field-helper-foreground'],
+    [':host([invalid]) .message', 'color', 'field-error-foreground'],
+  ];
+  it.each(wired)('%s sets %s from --ds-%s', (selector, prop, token) => {
+    expect(rule(selector)).toContain(`${prop}: var(--ds-${token})`);
+  });
+
+  it('the error icon takes field/error/icon through the icon colour property', () => {
+    expect(rule('.icon')).toContain('--ds-icon-foreground-default: var(--ds-field-error-icon)');
+  });
+
+  it('references exactly the field/* tokens the spec lists — no more, no fewer', () => {
+    const inSpec = new Set<string>(
+      spec.tokens.filter((t: { path: string }) => t.path.startsWith('field/')).map((t: { path: string }) => `--ds-${t.path.replace(/\//g, '-')}`),
+    );
+    const inCss = new Set(css.match(/--ds-field-[a-z]+-[a-z]+/g) ?? []);
+    expect(inSpec.size).toBe(5);
+    expect([...inCss].sort()).toEqual([...inSpec].sort());
+  });
+
+  it.each(['light', 'dark'] as const)('every referenced field token resolves in %s', (mode) => {
+    for (const name of new Set(css.match(/--ds-field-[a-z]+-[a-z]+/g) ?? [])) expect(() => readColor(name.slice(2), mode), name).not.toThrow();
+  });
+
+  it('the colours change between light and dark (guards an alias frozen at its light value)', () => {
+    for (const t of ['label-foreground', 'helper-foreground', 'error-foreground']) {
+      expect(readColor(`ds-field-${t}`, 'dark')).not.toBe(readColor(`ds-field-${t}`, 'light'));
+    }
+  });
+
+  it('R2/R1: no colour literal, no raw px, no primitive token anywhere in the styles', () => {
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(css).not.toMatch(/\brgba?\(|\bhsla?\(/i);
+    expect(css).not.toContain('--ds-color-primitive');
+    expect(css.replace(/\*\s*1px/g, '')).not.toMatch(/\d+(\.\d+)?px/);
+  });
+
+  it('every numeric var() fallback equals the value the token build actually emits (no silent drift)', () => {
+    const fallbacks = [...css.matchAll(/var\((--ds-[a-z-]+),\s*(\d+(?:\.\d+)?)\)/g)];
+    expect(fallbacks.length).toBeGreaterThanOrEqual(2);
+    for (const [, name, value] of fallbacks) expect(readNumber(name.slice(2)), `${name} fallback`).toBe(Number(value));
+  });
+});
+
+describe('field-bld-2', () => {
+  it('the rows are spacing/stack/xs apart and the inline parts spacing/inline/xs apart, through the alias block', () => {
+    expect(css).toContain('--_gap-rows: calc(var(--ds-spacing-stack-xs, 8) * 1px)');
+    expect(css).toContain('--_gap-inline: calc(var(--ds-spacing-inline-xs, 4) * 1px)');
+    expect(rule('.root')).toContain('gap: var(--_gap-rows)');
+    expect(rule('.label-row')).toContain('gap: var(--_gap-inline)');
+    expect(rule('.message')).toContain('gap: var(--_gap-inline)');
+  });
+
+  it('the error icon is a ds-icon at size sm (size/icon/sm)', async () => {
+    const icon = root(await mount({ invalid: '' })).querySelector('ds-icon.icon')!;
+    expect(icon.getAttribute('size')).toBe('sm');
+    expect(icon.getAttribute('name')).toBe('alert-circle');
+  });
+});
+
+describe('field-bld-3', () => {
+  it('the label and asterisk use label/md, and label/sm at size sm', () => {
+    const base = rule('.label-row');
+    for (const t of ['weight', 'size', 'line-height']) expect(base).toContain(`--ds-typography-${t}-label-md`);
+    const sm = rule(":host([size='sm']) .label-row");
+    for (const t of ['weight', 'size', 'line-height']) expect(sm).toContain(`--ds-typography-${t}-label-sm`);
+    expect(sm).not.toContain('label-md');
+  });
+
+  it('the message uses body/sm at every size: no size-dependent rule touches it', () => {
+    const message = rule('.message');
+    for (const t of ['weight', 'size', 'line-height']) expect(message).toContain(`--ds-typography-${t}-body-sm`);
+    expect(css).not.toMatch(/size='[a-z]+'\)\s*\.message/);
+  });
+
+  it('the typography tokens exist in the build', () => {
+    for (const t of ['label-md', 'label-sm', 'body-sm']) for (const k of ['size', 'weight', 'line-height']) expect(() => readNumber(`ds-typography-${k}-${t}`)).not.toThrow();
+  });
+});
+
+describe('field-bld-4', () => {
+  it('defaults with no props', async () => {
+    const el = document.createElement('ds-field') as DsField;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(el.size).toBe('md');
+    expect(el.label).toBe('Label');
+    expect(el.message).toBe('Helper text');
+    expect(el.showMessage).toBe(true);
+    expect(el.required).toBe(false);
+    expect(el.invalid).toBe(false);
+    expect(el.for).toBe('');
+  });
+
+  it('the defaults match field.spec.json props[].default', () => {
+    const byName = Object.fromEntries(spec.props.map((p: { name: string; default: unknown }) => [p.name, p.default]));
+    expect(byName).toMatchObject({ size: 'md', label: 'Label', required: false, message: 'Helper text', 'show-message': true, invalid: false, for: '' });
+  });
+});
+
+describe('field-bld-5 / field-a11y-11', () => {
+  it('paints no background, border, padding or minimum height, and adds no hit-area extender', () => {
+    expect(css).not.toMatch(/background|border|padding|min-height|::after|::before/);
+    expect(rule('.root')).not.toMatch(/background|border|padding|height/);
+  });
+});
+
+describe('field-bld-6', () => {
+  it('is a block that fills its container and has no width of its own', () => {
+    expect(rule(':host')).toContain('display: block');
+    expect(rule(':host')).toContain('min-width: 0');
+    expect(css).not.toMatch(/(?<![-\w])(inline-size|width):/);
+  });
+});
+
+describe('field-int-1 / field-cmp-4', () => {
+  it('invalid swaps the message colour rule and reveals the icon; the message node and its text stay', async () => {
+    const el = await mount({ message: 'Choose a country' });
+    const node = messageEl(el)!;
+    expect(root(el).querySelector('ds-icon')).toBeNull();
+    el.invalid = true;
+    await el.updateComplete;
+    expect(messageEl(el)).toBe(node);
+    expect(node.querySelector('.message-text')!.textContent).toBe('Choose a country');
+    expect(root(el).querySelector('ds-icon.icon')).not.toBeNull();
+    expect(el.hasAttribute('invalid')).toBe(true);
+    el.invalid = false;
+    await el.updateComplete;
+    expect(messageEl(el)).toBe(node);
+    expect(root(el).querySelector('ds-icon')).toBeNull();
+  });
+
+  it('there is never more than one message node', async () => {
+    const el = await mount({ invalid: '' });
+    expect(root(el).querySelectorAll('.message')).toHaveLength(1);
+    expect(root(el).querySelectorAll('[part~="message"]')).toHaveLength(1);
+  });
+});
+
+describe('field-int-2 / field-a11y-3', () => {
+  it('show-message="false" removes the row and the control loses its description', async () => {
+    const el = await mount({ message: 'Hint' });
+    expect(messageEl(el)).not.toBeNull();
+    expect(ctl(el).getAttribute('aria-description')).toBe('Hint');
+    el.setAttribute('show-message', 'false');
+    await el.updateComplete;
+    expect(el.showMessage).toBe(false);
+    expect(messageEl(el)).toBeNull();
+    expect(ctl(el).hasAttribute('aria-description')).toBe(false);
+    el.removeAttribute('show-message');
+    await el.updateComplete;
+    expect(el.showMessage).toBe(true);
+    expect(ctl(el).getAttribute('aria-description')).toBe('Hint');
+  });
+
+  it('the property works without any attribute (React sets properties)', async () => {
+    const el = await mount();
+    el.showMessage = false;
+    await el.updateComplete;
+    expect(messageEl(el)).toBeNull();
+  });
+
+  it('an empty message renders no row and no description', async () => {
+    const el = await mount();
+    el.message = '';
+    await el.updateComplete;
+    expect(messageEl(el)).toBeNull();
+    expect(ctl(el).hasAttribute('aria-description')).toBe(false);
+  });
+
+  it('the description is the message text, helper or error, and follows it', async () => {
+    const el = await mount({ message: 'Helper' });
+    expect(ctl(el).getAttribute('aria-description')).toBe('Helper');
+    el.invalid = true;
+    el.message = 'Choose a country';
+    await el.updateComplete;
+    expect(ctl(el).getAttribute('aria-description')).toBe('Choose a country');
+  });
+
+  it('the row takes no space when hidden: nothing of it is rendered', async () => {
+    const el = await mount({ 'show-message': 'false' });
+    expect(root(el).querySelector('.message, ds-icon, .message-text')).toBeNull();
+  });
+});
+
+describe('field-int-3 / field-a11y-5', () => {
+  it('required shows the aria-hidden asterisk and sets aria-required on the control, never the native attribute', async () => {
+    const el = await mount();
+    expect(root(el).querySelector('.required')).toBeNull();
+    expect(ctl(el).hasAttribute('aria-required')).toBe(false);
+    el.required = true;
+    await el.updateComplete;
+    const star = root(el).querySelector('.required')!;
+    expect(star.textContent).toBe('*');
+    expect(star.getAttribute('aria-hidden')).toBe('true');
+    expect(ctl(el).getAttribute('aria-required')).toBe('true');
+    expect(ctl(el).hasAttribute('required')).toBe(false);
+    el.required = false;
+    await el.updateComplete;
+    expect(ctl(el).hasAttribute('aria-required')).toBe(false);
+  });
+
+  it('the alert-circle icon is aria-hidden', async () => {
+    expect(root(await mount({ invalid: '' })).querySelector('ds-icon')!.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('field-int-4', () => {
+  it('clicking the label focuses the control', async () => {
+    const el = await mount();
+    expect(document.activeElement).not.toBe(ctl(el));
+    labelEl(el).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(document.activeElement).toBe(ctl(el));
+  });
+
+  it('a disabled control still takes the focus (R8): the field does not look at disabled', async () => {
+    const el = await mount({}, '<input aria-disabled="true">');
+    labelEl(el).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(document.activeElement).toBe(ctl(el));
+  });
+});
+
+describe('field-int-5', () => {
+  it('the label, asterisk, message and icon have no tabindex and are not natively focusable', async () => {
+    const el = await mount({ required: '', invalid: '' });
+    for (const node of root(el).querySelectorAll('label, .required, .message, .message-text, ds-icon, .label-row, .root')) {
+      expect(node.hasAttribute('tabindex'), node.className || node.tagName).toBe(false);
+      expect(['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA']).not.toContain(node.tagName);
+    }
+  });
+});
+
+describe('field-int-6', () => {
+  it('nothing in the field depends on the control being disabled', async () => {
+    expect(css).not.toMatch(/disabled|opacity/);
+    const el = await mount({}, '<input disabled>');
+    expect(labelEl(el).getAttribute('class')).toBe('label');
+  });
+});
+
+describe('field-int-7', () => {
+  it.each(['sm', 'md', 'lg'])('size %s is forwarded to the control', async (size) => {
+    const el = await mount({ size });
+    expect(ctl(el).getAttribute('size')).toBe(size);
+    expect(el.getAttribute('size')).toBe(size);
+  });
+
+  it('follows a change', async () => {
+    const el = await mount({ size: 'sm' });
+    el.size = 'lg';
+    await el.updateComplete;
+    expect(ctl(el).getAttribute('size')).toBe('lg');
+  });
+});
+
+describe('field-int-8', () => {
+  it('invalid reaches the control and is cleared', async () => {
+    const el = await mount();
+    expect(ctl(el).hasAttribute('invalid')).toBe(false);
+    el.invalid = true;
+    await el.updateComplete;
+    expect(ctl(el).hasAttribute('invalid')).toBe(true);
+    el.invalid = false;
+    await el.updateComplete;
+    expect(ctl(el).hasAttribute('invalid')).toBe(false);
+  });
+});
+
+describe('field-a11y-1', () => {
+  it('the root has no role and no tabindex, and the control keeps its own', async () => {
+    const el = await mount();
+    const r = root(el).querySelector('.root')!;
+    expect(r.hasAttribute('role')).toBe(false);
+    expect(r.hasAttribute('tabindex')).toBe(false);
+    expect(el.hasAttribute('role')).toBe(false);
+    expect(ctl(el).hasAttribute('role')).toBe(false);
+    expect(ctl(el).tagName).toBe('INPUT');
+  });
+});
+
+describe('field-a11y-2', () => {
+  it('the label text is the control\'s accessible name, follows a change, and the placeholder is not the name', async () => {
+    const el = await mount({ label: 'Country' });
+    expect(ctl(el).getAttribute('aria-label')).toBe('Country');
+    el.label = 'Shipping country';
+    await el.updateComplete;
+    expect(ctl(el).getAttribute('aria-label')).toBe('Shipping country');
+    expect(ctl(el).getAttribute('aria-label')).not.toBe(ctl(el).getAttribute('placeholder'));
+    expect(labelEl(el).textContent).toBe('Shipping country');
+  });
+
+  it('an empty label renders no label and sets no name', async () => {
+    const el = await mount({ label: '' });
+    expect(root(el).querySelector('label')).toBeNull();
+    expect(ctl(el).hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('the label is a real <label> element in the part', async () => {
+    const el = await mount();
+    expect(labelEl(el).getAttribute('part')).toBe('label');
+  });
+});
+
+describe('field-a11y-6', () => {
+  const modes = ['light', 'dark'] as const;
+  const page = (mode: 'light' | 'dark', bg: string): RGB => parseHex(readColor(`ds-color-background-${bg}`, mode));
+
+  it.each(modes)('label, asterisk, helper and error text are ≥ 4.5:1 on background/default and /subtle · %s', (mode) => {
+    for (const t of ['label', 'required', 'helper', 'error']) {
+      for (const bg of ['default', 'subtle']) {
+        expect(contrast(parseHex(readColor(`ds-field-${t}-foreground`, mode)), page(mode, bg)), `${t} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it.each(modes)('the error icon is ≥ 3:1 on background/default and /subtle · %s', (mode) => {
+    for (const bg of ['default', 'subtle']) expect(contrast(parseHex(readColor('ds-field-error-icon', mode)), page(mode, bg))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('field-a11y-7', () => {
+  it('the error is an icon and text, not a colour change alone', async () => {
+    const el = await mount({ invalid: '', message: 'Choose a country' });
+    const message = messageEl(el)!;
+    expect(message.querySelector('ds-icon[name="alert-circle"]')).not.toBeNull();
+    expect(message.querySelector('.message-text')!.textContent).toBe('Choose a country');
+  });
+});
+
+describe('field-a11y-10', () => {
+  it('the field defines no transition, animation or transform', () => {
+    expect(css).not.toMatch(/transition|animation|@keyframes|transform/);
+  });
+});
+
+describe('field-cmp-1', () => {
+  it('root, label and message are public parts; the asterisk and the icon are internal', async () => {
+    const el = await mount({ required: '', invalid: '' });
+    const parts = Array.from(root(el).querySelectorAll('[part]')).map((n) => n.getAttribute('part')).sort();
+    expect(parts).toEqual(['label', 'message', 'root']);
+    expect(root(el).querySelector('.required')!.hasAttribute('part')).toBe(false);
+    expect(root(el).querySelector('ds-icon')!.hasAttribute('part')).toBe(false);
+    expect(spec.parts.filter((p: { public: boolean }) => p.public).map((p: { name: string }) => p.name)).toEqual(['root', 'label', 'message']);
+  });
+});
+
+describe('field-cmp-2', () => {
+  it('renders one label, the default slot and one message node', async () => {
+    const el = await mount();
+    expect(root(el).querySelectorAll('label')).toHaveLength(1);
+    expect(root(el).querySelectorAll('slot')).toHaveLength(1);
+    expect(root(el).querySelector('slot')!.hasAttribute('name')).toBe(false);
+    expect(root(el).querySelectorAll('.message')).toHaveLength(1);
+  });
+});
+
+describe('field-cmp-3', () => {
+  it('a control with no id gets a unique one; one with an id keeps it', async () => {
+    const a = await mount();
+    const b = await mount();
+    expect(ctl(a).id).toMatch(/^ds-field-\d+-control$/);
+    expect(ctl(b).id).toMatch(/^ds-field-\d+-control$/);
+    expect(ctl(a).id).not.toBe(ctl(b).id);
+    const c = await mount({}, '<input id="mine">');
+    expect(ctl(c).id).toBe('mine');
+  });
+
+  it('`for` picks the control when there are several candidates; the first is the default', async () => {
+    const el = await mount({}, '<input id="one"><input id="two">');
+    expect((el.querySelector('#one') as HTMLElement).getAttribute('aria-label')).toBe('Label');
+    expect((el.querySelector('#two') as HTMLElement).hasAttribute('aria-label')).toBe(false);
+    el.for = 'two';
+    await el.updateComplete;
+    expect((el.querySelector('#two') as HTMLElement).getAttribute('aria-label')).toBe('Label');
+    expect((el.querySelector('#one') as HTMLElement).hasAttribute('aria-label')).toBe(false);
+  });
+});
+
+describe('field-cmp-5', () => {
+  it('what the field set is put back when the control is removed', async () => {
+    const el = await mount({ required: '', invalid: '', size: 'lg' }, '<input id="x" aria-label="Mine" aria-required="false" size="7">');
+    const input = ctl(el);
+    expect(input.getAttribute('aria-label')).toBe('Label');
+    el.removeChild(input);
+    await tick();
+    expect(input.getAttribute('aria-label')).toBe('Mine');
+    expect(input.getAttribute('size')).toBe('7');
+    expect(input.getAttribute('aria-required')).toBe('false');
+    expect(input.hasAttribute('invalid')).toBe(false);
+    expect(input.hasAttribute('aria-description')).toBe(false);
+  });
+
+  it('and when the field itself leaves the page', async () => {
+    const el = await mount({ required: '' });
+    const input = ctl(el);
+    expect(input.getAttribute('aria-required')).toBe('true');
+    el.remove();
+    expect(input.hasAttribute('aria-required')).toBe(false);
+    expect(input.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('and wires again when the field is put back', async () => {
+    const el = await mount({ label: 'Country' });
+    const input = ctl(el);
+    el.remove();
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(input.getAttribute('aria-label')).toBe('Country');
+  });
+});
+
+describe('field-cmp-6', () => {
+  it('works with a native input: name, description, aria-required and size', async () => {
+    const el = await mount({ label: 'Email', message: 'We never share it', required: '', size: 'sm' });
+    const input = ctl(el);
+    expect(input.getAttribute('aria-label')).toBe('Email');
+    expect(input.getAttribute('aria-description')).toBe('We never share it');
+    expect(input.getAttribute('aria-required')).toBe('true');
+    expect(input.getAttribute('size')).toBe('sm');
+  });
+});
+
+describe('wiring with a real ds-select (what happy-dom can see)', () => {
+  it('the select\'s native element gets the label as its name, the message as its description, aria-required and invalid', async () => {
+    const el = await mount({ label: 'Country', message: 'Choose where we ship', required: '', invalid: '' }, SELECT);
+    await (ctl(el) as DsSelect).updateComplete;
+    const native = innerSelect(el);
+    expect(native.getAttribute('aria-label')).toBe('Country');
+    expect(native.getAttribute('aria-description')).toBe('Choose where we ship');
+    expect(native.getAttribute('aria-required')).toBe('true');
+    expect(native.hasAttribute('required')).toBe(false);
+    expect(native.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('follows the field: the size, the invalid state and the message', async () => {
+    const el = await mount({ label: 'Country' }, SELECT);
+    el.size = 'lg';
+    el.invalid = true;
+    el.message = 'Choose a country';
+    await el.updateComplete;
+    await (ctl(el) as DsSelect).updateComplete;
+    expect((ctl(el) as DsSelect).size).toBe('lg');
+    expect(innerSelect(el).getAttribute('aria-invalid')).toBe('true');
+    expect(innerSelect(el).getAttribute('aria-description')).toBe('Choose a country');
+  });
+});
+
+describe('field-a11y-9', () => {
+  const cases: Array<[string, Record<string, string>, string]> = [
+    ['default', {}, SELECT],
+    ['small required', { size: 'sm', required: '' }, SELECT],
+    ['large', { size: 'lg' }, SELECT],
+    ['error', { invalid: '', message: 'Choose a country' }, SELECT],
+    ['no message', { 'show-message': 'false' }, SELECT],
+    ['disabled control', {}, '<ds-select disabled label="Choose a country"><option value="ar">Argentina</option></ds-select>'],
+    ['native input', { required: '' }, '<input type="text">'],
+  ];
+
+  it.each(['light', 'dark'] as const)('reports zero axe violations for every configuration in %s mode', async (theme) => {
+    document.documentElement.setAttribute('data-theme', theme);
+    const main = document.createElement('main');
+    document.body.appendChild(main);
+    for (const [name, attrs, content] of cases) {
+      const el = document.createElement('ds-field') as DsField;
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      el.innerHTML = content;
+      main.appendChild(el);
+      await el.updateComplete;
+      await tick();
+      // no layout engine here, so color-contrast is off; field-a11y-6 asserts contrast from the tokens instead
+      const results = await axe.run(main, { rules: { 'color-contrast': { enabled: false } } });
+      expect(results.violations, `axe violations for "${name}" in ${theme}`).toEqual([]);
+      el.remove();
+    }
+  });
+});

@@ -6,3 +6,4 @@ export { KINDLING_CORE_VERSION } from '@ds/core';
 export { Icon } from './Icon/Icon.js';
 export { Button } from './Button/Button.js';
 export { Select } from './Select/Select.js';
+export { Field } from './Field/Field.js';

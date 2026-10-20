@@ -1,0 +1,134 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as FieldStories from './field.stories';
+import '@ds/docs-kit';
+
+<Meta of={FieldStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Field">
+  <p>
+    The wrapper that turns a bare control into a labelled form field: a label, an optional required marker, one slotted
+    control and one message line. It paints no box of its own — the control owns the background, border, padding, focus
+    ring and target size.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 246:1628</span>
+  <span slot="meta">3 sizes · 2 states</span>
+</ds-doc-hero>
+
+<Canvas of={FieldStories.Playground} />
+<Controls of={FieldStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-field label="Country" message="Choose where we ship your order." required>
+  <ds-select label="Choose a country" name="country">
+    <option value="ar">Argentina</option>
+    <option value="br">Brazil</option>
+  </ds-select>
+</ds-field>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Field, Select } from '@ds/react';
+
+<Field label="Country" message="Choose where we ship your order." required invalid={!country} showMessage>
+  <Select label="Choose a country" name="country" onDsChange={(e) => setCountry(e.detail.value)}>
+    <option value="ar">Argentina</option>
+    <option value="br">Brazil</option>
+  </Select>
+</Field>;
+```
+
+  </ds-doc-code>
+  The field takes one control in its default slot (<code>ds-select</code> today; input, checkbox, radio and switch later).
+  <code>label</code> is the visible label and the control's accessible name. <code>message</code> is one line that is the
+  helper text, or the error message while <code>invalid</code>; <code>show-message="false"</code> (React:
+  <code>showMessage={'{false}'}</code>) removes the row and reserves no space.
+</ds-doc-section>
+
+<ds-doc-section id="sizes" heading="Sizes">
+  <code>sm</code>, <code>md</code> (default) and <code>lg</code> follow the control: the field passes its size to the slotted
+  control and switches the label to <code>typography/label/sm</code> at <code>sm</code>. The message stays
+  <code>typography/body/sm</code> at every size — helper text is not a scaled-down label. The field fills its container; give
+  it a width by sizing the container.
+</ds-doc-section>
+
+<Story of={FieldStories.Overview} />
+
+<ds-doc-section id="states" heading="States">
+  The field has two states. In <code>default</code> the message is the helper text in <code>field/helper/foreground</code>. With
+  <code>invalid</code> the same message node becomes the error: its colour swaps to <code>field/error/foreground</code>, an
+  alert-circle icon appears beside it (so colour is never the only channel, SC 1.4.1) and the control is told it is invalid.
+  The error replaces the helper in one node, so the layout never jumps and the description never doubles up.
+  <code>required</code> shows an asterisk in <code>field/required/foreground</code> — deliberately not danger red: required is
+  not an error — and sets <code>aria-required</code> on the control. <strong>Disabled is the control's state, not the field's:</strong>
+  the label keeps its colour because it is still the accessible name.
+</ds-doc-section>
+
+<Story of={FieldStories.Required} />
+<Story of={FieldStories.Error} />
+<Story of={FieldStories.WithoutMessage} />
+<Story of={FieldStories.DisabledControl} />
+
+<ds-doc-section id="wiring" heading="How the control is wired">
+  The label and the message are public parts, so they live in the field's shadow root, and the control is slotted, so it
+  lives in the page. A <code>&lt;label for&gt;</code> or an <code>aria-describedby</code> cannot cross that boundary, so the
+  field uses the control's own public API instead, from one place: it sets <code>size</code> and <code>invalid</code> on the
+  control, <code>aria-required</code>, and the label and message text as <code>aria-label</code> and
+  <code>aria-description</code>, which the control mirrors onto its native element. It sets <code>aria-required</code> and not
+  the native <code>required</code> on purpose: it announces the field as required without turning on native validation, which
+  Chromium reports as "invalid" on a pristine empty control. Set <code>required</code> on the control itself to enforce it in a
+  form. It also gives the control an
+  <code>id</code> when it has none. Clicking the label focuses the control. Whatever the field set is put back when the control
+  leaves. A control that is not a <code>ds-*</code> component must accept those attributes the same way.
+</ds-doc-section>
+
+<ds-doc-section id="parts" heading="Parts">
+  Public: <code>::part(root)</code>, <code>::part(label)</code> and <code>::part(message)</code> (the row holding the helper or
+  the error). The asterisk and the alert-circle icon are internal: decorative, <code>aria-hidden</code>, not swappable.
+</ds-doc-section>
+
+<ds-doc-section id="motion" heading="Motion">
+  None. The field has no transition or animation, so there is nothing to reduce under <em>prefers-reduced-motion</em>.
+</ds-doc-section>
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  The field is a grouping wrapper with no role of its own; the control keeps its role. The label is the control's accessible
+  name and the message its description; the placeholder is never a name (SC 1.3.1, 3.3.2, 4.1.2). Tab goes to the control — the
+  label and the message are not focus stops — and a click on the label moves focus to it. The text is ≥ 4.5:1 and the error
+  icon ≥ 3:1 against <code>background/default</code> and <code>background/subtle</code> in light and dark (SC 1.4.3, 1.4.11). The
+  field draws no focus ring and adds no hit area: the control owns both.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  The label names the data, not the action: <code>Country</code>, not <em>Select your country</em>; sentence case, no trailing
+  colon. Helper text is a format hint or a constraint, written before anything goes wrong. An error says what is wrong and what
+  to do: <code>Choose a country</code>, not <em>Invalid input</em>. Mark required fields with the asterisk plus one
+  "* Required" legend per form.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>give every control a field, so it has a visible label and a name</li>
+      <li>put the hint in the message before the user can get it wrong</li>
+      <li>let the container set the width; the field fills it</li>
+      <li>show one "* Required" legend per form when any field is required</li>
+    </ul>
+    <ul slot="dont">
+      <li>use the control's placeholder as the label</li>
+      <li>dim the label when the control is disabled</li>
+      <li>show a second message below the field: there is one message node</li>
+      <li>signal an error with colour alone</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).

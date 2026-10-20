@@ -1,0 +1,130 @@
+import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import { html, type TemplateResult } from 'lit';
+import '@ds/core';
+
+/**
+ * Story order and naming come from field.spec.json storyPlan (03 §3, N10–N13): Docs (auto), Playground first,
+ * one story per size, the states and booleans, a composition, Overview last.
+ *
+ * Every story slots a real `ds-select`: the field exists to wire a control, so a story without one shows nothing
+ * of what the field does. The select is given no `size`, `required` or `invalid` of its own: the field forwards
+ * them, which is what these stories demonstrate.
+ */
+type Args = {
+  label: string;
+  size: string;
+  required: boolean;
+  message: string;
+  showMessage: boolean;
+  invalid: boolean;
+};
+
+const COUNTRIES = [
+  ['ar', 'Argentina'],
+  ['br', 'Brazil'],
+  ['ca', 'Canada'],
+  ['mx', 'Mexico'],
+  ['us', 'United States'],
+];
+
+const control = (disabled = false, value = ''): TemplateResult => html`<ds-select label="Choose a country" ?disabled=${disabled} value=${value}>
+  ${COUNTRIES.map(([v, text]) => html`<option value=${v}>${text}</option>`)}
+</ds-select>`;
+
+/** The field at the width a form gives it: it fills its container and has no width of its own. */
+const field = (args: Partial<Args>, opts: { disabled?: boolean; value?: string } = {}): TemplateResult => html`<div style="width: 320px; max-width: 100%;">
+  <ds-field
+    size=${args.size ?? 'md'}
+    label=${args.label ?? 'Country'}
+    message=${args.message ?? 'Choose where we ship your order.'}
+    ?required=${args.required}
+    ?invalid=${args.invalid}
+    .showMessage=${args.showMessage ?? true}
+  >
+    ${control(opts.disabled, opts.value)}
+  </ds-field>
+</div>`;
+
+const meta: Meta<Args> = {
+  // Storybook title = atomic layer + component (03 §3): field.spec.json layer = "atom".
+  title: 'Atoms/Field',
+  component: 'ds-field',
+  argTypes: {
+    label: { control: 'text', description: 'The visible label, and the control\'s accessible name.' },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'], description: 'Forwarded to the control; `sm` also switches the label style.' },
+    required: { control: 'boolean', description: 'Shows the asterisk and sets `required` on the control.' },
+    message: { control: 'text', description: 'Helper text, or the error message while invalid. One node.' },
+    showMessage: { control: 'boolean', description: '`false` removes the message row; it reserves no space.' },
+    invalid: { control: 'boolean', description: 'Error state: message colour, alert-circle icon, `invalid` on the control.' },
+  },
+  args: {
+    label: 'Label',
+    size: 'md',
+    required: false,
+    message: 'Helper text',
+    showMessage: true,
+    invalid: false,
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The wrapper that turns a bare control into a labelled form field: label, required marker, one slotted control ' +
+          'and one message line. It paints no box of its own. Generated from field.spec.json (0.2.0) · Figma 246:1628.',
+      },
+    },
+  },
+};
+
+export default meta;
+type Story = StoryObj<Args>;
+
+export const Playground: Story = {
+  render: (args) => field(args),
+};
+
+export const Small: Story = { args: { size: 'sm', label: 'Country', message: 'Choose where we ship your order.' }, render: (args) => field(args) };
+export const Medium: Story = { args: { size: 'md', label: 'Country', message: 'Choose where we ship your order.' }, render: (args) => field(args) };
+export const Large: Story = { args: { size: 'lg', label: 'Country', message: 'Choose where we ship your order.' }, render: (args) => field(args) };
+
+export const Required: Story = { args: { required: true, label: 'Country', message: 'Choose where we ship your order.' }, render: (args) => field(args) };
+export const Error: Story = { args: { invalid: true, label: 'Country', message: 'Choose a country' }, render: (args) => field(args) };
+export const WithoutMessage: Story = {
+  name: 'Without Message',
+  args: { showMessage: false, label: 'Country' },
+  render: (args) => field(args),
+};
+
+/** The label keeps its colour: it is still the accessible name, and the control keeps keyboard focus (R8). */
+export const DisabledControl: Story = {
+  name: 'Disabled Control',
+  args: { label: 'Country', message: 'Shipping is unavailable for this order.' },
+  render: (args) => field(args, { disabled: true, value: 'br' }),
+};
+
+const STATES: ReadonlyArray<{ name: string; args: Partial<Args>; disabled?: boolean }> = [
+  { name: 'default', args: {} },
+  { name: 'required', args: { required: true } },
+  { name: 'error', args: { invalid: true, message: 'Choose a country' } },
+  { name: 'without message', args: { showMessage: false } },
+  { name: 'disabled control', args: {}, disabled: true },
+];
+const caption = 'font: 12px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-subtle);';
+
+/** Every size × state in the active theme. */
+export const Overview: Story = {
+  render: () => html`
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+      ${(['sm', 'md', 'lg'] as const).map(
+        (size) => html`
+          <div>
+            <div style="${caption} margin-bottom: 8px;">${size}</div>
+            <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+              ${STATES.map((s) => field({ size, ...s.args }, s.disabled ? { disabled: true, value: 'br' } : {}))}
+            </div>
+          </div>
+        `,
+      )}
+    </div>
+  `,
+};
