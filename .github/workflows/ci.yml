@@ -72,5 +72,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: "1.4.2" }
       - run: bun install --frozen-lockfile
+      # From the package that depends on Playwright, so bunx uses the locked copy. From the repo root it fetched the
+      # newest Playwright, whose browser build differs from the one the tests ask for (the run on 2026-10-20 installed
+      # chromium v1248 and the locked 1.63.0 wanted v1243).
       - run: bunx playwright install --with-deps chromium
+        working-directory: apps/storybook
       - run: bun run --filter @ds/storybook test
