@@ -28,6 +28,9 @@ const BLOCKED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
  * @attr {boolean} required - The form is invalid until a value is chosen.
  * @attr {boolean} disabled - Renders `aria-disabled="true"` on the control and keeps keyboard focus (R8).
  * @attr {boolean} invalid - Draws the error border and sets `aria-invalid="true"`. Set by `ds-field`.
+ * @attr {string} aria-label - Accessible name, mirrored onto the native select. Set by `ds-field`.
+ * @attr {string} aria-description - Accessible description, mirrored onto the native select. Set by `ds-field`.
+ * @attr {string} aria-required - `"true"` marks the control required for assistive technology, without native validation. Set by `ds-field`.
  *
  * @fires ds-change - The user commits a different option. `detail` is `{ value }`. Bubbles and is composed.
  *
@@ -243,6 +246,20 @@ export class DsSelect extends LitElement {
   @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
 
+  /**
+   * Accessible description, mirrored onto the inner <select> for the same reason as `aria-label`. `ds-field` sets it
+   * to its message: an `aria-describedby` from the field's shadow root could not reach this element's inner select.
+   */
+  @property({ attribute: 'aria-description' })
+  override ariaDescription: string | null = null;
+
+  /**
+   * "Required" for assistive technology, mirrored onto the inner <select>. Unlike `required` it does not take part in
+   * form validation, so a pristine control is not reported as invalid. `ds-field` sets it.
+   */
+  @property({ attribute: 'aria-required' })
+  override ariaRequired: string | null = null;
+
   @state()
   private optionNodes: Node[] = [];
 
@@ -384,6 +401,8 @@ export class DsSelect extends LitElement {
         aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
         aria-invalid=${ifDefined(this.invalid ? 'true' : undefined)}
         aria-label=${ifDefined(this.accessibleName)}
+        aria-description=${ifDefined(this.ariaDescription || undefined)}
+        aria-required=${ifDefined(this.ariaRequired || undefined)}
         @change=${this.handleChange}
         @input=${this.handleInput}
         @keydown=${this.handleKeydown}

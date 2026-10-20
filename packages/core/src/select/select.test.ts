@@ -858,3 +858,35 @@ describe('form association (wiring)', () => {
     expect(inner(await mount({ required: '' })).required).toBe(true);
   });
 });
+
+// ds-field sets aria-description on the host; the native select is the element that has the role, so it is mirrored
+describe('aria-required (set by ds-field)', () => {
+  it('is mirrored onto the native select without making it natively required', async () => {
+    const el = await mount({ 'aria-required': 'true' });
+    expect(inner(el).getAttribute('aria-required')).toBe('true');
+    expect(inner(el).required).toBe(false);
+    el.removeAttribute('aria-required');
+    await el.updateComplete;
+    expect(inner(el).hasAttribute('aria-required')).toBe(false);
+  });
+});
+
+describe('aria-description (set by ds-field)', () => {
+  it('is mirrored onto the native select and follows a change', async () => {
+    const el = await mount({ 'aria-description': 'Choose where we ship' });
+    expect(inner(el).getAttribute('aria-description')).toBe('Choose where we ship');
+    el.setAttribute('aria-description', 'Choose a country');
+    await el.updateComplete;
+    expect(inner(el).getAttribute('aria-description')).toBe('Choose a country');
+  });
+
+  it('is absent when empty or never set', async () => {
+    const el = await mount();
+    expect(inner(el).hasAttribute('aria-description')).toBe(false);
+    el.setAttribute('aria-description', 'x');
+    await el.updateComplete;
+    el.removeAttribute('aria-description');
+    await el.updateComplete;
+    expect(inner(el).hasAttribute('aria-description')).toBe(false);
+  });
+});
