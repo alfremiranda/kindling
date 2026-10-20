@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-09-21",
+  "recordedAt": "2026-10-20",
   "fileKey": "llucUVF9uhsKKOhCMVuSpx",
   "recordedBy": "use_figma read of componentPropertyDefinitions on each component set (see README.md, \"figma-properties.json is a recording\")",
   "note": "A recording of Figma's values, not a live read. Nothing in CI can refresh it (no token, no seat on this plan): re-record it whenever a component set's properties change in Figma, or the drift test is comparing the templates against a stale copy.",
@@ -35,6 +35,17 @@
         { "name": "Label", "figmaKey": "Label#214:0", "type": "TEXT", "default": "Choose an option" },
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small", "Large"] },
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Filled", "Disabled", "Error"] }
+      ]
+    },
+    "Field": {
+      "node": "246:1628",
+      "properties": [
+        { "name": "Label", "figmaKey": "Label#246:0", "type": "TEXT", "default": "Label" },
+        { "name": "Required", "figmaKey": "Required#246:7", "type": "BOOLEAN", "default": false },
+        { "name": "Show message", "figmaKey": "Show message#246:14", "type": "BOOLEAN", "default": true },
+        { "name": "Message", "figmaKey": "Message#246:21", "type": "TEXT", "default": "Helper text" },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small", "Large"] },
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Error"] }
       ]
     }
   }

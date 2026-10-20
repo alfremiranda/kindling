@@ -1,0 +1,53 @@
+// url=https://www.figma.com/design/llucUVF9uhsKKOhCMVuSpx/Kindling-%E2%80%94-Design-System?node-id=246-1628
+// source=packages/react/src/Field/Field.tsx
+// component=Field
+//
+// Code Connect v2 template — Field. Maps the Figma "Field" component set (node 246:1628) to the
+// @ds/react wrapper (Web Component tag <ds-field>).
+//
+// Every Figma property is mapped:
+//   Label         (TEXT)    -> label
+//   Message       (TEXT)    -> message, helper text or the error message (one node)
+//   Required      (BOOLEAN) -> required
+//   Show message  (BOOLEAN) -> showMessage, written only when it is off: true is the default
+//   Size          (VARIANT) -> size, Small / Medium / Large -> sm / md / lg (03 N8a)
+//   State         (VARIANT) -> invalid, Default -> false, Error -> true. State is a variant in Figma
+//                              and a boolean in code (field.spec.json props[invalid]); the drift test
+//                              checks that exactly one Figma value means true.
+// `for` is code-only and has no Figma property.
+//
+// The slotted control is not a property: it is an exposed nested instance, and a template cannot
+// resolve a nested instance that is not a swap, so the snippet shows a placeholder where the control
+// goes and names no component. That is deliberate: a hard-coded <Select /> would be wrong the day Input
+// uses this wrapper (W15, field.spec.json flags[control-agnostic]).
+import figma from 'figma'
+
+const instance = figma.selectedInstance
+
+const label = instance.getString('Label')
+const message = instance.getString('Message')
+const required = instance.getBoolean('Required')
+const showMessage = instance.getBoolean('Show message')
+const size = instance.getEnum('Size', {
+  'Small': 'sm',
+  'Medium': 'md',
+  'Large': 'lg',
+})
+const invalid = instance.getEnum('State', {
+  'Default': false,
+  'Error': true,
+})
+
+const attributes = [`label="${label}"`, `size="${size}"`]
+if (required) attributes.push('required')
+if (invalid) attributes.push('invalid')
+attributes.push(showMessage ? `message="${message}"` : 'showMessage={false}')
+
+export default {
+  example: figma.tsx`<Field ${attributes.join(' ')}>
+  {/* the slotted control */}
+</Field>`,
+  imports: ["import { Field } from '@ds/react'"],
+  id: 'field',
+  metadata: { nestable: true },
+}

@@ -1,0 +1,696 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Field",
+  "tag": "ds-field",
+  "className": "DsField",
+  "folder": "field",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "246:1628",
+    "frame": "253:1564",
+    "version": "0.1.0",
+    "readAt": "2026-10-20T17:46:20Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Form field wrapper: label, required marker, one control, one message line.",
+  "props": [
+    {
+      "name": "size",
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "note": "passed down to the slotted control; also switches the label text style at sm",
+      "figmaProperty": "Size"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "Label",
+      "note": "visible label; rendered as <label for> and used as the control's accessible name",
+      "figmaProperty": "Label"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "default": false,
+      "note": "reveals the aria-hidden asterisk and sets aria-required on the control",
+      "figmaProperty": "Required"
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "default": "Helper text",
+      "note": "one slot: helper text, or the error message while invalid",
+      "figmaProperty": "Message"
+    },
+    {
+      "name": "show-message",
+      "type": "boolean",
+      "default": true,
+      "note": "hides the message row entirely; the row reserves no space when hidden",
+      "figmaProperty": "Show message"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": false,
+      "note": "State=Error in Figma; colours the message, reveals the icon and sets aria-invalid on the control",
+      "figmaProperty": "State"
+    },
+    {
+      "name": "for",
+      "type": "string",
+      "default": "",
+      "note": "code-only; id of the slotted control, generated when absent"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the element consumers style and target"
+    },
+    {
+      "name": "label",
+      "public": true,
+      "reason": "the visible label"
+    },
+    {
+      "name": "required",
+      "public": false,
+      "reason": "decorative asterisk; aria-hidden, not swappable"
+    },
+    {
+      "name": "message",
+      "public": true,
+      "reason": "helper text and error message share this node"
+    },
+    {
+      "name": "icon",
+      "public": false,
+      "reason": "decorative alert-circle; present only while invalid"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "error"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "required"
+      },
+      {
+        "name": "show-message"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "invalid",
+        "renders": "error message in place of helper text",
+        "note": "one node; the description never doubles up or goes stale"
+      },
+      {
+        "when": "not show-message",
+        "renders": "no message row",
+        "note": "aria-describedby is dropped with it"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "size": "md",
+      "state": "default",
+      "figmaNode": "246:1549"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "figmaNode": "246:1561"
+    },
+    {
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "246:1576"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "figmaNode": "246:1587"
+    },
+    {
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "246:1602"
+    },
+    {
+      "size": "lg",
+      "state": "error",
+      "figmaNode": "246:1613"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "label",
+      "role": "label"
+    },
+    {
+      "part": "required",
+      "role": "marker",
+      "optional": true
+    },
+    {
+      "part": "control",
+      "role": "slot",
+      "slot": "default"
+    },
+    {
+      "part": "message",
+      "role": "message",
+      "optional": true
+    },
+    {
+      "part": "icon",
+      "role": "icon",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "default",
+      "path": "field/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "error",
+      "path": "field/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "required",
+      "property": "foreground",
+      "state": "default",
+      "path": "field/required/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "required",
+      "property": "foreground",
+      "state": "error",
+      "path": "field/required/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "message",
+      "property": "foreground",
+      "state": "default",
+      "path": "field/helper/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "message",
+      "property": "foreground",
+      "state": "error",
+      "path": "field/error/foreground",
+      "tier": "component",
+      "aliasOf": "color/status/danger/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "state": "error",
+      "path": "field/error/icon",
+      "tier": "component",
+      "aliasOf": "color/status/danger/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/stack/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "message",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "width",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "height",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "sm",
+      "path": "typography/label/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "required",
+      "property": "font",
+      "variant": "sm",
+      "path": "typography/label/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "md",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "required",
+      "property": "font",
+      "variant": "md",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "lg",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "required",
+      "property": "font",
+      "variant": "lg",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "message",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "label": "typography/label/md",
+      "label-sm": "typography/label/sm",
+      "message": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label",
+    "role": "none (a grouping wrapper; the control keeps its own role)",
+    "accessibleName": "the label, via <label for>; the placeholder is never a name",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "focus moves to the control; label and message are not focus stops"
+      },
+      {
+        "keys": "Click on label",
+        "action": "focus moves to the control"
+      }
+    ],
+    "focus": {
+      "model": "none",
+      "initial": "n/a",
+      "ring": "the control's own ring (05 F13a); the field draws none"
+    },
+    "targetSize": {
+      "min": 44,
+      "note": "the control owns the target and the F28 extender; the field adds no hit area"
+    },
+    "states": "required -> aria-required on the control, asterisk aria-hidden; invalid -> aria-invalid on the control and aria-describedby the message; disabled is the control's state, not the field's",
+    "reducedMotion": "no motion"
+  },
+  "events": [],
+  "behavior": [
+    "renders a <label part=label for=<control id>>, the slotted control, and one message node",
+    "generates an id for the control when it has none, and points label[for] and aria-describedby at it",
+    "helper and error share the message node; invalid swaps the colour token and reveals the icon",
+    "the label keeps field/label/foreground when the control is disabled: it is still the accessible name",
+    "the field paints no background, border or padding; every box belongs to the control",
+    "size is forwarded to the control and switches the label text style at sm"
+  ],
+  "content": {
+    "note": "Label names the data, not the action: \"Country\", not \"Select your country\". Sentence case, no trailing colon. Helper text is a format hint or a constraint, written before anything goes wrong. An error message says what is wrong and what to do: \"Choose a country\", not \"Invalid input\". Required is marked with an asterisk plus one \"* Required\" legend per form."
+  },
+  "motion": [],
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "severity": "info",
+      "code": "control-agnostic",
+      "detail": "only Select exists to slot today; Input, Checkbox, Radio and Switch will reuse this wrapper unchanged"
+    },
+    {
+      "severity": "info",
+      "code": "label-on-disabled",
+      "detail": "the label is not dimmed when the control is disabled — judgment call, WCAG 1.4.3 exempts inactive components but the label is still the name"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Small",
+      "kind": "size",
+      "args": {
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "kind": "size",
+      "args": {
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "kind": "size",
+      "args": {
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Required",
+      "kind": "state",
+      "args": {
+        "required": true
+      }
+    },
+    {
+      "name": "Error",
+      "kind": "state",
+      "args": {
+        "invalid": true
+      }
+    },
+    {
+      "name": "Without Message",
+      "kind": "state",
+      "args": {
+        "showMessage": false
+      }
+    },
+    {
+      "name": "Disabled Control",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "field-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "parameterised over state × mode: label, asterisk, message and icon colours equal field/<part>/foreground for that state"
+    },
+    {
+      "section": "building",
+      "id": "field-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "root gap spacing/stack/xs; label row and message row gap spacing/inline/xs; error icon size/icon/sm"
+    },
+    {
+      "section": "building",
+      "id": "field-bld-3",
+      "source": "tokens · typography.bindings · 05 F3",
+      "hint": "label and asterisk: typography/label/sm at sm, typography/label/md otherwise; message text: typography/body/sm at every size"
+    },
+    {
+      "section": "building",
+      "id": "field-bld-4",
+      "source": "props[].default",
+      "hint": "no props given → size=md, label=\"Label\", message=\"Helper text\", show-message=true, required/invalid=false, for=\"\""
+    },
+    {
+      "section": "building",
+      "id": "field-bld-5",
+      "source": "behavior[4] · 02 · Anatomy",
+      "hint": "the field paints no background, border or padding; every box belongs to the control"
+    },
+    {
+      "section": "building",
+      "id": "field-bld-6",
+      "source": "anatomy · 02 · Anatomy",
+      "hint": "root is fill × hug: it fills its container inline axis and has no intrinsic width"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-1",
+      "source": "stateModel.variant · behavior[2]",
+      "hint": "invalid → the message colour token swaps and the icon is revealed; one node"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-2",
+      "source": "stateModel.precedence[1] · props[show-message]",
+      "hint": "not show-message → no message row; the description is dropped with it"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-3",
+      "source": "props[required] · a11y.states",
+      "hint": "required → asterisk shown (aria-hidden) and the control gets aria-required, not the native required"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-4",
+      "source": "a11y.keyboard[1]",
+      "hint": "click on the label → focus moves to the control"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-5",
+      "source": "a11y.keyboard[0] · a11y.focus.model",
+      "hint": "Tab goes to the control; label and message are not focus stops"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-6",
+      "source": "behavior[3] · flags[label-on-disabled]",
+      "hint": "the label is not dimmed when the control is disabled: it is still the accessible name"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-7",
+      "source": "props[size] · behavior[5]",
+      "hint": "size is forwarded to the control and switches the label text style at sm"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-8",
+      "source": "props[invalid] · a11y.states",
+      "hint": "invalid → the control gets invalid (its aria-invalid); cleared when false"
+    },
+    {
+      "section": "transition",
+      "id": "field-trn-1",
+      "source": "motion · a11y.reducedMotion",
+      "hint": "Not applicable — the block documents no motion"
+    },
+    {
+      "section": "responsive",
+      "id": "field-rsp-1",
+      "source": "responsive · a11y.targetSize",
+      "hint": "Not applicable — no per-device differences documented"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-1",
+      "source": "a11y.role · SC 4.1.2",
+      "hint": "role none: a grouping wrapper; the control keeps its own role"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-2",
+      "source": "a11y.accessibleName · SC 1.3.1 · SC 3.3.2 · SC 4.1.2",
+      "hint": "the label is the control's accessible name; the placeholder never is"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-3",
+      "source": "a11y.states · SC 1.3.1 · SC 3.3.1",
+      "hint": "the message is the control's description; dropped with the row"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-4",
+      "source": "a11y.states · SC 4.1.2",
+      "hint": "required → aria-required and invalid → aria-invalid on the control; required is not native validation"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-5",
+      "source": "parts[required] · parts[icon] · SC 1.1.1",
+      "hint": "the asterisk and the icon are decorative: aria-hidden"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-6",
+      "source": "tokens · SC 1.4.3 · SC 1.4.11",
+      "hint": "both modes: text ≥ 4.5:1 on background/default and /subtle; error icon ≥ 3:1"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-7",
+      "source": "SC 1.4.1 · parts[icon]",
+      "hint": "the error is icon + text, never colour alone"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-8",
+      "source": "SC 1.4.4 · SC 1.4.10",
+      "hint": "200 % zoom / 320 px width: no content or functionality lost"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-9",
+      "source": "axe",
+      "hint": "zero axe violations on every story"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-10",
+      "source": "a11y.reducedMotion · SC 2.3.3",
+      "hint": "the reducedMotion line holds: no motion"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-11",
+      "source": "a11y.targetSize · SC 2.5.8",
+      "hint": "the control owns the target and the F28 extender; the field adds no hit area"
+    },
+    {
+      "section": "content",
+      "id": "field-cnt-1",
+      "source": "content.note · 07 C-a",
+      "hint": "a long label or message wraps inside the container"
+    },
+    {
+      "section": "content",
+      "id": "field-cnt-2",
+      "source": "content.note",
+      "hint": "label names the data; helper is a hint; error says what to do"
+    },
+    {
+      "section": "content",
+      "id": "field-cnt-3",
+      "source": "content.rtl",
+      "hint": "Not applicable — the block declares no rtl rule"
+    },
+    {
+      "section": "composition",
+      "id": "field-cmp-1",
+      "source": "parts[]",
+      "hint": "root, label and message are public parts; required and icon are internal"
+    },
+    {
+      "section": "composition",
+      "id": "field-cmp-2",
+      "source": "behavior[0]",
+      "hint": "renders a label, the slotted control, and one message node"
+    },
+    {
+      "section": "composition",
+      "id": "field-cmp-3",
+      "source": "behavior[1] · props[for]",
+      "hint": "generates an id for the control when it has none"
+    },
+    {
+      "section": "composition",
+      "id": "field-cmp-4",
+      "source": "behavior[2] · stateModel.precedence[0]",
+      "hint": "helper and error share the message node; the description never doubles up or goes stale"
+    },
+    {
+      "section": "composition",
+      "id": "field-cmp-5",
+      "source": "behavior[1]",
+      "hint": "the field owns what it wires only while it wraps the control"
+    },
+    {
+      "section": "composition",
+      "id": "field-cmp-6",
+      "source": "flags[control-agnostic]",
+      "hint": "only Select exists to slot today; Input, Checkbox, Radio and Switch will reuse this wrapper unchanged"
+    },
+    {
+      "section": "composition",
+      "id": "field-cmp-7",
+      "source": "behavior[1] · a11y.states",
+      "hint": "a real ds-select slotted in the field is named, described and flagged through the accessibility tree"
+    }
+  ]
+}

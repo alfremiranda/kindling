@@ -59,6 +59,13 @@ const expectations: Record<string, Expectation> = {
     },
     swaps: {},
   },
+  Field: {
+    variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
+    deliberatelyUnmapped: {},
+    swaps: {},
+    // State is a variant in Figma and the `invalid` boolean in code (field.spec.json props[invalid]).
+    booleanVariants: { State: 'Error' },
+  },
 };
 
 const camel = (kebabName: string) => kebabName.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
@@ -116,6 +123,28 @@ function behaviour(reg: Registry): string[] {
       }
     }
     if (/full-?width|fullWidth/i.test(select({}))) failures.push(`Select must not carry a width prop (the control fills its container):\n${select({})}`);
+
+    // Field: Label and Message are the label and message props, State=Error is the bare `invalid`, Show message is
+    // written only when it is off, and no control is named (the slotted control is not a Figma property).
+    const field = (values: Record<string, unknown>) =>
+      evaluate('Field', reg, { Label: 'Country', Message: 'Choose where we ship', Required: false, 'Show message': true, Size: 'Medium', State: 'Default', ...values } as never).example;
+    if (!field({}).includes('label="Country"') || !field({}).includes('message="Choose where we ship"')) failures.push(`Field's Label and Message are not passed through as props:\n${field({})}`);
+    for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md', Large: 'lg' })) {
+      if (!field({ Size: size }).includes(`size="${code}"`)) failures.push(`Field Size=${size} rendered:\n${field({ Size: size })}`);
+    }
+    if (!/\sinvalid[\s>]/.test(field({ State: 'Error' })) || /\sinvalid[\s>]/.test(field({}))) failures.push(`Field's invalid does not follow State:\n${field({ State: 'Error' })}\n${field({})}`);
+    if (!/\srequired[\s>]/.test(field({ Required: true })) || /\srequired[\s>]/.test(field({}))) failures.push(`Field's required does not follow Required:\n${field({ Required: true })}`);
+    if (field({}).includes('showMessage') || !field({ 'Show message': false }).includes('showMessage={false}') || field({ 'Show message': false }).includes('message=')) {
+      failures.push(`Field's showMessage must be written only when Show message is off, and the message dropped with it:\n${field({})}\n${field({ 'Show message': false })}`);
+    }
+    if (/<(Select|Input|Checkbox)\b/.test(field({}))) failures.push(`Field must not name its control:\n${field({})}`);
+    for (const out of [field({}), field({ State: 'Error', Required: true }), field({ 'Show message': false })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Field)\s([^>]*?)>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
 
     // Icon: every Figma value renders its own glyph id and hands the same id to a parent.
     for (const name of recording.components.Icon!.properties[0]!.options!) {
@@ -198,7 +227,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -217,6 +246,14 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Select that stopped mapping Size Large', component: 'Select', change: (s) => s.replace("  'Large': 'lg',\n", ''), expect: /no entry for Figma value\(s\) "Large"/ },
     { name: 'Select that starts mapping State without updating the list', component: 'Select', change: (s) => s.replace("const label = instance.getString('Label')", "const label = instance.getString('Label')\ninstance.getEnum('State', { 'Default': 'default' })"), expect: /listed as deliberately unmapped/ },
     { name: 'Select emitting a width prop the spec dropped', component: 'Select', change: (s) => s.replace('label="${label}" />', 'label="${label}" fullWidth />'), expect: /"fullWidth", which is not a prop|must not carry a width prop/ },
+    { name: 'Field with its label hard-coded', component: 'Field', change: (s) => s.replace("instance.getString('Label')", "'Label'"), expect: /Label|label/ },
+    { name: 'Field that maps State=Error to false', component: 'Field', change: (s) => s.replace("'Error': true", "'Error': false"), expect: /only "Error" means true|invalid does not follow State/ },
+    { name: 'Field that maps State=Default to true as well', component: 'Field', change: (s) => s.replace("'Default': false", "'Default': true"), expect: /only "Error" means true/ },
+    { name: 'Field that stopped mapping Size Large', component: 'Field', change: (s) => s.replace("  'Large': 'lg',\n", ''), expect: /no entry for Figma value\(s\) "Large"/ },
+    { name: 'Field that always writes the message, even with Show message off', component: 'Field', change: (s) => s.replace("showMessage ? `message=\"${message}\"` : 'showMessage={false}'", '`message="${message}"`'), expect: /showMessage must be written only when/ },
+    { name: 'Field that hard-codes its control, as the Button icon once was', component: 'Field', change: (s) => s.replace('{/* the slotted control */}', '<Select />'), expect: /must not name its control/ },
+    { name: 'Field that ignores Required', component: 'Field', change: (s) => s.replace("if (required) attributes.push('required')", ''), expect: /required does not follow Required|"Required" is neither mapped|neither mapped/ },
+    { name: 'Field that starts emitting a prop the wrapper does not have', component: 'Field', change: (s) => s.replace("const attributes = [`label=\"${label}\"`, `size=\"${size}\"`]", "const attributes = [`label=\"${label}\"`, `size=\"${size}\"`, 'busy']"), expect: /"busy", which is not a prop/ },
     { name: 'Button emitting a prop the wrapper does not have', component: 'Button', change: (s) => s.replace("`size=\"${size}\"`]", "`size=\"${size}\"`, 'busy']"), expect: /"busy", which is not a prop/ },
   ];
 

@@ -24,6 +24,11 @@ export interface Expectation {
   deliberatelyUnmapped: Record<string, string>;
   /** What a swap property holds in the test instances (an Icon variant), per Figma property name. */
   swaps: Record<string, PropValue>;
+  /**
+   * A VARIANT property that is a boolean prop in code (Field's State=Error is `invalid`): the one Figma value that
+   * means true. Every other value must map to false, and the spec prop for it must be a boolean.
+   */
+  booleanVariants?: Record<string, string>;
 }
 
 const sorted = (values: Iterable<string>) => [...values].sort();
@@ -90,6 +95,17 @@ export function checkComponent(component: string, registry: Registry, spec: Spec
     const extra = diff(keys, figmaOptions);
     if (missing.length) failures.push(`${name}: the map has no entry for Figma value(s) ${missing.map((v) => `"${v}"`).join(', ')}`);
     if (extra.length) failures.push(`${name}: the map keys ${extra.map((v) => `"${v}"`).join(', ')} are not Figma values (Figma has ${figmaOptions.join(' | ')})`);
+
+    const trueValue = expectation.booleanVariants?.[name];
+    if (trueValue !== undefined) {
+      if (!figmaOptions.includes(trueValue)) failures.push(`${name}: the test says "${trueValue}" means true, but Figma has no such value (${figmaOptions.join(' | ')})`);
+      for (const key of figmaOptions) {
+        if (options[key] !== (key === trueValue)) failures.push(`${name}: "${key}" maps to ${JSON.stringify(options[key])}, but only "${trueValue}" means true`);
+      }
+      const booleanProp = spec.props.find((p) => p.figmaProperty === name);
+      if (booleanProp?.type !== 'boolean') failures.push(`${name}: no boolean spec prop has figmaProperty "${name}" (got ${booleanProp ? booleanProp.type : 'none'})`);
+      continue;
+    }
 
     const rule = expectation.variantValue[name];
     if (!rule) failures.push(`${name}: the test has no naming rule to compare the code values against`);
