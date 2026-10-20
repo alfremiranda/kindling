@@ -280,20 +280,22 @@ describe('field-int-2 / field-a11y-3', () => {
 });
 
 describe('field-int-3 / field-a11y-5', () => {
-  it('required shows the aria-hidden asterisk and sets aria-required on the control, never the native attribute', async () => {
+  it('required shows the aria-hidden asterisk and sets required and aria-required on the control', async () => {
     const el = await mount();
     expect(root(el).querySelector('.required')).toBeNull();
     expect(ctl(el).hasAttribute('aria-required')).toBe(false);
+    expect(ctl(el).hasAttribute('required')).toBe(false);
     el.required = true;
     await el.updateComplete;
     const star = root(el).querySelector('.required')!;
     expect(star.textContent).toBe('*');
     expect(star.getAttribute('aria-hidden')).toBe('true');
     expect(ctl(el).getAttribute('aria-required')).toBe('true');
-    expect(ctl(el).hasAttribute('required')).toBe(false);
+    expect(ctl(el).hasAttribute('required')).toBe(true);
     el.required = false;
     await el.updateComplete;
     expect(ctl(el).hasAttribute('aria-required')).toBe(false);
+    expect(ctl(el).hasAttribute('required')).toBe(false);
   });
 
   it('the alert-circle icon is aria-hidden', async () => {
@@ -423,6 +425,19 @@ describe('field-a11y-7', () => {
   });
 });
 
+describe('field-a11y-12', () => {
+  it('the field announces nothing itself: no role, no live region anywhere in it', async () => {
+    const el = await mount({ required: '', invalid: '', message: 'Choose a country' });
+    expect(root(el).querySelectorAll('[role], [aria-live], [aria-atomic], [aria-relevant]')).toHaveLength(0);
+    expect(css).not.toMatch(/aria-live|role=/);
+    el.invalid = false;
+    await el.updateComplete;
+    el.invalid = true;
+    await el.updateComplete;
+    expect(root(el).querySelectorAll('[role], [aria-live]')).toHaveLength(0);
+  });
+});
+
 describe('field-a11y-10', () => {
   it('the field defines no transition, animation or transform', () => {
     expect(css).not.toMatch(/transition|animation|@keyframes|transform/);
@@ -451,12 +466,10 @@ describe('field-cmp-2', () => {
 });
 
 describe('field-cmp-3', () => {
-  it('a control with no id gets a unique one; one with an id keeps it', async () => {
+  it('the wiring does not depend on ids: none is generated, and an existing one is left alone', async () => {
     const a = await mount();
-    const b = await mount();
-    expect(ctl(a).id).toMatch(/^ds-field-\d+-control$/);
-    expect(ctl(b).id).toMatch(/^ds-field-\d+-control$/);
-    expect(ctl(a).id).not.toBe(ctl(b).id);
+    expect(ctl(a).hasAttribute('id')).toBe(false);
+    expect(ctl(a).getAttribute('aria-label')).toBe('Label');
     const c = await mount({}, '<input id="mine">');
     expect(ctl(c).id).toBe('mine');
   });
@@ -474,7 +487,7 @@ describe('field-cmp-3', () => {
 
 describe('field-cmp-5', () => {
   it('what the field set is put back when the control is removed', async () => {
-    const el = await mount({ required: '', invalid: '', size: 'lg' }, '<input id="x" aria-label="Mine" aria-required="false" size="7">');
+    const el = await mount({ required: '', invalid: '', size: 'lg' }, '<input id="x" aria-label="Mine" aria-required="false" size="7" required>');
     const input = ctl(el);
     expect(input.getAttribute('aria-label')).toBe('Label');
     el.removeChild(input);
@@ -482,6 +495,7 @@ describe('field-cmp-5', () => {
     expect(input.getAttribute('aria-label')).toBe('Mine');
     expect(input.getAttribute('size')).toBe('7');
     expect(input.getAttribute('aria-required')).toBe('false');
+    expect(input.hasAttribute('required')).toBe(true);
     expect(input.hasAttribute('invalid')).toBe(false);
     expect(input.hasAttribute('aria-description')).toBe(false);
   });
@@ -490,8 +504,10 @@ describe('field-cmp-5', () => {
     const el = await mount({ required: '' });
     const input = ctl(el);
     expect(input.getAttribute('aria-required')).toBe('true');
+    expect(input.hasAttribute('required')).toBe(true);
     el.remove();
     expect(input.hasAttribute('aria-required')).toBe(false);
+    expect(input.hasAttribute('required')).toBe(false);
     expect(input.hasAttribute('aria-label')).toBe(false);
   });
 
@@ -524,7 +540,6 @@ describe('wiring with a real ds-select (what happy-dom can see)', () => {
     expect(native.getAttribute('aria-label')).toBe('Country');
     expect(native.getAttribute('aria-description')).toBe('Choose where we ship');
     expect(native.getAttribute('aria-required')).toBe('true');
-    expect(native.hasAttribute('required')).toBe(false);
     expect(native.getAttribute('aria-invalid')).toBe('true');
   });
 

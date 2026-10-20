@@ -4,8 +4,6 @@ import '../icon/ds-icon.js';
 
 export type DsFieldSize = 'sm' | 'md' | 'lg';
 
-let nextId = 0;
-
 /**
  * `<ds-field>` — the wrapper that turns a bare control into a labelled form field: label, required marker, one
  * slotted control and one message line. It paints no box of its own: the background, border, padding, focus ring
@@ -16,11 +14,11 @@ let nextId = 0;
  * is slotted, so it lives in the page. An `id` reference does not cross that boundary (checked in Chromium: a
  * shadow `<label for>` gives a light-DOM control no name, and an `aria-describedby` from here gives it no
  * description), so the field cannot use `label[for]` or `aria-describedby`. It wires the control through the
- * control's own public API instead, from this one place: `size` and `invalid` as attributes, `aria-required`, and the
- * label and message text as `aria-label` and `aria-description`, which a control mirrors onto its native element
- * (`ds-select` does). `aria-required` and not the native `required`: it announces the field as required without
- * turning on native validation, which Chromium reports as "invalid" on a pristine empty control. Whatever the field
- * set is put back when the control leaves.
+ * control's own public API instead, from this one place: `size`, `invalid` and `required` as attributes,
+ * `aria-required`, and the label and message text as `aria-label` and `aria-description`, which a control mirrors
+ * onto its native element (`ds-select` does). `required` is the control's to enforce (a `ds-select` reports
+ * value-missing through ElementInternals and shows it only after it is touched or a submit fails); the field never
+ * announces an error itself, the form does (WCAG 4.1.3). Whatever the field set is put back when the control leaves.
  *
  * @element ds-field
  *
@@ -28,11 +26,12 @@ let nextId = 0;
  *
  * @attr {'sm'|'md'|'lg'} size - Default `md`. Forwarded to the control; `sm` also switches the label style.
  * @attr {string} label - The visible label, and the control's accessible name.
- * @attr {boolean} required - Shows the asterisk and sets `aria-required` on the control.
+ * @attr {boolean} required - Shows the asterisk and sets `required` and `aria-required` on the control, which enforces it.
  * @attr {string} message - Helper text, or the error message while `invalid`. One node, one description.
  * @attr {boolean} show-message - `false` removes the message row entirely. Default true.
  * @attr {boolean} invalid - Error state: message colour, alert-circle icon, `invalid` on the control.
- * @attr {string} for - Id of the slotted control when there is more than one candidate; generated when absent.
+ * @attr {string} for - Id of the slotted control when there is more than one candidate. Kept for parity with a native
+ *   `<label for>`; the wiring does not depend on ids.
  *
  * @csspart root - The wrapper.
  * @csspart label - The visible label.
@@ -170,7 +169,7 @@ export class DsField extends LitElement {
     this.control = null;
   }
 
-  /** The one place the control is wired: its id, size, required, invalid, name and description. */
+  /** The one place the control is wired: its size, required, invalid, name and description. */
   private wire = (): void => {
     const next = this.findControl();
     if (next !== this.control) {
@@ -178,8 +177,8 @@ export class DsField extends LitElement {
       this.control = next;
     }
     if (!this.control) return;
-    if (!this.control.id) this.control.id = `${DsField.tagName}-${++nextId}-control`;
     this.setText('size', this.size);
+    this.setFlag('required', this.required);
     this.setText('aria-required', this.required ? 'true' : null);
     this.setFlag('invalid', this.invalid);
     this.setText('aria-label', this.label || null);
