@@ -136,10 +136,35 @@ function wireForm(form?: Element): void {
   });
 }
 
+/** A form that does nothing about `invalid`: it only reacts to a successful submit. */
+function wireSubmitOnly(form?: Element): void {
+  if (!(form instanceof HTMLFormElement) || form.dataset.wired) return;
+  form.dataset.wired = 'true';
+  const status = form.querySelector('[data-status]') as HTMLElement;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    status.textContent = 'Order placed.';
+  });
+}
+
 /** Press Place order with nothing chosen: the select takes focus, and the field shows border, icon and message together. */
 export const FormSubmit: Story = {
   name: 'Form Submit',
   render: () => html`<form style="width: 320px; max-width: 100%; display: grid; gap: 16px;" ${ref(wireForm)}>
+    <ds-field label="Country" message=${HELPER} required>${control()}</ds-field>
+    <ds-button type="submit" style="justify-self: start;">Place order</ds-button>
+    <p data-status role="status" style="margin: 0; font: 14px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-default);"></p>
+  </form>`,
+};
+
+/**
+ * The same form with no handler at all. Inside a field the browser's own validation popup never shows, so the field
+ * goes into Error itself, with the control's own localized message (the browser's text, not the field's) in its error
+ * line, the icon and the border; choosing a country clears it and restores the helper text.
+ */
+export const FormSubmitFallback: Story = {
+  name: 'Form Submit Fallback',
+  render: () => html`<form style="width: 320px; max-width: 100%; display: grid; gap: 16px;" ${ref(wireSubmitOnly)}>
     <ds-field label="Country" message=${HELPER} required>${control()}</ds-field>
     <ds-button type="submit" style="justify-self: start;">Place order</ds-button>
     <p data-status role="status" style="margin: 0; font: 14px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-default);"></p>

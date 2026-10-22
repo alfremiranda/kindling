@@ -80,6 +80,7 @@ import { Field, Select } from '@ds/react';
 <Story of={FieldStories.WithoutMessage} />
 <Story of={FieldStories.DisabledControl} />
 <Story of={FieldStories.FormSubmit} />
+<Story of={FieldStories.FormSubmitFallback} />
 
 <ds-doc-section id="wiring" heading="How the control is wired">
   The label and the message are public parts, so they live in the field's shadow root, and the control is slotted, so it
@@ -95,13 +96,18 @@ import { Field, Select } from '@ds/react';
 </ds-doc-section>
 
 <ds-doc-section id="announcing" heading="Announcing errors">
-  The field does not announce a newly shown error: it has no role and no live region (SC 4.1.3). The form does. Validate on
-  submit, then move focus to the first invalid field or to an error summary, set <code>invalid</code> and the error
-  <code>message</code> on each failing field, and the control is read with its label and the error as its description. An
-  empty required <code>ds-select</code> already blocks the form and takes focus on a failed submit. The failed submit does not
-  turn the field red by itself: the form listens for <code>invalid</code>, sets <code>invalid</code> and the error
-  <code>message</code> on the field, and clears them when the user chooses. The error text is the form's, not the field's.
-  <em>Form Submit</em> shows exactly that, with a real form. The full pattern is for the form documentation.
+  The field does not announce a newly shown error: it has no role and no live region (SC 4.1.3). The form does: it validates on
+  submit and moves focus to the first invalid field or to an error summary. An empty required <code>ds-select</code> in a field
+  already blocks the form, and the field does the rest even if the form does nothing. Inside a field the browser's own validation
+  popup never shows (the control's <code>invalid</code> event is prevented, which also cancels the browser's move of focus, so the
+  field focuses the first invalid control itself), and after the failed submit the field goes into Error: the border, the icon and
+  the message appear together. The error text is the form's if it sets one: capture <code>invalid</code> on the form, set
+  <code>invalid</code> and <code>message</code> on the field, and clear them when the user chooses; the field then never shows or
+  describes the control's own text first. A form that sets nothing still gets a styled error, in the browser's own localized text
+  (the control's <code>validationMessage</code>, not copy of the field's), which clears when a value is chosen. Calling
+  <code>checkValidity()</code> on an empty required control fires <code>invalid</code> too, so it puts the field into Error the same
+  way. <em>Form Submit</em> shows the form setting its own message and <em>Form Submit Fallback</em> shows a form that sets
+  nothing; the full pattern is for the form documentation.
 </ds-doc-section>
 
 <ds-doc-section id="parts" heading="Parts">

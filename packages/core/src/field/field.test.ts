@@ -17,7 +17,21 @@ import axe from 'axe-core';
 
 // ds-select (used as a real control below) is form-associated; happy-dom has no ElementInternals.
 (HTMLElement.prototype as unknown as { attachInternals: () => unknown }).attachInternals = function () {
-  return { setFormValue() {}, setValidity() {}, labels: [] };
+  // Records the validity so validity, validationMessage and checkValidity follow the required state, as the real ones do.
+  let missing = false;
+  let message = '';
+  return {
+    set ariaInvalid(_v: string | null) {},
+    setFormValue() {},
+    setValidity(flags: Record<string, boolean>, text?: string) { missing = flags.valueMissing === true; message = missing ? text ?? '' : ''; },
+    labels: [],
+    form: null,
+    willValidate: true,
+    get validity() { return { valid: !missing, valueMissing: missing }; },
+    get validationMessage() { return message; },
+    checkValidity() { return !missing; },
+    reportValidity() { return !missing; },
+  };
 };
 import { DsField } from './ds-field.js';
 import '../select/ds-select.js';
@@ -596,6 +610,148 @@ describe('field-int-10', () => {
     await (ctl(el) as DsSelect).updateComplete;
     expect(innerSelect(el).hasAttribute('aria-invalid')).toBe(false);
     expect(root(el).querySelector('ds-icon')).toBeNull();
+  });
+});
+
+// What the form does when a control fails: the browser's popup never shows, and the field goes into Error
+const rAF = () => new Promise((r) => setTimeout(r, 150));
+const FIELD_WITH_SELECT = (attrs: string) => `<ds-field label="Country" message="Choose where we ship" ${attrs}>${SELECT}</ds-field>`;
+const fail = (el: DsField): Event => {
+  const event = new Event('invalid', { cancelable: true });
+  ctl(el).dispatchEvent(event);
+  return event;
+};
+
+describe('field-int-11', () => {
+  it('prevents the control\'s invalid event, so the browser shows no popup', async () => {
+    const el = await mount({ required: '' }, SELECT);
+    await (ctl(el) as DsSelect).updateComplete;
+    expect(fail(el).defaultPrevented).toBe(true);
+    await rAF();
+  });
+
+  it('prevents only its own control\'s event', async () => {
+    const el = await mount({ required: '' }, SELECT);
+    const other = document.createElement('input');
+    document.body.appendChild(other);
+    const event = new Event('invalid', { cancelable: true });
+    other.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    await rAF();
+    expect(el.invalid).toBe(false);
+  });
+
+  it('focuses the control itself, since cancelling the event cancels the browser\'s own focus move', async () => {
+    const el = await mount({ required: '' }, SELECT);
+    await (ctl(el) as DsSelect).updateComplete;
+    fail(el);
+    await rAF();
+    expect(document.activeElement).toBe(ctl(el));
+  });
+});
+
+describe('field-int-12', () => {
+  it('goes into Error with the control\'s own message, the icon and aria-invalid, and describes the control with it', async () => {
+    const el = await mount({ required: '', message: 'Choose where we ship' }, SELECT);
+    const select = ctl(el) as DsSelect;
+    await select.updateComplete;
+    const own = select.validationMessage;
+    expect(own.length).toBeGreaterThan(0);
+    fail(el);
+    expect(el.invalid).toBe(false);
+    await rAF();
+    await el.updateComplete;
+    await select.updateComplete;
+    expect(el.invalid).toBe(true);
+    expect(messageEl(el)!.querySelector('.message-text')!.textContent).toBe(own);
+    expect(root(el).querySelector('ds-icon.icon')).not.toBeNull();
+    expect(innerSelect(el).getAttribute('aria-invalid')).toBe('true');
+    expect(innerSelect(el).getAttribute('aria-description')).toBe(own);
+    expect(el.message).toBe('Choose where we ship');
+  });
+
+  it('does nothing when the control has no message of its own', async () => {
+    const el = await mount({ required: '' }, '<span tabindex="0"></span>');
+    fail(el);
+    await rAF();
+    expect(el.invalid).toBe(false);
+  });
+});
+
+describe('field-int-13', () => {
+  const watch = (el: DsField, seen: string[]) => {
+    const record = (n: Node | null) => { const v = (n as Element | null)?.getAttribute?.('aria-description'); if (v) seen.push(v); };
+    new MutationObserver((list) => { for (const m of list) { if (m.type === 'attributes') record(m.target); } seen.push(...[messageEl(el)?.textContent?.trim() ?? ''].filter(Boolean)); })
+      .observe(innerSelect(el), { attributes: true, attributeFilter: ['aria-description'] });
+    new MutationObserver(() => seen.push(messageEl(el)?.textContent?.trim() ?? '')).observe(root(el), { childList: true, subtree: true, characterData: true });
+  };
+
+  it.each([
+    ['a capture listener on the form, which runs before the field', 'form'],
+    ['a listener on the control itself, which runs after the field', 'control'],
+  ])('the form\'s message wins and the control\'s own text never shows or describes it: %s', async (_name, where) => {
+    const form = document.createElement('form');
+    form.innerHTML = FIELD_WITH_SELECT('required');
+    document.body.appendChild(form);
+    const el = form.querySelector('ds-field') as DsField;
+    await el.updateComplete;
+    const select = ctl(el) as DsSelect;
+    await select.updateComplete;
+    const own = select.validationMessage;
+    const handler = () => { el.invalid = true; el.message = 'Choose a country'; };
+    if (where === 'form') form.addEventListener('invalid', handler, true);
+    else select.addEventListener('invalid', handler);
+    const seen: string[] = [];
+    watch(el, seen);
+    fail(el);
+    await rAF();
+    await el.updateComplete;
+    await select.updateComplete;
+    expect(messageEl(el)!.querySelector('.message-text')!.textContent).toBe('Choose a country');
+    expect(innerSelect(el).getAttribute('aria-description')).toBe('Choose a country');
+    expect(seen.some((v) => v.includes(own))).toBe(false);
+  });
+});
+
+describe('field-int-14', () => {
+  it('choosing a value clears the field\'s own error together and brings the helper text back', async () => {
+    const el = await mount({ required: '', message: 'Choose where we ship' }, SELECT);
+    const select = ctl(el) as DsSelect;
+    await select.updateComplete;
+    fail(el);
+    await rAF();
+    await el.updateComplete;
+    expect(el.invalid).toBe(true);
+    innerSelect(el).value = 'br';
+    innerSelect(el).dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+    await select.updateComplete;
+    expect(el.invalid).toBe(false);
+    expect(root(el).querySelector('ds-icon')).toBeNull();
+    expect(messageEl(el)!.querySelector('.message-text')!.textContent).toBe('Choose where we ship');
+    expect(innerSelect(el).hasAttribute('aria-invalid')).toBe(false);
+    expect(innerSelect(el).getAttribute('aria-description')).toBe('Choose where we ship');
+  });
+
+  it('an error the form set is left to the form: choosing a value does not clear it', async () => {
+    const el = await mount({ required: '', invalid: '', message: 'Choose a country' }, SELECT);
+    const select = ctl(el) as DsSelect;
+    await select.updateComplete;
+    innerSelect(el).value = 'br';
+    innerSelect(el).dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+    expect(el.invalid).toBe(true);
+  });
+
+  it('a message the form sets while the field is in its own error replaces the fallback', async () => {
+    const el = await mount({ required: '', message: 'Choose where we ship' }, SELECT);
+    await (ctl(el) as DsSelect).updateComplete;
+    fail(el);
+    await rAF();
+    await el.updateComplete;
+    el.message = 'Pick a destination';
+    await el.updateComplete;
+    expect(messageEl(el)!.querySelector('.message-text')!.textContent).toBe('Pick a destination');
   });
 });
 

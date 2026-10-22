@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import '../icon/ds-icon.js';
 
 export type DsFieldSize = 'sm' | 'md' | 'lg';
@@ -7,6 +7,18 @@ export type DsFieldSize = 'sm' | 'md' | 'lg';
 /** The ARIA attributes the field sets through the element's property rather than its attribute (see setAria). */
 const ARIA_PROPERTY = { 'aria-label': 'ariaLabel', 'aria-description': 'ariaDescription', 'aria-required': 'ariaRequired' } as const;
 type AriaAttribute = keyof typeof ARIA_PROPERTY;
+
+/** Runs `fn` once, after the task that called it has finished and before the next paint (a timeout is the backstop). */
+function afterTask(fn: () => void): void {
+  let done = false;
+  const run = (): void => {
+    if (done) return;
+    done = true;
+    fn();
+  };
+  requestAnimationFrame(run);
+  setTimeout(run, 100);
+}
 
 /**
  * `<ds-field>` — the wrapper that turns a bare control into a labelled form field: label, required marker, one
@@ -23,6 +35,13 @@ type AriaAttribute = keyof typeof ARIA_PROPERTY;
  * onto its native element (`ds-select` does). `required` is the control's to enforce (a `ds-select` reports
  * value-missing through ElementInternals and shows it only after it is touched or a submit fails); the field never
  * announces an error itself, the form does (WCAG 4.1.3). Whatever the field set is put back when the control leaves.
+ *
+ * Validation. Inside a field the browser's own validation popup never shows: the field prevents the control's
+ * `invalid` event. Cancelling it also cancels the browser's move of focus to the first invalid control, so the field
+ * does that itself. After the task that failed the submit, the field goes into Error: with the form's `invalid` and
+ * `message` if the form set them (the form's copy wins, and the control's own message is never shown first), otherwise
+ * with the control's localized `validationMessage`, the browser's text and not the field's. Choosing a value clears an
+ * error the field raised itself. `checkValidity()` on an empty required control fires `invalid` too, so it does the same.
  *
  * @element ds-field
  *
@@ -134,6 +153,10 @@ export class DsField extends LitElement {
   @property()
   for = '';
 
+  /** The control's own `validationMessage`, while the field is in Error because of a failed submit the form did not handle. */
+  @state()
+  private autoMessage: string | null = null;
+
   /** The element the field is wiring now, and what each attribute held before the field set it. */
   private control: Element | null = null;
   private readonly wasSet = new Map<string, string | null>();
@@ -217,8 +240,13 @@ export class DsField extends LitElement {
     this.setFlag('invalid', this.invalid);
     this.setAria('aria-required', this.required ? 'true' : null);
     this.setAria('aria-label', this.label || null);
-    this.setAria('aria-description', this.showMessage && this.message ? this.message : null);
+    this.setAria('aria-description', this.showMessage && this.shownMessage ? this.shownMessage : null);
   };
+
+  /** What the message row says: the form's `message`, or the control's own text while the field raised the error itself. */
+  private get shownMessage(): string {
+    return this.invalid && this.autoMessage !== null ? this.autoMessage : this.message;
+  }
 
   /** A label is not a labelled control to the platform from inside a shadow root, so a click is relayed. */
   private focusControl = (): void => {
@@ -227,12 +255,51 @@ export class DsField extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    // `invalid` does not bubble, so it is caught on the way down. The capture phase also puts a form's own capture
+    // listener (the form is an ancestor) before this one, which is what lets the form's message win.
+    this.addEventListener('invalid', this.handleInvalid, true);
+    for (const type of ['change', 'ds-change', 'input']) this.addEventListener(type, this.handleChange);
     if (this.hasUpdated) this.wire();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.removeEventListener('invalid', this.handleInvalid, true);
+    for (const type of ['change', 'ds-change', 'input']) this.removeEventListener(type, this.handleChange);
     this.release();
+  }
+
+  /** The control failed validation: no browser popup, focus it if it is the first, and show the error. */
+  private handleInvalid = (event: Event): void => {
+    const control = this.control as (Element & { validationMessage?: string }) | null;
+    if (!control || event.target !== control) return;
+    event.preventDefault();
+    const message = this.message;
+    afterTask(() => {
+      this.focusIfFirstInvalid(control);
+      // Anything the form set during the dispatch is the form's: its copy wins and the control's text never shows.
+      if (this.invalid || this.message !== message || !control.validationMessage) return;
+      this.autoMessage = control.validationMessage;
+      this.invalid = true;
+    });
+  };
+
+  /** Cancelling `invalid` cancels the browser's own focus move, so the first invalid control in the form is focused here. */
+  private focusIfFirstInvalid(control: Element): void {
+    const form = (control as Element & { form?: HTMLFormElement | null }).form ?? control.closest('form');
+    const first = form ? Array.from(form.elements).find((el) => (el as HTMLInputElement).validity?.valid === false) : control;
+    if (first === control) (control as HTMLElement).focus?.();
+  }
+
+  /** Choosing a value clears an error the field raised itself; an error the form set is the form's to clear. */
+  private handleChange = (): void => {
+    const control = this.control as (Element & { validity?: ValidityState }) | null;
+    if (this.autoMessage !== null && control?.validity?.valid) this.invalid = false;
+  };
+
+  protected override willUpdate(changed: PropertyValues): void {
+    // The form clearing `invalid` or setting its own `message` ends the field's own error.
+    if ((changed.has('invalid') && !this.invalid) || (changed.has('message') && changed.get('message') !== undefined)) this.autoMessage = null;
   }
 
   protected override firstUpdated(): void {
@@ -240,12 +307,12 @@ export class DsField extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
-    if (!changed.has('for') && !['size', 'label', 'required', 'message', 'showMessage', 'invalid'].some((name) => changed.has(name))) return;
+    if (!changed.has('for') && !['size', 'label', 'required', 'message', 'showMessage', 'invalid', 'autoMessage'].some((name) => changed.has(name))) return;
     this.wire();
   }
 
   protected override render(): TemplateResult {
-    const showMessage = this.showMessage && !!this.message;
+    const showMessage = this.showMessage && !!this.shownMessage;
     return html`<div class="root" part="root">
       ${this.label
         ? html`<div class="label-row">
@@ -257,7 +324,7 @@ export class DsField extends LitElement {
       ${showMessage
         ? html`<div class="message" part="message">
             ${this.invalid ? html`<ds-icon class="icon" name="alert-circle" size="sm" aria-hidden="true"></ds-icon>` : nothing}
-            <span class="message-text">${this.message}</span>
+            <span class="message-text">${this.shownMessage}</span>
           </div>`
         : nothing}
     </div>`;
