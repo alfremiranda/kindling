@@ -197,8 +197,9 @@ await page.waitForTimeout(300); // the border colour transitions over duration/f
 state = await sel();
 full = await fullTree();
 check('an empty required field blocks a real form submit and focuses the select', attempt.submits === 0 && attempt.valid === false && state.focused, JSON.stringify({ attempt, state }));
-check('a failed submit alone shows nothing: the field owns the error and the form has not set it (no border, no aria-invalid, no icon, helper text, no invalid node)',
-  state.inv === null && !state.border && !state.icon && state.msg === 'Choose where we ship your order.' && !full.some((n) => n.props.invalid === 'true'), JSON.stringify({ state, tree: summarise(full) }));
+const ownText = await page.evaluate(() => document.querySelector('ds-select').validationMessage);
+check('a failed submit with nothing set by the form puts the field into Error with the control\'s own message: border, icon, aria-invalid, one invalid node described by it',
+  state.inv === 'true' && state.border && state.icon && state.msg === ownText && ownText.length > 0 && full.filter((n) => n.props.invalid === 'true').length === 1 && full.find((n) => n.props.invalid === 'true').desc === ownText, JSON.stringify({ state, ownText, tree: summarise(full) }));
 await page.evaluate(() => { const f = document.querySelector('ds-field'); f.invalid = true; f.message = 'Choose a country'; });
 await page.waitForTimeout(300);
 state = await sel();
@@ -241,6 +242,132 @@ await page.click('ds-button');
 await page.waitForTimeout(200);
 const done = await page.evaluate(() => document.querySelector('[data-status]').textContent);
 check('Form Submit: choosing a country clears them together and the form submits', state.inv === null && !state.border && !state.icon && state.msg === 'Choose where we ship your order.' && done === 'Order placed.', JSON.stringify({ state, done }));
+
+// ---- 2d. the browser's validation popup never shows inside a field; the field goes into Error itself -------------------
+// The popup is not in the DOM, but headless Chromium does draw it into a screenshot (checked: a failed submit with and
+// without `invalid` prevented, same focus, gives different, deterministic images). So the proof is pixels: the real failed
+// submit must be identical to the same end state set by hand, where no popup can exist.
+const shotOptions = { clip: { x: 0, y: 0, width: 600, height: 340 } };
+const sameShot = (a, b) => Buffer.compare(a, b) === 0;
+const failedSubmit = async (id, setup) => {
+  await page.setViewportSize({ width: 600, height: 420 });
+  await open(id);
+  await page.mouse.move(580, 400);
+  if (setup) await page.evaluate(setup);
+  await page.waitForTimeout(100);
+  await page.evaluate(() => document.querySelector('form').requestSubmit());
+  await page.waitForTimeout(600);
+  return page.screenshot(shotOptions);
+};
+const byHand = async (id, setup) => {
+  await page.setViewportSize({ width: 600, height: 420 });
+  await open(id);
+  await page.mouse.move(580, 400);
+  await page.evaluate(setup);
+  await page.waitForTimeout(600);
+  return page.screenshot(shotOptions);
+};
+const FALLBACK = 'atoms-field--form-submit-fallback';
+const refFallback = await byHand(FALLBACK, () => { const f = document.querySelector('ds-field'); const s = document.querySelector('ds-select'); f.message = s.validationMessage; f.invalid = true; s.focus(); });
+const realFallback = await failedSubmit(FALLBACK);
+check('inside a field the real failed submit is pixel-identical to the same end state set by hand: no browser popup is drawn', sameShot(refFallback, realFallback), `${refFallback.length} vs ${realFallback.length} bytes`);
+const refOwn = await byHand('atoms-field--form-submit', () => { const f = document.querySelector('ds-field'); f.message = 'Choose a country'; f.invalid = true; document.querySelector('ds-select').focus(); });
+const realOwn = await failedSubmit('atoms-field--form-submit');
+check('and in Form Submit, where the form sets its own message', sameShot(refOwn, realOwn), `${refOwn.length} vs ${realOwn.length} bytes`);
+// The control: a standalone ds-select keeps the native popup, so the same comparison must show a difference.
+const standaloneFixture = async () => {
+  await fixture(`<form id="sf" style="padding: 24px"><ds-select id="sa" required label="Choose a country" aria-label="Country">${OPTIONS}</ds-select></form>`);
+  await page.setViewportSize({ width: 600, height: 420 });
+  await page.mouse.move(580, 400);
+};
+await standaloneFixture();
+await page.evaluate(() => { const s = document.getElementById('sa'); s.addEventListener('invalid', (e) => e.preventDefault()); });
+await page.evaluate(() => document.getElementById('sf').requestSubmit());
+await page.evaluate(() => document.getElementById('sa').focus());
+await page.waitForTimeout(600);
+const standalonePrevented = await page.screenshot(shotOptions);
+await standaloneFixture();
+const standalone = await page.evaluate(async () => { const log = []; window.addEventListener('invalid', (e) => queueMicrotask(() => log.push(e.defaultPrevented)), true); document.getElementById('sf').requestSubmit(); await new Promise((r) => setTimeout(r, 0)); return log; });
+await page.waitForTimeout(600);
+const standaloneReal = await page.screenshot(shotOptions);
+const sstate = await page.evaluate(() => { const s = document.getElementById('sa'); return { focused: document.activeElement === s, inv: s.shadowRoot.querySelector('select').getAttribute('aria-invalid') }; });
+check('a standalone ds-select still shows the browser popup: the event is not prevented, the image differs, focus goes to it and it shows its own error',
+  JSON.stringify(standalone) === '[false]' && !sameShot(standalonePrevented, standaloneReal) && sstate.focused && sstate.inv === 'true', JSON.stringify({ standalone, sstate }));
+
+// The preventing is the field's, and only for its own control; the event list below is read after the whole dispatch.
+await fixture(`<form id="f"><ds-field label="Country" required>${SELECT}</ds-field></form>`);
+const prevented = await page.evaluate(async () => { const log = []; window.addEventListener('invalid', (e) => queueMicrotask(() => log.push(e.defaultPrevented)), true); document.getElementById('f').requestSubmit(); await new Promise((r) => setTimeout(r, 0)); return log; });
+check('the control\'s invalid event is prevented inside a field', JSON.stringify(prevented) === '[true]', JSON.stringify(prevented));
+
+// A form that sets nothing: the field goes into Error with the control's own localized message.
+await open(FALLBACK);
+const own = await page.evaluate(() => document.querySelector('ds-select').validationMessage);
+let fb = await sel();
+check('the control has a localized validationMessage of its own to fall back on', typeof own === 'string' && own.length > 0, JSON.stringify(own));
+await page.evaluate(() => document.querySelector('form').requestSubmit());
+await page.waitForTimeout(500);
+fb = await sel();
+full = await fullTree();
+const fbInvalid = full.filter((n) => n.props.invalid === 'true');
+check('a form that sets nothing: the field is in Error with the control\'s own message, the icon, the border, aria-invalid, and focus on the select',
+  fb.focused && fb.inv === 'true' && fb.border && fb.icon && fb.msg === own && fbInvalid.length === 1 && fbInvalid[0].role === 'combobox' && fbInvalid[0].desc === own, JSON.stringify({ fb, tree: summarise(full) }));
+await page.evaluate(() => { const i = document.querySelector('ds-select').shadowRoot.querySelector('select'); i.value = 'br'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+await page.waitForTimeout(500);
+fb = await sel();
+full = await fullTree();
+check('choosing a country clears the field\'s own error together and the helper text returns', fb.inv === null && !fb.border && !fb.icon && fb.msg === 'Choose where we ship your order.' && !full.some((n) => n.props.invalid === 'true'), JSON.stringify({ fb, tree: summarise(full) }));
+await page.click('ds-button');
+await page.waitForTimeout(300);
+check('and the form then submits', (await page.evaluate(() => document.querySelector('[data-status]').textContent)) === 'Order placed.');
+
+// The form's message wins, and the control's own text is never shown or described, whichever handler runs first.
+for (const [name, where] of [['a capture listener on the form (runs before the field)', 'form'], ['a listener on the control itself (runs after the field)', 'control']]) {
+  await fixture(`<form id="f"><ds-field label="Country" message="Choose where we ship your order." required>${SELECT}</ds-field></form>`);
+  const seen = await page.evaluate(async (where) => {
+    const f = document.querySelector('ds-field'), s = document.querySelector('ds-select'), form = document.getElementById('f');
+    const own = s.validationMessage, seen = [];
+    const handler = () => { f.invalid = true; f.message = 'Choose a country'; };
+    if (where === 'form') form.addEventListener('invalid', handler, true); else s.addEventListener('invalid', handler);
+    const record = () => { seen.push(s.shadowRoot.querySelector('select').getAttribute('aria-description'), f.shadowRoot.querySelector('.message-text')?.textContent); };
+    new MutationObserver(record).observe(s.shadowRoot.querySelector('select'), { attributes: true, attributeFilter: ['aria-description'] });
+    new MutationObserver(record).observe(f.shadowRoot, { childList: true, subtree: true, characterData: true });
+    form.requestSubmit();
+    await new Promise((r) => setTimeout(r, 500));
+    return { own, seen, final: f.shadowRoot.querySelector('.message-text')?.textContent, desc: s.shadowRoot.querySelector('select').getAttribute('aria-description') };
+  }, where);
+  check(`the form's message wins and the fallback never shows or describes the control: ${name}`, !seen.seen.some((v) => v && v.includes(seen.own)) && seen.final === 'Choose a country' && seen.desc === 'Choose a country', JSON.stringify(seen));
+}
+
+// The case where ordering is observable: a real click on a native submit button. The browser dispatches the events itself,
+// with a microtask checkpoint after each listener, so a fallback decided synchronously in the field's listener would be
+// rendered and described before a listener that runs after it (here, on the control) could set the form's message.
+await fixture(`<form id="f"><ds-field label="Country" message="Choose where we ship your order." required>${SELECT}</ds-field><button id="native-submit" type="submit">Go</button></form>`);
+await page.evaluate(async () => {
+  const f = document.querySelector('ds-field'), s = document.querySelector('ds-select'), form = document.getElementById('f');
+  const own = s.validationMessage, seen = [];
+  form.addEventListener('submit', (e) => e.preventDefault());
+  s.addEventListener('invalid', () => { f.invalid = true; f.message = 'Choose a country'; });
+  const record = () => { seen.push(s.shadowRoot.querySelector('select').getAttribute('aria-description'), f.shadowRoot.querySelector('.message-text')?.textContent); };
+  new MutationObserver(record).observe(s.shadowRoot.querySelector('select'), { attributes: true, attributeFilter: ['aria-description'] });
+  new MutationObserver(record).observe(f.shadowRoot, { childList: true, subtree: true, characterData: true });
+  window.__own = own; window.__seen = seen;
+  return own;
+});
+await page.click('#native-submit');
+await page.waitForTimeout(600);
+const afterClick = await page.evaluate(() => ({ own: window.__own, seen: window.__seen, final: document.querySelector('ds-field').shadowRoot.querySelector('.message-text')?.textContent }));
+check('a real click on a native submit button: the form\'s message wins and the fallback never shows or describes the control, even from a listener that runs after the field', !afterClick.seen.some((v) => v && v.includes(afterClick.own)) && afterClick.final === 'Choose a country' && afterClick.own.length > 0, JSON.stringify(afterClick));
+
+// First invalid control gets the focus: the field does it itself, because cancelling `invalid` cancels the browser's own.
+await fixture(`<form id="f"><ds-field id="fa" label="One" required><ds-select id="sa" label="Choose">${OPTIONS}</ds-select></ds-field><ds-field id="fb" label="Two" required><ds-select id="sb" label="Choose">${OPTIONS}</ds-select></ds-field></form>`);
+await page.evaluate(() => document.getElementById('f').requestSubmit());
+await page.waitForTimeout(500);
+const two = await page.evaluate(() => ({ focused: document.activeElement?.id, a: document.getElementById('fa').invalid, b: document.getElementById('fb').invalid }));
+check('two empty required fields: focus goes to the first, and both go into Error', two.focused === 'sa' && two.a && two.b, JSON.stringify(two));
+await fixture(`<form id="f"><ds-field label="One" required><ds-select id="sa" label="Choose">${OPTIONS}</ds-select></ds-field><input id="native" required aria-label="native"></form>`);
+await page.evaluate(() => document.getElementById('f').requestSubmit());
+await page.waitForTimeout(500);
+check('a field before a native required input: the field\'s select is still the first invalid and gets the focus', (await page.evaluate(() => document.activeElement?.id)) === 'sa');
 
 // ---- 3. focus: the label relays a click, Tab skips label and message ----------------------------------------------
 await fixture(`<button id="before">before</button><ds-field label="Country" message="Hint">${SELECT}</ds-field><button id="after">after</button>`);
