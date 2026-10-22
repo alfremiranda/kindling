@@ -2,26 +2,30 @@
 component: field
 spec: field.spec.json
 specVersion: 0.2.0
-generated: "2026-10-20"
+generated: "2026-10-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 42, testable: 32, manual: 10 }
+counts: { total: 46, testable: 36, manual: 10 }
 criteria:
   - { id: field-bld-1, section: building, title: "label, marker, helper, error and icon colours come from tokens", given: "state ∈ {default, error}, mode ∈ {light, dark}, `required` is true", when: "the field is rendered", then: "the label text resolves to `field/label/foreground`, the asterisk to `field/required/foreground`, the message text to `field/helper/foreground` (default) or `field/error/foreground` (error) and the alert-circle icon to `field/error/icon`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: field-bld-2, section: building, title: "spacing and icon size come from tokens", given: "any size, the error state", when: "the field is rendered", then: "the label row and the message row are `spacing/stack/xs` apart, the label and its asterisk and the icon and the message text are `spacing/inline/xs` apart, and the icon is `size/icon/sm`", source: "tokens · 05 F3", testable: true, stories: ["Medium", "Error"] }
   - { id: field-bld-3, section: building, title: "type styles come from tokens", given: "size ∈ {sm, md, lg}", when: "the field is rendered", then: "the label and the asterisk use `typography/label/sm` at sm and `typography/label/md` otherwise, and the message text uses `typography/body/sm` at every size", source: "tokens · typography.bindings · 05 F3", testable: true, stories: ["Small", "Medium", "Large"] }
   - { id: field-bld-4, section: building, title: "defaults with no props", given: "no props given", when: "the field is rendered", then: "`size` is `md`, `label` is \"Label\", `message` is \"Helper text\", `show-message` is true, `required` and `invalid` are false and `for` is empty", source: "props[].default", testable: true, stories: ["Playground"] }
-  - { id: field-bld-5, section: building, title: "paints no box of its own", given: "any state", when: "the field is rendered", then: "the root has no background, no border, no padding and no minimum height: every box on screen belongs to the control it wraps", source: "behavior[5] · 02 · Anatomy", testable: true, stories: ["Medium"] }
+  - { id: field-bld-5, section: building, title: "paints no box of its own", given: "any state", when: "the field is rendered", then: "the root has no background, no border, no padding and no minimum height: every box on screen belongs to the control it wraps", source: "behavior[6] · 02 · Anatomy", testable: true, stories: ["Medium"] }
   - { id: field-bld-6, section: building, title: "fills its container", given: "the field in containers of different widths", when: "the field is rendered", then: "it fills the container's inline axis and has no intrinsic width", source: "anatomy · 02 · Anatomy", testable: true, stories: ["Medium"] }
   - { id: field-int-1, section: interaction, title: "invalid swaps the message colour and reveals the icon", given: "a field with a message", when: "`invalid` becomes true", then: "the message text resolves from `field/helper/foreground` to `field/error/foreground` and the alert-circle icon appears; the message node is the same node", source: "stateModel.variant · behavior[2]", testable: true, stories: ["Error"] }
   - { id: field-int-2, section: interaction, title: "the message row renders only when there is text", given: "`show-message` is false, or `message` is empty", when: "the field is rendered", then: "no message row is rendered, so it reserves no space, and the control has no description", source: "stateModel.precedence[1] · props[show-message]", testable: true, stories: ["Without Message"] }
   - { id: field-int-3, section: interaction, title: "required reveals the asterisk and reaches the control", given: "`required` is true", when: "the field is rendered", then: "the asterisk is shown in `field/required/foreground` and the slotted control has `required` and `aria-required=\"true\"` set; with `required` false neither the asterisk nor the attributes are present", source: "props[required] · a11y.states", testable: true, stories: ["Required"] }
   - { id: field-int-4, section: interaction, title: "clicking the label focuses the control", given: "a field with an enabled control", when: "the label is clicked", then: "focus moves to the control", source: "a11y.keyboard[1]", testable: true, stories: ["Playground"] }
   - { id: field-int-5, section: interaction, title: "the label and message are not focus stops", given: "a field with a control", when: "the field is rendered", then: "the label, the asterisk, the message and the icon have no `tabindex` and are not focusable", source: "a11y.keyboard[0] · a11y.focus.model", testable: true, stories: ["Playground"] }
-  - { id: field-int-6, section: interaction, title: "the label keeps its colour when the control is disabled", given: "the slotted control is disabled", when: "the field is rendered", then: "the label still resolves to `field/label/foreground`: nothing in the field depends on the control being disabled", source: "behavior[4] · flags[label-on-disabled]", testable: true, stories: ["Disabled Control"] }
-  - { id: field-int-7, section: interaction, title: "size is forwarded to the control", given: "size ∈ {sm, md, lg}", when: "the field is rendered", then: "the slotted control's `size` is the same size", source: "props[size] · behavior[6]", testable: true, stories: ["Small", "Medium", "Large"] }
+  - { id: field-int-6, section: interaction, title: "the label keeps its colour when the control is disabled", given: "the slotted control is disabled", when: "the field is rendered", then: "the label still resolves to `field/label/foreground`: nothing in the field depends on the control being disabled", source: "behavior[5] · flags[label-on-disabled]", testable: true, stories: ["Disabled Control"] }
+  - { id: field-int-7, section: interaction, title: "size is forwarded to the control", given: "size ∈ {sm, md, lg}", when: "the field is rendered", then: "the slotted control's `size` is the same size", source: "props[size] · behavior[7]", testable: true, stories: ["Small", "Medium", "Large"] }
   - { id: field-int-8, section: interaction, title: "invalid reaches the control", given: "`invalid` is true, then false", when: "the field is rendered", then: "the slotted control has `invalid` set, then cleared", source: "props[invalid] · a11y.states", testable: true, stories: ["Error"] }
   - { id: field-int-9, section: interaction, title: "an empty required field blocks submit; the field then shows its error", given: "a form with a required field whose select is empty", when: "the form is submitted", then: "the submission is blocked and focus goes to the select; once the form sets `invalid` and the message, the border, the icon, the message and `aria-invalid` appear together, and choosing a value clears them together", source: "props[required] · behavior[3] · a11y.states · SC 3.3.1", testable: false, manual: "Open Form Submit and press Place order with nothing chosen: the browser blocks the submit and focuses the select, and then, because the story's form sets invalid and the message, the border, the icon, the message and the announced state change together. Choose a country: they clear together and the form submits. happy-dom has no form submission, so verify-field-browser.mjs checks it in Chromium with a real form and select.test.ts checks the validity and the gating.", stories: ["Required", "Form Submit"], wcag: ["3.3.1"] }
   - { id: field-int-10, section: interaction, title: "a touched empty required control shows no error of its own in the field", given: "a required `ds-select` in the field with nothing chosen", when: "it is blurred, or a submit fails and the form has not yet set `invalid`", then: "the control has no `aria-invalid` and no error border, the field shows no icon and its helper text is unchanged", source: "behavior[3] · a11y.states · SC 1.4.1", testable: true, stories: ["Required", "Form Submit"] }
+  - { id: field-int-11, section: interaction, title: "the browser's validation popup never shows inside a field", given: "a required `ds-select` with nothing chosen, in a field in a form", when: "the form validates and the control's `invalid` event fires", then: "the event is prevented, so the browser shows no popup of its own, and focus still goes to the first invalid control in the form", source: "behavior[4] · SC 3.3.1", testable: true, stories: ["Form Submit", "Form Submit Fallback"] }
+  - { id: field-int-12, section: interaction, title: "a failed submit puts the field into Error with the control's own message", given: "a required `ds-select` with nothing chosen, in a field whose form sets nothing", when: "the form validates", then: "the field is invalid: the error line shows the control's localized `validationMessage`, the icon, the border and `aria-invalid` appear with it, and that text is the control's `aria-description`; the field wrote no copy of its own", source: "behavior[4] · SC 3.3.1", testable: true, stories: ["Form Submit Fallback"] }
+  - { id: field-int-13, section: interaction, title: "the form's message wins and the fallback never shows", given: "a form that sets `invalid` and `message` on the field during the failed submit", when: "the form validates", then: "the field shows the form's message and the control is described by it; the control's own `validationMessage` is never shown or described at any point, whichever of the form or the field handled the event first", source: "behavior[4]", testable: true, stories: ["Form Submit"] }
+  - { id: field-int-14, section: interaction, title: "the fallback error clears when the control becomes valid", given: "a field in Error with the control's fallback message", when: "a value is chosen", then: "the error, the icon, the border and `aria-invalid` clear together and the helper text returns; a message the form set is left to the form", source: "behavior[4] · behavior[2]", testable: true, stories: ["Form Submit Fallback"] }
   - { id: field-trn-1, section: transition, title: "no motion", given: "n/a", when: "n/a", then: "Not applicable — the block documents no motion; the field has no transition or animation", source: "motion · a11y.reducedMotion", testable: false, manual: "Not applicable — a11y.reducedMotion says \"no motion\". field-a11y-10 asserts the stylesheet has no transition, animation or transform.", stories: ["Overview"], notApplicable: true }
   - { id: field-rsp-1, section: responsive, title: "no per-device differences", given: "n/a", when: "n/a", then: "Not applicable — no per-device differences are documented; the control owns the touch target and the F28 extender", source: "responsive · a11y.targetSize", testable: false, manual: "Not applicable — the block documents no per-device differences and the field adds no hit area (field-a11y-11); the control's own rules apply.", stories: ["Overview"], notApplicable: true }
   - { id: field-a11y-1, section: accessibility, title: "no role of its own", given: "a field with a control", when: "the field is rendered", then: "the root has no role and no `tabindex`, and the slotted control keeps its own role", source: "a11y.role · SC 4.1.2", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
@@ -86,7 +90,7 @@ Then `size` is `md`, `label` is "Label", `message` is "Helper text", `show-messa
 Given any state
 When the field is rendered
 Then the root has no background, no border, no padding and no minimum height: every box on screen belongs to the control it wraps
-- source: behavior[5] · 02 · Anatomy
+- source: behavior[6] · 02 · Anatomy
 - testable: true
 - stories: [Medium]
 
@@ -142,7 +146,7 @@ Then the label, the asterisk, the message and the icon have no `tabindex` and ar
 Given the slotted control is disabled
 When the field is rendered
 Then the label still resolves to `field/label/foreground`: nothing in the field depends on the control being disabled
-- source: behavior[4] · flags[label-on-disabled]
+- source: behavior[5] · flags[label-on-disabled]
 - testable: true
 - stories: [Disabled Control]
 
@@ -150,7 +154,7 @@ Then the label still resolves to `field/label/foreground`: nothing in the field 
 Given size ∈ {sm, md, lg}
 When the field is rendered
 Then the slotted control's `size` is the same size
-- source: props[size] · behavior[6]
+- source: props[size] · behavior[7]
 - testable: true
 - stories: [Small, Medium, Large]
 
@@ -178,6 +182,38 @@ Then the control has no `aria-invalid` and no error border, the field shows no i
 - source: behavior[3] · a11y.states · SC 1.4.1
 - testable: true
 - stories: [Required, Form Submit]
+
+### field-int-11 — the browser's validation popup never shows inside a field
+Given a required `ds-select` with nothing chosen, in a field in a form
+When the form validates and the control's `invalid` event fires
+Then the event is prevented, so the browser shows no popup of its own, and focus still goes to the first invalid control in the form
+- source: behavior[4] · SC 3.3.1
+- testable: true
+- stories: [Form Submit, Form Submit Fallback]
+
+### field-int-12 — a failed submit puts the field into Error with the control's own message
+Given a required `ds-select` with nothing chosen, in a field whose form sets nothing
+When the form validates
+Then the field is invalid: the error line shows the control's localized `validationMessage`, the icon, the border and `aria-invalid` appear with it, and that text is the control's `aria-description`; the field wrote no copy of its own
+- source: behavior[4] · SC 3.3.1
+- testable: true
+- stories: [Form Submit Fallback]
+
+### field-int-13 — the form's message wins and the fallback never shows
+Given a form that sets `invalid` and `message` on the field during the failed submit
+When the form validates
+Then the field shows the form's message and the control is described by it; the control's own `validationMessage` is never shown or described at any point, whichever of the form or the field handled the event first
+- source: behavior[4]
+- testable: true
+- stories: [Form Submit]
+
+### field-int-14 — the fallback error clears when the control becomes valid
+Given a field in Error with the control's fallback message
+When a value is chosen
+Then the error, the icon, the border and `aria-invalid` clear together and the helper text returns; a message the form set is left to the form
+- source: behavior[4] · behavior[2]
+- testable: true
+- stories: [Form Submit Fallback]
 
 ### field-trn-1 — no motion
 Given n/a

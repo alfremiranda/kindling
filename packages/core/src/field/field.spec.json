@@ -10,7 +10,7 @@
     "node": "246:1628",
     "frame": "253:1564",
     "version": "0.1.0",
-    "readAt": "2026-10-20T22:28:46Z"
+    "readAt": "2026-10-22T21:43:27Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -39,7 +39,7 @@
       "name": "required",
       "type": "boolean",
       "default": false,
-      "note": "reveals the aria-hidden asterisk and sets required on the control, which enforces it: value-missing is reported through ElementInternals and shown only after a submit attempt or once the control is touched",
+      "note": "reveals the aria-hidden asterisk and sets required on the control, which enforces it: value-missing is reported through ElementInternals, so an empty field blocks submit and takes focus; inside a Field nothing is shown or exposed as invalid until the form sets invalid after a failed submit",
       "figmaProperty": "Required"
     },
     {
@@ -359,7 +359,7 @@
   "a11y": {
     "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label",
     "role": "none (a grouping wrapper; the control keeps its own role)",
-    "accessibleName": "the label text, passed to the control as aria-label; the placeholder is never a name",
+    "accessibleName": "the label text, passed to the control as a property and applied to its inner native control; the placeholder is never a name",
     "keyboard": [
       {
         "keys": "Tab",
@@ -385,9 +385,10 @@
   "events": [],
   "behavior": [
     "renders a label part, the slotted control, and one message node, all with the control kept in light DOM",
-    "names and describes the control through its public API (aria-label, aria-description); a click on the label relays focus to the control",
+    "names and describes the control through its public properties, so exactly one node is announced; a click on the label relays focus to the control",
     "helper and error share the message node; invalid swaps the colour token and reveals the icon",
     "inside a Field the control shows no error styling of its own: the field owns the error state, so border, icon and message appear together, set by the form after a failed submit (colour is never the only cue, WCAG 1.4.1)",
+    "inside a Field the browser's own validation popup never shows (the control's invalid event is prevented); on a failed submit the field shows the form's message if it sets one, otherwise the control's localized validationMessage, in the field's own error line",
     "the label keeps field/label/foreground when the control is disabled: it is still the accessible name",
     "the field paints no background, border or padding; every box belongs to the control",
     "size is forwarded to the control and switches the label text style at sm"
@@ -475,6 +476,10 @@
       "kind": "composition"
     },
     {
+      "name": "Form Submit Fallback",
+      "kind": "composition"
+    },
+    {
       "name": "Overview",
       "kind": "overview"
     }
@@ -507,7 +512,7 @@
     {
       "section": "building",
       "id": "field-bld-5",
-      "source": "behavior[5] · 02 · Anatomy",
+      "source": "behavior[6] · 02 · Anatomy",
       "hint": "the field paints no background, border or padding; every box belongs to the control"
     },
     {
@@ -549,13 +554,13 @@
     {
       "section": "interaction",
       "id": "field-int-6",
-      "source": "behavior[4] · flags[label-on-disabled]",
+      "source": "behavior[5] · flags[label-on-disabled]",
       "hint": "the label is not dimmed when the control is disabled: it is still the accessible name"
     },
     {
       "section": "interaction",
       "id": "field-int-7",
-      "source": "props[size] · behavior[6]",
+      "source": "props[size] · behavior[7]",
       "hint": "size is forwarded to the control and switches the label text style at sm"
     },
     {
@@ -575,6 +580,30 @@
       "id": "field-int-10",
       "source": "behavior[3] · a11y.states · SC 1.4.1",
       "hint": "inside a Field the control shows no error styling of its own: the field owns the error state, so border, icon and message appear together"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-11",
+      "source": "behavior[4] · SC 3.3.1",
+      "hint": "inside a Field the browser's own validation popup never shows (the control's invalid event is prevented)"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-12",
+      "source": "behavior[4] · SC 3.3.1",
+      "hint": "on a failed submit the field shows the form's message if it sets one, otherwise the control's localized validationMessage"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-13",
+      "source": "behavior[4]",
+      "hint": "the form's message wins; the fallback never flashes first"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-14",
+      "source": "behavior[4] · behavior[2]",
+      "hint": "choosing a value clears the field's own error and restores the helper text"
     },
     {
       "section": "transition",
