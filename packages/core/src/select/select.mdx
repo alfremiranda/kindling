@@ -21,12 +21,13 @@ import '@ds/docs-kit';
   <ds-doc-code label="HTML">
 
 ```html
-<label for="country">Country</label>
-<ds-select id="country" name="country" label="Choose a country">
-  <option value="ar">Argentina</option>
-  <option value="br">Brazil</option>
-  <option value="ca">Canada</option>
-</ds-select>
+<ds-field label="Country">
+  <ds-select name="country" label="Choose a country">
+    <option value="ar">Argentina</option>
+    <option value="br">Brazil</option>
+    <option value="ca">Canada</option>
+  </ds-select>
+</ds-field>
 ```
 
   </ds-doc-code>
@@ -53,8 +54,10 @@ import { Select } from '@ds/react';
   <code>ds-field</code> (which sets <code>in-field</code>) the select never shows an error of its own: the field owns the error
   state, so the border, the icon and the message appear together when the form sets <code>invalid</code>. The host element
   never reports itself invalid (<code>ElementInternals.ariaInvalid</code>): the state lives on the native select, so a screen
-  reader is not told twice. Name a standalone select with a <code>&lt;label for&gt;</code> or <code>ds-field</code>, not with an
-  <code>aria-label</code> attribute on the host, which Chromium also exposes as a second named node.
+  reader is not told twice. Name a select by putting it in a <code>ds-field</code>, or through the <code>ariaLabel</code> property: an
+  <code>aria-label</code> attribute on the host, and a <code>&lt;label for&gt;</code>, both also name the host, which Chromium
+  exposes as a second named node beside the native select, so a screen reader says the name twice (the select warns once in the
+  console for the attribute; every story here uses the property).
 </ds-doc-section>
 
 <ds-doc-section id="sizes" heading="Sizes">
@@ -100,7 +103,8 @@ import { Select } from '@ds/react';
   A native <code>&lt;select&gt;</code>: role <code>combobox</code>, operated by Tab, Space, Enter, the arrow keys,
   type-ahead and Escape as the platform defines them (SC 2.1.1, 4.1.2). The accessible name comes from an associated
   <code>&lt;label for&gt;</code> (its text is copied onto the control, because a label does not reach a select inside a shadow
-  root) or from <code>aria-label</code>; the placeholder is <em>not</em> a name. Keyboard focus draws a double ring —
+  root) or from <code>aria-label</code> (either also names the host: prefer a <code>ds-field</code> or the <code>ariaLabel</code>
+  property); the placeholder is <em>not</em> a name. Keyboard focus draws a double ring —
   <code>size/border/focus</code> in <code>color/action/primary/focus</code>, offset by a background gap — checked at ≥ 3:1
   in light and dark (SC 2.4.7, 2.4.11). The text is ≥ 4.5:1 on the fill and the visible border ≥ 3:1 (SC 1.4.3, 1.4.11).
   On tablet and mobile a control shorter than <code>size/touch/target</code> (<code>sm</code> at 32 and <code>md</code> at 40) gets
@@ -117,7 +121,7 @@ import { Select } from '@ds/react';
 <ds-doc-section id="do-dont" heading="Do / Don't">
   <ds-doc-dos-donts>
     <ul slot="do">
-      <li>give every select a visible label: <code>ds-field</code>, or a <code>&lt;label for&gt;</code></li>
+      <li>give every select a visible label by putting it in a <code>ds-field</code></li>
       <li>let the container set the width; the control fills it</li>
       <li>use <code>disabled</code> when the choice exists but is unavailable, so it stays discoverable</li>
       <li>keep options parallel in form and in a predictable order</li>

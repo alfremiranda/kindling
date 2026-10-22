@@ -312,6 +312,27 @@ await fixture(`<form id="rf"><ds-select id="rq" required aria-label="Country" la
   check('a required select blocks its form, and no node is exposed as invalid on load; after a failed submit only the native select is', onLoad.length === 0 && blocked.submits === 0 && blocked.valid === false && afterAttempt.length === 1 && afterAttempt[0] === 'combobox', JSON.stringify({ onLoad, blocked, afterAttempt }));
 }
 
+// ---- 7c. every Select story exposes exactly one named node per select ---------------------------------------------------
+// A name on the host as an attribute made the browser expose the host as a second named node beside the native select
+// (a screen reader says the name twice). The stories name the control through the ariaLabel property or a label for.
+{
+  const cdp = await ctx.newCDPSession(page);
+  const bad = [];
+  for (const id of SELECT_STORIES) {
+    await open(`atoms-select--${id}`);
+    await page.waitForTimeout(150);
+    const selects = await page.evaluate(() => document.querySelectorAll('ds-select').length);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+    const inPopup = (n) => { for (let p = byId.get(n.parentId); p; p = byId.get(p.parentId)) if (p.role?.value === 'MenuListPopup') return true; return false; };
+    const named = nodes.filter((n) => !n.ignored && (n.name?.value ?? '') !== '' && !inPopup(n) && !['StaticText', 'InlineTextBox', 'LineBreak', 'RootWebArea', 'option', 'MenuListPopup', 'LabelText'].includes(n.role?.value));
+    const combos = named.filter((n) => n.role?.value === 'combobox');
+    const others = named.filter((n) => n.role?.value !== 'combobox');
+    if (combos.length !== selects || others.length) bad.push(`${id}: ${selects} selects, ${combos.length} named comboboxes, other named nodes: ${JSON.stringify(others.map((n) => n.role?.value + ':' + n.name.value))}`);
+  }
+  check(`every Select story (${SELECT_STORIES.length}) exposes exactly one named node per select, and no named wrapper`, bad.length === 0, bad.slice(0, 3).join(' | '));
+}
+
 // ---- 8. F28 hit-area extender at three widths ---------------------------------------------------------------------
 for (const width of [390, 800, 1400]) {
   await fixture(['sm', 'md', 'lg'].map((s) => `<div style="margin: 24px 0;"><ds-select aria-label="${s}" size="${s}" data-s="${s}">${OPTIONS}</ds-select></div>`).join(''), 'light', width);

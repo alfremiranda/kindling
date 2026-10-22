@@ -13,8 +13,10 @@ import type { DsSelect } from '@ds/core';
  * rather than restating any token, so a story can never drift from the component. Nothing is added to the
  * component for this (select.spec.json: State is documentation, not a prop).
  *
- * Every story names its control (`aria-label` or a real `<label for>`): the placeholder is not an accessible
- * name (a11y.accessibleName), and ds-field, which supplies the name in a product, is not built yet.
+ * Every story names its control through the `ariaLabel` property, never an `aria-label` attribute on the host and never a
+ * `<label for>`: either one also names the host, which the browser exposes as a second named node beside the native
+ * select (checked in Chromium). The placeholder is not an accessible name (a11y.accessibleName), and in a product
+ * ds-field supplies the name.
  */
 const PSEUDO = { hover: ':hover', focus: ':focus-visible' } as const;
 type ForcedState = keyof typeof PSEUDO;
@@ -75,7 +77,7 @@ const COUNTRIES = [
 /** The control at the width a form field gives it: a select fills its container and has no width of its own. */
 const select = (args: Partial<Args>, name = 'Country'): TemplateResult => html`<div style="width: 240px; max-width: 100%;">
   <ds-select
-    aria-label=${name}
+    .ariaLabel=${name}
     size=${args.size ?? 'md'}
     label=${args.label ?? 'Choose a country'}
     value=${args.value ?? ''}
@@ -129,9 +131,9 @@ type Story = StoryObj<Args>;
 /** Playground names its control with a real `<label for>`, the association ds-field will make. */
 export const Playground: Story = {
   render: (args) => html`<div style="width: 240px; max-width: 100%; display: grid; gap: 6px;">
-    <label for="playground-select" style="font: 14px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-default);">Country</label>
+    <span style="font: 14px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-default);">Country</span>
     <ds-select
-      id="playground-select"
+      .ariaLabel=${'Country'}
       size=${args.size}
       label=${args.label}
       value=${args.value}
@@ -162,7 +164,7 @@ export const Error: Story = { args: { invalid: true }, render: (args) => select(
 export const WithOptionGroups: Story = {
   name: 'With Option Groups',
   render: (args) => html`<div style="width: 240px; max-width: 100%;">
-    <ds-select aria-label="City" size=${args.size} label="Choose a city" value=${args.value}>
+    <ds-select .ariaLabel=${'City'} size=${args.size} label="Choose a city" value=${args.value}>
       <optgroup label="Argentina">
         <option value="bue">Buenos Aires</option>
         <option value="cor">Córdoba</option>

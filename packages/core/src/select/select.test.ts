@@ -26,6 +26,12 @@ const internalsOf = new WeakMap<HTMLElement, InternalsRecord>();
   internalsOf.set(host, record);
   return {
     set ariaInvalid(v: string | null) { record.ariaInvalid = v; },
+    form: null,
+    willValidate: true,
+    get validity() { const bad = record.validity?.flags.valueMissing === true; return { valid: !bad, valueMissing: bad }; },
+    get validationMessage() { return record.validity?.flags.valueMissing ? record.validity.message ?? '' : ''; },
+    checkValidity() { return !record.validity?.flags.valueMissing; },
+    reportValidity() { return !record.validity?.flags.valueMissing; },
     setFormValue: (v: unknown) => { record.value = v; },
     setValidity: (flags: Record<string, boolean>, message?: string, anchor?: Element) => { record.validity = { flags, message, anchor }; },
     get labels() {
@@ -1013,5 +1019,55 @@ describe('in-field: no error of its own', () => {
     touch(el);
     await el.updateComplete;
     expect(inner(el).getAttribute('aria-invalid')).toBe('true');
+  });
+});
+
+// A parent (ds-field) reads the validity and the browser's own message from the host
+describe('the form-associated surface a parent reads', () => {
+  it('validity, validationMessage and checkValidity follow the required state', async () => {
+    const el = await mount({ required: '' });
+    expect(el.validity.valid).toBe(false);
+    expect(el.validity.valueMissing).toBe(true);
+    expect(el.validationMessage.length).toBeGreaterThan(0);
+    expect(el.checkValidity()).toBe(false);
+    inner(el).value = 'br';
+    inner(el).dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+    expect(el.validity.valid).toBe(true);
+    expect(el.validationMessage).toBe('');
+    expect(el.checkValidity()).toBe(true);
+  });
+
+  it('a select that is not required is valid and has no message', async () => {
+    const el = await mount();
+    expect(el.validity.valid).toBe(true);
+    expect(el.validationMessage).toBe('');
+  });
+});
+
+// Naming the host with an attribute exposes it as a second named node; the select warns, once, and moves nothing
+describe('a name on the host', () => {
+  it('warns once when the host carries aria-label or aria-labelledby, and leaves the attribute alone', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await mount({ 'aria-label': 'Country' });
+    el.setAttribute('label', 'Pick');
+    await el.updateComplete;
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0][0])).toMatch(/ds-field|label for|ariaLabel/);
+    expect(el.getAttribute('aria-label')).toBe('Country');
+    const other = await mount({ 'aria-labelledby': 'x' });
+    expect(other.getAttribute('aria-labelledby')).toBe('x');
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
+  it('does not warn when named through the ariaLabel property, a label, or not at all', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await mount();
+    el.ariaLabel = 'Country';
+    await el.updateComplete;
+    await mount();
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

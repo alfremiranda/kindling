@@ -332,6 +332,28 @@ export class DsSelect extends LitElement {
     this.interacted = true;
   };
 
+  // The form-associated surface a parent needs: `ds-field` reads the validity and the browser's own message from here.
+  get form(): HTMLFormElement | null {
+    return this.internals.form;
+  }
+  get validity(): ValidityState {
+    return this.internals.validity;
+  }
+  get validationMessage(): string {
+    return this.internals.validationMessage;
+  }
+  get willValidate(): boolean {
+    return this.internals.willValidate;
+  }
+  checkValidity(): boolean {
+    return this.internals.checkValidity();
+  }
+  reportValidity(): boolean {
+    return this.internals.reportValidity();
+  }
+
+  private warnedHostName = false;
+
   private handleBlur = (): void => {
     this.interacted = true;
   };
@@ -430,6 +452,22 @@ export class DsSelect extends LitElement {
     this.syncLabels();
   }
 
+  /**
+   * A name on the host as an attribute makes the browser expose the host as a second named node beside the native
+   * select (the screen reader says the name twice). The attribute is mirrored onto the native select, so it works, but a
+   * `ds-field` or the `ariaLabel` property names it once. (A `<label for>` names the host too, so it is no way around it.)
+   * Dev-only, once per element; nothing is moved.
+   */
+  private warnHostName(): void {
+    if (this.warnedHostName || typeof console === 'undefined') return;
+    if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-labelledby')) return;
+    this.warnedHostName = true;
+    console.warn(
+      '<ds-select>: aria-label / aria-labelledby on the host also names the host, a second node beside the native select. ' +
+        'Put the select in a <ds-field> or set the ariaLabel property instead (select.mdx).',
+    );
+  }
+
   protected override updated(changed: PropertyValues): void {
     const select = this.control;
     if (!select) return;
@@ -439,6 +477,7 @@ export class DsSelect extends LitElement {
     if (select.selectedIndex < 0) select.selectedIndex = 0;
     this.syncControlState();
     if (changed.has('optionNodes') || changed.has('ariaLabel')) this.syncLabels();
+    this.warnHostName();
   }
 
   protected override render(): TemplateResult {
