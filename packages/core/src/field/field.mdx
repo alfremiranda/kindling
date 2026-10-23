@@ -105,8 +105,9 @@ import { Field, Select } from '@ds/react';
   <code>invalid</code> and <code>message</code> on the field, and clear them when the user chooses; the field then never shows or
   describes the control's own text first. A form that sets nothing still gets a styled error, in the browser's own localized text
   (the control's <code>validationMessage</code>, not copy of the field's), which clears when a value is chosen. Calling
-  <code>checkValidity()</code> on an empty required control fires <code>invalid</code> too, so it puts the field into Error the same
-  way. <em>Form Submit</em> shows the form setting its own message and <em>Form Submit Fallback</em> shows a form that sets
+  <code>checkValidity()</code> or <code>reportValidity()</code> on an empty required control also puts the field into Error,
+  because the browser gives no way to tell them from a submit. A required control outside a field still gets the browser's own
+  validation popup, because only a field prevents it. <em>Form Submit</em> shows the form setting its own message and <em>Form Submit Fallback</em> shows a form that sets
   nothing; the full pattern is for the form documentation.
 </ds-doc-section>
 

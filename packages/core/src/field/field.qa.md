@@ -122,7 +122,7 @@ findings:
     source: "judgement"
     observed: "Two limits of the fallback that come from the platform. First, calling checkValidity() or reportValidity() on an empty required control fires invalid too, so a framework that calls it to enable a submit button would put the field into Error with no submit. Second, in a form that mixes a field with a non-field control, focus goes to whichever invalid control comes first, which the field restores after the browser has moved it, but the browser's own popup for the non-field control still shows."
     expected: "Only a failed submit puts the field into Error."
-    fix: "Not changed: the browser gives no event before interactive validation that tells a submit from a programmatic check. Documented in field.mdx (Announcing errors). If it bites, the field could listen for the form's submit and click instead, at the cost of missing programmatic requestSubmit()."
+    fix: "Ruled a platform limit by the designer and documented, one sentence each, in field.mdx (Announcing errors): checkValidity() and reportValidity() also put a field into Error, and a required control outside a field still gets the browser's own popup. No code. If the first ever bites, the field could listen for the form's submit and click instead, at the cost of missing a script requestSubmit()."
     ac: [field-int-12]
 
 ---
