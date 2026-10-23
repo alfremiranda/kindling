@@ -23,6 +23,7 @@
 // automation permission).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkSegment, validateScenarioFile } from './lib/sr-match.mjs';
@@ -56,16 +57,20 @@ if (dryRun) {
 if (process.platform !== 'darwin') notRun('platform: VoiceOver needs macOS');
 let voiceOver;
 try { ({ voiceOver } = await import('@guidepup/guidepup')); } catch { notRun('guidepup not installed: bun install'); }
-// detect() and default() only say that this OS has VoiceOver, so they are true on any Mac, set up or not. Whether the
-// designer has run the setup is read the way @guidepup/setup itself reads it: a preference, read-only. (The permission it
-// also grants through TCC is not read: that is not ours to touch, and a missing grant shows up as a VoiceOver error,
-// which is a finding.)
+// detect() and default() only say that this OS has VoiceOver, so they are true on any Mac, set up or not. Guidepup has TWO
+// one-time steps, both the designer's: `npx @guidepup/setup` (OS configuration; read here the way the setup itself reads it,
+// a preference, read-only) and `npx @guidepup/setup install` (downloads the VoiceOver preference assets into the cache
+// folder checked below; without them VoiceOver cannot be started: the first real run failed on exactly that). The
+// permission the first one also grants through TCC is not read: that is not ours to touch, and a missing grant shows up as
+// a VoiceOver error, which is a finding.
+const assetsCache = resolve(process.env.GUIDEPUP_SCREEN_READERS_PATH ?? resolve(homedir(), 'Library', 'Caches', 'guidepup'));
 let ready = false;
 try {
   ready = voiceOver.detect() === true && voiceOver.default() === true
     && execFileSync('defaults', ['read', 'com.apple.VoiceOver4/default', 'SCREnableAppleScript'], { encoding: 'utf8' }).trim() === '1';
 } catch { ready = false; }
 if (!ready) notRun('guidepup not set up: the designer runs `npx @guidepup/setup` once; an agent never does (it changes macOS permissions)');
+if (!existsSync(assetsCache)) notRun(`guidepup assets not installed (${assetsCache} does not exist): the designer runs \`npx @guidepup/setup install\` once`);
 
 // ---- the run ---------------------------------------------------------------------------------------------------------------
 let running = false;
@@ -76,6 +81,7 @@ process.on('exit', () => { if (running) try { execFileSync('osascript', ['-e', '
 mkdirSync(outDir, { recursive: true });
 const server = await serveStorybook();
 const results = [];
+let notSetUpCause = null;
 console.log('VoiceOver will speak aloud and take the screen while each scenario runs.');
 try {
   for (const browser of browsers) {
@@ -110,7 +116,9 @@ try {
         }
         lines.push('## full log', ...(await voiceOver.spokenPhraseLog()).map((p) => `  ${p}`));
       } catch (error) {
-        verdicts.push({ mark: '(run)', ok: false, problems: [`VoiceOver or Guidepup errored: ${error?.message ?? error}`] });
+        // Guidepup wraps every start failure in one message and keeps the cause: a missing set-up step is not a finding.
+        if (/Failed to mount Guidepup preferences|npx @guidepup\/setup/.test(String(error?.cause?.message ?? ''))) notSetUpCause = String(error.cause.message).split('\n')[0];
+        verdicts.push({ mark: '(run)', ok: false, problems: [`VoiceOver or Guidepup errored: ${error?.message ?? error}${error?.cause?.message ? ` (cause: ${String(error.cause.message).split('\n')[0]})` : ''}`] });
         lines.push(`## ERROR: ${error?.message ?? error}`);
       } finally {
         await stopVoiceOver();
@@ -120,12 +128,15 @@ try {
       results.push({ browser, scenario: s.id, ok });
       console.log(`${ok ? 'PASS' : 'FAIL'}  ${browser.padEnd(14)} ${s.id.padEnd(20)} → artifacts/sr-${key}-${s.id}.txt`);
       for (const v of verdicts.filter((v) => !v.ok)) for (const p of v.problems) console.log(`        ${v.mark}: ${p}`);
+      if (notSetUpCause) break;
     }
+    if (notSetUpCause) break;
   }
 } finally {
   await stopVoiceOver();
   await server.stop();
 }
+if (notSetUpCause) notRun(`guidepup not set up: ${notSetUpCause}; the designer runs \`npx @guidepup/setup\` and \`npx @guidepup/setup install\` once`);
 const failed = results.filter((r) => !r.ok);
 console.log(`\nscreen reader: ${results.length - failed.length}/${results.length} scenarios passed (VoiceOver stopped)`);
 process.exit(failed.length ? 1 : 0);
