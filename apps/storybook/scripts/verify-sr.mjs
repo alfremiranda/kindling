@@ -117,7 +117,12 @@ try {
         lines.push('## full log', ...(await voiceOver.spokenPhraseLog()).map((p) => `  ${p}`));
       } catch (error) {
         // Guidepup wraps every start failure in one message and keeps the cause: a missing set-up step is not a finding.
-        if (/Failed to mount Guidepup preferences|npx @guidepup\/setup/.test(String(error?.cause?.message ?? ''))) notSetUpCause = String(error.cause.message).split('\n')[0];
+        const chain = []; for (let c = error?.cause; c; c = c.cause) chain.push(String(c.message ?? c).split('\n')[0]);
+        if (chain.some((m) => /EPERM|operation not permitted/i.test(m)) && chain.some((m) => /Group Containers|VoiceOver/i.test(m))) {
+          // macOS refused a write into VoiceOver's group container: the app running this command lacks the permission that
+          // `npx @guidepup/setup` grants (to the app it was run from). Not a finding about the component, and not ours to grant.
+          notSetUpCause = 'macOS blocked Guidepup from writing VoiceOver preferences (EPERM): the app running this command lacks the permission the Guidepup setup granted to the app it was run from. Run this command from that app (usually Terminal), or the designer grants this one';
+        } else if (/Failed to mount Guidepup preferences|npx @guidepup\/setup/.test(String(error?.cause?.message ?? ''))) notSetUpCause = String(error.cause.message).split('\n')[0];
         verdicts.push({ mark: '(run)', ok: false, problems: [`VoiceOver or Guidepup errored: ${error?.message ?? error}${error?.cause?.message ? ` (cause: ${String(error.cause.message).split('\n')[0]})` : ''}`] });
         lines.push(`## ERROR: ${error?.message ?? error}`);
       } finally {
@@ -136,7 +141,7 @@ try {
   await stopVoiceOver();
   await server.stop();
 }
-if (notSetUpCause) notRun(`guidepup not set up: ${notSetUpCause}; the designer runs \`npx @guidepup/setup\` and \`npx @guidepup/setup install\` once`);
+if (notSetUpCause) notRun(notSetUpCause.startsWith('macOS blocked') ? `blocked by macOS permissions: ${notSetUpCause}` : `guidepup not set up: ${notSetUpCause}; the designer runs \`npx @guidepup/setup\` and \`npx @guidepup/setup install\` once`);
 const failed = results.filter((r) => !r.ok);
 console.log(`\nscreen reader: ${results.length - failed.length}/${results.length} scenarios passed (VoiceOver stopped)`);
 process.exit(failed.length ? 1 : 0);
