@@ -1,7 +1,7 @@
 ---
 component: field
 specVersion: 0.2.0
-run: "2026-10-22T22:30:00Z"
+run: "2026-10-23T12:00:00Z"
 trigger: build
 verdict: pass-with-improvements
 automated:
@@ -13,7 +13,7 @@ automated:
   devices: pass
   reducedMotion: pass
   codeConnect: pass
-manual: [screen-reader, visual-matrix, zoom-review]
+manual: [visual-matrix, zoom-review]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C7, C8, C9, C10, C11, C13, C14, C15, C17, C18, C19, C20, C22, C23, C30, C31, C32, C33]
 findings:
@@ -23,7 +23,7 @@ findings:
     source: "judgement · slots[default] · behavior[1] · flags[shadow-wiring]"
     observed: "The block's original wiring (<label for> and aria-describedby) cannot work across the shadow boundary, so the field wires the control through its public API (accepted by the designer; the block now says so). Its weak link was aria-description, ARIA 1.3. Safari with VoiceOver passed on 2026-10-20 (field-qa-7); Chrome with VoiceOver found two further problems in the wiring, now fixed (field-qa-9)."
     expected: "The control's accessible name is the label and its description is the message, announced once, in every browser and screen reader the system targets."
-    fix: "Accepted as built. The light-DOM fallback is not needed. Chrome with VoiceOver and NVDA still need a re-check by the designer after this pass (field-qa-9)."
+    fix: "Accepted as built. The light-DOM fallback is not needed. The screen-reader gate is closed on the evidence recorded under field-qa-7 and field-qa-9 (2026-10-23); NVDA and Firefox were not run."
     ac: [field-a11y-2, field-a11y-3, field-a11y-4, field-a11y-13, field-cmp-5, field-cmp-7, field-cmp-8]
     where: { file: "packages/core/src/field/ds-field.ts" }
   - id: field-qa-2
@@ -71,7 +71,7 @@ findings:
     source: "flags[shadow-wiring] · SC 4.1.2"
     observed: "Safari with VoiceOver, run by the designer on 2026-10-20 against the live Storybook at b222a88, Required story. With a value chosen: 'United States, Country, Choose where we ship your order., required, collapsed, pop up button'. First Tab after load, empty: 'United States, Country, Choose where we ship your order., required, collapsed, pop up button, has keyboard focus' (the value is from the designer's own earlier selection in that tab). So the value, the name from the label, the description from the message (aria-description is read in Safari), required and the role are all read."
     expected: "VoiceOver in Safari reads the helper text when the select is focused."
-    fix: "PASSED. Manual, recorded with the captions and the date; the light-DOM fallback is not needed. One further caption, after touching and leaving the select empty, added 'invalid data' while the field still described it with the helper text: that is field-qa-8, resolved below."
+    fix: "PASSED. Manual, recorded with the captions and the date; the light-DOM fallback is not needed. One further caption, after touching and leaving the select empty, added 'invalid data' while the field still described it with the helper text: that is field-qa-8, resolved below. Gate closed on 2026-10-23 on this evidence: (1) the Safari + VoiceOver captions above, which established that VoiceOver reads the name and the aria-description through the public-property wiring, the open technical risk; (2) the live site at 3de7086 driven with real keys through Claude in Chrome and read through the shadow roots: Required, Tab in (focus DS-SELECT>SELECT, aria-label 'Country', aria-description 'Choose where we ship your order.', aria-required true, no aria-invalid, no aria-* on the host, blue focus border); Form Submit, empty submit (focus back on the inner select, aria-invalid true, aria-description 'Choose a country', red border, icon and message together, no native popup); Form Submit, choose Mexico and resubmit (error cleared, helper text back); Form Submit Fallback, empty submit (aria-invalid true, aria-description 'Please select an item in the list.' in the field's own line, no popup); (3) the full-tree Chromium batteries, Field 55/55. Not re-heard: VoiceOver's spoken output after the Chrome-duplicate and popup fixes."
     ac: [field-a11y-3, field-a11y-4, field-cmp-7]
   - id: field-qa-8
     type: improvement
@@ -88,7 +88,7 @@ findings:
     source: "SC 4.1.2 · SC 3.3.1"
     observed: "Chrome with VoiceOver on the Required story (b222a88), first Tab after load: the select was announced correctly (name, description, required, not invalid) and then an ancestor 'group' repeated the name and description and said 'invalid data'. My batteries only read the native select, so they never saw it. Reproduced in Chromium's full accessibility tree: the ds-select host was a generic node named by the field's aria-label and aria-description attributes, and invalid: true from its ElementInternals validity (value-missing from first render, which is what blocks the form)."
     expected: "Exactly one named node, no node invalid before a failed submit, the form still blocked."
-    fix: "Fixed in two parts, each isolated in the browser first. (1) The field sets the name, description and required state through the control's properties, not as attributes on its host: on a ds-select they are plain properties, so the host has no name or description and the browser drops it from the tree, which removes both the group and the invalid state in this context. On a native element the property reflects to the attribute, which is what it needs. (2) ds-select tells the browser through ElementInternals.ariaInvalid that the host is not invalid, without a DOM attribute and without touching the validity, so a named host (a consumer's own aria-label) is not exposed as invalid either; requestSubmit() is still blocked. The full tree is now asserted from the page root down: one node named by the label and one described by the message, none invalid on load or after touching, one invalid node after the form sets invalid, no ARIA attribute on the host. Needs the designer to re-run VoiceOver in Chrome and Safari."
+    fix: "Fixed in two parts, each isolated in the browser first. (1) The field sets the name, description and required state through the control's properties, not as attributes on its host: on a ds-select they are plain properties, so the host has no name or description and the browser drops it from the tree, which removes both the group and the invalid state in this context. On a native element the property reflects to the attribute, which is what it needs. (2) ds-select tells the browser through ElementInternals.ariaInvalid that the host is not invalid, without a DOM attribute and without touching the validity, so a named host (a consumer's own aria-label) is not exposed as invalid either; requestSubmit() is still blocked. The full tree is now asserted from the page root down: one node named by the label and one described by the message, none invalid on load or after touching, one invalid node after the form sets invalid, no ARIA attribute on the host. Accepted by the designer on 2026-10-23 on the evidence listed under field-qa-7, not on a re-hearing of VoiceOver after this fix (see the manual section)."
     repro: "Open Storybook › Atoms/Field › Required at b222a88 in Chrome with VoiceOver on and press Tab once after load: the select is announced, then a second node, 'Country, Choose where we ship your order., invalid data, group'. In Chromium's full accessibility tree (CDP Accessibility.getFullAXTree) the ds-select host is a generic node named 'Country', described 'Choose where we ship your order.', with invalid: true, beside the combobox."
     ac: [field-a11y-13, field-cmp-8]
     where: { file: "packages/core/src/select/ds-select.ts" }
@@ -124,12 +124,20 @@ findings:
     expected: "Only a failed submit puts the field into Error."
     fix: "Ruled a platform limit by the designer and documented, one sentence each, in field.mdx (Announcing errors): checkValidity() and reportValidity() also put a field into Error, and a required control outside a field still gets the browser's own popup. No code. If the first ever bites, the field could listen for the form's submit and click instead, at the cost of missing a script requestSubmit()."
     ac: [field-int-12]
+  - id: field-qa-14
+    type: improvement
+    category: a11y
+    source: "08 §5"
+    observed: "The Form Submit Fallback story, the one that shows the browser's own localized message in the field's error line, has never been heard with a screen reader. The designer's Safari captions cover Required and the earlier fixes; the Chrome checks on 2026-10-23 read attributes through the shadow roots, not VoiceOver's speech."
+    expected: "VoiceOver reads the fallback message once, in the field's error line, with the control focused."
+    fix: "Optional follow-up for the designer: a VoiceOver spot-check in Safari on Form Submit Fallback. NVDA and Firefox stay not run."
+    ac: [field-int-12, field-a11y-13]
 
 ---
 
 # Field — QA report
 
-**Verdict: pass-with-improvements.** Not done until Alfredo re-runs VoiceOver in Chrome and Safari and NVDA in Chrome (field-qa-9, field-qa-1). This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
+**Verdict: pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
 
 ## Automated
 
@@ -154,7 +162,7 @@ findings:
 
 ## Manual — left for the designer
 
-- **screen-reader — re-run after this pass.** VoiceOver in Chrome and Safari, and NVDA in Chrome, on Required, Form Submit and Form Submit Fallback: the select is announced once; pressing Place order empty puts focus on the select, shows no native popup, and the error is read once (in Fallback, in the browser's own words; in Form Submit, "Choose a country") together with "invalid". Safari passed once already (field-qa-7).
+- **screen-reader — gate closed on evidence, not re-heard.** Safari + VoiceOver on 2026-10-20 (the designer's own captions) and the live site in Chrome on 2026-10-23, driven with real keys and read through the shadow roots (field-qa-7). *Accepted on evidence (designer), not re-heard* for VoiceOver in Chrome and Safari after the Chrome-duplicate and popup fixes. Optional follow-up: a VoiceOver spot-check in Safari on Form Submit Fallback, the one story never heard (field-qa-14). NVDA and Firefox: **not run**.
 - **visual-matrix** — Overview × light/dark × desktop/tablet/mobile; tablet and mobile captures were not taken.
 - **zoom-review** — a real 200 % browser zoom; checked here only as the viewport-width equivalent.
 
