@@ -1,3 +1,23 @@
+## 2026-10-23 · v0.1.5 · First component-qa run: pass-with-improvements, screen-reader layer held
+
+<!-- {"id":"field-log-6","date":"2026-10-23","version":"0.1.5","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"246:1628","stories":[],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"the QA run is recorded with trigger change in field.qa.md because the qa-report schema's trigger enum has no fix; the agent contract says fix (field-qa-16)"},{"kind":"tradeoff","status":"unreviewed","summary":"layer 4 (real VoiceOver through Guidepup) was held, not run: only the dry run of the scenario file was executed, because a live run speaks aloud, takes the screen and uses expectations nobody has heard; it is listed as manual until the designer says go"}],"open":["the live VoiceOver run of field.sr.json in Safari and Chrome has not been done; its after-submit expectations are uncalibrated (field-qa-14)","the tablet and mobile visual matrix acceptance and 200 % zoom are the designer's","the 12 \u00b7 Changelog headline in Figma is the designer's","the Overview story has no state captions and wraps its fifth state (field-qa-15, optional)","the agent's trigger vocabulary and the qa-report schema's disagree (field-qa-16)","NVDA and Firefox were not run"]} -->
+
+**What changed.** `field.qa.md` and the gitignored `artifacts/` only; no component code, story, test, spec or token changed. The first run of the `component-qa` agent's harness on Field at 9d5908e: static checks, the full-tree and behaviour layer (Field 57/57, Select 57/57, Button 85/85, my own sweep of all 11 stories in both modes), the visual matrix with every image looked at, and a live-site smoke in Chrome all pass. Two new minor improvements: the Overview story's missing state captions (field-qa-15) and the agent and schema disagreeing on the trigger vocabulary (field-qa-16).
+
+**Why.** QA runs after every build or fix, independent of the builder.
+
+**Look at.** `field.qa.md`, the section *This run*; the PNGs in `artifacts/`.
+
+**Decisions I made.** See the `decisions` array, both unreviewed. The one to know: the real-VoiceOver layer was not run. Only its dry run was, so it proved the scenario file is well formed and its stories exist, not that VoiceOver says what the file expects.
+
+**Tokens.** None.
+
+**QA.** pass-with-improvements.
+
+**Open.** See the `open` array.
+
+---
+
 ## 2026-10-23 · v0.1.4 · Accepted by the designer; the screen-reader gate recorded as closed on evidence
 
 <!-- {"id":"field-log-5","date":"2026-10-23","version":"0.1.4","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"246:1628","stories":[],"answers":[{"entry":"field-log-4","answer":"the VoiceOver and NVDA re-run is not needed to call Field done: the designer accepted it on the evidence of the Safari + VoiceOver captions (2026-10-20), the live site driven with real keys in Chrome and read through the shadow roots (2026-10-23, at 3de7086) and the full-tree Chromium batteries"}],"decisions":[{"kind":"rule","status":"accepted","summary":"the screen-reader gate (field-qa-7, field-qa-9) is closed on that evidence, recorded as accepted on evidence (designer), not re-heard: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes; NVDA and Firefox stay not run"}],"open":["a VoiceOver spot-check in Safari on Form Submit Fallback, the one story never heard (optional, field-qa-14)","still the designer's: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline"]} -->

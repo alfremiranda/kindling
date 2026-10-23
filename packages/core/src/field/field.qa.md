@@ -1,8 +1,8 @@
 ---
 component: field
 specVersion: 0.2.0
-run: "2026-10-23T12:00:00Z"
-trigger: build
+run: "2026-10-23T16:32:36Z"
+trigger: change
 verdict: pass-with-improvements
 automated:
   tests: 77/77
@@ -15,6 +15,23 @@ automated:
   codeConnect: pass
 manual: [visual-matrix, zoom-review]
 aiLook: { hits: 0, verdict: pass, codes: [] }
+artifacts:
+  - packages/core/src/field/artifacts/visual-overview-light-desktop.png
+  - packages/core/src/field/artifacts/visual-overview-light-tablet.png
+  - packages/core/src/field/artifacts/visual-overview-light-mobile.png
+  - packages/core/src/field/artifacts/visual-overview-dark-desktop.png
+  - packages/core/src/field/artifacts/visual-overview-dark-tablet.png
+  - packages/core/src/field/artifacts/visual-overview-dark-mobile.png
+  - packages/core/src/field/artifacts/visual-playground-zoom200.png
+  - packages/core/src/field/artifacts/visual-playground-320.png
+  - packages/core/src/field/artifacts/visual-overview-reduced-motion.png
+  - packages/core/src/field/artifacts/visual-summary.json
+  - packages/core/src/field/artifacts/focus-required-light.png
+  - packages/core/src/field/artifacts/focus-required-dark.png
+  - packages/core/src/field/artifacts/focus-form-submit-error-light.png
+  - packages/core/src/field/artifacts/focus-form-submit-error-dark.png
+  - packages/core/src/field/artifacts/ax-tree-all-stories.json
+  - packages/core/src/field/artifacts/live-smoke-chrome.txt
 dod: [C7, C8, C9, C10, C11, C13, C14, C15, C17, C18, C19, C20, C22, C23, C30, C31, C32, C33]
 findings:
   - id: field-qa-1
@@ -130,14 +147,42 @@ findings:
     source: "08 §5"
     observed: "The Form Submit Fallback story, the one that shows the browser's own localized message in the field's error line, has never been heard with a screen reader. The designer's Safari captions cover Required and the earlier fixes; the Chrome checks on 2026-10-23 read attributes through the shadow roots, not VoiceOver's speech."
     expected: "VoiceOver reads the fallback message once, in the field's error line, with the control focused."
-    fix: "Optional follow-up for the designer: a VoiceOver spot-check in Safari on Form Submit Fallback. NVDA and Firefox stay not run."
+    fix: "Optional follow-up for the designer: a VoiceOver spot-check in Safari on Form Submit Fallback. NVDA and Firefox stay not run. Since the 2026-10-23 QA run the story has a Guidepup scenario (field.sr.json, form-submit-fallback) whose expectations nobody has heard yet; it was validated (dry run) and not run live, so the follow-up still stands."
     ac: [field-int-12, field-a11y-13]
+  - id: field-qa-15
+    type: improvement
+    category: visual
+    source: "judgement · Overview story"
+    observed: "Looked at all nine matrix PNGs. Nothing is clipped, overlapped or cut off, no horizontal scroll at any width, the focus ring (3 px, outside the border, nothing clips it: the field has overflow visible) is whole in light and dark on a clean and on an errored select. What I would change in the Overview story: its cells have no state captions, only the size captions sm, md, lg, so default, required, error, without message and disabled are told apart by looking; at 1440 px the grid has four columns and five states, so the disabled cell wraps alone onto a second row in each size; at 834 px two 320 px columns leave a third of the width empty."
+    expected: "An Overview a reviewer can read without knowing the order of the states (01 §4: nothing decorative, everything labelled)."
+    fix: "Optional, story only: a small caption under or above each cell (default, required, error, no message, disabled) and a grid that fits five columns or breaks 3 + 2. The component itself is unaffected."
+    where: { story: "Overview", device: desktop, file: "packages/core/src/field/field.stories.ts" }
+  - id: field-qa-16
+    type: improvement
+    category: rule
+    source: "kickoff/schemas/qa-report.schema.json · .claude/agents/component-qa.md"
+    observed: "The agent contract takes the trigger as build or fix, but the qa-report schema's trigger enum is build, change, scheduled, manual. A QA run after a fix cannot write trigger: fix and still validate. This run wrote trigger: change, the nearest value; the mini-log type is fix."
+    expected: "The agent's vocabulary and the schema's agree (08 §6)."
+    fix: "Either the agent says change instead of fix, or the schema's enum gains fix. A kickoff change, so the designer's or the builder's, not QA's."
+    where: { file: "kickoff/schemas/qa-report.schema.json" }
 
 ---
 
 # Field — QA report
 
 **Verdict: pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
+
+## This run — component-qa, 2026-10-23, trigger fix, commit 9d5908e
+
+Run by the build agent's stand-in for `component-qa` (the agent type is not registered in the session, so a general agent followed `.claude/agents/component-qa.md` literally; it is the first run of the agent and of the harness). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. Verdict: **pass-with-improvements**, two new minor improvements (field-qa-15, field-qa-16), no bug.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: `bun run typecheck --force` 12/12, `bun run build --force` 6/6, `bun run test --force` 12/12 (Field 77/77, `@ds/core` 369, storybook test-runner 13 suites / 60 tests, story runtime 65 entries 0 failures); spec, ACs, qa front matter and all five mini-log entries validate against their schemas (ajv, draft 2020-12). Spec ↔ Figma: `figma.readAt` 2026-10-22T21:43:27Z, `figma-properties.json` recordedAt 2026-10-22 (a date, no time): same day, drift not provable either way; no live Figma read was made. |
+| 2 Accessibility tree and behaviour | pass: Field browser battery 57/57 (was 55: it now includes the shared full-tree rules), Select 57/57, Button 85/85, story runtime 65/0. Plus my own sweep over all 11 stories × light and dark (`artifacts/ax-tree-all-stories.json`): full tree from the root, exactly one focusable named node per control (1; 2 in the two form stories; 15 in Overview), no ancestor repeating a name or description, nothing invalid except the Error story (1) and Overview's three error cells; Tab path is select, then button where there is one, then out, label and message never a stop. axe 0 violations on all 11 stories in both modes (battery). |
+| 3 Visual matrix, zoom, reflow | pass: `qa:visual field` 9/9 clear (no horizontal overflow, no running animation under reduced motion); I looked at every PNG, see field-qa-15; I also captured the focus ring and the errored-and-focused select in both modes (`focus-*.png`). The zoom image is the viewport-width equivalent (640 px at 2×), not a real browser zoom. |
+| 4 Screen reader (VoiceOver, Guidepup) | **not run (held: setup appears done; a live run needs the designer present and says go).** Not executed live: VoiceOver was never started, nothing was spoken, no `sr-*.txt` log exists. `verify-sr.mjs field --dry-run` (exit 0) proved the scenario file `field.sr.json` is well formed and that all three stories it names exist in the built Storybook (6 browser × scenario lines, 4 to 9 steps each). It did not prove that VoiceOver, Safari or Chrome produce the expected phrases, that the expectations are right (the file itself says the after-submit ones are derived and uncalibrated), or that the macOS permissions are in place. |
+| 5 Live site smoke (Claude in Chrome) | pass, light theme, three scenarios, attributes read through the shadow roots, not speech: see `artifacts/live-smoke-chrome.txt`. The deploy is the commit under test by evidence (same 65 story entries, same content-hashed bundles as my local build); the deploy job's own status was not read. |
 
 ## Automated
 
@@ -162,10 +207,10 @@ findings:
 
 ## Manual — left for the designer
 
-- **screen-reader — gate closed on evidence, not re-heard.** Safari + VoiceOver on 2026-10-20 (the designer's own captions) and the live site in Chrome on 2026-10-23, driven with real keys and read through the shadow roots (field-qa-7). *Accepted on evidence (designer), not re-heard* for VoiceOver in Chrome and Safari after the Chrome-duplicate and popup fixes. Optional follow-up: a VoiceOver spot-check in Safari on Form Submit Fallback, the one story never heard (field-qa-14). NVDA and Firefox: **not run**.
-- **visual-matrix** — Overview × light/dark × desktop/tablet/mobile; tablet and mobile captures were not taken.
+- **screen-reader — gate closed on evidence, not re-heard; the Guidepup run is not done.** The automated VoiceOver layer (`verify-sr.mjs field`, Safari then Chrome) was held on 2026-10-23: it speaks aloud and takes the screen, and its expectations are uncalibrated, so it waits for the designer to be present and say go. Listed as manual for this run. Safari + VoiceOver on 2026-10-20 (the designer's own captions) and the live site in Chrome on 2026-10-23, driven with real keys and read through the shadow roots (field-qa-7). *Accepted on evidence (designer), not re-heard* for VoiceOver in Chrome and Safari after the Chrome-duplicate and popup fixes. Optional follow-up: a VoiceOver spot-check in Safari on Form Submit Fallback, the one story never heard (field-qa-14). NVDA and Firefox: **not run**.
+- **visual-matrix** — Overview × light/dark × desktop/tablet/mobile: all six captured on 2026-10-23 and looked at by QA (nothing wrong, field-qa-15 is an optional story improvement); the designer's acceptance of tablet and mobile is still his.
 - **zoom-review** — a real 200 % browser zoom; checked here only as the viewport-width equivalent.
 
 ## Not checked
 
-Dev Mode rendering of the Code Connect snippet (field-qa-5); the 12 · Changelog headline (the designer's); the React wrapper at runtime (no test renders it, so C12 is not asserted); Firefox; the browser's own popup in browsers other than Chromium (the prevention is the HTML spec's mechanism, but only Chromium was run); and any control other than `ds-select` and a native `<input>` in the slot.
+The live VoiceOver run (layer 4) and its expectations; the storybook-deploy job status for 9d5908e (the live site was compared with the local build instead); a live Figma read for spec drift; the live site in dark mode and on tablet or mobile (layer 5 ran light only); Safari and Firefox (headless Chromium and Chrome only); Dev Mode rendering of the Code Connect snippet (field-qa-5); the 12 · Changelog headline (the designer's); the React wrapper at runtime (no test renders it, so C12 is not asserted); Firefox; the browser's own popup in browsers other than Chromium (the prevention is the HTML spec's mechanism, but only Chromium was run); and any control other than `ds-select` and a native `<input>` in the slot.
