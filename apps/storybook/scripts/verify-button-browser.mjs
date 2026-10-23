@@ -17,6 +17,7 @@
 // story is covered without editing this file.
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { readTree, singleAnnouncementProblems } from './lib/ax-tree.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -493,6 +494,22 @@ for (const theme of ['light', 'dark']) {
   const reflow = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth }));
   check('320px viewport: Overview has no horizontal page overflow (SC 1.4.10)', reflow.scrollW <= reflow.clientW, JSON.stringify(reflow));
   await page.setViewportSize({ width: 1400, height: 900 });
+}
+
+// ---- 11b. every Button story: one named focusable node per button, and no ancestor repeating a name or description ------
+// The shared rules (lib/ax-tree.mjs, component-qa layer 2): a host that is named as well as its inner button would be a
+// second announcement of the same name, which a check on the inner button alone cannot see.
+{
+  const cdp = await ctx.newCDPSession(page);
+  const bad = [];
+  for (const id of BUTTON_STORIES) {
+    await open(`atoms-button--${id}`);
+    await page.waitForTimeout(150);
+    const buttons = await page.evaluate(() => document.querySelectorAll('ds-button').length);
+    const problems = singleAnnouncementProblems(await readTree(cdp), buttons);
+    if (problems.length) bad.push(`${id}: ${problems.join('; ')}`);
+  }
+  check(`every Button story (${BUTTON_STORIES.length}) exposes one named focusable node per button and no ancestor repeating a name`, bad.length === 0, bad.slice(0, 3).join(' | '));
 }
 
 // ---- 12. axe with real layout and real colour contrast, every story, both themes ---------------------------

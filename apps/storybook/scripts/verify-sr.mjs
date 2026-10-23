@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+// component-qa layer 4: real VoiceOver, in real Safari and real Google Chrome, driven by Guidepup. LOCAL ONLY: this needs
+// a Mac with VoiceOver automation set up, so it never runs in CI (the CI-safe half is lib/sr-match.mjs, tested by
+// verify-sr-match.mjs).
+//
+//   node apps/storybook/scripts/verify-sr.mjs <name> [--dry-run]
+//
+// Reads packages/core/src/<name>/<name>.sr.json. For each browser and scenario it serves the BUILT Storybook, opens the
+// scenario's canvas-only iframe URL with `open -a` (the real browser: VoiceOver must read it, not Playwright's WebKit),
+// starts VoiceOver, performs the scenario's steps, and at every `mark` checks what was spoken since the last one against
+// the scenario's `must` (each entry the stated number of times, in order) and `mustNot`. Every log is written to
+// packages/core/src/<name>/artifacts/sr-<browser>-<scenario>.txt.
+//
+// Exit codes (the agent reads these):
+//   0  every check passed
+//   1  a check failed, or VoiceOver / Guidepup errored mid-run: a finding
+//   2  usage, no build, or a malformed scenario file
+//   3  NOT RUN: not macOS, Guidepup missing, or VoiceOver automation not set up. Not a failure: report the layer `not run`.
+//
+// Set-up is the designer's, once: `npx @guidepup/setup` changes macOS permissions, so this script never runs it and never
+// touches System Settings or TCC. VoiceOver speaks aloud and takes the screen while a scenario runs; it is stopped in
+// `finally`, on Ctrl-C and on SIGTERM. The browser tabs this opens are left open (closing them would need another macOS
+// automation permission).
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkSegment, validateScenarioFile } from './lib/sr-match.mjs';
+import { serveStorybook, storybookStatic } from './lib/storybook-server.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const name = process.argv[2];
+const dryRun = process.argv.includes('--dry-run');
+if (!name || !/^[a-z][a-z0-9-]*$/.test(name)) { console.error('usage: verify-sr.mjs <component-folder-name> [--dry-run]'); process.exit(2); }
+const componentDir = resolve(here, `../../../packages/core/src/${name}`);
+const scenarioFile = resolve(componentDir, `${name}.sr.json`);
+const outDir = resolve(componentDir, 'artifacts');
+const notRun = (why) => { console.log(`NOT RUN (${why})`); process.exit(3); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+if (!existsSync(scenarioFile)) { console.error(`no scenario file: ${scenarioFile}`); process.exit(2); }
+if (!existsSync(resolve(storybookStatic, 'index.json'))) { console.error('storybook-static/index.json is missing: run `bun run storybook:build` first'); process.exit(2); }
+const file = JSON.parse(readFileSync(scenarioFile, 'utf8'));
+const index = Object.values(JSON.parse(readFileSync(resolve(storybookStatic, 'index.json'), 'utf8')).entries);
+const storyId = (short) => index.find((e) => e.type === 'story' && String(e.importPath).includes(`/${name}/${name}.stories`) && e.id.endsWith(`--${short}`))?.id;
+const problems = validateScenarioFile(file, new Set(index.filter((e) => e.type === 'story' && String(e.importPath).includes(`/${name}/${name}.stories`)).map((e) => e.id.split('--').pop())));
+if (problems.length) { console.error(`${name}.sr.json is malformed:\n- ${problems.join('\n- ')}`); process.exit(2); }
+const browsers = file.browsers ?? ['Safari', 'Google Chrome'];
+if (dryRun) {
+  for (const b of browsers) for (const s of file.scenarios) console.log(`${b.padEnd(14)} ${s.id.padEnd(20)} ${storyId(s.story)}  ${s.steps.length} steps, ${Object.keys(s.checks).length} checks`);
+  console.log('dry run: the scenario file is well formed and every story exists; VoiceOver was not started.');
+  process.exit(0);
+}
+
+// ---- prerequisites: anything missing here is "not run", never a failure --------------------------------------------------
+if (process.platform !== 'darwin') notRun('platform: VoiceOver needs macOS');
+let voiceOver;
+try { ({ voiceOver } = await import('@guidepup/guidepup')); } catch { notRun('guidepup not installed: bun install'); }
+// detect() and default() only say that this OS has VoiceOver, so they are true on any Mac, set up or not. Whether the
+// designer has run the setup is read the way @guidepup/setup itself reads it: a preference, read-only. (The permission it
+// also grants through TCC is not read: that is not ours to touch, and a missing grant shows up as a VoiceOver error,
+// which is a finding.)
+let ready = false;
+try {
+  ready = voiceOver.detect() === true && voiceOver.default() === true
+    && execFileSync('defaults', ['read', 'com.apple.VoiceOver4/default', 'SCREnableAppleScript'], { encoding: 'utf8' }).trim() === '1';
+} catch { ready = false; }
+if (!ready) notRun('guidepup not set up: the designer runs `npx @guidepup/setup` once; an agent never does (it changes macOS permissions)');
+
+// ---- the run ---------------------------------------------------------------------------------------------------------------
+let running = false;
+const stopVoiceOver = async () => { if (!running) return; running = false; try { await voiceOver.stop(); } catch { /* already stopped */ } };
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { await stopVoiceOver(); process.exit(130); });
+process.on('exit', () => { if (running) try { execFileSync('osascript', ['-e', 'tell application "VoiceOver" to quit'], { stdio: 'ignore' }); } catch { /* best effort */ } });
+
+mkdirSync(outDir, { recursive: true });
+const server = await serveStorybook();
+const results = [];
+console.log('VoiceOver will speak aloud and take the screen while each scenario runs.');
+try {
+  for (const browser of browsers) {
+    for (const s of file.scenarios) {
+      const key = browser === 'Safari' ? 'safari' : 'chrome';
+      const url = `${server.url}/iframe.html?viewMode=story&id=${storyId(s.story)}&globals=theme:light;device:desktop`;
+      const lines = [`# ${name} · ${s.id} · ${browser}`, `# ${url}`, `# ${new Date().toISOString()} · VoiceOver ${voiceOver.version ?? ''}`.trim(), ''];
+      const verdicts = [];
+      try {
+        execFileSync('open', ['-a', browser, url]);
+        await sleep(3000);
+        await voiceOver.start({ capture: true });
+        running = true;
+        await voiceOver.clearSpokenPhraseLog();
+        let from = 0;
+        for (const step of s.steps) {
+          const [kind, arg] = Object.entries(step)[0];
+          if (kind === 'press') await voiceOver.press(arg);
+          else if (kind === 'type') await voiceOver.type(arg);
+          else if (kind === 'act') await voiceOver.act();
+          else if (kind === 'next') await voiceOver.next();
+          else if (kind === 'interact') await voiceOver.interact();
+          else if (kind === 'wait') await sleep(arg);
+          else if (kind === 'mark') {
+            const log = await voiceOver.spokenPhraseLog();
+            const segment = log.slice(from);
+            from = log.length;
+            const verdict = checkSegment(segment, s.checks[arg]);
+            verdicts.push({ mark: arg, ...verdict });
+            lines.push(`## ${arg}: ${verdict.ok ? 'PASS' : 'FAIL'}`, ...segment.map((p) => `  said: ${p}`), ...verdict.problems.map((p) => `  PROBLEM: ${p}`), '');
+          }
+        }
+        lines.push('## full log', ...(await voiceOver.spokenPhraseLog()).map((p) => `  ${p}`));
+      } catch (error) {
+        verdicts.push({ mark: '(run)', ok: false, problems: [`VoiceOver or Guidepup errored: ${error?.message ?? error}`] });
+        lines.push(`## ERROR: ${error?.message ?? error}`);
+      } finally {
+        await stopVoiceOver();
+      }
+      writeFileSync(resolve(outDir, `sr-${key}-${s.id}.txt`), lines.join('\n') + '\n');
+      const ok = verdicts.every((v) => v.ok);
+      results.push({ browser, scenario: s.id, ok });
+      console.log(`${ok ? 'PASS' : 'FAIL'}  ${browser.padEnd(14)} ${s.id.padEnd(20)} → artifacts/sr-${key}-${s.id}.txt`);
+      for (const v of verdicts.filter((v) => !v.ok)) for (const p of v.problems) console.log(`        ${v.mark}: ${p}`);
+    }
+  }
+} finally {
+  await stopVoiceOver();
+  await server.stop();
+}
+const failed = results.filter((r) => !r.ok);
+console.log(`\nscreen reader: ${results.length - failed.length}/${results.length} scenarios passed (VoiceOver stopped)`);
+process.exit(failed.length ? 1 : 0);

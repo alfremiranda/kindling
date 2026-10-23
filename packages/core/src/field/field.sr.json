@@ -1,0 +1,68 @@
+{
+  "component": "field",
+  "browsers": ["Safari", "Google Chrome"],
+  "note": "Phrases are matched as whole comma-separated parts of what VoiceOver says, ignoring case. The Tab-in expectations come from the designer's real captions in field.qa.md (field-qa-7 in Safari, field-qa-9 in Chrome, after removing the duplicate 'group' and the 'invalid data' it carried). The after-submit expectations are derived from those captions and from the attributes read on the live site; nobody has heard them yet, so the first real run calibrates them. 'Choose a country' is spoken twice after a failed submit in Form Submit: once as the placeholder value, once as the description.",
+  "scenarios": [
+    {
+      "id": "required",
+      "story": "required",
+      "steps": [{ "wait": 1500 }, { "press": "Tab" }, { "wait": 1200 }, { "mark": "tab-in" }],
+      "checks": {
+        "tab-in": {
+          "must": ["Choose a country", "Country", "Choose where we ship your order.", "required"],
+          "mustNot": ["group", "invalid data", "Please select an item in the list."]
+        }
+      }
+    },
+    {
+      "id": "form-submit",
+      "story": "form-submit",
+      "steps": [
+        { "wait": 1500 },
+        { "press": "Tab" },
+        { "wait": 1200 },
+        { "mark": "tab-in" },
+        { "press": "Tab" },
+        { "wait": 800 },
+        { "press": "Space" },
+        { "wait": 1800 },
+        { "mark": "after-submit" }
+      ],
+      "checks": {
+        "tab-in": {
+          "must": ["Choose a country", "Country", "Choose where we ship your order.", "required"],
+          "mustNot": ["group", "invalid data"]
+        },
+        "after-submit": {
+          "must": ["Country", { "text": "Choose a country", "count": 2 }, "invalid data"],
+          "mustNot": ["group", "Please select an item in the list."]
+        }
+      }
+    },
+    {
+      "id": "form-submit-fallback",
+      "story": "form-submit-fallback",
+      "steps": [
+        { "wait": 1500 },
+        { "press": "Tab" },
+        { "wait": 1200 },
+        { "mark": "tab-in" },
+        { "press": "Tab" },
+        { "wait": 800 },
+        { "press": "Space" },
+        { "wait": 1800 },
+        { "mark": "after-submit" }
+      ],
+      "checks": {
+        "tab-in": {
+          "must": ["Choose a country", "Country", "Choose where we ship your order.", "required"],
+          "mustNot": ["group", "invalid data"]
+        },
+        "after-submit": {
+          "must": ["Country", "Please select an item in the list.", "invalid data"],
+          "mustNot": ["group"]
+        }
+      }
+    }
+  ]
+}

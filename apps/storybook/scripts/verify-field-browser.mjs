@@ -16,6 +16,7 @@
 // Field-specific on purpose, like the Button and Select ones: the token matrix and the story ids are Field's own.
 // Story ids come from storybook-static/index.json, so a new Field story is covered without editing this file.
 import { chromium } from 'playwright';
+import { readTree, singleAnnouncementProblems } from './lib/ax-tree.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -171,6 +172,8 @@ let full = await fullTree();
 const named = full.filter((n) => n.name === 'Country'), described = full.filter((n) => n.desc === 'Choose where we ship your order.');
 check('the full tree has exactly one node named by the label and one described by the message, and it is the select (no host group)',
   named.length === 1 && named[0].role === 'combobox' && described.length === 1 && described[0].role === 'combobox', summarise(full));
+const rules = singleAnnouncementProblems(await readTree(cdp), 1);
+check('the shared rules hold: one named focusable node for the control, no ancestor repeating its name or description', rules.length === 0, rules.join(' | '));
 check('no node is exposed as invalid on load, host included', !full.some((n) => n.props.invalid === 'true'), summarise(full));
 const hostAttrs = await page.evaluate(() => { const s = document.querySelector('ds-select'); return ['aria-label', 'aria-description', 'aria-required', 'aria-invalid'].filter((a) => s.hasAttribute(a)); });
 check('the select\'s host carries no ARIA attribute: everything is on the native select', hostAttrs.length === 0, JSON.stringify(hostAttrs));
@@ -227,6 +230,8 @@ check('tabbing into and past an empty required select shows nothing: no aria-inv
 await open('atoms-field--form-submit');
 await page.waitForTimeout(200);
 full = await fullTree();
+const submitRules = singleAnnouncementProblems(await readTree(cdp), 2);
+check('Form Submit: the shared rules hold for the select and the button', submitRules.length === 0, submitRules.join(' | '));
 check('Form Submit on load: one named node, nothing invalid', full.filter((n) => n.name === 'Country').length === 1 && !full.some((n) => n.props.invalid === 'true'), summarise(full));
 await page.click('ds-button');
 await page.waitForTimeout(400);
