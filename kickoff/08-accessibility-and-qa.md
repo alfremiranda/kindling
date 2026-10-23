@@ -135,13 +135,14 @@ The agent performs what it can with a headless browser and screenshots; the rest
 | Pass | Agent does | Designer does |
 |---|---|---|
 | **Keyboard** | tabs through every story; records the focus path; presses every key in `a11y.keyboard`; checks Esc/trap on overlays | reviews the recorded path for surprises |
-| **Screen reader** | asserts the accessibility tree (role, name, state) per story via the testing library | 5-minute pass with VoiceOver (macOS) or NVDA on Playground and Overview: does it *say* the right thing? |
+| **Screen reader** | asserts the full accessibility tree (role, name, state; one named focusable node per control, no ancestor repeating a name or description) per story; **drives real VoiceOver in Safari and in Chrome through Guidepup** against the component's `<name>.sr.json` scenarios and checks what it *says* (macOS, local only, never CI) | what the agent marks `not run` (Guidepup not set up on the machine) and NVDA / Firefox, which have no runner here: a 5-minute pass on Playground and Overview |
 | **Zoom and reflow** | renders at 200 % and at 320 px; screenshots | glances at the screenshots |
 | **Reduced motion** | renders with the media feature forced; asserts no transforms | — |
 | **Modes and devices** | screenshot matrix: Overview × {light, dark} × {desktop, tablet, mobile} | looks at the matrix — this is the visual QA moment |
 | **Real content** | swaps in the long-string and RTL examples from the spec's `content` | — |
 
 - Q6. The screenshot matrix is attached to the report (`artifacts/`), and the designer's visual QA is recorded as a mini-log entry when they accept or reopen.
+- Q6a. The agent produces the matrix, the zoom and 320 px captures (`verify-visual.mjs`) and looks at every image; the designer keeps the visual acceptance of the matrix. The screen-reader pass is the agent's: the designer sees it in the report (the spoken phrases are saved in `artifacts/sr-<browser>-<scenario>.txt`) and does the part the agent could not run.
 
 ---
 
@@ -203,7 +204,12 @@ findings:
 | Zoom / reflow | Playwright viewport + zoom | Playground |
 | Reduced motion | Playwright `emulateMedia` | Playground + overlays |
 | Code Connect | Tier 1: `figma connect parse` + drift test (tokenless). Tier 2: `figma connect publish --dry-run` (opt-in; token + Dev/Full seat) | CI |
+| Full accessibility tree | `scripts/lib/ax-tree.mjs` through a CDP session: one named focusable node per control, no ancestor repeating a name or description, nothing exposed as invalid before its state | every story, in each component's browser battery; also CI |
+| Screen reader | Guidepup + real VoiceOver in real Safari and Chrome, `verify-sr.mjs <name>` against `<name>.sr.json` (the matcher is tested in CI by `verify-sr-match.mjs`) | macOS, local, after every component build or fix; never CI |
+| Live-site smoke | Claude in Chrome (`mcp__claude-in-chrome__*`) against the deployed Storybook | when the session has the tools; otherwise `not run` |
 | Lumen screens | Playwright + axe per route | Phase 6 |
 
 - Q12. CI runs the automated layer on every PR and blocks on `fail`. Manual passes are recorded by the designer in the mini log, not by CI.
 - Q13. A test that cannot express an AC is a reason to mark the AC `testable: false`, never a reason to weaken the AC.
+- Q14. After every component build or fix the `component-qa` subagent (`.claude/agents/component-qa.md`, skill `qa-component`) runs the layers above and writes `<name>.qa.md`; its verdict goes into the bus report. A `fail` verdict means stop and report, not push. It never edits component code.
+- Q15. A layer that cannot run on the machine ends `not run (reason)`, never silently skipped and never a failure: no macOS or no Guidepup set-up for the screen reader (`verify-sr.mjs` exits 3), no Chrome extension for the live-site smoke. Set-up that changes macOS permissions (`npx @guidepup/setup`) is the designer's to run, once; an agent never runs it.
