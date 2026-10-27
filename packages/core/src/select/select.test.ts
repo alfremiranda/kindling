@@ -123,6 +123,7 @@ describe('select-bld-1', () => {
     ['select', '--_bd', 'select-border-default'],
     ['select', '--_fg', 'select-foreground-placeholder'],
     ['select.is-filled', '--_fg', 'select-foreground-value'],
+    ['select.is-filled', '--_bd', 'select-border-filled'],
     ['select:hover', '--_bd', 'select-border-hover'],
     ["select[aria-invalid='true']", '--_bd', 'select-border-error'],
     ["select:focus-visible:not([aria-invalid='true'])", '--_bd', 'select-border-focus'],
@@ -152,7 +153,7 @@ describe('select-bld-1', () => {
       spec.tokens.filter((t: { path: string }) => t.path.startsWith('select/')).map((t: { path: string }) => `--ds-${t.path.replace(/\//g, '-')}`),
     );
     const inCss = new Set(css.match(/--ds-select-[a-z]+-[a-z]+/g) ?? []);
-    expect(inSpec.size).toBe(12);
+    expect(inSpec.size).toBe(13);
     expect([...inCss].sort()).toEqual([...inSpec].sort());
   });
 
@@ -216,6 +217,30 @@ describe.each([
     expect(paths).toContain(`spacing/inline/${padding.split('-')[2]}`);
     expect(paths).toContain(`spacing/inline/${gap.split('-')[2]}`);
     expect(paths).toContain(`size/${icon.replace('-', '/')}`);
+  });
+});
+
+// select-bld-8 — text styles
+describe('select-bld-8', () => {
+  it('md and lg use typography/body/md, sm uses typography/body/sm', () => {
+    expect(rule(':host')).toContain('--_fs: calc(var(--ds-typography-size-body-md) / 16 * 1rem)');
+    expect(rule(':host')).toContain('--_fw: var(--ds-typography-weight-body-md)');
+    expect(rule(':host')).toContain('--_lh: calc(var(--ds-typography-line-height-body-md) / 16 * 1rem)');
+    expect(rule(":host([size='sm'])")).toContain('--_fs: calc(var(--ds-typography-size-body-sm) / 16 * 1rem)');
+    expect(rule(":host([size='sm'])")).toContain('--_fw: var(--ds-typography-weight-body-sm)');
+    expect(rule(":host([size='sm'])")).toContain('--_lh: calc(var(--ds-typography-line-height-body-sm) / 16 * 1rem)');
+    expect(rule(":host([size='lg'])")).not.toContain('--_fs');
+    expect(rule('select')).toContain('font-size: var(--_fs)');
+    expect(rule('select')).toContain('font-weight: var(--_fw)');
+    expect(rule('select')).toContain('line-height: var(--_lh)');
+  });
+
+  it('label/md is not used anywhere', () => {
+    expect(css).not.toContain('label-md');
+  });
+
+  it("the spec's text bindings are the ones the wiring uses", () => {
+    expect(spec.typography.bindings).toEqual({ sm: 'typography/body/sm', md: 'typography/body/md', lg: 'typography/body/md' });
   });
 });
 
@@ -292,6 +317,7 @@ describe('select-int-3 / select-cmp-4', () => {
     expect(inner(filled).classList.contains('is-filled')).toBe(true);
     expect(inner(filled).value).toBe('br');
     expect(rule('select.is-filled')).toContain('--_fg: var(--ds-select-foreground-value)');
+    expect(rule('select.is-filled')).toContain('--_bd: var(--ds-select-border-filled)');
   });
 
   it('follows the value property both ways', async () => {
@@ -644,15 +670,15 @@ describe('select-a11y-3', () => {
   const page = (mode: 'light' | 'dark'): RGB => parseHex(readColor('ds-color-background-default', mode));
   const modes = ['light', 'dark'] as const;
 
-  it.each(modes)('value text (placeholder and filled) is ≥ 4.5:1 on the fill · %s', (mode) => {
+  it.each(modes)('value text (placeholder and has-value) is ≥ 4.5:1 on the fill · %s', (mode) => {
     const fill = parseHex(readColor('ds-select-background-default', mode));
     for (const t of ['placeholder', 'value']) {
       expect(contrast(parseHex(readColor(`ds-select-foreground-${t}`, mode)), fill), t).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it.each(modes)('the visible border (default, hover, focus, error) is ≥ 3:1 against the page · %s', (mode) => {
-    for (const t of ['default', 'hover', 'focus', 'error']) {
+  it.each(modes)('the visible border (default, hover, focus, error, filled) is ≥ 3:1 against the page · %s', (mode) => {
+    for (const t of ['default', 'hover', 'focus', 'error', 'filled']) {
       expect(contrast(parseHex(readColor(`ds-select-border-${t}`, mode)), page(mode)), t).toBeGreaterThanOrEqual(3);
     }
   });

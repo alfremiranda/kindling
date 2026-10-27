@@ -71,7 +71,7 @@ import { Select } from '@ds/react';
 <ds-doc-section id="states" heading="States">
   <code>hover</code> and <code>focus</code> are CSS states of the native control, not props: the <em>State</em> variant in
   Figma is documentation. Until a value is chosen the text is the placeholder (<code>label</code>); afterwards it uses the
-  value colour. <code>disabled</code> renders <code>aria-disabled="true"</code> on the control and keeps keyboard focus, so a
+  value colour and the border moves to <code>select/border/filled</code>. <code>disabled</code> renders <code>aria-disabled="true"</code> on the control and keeps keyboard focus, so a
   disabled select can still be reached and announced, but it does not open and does not change — the HTML
   <code>disabled</code> attribute is never set on the control (R8). <code>invalid</code> draws the error border and sets
   <code>aria-invalid="true"</code>; <code>ds-field</code> pairs it with a message, because colour is never the only channel

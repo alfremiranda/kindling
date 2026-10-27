@@ -4,18 +4,19 @@ spec: select.spec.json
 specVersion: 0.2.0
 generated: "2026-09-21"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 48, testable: 36, manual: 12 }
+counts: { total: 49, testable: 37, manual: 12 }
 criteria:
-  - { id: select-bld-1, section: building, title: "renders every matrix cell from tokens", given: "size ∈ {sm, md, lg}, state ∈ {default, hover, focus, filled, disabled, error}, mode ∈ {light, dark}", when: "the select is rendered", then: "the root background and border, the value foreground and the chevron colour equal `select/<property>/<state>` for that state", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"], parameters: {"size": ["sm", "md", "lg"], "state": ["default", "hover", "focus", "filled", "disabled", "error"], "mode": ["light", "dark"]} }
+  - { id: select-bld-1, section: building, title: "renders every matrix cell from tokens", given: "size ∈ {sm, md, lg}, state ∈ {default, hover, focus, error, disabled}, has-value ∈ {false, true}, mode ∈ {light, dark}", when: "the select is rendered", then: "the root background and border, the value foreground and the chevron colour equal `select/<property>/<state>` for that state", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"], parameters: {"size": ["sm", "md", "lg"], "state": ["default", "hover", "focus", "error", "disabled"], "has-value": ["false", "true"], "mode": ["light", "dark"]}, status: changed }
   - { id: select-bld-2, section: building, title: "sm dimensions come from tokens", given: "size = sm", when: "the select is rendered", then: "`min-height` is `size/component/sm`, vertical padding is 0, inline padding is `spacing/inline/md`, the gap is `spacing/inline/xs` and the chevron is `size/icon/sm`", source: "tokens · 05 F3", testable: true, stories: ["Small"] }
   - { id: select-bld-3, section: building, title: "md dimensions come from tokens", given: "size = md", when: "the select is rendered", then: "`min-height` is `size/component/md`, vertical padding is 0, inline padding is `spacing/inline/lg`, the gap is `spacing/inline/sm` and the chevron is `size/icon/md`", source: "tokens · 05 F3", testable: true, stories: ["Medium"] }
   - { id: select-bld-4, section: building, title: "lg dimensions come from tokens", given: "size = lg", when: "the select is rendered", then: "`min-height` is `size/component/lg`, vertical padding is 0, inline padding is `spacing/inline/xl`, the gap is `spacing/inline/sm` and the chevron is `size/icon/lg`", source: "tokens · 05 F3", testable: true, stories: ["Large"] }
   - { id: select-bld-5, section: building, title: "radius and border come from tokens", given: "any size", when: "the select is rendered", then: "the corners are `radius/control` and the border is `size/border/default` wide", source: "tokens · 05 F3", testable: true, stories: ["Medium"] }
   - { id: select-bld-6, section: building, title: "defaults with no props", given: "no props given", when: "the select is rendered", then: "`size` is `md`, `label` is \"Choose an option\", `value` and `name` are empty and `required`, `disabled` and `invalid` are all false", source: "props[].default", testable: true, stories: ["Playground"] }
   - { id: select-bld-7, section: building, title: "fills its container, no intrinsic width", given: "the select is placed in containers of different widths, with different values chosen", when: "the select is rendered", then: "it fills the container's inline axis and its width never changes when the value changes", source: "anatomy · 02 · Anatomy", testable: true, stories: ["Medium"] }
+  - { id: select-bld-8, section: building, title: "text uses the body text styles", given: "size = sm, then md and lg", when: "the select is rendered", then: "the value text is `typography/body/sm` at sm and `typography/body/md` at md and lg", source: "typography · 08 · Spec", testable: true, stories: ["Small", "Medium", "Large"], status: new }
   - { id: select-int-1, section: interaction, title: "hover applies the hover border", given: "a default select", when: "the pointer is over it", then: "the border resolves to `select/border/hover`", source: "stateModel.variant", testable: true, stories: ["Hover"] }
   - { id: select-int-2, section: interaction, title: "keyboard focus applies the focus border and ring", given: "a default select", when: "it receives keyboard focus (`:focus-visible`)", then: "the border resolves to `select/border/focus` and the double ring of 05 F13a is drawn. Chromium also matches `:focus-visible` after a mouse click on a native select, as it does for a text field; the ring follows the platform's rule rather than a stricter one (select-qa-2)", source: "stateModel.variant · a11y.focus", testable: true, stories: ["Focus"], wcag: ["2.4.7"] }
-  - { id: select-int-3, section: interaction, title: "filled switches the value text colour", given: "a select with no value, then a value chosen", when: "a value is chosen", then: "the value text switches from `select/foreground/placeholder` to `select/foreground/value`; the border and fill do not change", source: "stateModel.variant · behavior[2]", testable: true, stories: ["Filled"] }
+  - { id: select-int-3, section: interaction, title: "a value switches the text colour and the border", given: "a select with no value, then a value chosen", when: "a value is chosen (has-value)", then: "the value text switches from `select/foreground/placeholder` to `select/foreground/value` and the border to `select/border/filled`; the fill does not change", source: "stateModel.variant · behavior[2]", testable: true, stories: ["Filled"], status: changed }
   - { id: select-int-4, section: interaction, title: "disabled applies the disabled tokens", given: "`disabled` is true", when: "the select is rendered", then: "the fill, border, text and chevron resolve to the `select/*/disabled` tokens and `aria-disabled=\"true\"` is set on the control", source: "stateModel.variant · props[disabled]", testable: true, stories: ["Disabled"], wcag: ["4.1.2"] }
   - { id: select-int-5, section: interaction, title: "invalid applies the error border", given: "`invalid` is true", when: "the select is rendered", then: "the border resolves to `select/border/error` and `aria-invalid=\"true\"` is exposed", source: "stateModel.variant · props[invalid]", testable: true, stories: ["Error"], wcag: ["4.1.2"] }
   - { id: select-int-6, section: interaction, title: "Tab focuses the control", given: "a page with the select", when: "Tab is pressed", then: "the select receives focus", source: "a11y.keyboard[0]", testable: false, manual: "Tab to the select in the Playground story: focus lands on it. The browser owns this: the control is a native `<select>`, so it is checked by hand and Tab is also checked in Chromium by the browser battery `apps/storybook/scripts/verify-select-browser.mjs` (real Chromium, run by `bun run --filter @ds/storybook test` and CI).", stories: ["Playground"], wcag: ["2.1.1"] }
@@ -35,7 +36,7 @@ criteria:
   - { id: select-rsp-2, section: responsive, title: "hit area reaches the touch target", given: "tablet or mobile, size = sm or md", when: "the select is rendered", then: "a transparent extender lifts the hit area to `size/touch/target` while the visual size stays `size/component/<size>`; lg needs none", source: "a11y.targetSize · 05 F28", testable: true, stories: ["Small", "Medium"], wcag: ["2.5.8"] }
   - { id: select-a11y-1, section: accessibility, title: "role and accessible name", given: "a select with a label association or an `aria-label`", when: "it is rendered", then: "the role is combobox from a native `<select>` with no role attribute; the name comes from `aria-label` or, when there is none, from the associated `<label for>` text (a label alone does not reach a select inside a shadow root, so its text is copied onto the control)", source: "a11y.role · a11y.accessibleName · SC 4.1.2", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
   - { id: select-a11y-2, section: accessibility, title: "ARIA states", given: "`disabled`, then `invalid`", when: "the select is rendered", then: "`aria-disabled=\"true\"` reflects disabled and `aria-invalid=\"true\"` reflects invalid (and, for a standalone required select, an empty one once it has been touched or a submit failed; inside a `ds-field` only when the field sets `invalid`); `aria-description` and `aria-required` set on the host by ds-field are mirrored onto the native select, because an id reference cannot cross the shadow boundary", source: "a11y.states · SC 4.1.2", testable: true, stories: ["Disabled", "Error"], wcag: ["4.1.2"] }
-  - { id: select-a11y-3, section: accessibility, title: "contrast in every state", given: "mode ∈ {light, dark}, every state except disabled", when: "the select is rendered", then: "the value text is ≥ 4.5:1 against the fill (placeholder and filled) and the visible border is ≥ 3:1 (default, hover, focus, error)", source: "tokens · SC 1.4.3 · SC 1.4.11", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"], parameters: {"mode": ["light", "dark"]} }
+  - { id: select-a11y-3, section: accessibility, title: "contrast in every state", given: "mode ∈ {light, dark}, every state except disabled", when: "the select is rendered", then: "the value text is ≥ 4.5:1 against the fill (placeholder and has-value) and the visible border is ≥ 3:1 (default, hover, focus, error, filled)", source: "tokens · SC 1.4.3 · SC 1.4.11", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"], parameters: {"mode": ["light", "dark"]}, status: changed }
   - { id: select-a11y-4, section: accessibility, title: "focus ring contrast", given: "mode ∈ {light, dark}, keyboard focus", when: "the select is focused", then: "the ring is `size/border/focus` in `color/action/primary/focus`, offset by a gap of the same width, and is ≥ 3:1 against `background/default`, `background/subtle` and `background/muted`", source: "a11y.focus.ring · 05 F13a · SC 2.4.7 · SC 2.4.11", testable: true, stories: ["Focus"], wcag: ["2.4.7", "2.4.11"], parameters: {"mode": ["light", "dark"]} }
   - { id: select-a11y-5, section: accessibility, title: "target size", given: "every size, every device", when: "the select is rendered", then: "the target is at least 24×24 CSS px", source: "a11y.targetSize · SC 2.5.8", testable: true, stories: ["Small", "Medium", "Large"], wcag: ["2.5.8"] }
   - { id: select-a11y-6, section: accessibility, title: "error is never colour alone", given: "`invalid` is true", when: "the select is rendered", then: "a second channel exists: `aria-invalid=\"true\"` is exposed; the visible message is ds-field's", source: "behavior[4] · SC 1.4.1", testable: false, manual: "The visible message belongs to ds-field, which is not built yet, so a colour-independent cue cannot be checked end to end here. What this component owns, `aria-invalid=\"true\"`, is asserted by select-a11y-2. Revisit when ds-field exists.", stories: ["Error"], wcag: ["1.4.1"] }
@@ -57,7 +58,7 @@ criteria:
 ---
 
 ### select-bld-1 — renders every matrix cell from tokens
-Given size ∈ {sm, md, lg}, state ∈ {default, hover, focus, filled, disabled, error}, mode ∈ {light, dark}
+Given size ∈ {sm, md, lg}, state ∈ {default, hover, focus, error, disabled}, has-value ∈ {false, true}, mode ∈ {light, dark}
 When the select is rendered
 Then the root background and border, the value foreground and the chevron colour equal `select/<property>/<state>` for that state
 - source: matrix · tokens · 05 F3
@@ -112,6 +113,15 @@ Then it fills the container's inline axis and its width never changes when the v
 - testable: true
 - stories: [Medium]
 
+### select-bld-8 — text uses the body text styles
+Given size = sm, then md and lg
+When the select is rendered
+Then the value text is `typography/body/sm` at sm and `typography/body/md` at md and lg
+- source: typography · 08 · Spec
+- testable: true
+- stories: [Small, Medium, Large]
+- status: new
+
 ### select-int-1 — hover applies the hover border
 Given a default select
 When the pointer is over it
@@ -129,13 +139,14 @@ Then the border resolves to `select/border/focus` and the double ring of 05 F13a
 - stories: [Focus]
 - wcag: 2.4.7
 
-### select-int-3 — filled switches the value text colour
+### select-int-3 — a value switches the text colour and the border
 Given a select with no value, then a value chosen
-When a value is chosen
-Then the value text switches from `select/foreground/placeholder` to `select/foreground/value`; the border and fill do not change
+When a value is chosen (has-value)
+Then the value text switches from `select/foreground/placeholder` to `select/foreground/value` and the border to `select/border/filled`; the fill does not change
 - source: stateModel.variant · behavior[2]
 - testable: true
 - stories: [Filled]
+- status: changed
 
 ### select-int-4 — disabled applies the disabled tokens
 Given `disabled` is true
@@ -313,11 +324,12 @@ Then `aria-disabled="true"` reflects disabled and `aria-invalid="true"` reflects
 ### select-a11y-3 — contrast in every state
 Given mode ∈ {light, dark}, every state except disabled
 When the select is rendered
-Then the value text is ≥ 4.5:1 against the fill (placeholder and filled) and the visible border is ≥ 3:1 (default, hover, focus, error)
+Then the value text is ≥ 4.5:1 against the fill (placeholder and has-value) and the visible border is ≥ 3:1 (default, hover, focus, error, filled)
 - source: tokens · SC 1.4.3 · SC 1.4.11
 - testable: true
 - stories: [Overview]
 - wcag: 1.4.3, 1.4.11
+- status: changed
 
 ### select-a11y-4 — focus ring contrast
 Given mode ∈ {light, dark}, keyboard focus

@@ -10,7 +10,7 @@
     "node": "214:1255",
     "frame": "220:1201",
     "version": "0.1.0",
-    "readAt": "2026-09-21T14:32:37Z"
+    "readAt": "2026-10-27T21:00:00Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -89,17 +89,26 @@
         "default",
         "hover",
         "focus",
-        "filled",
-        "disabled",
-        "error"
+        "error",
+        "disabled"
       ]
     },
-    "booleans": [],
+    "booleans": [
+      {
+        "name": "has-value",
+        "note": "Figma-only documentation axis (Has value): code derives it from value; orthogonal to state"
+      }
+    ],
     "precedence": [
       {
         "when": "disabled",
         "renders": "disabled over every other state",
         "note": "aria-disabled=true; keeps keyboard focus; activation ignored"
+      },
+      {
+        "when": "has-value AND hover",
+        "renders": "hover",
+        "note": "hover border (foreground/default) is one step past border/filled"
       },
       {
         "when": "error AND focus",
@@ -110,39 +119,17 @@
   },
   "matrix": [
     {
-      "size": "md",
+      "size": "sm",
       "state": "default",
-      "figmaNode": "213:1195"
-    },
-    {
-      "size": "md",
-      "state": "hover",
-      "figmaNode": "214:1184"
-    },
-    {
-      "size": "md",
-      "state": "focus",
-      "figmaNode": "214:1188"
-    },
-    {
-      "size": "md",
-      "state": "filled",
-      "figmaNode": "214:1193"
-    },
-    {
-      "size": "md",
-      "state": "disabled",
-      "figmaNode": "214:1197"
-    },
-    {
-      "size": "md",
-      "state": "error",
-      "figmaNode": "214:1201"
+      "figmaNode": "214:1205"
     },
     {
       "size": "sm",
       "state": "default",
-      "figmaNode": "214:1205"
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "214:1218"
     },
     {
       "size": "sm",
@@ -151,13 +138,37 @@
     },
     {
       "size": "sm",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2404"
+    },
+    {
+      "size": "sm",
       "state": "focus",
       "figmaNode": "214:1213"
     },
     {
       "size": "sm",
-      "state": "filled",
-      "figmaNode": "214:1218"
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2407"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "figmaNode": "214:1226"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2411"
     },
     {
       "size": "sm",
@@ -166,8 +177,76 @@
     },
     {
       "size": "sm",
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2414"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "figmaNode": "213:1195"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "214:1193"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "214:1184"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2391"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "214:1188"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2394"
+    },
+    {
+      "size": "md",
       "state": "error",
-      "figmaNode": "214:1226"
+      "figmaNode": "214:1201"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2398"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "214:1197"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2401"
     },
     {
       "size": "lg",
@@ -176,8 +255,24 @@
     },
     {
       "size": "lg",
+      "state": "default",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "214:1243"
+    },
+    {
+      "size": "lg",
       "state": "hover",
       "figmaNode": "214:1234"
+    },
+    {
+      "size": "lg",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2417"
     },
     {
       "size": "lg",
@@ -186,8 +281,24 @@
     },
     {
       "size": "lg",
-      "state": "filled",
-      "figmaNode": "214:1243"
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2420"
+    },
+    {
+      "size": "lg",
+      "state": "error",
+      "figmaNode": "214:1251"
+    },
+    {
+      "size": "lg",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2424"
     },
     {
       "size": "lg",
@@ -196,8 +307,11 @@
     },
     {
       "size": "lg",
-      "state": "error",
-      "figmaNode": "214:1251"
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2427"
     }
   ],
   "anatomy": [
@@ -250,15 +364,6 @@
     {
       "part": "root",
       "property": "background",
-      "state": "filled",
-      "path": "select/background/default",
-      "tier": "component",
-      "aliasOf": "color/background/default",
-      "modeInvariant": false
-    },
-    {
-      "part": "root",
-      "property": "background",
       "state": "disabled",
       "path": "select/background/disabled",
       "tier": "component",
@@ -289,7 +394,7 @@
       "state": "hover",
       "path": "select/border/hover",
       "tier": "component",
-      "aliasOf": "color/border/strong",
+      "aliasOf": "color/foreground/default",
       "modeInvariant": false
     },
     {
@@ -304,10 +409,10 @@
     {
       "part": "root",
       "property": "border",
-      "state": "filled",
-      "path": "select/border/default",
+      "state": "has-value",
+      "path": "select/border/filled",
       "tier": "component",
-      "aliasOf": "color/border/default",
+      "aliasOf": "color/border/emphasis",
       "modeInvariant": false
     },
     {
@@ -316,7 +421,7 @@
       "state": "disabled",
       "path": "select/border/disabled",
       "tier": "component",
-      "aliasOf": "color/border/subtle",
+      "aliasOf": "color/foreground/disabled",
       "modeInvariant": false
     },
     {
@@ -358,7 +463,7 @@
     {
       "part": "value",
       "property": "foreground",
-      "state": "filled",
+      "state": "has-value",
       "path": "select/foreground/value",
       "tier": "component",
       "aliasOf": "color/foreground/default",
@@ -404,15 +509,6 @@
       "part": "chevron",
       "property": "foreground",
       "state": "focus",
-      "path": "select/icon/default",
-      "tier": "component",
-      "aliasOf": "color/foreground/muted",
-      "modeInvariant": false
-    },
-    {
-      "part": "chevron",
-      "property": "foreground",
-      "state": "filled",
       "path": "select/icon/default",
       "tier": "component",
       "aliasOf": "color/foreground/muted",
@@ -607,15 +703,34 @@
     {
       "part": "value",
       "property": "font",
-      "path": "typography/label/md",
+      "path": "typography/body/sm",
       "tier": "semantic",
-      "modeInvariant": false
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "value",
+      "property": "font",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "value",
+      "property": "font",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false,
+      "variant": "lg"
     }
   ],
   "typography": {
     "strategy": "text-style",
     "bindings": {
-      "style": "typography/label/md"
+      "sm": "typography/body/sm",
+      "md": "typography/body/md",
+      "lg": "typography/body/md"
     }
   },
   "a11y": {
@@ -666,7 +781,7 @@
   "behavior": [
     "renders a native <select part=root>; options are projected, not re-implemented",
     "hover/focus are CSS states on the native control; the State variant in Figma is documentation, not a prop",
-    "the value text uses select/foreground/placeholder until a value is chosen, then select/foreground/value",
+    "the value text uses select/foreground/placeholder until a value is chosen, then select/foreground/value; the border moves to select/border/filled once a value is chosen",
     "disabled keeps keyboard focus (R8), blocks activation, and shows foreground/disabled on a muted fill",
     "error is set by ds-field via invalid; colour is never the only channel (1.4.1)",
     "the control fills its container and has no intrinsic width, so a change of value never changes its width; the fixed 240 px drawn in Figma is a drawing convenience, not a spec"
@@ -700,6 +815,16 @@
       "severity": "info",
       "code": "native-list",
       "detail": "the option list is the platform's; there is no custom listbox and no popover to spec"
+    },
+    {
+      "severity": "info",
+      "code": "semantic-gap",
+      "detail": "color/border/emphasis (gray/800 light, gray/200 dark) added 2026-10-27 for select/border/filled and input/border/filled"
+    },
+    {
+      "severity": "info",
+      "code": "cross-category-alias",
+      "detail": "select/border/hover aliases color/foreground/default and select/border/disabled aliases color/foreground/disabled; border/strong and border/subtle were not visible (shared with Input, 2026-10-27)"
     },
     {
       "severity": "info",
@@ -781,7 +906,7 @@
       "section": "building",
       "id": "select-bld-1",
       "source": "matrix · tokens · 05 F3",
-      "hint": "parameterised over size × state × mode: root background and border, value foreground and chevron colour equal select/<property>/<state> for that state"
+      "hint": "parameterised over size × state × has-value × mode: root background and border, value foreground and chevron colour equal select/<property>/<state> for that state"
     },
     {
       "section": "building",
@@ -820,6 +945,12 @@
       "hint": "root is fill × hug: it fills its container inline axis and has no intrinsic width, so a change of value never changes its width"
     },
     {
+      "section": "building",
+      "id": "select-bld-8",
+      "source": "typography · 08 · Spec",
+      "hint": "the value text is typography/body/sm at sm and typography/body/md at md and lg (Figma text style, not label/md)"
+    },
+    {
       "section": "interaction",
       "id": "select-int-1",
       "source": "stateModel.variant",
@@ -835,7 +966,7 @@
       "section": "interaction",
       "id": "select-int-3",
       "source": "stateModel.variant · behavior[2]",
-      "hint": "filled: a value is chosen → the value text switches from select/foreground/placeholder to select/foreground/value; nothing else changes"
+      "hint": "has-value: a value is chosen → the value text switches from select/foreground/placeholder to select/foreground/value and the border to select/border/filled"
     },
     {
       "section": "interaction",
@@ -955,7 +1086,7 @@
       "section": "accessibility",
       "id": "select-a11y-3",
       "source": "tokens · SC 1.4.3 · SC 1.4.11",
-      "hint": "both modes: value text (placeholder and filled) ≥ 4.5:1 on the root fill; border (default, hover, focus, error) and chevron ≥ 3:1; disabled exempt"
+      "hint": "both modes: value text (placeholder and has-value) ≥ 4.5:1 on the root fill; border (default, hover, focus, error, filled) and chevron ≥ 3:1; disabled exempt"
     },
     {
       "section": "accessibility",

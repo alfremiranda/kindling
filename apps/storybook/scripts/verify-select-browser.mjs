@@ -86,7 +86,7 @@ for (const theme of ['light', 'dark']) {
     let n = 0;
     const cases = [
       ['default', {}, { bg: 'background-default', bd: 'border-default', fg: 'foreground-placeholder', ic: 'icon-default' }],
-      ['filled', { value: 'br' }, { bg: 'background-default', bd: 'border-default', fg: 'foreground-value', ic: 'icon-default' }],
+      ['filled', { value: 'br' }, { bg: 'background-default', bd: 'border-filled', fg: 'foreground-value', ic: 'icon-default' }],
       ['error', { invalid: true }, { bg: 'background-default', bd: 'border-error', fg: 'foreground-placeholder', ic: 'icon-default' }],
       ['disabled', { disabled: true }, { bg: 'background-disabled', bd: 'border-disabled', fg: 'foreground-disabled', ic: 'icon-disabled' }],
       ['disabled+filled', { disabled: true, value: 'br' }, { bg: 'background-disabled', bd: 'border-disabled', fg: 'foreground-disabled', ic: 'icon-disabled' }],

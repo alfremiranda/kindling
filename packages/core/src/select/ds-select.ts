@@ -89,6 +89,10 @@ export class DsSelect extends LitElement {
       --_pad: var(--_pad-md);
       --_gap: var(--_gap-md);
       --_ico: var(--_ico-md);
+      /* typography/body/md — mirrors .ds-type-body-md in typography.css */
+      --_fw: var(--ds-typography-weight-body-md);
+      --_fs: calc(var(--ds-typography-size-body-md) / 16 * 1rem);
+      --_lh: calc(var(--ds-typography-line-height-body-md) / 16 * 1rem);
 
       /* The control fills its container's inline axis and has no intrinsic width (select.spec.json
          behavior[5]); a change of value never changes its width. */
@@ -101,6 +105,10 @@ export class DsSelect extends LitElement {
       --_pad: var(--_pad-sm);
       --_gap: var(--_gap-sm);
       --_ico: var(--_ico-sm);
+      /* typography/body/sm */
+      --_fw: var(--ds-typography-weight-body-sm);
+      --_fs: calc(var(--ds-typography-size-body-sm) / 16 * 1rem);
+      --_lh: calc(var(--ds-typography-line-height-body-sm) / 16 * 1rem);
     }
 
     :host([size='lg']) {
@@ -137,11 +145,11 @@ export class DsSelect extends LitElement {
       /* the native control draws its own arrow; the chevron below replaces it */
       appearance: none;
       -webkit-appearance: none;
-      /* typography/label/md — mirrors .ds-type-label-md in typography.css */
+      /* typography/body/md, body/sm at size sm */
       font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
-      font-weight: var(--ds-typography-weight-label-md);
-      font-size: calc(var(--ds-typography-size-label-md) / 16 * 1rem);
-      line-height: calc(var(--ds-typography-line-height-label-md) / 16 * 1rem);
+      font-weight: var(--_fw);
+      font-size: var(--_fs);
+      line-height: var(--_lh);
       letter-spacing: 0;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -156,6 +164,7 @@ export class DsSelect extends LitElement {
        error → focus → disabled. */
     select.is-filled {
       --_fg: var(--ds-select-foreground-value);
+      --_bd: var(--ds-select-border-filled);
     }
 
     select:hover {
