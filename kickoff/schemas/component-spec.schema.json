@@ -79,7 +79,7 @@
               "type": "array",
               "minItems": 1,
               "uniqueItems": true,
-              "items": { "type": "string", "enum": ["default", "hover", "focus", "active", "disabled", "loading", "filled", "error"] }
+              "items": { "type": "string", "enum": ["default", "hover", "focus", "active", "disabled", "loading", "filled", "error", "read-only"] }
             }
           }
         },

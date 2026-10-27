@@ -1,5 +1,19 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-10-27 · v0.1.22 · component-spec schema accepts the read-only state
+
+<!-- {"id":"kickoff-log-22","date":"2026-10-27","version":"0.1.22","type":"spec","by":"agent","requestedBy":"agent","specVersion":"0.1.22","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"unreviewed","summary":"component-spec.schema.json stateModel.variant.values gains read-only: Input's Figma State variant and its 08 spec block both carry Read-only (a focusable, selectable, non-editable state that is not disabled), and without the value a spec built from that block could not validate; the alternative, leaving it out of stateModel while the matrix lists it, would misstate the Figma spec"}],"open":["kickoff/03 section 176 lists the state order without read-only; where it sits in that order (after filled, before disabled in Figma) is for the designer"]} -->
+
+**What changed.** One word in `kickoff/schemas/component-spec.schema.json`: `stateModel.variant.values` may now be `read-only`. `AGENTS.md` is 0.1.22.
+
+**Why.** Input (Figma node 294:1822) has a `Read-only` State variant, and its `08 · Spec` block lists it in `stateModel.variant.values`. The enum stopped at `error`, so that spec would not validate.
+
+**Look at.** The enum at `stateModel.variant.values`. Nothing else in the schema changed; every existing spec still validates.
+
+**Decisions I made.** One, unreviewed: add the value to the schema rather than drop read-only from the spec's state model.
+
+**Open.** `kickoff/03` still lists the state order without read-only (the Figma variants sit it after Error).
+
 ## 2026-10-27 · v0.1.21 · C29 follows 08 §5: the screen-reader pass is the agent's
 
 <!-- {"id":"kickoff-log-21","date":"2026-10-27","version":"0.1.21","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.21","qa":"not-run","breaking":false,"stories":[],"answers":[{"entry":"kickoff-log-20","answer":"kickoff/12 C29 now names the agent for the screen-reader pass, as 08 section 5 does"}],"decisions":[{"kind":"rule","status":"accepted","summary":"C29 reads: the screen-reader pass is recorded in <name>.qa.md, by the agent (Guidepup, real VoiceOver in Safari and Chrome, local) with its logs in artifacts/, or as not run (reason) with the designer's own listen recorded instead; the designer accepts the logged result and listens only when a run is held or fails; the designer's ruling"}],"open":[]} -->
