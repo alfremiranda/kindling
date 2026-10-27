@@ -160,7 +160,20 @@ async function buildTokensCss() {
     lines.push(`  color-scheme: ${mode};`);
     lines.push(`}`);
   }
-  lines.push(`\n[data-theme="${semanticModes[0]}"] { color-scheme: ${semanticModes[0]}; }`);
+  // The default mode is also a selector, not only the :root base: a light island inside a dark subtree
+  // (`<div data-theme="light">` under `[data-theme="dark"]`) inherits the dark custom properties unless it
+  // re-declares the light ones, so it carries the same semantic and component values :root does. Only the
+  // tokens that differ between modes need it -- the rest are the same everywhere and inherit correctly.
+  const defaultMode = semanticModes[0];
+  const modeSensitive = new Set();
+  for (const mode of semanticModes.slice(1)) {
+    const all = await resolveTokens({ semantic: mode, layout: baseMode });
+    for (const t of [...changed(all, 'semantic'), ...changed(all, 'component')]) modeSensitive.add(t.name);
+  }
+  lines.push(`\n[data-theme="${defaultMode}"] {`);
+  for (const t of [...byCol.semantic, ...byCol.component]) if (modeSensitive.has(t.name)) lines.push(...css(t));
+  lines.push(`  color-scheme: ${defaultMode};`);
+  lines.push(`}`);
   // devices (layout), mobile-first (10 D1): the :root block above already carries the smallest breakpoint's
   // values. Each larger mode is a cumulative `@media (min-width)` block holding only the tokens that differ from
   // the mode one step below it, so a token that does not change at a step inherits the previous step's value.
