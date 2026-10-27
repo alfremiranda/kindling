@@ -207,6 +207,19 @@
             }
           }
         }
+      },
+      "emphasis": {
+        "$type": "color",
+        "$value": "{primitive.color.gray.800}",
+        "$description": "Border for a control that holds a value (filled input/select). Sits between border/strong and foreground/default so hover (foreground/default) still reads on a filled control.",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "light": "{primitive.color.gray.800}",
+              "dark": "{primitive.color.gray.200}"
+            }
+          }
+        }
       }
     },
     "action": {

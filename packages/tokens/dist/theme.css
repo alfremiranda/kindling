@@ -17,6 +17,7 @@
   --color-border-default: var(--ds-color-border-default);
   --color-border-strong: var(--ds-color-border-strong);
   --color-border-inverse: var(--ds-color-border-inverse);
+  --color-border-emphasis: var(--ds-color-border-emphasis);
   --color-action-primary-default: var(--ds-color-action-primary-default);
   --color-action-primary-hover: var(--ds-color-action-primary-hover);
   --color-action-primary-active: var(--ds-color-action-primary-active);

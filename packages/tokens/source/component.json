@@ -447,7 +447,8 @@
       },
       "hover": {
         "$type": "color",
-        "$value": "{color.border.strong}"
+        "$value": "{color.foreground.default}",
+        "$description": "Hover border. Aliases color/foreground/default (gray/900 light, gray/100 dark) — three steps past the default border so the change is visible on a 1px line. border/strong is only one step and reads as no change."
       },
       "focus": {
         "$type": "color",
@@ -455,12 +456,18 @@
       },
       "disabled": {
         "$type": "color",
-        "$value": "{color.border.subtle}"
+        "$value": "{color.foreground.disabled}",
+        "$description": "Disabled border. Aliases color/foreground/disabled (gray/400 light) — the same colour as the disabled text, so the outline reads on the muted fill. border/subtle and border/muted disappear against background/muted."
       },
       "error": {
         "$type": "color",
         "$value": "{color.status.danger.border-strong}",
         "$description": "Error-state border. Aliases color/status/danger/border-strong (≥3:1, WCAG 1.4.11). Not status/danger/border, which is a ~1.4:1 hairline tint for status surfaces."
+      },
+      "filled": {
+        "$type": "color",
+        "$value": "{color.border.emphasis}",
+        "$description": "Border once the control has a value. Aliases color/border/emphasis (gray/800 light, gray/200 dark): two steps past the empty border, one short of hover (foreground/default) so hover stays visible on a filled control."
       }
     },
     "icon": {
@@ -506,6 +513,172 @@
         "$type": "color",
         "$value": "{color.status.danger.foreground}",
         "$description": "Alert-circle icon beside the error message. Decorative (aria-hidden); the message text carries the meaning."
+      }
+    },
+    "counter": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}",
+        "$description": "Character counter, under the limit. Same alias as field/helper/foreground."
+      },
+      "over": {
+        "$type": "color",
+        "$value": "{color.status.danger.foreground}",
+        "$description": "Character counter once the value exceeds the limit. Same alias as field/error/foreground. Code-driven; no Figma variant."
+      }
+    }
+  },
+  "input": {
+    "background": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.background.default}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.background.muted}"
+      },
+      "readonly": {
+        "$type": "color",
+        "$value": "{color.background.subtle}",
+        "$description": "Read-only fill. Aliases color/background/subtle: a step off the editable fill, lighter than the disabled fill (background/muted), so read-only never reads as disabled."
+      }
+    },
+    "foreground": {
+      "placeholder": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      },
+      "value": {
+        "$type": "color",
+        "$value": "{color.foreground.default}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.foreground.disabled}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.border.default}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.foreground.default}",
+        "$description": "Hover border. Aliases color/foreground/default (gray/900 light, gray/100 dark) — three steps past the default border so the change is visible on a 1px line. border/strong is only one step and reads as no change."
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{color.action.primary.focus}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.foreground.disabled}",
+        "$description": "Disabled border. Aliases color/foreground/disabled (gray/400 light) — the same colour as the disabled text, so the outline reads on the muted fill. border/subtle and border/muted disappear against background/muted."
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{color.status.danger.border-strong}",
+        "$description": "Error-state border. Aliases color/status/danger/border-strong (≥3:1, WCAG 1.4.11)."
+      },
+      "filled": {
+        "$type": "color",
+        "$value": "{color.border.emphasis}",
+        "$description": "Border once the control has a value. Aliases color/border/emphasis (gray/800 light, gray/200 dark): two steps past the empty border, one short of hover (foreground/default) so hover stays visible on a filled control."
+      },
+      "readonly": {
+        "$type": "color",
+        "$value": "{color.border.default}",
+        "$description": "Read-only border. Aliases color/border/default (4.64:1 light, 7.66:1 dark): a read-only field is still a focusable control, so its boundary keeps WCAG 1.4.11 3:1. border/muted measured 1.54:1 and was rejected. Read-only is told apart by the subtle fill, no hover change, no clear button, and readonly to assistive tech."
+      }
+    },
+    "icon": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.foreground.disabled}"
+      }
+    }
+  },
+  "textarea": {
+    "background": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.background.default}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.background.muted}"
+      },
+      "readonly": {
+        "$type": "color",
+        "$value": "{color.background.subtle}",
+        "$description": "Read-only fill. Aliases color/background/subtle: a step off the editable fill, lighter than the disabled fill (background/muted), so read-only never reads as disabled."
+      }
+    },
+    "foreground": {
+      "placeholder": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      },
+      "value": {
+        "$type": "color",
+        "$value": "{color.foreground.default}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.foreground.disabled}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.border.default}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.foreground.default}",
+        "$description": "Hover border. Aliases color/foreground/default (gray/900 light, gray/100 dark) — three steps past the default border so the change is visible on a 1px line. border/strong is only one step and reads as no change."
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{color.action.primary.focus}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.foreground.disabled}",
+        "$description": "Disabled border. Aliases color/foreground/disabled (gray/400 light) — the same colour as the disabled text, so the outline reads on the muted fill. border/subtle and border/muted disappear against background/muted."
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{color.status.danger.border-strong}",
+        "$description": "Error-state border. Aliases color/status/danger/border-strong (≥3:1, WCAG 1.4.11)."
+      },
+      "filled": {
+        "$type": "color",
+        "$value": "{color.border.emphasis}",
+        "$description": "Border once the control has a value. Aliases color/border/emphasis (gray/800 light, gray/200 dark): two steps past the empty border, one short of hover (foreground/default) so hover stays visible on a filled control."
+      },
+      "readonly": {
+        "$type": "color",
+        "$value": "{color.border.default}",
+        "$description": "Read-only border. Aliases color/border/default (4.64:1 light, 7.66:1 dark): a read-only field is still a focusable control, so its boundary keeps WCAG 1.4.11 3:1. border/muted measured 1.54:1 and was rejected. Read-only is told apart by the subtle fill, no hover change, no clear button, and readonly to assistive tech."
+      }
+    },
+    "icon": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}",
+        "$description": "Resize grip. Aliases color/foreground/muted. Decorative; in code the browser draws the grip."
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.foreground.disabled}",
+        "$description": "Resize grip while disabled. Aliases color/foreground/disabled."
       }
     }
   }

@@ -73,6 +73,10 @@ export const tokens = {
       "inverse": {
         "css": "--ds-color-border-inverse",
         "value": "#adb1b8"
+      },
+      "emphasis": {
+        "css": "--ds-color-border-emphasis",
+        "value": "#42454a"
       }
     },
     "action": {
@@ -1196,7 +1200,7 @@ export const tokens = {
       },
       "hover": {
         "css": "--ds-select-border-hover",
-        "value": "#575b61"
+        "value": "#2e3134"
       },
       "focus": {
         "css": "--ds-select-border-focus",
@@ -1204,11 +1208,15 @@ export const tokens = {
       },
       "disabled": {
         "css": "--ds-select-border-disabled",
-        "value": "#e2e5e8"
+        "value": "#adb1b8"
       },
       "error": {
         "css": "--ds-select-border-error",
         "value": "#a9131f"
+      },
+      "filled": {
+        "css": "--ds-select-border-filled",
+        "value": "#42454a"
       }
     },
     "icon": {
@@ -1249,6 +1257,156 @@ export const tokens = {
       "icon": {
         "css": "--ds-field-error-icon",
         "value": "#a9131f"
+      }
+    },
+    "counter": {
+      "foreground": {
+        "css": "--ds-field-counter-foreground",
+        "value": "#575b61"
+      },
+      "over": {
+        "css": "--ds-field-counter-over",
+        "value": "#a9131f"
+      }
+    }
+  },
+  "input": {
+    "background": {
+      "default": {
+        "css": "--ds-input-background-default",
+        "value": "#f9fafb"
+      },
+      "disabled": {
+        "css": "--ds-input-background-disabled",
+        "value": "#e2e5e8"
+      },
+      "readonly": {
+        "css": "--ds-input-background-readonly",
+        "value": "#f0f2f3"
+      }
+    },
+    "foreground": {
+      "placeholder": {
+        "css": "--ds-input-foreground-placeholder",
+        "value": "#575b61"
+      },
+      "value": {
+        "css": "--ds-input-foreground-value",
+        "value": "#2e3134"
+      },
+      "disabled": {
+        "css": "--ds-input-foreground-disabled",
+        "value": "#adb1b8"
+      }
+    },
+    "border": {
+      "default": {
+        "css": "--ds-input-border-default",
+        "value": "#6d7279"
+      },
+      "hover": {
+        "css": "--ds-input-border-hover",
+        "value": "#2e3134"
+      },
+      "focus": {
+        "css": "--ds-input-border-focus",
+        "value": "#115aa9"
+      },
+      "disabled": {
+        "css": "--ds-input-border-disabled",
+        "value": "#adb1b8"
+      },
+      "error": {
+        "css": "--ds-input-border-error",
+        "value": "#a9131f"
+      },
+      "filled": {
+        "css": "--ds-input-border-filled",
+        "value": "#42454a"
+      },
+      "readonly": {
+        "css": "--ds-input-border-readonly",
+        "value": "#6d7279"
+      }
+    },
+    "icon": {
+      "default": {
+        "css": "--ds-input-icon-default",
+        "value": "#575b61"
+      },
+      "disabled": {
+        "css": "--ds-input-icon-disabled",
+        "value": "#adb1b8"
+      }
+    }
+  },
+  "textarea": {
+    "background": {
+      "default": {
+        "css": "--ds-textarea-background-default",
+        "value": "#f9fafb"
+      },
+      "disabled": {
+        "css": "--ds-textarea-background-disabled",
+        "value": "#e2e5e8"
+      },
+      "readonly": {
+        "css": "--ds-textarea-background-readonly",
+        "value": "#f0f2f3"
+      }
+    },
+    "foreground": {
+      "placeholder": {
+        "css": "--ds-textarea-foreground-placeholder",
+        "value": "#575b61"
+      },
+      "value": {
+        "css": "--ds-textarea-foreground-value",
+        "value": "#2e3134"
+      },
+      "disabled": {
+        "css": "--ds-textarea-foreground-disabled",
+        "value": "#adb1b8"
+      }
+    },
+    "border": {
+      "default": {
+        "css": "--ds-textarea-border-default",
+        "value": "#6d7279"
+      },
+      "hover": {
+        "css": "--ds-textarea-border-hover",
+        "value": "#2e3134"
+      },
+      "focus": {
+        "css": "--ds-textarea-border-focus",
+        "value": "#115aa9"
+      },
+      "disabled": {
+        "css": "--ds-textarea-border-disabled",
+        "value": "#adb1b8"
+      },
+      "error": {
+        "css": "--ds-textarea-border-error",
+        "value": "#a9131f"
+      },
+      "filled": {
+        "css": "--ds-textarea-border-filled",
+        "value": "#42454a"
+      },
+      "readonly": {
+        "css": "--ds-textarea-border-readonly",
+        "value": "#6d7279"
+      }
+    },
+    "icon": {
+      "default": {
+        "css": "--ds-textarea-icon-default",
+        "value": "#575b61"
+      },
+      "disabled": {
+        "css": "--ds-textarea-icon-disabled",
+        "value": "#adb1b8"
       }
     }
   },
