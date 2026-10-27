@@ -1,0 +1,151 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as InputStories from './input.stories';
+import '@ds/docs-kit';
+
+<Meta of={InputStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Input">
+  <p>
+    A styled native <code>&lt;input&gt;</code>: three sizes and a full state matrix bound to component tokens, with an
+    optional leading icon and a clear button. It renders the control only — the label, helper text, error message and
+    required marker belong to <code>ds-field</code>.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 294:1822</span>
+  <span slot="meta">3 sizes · 7 states</span>
+</ds-doc-hero>
+
+<Canvas of={InputStories.Playground} />
+<Controls of={InputStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-field label="Email" message="We only use it to send the receipt.">
+  <ds-input name="email" type="email" autocomplete="email" placeholder="ana@company.com"></ds-input>
+</ds-field>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Input } from '@ds/react';
+
+<Input
+  name="email"
+  type="email"
+  autocomplete="email"
+  placeholder="ana@company.com"
+  onDsInput={(e) => setEmail(e.detail.value)}
+/>;
+```
+
+  </ds-doc-code>
+  The text is a native <code>&lt;input&gt;</code> inside the component, so typing, selection, autofill and IME are the
+  browser's. The input emits <code>ds-input</code> (React: <code>onDsInput</code>) on every edit, <code>ds-change</code>
+  (<code>onDsChange</code>) when the value is committed with blur or Enter or cleared, and <code>ds-clear</code>
+  (<code>onDsClear</code>) when the clear button empties it; the first two carry <code>{'{ value }'}</code> and all three bubble and
+  are composed. It is form-associated, so <code>name</code>, <code>value</code> and <code>required</code> take part in a real
+  form, a <code>&lt;label for&gt;</code> focuses it, and Enter submits the form. <code>required</code> is enforced through the form
+  (an empty required input blocks submission) but its error shows only once the control has been left or a submit has
+  failed, so it is not reported invalid on page load; the native input carries <code>aria-required</code> and not the native
+  <code>required</code> attribute. <code>type</code> (<code>text</code>, <code>email</code>, <code>tel</code>, <code>url</code>,
+  <code>search</code>, <code>password</code>, <code>number</code>) sets the mobile keyboard and what autofill offers, and
+  <code>autocomplete</code> names the purpose of the field (SC 1.3.5). Inside a <code>ds-field</code> (which sets
+  <code>in-field</code>) the input never shows an error of its own: the field owns the error state, so the border, the icon and
+  the message appear together when the form sets <code>invalid</code>. Name an input by putting it in a <code>ds-field</code>, or
+  through the <code>ariaLabel</code> property: an <code>aria-label</code> attribute on the host, and a <code>&lt;label for&gt;</code>,
+  both also name the host, which Chromium exposes as a second named node beside the native input, so a screen reader says the
+  name twice (the input warns once in the console for the attribute; every story here uses the property).
+</ds-doc-section>
+
+<ds-doc-section id="sizes" heading="Sizes">
+  <code>sm</code>, <code>md</code> (default) and <code>lg</code> are <code>size/component/&lt;size&gt;</code> tall. The text is
+  <code>typography/body/sm</code> at <code>sm</code> and <code>typography/body/md</code> at <code>md</code> and <code>lg</code>. The
+  control fills its container's inline axis and has no width of its own, so typing a longer value never resizes it: give it the
+  width by sizing its container.
+</ds-doc-section>
+
+<Story of={InputStories.Overview} />
+
+<ds-doc-section id="states" heading="States">
+  <code>hover</code> and <code>focus</code> are CSS states, not props: the <em>State</em> variant in Figma is documentation.
+  While the field is empty the text is the placeholder; once there is a value it uses the value colour and the border moves to
+  <code>input/border/filled</code>. <code>disabled</code> renders <code>aria-disabled="true"</code> on the control and keeps keyboard
+  focus, so a disabled input can still be reached and announced, but typing and the clear button are ignored — the HTML
+  <code>disabled</code> attribute is never set on the control (R8). <code>readonly</code> is the native attribute: the value is
+  focusable and selectable but not editable, there is no hover change and no clear button, and it is told apart from disabled
+  by a lighter fill and a border that keeps 3:1. <code>invalid</code> draws the error border and sets
+  <code>aria-invalid="true"</code>; <code>ds-field</code> pairs it with a message, because colour is never the only channel
+  (SC 1.4.1). Error and focus together show the focus ring over the error border. The Hover and Focus stories force those
+  states so they can be seen without a pointer.
+</ds-doc-section>
+
+<Story of={InputStories.Disabled} />
+<Story of={InputStories.ReadOnly} />
+<Story of={InputStories.Error} />
+
+<ds-doc-section id="icons" heading="Leading icon and clear button">
+  Set <code>leading-icon</code> and put one <code>ds-icon</code> in the <code>leading</code> slot: it is decorative, takes the
+  input's size and is hidden from assistive technology. The clear button is a real <code>&lt;button type="button"
+  aria-label="Clear"&gt;</code>. It shows whenever there is a value and the input is neither disabled nor read-only, not only
+  in the Filled example; <code>clearable="false"</code> removes it. Activating it empties the value, returns focus to the input
+  and dispatches <code>ds-clear</code>, <code>ds-input</code> and <code>ds-change</code>. While it shows, the right padding drops so the glyph lines up
+  with the text inset.
+</ds-doc-section>
+
+<Story of={InputStories.WithLeadingIcon} />
+<Story of={InputStories.Types} />
+<Story of={InputStories.InAField} />
+
+<ds-doc-section id="parts" heading="Parts">
+  Public: <code>::part(root)</code> is the box (fill, border, radius, focus ring), <code>::part(leading)</code> wraps the leading
+  icon, <code>::part(value)</code> is the native <code>&lt;input&gt;</code> and <code>::part(clear)</code> is the clear button.
+</ds-doc-section>
+
+<ds-doc-section id="motion" heading="Motion">
+  The component has no motion of its own: borders change instantly. There is nothing for <em>prefers-reduced-motion</em> to
+  reduce (SC 2.3.3).
+</ds-doc-section>
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  A native <code>&lt;input&gt;</code>: role <code>textbox</code> for the text types, operated by Tab and typing as the platform
+  defines them (SC 2.1.1, 4.1.2). Tab reaches the input and then, when there is a value, the clear button. The accessible name
+  comes from an associated <code>&lt;label for&gt;</code> (its text is copied onto the control, because a label does not reach an
+  input inside a shadow root) or from <code>aria-label</code> (either also names the host: prefer a <code>ds-field</code> or the
+  <code>ariaLabel</code> property); the placeholder is <em>not</em> a name. Keyboard focus draws a double ring —
+  <code>size/border/focus</code> in <code>color/action/primary/focus</code>, offset by a background gap — checked at ≥ 3:1 in light
+  and dark (SC 2.4.7, 2.4.11). The text is ≥ 4.5:1 on the fill and the visible border ≥ 3:1 (SC 1.4.3, 1.4.11). On tablet and
+  mobile a control shorter than <code>size/touch/target</code> (<code>sm</code> at 32 and <code>md</code> at 40) gets a transparent
+  extender, so it is at least 44 px to touch while its visual size does not change; the extender follows the viewport width, so
+  the Device toolbar in Storybook does not toggle it — resize the window to see it. The clear button is 24 × 24 and every size
+  is at least 24 px everywhere (SC 2.5.8).
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  The placeholder shows an example or a format, never the label or an instruction: <code>ana@company.com</code>, not <em>Enter
+  your email</em>. It disappears on typing, so anything the user must remember goes in the field's helper text.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>give every input a visible label by putting it in a <code>ds-field</code></li>
+      <li>set <code>type</code> and <code>autocomplete</code> so the right keyboard and autofill appear</li>
+      <li>let the container set the width; the control fills it</li>
+      <li>use <code>readonly</code> for a value people can read and copy but not change, and <code>disabled</code> for one that is unavailable</li>
+    </ul>
+    <ul slot="dont">
+      <li>rely on the placeholder as the only label or put instructions in it</li>
+      <li>set the HTML <code>disabled</code> attribute on the inner control or restyle states with your own colours</li>
+      <li>signal an error with the red border alone — pair it with a message</li>
+      <li>use an input for a long, multi-line answer</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).

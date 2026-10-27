@@ -1,0 +1,1483 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Input",
+  "tag": "ds-input",
+  "className": "DsInput",
+  "folder": "input",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "294:1822",
+    "frame": "300:1854",
+    "version": "0.1.0",
+    "readAt": "2026-10-27T21:43:37Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Single-line text input: native <input> with an optional leading icon and a clear button. Label, helper text, error message and required marker belong to ds-field.",
+  "props": [
+    {
+      "name": "size",
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "figmaProperty": "Size"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "default": "",
+      "note": "Figma's Text shows placeholder in empty states and the value in Filled / Read-only; the visible field label belongs to ds-field",
+      "figmaProperty": "Text"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "",
+      "note": "code-only"
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "values": [
+        "text",
+        "email",
+        "tel",
+        "url",
+        "search",
+        "password",
+        "number"
+      ],
+      "default": "text",
+      "note": "code-only; sets the mobile keyboard and autofill"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "",
+      "note": "code-only; native form name"
+    },
+    {
+      "name": "autocomplete",
+      "type": "string",
+      "default": "",
+      "note": "code-only; passed to the native input (WCAG 1.3.5)"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; renders aria-disabled, not the native attribute (R8)"
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; native readonly; Figma State=Read-only"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; drives the error border, set by ds-field"
+    },
+    {
+      "name": "leading-icon",
+      "type": "boolean",
+      "default": false,
+      "note": "shows the leading slot",
+      "figmaProperty": "Leading icon"
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "default": true,
+      "note": "the clear button renders only while the field has a value and is neither disabled nor read-only",
+      "figmaProperty": "Clear button"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the native <input> wrapper consumers style and target"
+    },
+    {
+      "name": "leading",
+      "public": true,
+      "reason": "slot for a decorative icon; aria-hidden"
+    },
+    {
+      "name": "value",
+      "public": true,
+      "reason": "the native input's text"
+    },
+    {
+      "name": "clear",
+      "public": true,
+      "reason": "real <button> inside the field; focusable, labelled"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "error",
+        "disabled",
+        "read-only"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "leading-icon"
+      },
+      {
+        "name": "clearable"
+      },
+      {
+        "name": "has-value",
+        "note": "Figma-only documentation axis (Has value): code derives it from value; orthogonal to state, so error-with-value is drawable"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled",
+        "renders": "disabled over every other state",
+        "note": "aria-disabled=true; keeps keyboard focus; typing and clear ignored"
+      },
+      {
+        "when": "read-only",
+        "renders": "read-only over hover",
+        "note": "focusable and selectable; no hover border change; no clear button"
+      },
+      {
+        "when": "error AND focus",
+        "renders": "focus",
+        "note": "the focus ring wins visually; the error border stays beneath it and the message remains"
+      },
+      {
+        "when": "has-value AND hover",
+        "renders": "hover",
+        "note": "hover border (foreground/default) is one step past border/filled"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "294:1842"
+    },
+    {
+      "size": "sm",
+      "state": "default",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "294:1852"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "294:1845"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2340"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "294:1848"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2345"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "figmaNode": "294:1858"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2351"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "294:1855"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2356"
+    },
+    {
+      "size": "sm",
+      "state": "read-only",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "299:1858"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "figmaNode": "294:1823"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "294:1833"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "294:1826"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2319"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "294:1829"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2324"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "figmaNode": "294:1839"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2330"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "294:1836"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2335"
+    },
+    {
+      "size": "md",
+      "state": "read-only",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "299:1853"
+    },
+    {
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "294:1861"
+    },
+    {
+      "size": "lg",
+      "state": "default",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "294:1871"
+    },
+    {
+      "size": "lg",
+      "state": "hover",
+      "figmaNode": "294:1864"
+    },
+    {
+      "size": "lg",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2361"
+    },
+    {
+      "size": "lg",
+      "state": "focus",
+      "figmaNode": "294:1867"
+    },
+    {
+      "size": "lg",
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2366"
+    },
+    {
+      "size": "lg",
+      "state": "error",
+      "figmaNode": "294:1877"
+    },
+    {
+      "size": "lg",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2372"
+    },
+    {
+      "size": "lg",
+      "state": "disabled",
+      "figmaNode": "294:1874"
+    },
+    {
+      "size": "lg",
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2377"
+    },
+    {
+      "size": "lg",
+      "state": "read-only",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "299:1863"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "leading",
+      "role": "icon",
+      "slot": "leading",
+      "optional": true
+    },
+    {
+      "part": "value",
+      "role": "label"
+    },
+    {
+      "part": "clear",
+      "role": "button",
+      "optional": true
+    },
+    {
+      "part": "clear-icon",
+      "role": "icon",
+      "optional": true
+    },
+    {
+      "part": "focus-ring",
+      "role": "indicator",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "state": "default",
+      "path": "input/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "hover",
+      "path": "input/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "focus",
+      "path": "input/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "error",
+      "path": "input/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "disabled",
+      "path": "input/background/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "read-only",
+      "path": "input/background/readonly",
+      "tier": "component",
+      "aliasOf": "color/background/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "default",
+      "path": "input/border/default",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "hover",
+      "path": "input/border/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "focus",
+      "path": "input/border/focus",
+      "tier": "component",
+      "aliasOf": "color/action/primary/focus",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "error",
+      "path": "input/border/error",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "disabled",
+      "path": "input/border/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "read-only",
+      "path": "input/border/readonly",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "has-value",
+      "path": "input/border/filled",
+      "tier": "component",
+      "aliasOf": "color/border/emphasis",
+      "modeInvariant": false
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "state": "default",
+      "path": "input/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "state": "hover",
+      "path": "input/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "state": "focus",
+      "path": "input/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "state": "error",
+      "path": "input/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "input/foreground/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "state": "read-only",
+      "path": "input/foreground/value",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "state": "has-value",
+      "path": "input/foreground/value",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "foreground",
+      "state": "default",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "foreground",
+      "state": "hover",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "foreground",
+      "state": "focus",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "foreground",
+      "state": "error",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "input/icon/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "leading",
+      "property": "foreground",
+      "state": "read-only",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear-icon",
+      "property": "foreground",
+      "state": "default",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear-icon",
+      "property": "foreground",
+      "state": "hover",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear-icon",
+      "property": "foreground",
+      "state": "focus",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear-icon",
+      "property": "foreground",
+      "state": "error",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear-icon",
+      "property": "foreground",
+      "state": "has-value",
+      "path": "input/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "size/component/sm",
+      "tier": "semantic",
+      "aliasOf": "size/32",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "state": "has-value",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "leading",
+      "property": "width",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "leading",
+      "property": "height",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "size/component/md",
+      "tier": "semantic",
+      "aliasOf": "size/40",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/lg",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "state": "has-value",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "leading",
+      "property": "width",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "leading",
+      "property": "height",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "size/component/lg",
+      "tier": "semantic",
+      "aliasOf": "size/48",
+      "modeInvariant": false,
+      "variant": "lg"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/xl",
+      "tier": "semantic",
+      "aliasOf": "spacing/20",
+      "modeInvariant": false,
+      "variant": "lg"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "state": "has-value",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false,
+      "variant": "lg"
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false,
+      "variant": "lg"
+    },
+    {
+      "part": "leading",
+      "property": "width",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false,
+      "variant": "lg"
+    },
+    {
+      "part": "leading",
+      "property": "height",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false,
+      "variant": "lg"
+    },
+    {
+      "part": "clear",
+      "property": "width",
+      "path": "size/component/xs",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear",
+      "property": "height",
+      "path": "size/component/xs",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear",
+      "property": "radius",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear-icon",
+      "property": "width",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "clear-icon",
+      "property": "height",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "value",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "value",
+      "property": "font",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "value",
+      "property": "font",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false,
+      "variant": "lg"
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "sm": "typography/body/sm",
+      "md": "typography/body/md",
+      "lg": "typography/body/md"
+    }
+  },
+  "a11y": {
+    "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/text",
+    "role": "textbox (native <input>, no role attribute)",
+    "accessibleName": "from ds-field's <label for>; the placeholder is not a name",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "focus the input; with a value, Tab again reaches the clear button"
+      },
+      {
+        "keys": "printable characters",
+        "action": "type into the field"
+      },
+      {
+        "keys": "Enter / Space on clear",
+        "action": "empty the value and return focus to the input"
+      },
+      {
+        "keys": "Escape",
+        "action": "type=search only: the browser clears the value; otherwise no action"
+      }
+    ],
+    "focus": {
+      "model": "single",
+      "initial": "n/a",
+      "ring": "05 F13a ring via :focus-visible outline + outline-offset on the root"
+    },
+    "targetSize": {
+      "min": 44,
+      "note": "sm (32) and md (40) render their visual size + a transparent extender up to 44 on tablet and mobile, 05 F28. The clear button is 24 x 24 (2.5.8 minimum)"
+    },
+    "states": "disabled -> aria-disabled=true; read-only -> readonly; invalid -> aria-invalid=true and aria-describedby the ds-field message; clear -> <button type=button aria-label='Clear'>",
+    "reducedMotion": "no motion of its own"
+  },
+  "events": [
+    {
+      "name": "ds-input",
+      "detail": "{ value: string }",
+      "when": "every edit, including clear"
+    },
+    {
+      "name": "ds-change",
+      "detail": "{ value: string }",
+      "when": "the value is committed (blur or Enter) or cleared"
+    },
+    {
+      "name": "ds-clear",
+      "detail": "{}",
+      "when": "the clear button empties the field"
+    }
+  ],
+  "behavior": [
+    "renders a native <input part=value> inside the root; typing, selection, autofill and IME come from the browser",
+    "hover/focus are CSS states; the State variant in Figma is documentation, not a prop",
+    "value text uses input/foreground/placeholder while empty, then input/foreground/value; the border moves to input/border/filled once there is a value",
+    "the clear button appears whenever value is non-empty, not only in the Filled example; it is hidden while disabled or read-only",
+    "right padding drops to spacing/inline/sm (xs on Small) while the clear button shows, so the x aligns with the text inset",
+    "disabled keeps keyboard focus (R8), blocks typing and shows foreground/disabled on a muted fill with a foreground/disabled border",
+    "error is set by ds-field via invalid; colour is never the only channel (1.4.1)",
+    "the control fills its container and has no intrinsic width; the fixed 240 px in Figma is a drawing convenience"
+  ],
+  "content": {
+    "note": "Placeholder shows an example or format, never the label or an instruction: \"ana@company.com\", not \"Enter your email\". It disappears on typing, so anything the user must remember goes in ds-field's helper text."
+  },
+  "motion": [],
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "severity": "info",
+      "code": "field-dependency",
+      "detail": "label, helper text, error message and the required marker are ds-field's"
+    },
+    {
+      "severity": "info",
+      "code": "semantic-gap",
+      "detail": "color/border/emphasis (gray/800 light, gray/200 dark) added 2026-10-27 for input/border/filled and select/border/filled"
+    },
+    {
+      "severity": "info",
+      "code": "cross-category-alias",
+      "detail": "input/border/hover aliases color/foreground/default and input/border/disabled aliases color/foreground/disabled; no border token is strong enough"
+    },
+    {
+      "severity": "info",
+      "code": "sibling-change",
+      "detail": "Select shares the 2026-10-27 changes (hover, disabled, filled borders; body text); its handoff needs a RE-AUDIT"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Small",
+      "kind": "size",
+      "args": {
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "kind": "size",
+      "args": {
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "kind": "size",
+      "args": {
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Hover",
+      "kind": "state",
+      "args": {
+        "forceState": "hover"
+      }
+    },
+    {
+      "name": "Focus",
+      "kind": "state",
+      "args": {
+        "forceState": "focus"
+      }
+    },
+    {
+      "name": "Filled",
+      "kind": "state",
+      "args": {
+        "value": "ana@company.com"
+      }
+    },
+    {
+      "name": "Disabled",
+      "kind": "state",
+      "args": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "Read Only",
+      "kind": "state",
+      "args": {
+        "readonly": true,
+        "value": "ana@company.com"
+      }
+    },
+    {
+      "name": "Error",
+      "kind": "state",
+      "args": {
+        "invalid": true
+      }
+    },
+    {
+      "name": "With Leading Icon",
+      "kind": "composition",
+      "args": {
+        "leading-icon": true
+      }
+    },
+    {
+      "name": "Types",
+      "kind": "composition"
+    },
+    {
+      "name": "In A Field",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "input-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the root background and border, the value foreground and the icon colour equal `input/<property>/<state>` for that state"
+    },
+    {
+      "section": "building",
+      "id": "input-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "`min-height` is `size/component/sm`, vertical padding is 0, inline padding is `spacing/inline/md`, the gap is `spacing/inline/xs` and the leading icon is `size/icon/sm`"
+    },
+    {
+      "section": "building",
+      "id": "input-bld-3",
+      "source": "tokens · 05 F3",
+      "hint": "`min-height` is `size/component/md`, vertical padding is 0, inline padding is `spacing/inline/lg`, the gap is `spacing/inline/sm` and the leading icon is `size/icon/md`"
+    },
+    {
+      "section": "building",
+      "id": "input-bld-4",
+      "source": "tokens · 05 F3",
+      "hint": "`min-height` is `size/component/lg`, vertical padding is 0, inline padding is `spacing/inline/xl`, the gap is `spacing/inline/sm` and the leading icon is `size/icon/lg`"
+    },
+    {
+      "section": "building",
+      "id": "input-bld-5",
+      "source": "tokens · 05 F3",
+      "hint": "the corners are `radius/control`, the border is `size/border/default` wide, and the clear button is `size/component/xs` square with `radius/control` corners and a `size/icon/sm` glyph"
+    },
+    {
+      "section": "building",
+      "id": "input-bld-6",
+      "source": "props[].default",
+      "hint": "`size` is `md`, `type` is `text`, `placeholder`, `value`, `name` and `autocomplete` are empty, `required`, `disabled`, `readonly`, `invalid` and `leading-icon` are false and `clearable` is true"
+    },
+    {
+      "section": "building",
+      "id": "input-bld-7",
+      "source": "anatomy · 02 · Anatomy",
+      "hint": "it fills the container's inline axis and its width never changes when the value changes"
+    },
+    {
+      "section": "building",
+      "id": "input-bld-8",
+      "source": "typography · behavior",
+      "hint": "the value text is `typography/body/sm` at sm and `typography/body/md` at md and lg"
+    },
+    {
+      "section": "building",
+      "id": "input-bld-9",
+      "source": "tokens · behavior[4]",
+      "hint": "the inline end padding is `spacing/inline/sm` (`spacing/inline/xs` at sm) instead of the size's inline padding"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-1",
+      "source": "stateModel.variant",
+      "hint": "the border resolves to `input/border/hover`; a disabled or read-only input does not change"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-2",
+      "source": "stateModel.variant · a11y.focus",
+      "hint": "the border resolves to `input/border/focus` and the double ring of 05 F13a is drawn"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-3",
+      "source": "stateModel.variant · behavior[2]",
+      "hint": "the text uses `input/foreground/value` instead of `input/foreground/placeholder` and the border resolves to `input/border/filled`"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-4",
+      "source": "stateModel.variant · props[disabled]",
+      "hint": "the fill, border, text and icon resolve to the `input/*/disabled` tokens and `aria-disabled=\"true\"` is set on the native input"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-5",
+      "source": "stateModel.variant · props[readonly]",
+      "hint": "the fill and border resolve to `input/background/readonly` and `input/border/readonly`, the native `readonly` attribute is set and the value stays selectable"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-6",
+      "source": "stateModel.variant · props[invalid]",
+      "hint": "the border resolves to `input/border/error` and `aria-invalid=\"true\"` is exposed"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-7",
+      "source": "behavior[3] · props[clearable]",
+      "hint": "the clear button is present only when there is a value, the input is neither disabled nor read-only and `clearable` is true"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-8",
+      "source": "a11y.keyboard[2]",
+      "hint": "the value is empty, `ds-clear`, `ds-input` and `ds-change` are dispatched and focus returns to the native input"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-9",
+      "source": "a11y.keyboard[0]",
+      "hint": "focus lands on the native input, then on the clear button, then leaves; Shift+Tab goes back"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-10",
+      "source": "a11y.keyboard[3]",
+      "hint": "the search value is cleared by the browser and the text value is unchanged"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-11",
+      "source": "events[ds-input]",
+      "hint": "`ds-input` is dispatched with the new `value`, bubbling and composed"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-12",
+      "source": "events[ds-change] · R8",
+      "hint": "`ds-change` is dispatched with `value`, bubbling and composed; it is not dispatched while disabled"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-13",
+      "source": "events[ds-clear]",
+      "hint": "`ds-clear` is dispatched once for the button and never for typing"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-14",
+      "source": "a11y.states · 05 R8",
+      "hint": "focus is received, `aria-disabled=\"true\"` is exposed, the native `disabled` attribute is never used and the value does not change"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-15",
+      "source": "stateModel.precedence[0]",
+      "hint": "the disabled tokens apply"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-16",
+      "source": "stateModel.precedence[1]",
+      "hint": "the read-only tokens apply, the hover border does not and there is no clear button"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-17",
+      "source": "stateModel.precedence[2]",
+      "hint": "the focus ring is drawn, the error border stays visible beneath it and `aria-invalid` stays"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-18",
+      "source": "stateModel.precedence[3]",
+      "hint": "the border resolves to `input/border/hover`, not `input/border/filled`"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-19",
+      "source": "props[type] · props[autocomplete] · props[name]",
+      "hint": "the native input carries `type` and `autocomplete`, the form value is the text under `name`, and reset restores the initial value"
+    },
+    {
+      "section": "transition",
+      "id": "input-trn-1",
+      "source": "a11y.reducedMotion",
+      "hint": "no transition or animation is declared on the component"
+    },
+    {
+      "section": "responsive",
+      "id": "input-rsp-1",
+      "source": "responsive",
+      "hint": "Not applicable — no per-device differences are documented"
+    },
+    {
+      "section": "responsive",
+      "id": "input-rsp-2",
+      "source": "a11y.targetSize · 05 F28",
+      "hint": "sm and md render their visual size with a transparent extender so the hit area is at least `size/touch/target`; lg needs none; desktop removes it"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-1",
+      "source": "a11y.role · a11y.accessibleName · SC 4.1.2",
+      "hint": "the native `<input>` has no role attribute and takes its name from `ariaLabel` or the associated label; the placeholder is never the name"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-2",
+      "source": "a11y.states · SC 4.1.2",
+      "hint": "`aria-disabled`, the native `readonly`, `aria-invalid`, `aria-required` and `aria-description` are on the native input, and the host carries none of them"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-3",
+      "source": "tokens · SC 1.4.3 · SC 1.4.11",
+      "hint": "text, placeholder and read-only text meet 4.5:1 on their fills, and borders, the ring and icons meet 3:1; disabled is exempt"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-4",
+      "source": "a11y.focus.ring · 05 F13a · SC 2.4.7 · SC 2.4.11",
+      "hint": "the ring is `size/border/focus` in `color/action/primary/focus`, outside the box with a background gap, at least 3:1 against `color/background/default`"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-5",
+      "source": "a11y.targetSize · SC 2.5.8",
+      "hint": "no interactive target is smaller than `size/touch/min`"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-6",
+      "source": "behavior[6] · SC 1.4.1",
+      "hint": "the field pairs the border with a message and an icon"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-7",
+      "source": "parts[leading] · SC 1.1.1",
+      "hint": "the wrapper and the slotted icon are `aria-hidden` and carry no name of their own"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-8",
+      "source": "a11y.states · SC 4.1.2",
+      "hint": "the clear control is a `<button type=\"button\">` named \"Clear\" and is absent from the tree when it does not show"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-9",
+      "source": "a11y.accessibleName · SC 1.3.5",
+      "hint": "the native input carries `autocomplete=\"email\"` so autofill and purpose identification work"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-10",
+      "source": "SC 1.4.4 · SC 1.4.10",
+      "hint": "no content or functionality is lost"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-11",
+      "source": "axe",
+      "hint": "zero violations are reported"
+    },
+    {
+      "section": "accessibility",
+      "id": "input-a11y-12",
+      "source": "a11y.reducedMotion · SC 2.3.3",
+      "hint": "nothing animates, because the component declares no motion"
+    },
+    {
+      "section": "content",
+      "id": "input-cnt-1",
+      "source": "content.note",
+      "hint": "the placeholder shows an example or format, and anything the user must remember is in the field's helper text"
+    },
+    {
+      "section": "content",
+      "id": "input-cnt-2",
+      "source": "a11y.accessibleName · content.note",
+      "hint": "it has no accessible name: the placeholder is not used as one; ds-field supplies the name"
+    },
+    {
+      "section": "content",
+      "id": "input-cnt-3",
+      "source": "behavior[7] · 07 C-a",
+      "hint": "the control keeps the container's width and the text is clipped inside it"
+    },
+    {
+      "section": "content",
+      "id": "input-cnt-4",
+      "source": "content.rtl",
+      "hint": "Not applicable — the block declares no rtl rule"
+    },
+    {
+      "section": "composition",
+      "id": "input-cmp-1",
+      "source": "parts[]",
+      "hint": "`root`, `leading`, `value` and `clear` are exposed as `::part()` names on the box, the icon wrapper, the native input and the clear button"
+    },
+    {
+      "section": "composition",
+      "id": "input-cmp-2",
+      "source": "behavior[0]",
+      "hint": "a native `<input part=\"value\">` holds the text; typing, selection, autofill and IME are the browser's"
+    },
+    {
+      "section": "composition",
+      "id": "input-cmp-3",
+      "source": "behavior[1]",
+      "hint": "no `state` property exists and hover and focus are `:hover` and `:focus-visible` rules"
+    },
+    {
+      "section": "composition",
+      "id": "input-cmp-4",
+      "source": "slots[leading]",
+      "hint": "the `leading` slot exists only while `leading-icon` is set and accepts a `ds-icon`, which takes the input's size"
+    },
+    {
+      "section": "composition",
+      "id": "input-cmp-5",
+      "source": "behavior[7]",
+      "hint": "the control fills its container and has no width prop; the fixed 240 px drawn in Figma is a drawing convenience"
+    },
+    {
+      "section": "composition",
+      "id": "input-cmp-6",
+      "source": "layer · flags[field-dependency]",
+      "hint": "the input's accessible name is the field's label, its description is the field's message, it is marked required and exposes invalid while the field is, and an empty required one blocks its form"
+    }
+  ]
+}

@@ -1,0 +1,403 @@
+#!/usr/bin/env node
+// Real-browser battery for <ds-input> against the built Storybook (storybook-static, served on STORYBOOK_URL). Same reason
+// as verify-select-browser.mjs: the unit suite runs in happy-dom, which has no layout engine, no `:hover` /
+// `:focus-visible` / `:has()` / `@media`, no typing and no accessibility tree, and an input is the component where those
+// are most of the behaviour.
+//
+// Covers (input.ac.md, the criteria the unit suite cannot see): computed colours = component tokens for every state in
+// both modes, real hover, real keyboard focus and the F13a ring, Tab order input → clear → out, sizes, padding, gap, icon,
+// text style and clear inset from tokens, real typing and ds-input / ds-change / ds-clear, clear returns focus, disabled
+// keeps focus and blocks typing (R8), read-only blocks typing and keeps focus, form participation (name, value, Enter
+// submits, required and type mismatch block it, reset), the Escape rule, width independent of the value, long-value
+// overflow, the F28 hit-area extender at two widths and a click on it, reduced motion (nothing animates), the full
+// accessibility tree inside a ds-field (one named control, the label as its name, the message as its description, invalid
+// while the field is), and axe with real contrast on every Input story in both themes.
+//
+// Story ids come from storybook-static/index.json, so a new Input story is covered without editing this file.
+import { chromium } from 'playwright';
+import { readTree, named, singleAnnouncementProblems, summarise } from './lib/ax-tree.mjs';
+import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const baseURL = process.env.STORYBOOK_URL ?? 'http://127.0.0.1:6007';
+const BASE = `${baseURL}/iframe.html?viewMode=story&id=`;
+const { entries } = JSON.parse(readFileSync(resolve(here, '../storybook-static/index.json'), 'utf8'));
+const INPUT_STORIES = Object.values(entries)
+  .filter((e) => e.type === 'story' && e.id.startsWith('atoms-input--'))
+  .map((e) => e.id.slice('atoms-input--'.length));
+if (INPUT_STORIES.length === 0) {
+  console.error('verify-input-browser: no atoms-input--* stories in storybook-static/index.json — was Storybook built?');
+  process.exit(1);
+}
+const results = [];
+const check = (name, ok, detail = '') => {
+  results.push({ name, ok });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
+};
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+const page = await ctx.newPage();
+const cdp = await ctx.newCDPSession(page);
+const throttle = Number(process.env.CPU_THROTTLE ?? 1);
+if (throttle > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
+const consoleErrors = [];
+page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+page.on('pageerror', (e) => consoleErrors.push(String(e)));
+
+const open = async (id, theme = 'light') => {
+  await page.goto(BASE + id);
+  await page.waitForSelector('ds-input');
+  await page.evaluate(async (t) => {
+    document.documentElement.setAttribute('data-theme', t);
+    await Promise.all([...document.querySelectorAll('ds-input')].map((s) => s.updateComplete));
+  }, theme);
+};
+
+/** A blank page in the theme with one fixture set up by `html`, ready for measuring. */
+const fixture = async (html, theme = 'light', width = 1400, boxWidth = 260) => {
+  await page.setViewportSize({ width, height: 900 });
+  await open('atoms-input--playground', theme);
+  await page.evaluate(([html, boxWidth]) => {
+    document.body.innerHTML = `<div id="fx" style="padding: 24px; width: ${boxWidth}px;">${html}</div>`;
+  }, [html, boxWidth]);
+  await page.evaluate(() => Promise.all([...document.querySelectorAll('ds-input,ds-field')].map((s) => s.updateComplete)));
+};
+const upd = () => page.evaluate(() => Promise.all([...document.querySelectorAll('ds-input,ds-field')].map((s) => s.updateComplete)));
+
+// ---- 1. computed colours = tokens, every state, both modes -----------------------------------------------------
+for (const theme of ['light', 'dark']) {
+  await fixture('', theme);
+  const out = await page.evaluate(async () => {
+    const probe = document.createElement('div');
+    document.body.appendChild(probe);
+    const toRgb = (c) => { probe.style.color = ''; probe.style.color = c; return getComputedStyle(probe).color; };
+    const root = getComputedStyle(document.documentElement);
+    const tok = (n) => toRgb(root.getPropertyValue(`--ds-input-${n}`).trim());
+    const host = document.getElementById('fx');
+    const bad = [];
+    let n = 0;
+    const cases = [
+      ['default', {}, { bg: 'background-default', bd: 'border-default', ph: 'foreground-placeholder', ic: 'icon-default' }],
+      ['filled', { value: 'ana' }, { bg: 'background-default', bd: 'border-filled', fg: 'foreground-value', ic: 'icon-default' }],
+      ['error', { invalid: true }, { bg: 'background-default', bd: 'border-error', ph: 'foreground-placeholder' }],
+      ['disabled', { disabled: true }, { bg: 'background-disabled', bd: 'border-disabled', ph: 'foreground-disabled', ic: 'icon-disabled' }],
+      ['disabled+filled', { disabled: true, value: 'ana' }, { bg: 'background-disabled', bd: 'border-disabled', fg: 'foreground-disabled', ic: 'icon-disabled' }],
+      ['read-only', { readonly: true, value: 'ana' }, { bg: 'background-readonly', bd: 'border-readonly', fg: 'foreground-value' }],
+      ['read-only+disabled', { readonly: true, disabled: true, value: 'ana' }, { bg: 'background-disabled', bd: 'border-disabled' }],
+    ];
+    for (const [name, props, want] of cases) {
+      const el = document.createElement('ds-input');
+      el.ariaLabel = 'x';
+      el.placeholder = 'ana@company.com';
+      el.leadingIcon = true;
+      el.innerHTML = '<ds-icon slot="leading" name="search"></ds-icon>';
+      Object.assign(el, props);
+      host.appendChild(el);
+      await el.updateComplete;
+      const box = el.shadowRoot.querySelector('.root');
+      const input = el.shadowRoot.querySelector('input');
+      const cs = getComputedStyle(box);
+      const got = {
+        bg: cs.backgroundColor,
+        bd: cs.borderTopColor,
+        fg: getComputedStyle(input).color,
+        ph: getComputedStyle(input, '::placeholder').color,
+        ic: toRgb(getComputedStyle(el.shadowRoot.querySelector('.leading')).getPropertyValue('--ds-icon-foreground-default').trim()),
+      };
+      for (const k of Object.keys(want)) { n++; if (got[k] !== tok(want[k])) bad.push(`${name}/${k}: got ${got[k]} want ${tok(want[k])}`); }
+      el.remove();
+    }
+    return { bad, n };
+  });
+  check(`computed colours equal the input/* tokens in every state · ${theme}`, out.bad.length === 0 && out.n > 20, `${out.n} comparisons${out.bad.length ? ' · ' + out.bad.slice(0, 3).join(' | ') : ''}`);
+}
+
+// ---- 2. real hover, real keyboard focus and the ring, Tab order --------------------------------------------------
+for (const theme of ['light', 'dark']) {
+  await fixture('<button id="before">before</button><ds-input id="a" value="ana" placeholder="x"></ds-input><button id="after">after</button>', theme);
+  await page.evaluate(() => { document.getElementById('a').ariaLabel = 'Email'; });
+  await upd();
+  const tokens = await page.evaluate(() => {
+    const probe = document.createElement('div'); document.body.appendChild(probe);
+    const root = getComputedStyle(document.documentElement);
+    const conv = (n) => { probe.style.color = root.getPropertyValue(n).trim(); return getComputedStyle(probe).color; };
+    return { hover: conv('--ds-input-border-hover'), focus: conv('--ds-input-border-focus'), filled: conv('--ds-input-border-filled'), ring: conv('--ds-color-action-primary-focus') };
+  });
+  const box = await page.locator('ds-input').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const hovered = await page.evaluate(() => getComputedStyle(document.getElementById('a').shadowRoot.querySelector('.root')).borderTopColor);
+  check(`real hover on a filled input resolves input/border/hover, not input/border/filled · ${theme}`, hovered === tokens.hover && hovered !== tokens.filled, `${hovered} vs ${tokens.hover}`);
+  await page.mouse.move(0, 0);
+  await page.focus('#before');
+  await page.keyboard.press('Tab');
+  const f = await page.evaluate(() => {
+    const el = document.getElementById('a');
+    const box = el.shadowRoot.querySelector('.root');
+    const cs = getComputedStyle(box);
+    return { active: el.shadowRoot.activeElement?.localName, bd: cs.borderTopColor, ow: cs.outlineWidth, os: cs.outlineStyle, oc: cs.outlineColor, oo: cs.outlineOffset };
+  });
+  check(`Tab into the input: focus border and the F13a ring (3px, offset 3px, color/action/primary/focus) · ${theme}`, f.active === 'input' && f.bd === tokens.focus && f.ow === '3px' && f.os === 'solid' && f.oc === tokens.ring && f.oo === '3px', JSON.stringify(f));
+  await page.keyboard.press('Tab');
+  const second = await page.evaluate(() => document.getElementById('a').shadowRoot.activeElement?.getAttribute('aria-label'));
+  check(`Tab again reaches the clear button · ${theme}`, second === 'Clear', String(second));
+  await page.keyboard.press('Tab');
+  check(`Tab once more leaves the component · ${theme}`, await page.evaluate(() => document.activeElement?.id === 'after'));
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Shift+Tab');
+  check(`Shift+Tab walks back clear → input · ${theme}`, await page.evaluate(() => document.getElementById('a').shadowRoot.activeElement?.localName === 'input'));
+}
+
+// ---- 3. sizes, padding, gap, icon, text style, clear inset from tokens -------------------------------------------------
+await fixture('', 'light');
+const sizes = await page.evaluate(async () => {
+  const root = getComputedStyle(document.documentElement);
+  const num = (n) => Number(root.getPropertyValue(n).trim());
+  const host = document.getElementById('fx');
+  const bad = [];
+  const want = {
+    sm: { h: num('--ds-size-component-sm'), pad: num('--ds-spacing-inline-md'), gap: num('--ds-spacing-inline-xs'), ico: num('--ds-size-icon-sm'), fs: num('--ds-typography-size-body-sm'), lh: num('--ds-typography-line-height-body-sm'), padClear: num('--ds-spacing-inline-xs') },
+    md: { h: num('--ds-size-component-md'), pad: num('--ds-spacing-inline-lg'), gap: num('--ds-spacing-inline-sm'), ico: num('--ds-size-icon-md'), fs: num('--ds-typography-size-body-md'), lh: num('--ds-typography-line-height-body-md'), padClear: num('--ds-spacing-inline-sm') },
+    lg: { h: num('--ds-size-component-lg'), pad: num('--ds-spacing-inline-xl'), gap: num('--ds-spacing-inline-sm'), ico: num('--ds-size-icon-lg'), fs: num('--ds-typography-size-body-md'), lh: num('--ds-typography-line-height-body-md'), padClear: num('--ds-spacing-inline-sm') },
+  };
+  const clear = num('--ds-size-component-xs');
+  const rad = num('--ds-radius-control');
+  for (const size of ['sm', 'md', 'lg']) {
+    const el = document.createElement('ds-input');
+    el.size = size; el.ariaLabel = 'x'; el.leadingIcon = true;
+    el.innerHTML = '<ds-icon slot="leading" name="search"></ds-icon>';
+    host.appendChild(el);
+    await el.updateComplete;
+    const box = el.shadowRoot.querySelector('.root');
+    const input = el.shadowRoot.querySelector('input');
+    const cs = getComputedStyle(box), ics = getComputedStyle(input);
+    const w = want[size];
+    const icon = el.querySelector('ds-icon').getBoundingClientRect();
+    const got = { h: box.getBoundingClientRect().height, padL: parseFloat(cs.paddingLeft), padR: parseFloat(cs.paddingRight), padV: parseFloat(cs.paddingTop), gap: parseFloat(cs.columnGap), rad: parseFloat(cs.borderTopLeftRadius), bw: parseFloat(cs.borderTopWidth), fs: parseFloat(ics.fontSize), lh: parseFloat(ics.lineHeight), icoW: icon.width, icoH: icon.height };
+    const exp = { h: w.h, padL: w.pad, padR: w.pad, padV: 0, gap: w.gap, rad, bw: 1, fs: w.fs, lh: w.lh, icoW: w.ico, icoH: w.ico };
+    for (const k of Object.keys(exp)) if (Math.abs(got[k] - exp[k]) > 0.51) bad.push(`${size}/${k}: got ${got[k]} want ${exp[k]}`);
+    // with a value the clear button shows: 24 square, glyph size/icon/sm, and the end inset drops
+    el.value = 'ana';
+    await el.updateComplete;
+    const btn = el.shadowRoot.querySelector('button.clear');
+    const b = btn.getBoundingClientRect();
+    const g = btn.querySelector('ds-icon').getBoundingClientRect();
+    const padR = parseFloat(getComputedStyle(box).paddingRight);
+    const rt = box.getBoundingClientRect().right - parseFloat(cs.borderRightWidth) - b.right;
+    if (Math.abs(b.width - clear) > 0.51 || Math.abs(b.height - clear) > 0.51) bad.push(`${size}/clear box ${b.width}x${b.height} want ${clear}`);
+    if (Math.abs(g.width - num('--ds-size-icon-sm')) > 0.51) bad.push(`${size}/clear glyph ${g.width}`);
+    if (Math.abs(padR - w.padClear) > 0.51) bad.push(`${size}/padding-end with clear ${padR} want ${w.padClear}`);
+    if (Math.abs(rt - w.padClear) > 0.51) bad.push(`${size}/clear sits ${rt}px from the inner edge, want ${w.padClear}`);
+    if (Math.abs(parseFloat(getComputedStyle(btn).borderTopLeftRadius) - rad) > 0.51) bad.push(`${size}/clear radius`);
+    el.remove();
+  }
+  return bad;
+});
+check('sizes: height, padding, gap, icon, text style, radius, border, clear box and clear inset all come from tokens', sizes.length === 0, sizes.slice(0, 4).join(' | '));
+
+// ---- 4. real typing, events, clear, commit ----------------------------------------------------------------------------
+await fixture('<ds-input id="a"></ds-input>');
+await page.evaluate(() => {
+  const el = document.getElementById('a');
+  el.ariaLabel = 'Email';
+  window.__log = [];
+  for (const t of ['ds-input', 'ds-change', 'ds-clear', 'input', 'change']) el.addEventListener(t, (e) => window.__log.push(`${t}:${JSON.stringify(e.detail ?? null)}`));
+});
+await upd();
+await page.click('ds-input');
+await page.keyboard.type('ana');
+let st = await page.evaluate(() => ({ value: document.getElementById('a').value, log: window.__log.slice(), clear: !!document.getElementById('a').shadowRoot.querySelector('button.clear') }));
+check('typing updates value, dispatches ds-input per edit and the native input event, and shows the clear button', st.value === 'ana' && st.log.filter((l) => l.startsWith('ds-input')).length === 3 && st.log.filter((l) => l.startsWith('input:')).length === 3 && st.clear, JSON.stringify(st.log));
+await page.keyboard.press('Tab'); // to the clear button: leaving the input commits
+st = await page.evaluate(() => ({ log: window.__log.filter((l) => l.startsWith('ds-change') || l === 'change:null') }));
+check('leaving the field commits: ds-change once with the value; the native change does not leave the component', st.log.length === 1 && st.log[0] === 'ds-change:{"value":"ana"}', JSON.stringify(st.log));
+await page.evaluate(() => { window.__log.length = 0; });
+await page.keyboard.press('Enter'); // activates the focused clear button
+st = await page.evaluate(() => { const el = document.getElementById('a'); return { value: el.value, inner: el.shadowRoot.querySelector('input').value, active: el.shadowRoot.activeElement?.localName, log: window.__log.slice(), clear: !!el.shadowRoot.querySelector('button.clear') }; });
+check('the clear button (Enter) empties the field, returns focus to the input, and dispatches ds-clear, ds-input and ds-change', st.value === '' && st.inner === '' && st.active === 'input' && st.log.includes('ds-clear:{}') && st.log.includes('ds-input:{"value":""}') && st.log.includes('ds-change:{"value":""}') && !st.clear, JSON.stringify(st));
+const mouseClear = await page.evaluate(async () => {
+  const el = document.getElementById('a');
+  el.value = 'ana'; await el.updateComplete;
+  const btn = el.shadowRoot.querySelector('button.clear');
+  const r = btn.getBoundingClientRect();
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+});
+await page.mouse.click(mouseClear.x, mouseClear.y);
+check('clicking the clear button with the mouse empties the field and returns focus to the input', await page.evaluate(() => { const el = document.getElementById('a'); return el.value === '' && el.shadowRoot.activeElement?.localName === 'input'; }));
+
+// ---- 5. Escape, disabled and read-only ---------------------------------------------------------------------------------
+await fixture('<ds-input id="a" value="ana"></ds-input>');
+await page.evaluate(() => { document.getElementById('a').ariaLabel = 'Email'; });
+await upd();
+await page.click('#a input');
+await page.keyboard.press('Escape');
+check('Escape in a type=text input leaves the value alone', await page.evaluate(() => document.getElementById('a').value === 'ana'));
+
+await fixture('<button id="before">b</button><ds-input id="a" value="ana" disabled></ds-input><button id="after">a</button>');
+await page.evaluate(() => { document.getElementById('a').ariaLabel = 'Email'; window.__n = 0; document.getElementById('a').addEventListener('ds-input', () => window.__n++); });
+await upd();
+await page.focus('#before');
+await page.keyboard.press('Tab');
+await page.keyboard.type('zzz');
+await page.keyboard.press('Backspace');
+const dis = await page.evaluate(() => { const el = document.getElementById('a'); const i = el.shadowRoot.querySelector('input'); return { active: el.shadowRoot.activeElement === i, value: el.value, inner: i.value, n: window.__n, aria: i.getAttribute('aria-disabled'), native: i.disabled, clear: !!el.shadowRoot.querySelector('button.clear') }; });
+check('disabled (R8): Tab focuses it, typing and Backspace change nothing, no ds-input, aria-disabled and no native disabled, no clear button', dis.active && dis.value === 'ana' && dis.inner === 'ana' && dis.n === 0 && dis.aria === 'true' && dis.native === false && !dis.clear, JSON.stringify(dis));
+await page.keyboard.press('Tab');
+check('disabled: the next Tab leaves it (one tab stop, not a trap)', await page.evaluate(() => document.activeElement?.id === 'after'));
+
+await fixture('<ds-input id="a" value="ana" readonly></ds-input>');
+await page.evaluate(() => { document.getElementById('a').ariaLabel = 'Email'; });
+await upd();
+await page.focus('#a');
+await page.keyboard.press('End');
+await page.keyboard.type('zzz');
+const ro = await page.evaluate(() => { const el = document.getElementById('a'); const i = el.shadowRoot.querySelector('input'); i.select(); return { focused: el.shadowRoot.activeElement === i, value: el.value, ro: i.readOnly, sel: i.selectionEnd - i.selectionStart, clear: !!el.shadowRoot.querySelector('button.clear') }; });
+check('read-only: focusable, typing changes nothing, the text is selectable, no clear button', ro.focused && ro.value === 'ana' && ro.ro && ro.sel === 3 && !ro.clear, JSON.stringify(ro));
+
+// ---- 6. forms: name, value, Enter submits, required and type mismatch block it, reset ------------------------------------
+await fixture('<form id="f"><ds-input id="e" name="email" type="email" value="ana@company.com"></ds-input><ds-input id="r" name="who" required></ds-input></form>');
+await page.evaluate(() => { document.getElementById('e').ariaLabel = 'Email'; document.getElementById('r').ariaLabel = 'Name'; window.__sub = 0; window.__inv = 0; const f = document.getElementById('f'); f.addEventListener('submit', (e) => { e.preventDefault(); window.__sub++; }); f.addEventListener('invalid', () => window.__inv++, true); });
+await upd();
+await page.focus('#e');
+await page.keyboard.press('Enter');
+let fs = await page.evaluate(() => ({ sub: window.__sub, inv: window.__inv, valid: document.getElementById('f').checkValidity() }));
+check('Enter in an input of a form requests the submit; an empty required one blocks it and the form fires invalid', fs.sub === 0 && fs.inv >= 1 && fs.valid === false, JSON.stringify(fs));
+await page.focus('#r');
+await page.keyboard.type('Ana');
+await page.evaluate(() => { window.__sub = 0; });
+await page.keyboard.press('Enter');
+fs = await page.evaluate(() => { const fd = new FormData(document.getElementById('f')); return { sub: window.__sub, email: fd.get('email'), who: fd.get('who') }; });
+check('with every field valid, Enter submits once and FormData carries each value under its name', fs.sub === 1 && fs.email === 'ana@company.com' && fs.who === 'Ana', JSON.stringify(fs));
+await page.fill('#e input', 'not-an-email');
+fs = await page.evaluate(() => { const el = document.getElementById('e'); return { typeMismatch: el.validity.typeMismatch, valid: el.checkValidity(), msg: el.validationMessage.length > 0 }; });
+check('type=email with text that is not an email is a type mismatch to the form, with the browser\'s own message', fs.typeMismatch && !fs.valid && fs.msg, JSON.stringify(fs));
+await page.evaluate(() => document.getElementById('f').reset());
+await upd();
+check('form reset restores the initial value and empties the one typed from nothing', await page.evaluate(() => document.getElementById('e').value === 'ana@company.com' && document.getElementById('r').value === ''));
+await fixture('<form><ds-input id="d" name="x" value="v" disabled></ds-input></form>');
+check('a disabled input contributes nothing to the form', await page.evaluate(() => !new FormData(document.querySelector('form')).has('x')));
+
+// ---- 7. width independent of the value, long-value overflow, 320px reflow ----------------------------------------------
+await fixture('<ds-input id="a"></ds-input>', 'light', 1400, 180);
+await page.evaluate(() => { document.getElementById('a').ariaLabel = 'x'; });
+await upd();
+const w0 = await page.evaluate(() => document.getElementById('a').getBoundingClientRect().width);
+await page.click('#a');
+await page.keyboard.type('a value that is a good deal longer than the box it is typed into, by design');
+const w1 = await page.evaluate(() => { const el = document.getElementById('a'); const box = el.shadowRoot.querySelector('.root'); const fx = document.getElementById('fx'); return { w: el.getBoundingClientRect().width, boxW: box.getBoundingClientRect().width, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, fxW: fx.getBoundingClientRect().width }; });
+check('a long value never changes the control\'s width and never overflows its container or the page', w1.w === w0 && w1.boxW <= w1.w && w1.sw <= w1.cw, JSON.stringify({ w0, ...w1 }));
+await fixture('<div style="display:grid;gap:16px"><ds-input id="a" leading-icon value="ana@company.com"><ds-icon slot="leading" name="search"></ds-icon></ds-input></div>', 'light', 320, 224);
+await page.evaluate(() => { document.getElementById('a').ariaLabel = 'x'; });
+await upd();
+check('320px: no horizontal scroll with a leading icon and a clear button', await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+
+// ---- 8. F28 hit-area extender at two widths ----------------------------------------------------------------------------
+for (const [width, extends44] of [[834, true], [1400, false]]) {
+  await fixture('<ds-input id="s" size="sm"></ds-input><div style="height:40px"></div><ds-input id="m"></ds-input><div style="height:40px"></div><ds-input id="l" size="lg"></ds-input>', 'light', width);
+  await page.evaluate(() => { for (const id of ['s', 'm', 'l']) document.getElementById(id).ariaLabel = id; });
+  await upd();
+  const hit = await page.evaluate(() => {
+    const touch = Number(getComputedStyle(document.documentElement).getPropertyValue('--ds-size-touch-target'));
+    return { touch, ...Object.fromEntries(['s', 'm', 'l'].map((id) => { const box = document.getElementById(id).shadowRoot.querySelector('.root'); const a = getComputedStyle(box, '::after'); return [id, { content: a.content, h: parseFloat(a.height) }]; })) };
+  });
+  const ok = extends44 ? hit.s.h >= hit.touch - 0.5 && hit.m.h >= hit.touch - 0.5 && hit.l.h >= 48 - 0.5 && hit.s.content === '""' : hit.s.content === 'none' && hit.m.content === 'none';
+  check(`hit area at ${width}px: ${extends44 ? 'sm and md reach size/touch/target, lg is already 48' : 'no extender on desktop'}`, ok, JSON.stringify(hit));
+  if (extends44) {
+    const target = await page.evaluate(() => { const r = document.getElementById('m').shadowRoot.querySelector('.root').getBoundingClientRect(); return { x: r.x + 40, y: r.y - 1.5 }; });
+    await page.mouse.click(target.x, target.y);
+    check('a click on the extender (just above the box) focuses the input', await page.evaluate(() => document.getElementById('m').shadowRoot.activeElement?.localName === 'input'));
+  }
+}
+
+// ---- 9. reduced motion: nothing animates ------------------------------------------------------------------------------
+for (const rm of ['reduce', 'no-preference']) {
+  await page.emulateMedia({ reducedMotion: rm });
+  await fixture('<ds-input id="a" value="ana"></ds-input>');
+  const m = await page.evaluate(() => { const box = document.getElementById('a').shadowRoot.querySelector('.root'); const cs = getComputedStyle(box); const clear = getComputedStyle(document.getElementById('a').shadowRoot.querySelector('button.clear')); return { dur: cs.transitionDuration, anim: cs.animationName, cdur: clear.transitionDuration, canim: clear.animationName }; });
+  check(`motion · ${rm}: no transition and no animation on the box or the clear button`, /^0s$/.test(m.dur) && m.anim === 'none' && /^0s$/.test(m.cdur) && m.canim === 'none', JSON.stringify(m));
+}
+await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+// ---- 10. the accessibility tree inside a ds-field ------------------------------------------------------------------------
+for (const [label, fieldAttrs, wantDesc, wantInvalid] of [
+  ['helper text', 'label="Email" message="We only use it to send the receipt."', 'We only use it to send the receipt.', undefined],
+  ['required + error', 'label="Email" required invalid message="Enter an email like ana@company.com."', 'Enter an email like ana@company.com.', 'true'],
+]) {
+  await fixture(`<ds-field id="f" ${fieldAttrs}><ds-input id="a" type="email" value="ana@company"></ds-input></ds-field>`);
+  await upd();
+  const tree = await readTree(cdp);
+  const problems = singleAnnouncementProblems(tree, 2); // the textbox and the clear button
+  const box = tree.find((n) => n.role === 'textbox' && !n.ignored);
+  const clear = tree.find((n) => n.role === 'button' && n.name === 'Clear' && !n.ignored);
+  const ok = problems.length === 0 && box?.name === 'Email' && box?.desc === wantDesc && (box?.invalid ?? 'false') === (wantInvalid ?? 'false') && !!clear;
+  check(`ds-field + ds-input · ${label}: one textbox named by the label, described by the message, ${wantInvalid ? 'invalid, ' : ''}and a named Clear button, no second node`, ok, ok ? '' : `${problems.join('; ')} ${summarise(tree)}`);
+}
+await fixture('<ds-input id="a" ariaLabel="x"></ds-input>');
+await page.evaluate(() => { const el = document.getElementById('a'); el.ariaLabel = 'Standalone'; });
+await upd();
+{
+  const tree = await readTree(cdp);
+  const problems = singleAnnouncementProblems(tree, 1);
+  const box = tree.find((n) => n.role === 'textbox' && !n.ignored);
+  check('a standalone ds-input named by the ariaLabel property is exactly one focusable textbox and no clear button while empty', problems.length === 0 && box?.name === 'Standalone', problems.join('; '));
+}
+
+// ---- 11. a failed submit inside a field: no popup, the field goes to Error with the browser's own message ----------------
+await fixture('<form id="f"><ds-field id="fld" label="Email" required><ds-input id="a" type="email"></ds-input></ds-field><button id="go" type="submit">Go</button></form>');
+await upd();
+await page.click('#go');
+await page.waitForTimeout(80);
+const fe = await page.evaluate(() => { const f = document.getElementById('fld'); const i = document.getElementById('a'); return { invalid: f.invalid, ariaInvalid: i.shadowRoot.querySelector('input').getAttribute('aria-invalid'), focused: i.shadowRoot.activeElement?.localName === 'input', msg: i.validationMessage.length > 0 }; });
+check('a failed submit inside ds-field: the field enters Error, the input exposes aria-invalid, focus goes to the input', fe.invalid && fe.ariaInvalid === 'true' && fe.focused && fe.msg, JSON.stringify(fe));
+
+// ---- 12. forced-state stories ---------------------------------------------------------------------------------------------
+for (const [id, want] of [['hover', 'hover'], ['focus', 'focus']]) {
+  await open(`atoms-input--${id}`);
+  await page.waitForTimeout(80);
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('ds-input');
+    const box = el.shadowRoot.querySelector('.root');
+    const root = getComputedStyle(document.documentElement);
+    const probe = document.createElement('div'); document.body.appendChild(probe);
+    const conv = (v) => { probe.style.color = v; return getComputedStyle(probe).color; };
+    const cs = getComputedStyle(box);
+    return { bd: cs.borderTopColor, force: (box.getAttribute('data-force') ?? el.shadowRoot.querySelector('input').getAttribute('data-force')), ow: cs.outlineWidth, hover: conv(root.getPropertyValue('--ds-input-border-hover').trim()), focus: conv(root.getPropertyValue('--ds-input-border-focus').trim()) };
+  });
+  const ok = r.force === want && r.bd === r[want] && (want === 'focus' ? r.ow === '3px' : true);
+  check(`${id} story forces the ${want} tokens${want === 'focus' ? ' and the ring' : ''}`, ok, JSON.stringify(r));
+}
+
+// Storybook's a11y addon runs its own axe pass inside the story iframe shortly after render. axe-core refuses to start
+// while another run is in flight ("Axe is already running"): wait for the addon's pass, and retry on the collision.
+async function analyze(include) {
+  await page.waitForFunction(() => window.axe && !window.axe._running, null, { timeout: 5000 }).catch(() => {});
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await new AxeBuilder({ page }).include(include).analyze();
+    } catch (e) {
+      if (!/already running/.test(String(e)) || attempt === 8) throw e;
+      await page.waitForTimeout(250 * attempt);
+    }
+  }
+}
+
+// ---- 13. axe with real contrast on every Input story, both themes -----------------------------------------------------------
+for (const theme of ['light', 'dark']) {
+  const bad = [];
+  for (const id of INPUT_STORIES) {
+    await open(`atoms-input--${id}`, theme);
+    const res = await analyze('#storybook-root');
+    for (const v of res.violations) bad.push(`${id}: ${v.id} (${v.nodes.length})`);
+  }
+  check(`axe: zero violations on every Input story (${INPUT_STORIES.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
+}
+
+check('no console or page errors during the whole run', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
+
+await browser.close();
+const failed = results.filter((r) => !r.ok);
+console.log(`\ninput browser: ${results.length - failed.length}/${results.length} passed`);
+if (failed.length) process.exit(1);

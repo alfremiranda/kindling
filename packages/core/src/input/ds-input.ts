@@ -1,0 +1,623 @@
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import '../icon/ds-icon.js';
+
+export type DsInputSize = 'sm' | 'md' | 'lg';
+export type DsInputType = 'text' | 'email' | 'tel' | 'url' | 'search' | 'password' | 'number';
+
+/** The flags of a native input's validity that the component passes on to its form unchanged. */
+const NATIVE_FLAGS = ['badInput', 'patternMismatch', 'rangeOverflow', 'rangeUnderflow', 'stepMismatch', 'tooLong', 'tooShort', 'typeMismatch'] as const;
+
+let missingMessage: string | undefined;
+/** The browser's own (localised) "fill out this field" text, read from a detached required input; English as a fallback. */
+function valueMissingMessage(): string {
+  if (missingMessage === undefined) {
+    const probe = document.createElement('input');
+    probe.required = true;
+    missingMessage = probe.validationMessage || 'Please fill out this field.';
+  }
+  return missingMessage;
+}
+
+/**
+ * `<ds-input>` — the styled native text input. Renders the control only: the visible label, helper text, error
+ * message and required marker belong to `ds-field` (input.spec.json flags[field-dependency]).
+ * Generated from input.spec.json (0.2.0) · Figma 294:1822.
+ *
+ * @element ds-input
+ *
+ * @slot leading - One decorative `<ds-icon>`, shown when `leading-icon` is set.
+ *
+ * @attr {'sm'|'md'|'lg'} size - Default `md`.
+ * @attr {string} placeholder - Example or format shown while the field is empty. Not the accessible name.
+ * @attr {string} value - The current text.
+ * @attr {'text'|'email'|'tel'|'url'|'search'|'password'|'number'} type - Default `text`. Sets the mobile keyboard and autofill.
+ * @attr {string} name - Form field name.
+ * @attr {string} autocomplete - Passed to the native input (WCAG 1.3.5).
+ * @attr {boolean} required - The form is invalid until there is a value (reported through ElementInternals, so an
+ *   empty required input blocks submission). The error is shown only after the control has been touched or a submit
+ *   was attempted, and the native input carries `aria-required`, never the native `required` attribute.
+ * @attr {boolean} disabled - Renders `aria-disabled="true"` on the control and keeps keyboard focus (R8). Typing and the
+ *   clear button are ignored.
+ * @attr {boolean} readonly - The native `readonly`: focusable and selectable, not editable, no clear button.
+ * @attr {boolean} invalid - Draws the error border and sets `aria-invalid="true"`. Set by `ds-field`.
+ * @attr {boolean} leading-icon - Shows the leading slot.
+ * @attr {boolean} clearable - `false` removes the clear button. Default true.
+ * @attr {boolean} in-field - Set by `ds-field`: the field owns the error state, so the input never shows one from being touched.
+ * @attr {string} aria-label - Accessible name, mirrored onto the native input. Set by `ds-field`.
+ * @attr {string} aria-description - Accessible description, mirrored onto the native input. Set by `ds-field`.
+ * @attr {string} aria-required - `"true"` marks the control required for assistive technology, without native validation. Set by `ds-field`.
+ *
+ * @fires ds-input - Every edit, including clear. `detail` is `{ value }`. Bubbles and is composed.
+ * @fires ds-change - The value is committed (blur or Enter) or cleared. `detail` is `{ value }`. Bubbles and is composed.
+ * @fires ds-clear - The clear button emptied the field. `detail` is `{}`. Bubbles and is composed.
+ *
+ * @csspart root - The box: fill, border, radius, padding and the focus ring.
+ * @csspart leading - The wrapper of the leading icon.
+ * @csspart value - The native `<input>`.
+ * @csspart clear - The clear `<button>`.
+ */
+export class DsInput extends LitElement {
+  static readonly tagName = 'ds-input';
+
+  // Form-associated so `name`, `value` and `required` take part in a real form and `<label for>` reaches the host (Q5).
+  static formAssociated = true;
+
+  // R7: focus is delegated to the inner <input>; createRenderRoot() is never overridden.
+  static override shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
+  static override styles = css`
+    :host {
+      /* Internal alias block (AGENTS.md R5, R10 · internal-alias-block.md). Tokens are unitless; the calc()
+         wrapper is the only place px appears. */
+      --_sz-sm: calc(var(--ds-size-component-sm, 32) * 1px);
+      --_sz-md: calc(var(--ds-size-component-md, 40) * 1px);
+      --_sz-lg: calc(var(--ds-size-component-lg, 48) * 1px);
+      --_clear: calc(var(--ds-size-component-xs, 24) * 1px);
+      --_ico-sm: calc(var(--ds-size-icon-sm, 16) * 1px);
+      --_ico-md: calc(var(--ds-size-icon-md, 20) * 1px);
+      --_ico-lg: calc(var(--ds-size-icon-lg, 24) * 1px);
+      --_bw: calc(var(--ds-size-border-default, 1) * 1px);
+      --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
+      --_rad: calc(var(--ds-radius-control, 6) * 1px);
+      --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
+      --_pad-sm: calc(var(--ds-spacing-inline-md, 12) * 1px);
+      --_pad-md: calc(var(--ds-spacing-inline-lg, 16) * 1px);
+      --_pad-lg: calc(var(--ds-spacing-inline-xl, 20) * 1px);
+      --_gap-sm: calc(var(--ds-spacing-inline-xs, 4) * 1px);
+      --_gap-md: calc(var(--ds-spacing-inline-sm, 8) * 1px);
+
+      /* Per-size values, defaulting to md; :host([size]) below swaps them. */
+      --_h: var(--_sz-md);
+      --_pad: var(--_pad-md);
+      --_pad-end-clear: var(--_gap-md);
+      --_gap: var(--_gap-md);
+      --_ico: var(--_ico-md);
+      /* typography/body/md — mirrors .ds-type-body-md in typography.css */
+      --_fw: var(--ds-typography-weight-body-md);
+      --_fs: calc(var(--ds-typography-size-body-md) / 16 * 1rem);
+      --_lh: calc(var(--ds-typography-line-height-body-md) / 16 * 1rem);
+
+      /* The control fills its container's inline axis and has no intrinsic width (input.spec.json behavior[7]); a
+         change of value never changes its width. */
+      display: block;
+      min-width: 0;
+    }
+
+    :host([size='sm']) {
+      --_h: var(--_sz-sm);
+      --_pad: var(--_pad-sm);
+      --_pad-end-clear: var(--_gap-sm);
+      --_gap: var(--_gap-sm);
+      --_ico: var(--_ico-sm);
+      /* typography/body/sm */
+      --_fw: var(--ds-typography-weight-body-sm);
+      --_fs: calc(var(--ds-typography-size-body-sm) / 16 * 1rem);
+      --_lh: calc(var(--ds-typography-line-height-body-sm) / 16 * 1rem);
+    }
+
+    :host([size='lg']) {
+      --_h: var(--_sz-lg);
+      --_pad: var(--_pad-lg);
+      --_ico: var(--_ico-lg);
+    }
+
+    .root {
+      --_bg: var(--ds-input-background-default);
+      --_bd: var(--ds-input-border-default);
+      --_fg: var(--ds-input-foreground-placeholder);
+
+      position: relative;
+      /* Contains the hit-area extender's negative z-index: it sits above neighbouring content but below the
+         control, so it never intercepts a click meant for the control itself. */
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      gap: var(--_gap);
+      box-sizing: border-box;
+      inline-size: 100%;
+      min-height: var(--_h); /* R10: on the inner element, never on :host */
+      padding-block: 0; /* R10: height comes from min-height, never vertical padding */
+      padding-inline: var(--_pad);
+      border: var(--_bw) solid var(--_bd);
+      border-radius: var(--_rad);
+      background: var(--_bg);
+      cursor: text;
+    }
+
+    /* The clear button shows: the right inset drops so the x lines up with the text inset on the left. */
+    .root.has-clear {
+      padding-inline-end: var(--_pad-end-clear);
+    }
+
+    /* Source order is the precedence (input.spec.json stateModel.precedence): default → filled → hover → read-only →
+       error → focus → disabled. */
+    .root.is-filled {
+      --_bd: var(--ds-input-border-filled);
+    }
+
+    .root:hover {
+      --_bd: var(--ds-input-border-hover);
+    }
+
+    .root.is-readonly {
+      --_bg: var(--ds-input-background-readonly);
+      --_bd: var(--ds-input-border-readonly);
+      --_fg: var(--ds-input-foreground-value);
+    }
+
+    /* error stays visible under hover and under the focus ring (behavior[6], precedence[2]). */
+    .root.is-invalid {
+      --_bd: var(--ds-input-border-error);
+    }
+
+    .root:has(input:focus-visible):not(.is-invalid) {
+      --_bd: var(--ds-input-border-focus);
+    }
+
+    /* F13a double ring: size/border/focus in color/action/primary/focus, outside the box with a gap of the same width
+       that shows the surrounding background. It stays visible while disabled (R8: focus survives). */
+    .root:has(input:focus-visible) {
+      outline: var(--_bw-focus) solid var(--ds-color-action-primary-focus);
+      outline-offset: var(--_bw-focus);
+    }
+
+    .root.is-disabled {
+      --_bg: var(--ds-input-background-disabled);
+      --_bd: var(--ds-input-border-disabled);
+      --_fg: var(--ds-input-foreground-disabled);
+      cursor: not-allowed;
+    }
+
+    input {
+      flex: 1 1 0;
+      min-width: 0;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ds-input-foreground-value);
+      caret-color: var(--ds-input-foreground-value);
+      /* typography/body/md, body/sm at size sm */
+      font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
+      font-weight: var(--_fw);
+      font-size: var(--_fs);
+      line-height: var(--_lh);
+      letter-spacing: 0;
+      text-overflow: ellipsis;
+      cursor: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input::placeholder {
+      color: var(--ds-input-foreground-placeholder);
+      opacity: 1;
+    }
+
+    .root.is-disabled input,
+    .root.is-disabled input::placeholder {
+      color: var(--ds-input-foreground-disabled);
+    }
+
+    /* the browser's own clear affordance and number spinners would be a second clear button / a second set of controls */
+    input::-webkit-search-cancel-button,
+    input::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .leading {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      --ds-icon-foreground-default: var(--ds-input-icon-default);
+    }
+
+    .root.is-disabled .leading {
+      --ds-icon-foreground-default: var(--ds-input-icon-disabled);
+    }
+
+    .clear {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      inline-size: var(--_clear);
+      block-size: var(--_clear);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--_rad);
+      background: transparent;
+      cursor: pointer;
+      --ds-icon-foreground-default: var(--ds-input-icon-default);
+    }
+
+    .clear:focus-visible {
+      outline: var(--_bw-focus) solid var(--ds-color-action-primary-focus);
+      outline-offset: 0;
+    }
+
+    /* F28: on tablet and mobile a control whose visual height is below size/touch/target keeps that visual size and
+       gets a transparent extender up to it (sm 32 → 44, md 40 → 44; lg needs none, hence the min()). A click on it
+       lands on .root and is forwarded to the input. Mobile-first (10 D1): the extender is the base and desktop removes
+       it. The breakpoint is the Layout-mode boundary the token build uses (--ds-layout-breakpoint-desktop, 1280): CSS
+       cannot read a custom property inside @media. */
+    .root::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset-inline: 0;
+      /* the border is on .root, outside the padding box this is positioned in, so the extender reaches past it too */
+      inset-block: calc(min(0px, (var(--_h) - var(--_touch)) / 2) - var(--_bw));
+    }
+
+    @media (min-width: 1280px) {
+      .root::after {
+        content: none;
+      }
+    }
+  `;
+
+  /** Size scale (props[size]). Figma's Small/Medium/Large map to sm/md/lg (03 N8a). */
+  @property({ reflect: true })
+  size: DsInputSize = 'md';
+
+  /** Example or format (props[placeholder]). The visible field label belongs to ds-field. */
+  @property()
+  placeholder = '';
+
+  /** The current text (props[value]). */
+  @property()
+  value = '';
+
+  /** Sets the mobile keyboard and autofill (props[type]). */
+  @property({ reflect: true })
+  type: DsInputType = 'text';
+
+  /** Form field name (props[name]). */
+  @property({ reflect: true })
+  name = '';
+
+  /** Passed to the native input (props[autocomplete], WCAG 1.3.5). */
+  @property()
+  autocomplete = '';
+
+  @property({ type: Boolean, reflect: true })
+  required = false;
+
+  /** Renders `aria-disabled`, keeps keyboard focus, blocks typing and clear (R8). */
+  @property({ type: Boolean, reflect: true })
+  disabled = false;
+
+  /** Native `readonly`: focusable and selectable, not editable. */
+  @property({ type: Boolean, reflect: true })
+  readonly = false;
+
+  /** Draws the error border and sets `aria-invalid`; set by ds-field. */
+  @property({ type: Boolean, reflect: true })
+  invalid = false;
+
+  /** Shows the leading slot (props[leading-icon]). */
+  @property({ type: Boolean, reflect: true, attribute: 'leading-icon' })
+  leadingIcon = false;
+
+  // Default true, so the attribute cannot mean "on": the string "false" is false. React sets the property
+  // (`clearable={false}`), which needs no attribute at all.
+  @property({ attribute: 'clearable', converter: { fromAttribute: (value: string | null) => value !== 'false' } })
+  clearable = true;
+
+  /**
+   * Accessible name. Mirrored onto the inner <input>, because the host's own aria-label would not name the element that
+   * actually has the role. When absent, the text of the associated `<label for>` elements is used.
+   */
+  @property({ attribute: 'aria-label' })
+  override ariaLabel: string | null = null;
+
+  /**
+   * Accessible description, mirrored onto the inner <input> for the same reason as `aria-label`. `ds-field` sets it to its
+   * message: an `aria-describedby` from the field's shadow root could not reach this element's inner input.
+   */
+  @property({ attribute: 'aria-description' })
+  override ariaDescription: string | null = null;
+
+  /**
+   * "Required" for assistive technology, mirrored onto the inner <input>. Unlike `required` it does not take part in form
+   * validation, so a pristine control is not reported as invalid. `ds-field` sets it.
+   */
+  @property({ attribute: 'aria-required' })
+  override ariaRequired: string | null = null;
+
+  /**
+   * Set by `ds-field` on the control it wraps: the field owns the error state, so the input shows an error only when
+   * `invalid` is set (by the form, after a failed submit) and never from being touched. A standalone input keeps showing
+   * its own after a blur, a change or a failed submit.
+   */
+  @property({ type: Boolean, attribute: 'in-field' })
+  inField = false;
+
+  @state()
+  private labelText = '';
+
+  /** The user has blurred or edited the control, or a form tried to submit with it invalid: the earliest an error shows. */
+  @state()
+  private interacted = false;
+
+  /** Whether the validity the form sees is currently invalid (kept in state so a standalone input re-renders with it). */
+  @state()
+  private hasError = false;
+
+  private readonly internals = this.attachInternals();
+  private defaultValue = '';
+  private labelObserver?: MutationObserver;
+  private warnedHostName = false;
+
+  constructor() {
+    super();
+    // An empty required input is invalid to the form (ElementInternals, so it blocks submission), and Chromium exposes
+    // that on the host as an invalid generic node next to the real textbox: a second announcement on load. Default ARIA
+    // through ElementInternals says the host is not invalid without a DOM attribute and without touching the validity;
+    // the state that matters lives on the native input (`aria-invalid`).
+    this.internals.ariaInvalid = 'false';
+  }
+
+  private get control(): HTMLInputElement | null {
+    return this.renderRoot?.querySelector('input') ?? null;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.defaultValue = this.getAttribute('value') ?? '';
+    // A form that cannot submit fires `invalid` at the control: that is a submit attempt.
+    this.addEventListener('invalid', this.handleInvalid);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.labelObserver?.disconnect();
+    this.removeEventListener('invalid', this.handleInvalid);
+  }
+
+  private handleInvalid = (): void => {
+    this.interacted = true;
+  };
+
+  // The form-associated surface a parent needs: `ds-field` reads the validity and the browser's own message from here.
+  get form(): HTMLFormElement | null {
+    return this.internals.form;
+  }
+  get validity(): ValidityState {
+    return this.internals.validity;
+  }
+  get validationMessage(): string {
+    return this.internals.validationMessage;
+  }
+  get willValidate(): boolean {
+    return this.internals.willValidate;
+  }
+  checkValidity(): boolean {
+    return this.internals.checkValidity();
+  }
+  reportValidity(): boolean {
+    return this.internals.reportValidity();
+  }
+
+  /** Selects the text, as a native input's `select()` does. */
+  select(): void {
+    this.control?.select();
+  }
+
+  /** Text of the `<label for>` elements associated with the host: the name a label association cannot deliver alone. */
+  private syncLabels(): void {
+    const labels = Array.from(this.internals.labels ?? []) as HTMLElement[];
+    const text = labels.map((l) => (l.textContent ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
+    if (text !== this.labelText) this.labelText = text;
+    this.labelObserver?.disconnect();
+    if (labels.length) {
+      this.labelObserver = this.labelObserver ?? new MutationObserver(() => this.syncLabels());
+      for (const l of labels) this.labelObserver.observe(l, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  private get accessibleName(): string | undefined {
+    return this.ariaLabel || this.labelText || undefined;
+  }
+
+  private get showClear(): boolean {
+    return this.clearable && this.value !== '' && !this.disabled && !this.readonly;
+  }
+
+  private handleBlur = (): void => {
+    this.interacted = true;
+  };
+
+  private handleInput = (event: Event): void => {
+    const input = event.target as HTMLInputElement;
+    if (this.disabled) {
+      // Safety net: beforeinput is cancelled below, but a platform path (autofill, drop) can still change the text.
+      event.stopImmediatePropagation();
+      input.value = this.value;
+      return;
+    }
+    this.interacted = true;
+    this.value = input.value;
+    this.syncControlState();
+    this.dispatchEvent(new CustomEvent('ds-input', { detail: { value: this.value }, bubbles: true, composed: true }));
+  };
+
+  /** The native `change` does not leave the shadow root and fires only on commit (blur, Enter); ds-change mirrors it. */
+  private handleChange = (event: Event): void => {
+    event.stopPropagation();
+    if (this.disabled) return;
+    this.dispatchEvent(new CustomEvent('ds-change', { detail: { value: this.value }, bubbles: true, composed: true }));
+  };
+
+  private handleBeforeInput = (event: InputEvent): void => {
+    if (this.disabled) event.preventDefault();
+  };
+
+  private handleKeydown = (event: KeyboardEvent): void => {
+    // A native input submits its form on Enter; inside a shadow root of a form-associated element the browser does not.
+    if (event.key !== 'Enter' || event.isComposing || this.disabled) return;
+    this.internals.form?.requestSubmit();
+  };
+
+  /** A click on the box, the leading icon or the F28 extender (outside the input's own box) focuses the input. */
+  private handleRootClick = (event: MouseEvent): void => {
+    const target = event.target as Element;
+    if (target.closest('.clear') || target === this.control) return;
+    this.control?.focus();
+  };
+
+  private handleClear = (): void => {
+    if (this.disabled || this.readonly) return;
+    this.value = '';
+    this.interacted = true;
+    const input = this.control;
+    if (input) input.value = '';
+    this.syncControlState();
+    input?.focus();
+    const detail = { value: '' };
+    this.dispatchEvent(new CustomEvent('ds-clear', { detail: {}, bubbles: true, composed: true }));
+    this.dispatchEvent(new CustomEvent('ds-input', { detail, bubbles: true, composed: true }));
+    this.dispatchEvent(new CustomEvent('ds-change', { detail, bubbles: true, composed: true }));
+  };
+
+  /** Size and decorative state of the slotted leading icon follow the input. */
+  private syncLeading = (event?: Event): void => {
+    const slot = (event?.target as HTMLSlotElement | undefined) ?? this.renderRoot?.querySelector<HTMLSlotElement>('slot[name="leading"]');
+    for (const el of slot?.assignedElements({ flatten: true }) ?? []) {
+      if (el.localName === 'ds-icon') el.setAttribute('size', this.size);
+      el.setAttribute('aria-hidden', 'true');
+    }
+  };
+
+  /** Form value and validity follow the control's actual text; a required control with no text is value-missing. */
+  private syncControlState(): void {
+    const input = this.control;
+    if (!input) return;
+    this.internals.setFormValue(this.disabled ? null : this.value);
+    const flags: ValidityStateFlags = {};
+    for (const flag of NATIVE_FLAGS) if (input.validity[flag]) flags[flag] = true;
+    if (this.required && this.value === '') flags.valueMissing = true;
+    if (Object.keys(flags).length === 0) {
+      this.internals.setValidity({});
+      this.hasError = false;
+      return;
+    }
+    this.internals.setValidity(flags, flags.valueMissing ? valueMissingMessage() : input.validationMessage, input);
+    this.hasError = true;
+  }
+
+  formResetCallback(): void {
+    this.interacted = false;
+    this.value = this.defaultValue;
+  }
+
+  formStateRestoreCallback(restored: string | File | FormData | null): void {
+    if (typeof restored === 'string') this.value = restored;
+  }
+
+  protected override firstUpdated(): void {
+    this.syncLabels();
+    this.syncLeading();
+  }
+
+  /**
+   * A name on the host as an attribute makes the browser expose the host as a second named node beside the native
+   * input (the screen reader says the name twice). The attribute is mirrored onto the native input, so it works, but a
+   * `ds-field` or the `ariaLabel` property names it once. (A `<label for>` names the host too, so it is no way around it.)
+   * Dev-only, once per element; nothing is moved.
+   */
+  private warnHostName(): void {
+    if (this.warnedHostName || typeof console === 'undefined') return;
+    if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-labelledby')) return;
+    this.warnedHostName = true;
+    console.warn(
+      '<ds-input>: aria-label / aria-labelledby on the host also names the host, a second node beside the native input. ' +
+        'Put the input in a <ds-field> or set the ariaLabel property instead (input.mdx).',
+    );
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    const input = this.control;
+    if (!input) return;
+    if (changed.has('type') || changed.has('value') || changed.has('required')) this.syncControlState();
+    if (changed.has('disabled')) this.internals.setFormValue(this.disabled ? null : this.value);
+    if (changed.has('ariaLabel')) this.syncLabels();
+    if (changed.has('size') || changed.has('leadingIcon')) this.syncLeading();
+    this.warnHostName();
+  }
+
+  protected override render(): TemplateResult {
+    const invalid = this.invalid || (!this.inField && this.interacted && this.hasError);
+    const classes = ['root', this.value !== '' ? 'is-filled' : '', this.readonly ? 'is-readonly' : '', invalid ? 'is-invalid' : '', this.disabled ? 'is-disabled' : '', this.showClear ? 'has-clear' : '']
+      .filter(Boolean)
+      .join(' ');
+    return html`<div class=${classes} part="root" @click=${this.handleRootClick}>
+      ${this.leadingIcon
+        ? html`<span class="leading" part="leading" aria-hidden="true"><slot name="leading" @slotchange=${this.syncLeading}></slot></span>`
+        : nothing}
+      <input
+        part="value"
+        type=${this.type}
+        name=${ifDefined(this.name || undefined)}
+        placeholder=${ifDefined(this.placeholder || undefined)}
+        autocomplete=${ifDefined(this.autocomplete || undefined)}
+        .value=${this.value}
+        ?readonly=${this.readonly}
+        aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
+        aria-invalid=${ifDefined(invalid ? 'true' : undefined)}
+        aria-label=${ifDefined(this.accessibleName)}
+        aria-description=${ifDefined(this.ariaDescription || undefined)}
+        aria-required=${ifDefined(this.required || this.ariaRequired === 'true' ? 'true' : undefined)}
+        @input=${this.handleInput}
+        @change=${this.handleChange}
+        @beforeinput=${this.handleBeforeInput}
+        @keydown=${this.handleKeydown}
+        @blur=${this.handleBlur}
+      />
+      ${this.showClear
+        ? html`<button class="clear" part="clear" type="button" aria-label="Clear" @click=${this.handleClear}>
+            <ds-icon name="x" size="sm" aria-hidden="true"></ds-icon>
+          </button>`
+        : nothing}
+    </div>`;
+  }
+}
+
+if (!customElements.get(DsInput.tagName)) {
+  customElements.define(DsInput.tagName, DsInput);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'ds-input': DsInput;
+  }
+}

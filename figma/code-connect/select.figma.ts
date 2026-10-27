@@ -5,9 +5,10 @@
 // Code Connect v2 template — Select. Maps the Figma "Select" component set (node 214:1255) to the
 // @ds/react wrapper (Web Component tag <ds-select>).
 //
-// Every Figma property is mapped except `State`, which is left out on purpose: it is a
+// Every Figma property is mapped except `State` and `Has value`, which are left out on purpose: State is a
 // documentation-only variant (hover / focus are CSS states on the native control; disabled and
-// invalid are booleans in code), see select.spec.json behavior[]. Its absence is not an oversight.
+// invalid are booleans in code), see select.spec.json behavior[]; Has value is a Figma-only axis that
+// code derives from `value`. Their absence is not an oversight.
 //   Label  (TEXT)    -> label, the placeholder text (select.spec.json: the visible field label
 //                       belongs to ds-field, so it is NOT the children, unlike Button's Label)
 //   Size   (VARIANT) -> size, Small / Medium / Large -> sm / md / lg (03 N8a)

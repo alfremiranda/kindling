@@ -56,12 +56,24 @@ const expectations: Record<string, Expectation> = {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
     deliberatelyUnmapped: {
       State: 'documentation-only variant: hover/focus are CSS states, disabled/invalid are booleans (select.spec.json behavior[])',
+      'Has value': 'Figma-only documentation axis: code derives it from `value` (select chooses an option, the value text and border follow)',
+    },
+    swaps: {},
+  },
+  Input: {
+    variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover/focus are CSS states, disabled/read-only/invalid are booleans (input.spec.json stateModel)',
+      'Has value': 'Figma-only documentation axis: code derives it from `value` (input.spec.json stateModel.booleans[has-value])',
     },
     swaps: {},
   },
   Field: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
-    deliberatelyUnmapped: {},
+    deliberatelyUnmapped: {
+      Counter: 'designed in Figma 2026-10-27 for Textarea; ds-field has no counter yet (the Textarea batch builds it)',
+      Count: 'text of the Counter above; same reason',
+    },
     swaps: {},
     // State is a variant in Figma and the `invalid` boolean in code (field.spec.json props[invalid]).
     booleanVariants: { State: 'Error' },
@@ -123,6 +135,26 @@ function behaviour(reg: Registry): string[] {
       }
     }
     if (/full-?width|fullWidth/i.test(select({}))) failures.push(`Select must not carry a width prop (the control fills its container):\n${select({})}`);
+
+    // Input: Text is the placeholder, Size follows N8a, Leading icon is the bare `leadingIcon`, Clear button is written
+    // only when it is off, and no state or has-value is passed through.
+    const input = (values: Record<string, unknown>) =>
+      evaluate('Input', reg, { Text: 'ana@company.com', 'Leading icon': false, 'Clear button': true, Size: 'Medium', State: 'Default', 'Has value': 'false', ...values } as never).example;
+    if (!input({}).includes('placeholder="ana@company.com"')) failures.push(`Input's Text is not passed through as the placeholder prop:\n${input({})}`);
+    for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md', Large: 'lg' })) {
+      if (!input({ Size: size }).includes(`size="${code}"`)) failures.push(`Input Size=${size} rendered:\n${input({ Size: size })}`);
+    }
+    if (!/\sleadingIcon[\s>]/.test(input({ 'Leading icon': true })) || /leadingIcon/.test(input({}))) failures.push(`Input's leadingIcon does not follow Leading icon:\n${input({ 'Leading icon': true })}\n${input({})}`);
+    if (!input({ 'Clear button': false }).includes('clearable={false}') || /clearable/.test(input({}))) failures.push(`Input's clearable must be written only when Clear button is off:\n${input({})}\n${input({ 'Clear button': false })}`);
+    if (/\b(readonly|disabled|invalid|value)\b/.test(input({ State: 'Error', 'Has value': 'true' }))) failures.push(`Input must not carry State or Has value into the snippet:\n${input({ State: 'Error', 'Has value': 'true' })}`);
+    for (const out of [input({}), input({ 'Leading icon': true, 'Clear button': false })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Input)\s([^>]*?)\/?>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"|\{[^}]*\}/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+    if (/full-?width|fullWidth/i.test(input({}))) failures.push(`Input must not carry a width prop (the control fills its container):\n${input({})}`);
 
     // Field: Label and Message are the label and message props, State=Error is the bare `invalid`, Show message is
     // written only when it is off, and no control is named (the slotted control is not a Figma property).
