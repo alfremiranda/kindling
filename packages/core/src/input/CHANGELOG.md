@@ -1,3 +1,29 @@
+## 2026-10-27 · v0.1.2 · Enter behaves like a native input's, and the QA record catches up
+
+<!-- {"id":"input-log-5","date":"2026-10-27","version":"0.1.2","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"294:1822","stories":["Overview"],"answers":[{"entry":"input-log-4","answer":"input-qa-8, -9, -10, -11, -12 and -13 are fixed"}],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"Enter now clicks the form's default button instead of calling requestSubmit(button), so the button's handlers run and can cancel the submit, and the submit is dropped when a listener cancelled the keydown, both as for a native input (input-qa-8, -9)"}],"open":["the hover border against the has-value border is 1.36:1 in light and 1.13:1 in dark (input-qa-3, designer call)","Input has no transition while Select animates its border (input-qa-6, designer call)","no input.sr.json exists for the held VoiceOver layer (input-qa-7)"]} -->
+
+**What changed.** Enter clicks the default button (its handlers run and can cancel the submit) and is ignored when a listener cancelled the keydown; the Overview's empty cells show "Placeholder" so they differ from the cells with a value; input-int-15 now names keyboard focus in `input.ac.md`; the battery's Enter check reads the submitter, the order and the click, and two new checks cover the cancelling cases; the changeset names the fixes.
+
+**Why.** input-qa-8 to -13 of the second `component-qa` run.
+
+**Look at.** Storybook › Atoms › Input › *Overview*: the empty cells now say Placeholder.
+
+**QA.** Not re-run yet.
+
+## 2026-10-27 · v0.1.1 · Second component-qa run (trigger change): pass-with-improvements, four fixes confirmed, screen-reader layer held
+
+<!-- {"id":"input-log-4","date":"2026-10-27","version":"0.1.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"294:1822","stories":["Overview","Disabled","Types","In A Field"],"answers":[{"entry":"input-log-3","answer":"input-qa-1, -2, -4 and -5 confirmed fixed in the browser (33 Overview cells; Enter measured against a native input; focused disabled border; no spin buttons); two differences from a native input on Enter remain as input-qa-8 and -9"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no bug open, no blocker or major; six new minor improvements (input-qa-8 to -13)"},{"kind":"rule","status":"unreviewed","summary":"live VoiceOver stays not run (held for the designer) and the live-site smoke not run (d17958b not deployed); screen-reader and visual-matrix stay under manual"},{"kind":"tradeoff","status":"unreviewed","summary":"resolved findings stay in the qa.md front matter with their first-run text and a Resolved note, as the Field report does, so the history is in one file; the first run is kept below the new one"}],"open":["input-qa-3: hover border against the filled border is 1.36:1 light and 1.13:1 dark (design call)","input-qa-6: Input has no hover transition and Select does (design call)","input-qa-7: no input.sr.json for the held VoiceOver layer","input-qa-8: Enter does not click the default button, so a click handler or preventDefault on it is bypassed","input-qa-9: a consumer preventDefault on Enter keydown does not stop the submit","input-qa-10: the battery check for the order of ds-change and submit cannot fail","input-qa-11: input-int-15 in the ACs does not mention focus","input-qa-12: Overview empty and filled cells share one text, so disabled and disabled with a value look the same","input-qa-13: the fix commit added no Changeset"]} -->
+
+**What changed.** Nothing in the component. `input.qa.md` has a new run on top; the first run is kept below it. Artefacts added: the Enter comparison against a native input, the focused-disabled and number-hover captures.
+
+**Why.** Every change is checked by an agent that did not write it (08 Q14); this one follows input-log-3.
+
+**Look at.** `packages/core/src/input/artifacts/`: the nine matrix PNGs (all 33 cells), `enter-native-vs-ds-input.txt` and `visual-disabled-focused-light.png`.
+
+**Decisions I made.** See the `decisions` array. All unreviewed.
+
+**Open.** The nine in the `open` array; qa-3 and qa-6 are the designer's.
+
 ## 2026-10-27 · v0.1.1 · Four of the first QA run's findings fixed
 
 <!-- {"id":"input-log-3","date":"2026-10-27","version":"0.1.1","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"294:1822","stories":["Overview"],"answers":[{"entry":"input-log-2","answer":"input-qa-1, -2, -4 and -5 are fixed; -3, -6 and -7 are left open (designer calls and a missing scenario file)"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"a focused disabled input keeps the ring but shows the disabled border: the focus border rule now excludes .is-disabled, because precedence[0] says disabled wins over every other state (input-qa-4)"},{"kind":"rule","status":"unreviewed","summary":"Enter submits like a native input: through the form's default button when there is one, otherwise only when the form has at most one text field, and after the native change so ds-change precedes the submit; formaction and formnovalidate on the button are honoured because the button is the submitter (input-qa-2)"},{"kind":"tradeoff","status":"unreviewed","summary":"the Overview now draws every Figma matrix cell, 11 a size, 33 in all: each state with and without a value, read-only only with one (input-qa-1)"}],"open":["the hover border against the has-value border is 1.36:1 in light and 1.13:1 in dark (input-qa-3, designer call)","Input has no transition while Select animates its border (input-qa-6, designer call)","no input.sr.json exists for the held VoiceOver layer (input-qa-7)"]} -->

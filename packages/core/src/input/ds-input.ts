@@ -495,8 +495,11 @@ export class DsInput extends LitElement {
     if (event.key !== 'Enter' || event.isComposing || this.disabled) return;
     const form = this.internals.form;
     if (!form) return;
-    // After the native `change` (the commit), as a native input does, so ds-change reaches the form before its submit.
-    setTimeout(() => this.submitLikeNative(form));
+    // After the native `change` (the commit), as a native input does, so ds-change reaches the form before its submit; and
+    // not at all when a listener cancelled the keydown, which cancels a native input's implicit submission too.
+    setTimeout(() => {
+      if (!event.defaultPrevented) this.submitLikeNative(form);
+    });
   };
 
   /**
@@ -507,7 +510,8 @@ export class DsInput extends LitElement {
     const isSubmit = (el: Element): boolean => (el instanceof HTMLButtonElement && el.type === 'submit') || (el instanceof HTMLInputElement && (el.type === 'submit' || el.type === 'image'));
     const submitter = Array.from(form.elements).find(isSubmit) as HTMLElement | undefined;
     if (submitter) {
-      if (!(submitter as HTMLButtonElement).disabled) form.requestSubmit(submitter as HTMLButtonElement);
+      // A click, as for a native input, so the button's own handlers run and can cancel the submit.
+      if (!(submitter as HTMLButtonElement).disabled) submitter.click();
       return;
     }
     const blocking = Array.from(form.elements).filter((el) => el instanceof DsInput || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'reset', 'hidden', 'file', 'range', 'color'].includes(el.type)));

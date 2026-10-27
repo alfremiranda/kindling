@@ -29,7 +29,7 @@ criteria:
   - { id: input-int-12, section: interaction, title: "ds-change follows a commit", given: "an edited input", when: "the value is committed (blur or Enter) or cleared", then: "`ds-change` is dispatched with `value`, bubbling and composed; it is not dispatched while disabled", source: "events[ds-change] · R8", testable: true, stories: ["Playground"] }
   - { id: input-int-13, section: interaction, title: "ds-clear follows the clear button only", given: "a filled input", when: "the clear button empties it, or the user selects all and deletes", then: "`ds-clear` is dispatched once for the button and never for typing", source: "events[ds-clear]", testable: true, stories: ["Filled"] }
   - { id: input-int-14, section: interaction, title: "disabled keeps keyboard focus and blocks typing", given: "`disabled` is true", when: "the input is focused and the user types", then: "focus is received, `aria-disabled=\"true\"` is exposed, the native `disabled` attribute is never used and the value does not change", source: "a11y.states · 05 R8", testable: true, stories: ["Disabled"], wcag: ["4.1.2"] }
-  - { id: input-int-15, section: interaction, title: "disabled wins over every other state", given: "disabled together with a value, hover, error or read-only", when: "the input is rendered", then: "the disabled tokens apply", source: "stateModel.precedence[0]", testable: true, stories: ["Disabled"] }
+  - { id: input-int-15, section: interaction, title: "disabled wins over every other state", given: "disabled together with a value, hover, error, read-only or keyboard focus", when: "the input is rendered", then: "the disabled tokens apply, and a focused one keeps the focus ring but not the focus border", source: "stateModel.precedence[0]", testable: true, stories: ["Disabled"] }
   - { id: input-int-16, section: interaction, title: "read-only wins over hover and has-value", given: "read-only with a value, hovered", when: "the input is rendered", then: "the read-only tokens apply, the hover border does not and there is no clear button", source: "stateModel.precedence[1]", testable: true, stories: ["Read Only"] }
   - { id: input-int-17, section: interaction, title: "focus ring wins over error", given: "an invalid input", when: "it receives focus", then: "the focus ring is drawn, the error border stays visible beneath it and `aria-invalid` stays", source: "stateModel.precedence[2]", testable: true, stories: ["Error"], wcag: ["2.4.7"] }
   - { id: input-int-18, section: interaction, title: "hover wins over has-value", given: "an input with a value", when: "the pointer is over it", then: "the border resolves to `input/border/hover`, not `input/border/filled`", source: "stateModel.precedence[3]", testable: true, stories: ["Filled"] }
@@ -256,9 +256,9 @@ Then focus is received, `aria-disabled="true"` is exposed, the native `disabled`
 - wcag: 4.1.2
 
 ### input-int-15 — disabled wins over every other state
-Given disabled together with a value, hover, error or read-only
+Given disabled together with a value, hover, error, read-only or keyboard focus
 When the input is rendered
-Then the disabled tokens apply
+Then the disabled tokens apply, and a focused one keeps the focus ring but not the focus border
 - source: stateModel.precedence[0]
 - testable: true
 - stories: [Disabled]

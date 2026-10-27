@@ -10,7 +10,7 @@
     "node": "294:1822",
     "frame": "300:1854",
     "version": "0.1.0",
-    "readAt": "2026-10-27T21:43:37Z"
+    "readAt": "2026-10-27T22:17:50Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -1303,7 +1303,7 @@
       "section": "interaction",
       "id": "input-int-15",
       "source": "stateModel.precedence[0]",
-      "hint": "the disabled tokens apply"
+      "hint": "the disabled tokens apply, and a focused one keeps the focus ring but not the focus border"
     },
     {
       "section": "interaction",
