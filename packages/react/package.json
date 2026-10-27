@@ -1,6 +1,6 @@
 {
   "name": "@ds/react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Thin React wrappers around @ds/core Web Components (@lit/react). Generated per component by build-figma-component.",
   "license": "MIT",
   "type": "module",

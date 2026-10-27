@@ -1,6 +1,0 @@
----
-"@ds/core": minor
-"@ds/react": minor
----
-
-Add `ds-field` / `Field`: the wrapper that turns a bare control into a labelled form field, with a label, an optional required marker, one slotted control and one message line, in three sizes (`sm`, `md`, `lg`) and two states (default, error). It paints no box of its own; the control keeps its background, border, padding, focus ring and target size. `label` is the visible label and the control's accessible name; `message` is the helper text, or the error while `invalid`, in a single node, with an alert-circle icon beside it so colour is never the only channel; `show-message="false"` (React: `showMessage={false}`) removes the row and reserves no space; `required` shows an asterisk and marks the control `aria-required`. The label keeps its colour when the control is disabled. The field wires the control from one place through the control's public API (`size`, `invalid`, `aria-required`, `aria-label`, `aria-description`) and puts back what it set when the control leaves, because a `<label for>` or `aria-describedby` cannot cross the shadow boundary between the field's label and message and a slotted control. Colours come from the five `field/*` component tokens. Fourth component through the Figma → spec → build → test → QA pipeline.

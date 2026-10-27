@@ -1,5 +1,23 @@
 # @ds/react
 
+## 0.3.0
+
+### Minor Changes
+
+- e78132c: Add `ds-field` / `Field`: the wrapper that turns a bare control into a labelled form field, with a label, an optional required marker, one slotted control and one message line, in three sizes (`sm`, `md`, `lg`) and two states (default, error). It paints no box of its own; the control keeps its background, border, padding, focus ring and target size. `label` is the visible label and the control's accessible name; `message` is the helper text, or the error while `invalid`, in a single node, with an alert-circle icon beside it so colour is never the only channel; `show-message="false"` (React: `showMessage={false}`) removes the row and reserves no space; `required` shows an asterisk and marks the control `aria-required`. The label keeps its colour when the control is disabled. The field wires the control from one place through the control's public API (`size`, `invalid`, `aria-required`, `aria-label`, `aria-description`) and puts back what it set when the control leaves, because a `<label for>` or `aria-describedby` cannot cross the shadow boundary between the field's label and message and a slotted control. Colours come from the five `field/*` component tokens. Fourth component through the Figma → spec → build → test → QA pipeline.
+- 999d30b: New `ds-input` (React `Input`): a styled native text input in three sizes with `type`, `name`, `autocomplete`, `placeholder`, `value`, `required`, `disabled`, `readonly` and `invalid`, a decorative `leading` slot, and a clear button that shows while there is a value. It fires `ds-input`, `ds-change` and `ds-clear`, is form-associated (Enter submits the form the way a native input does, through the default button and after `ds-change`; a required empty value and a mistyped email block it; the browser's number spin buttons are hidden) and `ds-field` wires it like `ds-select`. Tokens: `color/border/emphasis` (semantic), 15 `input/*`, `select/border/filled`, 17 `textarea/*` and 2 `field/counter/*` (not used by any component yet), and `select/border/hover` and `select/border/disabled` now alias `color/foreground/default` and `color/foreground/disabled`. `ds-select` follows: the border is `select/border/filled` once a value is chosen, and the value text is `typography/body/sm` at sm and `typography/body/md` at md and lg.
+
+### Patch Changes
+
+- Updated dependencies [e78132c]
+- Updated dependencies [48117db]
+- Updated dependencies [8d77033]
+- Updated dependencies [986abe1]
+- Updated dependencies [427fb71]
+- Updated dependencies [999d30b]
+- Updated dependencies [f35db72]
+  - @ds/core@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
