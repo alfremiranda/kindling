@@ -180,18 +180,27 @@ const STATES: ReadonlyArray<{ name: string; args: Partial<Args>; disabled?: bool
 ];
 const caption = 'font: 12px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-subtle);';
 
-/** Every size × state in the active theme. */
+/**
+ * Every size × state in the active theme, each cell captioned with its state. The cells sit in a grid that fills the row
+ * (240 px at the narrowest), so the five states share a row at desktop width and wrap evenly, not one alone, on a
+ * tablet.
+ */
 export const Overview: Story = {
   render: () => html`
-    <div style="display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 32px;">
       ${(['sm', 'md', 'lg'] as const).map(
         (size) => html`
-          <div>
-            <div style="${caption} margin-bottom: 8px;">${size}</div>
-            <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
-              ${STATES.map((s) => field({ size, ...s.args }, s.disabled ? { disabled: true, value: 'br' } : {}))}
+          <section>
+            <div style="${caption} margin-bottom: 12px;">${size}</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 24px; align-items: start;">
+              ${STATES.map(
+                (s) => html`<figure style="margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start;">
+                  ${field({ size, ...s.args }, s.disabled ? { disabled: true, value: 'br' } : {})}
+                  <figcaption style="${caption}">${s.name}</figcaption>
+                </figure>`,
+              )}
             </div>
-          </div>
+          </section>
         `,
       )}
     </div>

@@ -1,3 +1,13 @@
+## 2026-10-27 · v0.1.6 · Overview names each state and keeps the five in one row
+
+<!-- {"id":"field-log-7","date":"2026-10-27","version":"0.1.6","type":"visual","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"246:1628","stories":["Overview"],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"each Overview cell is a figure with a figcaption, and the figure's column is minmax(0, 1fr): without it the 320px field wrapper sized the grid track and pushed the fifth cell 32px past the viewport at 1440"}],"open":["the tablet and mobile visual matrix acceptance and 200 % zoom are the designer's","the live VoiceOver run of field.sr.json is held for the designer (field-qa-14)","NVDA and Firefox were not run"]} -->
+
+**What changed.** `field.stories.ts` only: the *Overview* story. Each cell has a caption under it (default, required, error, without message, disabled control) and each size is a responsive grid of five, so at 1440 all five states share a row and on tablet they wrap 3 + 2. No component code, test, spec or token changed.
+
+**Why.** field-qa-15: the Overview had no state captions and stranded its fifth state on a second line.
+
+**Look at.** Storybook › Atoms › Field › *Overview*, light and dark, at desktop, tablet and mobile. `qa:visual field` is 9/9 clear (no horizontal overflow) and I looked at every image.
+
 ## 2026-10-23 · v0.1.5 · First component-qa run: pass-with-improvements, screen-reader layer held
 
 <!-- {"id":"field-log-6","date":"2026-10-23","version":"0.1.5","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"246:1628","stories":[],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"the QA run is recorded with trigger change in field.qa.md because the qa-report schema's trigger enum has no fix; the agent contract says fix (field-qa-16)"},{"kind":"tradeoff","status":"unreviewed","summary":"layer 4 (real VoiceOver through Guidepup) was held, not run: only the dry run of the scenario file was executed, because a live run speaks aloud, takes the screen and uses expectations nobody has heard; it is listed as manual until the designer says go"}],"open":["the live VoiceOver run of field.sr.json in Safari and Chrome has not been done; its after-submit expectations are uncalibrated (field-qa-14)","the tablet and mobile visual matrix acceptance and 200 % zoom are the designer's","the 12 \u00b7 Changelog headline in Figma is the designer's","the Overview story has no state captions and wraps its fifth state (field-qa-15, optional)","the agent's trigger vocabulary and the qa-report schema's disagree (field-qa-16)","NVDA and Firefox were not run"]} -->
