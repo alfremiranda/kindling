@@ -1,7 +1,7 @@
 ---
 component: select
 specVersion: 0.2.0
-run: "2026-10-27T22:35:00Z"
+run: "2026-10-27T22:50:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -35,6 +35,10 @@ artifacts:
   - artifacts/keyboard-select-playground.txt
   - artifacts/ax-tree-all-stories.json
   - artifacts/browser-battery-select.txt
+  - artifacts/select-overview-measurements.txt
+  - artifacts/mutation-select-run3.txt
+  - artifacts/visual-overview-light-320.png
+  - artifacts/visual-overview-dark-320.png
 findings:
   - id: select-qa-1
     type: improvement
@@ -76,7 +80,7 @@ findings:
     source: "W13-W14 Code Connect dry-run"
     observed: "select.figma.ts is a v2 template (Label to label, Size to sm/md/lg, State deliberately unmapped) with four Select cases in the drift test, green locally; `figma connect parse` runs in the CI figma job, and Dev Mode rendering is not verifiable on this plan."
     expected: "Code Connect Tier 1 passes for Select in CI."
-    fix: "Confirm on the CI run for this commit; a Dev/Full seat is needed to see the snippet in Dev Mode."
+    fix: "Tier 1 RESOLVED: the CI job 'figma · Code Connect parse + drift' is green for 96007ad (run 40596017997, re-run 3 of component-qa). Dev Mode rendering of the snippet still needs a Dev/Full seat and is not verifiable on this plan."
   - id: select-qa-6
     type: improvement
     category: drift
@@ -91,26 +95,26 @@ findings:
     category: ac
     source: "12 C16 · select-bld-1 · 05 R18"
     where: { story: Overview, mode: light, device: desktop, file: "packages/core/src/select/select.stories.ts" }
-    observed: "select.stories.ts was not touched by d3886e7, so Overview still draws 6 cells per size (default, hover, focus, filled, disabled, error: 18 ds-select, read from the DOM in both modes) against the 30 cells of the spec matrix (3 sizes x 5 states x has-value false / true). Missing: hover, focus and error with a value, a disabled with no value, and nothing shows hover on a filled select at all (Hover story and Overview hover are both empty). The cells carry no captions, so in the PNGs the hover cell cannot be told from the default one except by its darker border, and 'filled' from 'hover' by the text. select-bld-1 (status: changed) names Overview and lists state x has-value x mode. Same shape as input-qa-1, which Input fixed in d17958b; there Overview now has 33 captioned cells."
+    observed: "First run: select.stories.ts was not touched by d3886e7, so Overview still draws 6 cells per size (default, hover, focus, filled, disabled, error: 18 ds-select, read from the DOM in both modes) against the 30 cells of the spec matrix (3 sizes x 5 states x has-value false / true). Missing: hover, focus and error with a value, a disabled with no value, and nothing shows hover on a filled select at all (Hover story and Overview hover are both empty). The cells carry no captions, so in the PNGs the hover cell cannot be told from the default one except by its darker border, and 'filled' from 'hover' by the text. select-bld-1 (status: changed) names Overview and lists state x has-value x mode. Same shape as input-qa-1, which Input fixed in d17958b; there Overview now has 33 captioned cells. Re-run on 96007ad: RESOLVED, judged from the real PNGs (all nine, plus my own 320 px captures) and from the DOM. Overview now has 30 figure cells with a figcaption in both modes (10 a size, in the order default, default · has value, hover, hover · has value, focus, focus · has value, error, error · has value, disabled, disabled · has value), 30 ds-select, 30 distinct accessible names ('Country, sm hover · has value' and so on), 30 focusable named nodes and 30 Tab stops, 6 exposed as invalid (the error cells) and no more. Each cell's computed border equals its token in both modes (0 mismatches of 30 per mode: default, filled, hover, focus, error, disabled), and 'has value' cells carry value br, the others none. Hover with a value and focus with a value, which did not exist, are drawn and correct; the disabled empty cell is drawn. Layout: 4 columns at 1440 (rows of four, the last row two), 2 at 834, 1 at 390 and at 320; 0 px horizontal overflow at 320, 390, 834 and 1440 in both modes; 0 overlapping cells; the focus ring is not clipped at the left edge (artifacts/select-overview-measurements.txt, visual-overview-light-320.png, visual-overview-dark-320.png)."
     expected: "C16: Overview renders every matrix cell in both modes; select-bld-1 lists has-value in its given. 30 cells per mode, each readable without its caption (compare input-qa-12)."
     repro: "Storybook › Atoms/Select › Overview; count ds-select (18) against select.spec.json matrix (30, 15 with booleans: [has-value])."
-    fix: "Add a has-value twin of every state in Overview (hover and focus forced, error with a value, disabled with and without), captioned like Input's, with a placeholder text that differs from the chosen value. Add Hover with a value to the story plan or draw it only in Overview."
+    fix: "Resolved in 96007ad. Not asked for and not needed: a separate Hover-with-value story; Overview draws it."
     ac: [select-bld-1]
   - id: select-qa-8
     type: improvement
     category: ac
     source: "08 Q13 · select.spec.json stateModel.precedence[1] (has-value AND hover renders hover)"
     where: { file: "apps/storybook/scripts/verify-select-browser.mjs" }
-    observed: "The new precedence row (has-value AND hover renders hover) holds in the browser: I measured a real mouse hover on a filled md select, border rgb(66, 69, 74) before and rgb(46, 49, 52) during in light (rgb(226, 229, 232) to rgb(240, 242, 243) in dark), both equal to select/border/hover, and the same for focus, error and disabled on a filled select (artifacts/select-computed-measurements.txt). But no check in the battery or the unit suite asserts it. The battery's hover check runs on an empty select and its filled cells are read at rest; select-bld-1 and select-int-3 assert the filled rule as source text only. The outcome depends on source order (select.is-filled and select:hover have the same specificity and hover comes second, ds-select.ts:165-173), which is what the comment says and what nothing tests. Read, not mutated: a swap of the two blocks would pass both suites."
+    observed: "First run: the new precedence row (has-value AND hover renders hover) holds in the browser: I measured a real mouse hover on a filled md select, border rgb(66, 69, 74) before and rgb(46, 49, 52) during in light (rgb(226, 229, 232) to rgb(240, 242, 243) in dark), both equal to select/border/hover, and the same for focus, error and disabled on a filled select (artifacts/select-computed-measurements.txt). But no check in the battery or the unit suite asserts it. The battery's hover check runs on an empty select and its filled cells are read at rest; select-bld-1 and select-int-3 assert the filled rule as source text only. The outcome depends on source order (select.is-filled and select:hover have the same specificity and hover comes second, ds-select.ts:165-173), which is what the comment says and what nothing tests. Read, not mutated: a swap of the two blocks would pass both suites. Re-run on 96007ad: RESOLVED, and mutation-tested. The battery now has one check per mode (verify-select-browser.mjs, 'has-value precedence: filled at rest, hover over it, error stays under hover, disabled stays under hover, focus beats filled') with a real mouse and a real Tab: light rest rgb(66, 69, 74), hover rgb(46, 49, 52), error rgb(169, 19, 31), disabled rgb(173, 177, 184), focus rgb(17, 90, 169); dark rest rgb(226, 229, 232), hover rgb(240, 242, 243), error rgb(254, 191, 185), disabled rgb(98, 102, 108), focus rgb(179, 212, 255); each equal to the token read from the page. Mutation: swapping the select.is-filled and select:hover blocks in a copy of the built bundle fails both modes of that check (hover stays rgb(66, 69, 74) / rgb(226, 229, 232); battery 58/60). CORRECTION to my first run: I wrote that a swap would pass both suites. It would not pass the unit suite: select.test.ts:467-471 ('source order is precedence', present since a00fd3d) fails on a swap, which I confirmed on a scratch copy of packages/core (1 failed, 140 passed). What was missing was the rendered check, which now exists (artifacts/mutation-select-run3.txt)."
     expected: "Each row of stateModel.precedence has a check that fails when it breaks (08 Q13)."
-    fix: "In the battery: on a filled select, real hover equals select/border/hover, Tab focus equals select/border/focus, error equals select/border/error, disabled equals select/border/disabled, in both modes. Add a unit assertion that the select.is-filled rule precedes select:hover in static styles."
+    fix: "Resolved in 96007ad (battery check, both modes). The unit assertion on rule order already existed."
     ac: [select-int-3]
   - id: select-qa-9
     type: improvement
     category: visual
     source: "judgement · same as input-qa-3 · builder's note in spec precedence"
     where: { story: Filled, mode: dark, device: desktop }
-    observed: "Open, designer's call. Hover border (foreground/default) against the filled border (border/emphasis), from computed colours of the rendered controls: 1.36:1 in light (rgb(46, 49, 52) on rgb(66, 69, 74)) and 1.13:1 in dark (rgb(240, 242, 243) on rgb(226, 229, 232)). Both borders against the page: filled 9.21:1 / 13.03:1, hover 12.52:1 / 14.67:1, so no success criterion is at stake. In the dark Overview the hover and filled cells cannot be told apart by eye (artifacts/visual-filled-vs-empty-dark.png); in light the step is a hairline. The same pair makes the new empty-versus-filled step small too: filled against default border is 1.99:1 light, 1.70:1 dark, with the text colour doing most of the work. Select and Input share the tokens, so one decision covers both."
+    observed: "Open, designer's call. Hover border (foreground/default) against the filled border (border/emphasis), from computed colours of the rendered controls: 1.36:1 in light (rgb(46, 49, 52) on rgb(66, 69, 74)) and 1.13:1 in dark (rgb(240, 242, 243) on rgb(226, 229, 232)). Both borders against the page: filled 9.21:1 / 13.03:1, hover 12.52:1 / 14.67:1, so no success criterion is at stake. In the dark Overview the hover and filled cells cannot be told apart by eye (artifacts/visual-filled-vs-empty-dark.png); in light the step is a hairline. The same pair makes the new empty-versus-filled step small too: filled against default border is 1.99:1 light, 1.70:1 dark, with the text colour doing most of the work. Select and Input share the tokens, so one decision covers both. Re-run on 96007ad, still open: the Overview now draws hover with a value next to default with a value, captioned (artifacts/visual-overview-dark-desktop.png, 2nd and 4th cells of each row): in light the step is a hairline, in dark I cannot tell the two borders apart by eye; the captions are now what tells them apart."
     expected: "A hover state a user can perceive on a filled control in both modes."
     fix: "Designer: accept it, or make border/emphasis one step weaker than foreground/default in dark, or add a second hover cue (a fill step). Not a code change until decided."
   - id: select-qa-10
@@ -118,9 +122,9 @@ findings:
     category: ac
     source: "select-bld-8 · 08 Q13"
     where: { file: "packages/core/src/select/select.test.ts" }
-    observed: "select-bld-8 is asserted against the source text of the stylesheet (the custom properties and the three font declarations) and the spec's bindings; no Chromium check reads the computed font. I measured it: at sm the inner select is Inter 14px / 20px line height / weight 400, at md and lg 16px / 24px / 400, each equal to a reference element carrying .ds-type-body-sm or .ds-type-body-md (family, weight, size, line height and letter spacing all equal), and the option elements inherit the same font; min-height stays the token (32 / 40 / 48; rendered height 32 / 40 / 48, with and without a value; clientHeight 30 / 38 / 46 equals scrollHeight, so no clipping). At 200 % text size (root 32 px) the controls grow with the text (sm 42, md 50, lg 50 px) and nothing clips (artifacts/visual-text-zoom-200.png). The battery's size check (sizes, padding, chevron) still passes with the new line height, as it should."
+    observed: "First run: select-bld-8 is asserted against the source text of the stylesheet (the custom properties and the three font declarations) and the spec's bindings; no Chromium check reads the computed font. I measured it: at sm the inner select is Inter 14px / 20px line height / weight 400, at md and lg 16px / 24px / 400, each equal to a reference element carrying .ds-type-body-sm or .ds-type-body-md (family, weight, size, line height and letter spacing all equal), and the option elements inherit the same font; min-height stays the token (32 / 40 / 48; rendered height 32 / 40 / 48, with and without a value; clientHeight 30 / 38 / 46 equals scrollHeight, so no clipping). At 200 % text size (root 32 px) the controls grow with the text (sm 42, md 50, lg 50 px) and nothing clips (artifacts/visual-text-zoom-200.png). The battery's size check (sizes, padding, chevron) still passes with the new line height, as it should. Re-run on 96007ad: RESOLVED, and mutation-tested. The battery now has 'the value text is typography/body/sm at sm and body/md at md and lg (computed font-size, line-height, weight)', reading the token values from the page: sm 14px/20px/400, md and lg 16px/24px/400. Mutation: pointing the select typography at label/md in a copy of the built bundle fails it ('s: 14px/17px/500 want 14/20/400 | m: 14px/17px/500 want 16/24/400 | l: ...'; battery 59/60); the unit suite also fails that mutation on a scratch copy (2 failed, 139 passed). The check does not assert the rendered height against size/component/*; the existing size check does (heights 32 / 40 / 48), which is enough."
     expected: "A criterion about how the text renders is asserted on the rendered text."
-    fix: "Add to the battery: computed font-size, weight and line-height of the inner select at sm, md, lg equal the body-sm / body-md token values, and the rendered height still equals size/component/*."
+    fix: "Resolved in 96007ad (battery check)."
     ac: [select-bld-8]
   - id: select-qa-11
     type: improvement
@@ -135,15 +139,93 @@ findings:
     category: drift
     source: "AGENTS R3 / 12 C34 · select-log-8 (spec edited without a recorded Read)"
     where: { file: "packages/core/src/select/select.spec.json" }
-    observed: "Not verifiable from this session (no Figma tools): the spec's 30 matrix ids (15 new 314:xxxx ids for the has-value cells) were not checked against component set 214:1255. figma.readAt is 2026-10-27T21:00:00Z, a round time, and figma/code-connect/figma-properties.json is dated 2026-10-27 with no time, so drift by date is indeterminate; that recording does list Has value false / true and the five State options the spec states, and the 30 ids are distinct (30 cells, 15 with booleans). select-log-8 does not say whether Read was run or the spec was edited by hand. Separately, behavior[0] still says the options 'are projected', which select-qa-1 settled as mirrored (the bus ruling says the text is fixed at the next Read pass)."
+    observed: "Re-run on 96007ad: the wording half is RESOLVED (behavior[0] now reads 'options are mirrored into it and kept in sync, not re-implemented'; spec still validates). Still open, and now in the other direction: that line was edited in the spec by hand, so select.spec.json again differs from the Figma 08 · Spec block (which I cannot read from here) until the block is changed to match or the next Read regenerates the spec; figma.readAt was not moved, which is correct for a hand edit. First run, unchanged: not verifiable from this session (no Figma tools): the spec's 30 matrix ids (15 new 314:xxxx ids for the has-value cells) were not checked against component set 214:1255. figma.readAt is 2026-10-27T21:00:00Z, a round time, and figma/code-connect/figma-properties.json is dated 2026-10-27 with no time, so drift by date is indeterminate; that recording does list Has value false / true and the five State options the spec states, and the 30 ids are distinct (30 cells, 15 with booleans). select-log-8 does not say whether Read was run or the spec was edited by hand. Separately, behavior[0] still said the options 'are projected' (now fixed, above)."
     expected: "The spec is a parse of the Figma 08 · Spec block, not a hand edit (08 Q2 / 12 C34); behavior[0] describes the mechanism used."
     fix: "At the next Read pass of Select (the Cowork re-audit of the handoff is announced in the bus) regenerate the spec from the block and record that it was a Read; the projected wording goes with it."
-    drift: { kind: screen, figma: "214:1255 · Select component set, 30 variants", code: "packages/core/src/select/select.spec.json", proposed: "Regenerate select.spec.json from the Figma 08 · Spec block at the next Read pass.", breaking: false }
+    drift: { kind: screen, figma: "214:1255 · Select component set, 30 variants", code: "packages/core/src/select/select.spec.json", proposed: "Regenerate select.spec.json from the Figma 08 · Spec block at the next Read pass, and change behavior[0] in the block to the mirrored wording so Figma and code agree.", breaking: false }
+  - id: select-qa-13
+    type: improvement
+    category: rule
+    source: "AGENTS R23"
+    where: { file: ".changeset" }
+    observed: "96007ad changes files under packages/core (select.stories.ts, select.spec.json, input.stories.ts, two CHANGELOG.md files, two qa.md files) and adds no changeset; select-log-10 does not say why. The pending changeset input-component-and-shared-borders.md already names the Select change, and none of these files is in the published bundle (stories and spec are not shipped), so no version bump is lost."
+    expected: "R23: every change to packages/* adds a Changeset, or the mini log records why none is needed."
+    fix: "Add one line to select-log-10 (or a patch changeset for @ds/core) saying the story and spec edits ride on the pending changeset."
 ---
 
 # Select — QA report
 
-## This run — component-qa, 2026-10-27, trigger change, commit 5862e96 (change under test: d3886e7)
+## This run — component-qa, 2026-10-27T22:50Z, trigger change, commit 96007ad (change under test: the fixes for select-qa-7, -8, -10 and the spec wording of -12)
+
+Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. macOS, headless Chromium 153 through Playwright, the Storybook built by `bun run build --force`. `bun run test --force` serves on the fixed port 6007 (free at the time); every other step used its own port (6391 for the built Storybook, 6392 and 6393 for two mutated copies, free ports for the scripts that serve themselves) and the only other http-server on the machine (port 5174) was left alone. All servers of mine are stopped. No speech was produced, VoiceOver was not started, Guidepup setup and macOS settings were not touched. One browser tab was opened on the live site and closed.
+
+**Verdict: pass-with-improvements.** The three fixes do what they say and each new battery check fails when it should. select-qa-7 (Overview), -8 (precedence in the browser) and -10 (computed font) are **resolved**; select-qa-5 (Code Connect Tier 1 on CI) is resolved. Open, none of them bugs: -1 to -4 and -6 (unchanged), -9 and -11 (designer calls), -12 (the Figma-id check, and now a spec line edited by hand), -13 (new, R23: no changeset). No blocker, no major, no minor bug. One correction to my own first run is recorded under select-qa-8.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass |
+| 2 Accessibility tree and behaviour (Chromium) | pass |
+| 3 Visual matrix, zoom, reflow, reduced motion | pass |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (held for the designer) |
+| 5 Live site smoke | pass (storybook-deploy for 96007ad is green; Chrome tools present) |
+
+### 1 Static — pass
+
+- `bun run typecheck --force` 12/12, `bun run build --force` 6/6, `bun run test --force` 12/12 (1 m 53 s): `@ds/core` 502 tests, figma drift 34, motion 15, docs-kit 24, tokens 0 failures; Storybook test-runner 74/74, story runtime 80 entries 0 failures, Button 85/85, **Select 60/60** (was 57: the two new checks, one of them per mode), Field 57/57, Input 49/49, screen-reader matcher 17/17. `cd packages/core && bunx vitest run src/select`: **141/141** (unchanged: the diff adds no unit test). The Select battery log is `artifacts/browser-battery-select.txt`.
+- CI for 96007ad (run 40596017997): all five jobs green, including `figma · Code Connect parse + drift`, so Tier 1 for Select is confirmed on CI (select-qa-5). `storybook-deploy` 40596018038 is green.
+- Schemas (Ajv 2020-12 with formats): `select.spec.json`, `select.ac.md` (counts 49 / 37 / 12 equal the list; every story named exists in the build; ids equal `acOutline`), the front matter of this file, all ten mini-log entries `select-log-1` to `select-log-10` (plus the one I add), and the Field, Button and Input reports validate.
+- Diff read in full: `select.stories.ts` (STATES now 10 entries with a shared `V = { value: 'br' }`, a `<figure>` and `<figcaption>` per cell, grid `repeat(auto-fit, minmax(min(280px, 100%), 1fr))`), `verify-select-browser.mjs` (+38 lines, two checks), `select.spec.json` (behavior[0], one line), `input.stories.ts` (the same column minimum). `ds-select.ts` is not in the diff. No colour literal or raw pixel value in the story beyond the caption's `12px` font size, which was already there.
+- Spec against Figma: **not verifiable here (no Figma tools)**, see select-qa-12. By date, indeterminate as before (`figma.readAt` 2026-10-27T21:00:00Z against a recording dated 2026-10-27). The spec was edited by hand in one line (behavior[0]); `readAt` was correctly left alone.
+- R23: no changeset in this commit (select-qa-13, improvement).
+
+### 2 Accessibility tree and behaviour — pass
+
+- **Full-tree sweep of my own** (`artifacts/ax-tree-all-stories.json`): the 11 Select stories and the 11 Field stories (each slots a real `ds-select`), light and dark, **44 of 44 clean**. (My first-run note said 12 Field stories and 46; the built index holds 11, so that was a miscount, not a story that disappeared.) The whole tree from the root via CDP `Accessibility.getFullAXTree` and the `lib/ax-tree.mjs` rules, plus a real Tab walk: focusable named nodes equal the Tab stops equal the controls (1 per single-control story, 2 in the two Form Submit stories, **30 in Select Overview**, 15 in Field Overview); no ancestor repeats a name or description; no unnamed focusable node; no `aria-*` on any `ds-select` or `ds-field` host; `invalid` only on the combobox and only where a story sets it (Select Error 1, Select Overview 6 = the six error cells, Field Error 1, Field Overview 3); Tab leaves the page after the last control, no trap. The 30 Overview names are distinct and say what the cell is ('Country, sm hover · has value').
+- **axe**, my own run scoped to `#storybook-root` with real layout and contrast: 0 violations on all 44; the battery's own pass (11 Select stories x 2 themes) also 0.
+- **Battery 60/60** including the two new checks, console clean. Highlights beyond the previous run: precedence per mode with a real mouse and a real Tab (select-qa-8) and the computed font per size (select-qa-10), both read from the tokens on the page, not hard-coded.
+- **Mutation of the new assertions** (`artifacts/mutation-select-run3.txt`; the mutations were applied to copies of the built Storybook and to a scratch copy of `packages/core`, never to the repository):
+  - *M1, swap the `select.is-filled` and `select:hover` rules.* Battery 58/60: the precedence check fails in light (hover stays rgb(66, 69, 74), the filled border, instead of rgb(46, 49, 52)) and in dark (rgb(226, 229, 232) instead of rgb(240, 242, 243)). The unit suite fails it too (`source order is precedence`, 1 failed of 141) — which I had said it would not (see select-qa-8).
+  - *M2, select typography back to `label/md`.* Battery 59/60: `s: 14px/17px/500 want 14/20/400 | m: 14px/17px/500 want 16/24/400 | l: 14px/17px/500 want 16/24/400`. Unit suite: 2 failed of 141.
+  - Both assertions fail when they should, and the unmutated build passes.
+- **Computed measurements re-run** (`artifacts/select-computed-measurements.txt`): unchanged from the first run, as it should be with no component change (empty `select/border/default`, filled `select/border/filled`, real hover = `select/border/hover`, Tab focus = `select/border/focus` with a 3px ring, error and disabled keep their borders under hover; sm Inter 14/20/400, md and lg 16/24/400, equal to the `.ds-type-body-*` classes; heights 32 / 40 / 48 with and without a value; contrast hover against filled 1.36:1 light and 1.13:1 dark, which is select-qa-9).
+- **Keyboard** (`artifacts/keyboard-select-playground.txt`, both modes): same sequence and results as the first run. Tab lands on the inner select with `:focus-visible` and the focus border; type-ahead `c` selects Canada, once, and the colour and border switch to the filled ones on leaving; Space, Alt+ArrowDown and Enter as a plain select does; Tab leaves, no trap. ArrowUp, ArrowDown, Home and End leave the value alone from a closed select in headless Chromium on macOS, as on a bare select. Escape is still the manual pass (select-qa-4).
+
+### 3 Visual matrix, zoom and reflow — pass
+
+`node apps/storybook/scripts/verify-visual.mjs select`: 9/9 clear, 0 px horizontal overflow, no running animation under reduced motion. I looked at all nine images, at my own 320 px captures of Overview (`visual-overview-light-320.png`, `-dark-320.png`) and at `artifacts/select-overview-measurements.txt` (DOM measurements at 320, 390, 834 and 1440, both modes).
+
+- **Overview desktop 1440, light and dark.** Three sections (sm, md, lg), ten captioned cells each, four columns with the last row two cells (error with a value ends row two, the two disabled cells are alone on row three). Pairs stay in reading order: default and default · has value, hover and hover · has value, focus pair, error pair, disabled pair. Everything is legible; the captions are small (12px) and grey but readable; the placeholder 'Choose a country' and the value 'Brazil' differ, so empty against filled is clear. Focus rings are drawn whole with their gap (pale blue in dark), error is red (pale red in dark), disabled is a muted fill with dimmed text and chevron. Nothing is clipped, nothing overlaps (0 overlapping cells in the DOM check).
+- **Border per cell, measured** (not just seen): 30 of 30 computed borders equal their token in light and in dark, and each cell's has-value matches its caption. In dark the empty default and the empty hover are separable (grey against near-white), but hover with a value cannot be told from default with a value by eye (select-qa-9, unchanged, designer call).
+- **Tablet 834**: two columns of five, no clipping. **Mobile 390**: one column of ten per size, ring not clipped at the page edge, chevron at the inset. **320 px**: one column, the control and its ring fit (left margin 44 px, right 44 px), 0 px overflow, the previous 4 px overflow is gone (column minimum `min(280px, 100%)`).
+- `visual-playground-320.png`: label and 240px control fit. `visual-playground-zoom200.png` (640px at 2x): scaled together, nothing clipped. `visual-overview-reduced-motion.png`: identical to the default capture.
+- Anti-"AI look" (01 §4): 0 hits. Captions are plain text, no gradients, glass or glow, no decoration added.
+- Not tested: text spacing (SC 1.4.12), a real 400 % zoom, `forced-colors`.
+
+### 5 Live site smoke — pass
+
+`storybook-deploy` for 96007ad is green (run 40596018038). In a new tab, `https://alfremiranda.github.io/kindling/iframe.html?viewMode=story&id=atoms-select--overview`, read through `javascript_tool`: 30 `figure` cells and 30 `ds-select`, the computed border of each equals its token (0 mismatches of 30; default rgb(109, 114, 121), filled rgb(66, 69, 74), hover rgb(46, 49, 52), focus rgb(17, 90, 169), error rgb(169, 19, 31), disabled rgb(173, 177, 184)), value-text font sm 14px/20px/400 and md and lg 16px/24px/400, no horizontal scroll at the browser's width (1480). On `atoms-select--filled`, a real Tab key: focus on `DS-SELECT` then `SELECT`, `:focus-visible` true, border rgb(17, 90, 169) equals the focus token, 3px solid outline, accessible name 'Country', no `aria-invalid`, no `aria-*` on the host. Read-only use of the Chrome tools: no form submitted, nothing outside the site opened. The tab was closed.
+
+### Layers not run
+
+- **Screen reader (VoiceOver, Guidepup): not run (held for the designer).** `verify-sr.mjs` was not started. The diff touches no markup or ARIA (stories, a battery, one spec line), and the Select-in-Field path is covered by Field's three scenarios, which stay as they were.
+- Firefox, WebKit, NVDA: not run (platform).
+
+### Manual — left for the designer
+
+- **screen-reader**: the held layer; Playground and Field in error, both modes.
+- **visual-matrix**: the nine PNGs plus the two 320 px Overview captures are in `artifacts/`. The matrix is now complete (30 cells, captioned): accept it, with select-qa-9 in mind (hover with a value against default with a value in dark).
+- **keyboard-review**: Escape closing the open list, and the arrow keys changing the value inside the native popup (select-qa-4).
+
+### Not checked
+
+The 30 Figma variant ids against component set 214:1255 and the Figma 08 · Spec block's behavior[0] wording (no Figma tools); Code Connect Tier 2 and Dev Mode; the React wrapper at runtime; Firefox and Safari rendering; text spacing and forced-colors; VoiceOver and NVDA; the unit suite was mutation-tested only for the two mutations above.
+
+---
+
+
+---
+
+## Previous run — component-qa, 2026-10-27T22:35Z, trigger change, commit 5862e96 (change under test: d3886e7)
 
 Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. macOS, headless Chromium 153 through Playwright, the Storybook built by `bun run build --force` and served locally. `bun run test --force` serves on the fixed port 6007 (free at the time); every other step used its own free port. No speech was produced, VoiceOver was not started, Guidepup setup and macOS settings were not touched.
 
@@ -157,7 +239,7 @@ Independent of the builder; nothing in the component, stories, tests, specs, tok
 | 4 Screen reader (VoiceOver, Guidepup) | not run (held for the designer) |
 | 5 Live site smoke | not run (commit not deployed: local, `origin/main` is `99cebcd`; the Chrome tools are present) |
 
-### 1 Static — pass
+#### 1 Static — pass
 
 - `bun run typecheck --force` 12/12, `bun run build --force` 6/6, `bun run test --force` 12/12: `@ds/core` 502 tests, figma drift 34, tokens, motion and docs-kit green; Storybook test-runner 74/74, story runtime 80 entries 0 failures, Button 85/85, **Select 57/57** (was 55), Field 57/57, Input 49/49, screen-reader matcher 17/17. `cd packages/core && bunx vitest run src/select`: **141/141** (was 117). The Select battery log is `artifacts/browser-battery-select.txt`.
 - Schemas (Ajv 2020-12 with formats, run from outside the repo): `select.spec.json`, `select.ac.md` (counts 49 / 37 / 12 equal the list), the new front matter of this file, all eight mini-log entries (`select-log-1` to `select-log-8`, plus the one I add) and the Field, Button and Input reports validate.
@@ -165,7 +247,7 @@ Independent of the builder; nothing in the component, stories, tests, specs, tok
 - Spec against Figma: **not verifiable here (no Figma tools)**, see select-qa-12. What I could check: the 30 matrix ids are distinct, 15 carry `booleans: [has-value]`, and `figma/code-connect/figma-properties.json` records the Select properties as Size x 3, State x 5 and Has value false / true, equal to the spec. `figma.readAt` (2026-10-27T21:00:00Z) against the recording (2026-10-27, no time): indeterminate.
 - Code Connect Tier 1: `figma connect parse` finds Select (`select.figma.ts` to `packages/react/src/Select/Select.tsx`, Size mapped, State and Has value deliberately unmapped); drift test passes. Tier 2 needs a token and seat: not run.
 
-### 2 Accessibility tree and behaviour — pass
+#### 2 Accessibility tree and behaviour — pass
 
 - **Full-tree sweep of my own** (`artifacts/ax-tree-all-stories.json`): the 11 Select stories and the 12 Field stories (each slots a real `ds-select`), light and dark, 46 of 46 clean. The whole tree from the root via CDP `Accessibility.getFullAXTree` and the `lib/ax-tree.mjs` rules, plus a real Tab walk: focusable named nodes equal the Tab stops equal the controls (1 per single-control story, 2 in the two Form Submit stories, 18 in Select Overview, 15 in Field Overview); no ancestor repeats a name or description; no unnamed focusable node; no `aria-*` on any `ds-select` host (and none on `ds-field`); `invalid` appears only on the combobox and only where a story sets it (Error 1, Overview 3 = the error cells, Field Error 1, Field Overview 3), never in Required, Form Submit or any story that is not in error; Tab leaves the page after the last control, no trap.
 - **axe**, my own run scoped to `#storybook-root` with real layout and contrast: 0 violations on all 23 stories in both modes; the battery's own pass (11 Select stories x 2 themes) also 0. (Unscoped, axe reports landmark, heading and region rules on the Storybook iframe page itself, which is not the component.)
@@ -178,7 +260,7 @@ Independent of the builder; nothing in the component, stories, tests, specs, tok
 - **Keyboard** (`artifacts/keyboard-select-playground.txt`, both modes): Tab lands on the inner select with `:focus-visible` and the focus border; type-ahead (`c`) selects Canada, fires `ds-change` once and switches the text colour and, on leaving, the border to filled; Space opens the native list; Tab closes it and leaves; Alt+ArrowDown and Enter on a focused select behave as the platform does; Tab again leaves, no trap. On macOS, headless Chromium opens the popup on ArrowDown and does not change the value from a closed select; the same sequence on a bare `<select>` beside it gives identical results, so ArrowUp, ArrowDown, Home and End are at parity with a plain select but their effect on the value cannot be confirmed headless. Escape is left for the manual pass (select-qa-4).
 - Console: no errors or page errors during the battery.
 
-### 3 Visual matrix, zoom and reflow — pass, one minor finding
+#### 3 Visual matrix, zoom and reflow — pass, one minor finding
 
 `node apps/storybook/scripts/verify-visual.mjs select`: 9/9 clear, 0 px horizontal overflow, no running animation under reduced motion. I looked at all nine images and at my own filled-versus-empty and text-zoom captures.
 
@@ -189,25 +271,25 @@ Independent of the builder; nothing in the component, stories, tests, specs, tok
 - Anti-"AI look" (01 §4): 0 hits. No gradients, glass or glow; radius is the control role; hover is a token border change with no transform.
 - Not tested: text spacing (SC 1.4.12), a real 400 % zoom, `forced-colors`.
 
-## Layers not run
+### Layers not run
 
 - **Screen reader (VoiceOver, Guidepup): not run (held for the designer).** `verify-sr.mjs` was not started. Select's scenarios (Field's Required, Form Submit and Form Submit Fallback cover the Select-in-Field path) are unchanged by this diff, which touches no markup or ARIA.
 - **Live site smoke: not run (commit not deployed).** The Chrome tools are present, but 5862e96 and d3886e7 are local and the deployed Storybook does not carry the change.
 - Firefox, WebKit, NVDA: not run (platform).
 
-## Manual — left for the designer
+### Manual — left for the designer
 
 - **screen-reader**: the held layer; Playground and Field in error, both modes.
 - **visual-matrix**: the nine PNGs are in `artifacts/`. Accept after select-qa-7 is fixed (the matrix is incomplete) and with select-qa-9 in mind.
 - **keyboard-review**: Escape closing the open list, and the arrow keys changing the value inside the native popup (select-qa-4).
 
-## Not checked
+### Not checked
 
 The 30 Figma variant ids against component set 214:1255 (no Figma tools); Code Connect Tier 2; the React wrapper at runtime; Firefox and Safari rendering; text spacing and `forced-colors`; mutation testing of the new assertions (select-qa-8 and select-qa-10 are by reading, not by mutation, because I do not edit the component); the hover-on-filled cell in Storybook (it does not exist, select-qa-7), measured on my own fixture instead.
 
 ---
 
-## Previous run — component-qa, 2026-09-21T16:05Z, trigger build
+## Earlier run — component-qa, 2026-09-21T16:05Z, trigger build
 
 Kept as recorded: verdict pass-with-improvements, 117/117 tests, findings select-qa-1 to select-qa-6 (all still listed in the front matter above; qa-1 and qa-2 were accepted in the bus (to-code, Select build review), qa-4 stays manual, and qa-3, qa-5 and qa-6 were not re-examined by this run beyond the Code Connect parse). Headings are demoted one level.
 
