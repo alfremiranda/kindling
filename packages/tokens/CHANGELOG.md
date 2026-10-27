@@ -1,5 +1,16 @@
 # @ds/tokens
 
+## 0.3.0
+
+### Minor Changes
+
+- 999d30b: New `ds-input` (React `Input`): a styled native text input in three sizes with `type`, `name`, `autocomplete`, `placeholder`, `value`, `required`, `disabled`, `readonly` and `invalid`, a decorative `leading` slot, and a clear button that shows while there is a value. It fires `ds-input`, `ds-change` and `ds-clear`, is form-associated (Enter submits the form the way a native input does, through the default button and after `ds-change`; a required empty value and a mistyped email block it; the browser's number spin buttons are hidden) and `ds-field` wires it like `ds-select`. Tokens: `color/border/emphasis` (semantic), 15 `input/*`, `select/border/filled`, 17 `textarea/*` and 2 `field/counter/*` (not used by any component yet), and `select/border/hover` and `select/border/disabled` now alias `color/foreground/default` and `color/foreground/disabled`. `ds-select` follows: the border is `select/border/filled` once a value is chosen, and the value text is `typography/body/sm` at sm and `typography/body/md` at md and lg.
+- 02d767c: Add the five `field/*` component tokens synced from Figma: `field/label/foreground`, `field/required/foreground`, `field/helper/foreground`, `field/error/foreground` and `field/error/icon`. Each aliases a Semantic colour, so it resolves in both modes (the label and helper text clear 4.5:1 on `color/background/default` in light and dark). They are the colour bindings for `ds-field`; nothing existing changed.
+
+### Patch Changes
+
+- 99cebcd: `dist/tokens.css` now declares the light semantic and component values under `[data-theme="light"]`, not only `color-scheme: light`. A light island inside a dark subtree (`<div data-theme="light">` under `[data-theme="dark"]`) used to inherit the dark custom properties and repaint only native controls; it now resolves all 165 mode-sensitive tokens to their light values. The same values stay on `:root`, so nothing changes outside an island. New `verify-theme-island.mjs` in the tokens test chain computes the cascade for light inside dark, dark inside light and each mode alone.
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,5 +1,14 @@
 # @ds/docs-kit
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [999d30b]
+- Updated dependencies [02d767c]
+- Updated dependencies [99cebcd]
+  - @ds/tokens@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
