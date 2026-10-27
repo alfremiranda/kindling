@@ -7,7 +7,7 @@ description: Runs the accessibility and acceptance-criteria checks against a bui
 
 **Trigger:** `QA component <Name>`. Also after **every** component build or fix, before reporting to the bus (CLAUDE.md).
 
-**Do:** invoke the `component-qa` subagent (`.claude/agents/component-qa.md`) with the component's folder name, the trigger (`build` or `fix`) and the commit under test. That file is the contract: it lists the five layers, what the agent may write (the component's `<name>.qa.md`, its `artifacts/`, one mini-log entry) and what it never touches (component source, stories, tests, specs, tokens, CI, kickoff docs). An agent that cannot invoke subagents follows the same layers by hand.
+**Do:** invoke the `component-qa` subagent (`.claude/agents/component-qa.md`) with the component's folder name, the trigger (`build` or `change`) and the commit under test. That file is the contract: it lists the five layers, what the agent may write (the component's `<name>.qa.md`, its `artifacts/`, one mini-log entry) and what it never touches (component source, stories, tests, specs, tokens, CI, kickoff docs). An agent that cannot invoke subagents follows the same layers by hand.
 
 **Read first:** kickoff/08-accessibility-and-qa.md (§5 manual passes, §7 automation map) · kickoff/schemas/qa-report.schema.json · kickoff/12-definition-of-done.md · 01 §4 anti-AI-look list
 

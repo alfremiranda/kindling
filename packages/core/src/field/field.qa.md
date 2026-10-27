@@ -1,7 +1,7 @@
 ---
 component: field
 specVersion: 0.2.0
-run: "2026-10-23T16:32:36Z"
+run: "2026-10-27T21:19:03Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -13,7 +13,7 @@ automated:
   devices: pass
   reducedMotion: pass
   codeConnect: pass
-manual: [visual-matrix, zoom-review]
+manual: [screen-reader, visual-matrix, zoom-review]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 artifacts:
   - packages/core/src/field/artifacts/visual-overview-light-desktop.png
@@ -153,18 +153,26 @@ findings:
     type: improvement
     category: visual
     source: "judgement · Overview story"
-    observed: "Looked at all nine matrix PNGs. Nothing is clipped, overlapped or cut off, no horizontal scroll at any width, the focus ring (3 px, outside the border, nothing clips it: the field has overflow visible) is whole in light and dark on a clean and on an errored select. What I would change in the Overview story: its cells have no state captions, only the size captions sm, md, lg, so default, required, error, without message and disabled are told apart by looking; at 1440 px the grid has four columns and five states, so the disabled cell wraps alone onto a second row in each size; at 834 px two 320 px columns leave a third of the width empty."
+    observed: "RESOLVED at 8d77033, checked on 2026-10-27 from the real rendered PNGs, all nine looked at. Original finding (2026-10-23): the Overview cells had no state captions, the fifth state wrapped alone onto a second row at 1440 px, and at 834 px two 320 px columns left a third of the width empty. Now: every cell has a caption under it (default, required, error, without message, disabled control), legible and not clipped in light and dark; at 1440 px all five states of each size sit in one row (sm, md, lg, three rows, no stranded cell); at 834 px they wrap 3 + 2 on an even grid with no overflow; at 390 px they stack one per row, caption under each; no horizontal overflow at any width (visual: 9/9 clear, 0 px); focus order and the accessibility tree are unchanged (15 focusable named selects, 3 invalid in Overview, none new from the figures)."
     expected: "An Overview a reviewer can read without knowing the order of the states (01 §4: nothing decorative, everything labelled)."
-    fix: "Optional, story only: a small caption under or above each cell (default, required, error, no message, disabled) and a grid that fits five columns or breaks 3 + 2. The component itself is unaffected."
+    fix: "Resolved by the builder in field.stories.ts (figure + figcaption per cell, responsive grid). Nothing further. A residual polish point is field-qa-17."
     where: { story: "Overview", device: desktop, file: "packages/core/src/field/field.stories.ts" }
   - id: field-qa-16
     type: improvement
     category: rule
-    source: "kickoff/schemas/qa-report.schema.json · .claude/agents/component-qa.md"
-    observed: "The agent contract takes the trigger as build or fix, but the qa-report schema's trigger enum is build, change, scheduled, manual. A QA run after a fix cannot write trigger: fix and still validate. This run wrote trigger: change, the nearest value; the mini-log type is fix."
-    expected: "The agent's vocabulary and the schema's agree (08 §6)."
-    fix: "Either the agent says change instead of fix, or the schema's enum gains fix. A kickoff change, so the designer's or the builder's, not QA's."
-    where: { file: "kickoff/schemas/qa-report.schema.json" }
+    source: "kickoff/schemas/qa-report.schema.json · .claude/agents/component-qa.md · .claude/skills/qa-component/SKILL.md"
+    observed: "PARTLY RESOLVED. ec741f7 changed .claude/agents/component-qa.md to the schema's enum (build, change, scheduled, manual), and 08 §6 already says the same. .claude/skills/qa-component/SKILL.md line 10 still tells the caller to pass the trigger as `build` or `fix`, so the skill and the agent it invokes disagree, and `fix` is not valid in the schema. This run used trigger: change as asked."
+    expected: "The agent's, the skill's and the schema's vocabularies agree (08 §6)."
+    fix: "Change line 10 of .claude/skills/qa-component/SKILL.md to `build` or `change`. A skill edit, so the builder's or the designer's, not QA's."
+    where: { file: ".claude/skills/qa-component/SKILL.md" }
+  - id: field-qa-17
+    type: improvement
+    category: visual
+    source: "judgement · Overview story"
+    observed: "In the desktop Overview the state captions do not line up across a row: the 'without message' cell has no message row, so its caption sits directly under the select (y 129 / 304 / 487 px at 1440, against 157 / 332 / 515 px for its four neighbours), and at that height, in the slot where the others show the 14 px helper text, a 12 px caption could be read as the field's message. Seen in packages/core/src/field/artifacts/visual-overview-light-desktop.png and -dark-desktop.png. At tablet and mobile the same cell reads fine because each caption is under its own cell."
+    expected: "One caption baseline per row so the captions read as labels of the cells, not as part of them (01 §4)."
+    fix: "Optional, story only: put the captions above the cells, or let each figure fill its row height and anchor the caption to the bottom (align-self: end), or give the without-message cell a spacer. The component is unaffected."
+    where: { story: "Overview", device: desktop, file: "packages/core/src/field/field.stories.ts" }
 
 ---
 
@@ -172,7 +180,21 @@ findings:
 
 **Verdict: pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
 
-## This run — component-qa, 2026-10-23, trigger fix, commit 9d5908e
+## This run — component-qa, 2026-10-27, trigger change, commit 8d77033
+
+Triggered by the builder's stories-only change to the Overview story (field-qa-15). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. Verdict: **pass-with-improvements**: field-qa-15 is resolved, one new minor improvement (field-qa-17), field-qa-16 only partly resolved, no bug. Layer 4 is not run, held for the designer: VoiceOver was never started and nothing was spoken during this run.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: `bun run typecheck --force` 12/12, `build --force` 6/6, `test --force` 12/12 (Field 77/77, run again on its own; story runtime 65 entries 0 failures; screen-reader matcher 17/17). Spec, ACs, the previous qa.md and all mini-log entries validated against their schemas (ajv 8.20, draft 2020-12, run from outside the repo because the repo has no ajv). Spec ↔ Figma: `figma.readAt` 2026-10-22T21:43:27Z, `figma-properties.json` recordedAt 2026-10-22 (a date only): same day, drift not provable either way; no live Figma read, as last time. |
+| 2 Accessibility tree and behaviour | pass: Field browser battery 57/57 (axe 0 on 11 stories x light and dark, full tree, focus, forms, no console errors), Select 57/57, Button 85/85, story runtime 65/0. My own sweep, 11 stories x 2 themes, full tree from the root, plus real Tab presses: no ancestor repeats a name or description, no second named node for a control, no named figure or group from the new captions, one invalid node in Error and three in Overview (its three error cells), none in any other story; Overview exposes 15 focusable named selects and Tab walks them in DOM order, disabled ones included (R8). Written to `artifacts/ax-tree-all-stories.json` (the file was replaced). |
+| 3 Visual matrix, zoom, reflow | pass: `qa:visual field` 9/9 clear, 0 px overflow everywhere, no running animation under reduced motion. I looked at all nine PNGs: field-qa-15 is resolved (captions under every cell, five states in one row at 1440, 3 + 2 at 834, one column at 390, nothing clipped, no overflow); one polish point, field-qa-17. The zoom image is still the 640 px at 2x equivalent, not a real browser zoom. |
+| 4 Screen reader (VoiceOver, Guidepup) | **not run (held for the designer).** `verify-sr.mjs field --dry-run` exit 0: the scenario file is well formed and the three stories exist (Safari and Chrome x required, form-submit, form-submit-fallback). No log, no `sr-*.txt`. The Overview change does not touch any story a scenario uses. |
+| 5 Live site smoke (Claude in Chrome) | **not run (commit not deployed).** The tools are present, but `git status` shows main 3 commits ahead of origin/main and the last storybook-deploy run is for 0dfb212 (2026-10-23), so the live site still serves the old Overview. Nothing was pushed by QA. Re-run after the push once storybook-deploy for 8d77033 is green. |
+
+Needs the designer: the visual matrix acceptance for tablet and mobile (the six PNGs are fresh), the real 200 % zoom, and the held VoiceOver run. Artifacts are git-ignored (`packages/core/src/*/artifacts/`), so the PNGs live on this machine only.
+
+## Previous run — component-qa, 2026-10-23, trigger change, commit 9d5908e
 
 Run by the build agent's stand-in for `component-qa` (the agent type is not registered in the session, so a general agent followed `.claude/agents/component-qa.md` literally; it is the first run of the agent and of the harness). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. Verdict: **pass-with-improvements**, two new minor improvements (field-qa-15, field-qa-16), no bug.
 
@@ -208,9 +230,11 @@ Run by the build agent's stand-in for `component-qa` (the agent type is not regi
 ## Manual — left for the designer
 
 - **screen-reader — gate closed on evidence, not re-heard; the Guidepup run is not done.** The automated VoiceOver layer (`verify-sr.mjs field`, Safari then Chrome) was held on 2026-10-23: it speaks aloud and takes the screen, and its expectations are uncalibrated, so it waits for the designer to be present and say go. Listed as manual for this run. Safari + VoiceOver on 2026-10-20 (the designer's own captions) and the live site in Chrome on 2026-10-23, driven with real keys and read through the shadow roots (field-qa-7). *Accepted on evidence (designer), not re-heard* for VoiceOver in Chrome and Safari after the Chrome-duplicate and popup fixes. Optional follow-up: a VoiceOver spot-check in Safari on Form Submit Fallback, the one story never heard (field-qa-14). NVDA and Firefox: **not run**.
-- **visual-matrix** — Overview × light/dark × desktop/tablet/mobile: all six captured on 2026-10-23 and looked at by QA (nothing wrong, field-qa-15 is an optional story improvement); the designer's acceptance of tablet and mobile is still his.
+- **visual-matrix** — Overview × light/dark × desktop/tablet/mobile: all six recaptured on 2026-10-27 after the captions change and looked at by QA (field-qa-15 resolved; field-qa-17 is an optional polish); the designer's acceptance of tablet and mobile is still his.
 - **zoom-review** — a real 200 % browser zoom; checked here only as the viewport-width equivalent.
 
 ## Not checked
 
 The live VoiceOver run (layer 4) and its expectations; the storybook-deploy job status for 9d5908e (the live site was compared with the local build instead); a live Figma read for spec drift; the live site in dark mode and on tablet or mobile (layer 5 ran light only); Safari and Firefox (headless Chromium and Chrome only); Dev Mode rendering of the Code Connect snippet (field-qa-5); the 12 · Changelog headline (the designer's); the React wrapper at runtime (no test renders it, so C12 is not asserted); Firefox; the browser's own popup in browsers other than Chromium (the prevention is the HTML spec's mechanism, but only Chromium was run); and any control other than `ds-select` and a native `<input>` in the slot.
+
+Added in the 2026-10-27 run: the live site for 8d77033 (not deployed, layer 5 not run); Firefox and NVDA (not run); any story other than Overview was only re-checked through the batteries, not by eye (the stories file changed for Overview only).
