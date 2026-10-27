@@ -1,5 +1,23 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-10-27 · v0.1.21 · C29 follows 08 §5: the screen-reader pass is the agent's
+
+<!-- {"id":"kickoff-log-21","date":"2026-10-27","version":"0.1.21","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.21","qa":"not-run","breaking":false,"stories":[],"answers":[{"entry":"kickoff-log-20","answer":"kickoff/12 C29 now names the agent for the screen-reader pass, as 08 section 5 does"}],"decisions":[{"kind":"rule","status":"accepted","summary":"C29 reads: the screen-reader pass is recorded in <name>.qa.md, by the agent (Guidepup, real VoiceOver in Safari and Chrome, local) with its logs in artifacts/, or as not run (reason) with the designer's own listen recorded instead; the designer accepts the logged result and listens only when a run is held or fails; the designer's ruling"}],"open":[]} -->
+
+**What changed.** One row of `kickoff/12-definition-of-done.md`: C29 no longer says the screen-reader pass is done by the designer. It now matches `kickoff/08` §5 and Q14–Q15 as written in kickoff-log-20.
+
+**Why.** kickoff-log-20 moved the screen-reader pass to the agent and left C29 saying the designer, so two documents disagreed; it was logged as open there.
+
+**Look at.** `kickoff/12-definition-of-done.md`, row C29.
+
+**Decisions I made.** One, the designer's, recorded as accepted.
+
+**Result.** Docs only; no check run.
+
+**Open.** Nothing.
+
+---
+
 ## 2026-10-23 · v0.1.20 · The screen reader moves from the designer to the agent: real VoiceOver through Guidepup, local
 
 <!-- {"id":"kickoff-log-20","date":"2026-10-23","version":"0.1.20","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.20","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"the screen-reader pass moves from 'designer does' to 'agent does (Guidepup, local)': real VoiceOver in real Safari and real Chrome, driven against a per-component scenario file, after every component build or fix; the designer keeps visual-matrix acceptance and the parts the agent could not run; the designer's decision"},{"kind":"rule","status":"accepted","summary":"the one-time `npx @guidepup/setup` changes macOS permissions, so the designer runs it and an agent never does and never touches TCC or System Settings; the designer's decision"},{"kind":"tradeoff","status":"unreviewed","summary":"whether VoiceOver automation is set up is read the way @guidepup/setup reads it, a read-only preference (`defaults read com.apple.VoiceOver4/default SCREnableAppleScript`), not from voiceOver.detect() and default(), which only say the OS has VoiceOver and are true on any Mac; the TCC grant is not read, so a missing grant surfaces as a VoiceOver error, which is a finding"},{"kind":"tradeoff","status":"unreviewed","summary":"the runner exits 3 for 'not run' (not macOS, Guidepup missing, not set up) so an agent can tell it from a failure (1), and it leaves the browser tabs it opened open, because closing them would need another macOS automation permission"},{"kind":"tradeoff","status":"unreviewed","summary":"spoken phrases are matched as whole comma-separated parts, case-insensitively, each `must` the stated number of times and in order, `mustNot` as a whole word inside any part; the matcher has no Guidepup dependency and is tested in CI against the designer's real buggy Chrome caption, which it rejects"},{"kind":"tradeoff","status":"unreviewed","summary":"kickoff/12 C29 ('screen-reader pass done by the designer') still says designer and now disagrees with 08 §5; it was not in the request, so it is left for a ruling"}],"open":["kickoff/12 C29 still names the designer for the screen-reader pass; reword when the first real Guidepup run has been seen","the Field scenario's after-submit expectations are derived from captions and live-site attributes and have not been heard; the first real run calibrates them"]} -->

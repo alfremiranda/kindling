@@ -65,7 +65,7 @@ A component is done when all of the following pass. The agent reports the list w
 | C26 | Touch target ≥ 44 on tablet/mobile stories | R17, F28 | ci |
 | C27 | Reduced-motion story renders with zero transforms | R16, M12 | ci |
 | C28 | Three devices captured; per-component responsive rule (10 §5) holds | R19, D20 | ci (screenshots) + agent |
-| C29 | Screen-reader pass done by the designer (VoiceOver or NVDA on Playground + Overview) | 08 §5 | designer |
+| C29 | Screen-reader pass recorded in `<name>.qa.md`: the agent's run (Guidepup, real VoiceOver in Safari and Chrome, local) with its logs in `artifacts/`, or `not run (reason)` with the designer's own listen recorded instead | 08 §5, Q14–Q15 | agent (the designer accepts the logged result and listens only when a run is held or fails) |
 | C30 | `<name>.qa.md` verdict is `pass` or `pass-with-improvements` — no `blocker`/`major` open | Q2, Q8 | ci |
 | C31 | Anti-"AI look" hits < 3 | 01 §4 | agent |
 
