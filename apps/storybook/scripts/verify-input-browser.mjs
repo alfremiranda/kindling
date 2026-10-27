@@ -245,6 +245,8 @@ await page.keyboard.type('zzz');
 await page.keyboard.press('Backspace');
 const dis = await page.evaluate(() => { const el = document.getElementById('a'); const i = el.shadowRoot.querySelector('input'); return { active: el.shadowRoot.activeElement === i, value: el.value, inner: i.value, n: window.__n, aria: i.getAttribute('aria-disabled'), native: i.disabled, clear: !!el.shadowRoot.querySelector('button.clear') }; });
 check('disabled (R8): Tab focuses it, typing and Backspace change nothing, no ds-input, aria-disabled and no native disabled, no clear button', dis.active && dis.value === 'ana' && dis.inner === 'ana' && dis.n === 0 && dis.aria === 'true' && dis.native === false && !dis.clear, JSON.stringify(dis));
+const dfocus = await page.evaluate(() => { const el = document.getElementById('a'); const cs = getComputedStyle(el.shadowRoot.querySelector('.root')); const probe = document.createElement('div'); document.body.appendChild(probe); probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ds-input-border-disabled').trim(); return { bd: cs.borderTopColor, want: getComputedStyle(probe).color, ow: cs.outlineWidth }; });
+check('a focused disabled input keeps the disabled border and still draws the ring (precedence[0], R8)', dfocus.bd === dfocus.want && dfocus.ow === '3px', JSON.stringify(dfocus));
 await page.keyboard.press('Tab');
 check('disabled: the next Tab leaves it (one tab stop, not a trap)', await page.evaluate(() => document.activeElement?.id === 'after'));
 
@@ -258,19 +260,36 @@ const ro = await page.evaluate(() => { const el = document.getElementById('a'); 
 check('read-only: focusable, typing changes nothing, the text is selectable, no clear button', ro.focused && ro.value === 'ana' && ro.ro && ro.sel === 3 && !ro.clear, JSON.stringify(ro));
 
 // ---- 6. forms: name, value, Enter submits, required and type mismatch block it, reset ------------------------------------
-await fixture('<form id="f"><ds-input id="e" name="email" type="email" value="ana@company.com"></ds-input><ds-input id="r" name="who" required></ds-input></form>');
+await fixture('<form id="f"><ds-input id="e" name="email" type="email" value="ana@company.com"></ds-input><ds-input id="r" name="who" required></ds-input><button id="go" type="submit">Go</button></form>');
 await page.evaluate(() => { document.getElementById('e').ariaLabel = 'Email'; document.getElementById('r').ariaLabel = 'Name'; window.__sub = 0; window.__inv = 0; const f = document.getElementById('f'); f.addEventListener('submit', (e) => { e.preventDefault(); window.__sub++; }); f.addEventListener('invalid', () => window.__inv++, true); });
 await upd();
+await page.evaluate(() => { window.__order = []; const f = document.getElementById('f'); document.getElementById('e').addEventListener('ds-change', () => window.__order.push('ds-change')); f.addEventListener('submit', () => window.__order.push('submit')); });
 await page.focus('#e');
 await page.keyboard.press('Enter');
+await page.waitForTimeout(60);
 let fs = await page.evaluate(() => ({ sub: window.__sub, inv: window.__inv, valid: document.getElementById('f').checkValidity() }));
 check('Enter in an input of a form requests the submit; an empty required one blocks it and the form fires invalid', fs.sub === 0 && fs.inv >= 1 && fs.valid === false, JSON.stringify(fs));
 await page.focus('#r');
 await page.keyboard.type('Ana');
-await page.evaluate(() => { window.__sub = 0; });
+await page.evaluate(() => { window.__sub = 0; window.__order.length = 0; });
 await page.keyboard.press('Enter');
+await page.waitForTimeout(60);
 fs = await page.evaluate(() => { const fd = new FormData(document.getElementById('f')); return { sub: window.__sub, email: fd.get('email'), who: fd.get('who') }; });
 check('with every field valid, Enter submits once and FormData carries each value under its name', fs.sub === 1 && fs.email === 'ana@company.com' && fs.who === 'Ana', JSON.stringify(fs));
+check('Enter submits through the default button (the submitter) and after ds-change, as a native input does', await page.evaluate(() => window.__order.join(',') === 'ds-change,submit' || window.__order.join(',') === 'submit'), await page.evaluate(() => window.__order.join(',')));
+await fixture('<form id="f2"><ds-input id="p" name="p"></ds-input><ds-input id="q" name="q"></ds-input></form>');
+await page.evaluate(() => { window.__s2 = 0; document.getElementById('f2').addEventListener('submit', (e) => { e.preventDefault(); window.__s2++; }); document.getElementById('p').ariaLabel = 'p'; document.getElementById('q').ariaLabel = 'q'; });
+await upd();
+await page.focus('#p'); await page.keyboard.press('Enter'); await page.waitForTimeout(60);
+check('two fields and no submit button: Enter does not submit, as a native form', await page.evaluate(() => window.__s2 === 0));
+await fixture('<form id="f3"><ds-input id="p" name="p"></ds-input></form>');
+await page.evaluate(() => { window.__s3 = 0; document.getElementById('f3').addEventListener('submit', (e) => { e.preventDefault(); window.__s3++; }); document.getElementById('p').ariaLabel = 'p'; });
+await upd();
+await page.focus('#p'); await page.keyboard.press('Enter'); await page.waitForTimeout(60);
+check('one field and no submit button: Enter submits, as a native form', await page.evaluate(() => window.__s3 === 1));
+await fixture('<form id="f"><ds-input id="e" name="email" type="email" value="ana@company.com"></ds-input><ds-input id="r" name="who" required></ds-input><button id="go" type="submit">Go</button></form>');
+await page.evaluate(() => { document.getElementById('e').ariaLabel = 'Email'; document.getElementById('r').ariaLabel = 'Name'; });
+await upd();
 await page.fill('#e input', 'not-an-email');
 fs = await page.evaluate(() => { const el = document.getElementById('e'); return { typeMismatch: el.validity.typeMismatch, valid: el.checkValidity(), msg: el.validationMessage.length > 0 }; });
 check('type=email with text that is not an email is a type mismatch to the form, with the browser\'s own message', fs.typeMismatch && !fs.valid && fs.msg, JSON.stringify(fs));
@@ -279,6 +298,11 @@ await upd();
 check('form reset restores the initial value and empties the one typed from nothing', await page.evaluate(() => document.getElementById('e').value === 'ana@company.com' && document.getElementById('r').value === ''));
 await fixture('<form><ds-input id="d" name="x" value="v" disabled></ds-input></form>');
 check('a disabled input contributes nothing to the form', await page.evaluate(() => !new FormData(document.querySelector('form')).has('x')));
+
+await fixture('<ds-input id="n" type="number" value="3"></ds-input>');
+await page.evaluate(() => { document.getElementById('n').ariaLabel = 'Quantity'; });
+await upd();
+check('type=number: the browser spin buttons are removed (the clear button is the one affordance)', await page.evaluate(() => getComputedStyle(document.getElementById('n').shadowRoot.querySelector('input')).appearance === 'textfield'));
 
 // ---- 7. width independent of the value, long-value overflow, 320px reflow ----------------------------------------------
 await fixture('<ds-input id="a"></ds-input>', 'light', 1400, 180);

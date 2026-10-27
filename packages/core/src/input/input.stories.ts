@@ -216,18 +216,24 @@ export const InAField: Story = {
   </div>`,
 };
 
+const V = { value: 'ana@company.com' };
+/** The Figma matrix: every state with and without a value (Has value), read-only only with one: 11 cells a size, 33 in all. */
 const STATES: ReadonlyArray<{ name: string; args: Partial<Args> }> = [
   { name: 'default', args: {} },
+  { name: 'default · has value', args: V },
   { name: 'hover', args: { forceState: 'hover' } },
+  { name: 'hover · has value', args: { forceState: 'hover', ...V } },
   { name: 'focus', args: { forceState: 'focus' } },
-  { name: 'filled', args: { value: 'ana@company.com' } },
-  { name: 'disabled', args: { disabled: true, value: 'ana@company.com' } },
+  { name: 'focus · has value', args: { forceState: 'focus', ...V } },
   { name: 'error', args: { invalid: true } },
-  { name: 'read-only', args: { readonly: true, value: 'ana@company.com' } },
+  { name: 'error · has value', args: { invalid: true, ...V } },
+  { name: 'disabled', args: { disabled: true } },
+  { name: 'disabled · has value', args: { disabled: true, ...V } },
+  { name: 'read-only', args: { readonly: true, ...V } },
 ];
 const caption = 'font: 12px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-subtle);';
 
-/** Every size × state in the active theme, each cell captioned. */
+/** Every size × state × has-value cell of the Figma matrix in the active theme, each captioned. */
 export const Overview: Story = {
   render: () => html`
     <div style="display: flex; flex-direction: column; gap: 32px;">

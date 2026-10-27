@@ -140,7 +140,7 @@ describe('input-bld-1', () => {
     ['.root.is-readonly', '--_bg', 'input-background-readonly'],
     ['.root.is-readonly', '--_bd', 'input-border-readonly'],
     ['.root.is-invalid', '--_bd', 'input-border-error'],
-    ['.root:has(input:focus-visible):not(.is-invalid)', '--_bd', 'input-border-focus'],
+    ['.root:has(input:focus-visible):not(.is-invalid):not(.is-disabled)', '--_bd', 'input-border-focus'],
     ['.root.is-disabled', '--_bg', 'input-background-disabled'],
     ['.root.is-disabled', '--_bd', 'input-border-disabled'],
     ['.root.is-disabled', '--_fg', 'input-foreground-disabled'],
@@ -353,7 +353,7 @@ describe('input-int-1', () => {
 // input-int-2 — focus
 describe('input-int-2', () => {
   it('focus-visible on the native input applies the focus border and the double ring', () => {
-    expect(rule('.root:has(input:focus-visible):not(.is-invalid)')).toContain('--_bd: var(--ds-input-border-focus)');
+    expect(rule('.root:has(input:focus-visible):not(.is-invalid):not(.is-disabled)')).toContain('--_bd: var(--ds-input-border-focus)');
     const ring = rule('.root:has(input:focus-visible)');
     expect(ring).toContain('outline: var(--_bw-focus) solid var(--ds-color-action-primary-focus)');
     expect(ring).toContain('outline-offset: var(--_bw-focus)');
@@ -564,7 +564,7 @@ describe('input-int-14', () => {
 describe('input-int-15', () => {
   it('the disabled rule is last, so it beats filled, hover, read-only and error', () => {
     const disabled = ruleIndex('.root.is-disabled');
-    for (const s of ['.root.is-filled', '.root:hover', '.root.is-readonly', '.root.is-invalid', '.root:has(input:focus-visible):not(.is-invalid)']) {
+    for (const s of ['.root.is-filled', '.root:hover', '.root.is-readonly', '.root.is-invalid', '.root:has(input:focus-visible):not(.is-invalid):not(.is-disabled)']) {
       expect(disabled, s).toBeGreaterThan(ruleIndex(s));
     }
   });
@@ -572,6 +572,24 @@ describe('input-int-15', () => {
     const el = await mount({}, { disabled: true, readonly: true, invalid: true, value: 'a' });
     for (const c of ['is-disabled', 'is-readonly', 'is-invalid', 'is-filled']) expect(root(el).classList.contains(c), c).toBe(true);
     expect(clearButton(el)).toBeNull();
+  });
+});
+
+// input-int-15 (focus) — a focused disabled input keeps the ring but not the focus border
+describe('input-int-15 · focus', () => {
+  it('the focus border excludes a disabled input, so the disabled border stays; the ring stays (R8)', () => {
+    expect(css).toContain('.root:has(input:focus-visible):not(.is-invalid):not(.is-disabled)');
+    expect(rule('.root:has(input:focus-visible)')).toContain('outline:');
+  });
+});
+
+// input-a11y-1 (number) — the browser's spin buttons are hidden, the clear button is the one affordance
+describe('input-bld-5 · native affordances', () => {
+  it('hides the number spinners and the search cancel button', () => {
+    expect(css).toContain('input::-webkit-inner-spin-button');
+    expect(css).toContain('input::-webkit-outer-spin-button');
+    expect(css).toContain('input::-webkit-search-cancel-button');
+    expect(rule("input[type='number']")).toContain('appearance: textfield');
   });
 });
 
@@ -589,7 +607,7 @@ describe('input-int-16', () => {
 // input-int-17 — focus beats error visually, error stays
 describe('input-int-17', () => {
   it('the focus border excludes an invalid input, so the error border stays beneath the ring', () => {
-    expect(css).toContain('.root:has(input:focus-visible):not(.is-invalid)');
+    expect(css).toContain('.root:has(input:focus-visible):not(.is-invalid):not(.is-disabled)');
     expect(rule('.root:has(input:focus-visible)')).toContain('outline:');
   });
   it('error comes after filled, hover and read-only', () => {

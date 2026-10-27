@@ -172,7 +172,7 @@ export class DsInput extends LitElement {
       --_bd: var(--ds-input-border-error);
     }
 
-    .root:has(input:focus-visible):not(.is-invalid) {
+    .root:has(input:focus-visible):not(.is-invalid):not(.is-disabled) {
       --_bd: var(--ds-input-border-focus);
     }
 
@@ -226,9 +226,17 @@ export class DsInput extends LitElement {
 
     /* the browser's own clear affordance and number spinners would be a second clear button / a second set of controls */
     input::-webkit-search-cancel-button,
-    input::-webkit-search-decoration {
+    input::-webkit-search-decoration,
+    input::-webkit-inner-spin-button,
+    input::-webkit-outer-spin-button {
       -webkit-appearance: none;
       appearance: none;
+      margin: 0;
+    }
+
+    input[type='number'] {
+      -moz-appearance: textfield;
+      appearance: textfield;
     }
 
     .leading {
@@ -485,8 +493,26 @@ export class DsInput extends LitElement {
   private handleKeydown = (event: KeyboardEvent): void => {
     // A native input submits its form on Enter; inside a shadow root of a form-associated element the browser does not.
     if (event.key !== 'Enter' || event.isComposing || this.disabled) return;
-    this.internals.form?.requestSubmit();
+    const form = this.internals.form;
+    if (!form) return;
+    // After the native `change` (the commit), as a native input does, so ds-change reaches the form before its submit.
+    setTimeout(() => this.submitLikeNative(form));
   };
+
+  /**
+   * Implicit submission as the HTML spec defines it: the form's default button is the submitter and is clicked; with no
+   * default button the form submits only when it has at most one field that blocks implicit submission.
+   */
+  private submitLikeNative(form: HTMLFormElement): void {
+    const isSubmit = (el: Element): boolean => (el instanceof HTMLButtonElement && el.type === 'submit') || (el instanceof HTMLInputElement && (el.type === 'submit' || el.type === 'image'));
+    const submitter = Array.from(form.elements).find(isSubmit) as HTMLElement | undefined;
+    if (submitter) {
+      if (!(submitter as HTMLButtonElement).disabled) form.requestSubmit(submitter as HTMLButtonElement);
+      return;
+    }
+    const blocking = Array.from(form.elements).filter((el) => el instanceof DsInput || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'reset', 'hidden', 'file', 'range', 'color'].includes(el.type)));
+    if (blocking.length <= 1) form.requestSubmit();
+  }
 
   /** A click on the box, the leading icon or the F28 extender (outside the input's own box) focuses the input. */
   private handleRootClick = (event: MouseEvent): void => {
