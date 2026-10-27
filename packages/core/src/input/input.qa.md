@@ -1,7 +1,7 @@
 ---
 component: input
 specVersion: 0.2.0
-run: "2026-10-27T22:15:00Z"
+run: "2026-10-27T22:27:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -34,6 +34,8 @@ artifacts:
   - artifacts/ax-tree-all-stories.json
   - artifacts/browser-battery-input.txt
   - artifacts/enter-native-vs-ds-input.txt
+  - artifacts/enter-native-vs-ds-input-run3.txt
+  - artifacts/battery-enter-checks-vs-mutants-run3.txt
 findings:
   - id: input-qa-1
     type: bug
@@ -44,22 +46,22 @@ findings:
     observed: "First run: Overview drew 21 cells (7 states x 3 sizes) against the 33 of the spec matrix; hover, focus and error with a value, and an empty disabled, were missing. Re-run on d17958b: RESOLVED. The rendered Overview has 33 ds-input (11 per size, 33 in both modes), each captioned, read from the page: default, default · has value, hover, hover · has value, focus, focus · has value, error, error · has value, disabled, disabled · has value, read-only, three times each. The 12 cells with a value that can be cleared show the clear x; disabled and read-only do not, as specified. I looked at all nine PNGs."
     expected: "C16: Overview renders every matrix cell in both modes. input-bld-1 names Overview as its story and lists state x has-value x mode."
     repro: "Storybook › Atoms/Input › Overview; count the cells per size (11) against input.spec.json matrix."
-    fix: "Resolved in d17958b. One readability point left, see input-qa-12."
+    fix: "Resolved in d17958b; the readability point (input-qa-12) is resolved in 5862e96."
     ac: [input-bld-1]
   - id: input-qa-2
     type: improvement
     category: ux
     source: "judgement · native parity (08 §5 keyboard)"
     where: { story: In A Field }
-    observed: "First run: Enter called requestSubmit() with no submitter, before ds-change, and submitted two-field forms that have no button. Re-run on d17958b, measured against a native input in the same form in Chromium 153 (artifacts/enter-native-vs-ds-input.txt, 23 scenarios): RESOLVED for what was reported. Order is now ds-input, input, ds-change, then submit, as native input, change, submit. The submitter is the first submit button (named, with its name=value in FormData, formaction honoured: submitter formAction ends in #alt; formnovalidate honoured: an empty required field submits). With two fields and no button nothing submits, with one field and no button it submits, with a ds-input and a native text input and no button nothing submits, with a ds-input and a checkbox it submits: all as native. A disabled first button blocks the implicit submit as native. An empty required field and a mistyped email block the submit and fire invalid, as native; Enter with no edit fires no change; read-only submits, disabled does not. Two differences remain: input-qa-8 and input-qa-9."
+    observed: "First run: Enter called requestSubmit() with no submitter, before ds-change, and submitted two-field forms that have no button. Re-run on d17958b, measured against a native input in the same form in Chromium 153 (artifacts/enter-native-vs-ds-input.txt, 23 scenarios): RESOLVED for what was reported. Order is now ds-input, input, ds-change, then submit, as native input, change, submit. The submitter is the first submit button (named, with its name=value in FormData, formaction honoured: submitter formAction ends in #alt; formnovalidate honoured: an empty required field submits). With two fields and no button nothing submits, with one field and no button it submits, with a ds-input and a native text input and no button nothing submits, with a ds-input and a checkbox it submits: all as native. A disabled first button blocks the implicit submit as native. An empty required field and a mistyped email block the submit and fire invalid, as native; Enter with no edit fires no change; read-only submits, disabled does not. Two differences remained then (input-qa-8 and input-qa-9); both are resolved in run 3."
     expected: "A text input in a form behaves like a native one on Enter: commit first, submit through the form's default button, and only where the browser would submit implicitly."
-    fix: "Resolved in d17958b, except the two residual differences filed as input-qa-8 and input-qa-9."
+    fix: "Resolved in d17958b; the two residual differences (input-qa-8 and -9) are resolved in 5862e96."
   - id: input-qa-3
     type: improvement
     category: visual
     source: "judgement · builder's open item (input-log-1)"
     where: { story: Filled, mode: dark, device: desktop }
-    observed: "Open, designer's call, unchanged. Hover border (foreground/default) against the filled border (border/emphasis), measured from computed colours in run 1: 1.36:1 in light, 1.13:1 in dark. Hovering a filled input in dark mode changes the border by about one percent of luminance range; it is visible only as a hairline brightening. No SC applies (the border is 9.2:1 / 13.0:1 on the background). Looking at the re-run Overview, dark, the has-value default and has-value hover cells are indistinguishable to the eye."
+    observed: "Open, designer's call, unchanged. Hover border (foreground/default) against the filled border (border/emphasis), measured from computed colours in run 1: 1.36:1 in light, 1.13:1 in dark. Hovering a filled input in dark mode changes the border by about one percent of luminance range; it is visible only as a hairline brightening. No SC applies (the border is 9.2:1 / 13.0:1 on the background). Looking at the re-run Overview, dark, the has-value default and has-value hover cells are indistinguishable to the eye. Run 3: unchanged, the same on the 5862e96 Overview (dark desktop, md and lg rows)."
     expected: "A hover state a user can perceive in both modes."
     fix: "Design call for the designer: either accept it, or make border/emphasis one step weaker than foreground/default in dark, or add a second hover cue (a fill step). Not a code change until decided."
   - id: input-qa-4
@@ -67,7 +69,7 @@ findings:
     category: visual
     source: "input.spec.json stateModel.precedence[0] · input-int-15"
     where: { story: Disabled, mode: light, device: desktop }
-    observed: "First run: a focused disabled input drew the focus border. Re-run on d17958b: RESOLVED in the browser. Tab onto the Disabled story: the inner input has focus and :focus-visible, aria-disabled=true, the root border is rgb(173, 177, 184) in light and rgb(98, 102, 108) in dark, both equal to the input/border/disabled token and not the focus token (rgb(17, 90, 169) / rgb(179, 212, 255)); the background is the disabled fill; the 3 px focus outline is still drawn in the focus colour (artifacts/visual-disabled-focused-light.png and -dark.png). A disabled and invalid input, focused, also keeps the disabled border; an invalid, enabled input keeps the error border under the ring. Hovering the disabled and invalid input leaves the disabled border. The AC wording was not updated, see input-qa-11."
+    observed: "First run: a focused disabled input drew the focus border. Re-run on d17958b: RESOLVED in the browser. Tab onto the Disabled story: the inner input has focus and :focus-visible, aria-disabled=true, the root border is rgb(173, 177, 184) in light and rgb(98, 102, 108) in dark, both equal to the input/border/disabled token and not the focus token (rgb(17, 90, 169) / rgb(179, 212, 255)); the background is the disabled fill; the 3 px focus outline is still drawn in the focus colour (artifacts/visual-disabled-focused-light.png and -dark.png). A disabled and invalid input, focused, also keeps the disabled border; an invalid, enabled input keeps the error border under the ring. Hovering the disabled and invalid input leaves the disabled border. The AC wording was not updated then; resolved in 5862e96 (input-qa-11)."
     expected: "Either the border stays disabled and only the ring shows, or the spec says a focused disabled input takes the focus border."
     fix: "Resolved in d17958b (border stays disabled, ring stays, R8)."
   - id: input-qa-5
@@ -99,55 +101,130 @@ findings:
     category: ux
     source: "judgement · native parity (HTML implicit submission) · ds-input.ts submitLikeNative comment"
     where: { story: In A Field, file: "packages/core/src/input/ds-input.ts" }
-    observed: "On Enter a native input in a form with a submit button clicks that button, then submits. ds-input calls form.requestSubmit(submitter), which does not click it. Measured: native input, change, click:s, submit; ds-input, input, ds-change, submit, with no click event on the button. Consequence: a click listener on the default button never runs for an Enter-submit, and a click handler that calls preventDefault() cancels the native submit (native log: change, click:s and nothing else) but not ds-input's (ds-input log: change, submit[s;a=x]). The source comment says the button 'is clicked'; it is not."
+    observed: "Run 2: On Enter a native input in a form with a submit button clicks that button, then submits. ds-input calls form.requestSubmit(submitter), which does not click it. Measured: native input, change, click:s, submit; ds-input, input, ds-change, submit, with no click event on the button. Consequence: a click listener on the default button never runs for an Enter-submit, and a click handler that calls preventDefault() cancels the native submit (native log: change, click:s and nothing else) but not ds-input's (ds-input log: change, submit[s;a=x]). The source comment says the button 'is clicked'; it is not. Run 3, 5862e96: RESOLVED. Measured against a native input in the same form, Chromium 153 (artifacts/enter-native-vs-ds-input-run3.txt, 24 scenarios, 23 identical): Enter clicks the default button once (a click listener counts 1, a PointerEvent as native), the submitter is that button, FormData carries its name=value, and the order is change, click, submit. A click handler that calls preventDefault() on the button cancels the submit, on the button or on the form in the bubble phase (native log: change, click; ds-input log: ds-change, click; nothing after). A disabled first button blocks the submit, an aria-disabled one does not, as native; input type=submit and a button outside the form with form= work; formnovalidate and a required empty field behave as native; removing the form in the click handler leaves no submit. The one difference in this area: the click's isTrusted is true for native and false for ds-input, which no script can change (not a finding)."
     expected: "Implicit submission as the HTML spec defines it: the default button receives a click, and the submit follows only if that click is not cancelled."
-    fix: "In submitLikeNative call submitter.click() instead of form.requestSubmit(submitter); a click on a submit button runs the click handlers, the form's validation, formaction and formnovalidate itself. Keep the disabled-button guard. Add a Chromium check with a click listener and one with preventDefault."
+    fix: "Resolved in 5862e96."
   - id: input-qa-9
     type: improvement
     category: ux
     source: "judgement · native parity (keydown default action)"
     where: { story: In A Field, file: "packages/core/src/input/ds-input.ts" }
-    observed: "A consumer's keydown listener on the ds-input that calls preventDefault() on Enter cancels the submit for a native input (log: nothing) but not for ds-input (log: submit[s;a=x]). handleKeydown runs on the inner input and schedules the submit with setTimeout before the host's own listeners see the event, and the timeout never reads event.defaultPrevented."
+    observed: "Run 2: A consumer's keydown listener on the ds-input that calls preventDefault() on Enter cancels the submit for a native input (log: nothing) but not for ds-input (log: submit[s;a=x]). handleKeydown runs on the inner input and schedules the submit with setTimeout before the host's own listeners see the event, and the timeout never reads event.defaultPrevented. Run 3, 5862e96: RESOLVED for keydown. preventDefault() on the Enter keydown cancels the submit as native, whether the listener is on the ds-input host, on document (bubble) or on window (capture); a listener that only calls stopPropagation() does not cancel it, as native (scenarios 04, 05, 06 and 08, identical to the native log). One sibling is not covered, see input-qa-14 (preventDefault on keypress)."
     expected: "A consumer that owns Enter (a typeahead, a tag input, a confirmation step) can stop the implicit submit with preventDefault, as on a native input."
-    fix: "Read event.defaultPrevented inside the timeout (capture the event, test it after the dispatch finishes) and skip the submit when it is set. Add the case to the Chromium battery."
+    fix: "Resolved in 5862e96."
   - id: input-qa-10
     type: improvement
     category: ac
     source: "08 Q13 · 12 C14"
     where: { file: "apps/storybook/scripts/verify-input-browser.mjs" }
-    observed: "The check 'Enter submits through the default button (the submitter) and after ds-change, as a native input does' (line 279) cannot fail on the ordering or the submitter. The ds-change listener is attached to #e, but the Enter is pressed on #r, whose commit is #r's own ds-change; the assertion accepts 'ds-change,submit' or just 'submit', so with the listener on the wrong field it only ever sees 'submit'. It also never reads the submitter. The unit suite has no test of the Enter handling either, so the new behaviour is asserted only by the two button-less checks. The behaviour itself is right (my own measurement, input-qa-2); the test would not notice if it regressed to the first run's order."
+    observed: "Run 2: The check 'Enter submits through the default button (the submitter) and after ds-change, as a native input does' (line 279) cannot fail on the ordering or the submitter. The ds-change listener is attached to #e, but the Enter is pressed on #r, whose commit is #r's own ds-change; the assertion accepts 'ds-change,submit' or just 'submit', so with the listener on the wrong field it only ever sees 'submit'. It also never reads the submitter. The unit suite has no test of the Enter handling either, so the new behaviour is asserted only by the two button-less checks. The behaviour itself is right (my own measurement, input-qa-2); the test would not notice if it regressed to the first run's order. Run 3, 5862e96: RESOLVED. The check now attaches ds-change to both fields, requires the exact string 'ds-change,submit:go' and one click, and two new checks cover the cancelling cases (battery 49/49, was 47). I mutated the behaviour in the page and ran the same three assertions (artifacts/battery-enter-checks-vs-mutants-run3.txt): requestSubmit(submitter) fails the first two (clicks=0); requestSubmit() with no submitter fails the first two (submit:none); ignoring defaultPrevented fails the third; submitting synchronously in keydown fails the first (submit:go,ds-change) and the third. The baseline passes all three."
     expected: "A check that fails when ds-change arrives after the submit, and when the submitter is null."
-    fix: "Attach the ds-change listener to the field that has the focus, require the exact order 'ds-change,submit', and record submitter.id from the submit event. Add one check for each of input-qa-8 and input-qa-9 once decided."
+    fix: "Resolved in 5862e96."
   - id: input-qa-11
     type: improvement
     category: content
     source: "input.ac.md input-int-15 · input.spec.json stateModel.precedence[0]"
     where: { file: "packages/core/src/input/input.ac.md" }
-    observed: "I asked in the first run to add focus to input-int-15 when the border stays disabled. The code and the unit test (a describe named 'input-int-15 · focus') now do it, but input.ac.md is unchanged: input-int-15 still reads 'disabled together with a value, hover, error or read-only', so a reader of the AC does not see that a focused disabled input keeps the disabled border and the ring. The test asserts the selector text only; the browser behaviour is mine (input-qa-4), not in the battery."
+    observed: "Run 2: I asked in the first run to add focus to input-int-15 when the border stays disabled. The code and the unit test (a describe named 'input-int-15 · focus') now do it, but input.ac.md is unchanged: input-int-15 still reads 'disabled together with a value, hover, error or read-only', so a reader of the AC does not see that a focused disabled input keeps the disabled border and the ring. The test asserts the selector text only; the browser behaviour is mine (input-qa-4), not in the battery. Run 3, 5862e96: RESOLVED. input.ac.md input-int-15 now reads 'disabled together with a value, hover, error, read-only or keyboard focus' and 'the disabled tokens apply, and a focused one keeps the focus ring but not the focus border'; the same text is in input.spec.json acOutline; the unit test (describe 'input-int-15 (focus)') and a new battery check (a focused disabled input keeps the disabled border and a 3px outline, battery line 249) say the same, and the rendered result matches (input-qa-4, artifacts/visual-disabled-focused-*.png)."
     expected: "The criterion, its test and the rendered result say the same thing."
-    fix: "Add 'focus' to the given of input-int-15 in the spec's precedence note and regenerate the ACs; add a battery check that a focused disabled input's border is input/border/disabled with the outline present."
+    fix: "Resolved in 5862e96."
     ac: [input-int-15]
   - id: input-qa-12
     type: improvement
     category: visual
     source: "judgement · 12 C16 (the matrix is the designer's acceptance point)"
     where: { story: Overview, mode: dark, device: desktop }
-    observed: "In Overview the empty cells use the same text as the filled ones (ana@company.com as the placeholder), so a pair that differs only by value cannot be told apart by eye where the tokens use one colour: disabled against disabled · has value is pixel-for-pixel the same text in both modes (disabled foreground is one token), and default against default · has value differs only by the placeholder grey and the clear x. The captions say which is which, so nothing is wrong; the matrix just does not show the difference it exists to show."
+    observed: "Run 2: In Overview the empty cells use the same text as the filled ones (ana@company.com as the placeholder), so a pair that differs only by value cannot be told apart by eye where the tokens use one colour: disabled against disabled · has value is pixel-for-pixel the same text in both modes (disabled foreground is one token), and default against default · has value differs only by the placeholder grey and the clear x. The captions say which is which, so nothing is wrong; the matrix just does not show the difference it exists to show. Run 3, 5862e96: RESOLVED. I looked at the Overview PNGs in both modes at all three widths: the empty cells now read 'Placeholder' and the filled ones ana@company.com, so default against default - has value, hover against hover - has value, and disabled against disabled - has value differ in text as well as colour and the clear x, readable without the caption (artifacts/visual-overview-light-desktop.png, -dark-desktop.png, the tablet and mobile ones). Disabled in dark: dimmed 'Placeholder' against dimmed address, still told apart by the words. The dark hover with a value against default with a value is still hard to tell apart by border (input-qa-3, unchanged)."
     expected: "A cell you can read without its caption."
-    fix: "Use a placeholder that is not the value in the empty cells (for example Email or name@company.com against ana@company.com in the filled ones), so empty and filled differ in text as well as colour."
+    fix: "Resolved in 5862e96."
   - id: input-qa-13
     type: improvement
     category: rule
     source: "AGENTS R23"
     where: { file: ".changeset/input-component-and-shared-borders.md" }
-    observed: "d17958b changes packages/core (ds-input.ts, stories, tests) and adds no Changeset; the only one that mentions Input is the one from 999d30b, which says Enter submits the form but nothing about the submitter, the ordering, the disabled border or the hidden spin buttons. The mini log entry input-log-3 is there. Input has not been released, so the existing changeset may be meant to cover it."
+    observed: "Run 2: d17958b changes packages/core (ds-input.ts, stories, tests) and adds no Changeset; the only one that mentions Input is the one from 999d30b, which says Enter submits the form but nothing about the submitter, the ordering, the disabled border or the hidden spin buttons. The mini log entry input-log-3 is there. Input has not been released, so the existing changeset may be meant to cover it. Run 3, 5862e96: RESOLVED. The pending changeset (.changeset/input-component-and-shared-borders.md, @ds/core minor) now says Enter submits 'the way a native input does, through the default button and after ds-change' and that 'the browser's number spin buttons are hidden'. It does not mention the disabled-focused border; Input is unreleased so this is not a gap worth a finding."
     expected: "R23: every change to packages/* adds a Changeset (or the log says why the existing one covers it)."
-    fix: "Either add a short @ds/core patch changeset or extend the pending one with the four fixes; the builder's call."
+    fix: "Resolved in 5862e96."
+  - id: input-qa-14
+    type: improvement
+    category: ux
+    source: "judgement · native parity (keypress default action) · ds-input.ts handleKeydown"
+    where: { story: In A Field, file: "packages/core/src/input/ds-input.ts" }
+    observed: "A consumer's keypress listener on the ds-input that calls preventDefault() on Enter cancels the submit for a native input in Chromium 153 (native log: nothing, not even the change) but not for ds-input (log: click:s, submit[s;a=x]); scenario 07 in artifacts/enter-native-vs-ds-input-run3.txt. handleKeydown reads event.defaultPrevented only for the keydown, not for the keypress that follows it on the same key. keypress is deprecated and keydown is the usual place to own Enter, so the reach is small; the other 23 scenarios are identical to native."
+    expected: "A consumer that cancels Enter at keypress stops the implicit submit, as on a native input; or the spec says only keydown is honoured."
+    fix: "Either listen for the Enter keypress on the inner input too and skip the submit when it was cancelled, or record in the AC (input-int-12 or the Enter note) that only a cancelled keydown stops the submit. Add the case to the Chromium battery either way."
 ---
 
 # Input — QA report
 
-## This run — component-qa, 2026-10-27, trigger change, commit d17958b
+## This run — component-qa, 2026-10-27, trigger change, commit 5862e96
+
+Third run, after the builder's fix commit (input-log-5). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. Run on macOS, headless Chromium 153 via Playwright, against the Storybook rebuilt by `bun run build --force` and served on my own port (6137, stopped at the end; no other server was touched). No speech was produced, VoiceOver was not started and no macOS setting was touched.
+
+**Verdict: pass-with-improvements.** The six fixes the builder claims are confirmed: input-qa-8 and -9 re-measured against a native input in Chromium (23 of 24 Enter scenarios identical to native, the 24th is new input-qa-14), input-qa-10 by mutating the behaviour and re-running the battery's assertions, input-qa-11, -12 and -13 by reading the files and looking at the rendered Overview. No bug is open and no blocker or major finding exists. Open: input-qa-3 and -6 (designer's calls), input-qa-7 (no `input.sr.json`), and one new minor improvement, input-qa-14 (a cancelled Enter keypress does not stop the submit; native does).
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass |
+| 2 Accessibility tree and behaviour (Chromium) | pass |
+| 3 Visual matrix, zoom, reflow, reduced motion | pass (input-qa-12 resolved) |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (held for the designer); no `input.sr.json` exists (input-qa-7) |
+| 5 Live site smoke | not run (commit not deployed; `origin/main` is `99cebcd`, the Chrome tools are present) |
+
+### Resolved this run
+
+input-qa-8, -9, -10, -11, -12, -13 (details with the evidence in the findings above). Resolved earlier and still holding: -1, -2, -4, -5.
+
+### 1 Static — pass
+
+- `bun run typecheck --force` 12/12, `bun run build --force` 6/6. Tests: the Storybook package's `test` script serves on the fixed port 6007, which the Select QA run could be using, so I ran the same steps without it: `turbo run test --force` for every other package (core 502, figma drift 34, motion 15, docs-kit 24 tests, all passing) and, against my own port, the Storybook parts: test-runner 74/74 (14 suites), story runtime 80 entries 0 failures, **Input battery 49/49** (was 47), screen-reader matcher 17/17. `cd packages/core && bunx vitest run src/input`: **129/129**. I did not re-run the Button, Select and Field batteries (other components; CI runs them).
+- Schemas (Ajv 2020-12 with formats, from outside the repo): `input.spec.json`, `input.ac.md`, the new front matter of this file, and all five mini-log entries (`input-log-1` to `-5`, plus mine) validate.
+- Spec vs Figma: the diff of 5862e96 on `input.spec.json` is two lines: `figma.readAt` moved from 21:43:37Z to 22:17:50Z and the `acOutline` hint of input-int-15 gained the focus wording. I cannot tell whether a Figma read happened at 22:17:50Z (no Figma tools in this session). The recording in `figma/code-connect/figma-properties.json` is dated 2026-10-27 with no time, so drift by date stays indeterminate. The 33 matrix node ids were again not checked against 294:1822. Code Connect Tier 1: `figma connect parse` finds Input, node 294-1822 to `packages/react/src/Input/Input.tsx`; Tier 2 needs a token and seat: not run.
+- Diff rules: the component change is nine lines in `ds-input.ts`; no colour literal, no raw `px`, `aria-disabled` still the only disabled mechanism (K3), events unchanged, the React wrapper untouched.
+
+### 2 Accessibility tree and behaviour — pass
+
+- Builder's battery `verify-input-browser.mjs`: 49/49 (`artifacts/browser-battery-input.txt`). Axe: 0 violations on all 14 Input stories, light and dark. No console or page errors.
+- **My own full-tree sweep** (`artifacts/ax-tree-all-stories.json`), 14 stories x light and dark = **28 of 28 pass**: whole tree from the root via CDP `Accessibility.getFullAXTree`; focusable named nodes equal inputs plus clear buttons in every story (1 for the single-input stories, 2 Filled, 7 Types, 3 In A Field, 45 Overview = 33 inputs + 12 clear buttons); no ancestor repeats a name or description; no host carries `aria-label`, `aria-invalid`, `aria-disabled` or `aria-description`; no unnamed focusable node; `invalid` only on textboxes and only where a story sets it (Error 1, In A Field 1, Overview 6); real Tab stops equal the number of controls and then leave the page (no trap). The "Placeholder" text in the Overview cells did not change any name or description.
+- **input-qa-8 and -9 against a native input, same form, Chromium 153** (`artifacts/enter-native-vs-ds-input-run3.txt`, 24 scenarios, each run for `<input>` and `<ds-input>`, the logs compared after mapping ds-change to change). Identical: default button clicked once and used as submitter, with name=value in FormData; order change, click, submit; click preventDefault on the button or on the form cancels the submit; keydown preventDefault on the host, on document (bubble) and on window (capture) cancels it; keydown stopPropagation alone does not; first of two buttons; `input type=submit`; a button outside the form with `form=`; a disabled first button blocks, an aria-disabled one does not; `formnovalidate`; required empty and mistyped email block and fire `invalid`; two fields and no button (nothing), one field and no button (submits); Enter with no edit; read-only submits, disabled does not; form removed in the click handler. **One difference**: scenario 07, a keypress listener that cancels Enter (input-qa-14). Also noted, not a finding: the default button's click has `isTrusted` true for native and false for `submitter.click()`, which no script can change.
+- **input-qa-10 by mutation** (`artifacts/battery-enter-checks-vs-mutants-run3.txt`): the battery's three Enter assertions, copied into my own script, pass on the baseline and fail on each of four mutants (requestSubmit with the submitter, requestSubmit with none, defaultPrevented ignored, submit before ds-change).
+- Not repeated: my run-1 and run-2 hand probes (clear button, Escape, hit area, spin buttons, focused disabled border) beyond what the battery re-asserts, since nothing they touch changed in 5862e96. Contrast: no token changed; run-1 numbers stand, not recomputed.
+
+### 3 Visual matrix, zoom and reflow — pass, input-qa-12 resolved
+
+`node apps/storybook/scripts/verify-visual.mjs input`: 9/9 clear, 0 px horizontal overflow, no running animation under reduced motion (the reduced-motion capture is byte-identical to the default one). I looked at all nine PNGs.
+
+- Overview, light and dark, desktop: three groups sm, md, lg, four columns by three rows, eleven cells each, every cell captioned. Empty cells say **Placeholder**, filled ones ana@company.com: disabled against disabled - has value is now two different strings, and default, hover, focus and error each differ from their has-value twin by text, not only by the grey and the clear x. Disabled in dark, dimmed Placeholder against a dimmed address, are told apart by the words.
+- Tablet (834): two columns, empty beside has value, no clipping. Mobile (390): one column, 33 stacked, no clipping or overlap, clear x at the inset; the full-page capture is downscaled in the viewer, I judged it from that and the tablet image. The focus ring (3 px with its gap) is not clipped in any cell, either mode; error red, disabled muted fill with dimmed text, read-only light fill: all as the tokens.
+- `visual-playground-320.png`: label and control fit, no horizontal scroll. `visual-playground-zoom200.png`: scaled together, nothing clipped.
+- Still true: hover with a value against default with a value is hard to tell apart in dark (input-qa-3, designer's call). No other visual finding.
+- Not tested: text spacing (SC 1.4.12), 400 % zoom, forced-colors.
+
+## Anti-"AI look" (01 §4)
+
+0 hits, from the rendered Overview in both modes: no gradients, glass, glow or decorative shadow; the `control` radius; the house double focus ring; hover is a token border change with no transform.
+
+## Layers not run
+
+- **Screen reader (VoiceOver, Guidepup): not run (held for the designer).** `verify-sr.mjs` not started, `npx @guidepup/setup` not touched, and no scenario file exists for Input (input-qa-7).
+- **Live site smoke: not run (commit not deployed).** 5862e96 is local; `origin/main` is `99cebcd` and the deployed Storybook has no Input.
+- Firefox, WebKit and NVDA: not run (platform). The `-moz-appearance` spin-button fix (input-qa-5) and the Enter behaviour were measured in Chromium only.
+
+## Manual — left for the designer
+
+- **screen-reader**: Safari + VoiceOver and Chrome + VoiceOver on Playground, Filled (Tab to Clear and activate it), In A Field in error, and a focused Disabled input. Held layer.
+- **visual-matrix**: Overview x light / dark x desktop / tablet / mobile are in `artifacts/`, all 33 cells, now with a legible empty/filled difference. Accept with input-qa-3 (hover contrast in dark) and input-qa-6 (transition) in mind.
+
+## Not checked
+
+The 33 Figma variant ids against component set 294:1822 and whether a Figma read happened at the new `readAt`; Code Connect Tier 2; the React wrapper at runtime; Firefox and Safari; IME composition on Enter (the code skips it); autofill and a real mobile keyboard; text spacing; 400 % zoom; `forced-colors`; contrast recomputation (tokens unchanged); the Button, Select and Field batteries; the Storybook package's own `test` script as a single command (port 6007 left to the Select run); `keyup`/`keypress` variants beyond scenario 07.
+
+---
+
+
+## Second run — component-qa, 2026-10-27, trigger change, commit d17958b
+
+Kept as recorded. Its open findings -8 to -13 are **resolved** in the third run above; the text below is unchanged.
 
 Re-run after the builder's fix commit (input-log-3). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. Run on macOS, headless Chromium 153 via Playwright, the built Storybook (rebuilt by `bun run build --force` at 17:06) served locally. No speech was produced, VoiceOver was not started and no macOS setting was touched.
 
@@ -209,7 +286,7 @@ The 33 Figma variant ids against component set 294:1822 (no Figma tools); Code C
 
 ---
 
-## Previous run — component-qa, 2026-10-27T22:01Z, trigger build, commit 999d30b
+## First run — component-qa, 2026-10-27T22:01Z, trigger build, commit 999d30b
 
 Kept as recorded. Findings input-qa-1, -2, -4 and -5 are **resolved** (see the table above); -3, -6 and -7 remain open; -8 to -13 are new. The text below is the first run's, unchanged apart from heading levels.
 

@@ -407,6 +407,44 @@ await fixture(`<ds-select id="w" aria-label="w" label="Choose">${OPTIONS}<option
   check('default motion: border-color transitions over duration/fast', nm.prop === 'border-color' && nm.dur === '0.12s', JSON.stringify(nm));
 }
 
+// ---- 10b. has-value precedence (real mouse and keyboard) and the body text styles ------------------------------------------
+for (const theme of ['light', 'dark']) {
+  await fixture(`<button id="before">b</button><ds-select id="f" aria-label="f" value="br">${OPTIONS}</ds-select><div style="height:12px"></div><ds-select id="e" aria-label="e" value="br" invalid>${OPTIONS}</ds-select><div style="height:12px"></div><ds-select id="d" aria-label="d" value="br" disabled>${OPTIONS}</ds-select>`, theme);
+  const tk = await page.evaluate(() => {
+    const probe = document.createElement('div'); document.body.appendChild(probe);
+    const root = getComputedStyle(document.documentElement);
+    const c = (n) => { probe.style.color = root.getPropertyValue(`--ds-select-border-${n}`).trim(); return getComputedStyle(probe).color; };
+    return { filled: c('filled'), hover: c('hover'), focus: c('focus'), error: c('error'), disabled: c('disabled') };
+  });
+  const bd = (id) => page.evaluate((id) => getComputedStyle(document.getElementById(id).shadowRoot.querySelector('select')).borderTopColor, id);
+  const at = async (id) => { const b = await page.locator(`#${id}`).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(200); };
+  await page.mouse.move(0, 0); await page.waitForTimeout(200);
+  const rest = await bd('f');
+  await at('f'); const hov = await bd('f');
+  await at('e'); const err = await bd('e');
+  await at('d'); const dis = await bd('d');
+  await page.mouse.move(0, 0);
+  await page.focus('#before'); await page.keyboard.press('Tab'); await page.waitForTimeout(200);
+  const foc = await bd('f');
+  check(`has-value precedence: filled at rest, hover over it, error stays under hover, disabled stays under hover, focus beats filled · ${theme}`, rest === tk.filled && hov === tk.hover && err === tk.error && dis === tk.disabled && foc === tk.focus, JSON.stringify({ rest, hov, err, dis, foc, tk }));
+}
+await fixture(`<ds-select id="s" size="sm" aria-label="s">${OPTIONS}</ds-select><ds-select id="m" aria-label="m">${OPTIONS}</ds-select><ds-select id="l" size="lg" aria-label="l">${OPTIONS}</ds-select>`);
+{
+  const r = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const num = (n) => parseFloat(root.getPropertyValue(n));
+    const want = { s: ['sm', 'body-sm'], m: ['md', 'body-md'], l: ['lg', 'body-md'] };
+    const bad = [];
+    for (const [id, [, style]] of Object.entries(want)) {
+      const cs = getComputedStyle(document.getElementById(id).shadowRoot.querySelector('select'));
+      const exp = { fs: num(`--ds-typography-size-${style}`), lh: num(`--ds-typography-line-height-${style}`), fw: num(`--ds-typography-weight-${style}`) };
+      if (parseFloat(cs.fontSize) !== exp.fs || parseFloat(cs.lineHeight) !== exp.lh || Number(cs.fontWeight) !== exp.fw) bad.push(`${id}: ${cs.fontSize}/${cs.lineHeight}/${cs.fontWeight} want ${exp.fs}/${exp.lh}/${exp.fw}`);
+    }
+    return bad;
+  });
+  check('the value text is typography/body/sm at sm and body/md at md and lg (computed font-size, line-height, weight)', r.length === 0, r.join(' | '));
+}
+
 // ---- 11. forced-state stories ------------------------------------------------------------------------------------------
 for (const [id, want] of [['hover', 'hover'], ['focus', 'focus']]) {
   await open(`atoms-select--${id}`);

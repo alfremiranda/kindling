@@ -177,28 +177,39 @@ export const WithOptionGroups: Story = {
   </div>`,
 };
 
+const V = { value: 'br' };
+/** The Figma matrix: every state with and without a chosen value (Has value): 10 cells a size, 30 in all. */
 const STATES: ReadonlyArray<{ name: string; args: Partial<Args> }> = [
   { name: 'default', args: {} },
+  { name: 'default · has value', args: V },
   { name: 'hover', args: { forceState: 'hover' } },
+  { name: 'hover · has value', args: { forceState: 'hover', ...V } },
   { name: 'focus', args: { forceState: 'focus' } },
-  { name: 'filled', args: { value: 'br' } },
-  { name: 'disabled', args: { disabled: true, value: 'br' } },
+  { name: 'focus · has value', args: { forceState: 'focus', ...V } },
   { name: 'error', args: { invalid: true } },
+  { name: 'error · has value', args: { invalid: true, ...V } },
+  { name: 'disabled', args: { disabled: true } },
+  { name: 'disabled · has value', args: { disabled: true, ...V } },
 ];
 const caption = 'font: 12px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-subtle);';
 
-/** Every size × state in the active theme. */
+/** Every size × state × has-value cell of the Figma matrix in the active theme, each captioned. */
 export const Overview: Story = {
   render: () => html`
-    <div style="display: flex; flex-direction: column; gap: 20px;">
+    <div style="display: flex; flex-direction: column; gap: 32px;">
       ${(['sm', 'md', 'lg'] as const).map(
         (size) => html`
-          <div>
-            <div style="${caption} margin-bottom: 8px;">${size}</div>
-            <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; padding: 12px;">
-              ${STATES.map((s) => select({ size, ...s.args }, `Country, ${size} ${s.name}`))}
+          <section>
+            <div style="${caption} margin-bottom: 12px;">${size}</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; align-items: start; padding: 12px;">
+              ${STATES.map(
+                (s) => html`<figure style="margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start;">
+                  ${select({ size, ...s.args }, `Country, ${size} ${s.name}`)}
+                  <figcaption style="${caption}">${s.name}</figcaption>
+                </figure>`,
+              )}
             </div>
-          </div>
+          </section>
         `,
       )}
     </div>

@@ -779,7 +779,7 @@
     }
   ],
   "behavior": [
-    "renders a native <select part=root>; options are projected, not re-implemented",
+    "renders a native <select part=root>; options are mirrored into it and kept in sync, not re-implemented",
     "hover/focus are CSS states on the native control; the State variant in Figma is documentation, not a prop",
     "the value text uses select/foreground/placeholder until a value is chosen, then select/foreground/value; the border moves to select/border/filled once a value is chosen",
     "disabled keeps keyboard focus (R8), blocks activation, and shows foreground/disabled on a muted fill",

@@ -241,7 +241,7 @@ export const Overview: Story = {
         (size) => html`
           <section>
             <div style="${caption} margin-bottom: 12px;">${size}</div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: start; padding: 12px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; align-items: start; padding: 12px;">
               ${STATES.map(
                 (s) => html`<figure style="margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start;">
                   ${input({ size, placeholder: 'Placeholder', ...s.args }, `Email, ${size} ${s.name}`)}
