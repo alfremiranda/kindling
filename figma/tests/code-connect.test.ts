@@ -73,6 +73,7 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {
       Counter: 'designed in Figma 2026-10-27 for Textarea; ds-field has no counter yet (the Textarea batch builds it)',
       Count: 'text of the Counter above; same reason',
+      Group: 'designed in Figma 2026-10-27 (fieldset and legend mode); ds-field has no group mode yet (built with Checkbox and Radio)',
     },
     swaps: {},
     // State is a variant in Figma and the `invalid` boolean in code (field.spec.json props[invalid]).

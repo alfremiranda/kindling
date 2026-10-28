@@ -17,6 +17,7 @@
 // `for` is code-only and has no Figma property.
 // `Counter` and `Count` are left out on purpose: they were designed in Figma on 2026-10-27 for Textarea and
 // ds-field has no counter yet (the Textarea batch builds it).
+// `Group` is left out on purpose too: group mode (a fieldset with a legend) is built with Checkbox and Radio.
 //
 // The slotted control is not a property: it is an exposed nested instance, and a template cannot
 // resolve a nested instance that is not a swap, so the snippet shows a placeholder where the control
