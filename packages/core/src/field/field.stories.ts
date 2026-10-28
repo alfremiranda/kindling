@@ -192,9 +192,9 @@ export const Overview: Story = {
         (size) => html`
           <section>
             <div style="${caption} margin-bottom: 12px;">${size}</div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 24px; align-items: start;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 24px 24px; align-items: stretch;">
               ${STATES.map(
-                (s) => html`<figure style="margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start;">
+                (s) => html`<figure style="margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 8px;">
                   ${field({ size, ...s.args }, s.disabled ? { disabled: true, value: 'br' } : {})}
                   <figcaption style="${caption}">${s.name}</figcaption>
                 </figure>`,

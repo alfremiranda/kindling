@@ -144,6 +144,9 @@ export class DsInput extends LitElement {
       border-radius: var(--_rad);
       background: var(--_bg);
       cursor: text;
+      transition-property: border-color;
+      transition-duration: var(--ds-duration-fast, 120ms);
+      transition-timing-function: var(--ds-easing-standard, ease);
     }
 
     /* The clear button shows: the right inset drops so the x lines up with the text inset on the left. */

@@ -171,7 +171,7 @@
       {
         "when": "has-value AND hover",
         "renders": "hover",
-        "note": "hover border (foreground/default) is one step past border/filled"
+        "note": "hover border (foreground/strong) is one step past border/filled"
       }
     ]
   },
@@ -497,7 +497,7 @@
       "state": "hover",
       "path": "input/border/hover",
       "tier": "component",
-      "aliasOf": "color/foreground/default",
+      "aliasOf": "color/foreground/strong",
       "modeInvariant": false
     },
     {
@@ -1010,7 +1010,7 @@
       "note": "sm (32) and md (40) render their visual size + a transparent extender up to 44 on tablet and mobile, 05 F28. The clear button is 24 x 24 (2.5.8 minimum)"
     },
     "states": "disabled -> aria-disabled=true; read-only -> readonly; invalid -> aria-invalid=true and aria-describedby the ds-field message; clear -> <button type=button aria-label='Clear'>",
-    "reducedMotion": "no motion of its own"
+    "reducedMotion": "border-color transitions over duration/fast with easing/standard, the same as Button; 0ms under reduced motion"
   },
   "events": [
     {
@@ -1042,7 +1042,18 @@
   "content": {
     "note": "Placeholder shows an example or format, never the label or an instruction: \"ana@company.com\", not \"Enter your email\". It disappears on typing, so anything the user must remember goes in ds-field's helper text."
   },
-  "motion": [],
+  "motion": [
+    {
+      "from": "default",
+      "to": "hover",
+      "preset": "state",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "border"
+      ]
+    }
+  ],
   "links": {
     "storybook": "pending",
     "docs": "pending"
@@ -1061,7 +1072,7 @@
     {
       "severity": "info",
       "code": "cross-category-alias",
-      "detail": "input/border/hover aliases color/foreground/default and input/border/disabled aliases color/foreground/disabled; no border token is strong enough"
+      "detail": "input/border/hover aliases color/foreground/strong and input/border/disabled aliases color/foreground/disabled; no border token is strong enough"
     },
     {
       "severity": "info",
@@ -1332,8 +1343,8 @@
     {
       "section": "transition",
       "id": "input-trn-1",
-      "source": "a11y.reducedMotion",
-      "hint": "no transition or animation is declared on the component"
+      "source": "motion[0] · 09 M1",
+      "hint": "the border changes over `duration/fast` with `easing/standard`"
     },
     {
       "section": "responsive",
@@ -1417,7 +1428,7 @@
       "section": "accessibility",
       "id": "input-a11y-12",
       "source": "a11y.reducedMotion · SC 2.3.3",
-      "hint": "nothing animates, because the component declares no motion"
+      "hint": "the border change is instant, because `duration/fast` resolves to 0"
     },
     {
       "section": "content",

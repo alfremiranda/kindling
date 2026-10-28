@@ -108,7 +108,7 @@
       {
         "when": "has-value AND hover",
         "renders": "hover",
-        "note": "hover border (foreground/default) is one step past border/filled"
+        "note": "hover border (foreground/strong) is one step past border/filled"
       },
       {
         "when": "error AND focus",
@@ -394,7 +394,7 @@
       "state": "hover",
       "path": "select/border/hover",
       "tier": "component",
-      "aliasOf": "color/foreground/default",
+      "aliasOf": "color/foreground/strong",
       "modeInvariant": false
     },
     {
@@ -769,7 +769,7 @@
       "note": "sm (32) and md (40) render their visual size + a transparent extender up to 44 on tablet and mobile, 05 F28; lg (48) needs none"
     },
     "states": "disabled -> aria-disabled=true; invalid -> aria-invalid=true and aria-describedby the ds-field message",
-    "reducedMotion": "no motion of its own; the chevron does not animate"
+    "reducedMotion": "border-color transitions over duration/fast with easing/standard, the same as Button; 0ms under reduced motion"
   },
   "events": [
     {
@@ -779,7 +779,7 @@
     }
   ],
   "behavior": [
-    "renders a native <select part=root>; options are mirrored into it and kept in sync, not re-implemented",
+    "renders a native <select part=root>; light-DOM options are mirrored into it, not re-implemented",
     "hover/focus are CSS states on the native control; the State variant in Figma is documentation, not a prop",
     "the value text uses select/foreground/placeholder until a value is chosen, then select/foreground/value; the border moves to select/border/filled once a value is chosen",
     "disabled keeps keyboard focus (R8), blocks activation, and shows foreground/disabled on a muted fill",
@@ -824,7 +824,7 @@
     {
       "severity": "info",
       "code": "cross-category-alias",
-      "detail": "select/border/hover aliases color/foreground/default and select/border/disabled aliases color/foreground/disabled; border/strong and border/subtle were not visible (shared with Input, 2026-10-27)"
+      "detail": "select/border/hover aliases color/foreground/strong and select/border/disabled aliases color/foreground/disabled; border/strong and border/subtle were not visible (shared with Input, 2026-10-27)"
     },
     {
       "severity": "info",

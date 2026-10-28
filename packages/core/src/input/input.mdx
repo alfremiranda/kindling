@@ -106,8 +106,8 @@ import { Input } from '@ds/react';
 </ds-doc-section>
 
 <ds-doc-section id="motion" heading="Motion">
-  The component has no motion of its own: borders change instantly. There is nothing for <em>prefers-reduced-motion</em> to
-  reduce (SC 2.3.3).
+  Hover changes the border over <code>duration/fast</code> with <code>easing/standard</code>, as in Select and Button. Nothing else
+  moves. Under <em>prefers-reduced-motion</em> the duration resolves to 0 and the change is instant (SC 2.3.3).
 </ds-doc-section>
 
 <ds-doc-section id="accessibility" heading="Accessibility">

@@ -46,6 +46,7 @@ const SIZES = ['sm', 'md', 'lg'] as const;
 
 // process.cwd() is this package's root (packages/core) under vitest.
 const tokensCss = readFileSync(resolve(process.cwd(), '../tokens/dist/tokens.css'), 'utf8');
+const motionCss = readFileSync(resolve(process.cwd(), '../tokens/dist/motion.css'), 'utf8');
 const spec = JSON.parse(readFileSync(resolve(process.cwd(), 'src/input/input.spec.json'), 'utf8'));
 
 const flat = (styles: unknown): CSSResult[] => [styles].flat(Infinity) as CSSResult[];
@@ -677,13 +678,22 @@ describe('input-int-19', () => {
   });
 });
 
-// input-trn-1 — no motion of its own
+// input-trn-1 — hover transition
 describe('input-trn-1', () => {
-  it('declares no transition and no animation', () => {
-    expect(css).not.toMatch(/\btransition(-[a-z]+)?\s*:/);
-    expect(css).not.toMatch(/\banimation(-[a-z]+)?\s*:/);
-    expect(css).not.toContain('@keyframes');
-    expect(spec.motion).toEqual([]);
+  it('default → hover transitions the border with duration/fast and easing/standard', () => {
+    const base = rule('.root');
+    expect(base).toContain('transition-property: border-color');
+    expect(base).toContain('transition-duration: var(--ds-duration-fast, 120ms)');
+    expect(base).toContain('transition-timing-function: var(--ds-easing-standard, ease)');
+  });
+  it('the fallbacks match the motion tokens the build emits', () => {
+    expect(motionCss).toMatch(/--ds-duration-fast:\s*120ms/);
+    expect(motionCss).toMatch(/--ds-easing-standard:\s*cubic-bezier\(0\.2, 0, 0, 1\)/);
+  });
+  it('spec motion[] declares exactly this one transition', () => {
+    expect(spec.motion.map((m: { from: string; to: string; duration: string; easing: string; properties: string[] }) => [m.from, m.to, m.duration, m.easing, m.properties])).toEqual([
+      ['default', 'hover', 'duration/fast', 'easing/standard', ['border']],
+    ]);
   });
 });
 
@@ -849,9 +859,10 @@ describe('input-a11y-11', () => {
 
 // input-a11y-12 — reduced motion
 describe('input-a11y-12', () => {
-  it('there is nothing to reduce: no motion token is read', () => {
-    expect(css).not.toMatch(/--ds-duration|--ds-easing|--ds-spring/);
-    expect(css).not.toContain('prefers-reduced-motion');
+  const reduced = motionCss.slice(motionCss.indexOf('prefers-reduced-motion: reduce'));
+  it('duration/fast resolves to 0ms under prefers-reduced-motion (motion.css), and nothing else moves', () => {
+    expect(reduced).toMatch(/--ds-duration-fast:\s*0ms/);
+    expect(css).not.toMatch(/@keyframes|animation:|transform:/);
   });
 });
 

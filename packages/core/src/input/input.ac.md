@@ -34,7 +34,7 @@ criteria:
   - { id: input-int-17, section: interaction, title: "focus ring wins over error", given: "an invalid input", when: "it receives focus", then: "the focus ring is drawn, the error border stays visible beneath it and `aria-invalid` stays", source: "stateModel.precedence[2]", testable: true, stories: ["Error"], wcag: ["2.4.7"] }
   - { id: input-int-18, section: interaction, title: "hover wins over has-value", given: "an input with a value", when: "the pointer is over it", then: "the border resolves to `input/border/hover`, not `input/border/filled`", source: "stateModel.precedence[3]", testable: true, stories: ["Filled"] }
   - { id: input-int-19, section: interaction, title: "type, autocomplete and name reach the native input and the form", given: "type, autocomplete, name and value set", when: "the input is rendered and its form is read", then: "the native input carries `type` and `autocomplete`, the form value is the text under `name`, and reset restores the initial value", source: "props[type] · props[autocomplete] · props[name]", testable: true, stories: ["Types"], wcag: ["1.3.5"] }
-  - { id: input-trn-1, section: transition, title: "no motion of its own", given: "any state change", when: "the input changes state", then: "no transition or animation is declared on the component", source: "a11y.reducedMotion", testable: true, stories: ["Overview"], wcag: ["2.3.3"] }
+  - { id: input-trn-1, section: transition, title: "hover transitions the border", given: "a default input", when: "the pointer is over it", then: "the border changes over `duration/fast` with `easing/standard`", source: "motion[0] · 09 M1", testable: true, stories: ["Hover"] }
   - { id: input-rsp-1, section: responsive, title: "no per-device differences", given: "n/a", when: "n/a", then: "Not applicable — no per-device differences are documented", source: "responsive", testable: false, manual: "Not applicable — the block documents no per-device differences; the only device-dependent rule is the hit-area extender, covered by input-rsp-2.", stories: ["Overview"], notApplicable: true }
   - { id: input-rsp-2, section: responsive, title: "hit area reaches the touch target", given: "tablet or mobile, any size", when: "the input is rendered", then: "sm and md render their visual size with a transparent extender so the hit area is at least `size/touch/target`; lg needs none; desktop removes it", source: "a11y.targetSize · 05 F28", testable: true, stories: ["Small", "Medium"], wcag: ["2.5.8"] }
   - { id: input-a11y-1, section: accessibility, title: "native textbox named by the field", given: "an input with an `ariaLabel`, and one with only a placeholder", when: "the input is rendered", then: "the native `<input>` has no role attribute and takes its name from `ariaLabel` or the associated label; the placeholder is never the name", source: "a11y.role · a11y.accessibleName · SC 4.1.2", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
@@ -48,7 +48,7 @@ criteria:
   - { id: input-a11y-9, section: accessibility, title: "autocomplete is exposed", given: "`autocomplete=\"email\"`", when: "the input is rendered", then: "the native input carries `autocomplete=\"email\"` so autofill and purpose identification work", source: "a11y.accessibleName · SC 1.3.5", testable: true, stories: ["Types"], wcag: ["1.3.5"] }
   - { id: input-a11y-10, section: accessibility, title: "zoom and reflow lose nothing", given: "200 % zoom and a 320 px wide viewport", when: "every story is viewed", then: "no content or functionality is lost", source: "SC 1.4.4 · SC 1.4.10", testable: false, manual: "Playground at 200 % zoom and at 320 px: `qa:visual input` captures both and the designer looks at them.", stories: ["Playground"], wcag: ["1.4.4", "1.4.10"] }
   - { id: input-a11y-11, section: accessibility, title: "zero axe violations", given: "every story", when: "it is audited with axe", then: "zero violations are reported", source: "axe", testable: true, stories: ["Overview"] }
-  - { id: input-a11y-12, section: accessibility, title: "reduced motion line holds", given: "`prefers-reduced-motion: reduce`", when: "any state change occurs", then: "nothing animates, because the component declares no motion", source: "a11y.reducedMotion · SC 2.3.3", testable: true, stories: ["Hover"], wcag: ["2.3.3"] }
+  - { id: input-a11y-12, section: accessibility, title: "reduced motion line holds", given: "`prefers-reduced-motion: reduce`", when: "hover occurs", then: "the border change is instant, because `duration/fast` resolves to 0", source: "a11y.reducedMotion · SC 2.3.3", testable: true, stories: ["Hover"], wcag: ["2.3.3"] }
   - { id: input-cnt-1, section: content, title: "placeholder is an example, not a label", given: "a placeholder", when: "the field is designed", then: "the placeholder shows an example or format, and anything the user must remember is in the field's helper text", source: "content.note", testable: false, manual: "Read the Types story: every placeholder is an example (\"ana@company.com\"), none is the label or an instruction.", stories: ["Types"] }
   - { id: input-cnt-2, section: content, title: "the placeholder is not an accessible name", given: "an input with no label association and no `ariaLabel`", when: "it is rendered", then: "it has no accessible name: the placeholder is not used as one; ds-field supplies the name", source: "a11y.accessibleName · content.note", testable: true, stories: ["Playground"] }
   - { id: input-cnt-3, section: content, title: "a long value never overflows", given: "a value far longer than the container", when: "the input is rendered in a narrow container", then: "the control keeps the container's width and the text is clipped inside it", source: "behavior[7] · 07 C-a", testable: false, manual: "Needs a layout engine: apps/storybook/scripts/verify-input-browser.mjs sets a long value in a narrow container in Chromium and measures the box. The clipping rules are asserted in input-bld-7.", stories: ["Medium"] }
@@ -297,14 +297,13 @@ Then the native input carries `type` and `autocomplete`, the form value is the t
 - stories: [Types]
 - wcag: 1.3.5
 
-### input-trn-1 — no motion of its own
-Given any state change
-When the input changes state
-Then no transition or animation is declared on the component
-- source: a11y.reducedMotion
+### input-trn-1 — hover transitions the border
+Given a default input
+When the pointer is over it
+Then the border changes over `duration/fast` with `easing/standard`
+- source: motion[0] · 09 M1
 - testable: true
-- stories: [Overview]
-- wcag: 2.3.3
+- stories: [Hover]
 
 ### input-rsp-1 — no per-device differences
 Given n/a
@@ -427,8 +426,8 @@ Then zero violations are reported
 
 ### input-a11y-12 — reduced motion line holds
 Given `prefers-reduced-motion: reduce`
-When any state change occurs
-Then nothing animates, because the component declares no motion
+When hover occurs
+Then the border change is instant, because `duration/fast` resolves to 0
 - source: a11y.reducedMotion · SC 2.3.3
 - testable: true
 - stories: [Hover]

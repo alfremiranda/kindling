@@ -1,3 +1,15 @@
+## 2026-10-28 · v0.1.8 · Overview captions share the row's bottom edge
+
+<!-- {"id":"field-log-9","date":"2026-10-28","version":"0.1.8","type":"visual","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"246:1628","stories":["Overview"],"answers":[{"entry":"field-log-8","answer":"field-qa-17 is fixed as ruled (A7): captions are bottom-anchored so every caption in a row sits on the row's bottom edge"}],"decisions":[{"kind":"taste","status":"accepted","summary":"the Overview's cells stretch to the row and the caption sits in the last grid row, so the caption of the cell without a message aligns with its neighbours (field-qa-17, Cowork's ruling A7)"}],"open":["Field's Group variant (fieldset mode) and Counter and Count properties are in Figma and not built; they come with Checkbox and with Textarea","the live VoiceOver run is parked until after launch"]} -->
+
+**What changed.** `field.stories.ts` only: the Overview's cells stretch to the row height and each caption is the last grid row, so the "without message" cell's caption no longer sits under its select.
+
+**Why.** field-qa-17, ruling A7.
+
+**Look at.** Storybook › Atoms › Field › *Overview*, light and dark, desktop and tablet.
+
+**QA.** Not re-run: a story-only change; the visual set was recaptured and looked at.
+
 ## 2026-10-27 · v0.1.7 · Second component-qa run: field-qa-15 resolved, screen-reader layer still held
 
 <!-- {"id":"field-log-8","date":"2026-10-27","version":"0.1.7","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"stories":["Overview"],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"layer 5 (live site) was marked not run because 8d77033 is not on origin/main and the deployed Storybook is still 0dfb212; QA does not push to make it run"},{"kind":"tradeoff","status":"unreviewed","summary":"field-qa-16 is recorded as partly resolved: the agent file now uses the schema's trigger enum, the qa-component skill still says build or fix"}],"open":["field-qa-17: the Overview captions do not line up across a row because the without-message cell has no message row (optional, story only)","field-qa-16: .claude/skills/qa-component/SKILL.md line 10 still says the trigger is build or fix","the live VoiceOver run of field.sr.json is held for the designer (field-qa-14)","the live site for 8d77033 once it is pushed and deployed","the tablet and mobile visual matrix acceptance and 200 % zoom are the designer's","NVDA and Firefox were not run"]} -->
