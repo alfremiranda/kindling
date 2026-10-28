@@ -486,6 +486,10 @@ export declare const tokens: {
             readonly css: "--ds-radius-full";
             readonly value: 9999;
         };
+        readonly indicator: {
+            readonly css: "--ds-radius-indicator";
+            readonly value: 4;
+        };
     };
     readonly size: {
         readonly component: {
@@ -1199,7 +1203,7 @@ export declare const tokens: {
             };
             readonly hover: {
                 readonly css: "--ds-select-border-hover";
-                readonly value: "#2e3134";
+                readonly value: "#0e0f11";
             };
             readonly focus: {
                 readonly css: "--ds-select-border-focus";
@@ -1305,7 +1309,7 @@ export declare const tokens: {
             };
             readonly hover: {
                 readonly css: "--ds-input-border-hover";
-                readonly value: "#2e3134";
+                readonly value: "#0e0f11";
             };
             readonly focus: {
                 readonly css: "--ds-input-border-focus";
@@ -1375,7 +1379,7 @@ export declare const tokens: {
             };
             readonly hover: {
                 readonly css: "--ds-textarea-border-hover";
-                readonly value: "#2e3134";
+                readonly value: "#0e0f11";
             };
             readonly focus: {
                 readonly css: "--ds-textarea-border-focus";
@@ -1406,6 +1410,248 @@ export declare const tokens: {
             readonly disabled: {
                 readonly css: "--ds-textarea-icon-disabled";
                 readonly value: "#adb1b8";
+            };
+        };
+    };
+    readonly checkbox: {
+        readonly background: {
+            readonly unchecked: {
+                readonly css: "--ds-checkbox-background-unchecked";
+                readonly value: "#f9fafb";
+            };
+            readonly checked: {
+                readonly css: "--ds-checkbox-background-checked";
+                readonly value: "#2171cc";
+            };
+            readonly checkedHover: {
+                readonly css: "--ds-checkbox-background-checked-hover";
+                readonly value: "#115aa9";
+            };
+            readonly disabled: {
+                readonly css: "--ds-checkbox-background-disabled";
+                readonly value: "#e2e5e8";
+            };
+            readonly checkedDisabled: {
+                readonly css: "--ds-checkbox-background-checked-disabled";
+                readonly value: "#adb1b8";
+            };
+        };
+        readonly border: {
+            readonly default: {
+                readonly css: "--ds-checkbox-border-default";
+                readonly value: "#6d7279";
+            };
+            readonly hover: {
+                readonly css: "--ds-checkbox-border-hover";
+                readonly value: "#0e0f11";
+            };
+            readonly checked: {
+                readonly css: "--ds-checkbox-border-checked";
+                readonly value: "#2171cc";
+            };
+            readonly checkedHover: {
+                readonly css: "--ds-checkbox-border-checked-hover";
+                readonly value: "#115aa9";
+            };
+            readonly error: {
+                readonly css: "--ds-checkbox-border-error";
+                readonly value: "#a9131f";
+            };
+            readonly disabled: {
+                readonly css: "--ds-checkbox-border-disabled";
+                readonly value: "#adb1b8";
+            };
+        };
+        readonly mark: {
+            readonly default: {
+                readonly css: "--ds-checkbox-mark-default";
+                readonly value: "#f9fafb";
+            };
+            readonly disabled: {
+                readonly css: "--ds-checkbox-mark-disabled";
+                readonly value: "#f9fafb";
+            };
+        };
+        readonly label: {
+            readonly foreground: {
+                readonly css: "--ds-checkbox-label-foreground";
+                readonly value: "#2e3134";
+            };
+            readonly disabled: {
+                readonly css: "--ds-checkbox-label-disabled";
+                readonly value: "#adb1b8";
+            };
+        };
+        readonly description: {
+            readonly foreground: {
+                readonly css: "--ds-checkbox-description-foreground";
+                readonly value: "#575b61";
+            };
+        };
+    };
+    readonly radio: {
+        readonly background: {
+            readonly unchecked: {
+                readonly css: "--ds-radio-background-unchecked";
+                readonly value: "#f9fafb";
+            };
+            readonly checked: {
+                readonly css: "--ds-radio-background-checked";
+                readonly value: "#2171cc";
+            };
+            readonly checkedHover: {
+                readonly css: "--ds-radio-background-checked-hover";
+                readonly value: "#115aa9";
+            };
+            readonly disabled: {
+                readonly css: "--ds-radio-background-disabled";
+                readonly value: "#e2e5e8";
+            };
+            readonly checkedDisabled: {
+                readonly css: "--ds-radio-background-checked-disabled";
+                readonly value: "#adb1b8";
+            };
+        };
+        readonly border: {
+            readonly default: {
+                readonly css: "--ds-radio-border-default";
+                readonly value: "#6d7279";
+            };
+            readonly hover: {
+                readonly css: "--ds-radio-border-hover";
+                readonly value: "#0e0f11";
+            };
+            readonly checked: {
+                readonly css: "--ds-radio-border-checked";
+                readonly value: "#2171cc";
+            };
+            readonly checkedHover: {
+                readonly css: "--ds-radio-border-checked-hover";
+                readonly value: "#115aa9";
+            };
+            readonly error: {
+                readonly css: "--ds-radio-border-error";
+                readonly value: "#a9131f";
+            };
+            readonly disabled: {
+                readonly css: "--ds-radio-border-disabled";
+                readonly value: "#adb1b8";
+            };
+        };
+        readonly dot: {
+            readonly default: {
+                readonly css: "--ds-radio-dot-default";
+                readonly value: "#f9fafb";
+            };
+            readonly disabled: {
+                readonly css: "--ds-radio-dot-disabled";
+                readonly value: "#f9fafb";
+            };
+            readonly sizeSm: {
+                readonly css: "--ds-radio-dot-size-sm";
+                readonly value: 8;
+            };
+            readonly sizeMd: {
+                readonly css: "--ds-radio-dot-size-md";
+                readonly value: 10;
+            };
+        };
+        readonly label: {
+            readonly foreground: {
+                readonly css: "--ds-radio-label-foreground";
+                readonly value: "#2e3134";
+            };
+            readonly disabled: {
+                readonly css: "--ds-radio-label-disabled";
+                readonly value: "#adb1b8";
+            };
+        };
+        readonly description: {
+            readonly foreground: {
+                readonly css: "--ds-radio-description-foreground";
+                readonly value: "#575b61";
+            };
+        };
+    };
+    readonly switch: {
+        readonly track: {
+            readonly off: {
+                readonly css: "--ds-switch-track-off";
+                readonly value: "#6d7279";
+            };
+            readonly offHover: {
+                readonly css: "--ds-switch-track-off-hover";
+                readonly value: "#0e0f11";
+            };
+            readonly on: {
+                readonly css: "--ds-switch-track-on";
+                readonly value: "#2171cc";
+            };
+            readonly onHover: {
+                readonly css: "--ds-switch-track-on-hover";
+                readonly value: "#115aa9";
+            };
+            readonly disabled: {
+                readonly css: "--ds-switch-track-disabled";
+                readonly value: "#c9ccd1";
+            };
+            readonly onDisabled: {
+                readonly css: "--ds-switch-track-on-disabled";
+                readonly value: "#adb1b8";
+            };
+            readonly widthMd: {
+                readonly css: "--ds-switch-track-width-md";
+                readonly value: 40;
+            };
+            readonly heightMd: {
+                readonly css: "--ds-switch-track-height-md";
+                readonly value: 24;
+            };
+            readonly widthSm: {
+                readonly css: "--ds-switch-track-width-sm";
+                readonly value: 32;
+            };
+            readonly heightSm: {
+                readonly css: "--ds-switch-track-height-sm";
+                readonly value: 20;
+            };
+        };
+        readonly thumb: {
+            readonly default: {
+                readonly css: "--ds-switch-thumb-default";
+                readonly value: "#f9fafb";
+            };
+            readonly disabled: {
+                readonly css: "--ds-switch-thumb-disabled";
+                readonly value: "#f9fafb";
+            };
+            readonly sizeMd: {
+                readonly css: "--ds-switch-thumb-size-md";
+                readonly value: 20;
+            };
+            readonly sizeSm: {
+                readonly css: "--ds-switch-thumb-size-sm";
+                readonly value: 16;
+            };
+            readonly inset: {
+                readonly css: "--ds-switch-thumb-inset";
+                readonly value: 2;
+            };
+        };
+        readonly label: {
+            readonly foreground: {
+                readonly css: "--ds-switch-label-foreground";
+                readonly value: "#2e3134";
+            };
+            readonly disabled: {
+                readonly css: "--ds-switch-label-disabled";
+                readonly value: "#adb1b8";
+            };
+        };
+        readonly description: {
+            readonly foreground: {
+                readonly css: "--ds-switch-description-foreground";
+                readonly value: "#575b61";
             };
         };
     };

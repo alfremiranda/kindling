@@ -796,6 +796,11 @@
         "$type": "number",
         "$value": 6
       },
+      "10": {
+        "$type": "number",
+        "$value": 10,
+        "$description": "Radio dot on the 20px circle (half its diameter)."
+      },
       "16": {
         "$type": "number",
         "$value": 16

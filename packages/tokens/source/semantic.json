@@ -211,12 +211,12 @@
       "emphasis": {
         "$type": "color",
         "$value": "{primitive.color.gray.800}",
-        "$description": "Border for a control that holds a value (filled input/select). Sits between border/strong and foreground/default so hover (foreground/default) still reads on a filled control.",
+        "$description": "Border for a control that holds a value. gray/800 light, gray/300 dark — between border/default and the hover border (foreground/strong) so both steps read.",
         "$extensions": {
           "kindling": {
             "modes": {
               "light": "{primitive.color.gray.800}",
-              "dark": "{primitive.color.gray.200}"
+              "dark": "{primitive.color.gray.300}"
             }
           }
         }
@@ -1259,6 +1259,19 @@
           "modes": {
             "light": "{primitive.radius.full}",
             "dark": "{primitive.radius.full}"
+          }
+        }
+      }
+    },
+    "indicator": {
+      "$type": "number",
+      "$value": "{primitive.radius.4}",
+      "$description": "Corner for small selection indicators (checkbox box). Stays small whatever the Corners preset does to radius/control, so a checkbox never turns into a radio circle. Theme engine: none → 0, otherwise 2–4.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "light": "{primitive.radius.4}",
+            "dark": "{primitive.radius.4}"
           }
         }
       }

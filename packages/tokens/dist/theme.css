@@ -98,6 +98,7 @@
   --radius-container: var(--ds-radius-container);
   --radius-surface: var(--ds-radius-surface);
   --radius-full: var(--ds-radius-full);
+  --radius-indicator: var(--ds-radius-indicator);
   --font-sans: var(--ds-typography-family-sans);
   --font-display: var(--ds-typography-family-display);
   --font-mono: var(--ds-typography-family-mono);

@@ -56,6 +56,9 @@ function resolve1(v, seen = new Set()) {
   return resolve1(t.$value, seen);
 }
 const modeInvariantOk = new Set(['primitive.color.transparent']); // 05 §2.5 pre-approved
+// F2: any other component → primitive alias is a mode-invariant exception the designer must confirm. The confirmation is the
+// token's own description in Figma, "primitive-justified: <why>", with a reason; without one the alias still fails.
+const justified = (t) => /^primitive-justified:\s*\S/.test(t.$description ?? '');
 for (const col of ['semantic', 'component', 'layout']) for (const t of tokens[col]) {
   const values = t.$extensions?.kindling?.modes ? Object.values(t.$extensions.kindling.modes) : [t.$value];
   for (const v of values) {
@@ -63,7 +66,7 @@ for (const col of ['semantic', 'component', 'layout']) for (const t of tokens[co
     if (!isRef(v)) continue;
     const target = tierOf(refPath(v));
     if (col === 'semantic' && !['primitives', 'semantic'].includes(target)) fail(`tier: semantic ${t.path.join('/')} aliases ${target} (F1)`);
-    if (col === 'component' && target === 'primitives' && !modeInvariantOk.has(refPath(v))) fail(`tier: component ${t.path.join('/')} aliases primitive ${refPath(v)} — needs modeInvariant confirmation (F2, R1a)`);
+    if (col === 'component' && target === 'primitives' && !modeInvariantOk.has(refPath(v)) && !justified(t)) fail(`tier: component ${t.path.join('/')} aliases primitive ${refPath(v)} — needs modeInvariant confirmation (F2, R1a)`);
     if (col === 'component' && target === 'component') warn(`tier: component ${t.path.join('/')} aliases another component token`);
     if (col === 'layout' && !['primitives'].includes(target) && refPath(v).indexOf('.') > 0) warn(`tier: layout ${t.path.join('/')} aliases ${target}`);
   }

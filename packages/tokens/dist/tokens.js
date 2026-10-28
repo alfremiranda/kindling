@@ -484,6 +484,10 @@ export const tokens = {
         "full": {
             "css": "--ds-radius-full",
             "value": 9999
+        },
+        "indicator": {
+            "css": "--ds-radius-indicator",
+            "value": 4
         }
     },
     "size": {
@@ -1198,7 +1202,7 @@ export const tokens = {
             },
             "hover": {
                 "css": "--ds-select-border-hover",
-                "value": "#2e3134"
+                "value": "#0e0f11"
             },
             "focus": {
                 "css": "--ds-select-border-focus",
@@ -1304,7 +1308,7 @@ export const tokens = {
             },
             "hover": {
                 "css": "--ds-input-border-hover",
-                "value": "#2e3134"
+                "value": "#0e0f11"
             },
             "focus": {
                 "css": "--ds-input-border-focus",
@@ -1374,7 +1378,7 @@ export const tokens = {
             },
             "hover": {
                 "css": "--ds-textarea-border-hover",
-                "value": "#2e3134"
+                "value": "#0e0f11"
             },
             "focus": {
                 "css": "--ds-textarea-border-focus",
@@ -1405,6 +1409,248 @@ export const tokens = {
             "disabled": {
                 "css": "--ds-textarea-icon-disabled",
                 "value": "#adb1b8"
+            }
+        }
+    },
+    "checkbox": {
+        "background": {
+            "unchecked": {
+                "css": "--ds-checkbox-background-unchecked",
+                "value": "#f9fafb"
+            },
+            "checked": {
+                "css": "--ds-checkbox-background-checked",
+                "value": "#2171cc"
+            },
+            "checkedHover": {
+                "css": "--ds-checkbox-background-checked-hover",
+                "value": "#115aa9"
+            },
+            "disabled": {
+                "css": "--ds-checkbox-background-disabled",
+                "value": "#e2e5e8"
+            },
+            "checkedDisabled": {
+                "css": "--ds-checkbox-background-checked-disabled",
+                "value": "#adb1b8"
+            }
+        },
+        "border": {
+            "default": {
+                "css": "--ds-checkbox-border-default",
+                "value": "#6d7279"
+            },
+            "hover": {
+                "css": "--ds-checkbox-border-hover",
+                "value": "#0e0f11"
+            },
+            "checked": {
+                "css": "--ds-checkbox-border-checked",
+                "value": "#2171cc"
+            },
+            "checkedHover": {
+                "css": "--ds-checkbox-border-checked-hover",
+                "value": "#115aa9"
+            },
+            "error": {
+                "css": "--ds-checkbox-border-error",
+                "value": "#a9131f"
+            },
+            "disabled": {
+                "css": "--ds-checkbox-border-disabled",
+                "value": "#adb1b8"
+            }
+        },
+        "mark": {
+            "default": {
+                "css": "--ds-checkbox-mark-default",
+                "value": "#f9fafb"
+            },
+            "disabled": {
+                "css": "--ds-checkbox-mark-disabled",
+                "value": "#f9fafb"
+            }
+        },
+        "label": {
+            "foreground": {
+                "css": "--ds-checkbox-label-foreground",
+                "value": "#2e3134"
+            },
+            "disabled": {
+                "css": "--ds-checkbox-label-disabled",
+                "value": "#adb1b8"
+            }
+        },
+        "description": {
+            "foreground": {
+                "css": "--ds-checkbox-description-foreground",
+                "value": "#575b61"
+            }
+        }
+    },
+    "radio": {
+        "background": {
+            "unchecked": {
+                "css": "--ds-radio-background-unchecked",
+                "value": "#f9fafb"
+            },
+            "checked": {
+                "css": "--ds-radio-background-checked",
+                "value": "#2171cc"
+            },
+            "checkedHover": {
+                "css": "--ds-radio-background-checked-hover",
+                "value": "#115aa9"
+            },
+            "disabled": {
+                "css": "--ds-radio-background-disabled",
+                "value": "#e2e5e8"
+            },
+            "checkedDisabled": {
+                "css": "--ds-radio-background-checked-disabled",
+                "value": "#adb1b8"
+            }
+        },
+        "border": {
+            "default": {
+                "css": "--ds-radio-border-default",
+                "value": "#6d7279"
+            },
+            "hover": {
+                "css": "--ds-radio-border-hover",
+                "value": "#0e0f11"
+            },
+            "checked": {
+                "css": "--ds-radio-border-checked",
+                "value": "#2171cc"
+            },
+            "checkedHover": {
+                "css": "--ds-radio-border-checked-hover",
+                "value": "#115aa9"
+            },
+            "error": {
+                "css": "--ds-radio-border-error",
+                "value": "#a9131f"
+            },
+            "disabled": {
+                "css": "--ds-radio-border-disabled",
+                "value": "#adb1b8"
+            }
+        },
+        "dot": {
+            "default": {
+                "css": "--ds-radio-dot-default",
+                "value": "#f9fafb"
+            },
+            "disabled": {
+                "css": "--ds-radio-dot-disabled",
+                "value": "#f9fafb"
+            },
+            "sizeSm": {
+                "css": "--ds-radio-dot-size-sm",
+                "value": 8
+            },
+            "sizeMd": {
+                "css": "--ds-radio-dot-size-md",
+                "value": 10
+            }
+        },
+        "label": {
+            "foreground": {
+                "css": "--ds-radio-label-foreground",
+                "value": "#2e3134"
+            },
+            "disabled": {
+                "css": "--ds-radio-label-disabled",
+                "value": "#adb1b8"
+            }
+        },
+        "description": {
+            "foreground": {
+                "css": "--ds-radio-description-foreground",
+                "value": "#575b61"
+            }
+        }
+    },
+    "switch": {
+        "track": {
+            "off": {
+                "css": "--ds-switch-track-off",
+                "value": "#6d7279"
+            },
+            "offHover": {
+                "css": "--ds-switch-track-off-hover",
+                "value": "#0e0f11"
+            },
+            "on": {
+                "css": "--ds-switch-track-on",
+                "value": "#2171cc"
+            },
+            "onHover": {
+                "css": "--ds-switch-track-on-hover",
+                "value": "#115aa9"
+            },
+            "disabled": {
+                "css": "--ds-switch-track-disabled",
+                "value": "#c9ccd1"
+            },
+            "onDisabled": {
+                "css": "--ds-switch-track-on-disabled",
+                "value": "#adb1b8"
+            },
+            "widthMd": {
+                "css": "--ds-switch-track-width-md",
+                "value": 40
+            },
+            "heightMd": {
+                "css": "--ds-switch-track-height-md",
+                "value": 24
+            },
+            "widthSm": {
+                "css": "--ds-switch-track-width-sm",
+                "value": 32
+            },
+            "heightSm": {
+                "css": "--ds-switch-track-height-sm",
+                "value": 20
+            }
+        },
+        "thumb": {
+            "default": {
+                "css": "--ds-switch-thumb-default",
+                "value": "#f9fafb"
+            },
+            "disabled": {
+                "css": "--ds-switch-thumb-disabled",
+                "value": "#f9fafb"
+            },
+            "sizeMd": {
+                "css": "--ds-switch-thumb-size-md",
+                "value": 20
+            },
+            "sizeSm": {
+                "css": "--ds-switch-thumb-size-sm",
+                "value": 16
+            },
+            "inset": {
+                "css": "--ds-switch-thumb-inset",
+                "value": 2
+            }
+        },
+        "label": {
+            "foreground": {
+                "css": "--ds-switch-label-foreground",
+                "value": "#2e3134"
+            },
+            "disabled": {
+                "css": "--ds-switch-label-disabled",
+                "value": "#adb1b8"
+            }
+        },
+        "description": {
+            "foreground": {
+                "css": "--ds-switch-description-foreground",
+                "value": "#575b61"
             }
         }
     },

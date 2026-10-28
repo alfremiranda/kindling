@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-10-27",
+  "recordedAt": "2026-10-28",
   "fileKey": "llucUVF9uhsKKOhCMVuSpx",
   "recordedBy": "use_figma read of componentPropertyDefinitions on each component set (see README.md, \"figma-properties.json is a recording\")",
   "note": "A recording of Figma's values, not a live read. Nothing in CI can refresh it (no token, no seat on this plan): re-record it whenever a component set's properties change in Figma, or the drift test is comparing the templates against a stale copy.",
@@ -42,7 +42,8 @@
         { "name": "Counter", "figmaKey": "Counter#305:14", "type": "BOOLEAN", "default": false },
         { "name": "Count", "figmaKey": "Count#305:21", "type": "TEXT", "default": "0 / 200" },
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small", "Large"] },
-        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Error"] }
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Error"] },
+        { "name": "Group", "figmaKey": "Group", "type": "VARIANT", "default": "false", "options": ["false", "true"] }
       ]
     },
     "Input": {
