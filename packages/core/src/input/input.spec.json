@@ -10,7 +10,7 @@
     "node": "294:1822",
     "frame": "300:1854",
     "version": "0.1.0",
-    "readAt": "2026-10-27T22:17:50Z"
+    "readAt": "2026-10-28T15:18:59Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -1067,7 +1067,7 @@
     {
       "severity": "info",
       "code": "semantic-gap",
-      "detail": "color/border/emphasis (gray/800 light, gray/200 dark) added 2026-10-27 for input/border/filled and select/border/filled"
+      "detail": "color/border/emphasis (gray/800 light, gray/300 dark) added 2026-10-27 for input/border/filled and select/border/filled"
     },
     {
       "severity": "info",
@@ -1344,7 +1344,7 @@
       "section": "transition",
       "id": "input-trn-1",
       "source": "motion[0] · 09 M1",
-      "hint": "the border changes over `duration/fast` with `easing/standard`"
+      "hint": "a border-colour change (hover, focus, error, a first value) runs over `duration/fast` with `easing/standard`"
     },
     {
       "section": "responsive",

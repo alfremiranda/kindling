@@ -1,11 +1,11 @@
 ---
 component: input
 specVersion: 0.2.0
-run: "2026-10-27T22:27:00Z"
+run: "2026-10-28T15:20:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 129/129
+  tests: 131/131
   axe: 0
   contrast: pass
   tokens: pass
@@ -33,6 +33,12 @@ artifacts:
   - artifacts/visual-disabled-focused-dark.png
   - artifacts/ax-tree-all-stories.json
   - artifacts/browser-battery-input.txt
+  - artifacts/visual-hover-vs-filled-light.png
+  - artifacts/visual-hover-vs-filled-dark.png
+  - artifacts/motion-transition-run4.txt
+  - artifacts/motion-parity-run4.txt
+  - artifacts/forced-cells-settle-run4.txt
+  - artifacts/contrast-run4.json
   - artifacts/enter-native-vs-ds-input.txt
   - artifacts/enter-native-vs-ds-input-run3.txt
   - artifacts/battery-enter-checks-vs-mutants-run3.txt
@@ -59,11 +65,11 @@ findings:
   - id: input-qa-3
     type: improvement
     category: visual
-    source: "judgement · builder's open item (input-log-1)"
+    source: "judgement · builder's open item (input-log-1) · designer ruling A1 2026-10-27"
     where: { story: Filled, mode: dark, device: desktop }
-    observed: "Open, designer's call, unchanged. Hover border (foreground/default) against the filled border (border/emphasis), measured from computed colours in run 1: 1.36:1 in light, 1.13:1 in dark. Hovering a filled input in dark mode changes the border by about one percent of luminance range; it is visible only as a hairline brightening. No SC applies (the border is 9.2:1 / 13.0:1 on the background). Looking at the re-run Overview, dark, the has-value default and has-value hover cells are indistinguishable to the eye. Run 3: unchanged, the same on the 5862e96 Overview (dark desktop, md and lg rows)."
-    expected: "A hover state a user can perceive in both modes."
-    fix: "Design call for the designer: either accept it, or make border/emphasis one step weaker than foreground/default in dark, or add a second hover cue (a fill step). Not a code change until decided."
+    observed: "Run 1: hover border (foreground/default) against the filled border (border/emphasis) 1.36:1 in light and 1.13:1 in dark, hairline brightening only. Run 4, 8941012, tokens synced in afb576c: RESOLVED. Measured from computed colours in Chromium 153 (artifacts/contrast-run4.json): hover rgb(14, 15, 17) against filled rgb(66, 69, 74) is 1.99:1 in light; hover rgb(249, 250, 251) against filled rgb(201, 204, 209) is 1.54:1 in dark, the numbers Cowork gave. In the real hover, the border moves from rgb(201, 204, 209) to rgb(249, 250, 251) in dark and from rgb(66, 69, 74) to rgb(14, 15, 17) in light, and settles on the hover token. Side by side in the Overview (artifacts/visual-hover-vs-filled-dark.png and -light.png) the hover - has value cell is now plainly whiter (dark) or blacker (light) than default - has value. It is still a modest step in dark (1.54:1); no SC applies, and the designer's delegate ruled it."
+    expected: "A hover state a user can perceive in both modes (designer ruling A1: hover aliases color/foreground/strong, border/emphasis dark is gray/300)."
+    fix: "None. Resolved by the token sync (afb576c)."
   - id: input-qa-4
     type: improvement
     category: visual
@@ -83,17 +89,17 @@ findings:
   - id: input-qa-6
     type: improvement
     category: motion
-    source: "judgement · input-trn-1 · select-trn"
+    source: "judgement · input-trn-1 · select-trn · designer ruling A2 2026-10-27"
     where: { story: Hover }
-    observed: "Open, designer's call, unchanged. Input declares no transition (input-trn-1; the battery re-measured transition 0s and animation none with reduced motion on and off). Select animates border-color over duration/fast (ds-select.ts:158-160). Side by side in one form the two controls change border differently on hover and focus."
-    expected: "One hover feel across form controls, or a recorded reason for the difference."
-    fix: "Designer to choose: add the border-color transition to Input (and keep it under the reduced-motion token), or remove it from Select at the next Select change. Input-trn-1 is correct as written for the block as it stands."
-    ac: [input-trn-1]
+    observed: "Run 3: Input declared no transition while Select animated its border. Run 4, 8941012: RESOLVED. Computed in Chromium 153 on the .root of ds-input, ds-select and ds-button: transition-property border-color (button: background-color, color, border-color), duration 0.12s, timing cubic-bezier(0.2, 0, 0, 1) for Input and Select alike, the same duration and easing as Button; under reduced motion 0s and cubic-bezier(0, 0, 1, 1) for all three (artifacts/motion-parity-run4.txt). input-trn-1 and input-a11y-12 in input.ac.md, motion[0] in input.spec.json (default to hover, duration/fast, easing/standard, border), the unit tests (131/131), input.mdx and the changeset (patch) all say the same. The battery's motion check now asserts 0.12s and border-color with no preference and 0s with reduce (battery 49/49). The clear button has no transition. See input-qa-16 for one wording point."
+    expected: "One border feel across form controls (designer ruling A2: Input, Textarea and Select transition border-color over duration/fast with easing/standard, 0 ms under reduced motion)."
+    fix: "None. Resolved in 8941012."
+    ac: [input-trn-1, input-a11y-12]
   - id: input-qa-7
     type: improvement
     category: a11y
     source: "08 §5 screen reader · 12 C29"
-    observed: "Open, unchanged. There is no input.sr.json, so verify-sr.mjs has nothing to run for Input once the live VoiceOver layer is released. The accessibility tree through Chromium is clean (28 of 28 story x theme combinations, below) but what VoiceOver says is unrecorded."
+    observed: "Open, unchanged in run 4 (VoiceOver parked by the designer until after launch, ruling A4). There is no input.sr.json, so verify-sr.mjs has nothing to run for Input once the live VoiceOver layer is released. The accessibility tree through Chromium is clean (28 of 28 story x theme combinations, below) but what VoiceOver says is unrecorded."
     expected: "A scenario file with must / mustNot phrases, Field's as the reference: Tab into a labelled input, Tab to Clear and activate it (focus returns to the input), a filled input in a Field in error, a disabled input."
     fix: "Write input.sr.json before the held layer is run. Suggested mustNot: group, a second 'Email' for the host, 'invalid data' before submit."
   - id: input-qa-8
@@ -153,11 +159,104 @@ findings:
     observed: "A consumer's keypress listener on the ds-input that calls preventDefault() on Enter cancels the submit for a native input in Chromium 153 (native log: nothing, not even the change) but not for ds-input (log: click:s, submit[s;a=x]); scenario 07 in artifacts/enter-native-vs-ds-input-run3.txt. handleKeydown reads event.defaultPrevented only for the keydown, not for the keypress that follows it on the same key. keypress is deprecated and keydown is the usual place to own Enter, so the reach is small; the other 23 scenarios are identical to native."
     expected: "A consumer that cancels Enter at keypress stops the implicit submit, as on a native input; or the spec says only keydown is honoured."
     fix: "Either listen for the Enter keypress on the inner input too and skip the submit when it was cancelled, or record in the AC (input-int-12 or the Enter note) that only a cancelled keydown stops the submit. Add the case to the Chromium battery either way."
+  - id: input-qa-15
+    type: improvement
+    category: drift
+    source: "AGENTS R26 · 08 Q (spec is a parse of the 08 block) · input-log-7 open item"
+    where: { file: "packages/core/src/input/input.spec.json" }
+    observed: "8941012 changes input.spec.json in four places that follow the 08 block after ruling A2 (motion[] gains one entry, a11y.reducedMotion is reworded, tokens[] input/border/hover now aliasOf color/foreground/strong, acOutline for input-trn-1 and input-a11y-12), but figma.readAt is still 2026-10-27T22:17:50Z, the value from before the rulings. Either the spec was edited by hand after the block changed, or it was re-read and the timestamp was not moved; the file cannot tell which, and this session has no Figma tools to read the 08 block (294:1822, handoff 300:1854). Separately, flags[] line 1070 still reads 'color/border/emphasis (gray/800 light, gray/200 dark)', while the synced token is gray/300 in dark (rgb(201, 204, 209) measured); the builder lists this in input-log-7 as a stale line in the 08 block itself. The 33 matrix node ids do match Cowork's 2026-10-27 plugin-API read in claude/figma-variant-ids-2026-10-27.json (33 of 33 by Size, State, Has value), and figma/code-connect/figma-properties.json (recordedAt 2026-10-28, properties only) is unaffected."
+    expected: "The spec is a parse of the 08 block with a readAt that says when (R26); the 08 block's stale gray/200 line is corrected in Figma and re-read."
+    fix: "A session with the Figma MCP re-reads the 08 block, regenerates input.spec.json and moves figma.readAt; Cowork corrects the gray/200 flag line in the block. Until then the spec and the code agree with each other and with the tokens, only the provenance is unconfirmed."
+    drift:
+      kind: spec
+      figma: "08 block of 294:1822 / 300:1854: not readable from this session; its flag line says color/border/emphasis dark is gray/200"
+      code: "input.spec.json figma.readAt 2026-10-27T22:17:50Z, flags[] line 1070 gray/200; synced token dark is gray/300"
+      proposed: "re-read the 08 block, regenerate the spec and move figma.readAt; correct the gray/200 line in the block"
+      breaking: false
+  - id: input-qa-16
+    type: improvement
+    category: ac
+    source: "input.ac.md input-trn-1 · input.spec.json motion[0] · ds-input.ts .root transition"
+    where: { story: Hover }
+    observed: "input-trn-1, motion[0] and input.mdx describe one transition, default to hover. The code is transition-property: border-color on .root, so every border change animates, not only hover: Tab onto a filled input took 8 distinct border colours over about 110 ms (rgb(66, 69, 74) to the focus rgb(17, 90, 169), light, one direction, no overshoot), blur and the first typed character likewise, and the error border would too (artifacts/motion-transition-run4.txt). The focus ring is not transitioned: the outline goes from none to solid 3px in one frame, together with the first border step. Select and Button behave the same way (Button lists three properties). Nothing is wrong with the behaviour; the AC and the spec say less than the code does."
+    expected: "The criterion, the spec's motion[] and the code say the same thing."
+    fix: "Either widen motion[]/input-trn-1/input.mdx to 'border colour changes (hover, focus, error, value)' with a battery check for focus, or leave the AC as the 08 block words it and say in the Hover docs that every border change shares the transition. Designer or Cowork to choose; no code change."
+    ac: [input-trn-1]
 ---
 
 # Input — QA report
 
-## This run — component-qa, 2026-10-27, trigger change, commit 5862e96
+## This run — component-qa, 2026-10-28, trigger change, commit 8941012
+
+Fourth run, after the builder's commit for Cowork's rulings A1 and A2 of 2026-10-27 (input-log-7) and the token sync of afb576c. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. Run on macOS, headless Chromium 153 via Playwright. Storybook was built by `storybook build -o <scratch>` (not `bun run build`, so the repo's `storybook-static` was left alone), served on my own port 6147 and stopped at the end; no other server was touched. No speech was produced, VoiceOver was not started and no macOS setting was touched. The Claude in Chrome extension was not connected.
+
+**Verdict: pass-with-improvements.** input-qa-3 (hover against filled) and input-qa-6 (motion) are **resolved**: the hover step is 1.99:1 in light and 1.54:1 in dark, measured, and Input now transitions its border over `duration/fast` with `easing/standard` exactly as Select does, instantly under reduced motion. The transition does not make the focus ring or the filled border flicker, and the Overview's forced Hover and Focus cells settle on the right colours with no fade on first paint. No bug and no blocker or major finding. Open: input-qa-7 (no `input.sr.json`, VoiceOver parked), input-qa-14 (cancelled Enter keypress, unchanged), and two new minor improvements, input-qa-15 (spec `figma.readAt` not moved, stale gray/200 flag) and input-qa-16 (AC says hover, the transition covers every border change).
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass |
+| 2 Accessibility tree and behaviour (Chromium) | pass |
+| 3 Visual matrix, zoom, reflow, reduced motion | pass |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (parked by the designer until after launch); no `input.sr.json` (input-qa-7) |
+| 5 Live site smoke | not run (no chrome: the extension was not connected). Substitute, not the layer: headless Chromium against the deployed site, below |
+
+### Resolved this run
+
+input-qa-3 and input-qa-6 (evidence in the findings above). Resolved earlier and still holding: -1, -2, -4, -5, -8 to -13.
+
+### 1 Static — pass
+
+- `bun run typecheck --force` 12/12 (this also rebuilt core, react, tokens and motion through turbo's `^build`). Storybook build: `storybook build` into a scratch directory completed; I did not run `bun run build` in the repo root as asked, so "build 6/6" is the four package builds plus that scratch Storybook build. Tests: `bun run test --filter='!@ds/storybook' --force` 9/9 tasks (core **504** tests across five files, figma drift 34, motion 15, docs-kit 24, react none); `cd packages/core && bunx vitest run src/input`: **131/131** (was 129). The Storybook package's own `test` script was not run as one command (it rebuilds `storybook-static` and serves on 6007); its steps ran against my port: test-runner **74/74** (14 suites), story runtime **80 entries, 0 failures**, **Input battery 49/49** (`artifacts/browser-battery-input.txt`), screen-reader matcher 17/17. I did not re-run the Button, Select and Field batteries.
+- Schemas (Ajv 2020-12 with formats, from outside the repo): `input.spec.json`, `input.ac.md`, the new front matter of this file and all mini-log entries `input-log-1` to `-7` (plus mine) validate.
+- Spec vs Figma: the 33 matrix `figmaNode` ids equal Cowork's plugin-API read of 2026-10-27 (`claude/figma-variant-ids-2026-10-27.json`) by Size, State and Has value, 33 of 33, which closes the item I could not check in runs 1 to 3 (against Cowork's file, not against Figma itself). Drift by date: input-qa-15. Code Connect: the `@ds/figma` drift tests (34) pass; Tier 2 not run (parked, ruling C6).
+- Diff rules, 8941012 on `ds-input.ts`: three lines in `.root` (`transition-property: border-color`, duration `var(--ds-duration-fast, 120ms)`, timing `var(--ds-easing-standard, ease)`), no colour literal, no raw `px`, the fallbacks equal the values `motion.css` emits (a unit test asserts it). Changeset `.changeset/input-border-motion.md` (@ds/core patch) and mini-log entry `input-log-7` are present.
+
+### 2 Accessibility tree and behaviour — pass
+
+- Builder's battery 49/49, axe 0 violations on all 14 Input stories in light and dark, no console or page errors.
+- **My own full-tree sweep** (`artifacts/ax-tree-all-stories.json`, rewritten): 14 stories x light and dark = **28 of 28 pass**, whole tree from the root via CDP `Accessibility.getFullAXTree` with `lib/ax-tree.mjs`: one focusable named node per control (1, 2 Filled, 7 Types, 3 In A Field, 45 Overview = 33 inputs + 12 clear buttons), no ancestor repeats a name or description, no host carries `aria-label`, `aria-invalid`, `aria-disabled` or `aria-description`, no unnamed focusable node, `invalid` only on textboxes and only where a story sets it (Error 1, In A Field 1, Overview 6), and real Tab stops equal the number of controls and then leave the page (no trap). Nothing about the tree changed with the transition, as expected.
+- **Keyboard:** the battery asserts Tab and Shift+Tab, typing, Enter and Space on Clear, Escape on search, and Enter submission; the Tab walk above records the focus path of every story (for example Filled: input, then Clear, then out).
+- **The transition, sampled per animation frame in real Chromium** (`artifacts/motion-transition-run4.txt`, `artifacts/motion-parity-run4.txt`; filled input, real mouse and real Tab, light and dark, with and without reduced motion):
+  - Hover: the border moves from filled to hover over about 90 to 110 ms through 7 to 8 distinct colours (first change in the first frame or two, settled by about 111 ms light, 88 ms dark), lands exactly on `input/border/hover`, and returns exactly to the filled colour when the pointer leaves. Hover against filled: 1.99:1 light, 1.54:1 dark.
+  - **Focus ring and has-value border do not flicker:** on Tab the outline goes from `none` to `solid 3px` in the focus colour in one frame and never changes again; the border moves one way (no overshoot, no step back) from filled to the focus colour in about 8 steps; blur returns exactly to filled; with the input focused, moving the pointer over it changes neither the border (one value, the focus colour) nor the outline. Disabled: hovering it starts no animation and the border stays the disabled token.
+  - **Reduced motion is instant in the real browser:** with `emulateMedia({ reducedMotion: 'reduce' })` the computed duration is 0s and the timing linear, no CSSTransition is ever running, and the border is at the hover colour in the first sampled frame (1 ms, 0 ms); Tab focus likewise (2 distinct colours in 27 frames: before and after, none between). Select and Button resolve to the same 0s.
+- **Forced Hover and Focus cells** (`artifacts/forced-cells-settle-run4.txt`): Overview, Hover and Focus stories x light and dark x normal and reduced motion. Every one of the 33 Overview cells (and the single cell of Hover and Focus) has the border token its state calls for after 700 ms: 0 mismatches in 12 runs; the 6 forced-hover cells are `input/border/hover` (error ones stay error), the 6 forced-focus cells `input/border/focus` with the 3 px outline drawn in the focus colour. The forced attribute is applied in the same task as the first render, so no transition runs at all on load (zero running CSSTransition frames in 12 runs): the cells never fade in from default, and an early screenshot would not catch them mid-fade.
+- **Contrast, recomputed from the rendered tokens** (WCAG formula, `artifacts/contrast-run4.json`), light / dark. Changed by the sync: hover border on fill and on page **18.35 / 15.77** (was 12.52 / 14.67; Cowork gives 18.31 / 15.75, my formula rounds 0.04 higher), filled border on fill and page 9.21 / **10.23** (dark was 13.03; Cowork gives 10.21), hover against filled 1.99 / 1.54, hover against default on empty cells 3.96 / 2.06. Unchanged and re-measured: value on fill 12.52 / 14.67, placeholder 6.54 / 10.23, icon 6.54 / 10.23, clear x 20.10 / 16.48, read-only value on its fill 11.65 / 11.65, default border 4.64 / 7.66, error border 7.18 / 10.49, focus border and ring on `background/default` 6.57 / 10.81 (on `subtle` 6.11 / 8.58, on `muted` 5.43 / 6.32), read-only border on its fill 4.32 / 6.08 and on the page 4.64 / 7.66, read-only fill against the page 1.07 / 1.26 (the border carries the shape). Disabled text and border on the disabled fill 1.70 / 1.67 (exempt, inactive, `aria-disabled`, K3). Every threshold is met: text 4.5, borders and icons 3 (SC 1.4.11), ring 3 (SC 2.4.11 / 1.4.11). No hover state-change contrast is required by an SC.
+
+### 3 Visual matrix, zoom and reflow — pass
+
+`node apps/storybook/scripts/verify-visual.mjs input` (with `STORYBOOK_URL` on my port): 9/9 clear, 0 px horizontal overflow, no running animation under reduced motion. The reduced-motion capture is byte-identical to the default desktop one (`cmp`), as it must be for a settled frame; the instant change itself is proved by the frame sampling above. I looked at all nine PNGs plus two crops.
+
+- Overview light and dark at desktop (1440): three groups sm, md, lg, four columns by three rows, 11 cells each (33), every cell captioned; hover cells show the stronger border (near-black in light, near-white in dark), focus cells the blue 3 px double ring (pale blue in dark, not clipped), error red, disabled a muted fill with dimmed text and no clear x, read-only a light fill, has-value cells the clear x. All as the tokens.
+- **Hover against has-value, the point of ruling A1:** `artifacts/visual-hover-vs-filled-light.png` and `-dark.png` are 2x crops of default - has value, hover and hover - has value. In dark the hover border is visibly brighter than the filled one when the two are side by side; it is a modest step (1.54:1) and I would not call it obvious in isolation, but it is perceptible, which is what the ruling asked. In light the hover border is clearly darker.
+- Tablet (834): two columns, empty beside has value; mobile (390): one column, 33 stacked, no clipping or overlap, clear x at the inset (the mobile capture is downscaled in the viewer; I judged it from that and the tablet image). `visual-playground-320.png`: label and input fit, no horizontal scroll. `visual-playground-zoom200.png` (640 px at 2x): scaled together, nothing clipped.
+- Anti-"AI look" (01 §4): 0 hits. No gradient, glass, glow or decorative shadow; the `control` radius; the house double focus ring; hover is a token border change that now fades over 120 ms with no transform.
+- Not tested: text spacing (SC 1.4.12), 400 % zoom, forced-colors.
+
+### 5 Live site smoke — not run (no chrome)
+
+`gh run list`: `storybook-deploy` and `ci` for 8941012 are both green, so the commit is deployed. `list_connected_browsers` returned no browser and `tabs_context_mcp` said the extension is not connected, so the Claude in Chrome layer did not run: no real keys or tab drive on the live page, no shadow-root read through `javascript_tool`. **As a substitute only**, I opened `https://alfremiranda.github.io/kindling/iframe.html?viewMode=story&id=atoms-input--filled&globals=theme:dark` in headless Chromium and read it: HTTP 200, `ds-input` renders, transition `border-color 0.12s cubic-bezier(0.2, 0, 0, 1)` (and `0s cubic-bezier(0, 0, 1, 1)` under reduced motion), tokens `--ds-input-border-filled` #c9ccd1 and `--ds-input-border-hover` #f9fafb, and after a real pointer move the border is rgb(249, 250, 251). So the deployed build carries A1 and A2 (`artifacts/motion-parity-run4.txt`). The other scenarios were not run live.
+
+## Layers not run
+
+- **Screen reader (VoiceOver, Guidepup): not run (parked by the designer until after launch).** `verify-sr.mjs` not started, `npx @guidepup/setup` not touched; no `input.sr.json` (input-qa-7).
+- **Live site smoke through Claude in Chrome: not run (no chrome).** See above.
+- Firefox, WebKit and NVDA: not run (platform).
+
+## Manual — left for the designer
+
+- **screen-reader**: parked until after launch (ruling A4): Safari + VoiceOver and Chrome + VoiceOver on Playground, Filled (Tab to Clear and activate it), In A Field in error, a focused Disabled input.
+- **visual-matrix**: Cowork accepted the Input matrix on 2026-10-27 (A3); since then the hover and filled border colours changed (A1) and the border fades. The re-captured set is in `artifacts/`; the two hover-against-filled crops are the new thing to glance at.
+
+## Not checked
+
+Whether the 08 block was re-read after the rulings (no Figma tools; input-qa-15) and the 33 ids against Figma itself rather than Cowork's file; Code Connect Tier 2; the React wrapper at runtime; Firefox and Safari; IME composition on Enter; autofill and a real mobile keyboard; text spacing; 400 % zoom; `forced-colors`; the Button, Select and Field batteries; the Storybook `test` script as one command; the transition of the error border and of a value set programmatically after mount (it would fade for 120 ms; the same code path as typing, which I did sample); `keyup`/`keypress` variants beyond input-qa-14.
+
+---
+
+## Third run — component-qa, 2026-10-27, trigger change, commit 5862e96
+
+Kept as recorded. Its findings are as listed in the table above; input-qa-3 and -6 were open then and are resolved in the fourth run.
 
 Third run, after the builder's fix commit (input-log-5). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. Run on macOS, headless Chromium 153 via Playwright, against the Storybook rebuilt by `bun run build --force` and served on my own port (6137, stopped at the end; no other server was touched). No speech was produced, VoiceOver was not started and no macOS setting was touched.
 

@@ -34,7 +34,7 @@ criteria:
   - { id: input-int-17, section: interaction, title: "focus ring wins over error", given: "an invalid input", when: "it receives focus", then: "the focus ring is drawn, the error border stays visible beneath it and `aria-invalid` stays", source: "stateModel.precedence[2]", testable: true, stories: ["Error"], wcag: ["2.4.7"] }
   - { id: input-int-18, section: interaction, title: "hover wins over has-value", given: "an input with a value", when: "the pointer is over it", then: "the border resolves to `input/border/hover`, not `input/border/filled`", source: "stateModel.precedence[3]", testable: true, stories: ["Filled"] }
   - { id: input-int-19, section: interaction, title: "type, autocomplete and name reach the native input and the form", given: "type, autocomplete, name and value set", when: "the input is rendered and its form is read", then: "the native input carries `type` and `autocomplete`, the form value is the text under `name`, and reset restores the initial value", source: "props[type] · props[autocomplete] · props[name]", testable: true, stories: ["Types"], wcag: ["1.3.5"] }
-  - { id: input-trn-1, section: transition, title: "hover transitions the border", given: "a default input", when: "the pointer is over it", then: "the border changes over `duration/fast` with `easing/standard`", source: "motion[0] · 09 M1", testable: true, stories: ["Hover"] }
+  - { id: input-trn-1, section: transition, title: "a border-colour change transitions", given: "an input", when: "its border colour changes (hover, focus, error, a first value)", then: "the change runs over `duration/fast` with `easing/standard`", source: "motion[0] · 09 M1", testable: true, stories: ["Hover"] }
   - { id: input-rsp-1, section: responsive, title: "no per-device differences", given: "n/a", when: "n/a", then: "Not applicable — no per-device differences are documented", source: "responsive", testable: false, manual: "Not applicable — the block documents no per-device differences; the only device-dependent rule is the hit-area extender, covered by input-rsp-2.", stories: ["Overview"], notApplicable: true }
   - { id: input-rsp-2, section: responsive, title: "hit area reaches the touch target", given: "tablet or mobile, any size", when: "the input is rendered", then: "sm and md render their visual size with a transparent extender so the hit area is at least `size/touch/target`; lg needs none; desktop removes it", source: "a11y.targetSize · 05 F28", testable: true, stories: ["Small", "Medium"], wcag: ["2.5.8"] }
   - { id: input-a11y-1, section: accessibility, title: "native textbox named by the field", given: "an input with an `ariaLabel`, and one with only a placeholder", when: "the input is rendered", then: "the native `<input>` has no role attribute and takes its name from `ariaLabel` or the associated label; the placeholder is never the name", source: "a11y.role · a11y.accessibleName · SC 4.1.2", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
@@ -297,10 +297,10 @@ Then the native input carries `type` and `autocomplete`, the form value is the t
 - stories: [Types]
 - wcag: 1.3.5
 
-### input-trn-1 — hover transitions the border
-Given a default input
-When the pointer is over it
-Then the border changes over `duration/fast` with `easing/standard`
+### input-trn-1 — a border-colour change transitions
+Given an input
+When its border colour changes (hover, focus, error, a first value)
+Then the change runs over `duration/fast` with `easing/standard`
 - source: motion[0] · 09 M1
 - testable: true
 - stories: [Hover]
