@@ -24,6 +24,7 @@ const config: StorybookConfig = {
         '@ds/motion/layout': resolve(here, '../../../packages/motion/src/layout.ts'),
         '@ds/motion': resolve(here, '../../../packages/motion/src/index.ts'),
         '@ds/docs-kit': resolve(here, '../../../packages/docs-kit/src/index.ts'),
+        '@ds/theme': resolve(here, '../../../packages/theme/src/index.ts'),
       },
       dedupe: [...(cfg.resolve?.dedupe ?? []), '@storybook/addon-docs'],
     },
