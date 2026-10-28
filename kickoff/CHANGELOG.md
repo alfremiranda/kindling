@@ -1,5 +1,15 @@
 > **Versioning.** `version` / `specVersion` on entries here are not their own counter — they mirror `AGENTS.md`'s own `**Version:**` header (kickoff/00-KICKOFF-PLAN.md §4). A repo-level rule change bumps `AGENTS.md`'s version in the same commit as its `kickoff/CHANGELOG.md` entry (this entry's `0.1.1` is that scheme's first tracked bump — `AGENTS.md` was `0.1` before it, read as `0.1.0`). Don't invent a separate number for this file.
 
+## 2026-10-28 · v0.1.23 · read-only joins the state order
+
+<!-- {"id":"kickoff-log-23","date":"2026-10-28","version":"0.1.23","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.23","qa":"not-run","breaking":false,"stories":[],"answers":[{"entry":"kickoff-log-22","answer":"kickoff/03 section on state order now lists read-only after disabled, as Cowork ruled (C4, 2026-10-27)"}],"decisions":[],"open":[]} -->
+
+**What changed.** One phrase of `kickoff/03-naming-conventions.md`: the state order is now default → hover → focus → active → disabled → read-only → loading. `AGENTS.md` is 0.1.23.
+
+**Why.** kickoff-log-22 added `read-only` to the component-spec schema and left the order listing without it; Cowork's ruling C4 places it after `disabled`.
+
+**Look at.** `kickoff/03-naming-conventions.md`, the line starting "Order everywhere".
+
 ## 2026-10-27 · v0.1.22 · component-spec schema accepts the read-only state
 
 <!-- {"id":"kickoff-log-22","date":"2026-10-27","version":"0.1.22","type":"spec","by":"agent","requestedBy":"agent","specVersion":"0.1.22","qa":"not-run","breaking":false,"stories":[],"decisions":[{"kind":"rule","status":"unreviewed","summary":"component-spec.schema.json stateModel.variant.values gains read-only: Input's Figma State variant and its 08 spec block both carry Read-only (a focusable, selectable, non-editable state that is not disabled), and without the value a spec built from that block could not validate; the alternative, leaving it out of stateModel while the matrix lists it, would misstate the Figma spec"}],"open":["kickoff/03 section 176 lists the state order without read-only; where it sits in that order (after filled, before disabled in Figma) is for the designer"]} -->

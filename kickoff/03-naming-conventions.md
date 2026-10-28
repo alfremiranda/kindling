@@ -173,7 +173,7 @@ Two kinds, never mixed (the *orthogonal states* rule from `figma-specsheet`):
 - **Orthogonal states** can co-occur with an interaction state or with each other, so each is its **own boolean property**: `selected`, `checked`, `invalid`, `open`, `unread`, `indeterminate`. A tab can be `selected` *and* `hover`; that is two properties, not a `Selected-hover` value.
 - When two true booleans collapse to one visual, the precedence is written in the spec block (`stateModel.precedence`), never left to the builder.
 
-Order everywhere (Figma variants, stories, ACs, QA): **default → hover → focus → active → disabled → loading**, then the orthogonal booleans in the order **selected/checked → invalid → open → other**. Only the states the component has.
+Order everywhere (Figma variants, stories, ACs, QA): **default → hover → focus → active → disabled → read-only → loading**, then the orthogonal booleans in the order **selected/checked → invalid → open → other**. Only the states the component has.
 
 ---
 
