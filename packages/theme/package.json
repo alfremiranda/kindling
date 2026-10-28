@@ -1,0 +1,31 @@
+{
+  "name": "@ds/theme",
+  "version": "0.0.0",
+  "description": "Kindling theme engine — pure TypeScript, no Node APIs, deterministic: a ThemeConfig regenerates the Primitives and the token graph is resolved to CSS, DTCG and Figma variables. Runs in the browser.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "echo 'lint: configured in Phase 3' && exit 0"
+  },
+  "dependencies": {
+    "@ds/tokens": "workspace:*",
+    "motion": "^13.0.0"
+  },
+  "devDependencies": {
+    "ajv": "^8",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.0"
+  }
+}
