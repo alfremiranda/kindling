@@ -2,7 +2,7 @@
   "name": "@ds/storybook",
   "private": true,
   "version": "0.0.0",
-  "description": "Kindling Storybook 10 \u2014 Foundations \u00b7 Atoms \u00b7 Molecules \u00b7 Organisms \u00b7 Templates \u00b7 Examples. Never published.",
+  "description": "Kindling Storybook 10 — Foundations · Atoms · Molecules · Organisms · Templates · Examples. Never published.",
   "type": "module",
   "scripts": {
     "dev": "storybook dev -p 6006",

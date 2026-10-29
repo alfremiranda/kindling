@@ -1,5 +1,15 @@
 # @ds/tokens
 
+## 0.4.0
+
+### Minor Changes
+
+- afb576c: Synced from Figma: 52 new component tokens (16 `checkbox/*`, 18 `radio/*`, 18 `switch/*`), the semantic `radius/indicator` and the primitive `size/10`. Every field and selection hover now aliases `color/foreground/strong` (`input`, `select`, `textarea`, `checkbox` and `radio` `border/hover`, `switch/track/off-hover`) and `color/border/emphasis` in dark is gray/300, so a hovered filled control reads against a filled one (1.99:1 light, 1.54:1 dark; it was 1.37 and 1.13). `tokens:validate` now accepts a component token that aliases a primitive when its Figma description starts with "primitive-justified:" and gives a reason, which is the designer's confirmation kickoff 05 F2 asks for; without one it still fails.
+
+### Patch Changes
+
+- 8bc25da: New package `@ds/theme`, the Kindling theme engine: `generateTheme(config)` regenerates the Primitives (six OKLCH colour ramps with contrast-targeted lightness per step, corner radii, scaled sizes, spacing and type) from an accent, a neutral, status colours, radius, scale, shadow and fonts, and `toCSS`, `toDTCG`, `toFigmaVariables` and `toThemeCode` write the result. Pure TypeScript with no Node APIs; the default theme's CSS is byte-identical to `dist/tokens.css`, and every generated theme passes the same contrast rules as `tokens:validate`. `@ds/tokens` exports those rules as `@ds/tokens/rules/contrast.js`, and `tokens:validate` now runs them from there.
+
 ## 0.3.0
 
 ### Minor Changes
