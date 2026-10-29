@@ -428,6 +428,41 @@ for (const theme of ['light', 'dark']) {
   check(`axe: zero violations on every Input story (${INPUT_STORIES.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
 }
 
+// ---- 14. constraints: maxlength is allowed to be passed; the native ones are enforced --------------------------------------
+await fixture('<ds-input id="a" ariaLabel="a" maxlength="5"></ds-input><ds-input id="n" ariaLabel="n" type="number" min="1" max="10" step="2"></ds-input><ds-input id="p" ariaLabel="p" pattern="[a-z]+" minlength="3" inputmode="numeric"></ds-input>');
+await page.evaluate(() => document.getElementById('a').shadowRoot.querySelector('input').focus());
+await page.keyboard.type('abcdefgh');
+const mx = await page.evaluate(() => { const a = document.getElementById('a'); return { value: a.value, valid: a.checkValidity(), tooLong: a.validity.tooLong, aria: a.shadowRoot.querySelector('input').getAttribute('aria-invalid') }; });
+check('typing 8 characters into maxlength 5 keeps all 8, is tooLong and shows the error border when standalone', mx.value === 'abcdefgh' && !mx.valid && mx.tooLong && mx.aria === 'true', JSON.stringify(mx));
+const nat = await page.evaluate(async () => {
+  // `validity` is a live object: read the flags at once, before the next value replaces them.
+  const set = async (id, v) => { const el = document.getElementById(id); const input = el.shadowRoot.querySelector('input'); input.value = v; input.dispatchEvent(new Event('input', { bubbles: true, composed: true })); await el.updateComplete; const { rangeUnderflow, rangeOverflow, stepMismatch, tooShort, patternMismatch, valid } = el.validity; return { rangeUnderflow, rangeOverflow, stepMismatch, tooShort, patternMismatch, valid }; };
+  const n0 = await set('n', '0'); const n1 = await set('n', '11'); const n2 = await set('n', '4'); const n3 = await set('n', '5');
+  const p0 = await set('p', 'ab'); const p1 = await set('p', 'ABC');
+  return { under: n0.rangeUnderflow, over: n1.rangeOverflow, stepBad: n2.stepMismatch, stepOk: n3.stepMismatch === false && n3.valid, tooShort: p0.tooShort || p0.patternMismatch, mismatch: p1.patternMismatch, mode: document.getElementById('p').shadowRoot.querySelector('input').getAttribute('inputmode') };
+});
+check('the native constraints reach the input and its validity: min, max, step, minlength, pattern; inputmode is passed', nat.under && nat.over && nat.stepBad && nat.stepOk && nat.mismatch && nat.mode === 'numeric', JSON.stringify(nat));
+
+// minlength is only a native error for text a person typed: real keys, then a real submit (input-qa-17)
+await fixture('<form id="f"><ds-input id="m" ariaLabel="m" name="m" minlength="3"></ds-input><button id="go" type="submit">Go</button></form>');
+await page.evaluate(() => { window.__sub = 0; document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); window.__sub++; }); });
+await page.evaluate(() => document.getElementById('m').shadowRoot.querySelector('input').focus());
+await page.keyboard.type('ab');
+const ms = await page.evaluate(() => { const m = document.getElementById('m'); return { tooShort: m.validity.tooShort, valid: m.checkValidity() }; });
+await page.click('#go');
+await page.waitForTimeout(60);
+check('typing "ab" into minlength 3 is tooShort and blocks the submit', ms.tooShort && !ms.valid && (await page.evaluate(() => window.__sub)) === 0, JSON.stringify(ms));
+await page.evaluate(() => document.getElementById('m').shadowRoot.querySelector('input').focus());
+await page.keyboard.type('c');
+await page.click('#go');
+await page.waitForTimeout(60);
+check('one more character makes it valid and the form submits', (await page.evaluate(() => window.__sub)) === 1);
+await fixture('<ds-input id="e" ariaLabel="e" maxlength=""></ds-input><ds-input id="n" ariaLabel="n" maxlength="-1"></ds-input>');
+await page.evaluate(() => document.getElementById('e').shadowRoot.querySelector('input').focus());
+await page.keyboard.type('abc');
+const lim = await page.evaluate(() => ({ empty: document.getElementById('e').checkValidity(), neg: document.getElementById('n').checkValidity() }));
+check('maxlength="" and maxlength="-1" are no limit, as they are natively', lim.empty && lim.neg, JSON.stringify(lim));
+
 check('no console or page errors during the whole run', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
 await browser.close();

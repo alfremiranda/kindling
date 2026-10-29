@@ -87,6 +87,16 @@ import { Input } from '@ds/react';
 <Story of={InputStories.ReadOnly} />
 <Story of={InputStories.Error} />
 
+<ds-doc-section id="constraints" heading="Constraints">
+  <code>minlength</code>, <code>pattern</code>, and for <code>type="number"</code> <code>min</code>, <code>max</code> and <code>step</code> (a
+  number or <code>any</code>) go to the native input, so the browser checks them and the form reports <code>tooShort</code>,
+  <code>patternMismatch</code>, <code>rangeUnderflow</code>, <code>rangeOverflow</code> and <code>stepMismatch</code>;
+  <code>inputmode</code> picks the on-screen keyboard when <code>type</code> does not. <code>maxlength</code> is different: it is
+  <em>not</em> given to the native input, because typing past the limit is allowed. The text is kept, the form value is the whole
+  text, the validity is <code>tooLong</code>, and <code>ds-field</code> with <code>counter</code> shows <code>n / max</code> and the
+  error. A standalone input shows its own error border once touched.
+</ds-doc-section>
+
 <ds-doc-section id="icons" heading="Leading icon and clear button">
   Set <code>leading-icon</code> and put one <code>ds-icon</code> in the <code>leading</code> slot: it is decorative, takes the
   input's size and is hidden from assistive technology. The clear button is a real <code>&lt;button type="button"

@@ -69,6 +69,13 @@ type Args = {
   clearable: boolean;
   name: string;
   autocomplete: string;
+  maxlength: number | undefined;
+  minlength: number | undefined;
+  pattern: string;
+  inputmode: string;
+  min: string;
+  max: string;
+  step: string;
   forceState?: ForcedState;
 };
 
@@ -111,6 +118,13 @@ const meta: Meta<Args> = {
     clearable: { control: 'boolean', description: 'The clear button shows only while there is a value and the field is neither disabled nor read-only.' },
     name: { control: 'text', description: 'Form field name.' },
     autocomplete: { control: 'text', description: 'Passed to the native input (WCAG 1.3.5).' },
+    maxlength: { control: 'number', description: "The limit ds-field's counter reads. Typing past it is allowed; the field then shows an error." },
+    minlength: { control: 'number', description: 'The native minimum length (a native error once typed).' },
+    pattern: { control: 'text', description: 'The native pattern the text must match.' },
+    inputmode: { control: 'select', options: ['', 'none', 'text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url'], description: 'The on-screen keyboard, when `type` does not already choose it.' },
+    min: { control: 'text', description: '`type="number"` only.' },
+    max: { control: 'text', description: '`type="number"` only.' },
+    step: { control: 'text', description: '`type="number"` only: a number or `any`.' },
     forceState: { table: { disable: true } },
   },
   args: {
@@ -126,6 +140,13 @@ const meta: Meta<Args> = {
     clearable: true,
     name: '',
     autocomplete: '',
+    maxlength: undefined,
+    minlength: undefined,
+    pattern: '',
+    inputmode: '',
+    min: '',
+    max: '',
+    step: '',
   },
   parameters: {
     docs: {
@@ -153,6 +174,13 @@ export const Playground: Story = {
       value=${args.value}
       name=${args.name}
       autocomplete=${args.autocomplete}
+      .maxlength=${args.maxlength ?? null}
+      .minlength=${args.minlength ?? null}
+      pattern=${args.pattern}
+      .inputmode=${args.inputmode || null}
+      min=${args.min}
+      max=${args.max}
+      step=${args.step}
       .clearable=${args.clearable}
       ?disabled=${args.disabled}
       ?readonly=${args.readonly}

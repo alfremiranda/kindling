@@ -171,6 +171,30 @@ export const FormSubmitFallback: Story = {
   </form>`,
 };
 
+const NOTE = 'Leave it at the front desk if nobody answers.';
+const LONG_NOTE = 'Leave it at the front desk if nobody answers, ring twice and wait by the side door. Gate code 4521. The dog is friendly.';
+
+/**
+ * The character counter. It reads the slotted control's `maxlength` (`ds-textarea` and `ds-input` have one) and shows
+ * `n / max` at the end of the message row. Typing past the limit is allowed: the counter turns `field/counter/over`, the
+ * message row becomes the error line ("Shorten by n characters") and the control is invalid. The second field is over its
+ * limit already; type in either one to see it change.
+ */
+export const WithCounter: Story = {
+  name: 'With Counter',
+  render: () => html`<div style="width: 320px; max-width: 100%; display: grid; gap: 24px;">
+    <ds-field label="Delivery notes" message="Anything the courier should know." counter>
+      <ds-textarea .maxlength=${200} value=${NOTE} placeholder="Leave it at the front desk…"></ds-textarea>
+    </ds-field>
+    <ds-field label="Gate and directions" message="Anything the courier should know." counter>
+      <ds-textarea .maxlength=${60} value=${LONG_NOTE} placeholder="Leave it at the front desk…"></ds-textarea>
+    </ds-field>
+    <ds-field label="Nickname" message="What we call you in emails." counter>
+      <ds-input .maxlength=${12} value="Ana" placeholder="Ana"></ds-input>
+    </ds-field>
+  </div>`,
+};
+
 const STATES: ReadonlyArray<{ name: string; args: Partial<Args>; disabled?: boolean }> = [
   { name: 'default', args: {} },
   { name: 'required', args: { required: true } },

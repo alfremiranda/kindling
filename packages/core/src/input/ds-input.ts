@@ -1,13 +1,15 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { live } from 'lit/directives/live.js';
 import '../icon/ds-icon.js';
 
 export type DsInputSize = 'sm' | 'md' | 'lg';
 export type DsInputType = 'text' | 'email' | 'tel' | 'url' | 'search' | 'password' | 'number';
+export type DsInputMode = 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
 
 /** The flags of a native input's validity that the component passes on to its form unchanged. */
-const NATIVE_FLAGS = ['badInput', 'patternMismatch', 'rangeOverflow', 'rangeUnderflow', 'stepMismatch', 'tooLong', 'tooShort', 'typeMismatch'] as const;
+const NATIVE_FLAGS = ['badInput', 'patternMismatch', 'rangeOverflow', 'rangeUnderflow', 'stepMismatch', 'tooShort', 'typeMismatch'] as const;
 
 let missingMessage: string | undefined;
 /** The browser's own (localised) "fill out this field" text, read from a detached required input; English as a fallback. */
@@ -19,6 +21,9 @@ function valueMissingMessage(): string {
   }
   return missingMessage;
 }
+
+/** A length attribute is a number only when it is written as one: `maxlength=""` is no limit, as it is natively (not 0). */
+const lengthAttribute = { fromAttribute: (value: string | null): number | null => (value === null || value.trim() === '' ? null : Number(value)) };
 
 /**
  * `<ds-input>` — the styled native text input. Renders the control only: the visible label, helper text, error
@@ -35,6 +40,14 @@ function valueMissingMessage(): string {
  * @attr {'text'|'email'|'tel'|'url'|'search'|'password'|'number'} type - Default `text`. Sets the mobile keyboard and autofill.
  * @attr {string} name - Form field name.
  * @attr {string} autocomplete - Passed to the native input (WCAG 1.3.5).
+ * @attr {number} maxlength - The limit `ds-field`'s counter reads. Typing past it is allowed (the native limit is not set); the
+ *   text is then too long, the form is invalid and the field shows the error.
+ * @attr {number} minlength - The native minimum length.
+ * @attr {string} pattern - The native pattern the text must match.
+ * @attr {'none'|'text'|'decimal'|'numeric'|'tel'|'search'|'email'|'url'} inputmode - The on-screen keyboard, when `type` does not already choose it.
+ * @attr {string} min - `type="number"` only: the smallest value.
+ * @attr {string} max - `type="number"` only: the largest value.
+ * @attr {string} step - `type="number"` only: the step the value must fit, or `any`.
  * @attr {boolean} required - The form is invalid until there is a value (reported through ElementInternals, so an
  *   empty required input blocks submission). The error is shown only after the control has been touched or a submit
  *   was attempted, and the native input carries `aria-required`, never the native `required` attribute.
@@ -320,6 +333,34 @@ export class DsInput extends LitElement {
   @property()
   autocomplete = '';
 
+  /** The limit ds-field's counter reads (props[maxlength]). It is not passed to the native input: typing past it is allowed. */
+  @property({ converter: lengthAttribute })
+  maxlength: number | null = null;
+
+  /** The native minimum length (props[minlength]). */
+  @property({ converter: lengthAttribute })
+  minlength: number | null = null;
+
+  /** The native pattern (props[pattern]). */
+  @property()
+  pattern = '';
+
+  /** The on-screen keyboard (props[inputmode]). */
+  @property()
+  inputmode: DsInputMode | null = null;
+
+  /** `type="number"` only (props[min]). */
+  @property()
+  min = '';
+
+  /** `type="number"` only (props[max]). */
+  @property()
+  max = '';
+
+  /** `type="number"` only (props[step]); `any` turns the step check off. */
+  @property()
+  step = '';
+
   @property({ type: Boolean, reflect: true })
   required = false;
 
@@ -559,13 +600,28 @@ export class DsInput extends LitElement {
     const flags: ValidityStateFlags = {};
     for (const flag of NATIVE_FLAGS) if (input.validity[flag]) flags[flag] = true;
     if (this.required && this.value === '') flags.valueMissing = true;
+    // maxlength is not on the native input (typing past it is allowed), so the limit is checked here, as the platform would.
+    const limit = this.limit;
+    const tooLong = limit !== null && this.value.length > limit;
+    if (tooLong) flags.tooLong = true;
     if (Object.keys(flags).length === 0) {
       this.internals.setValidity({});
       this.hasError = false;
       return;
     }
-    this.internals.setValidity(flags, flags.valueMissing ? valueMissingMessage() : input.validationMessage, input);
+    const message = flags.valueMissing
+      ? valueMissingMessage()
+      : tooLong && Object.keys(flags).length === 1
+        ? `Please shorten this text to ${limit} characters or less (you are currently using ${this.value.length} characters).`
+        : input.validationMessage;
+    this.internals.setValidity(flags, message, input);
     this.hasError = true;
+  }
+
+  /** The limit when it is a whole number of at least 0; anything else (empty, negative, NaN) means no limit, as it does natively. */
+  private get limit(): number | null {
+    const max = this.maxlength;
+    return typeof max === 'number' && Number.isInteger(max) && max >= 0 ? max : null;
   }
 
   formResetCallback(): void {
@@ -601,7 +657,7 @@ export class DsInput extends LitElement {
   protected override updated(changed: PropertyValues): void {
     const input = this.control;
     if (!input) return;
-    if (changed.has('type') || changed.has('value') || changed.has('required')) this.syncControlState();
+    if (['type', 'value', 'required', 'maxlength', 'minlength', 'pattern', 'min', 'max', 'step'].some((name) => changed.has(name))) this.syncControlState();
     if (changed.has('disabled')) this.internals.setFormValue(this.disabled ? null : this.value);
     if (changed.has('ariaLabel')) this.syncLabels();
     if (changed.has('size') || changed.has('leadingIcon')) this.syncLeading();
@@ -610,6 +666,7 @@ export class DsInput extends LitElement {
 
   protected override render(): TemplateResult {
     const invalid = this.invalid || (!this.inField && this.interacted && this.hasError);
+    const numeric = this.type === 'number';
     const classes = ['root', this.value !== '' ? 'is-filled' : '', this.readonly ? 'is-readonly' : '', invalid ? 'is-invalid' : '', this.disabled ? 'is-disabled' : '', this.showClear ? 'has-clear' : '']
       .filter(Boolean)
       .join(' ');
@@ -623,7 +680,13 @@ export class DsInput extends LitElement {
         name=${ifDefined(this.name || undefined)}
         placeholder=${ifDefined(this.placeholder || undefined)}
         autocomplete=${ifDefined(this.autocomplete || undefined)}
-        .value=${this.value}
+        inputmode=${ifDefined(this.inputmode ?? undefined)}
+        minlength=${ifDefined(this.minlength ?? undefined)}
+        pattern=${ifDefined(this.pattern || undefined)}
+        min=${ifDefined(numeric && this.min !== '' ? this.min : undefined)}
+        max=${ifDefined(numeric && this.max !== '' ? this.max : undefined)}
+        step=${ifDefined(numeric && this.step !== '' ? this.step : undefined)}
+        .value=${live(this.value)}
         ?readonly=${this.readonly}
         aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
         aria-invalid=${ifDefined(invalid ? 'true' : undefined)}

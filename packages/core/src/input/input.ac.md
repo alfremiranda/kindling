@@ -4,7 +4,7 @@ spec: input.spec.json
 specVersion: 0.2.0
 generated: "2026-10-27"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 53, testable: 43, manual: 10 }
+counts: { total: 56, testable: 46, manual: 10 }
 criteria:
   - { id: input-bld-1, section: building, title: "renders every matrix cell from tokens", given: "size ∈ {sm, md, lg}, state ∈ {default, hover, focus, error, disabled, read-only}, has-value ∈ {false, true}, mode ∈ {light, dark}", when: "the input is rendered", then: "the root background and border, the value foreground and the icon colour equal `input/<property>/<state>` for that state", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: input-bld-2, section: building, title: "sm dimensions come from tokens", given: "size = sm", when: "the input is rendered", then: "`min-height` is `size/component/sm`, vertical padding is 0, inline padding is `spacing/inline/md`, the gap is `spacing/inline/xs` and the leading icon is `size/icon/sm`", source: "tokens · 05 F3", testable: true, stories: ["Small"] }
@@ -59,6 +59,9 @@ criteria:
   - { id: input-cmp-4, section: composition, title: "the leading slot renders on request", given: "`leading-icon` set and not set", when: "the input is rendered", then: "the `leading` slot exists only while `leading-icon` is set and accepts a `ds-icon`, which takes the input's size", source: "slots[leading]", testable: true, stories: ["With Leading Icon"] }
   - { id: input-cmp-5, section: composition, title: "no intrinsic width", given: "the input in containers of different widths", when: "the input is rendered", then: "the control fills its container and has no width prop; the fixed 240 px drawn in Figma is a drawing convenience", source: "behavior[7]", testable: true, stories: ["Medium"] }
   - { id: input-cmp-6, section: composition, title: "named, described and enforced inside ds-field", given: "a `ds-input` in a `ds-field`", when: "the field is rendered", then: "the input's accessible name is the field's label, its description is the field's message, it is marked required and exposes invalid while the field is, and an empty required one blocks its form", source: "layer · flags[field-dependency]", testable: false, manual: "Storybook › Atoms/Input › In A Field. The criteria live with the field (field-cmp-7); apps/storybook/scripts/verify-input-browser.mjs asserts them in Chromium with a real ds-input.", stories: ["In A Field"] }
+  - { id: input-int-20, section: interaction, title: "typing past maxlength is allowed and the field becomes invalid", given: "`maxlength` = 10 and a value of 14 characters", when: "the user types past the limit", then: "the text is kept, the form value is the whole text, the validity reports `tooLong`, and a ds-field around it shows the error", source: "props[maxlength]", testable: true, stories: ["Playground"], wcag: ["3.3.1"] }
+  - { id: input-int-21, section: interaction, title: "native constraints reach the input and its validity", given: "`minlength`, `pattern`, and `min`, `max` and `step` on a `type=number` input", when: "the input is rendered and a value breaks each in turn", then: "the constraints reach the native input (`min`, `max` and `step` only for `type=number`) and the validity reports `tooShort`, `patternMismatch`, `rangeUnderflow`, `rangeOverflow` and `stepMismatch`", source: "props[minlength] · props[pattern] · props[min] · props[max] · props[step]", testable: true, stories: ["Playground"] }
+  - { id: input-int-22, section: interaction, title: "inputmode reaches the native input", given: "`inputmode=\"numeric\"`, and none", when: "the input is rendered", then: "the native input carries `inputmode=\"numeric\"`, and no `inputmode` attribute when it is not set", source: "props[inputmode]", testable: true, stories: ["Playground"] }
 ---
 
 ### input-bld-1 — renders every matrix cell from tokens
@@ -516,3 +519,28 @@ Then the input's accessible name is the field's label, its description is the fi
 - testable: false
 - manual: Storybook › Atoms/Input › In A Field. The criteria live with the field (field-cmp-7); apps/storybook/scripts/verify-input-browser.mjs asserts them in Chromium with a real ds-input.
 - stories: [In A Field]
+
+### input-int-20 — typing past maxlength is allowed and the field becomes invalid
+Given `maxlength` = 10 and a value of 14 characters
+When the user types past the limit
+Then the text is kept, the form value is the whole text, the validity reports `tooLong`, and a ds-field around it shows the error
+- source: props[maxlength]
+- testable: true
+- stories: [Playground]
+- wcag: 3.3.1
+
+### input-int-21 — native constraints reach the input and its validity
+Given `minlength`, `pattern`, and `min`, `max` and `step` on a `type=number` input
+When the input is rendered and a value breaks each in turn
+Then the constraints reach the native input (`min`, `max` and `step` only for `type=number`) and the validity reports `tooShort`, `patternMismatch`, `rangeUnderflow`, `rangeOverflow` and `stepMismatch`
+- source: props[minlength] · props[pattern] · props[min] · props[max] · props[step]
+- testable: true
+- stories: [Playground]
+
+### input-int-22 — inputmode reaches the native input
+Given `inputmode="numeric"`, and none
+When the input is rendered
+Then the native input carries `inputmode="numeric"`, and no `inputmode` attribute when it is not set
+- source: props[inputmode]
+- testable: true
+- stories: [Playground]

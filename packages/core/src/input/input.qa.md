@@ -1,11 +1,11 @@
 ---
 component: input
 specVersion: 0.2.0
-run: "2026-10-28T15:20:00Z"
+run: "2026-10-29T00:15:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 131/131
+  tests: 149/149
   axe: 0
   contrast: pass
   tokens: pass
@@ -42,6 +42,22 @@ artifacts:
   - artifacts/enter-native-vs-ds-input.txt
   - artifacts/enter-native-vs-ds-input-run3.txt
   - artifacts/battery-enter-checks-vs-mutants-run3.txt
+  - artifacts/browser-battery-input-run5.txt
+  - artifacts/story-runtime-run5.txt
+  - artifacts/constraints-run5.txt
+  - artifacts/minlength-and-invalid-events-run5.txt
+  - artifacts/ax-tree-all-stories-run5.json
+  - artifacts/visual-counter-input-over-light-run5.png
+  - artifacts/visual-counter-input-over-dark-run5.png
+  - artifacts/visual-standalone-over-light-run5.png
+  - artifacts/visual-standalone-over-dark-run5.png
+  - artifacts/visual-constraints-in-field-run5.png
+  - artifacts/browser-battery-input-run6.txt
+  - artifacts/story-runtime-run6.txt
+  - artifacts/minlength-live-run6.txt
+  - artifacts/constraints-run6.txt
+  - artifacts/ax-tree-all-stories-run6.json
+  - artifacts/visual-minlength-in-field-run6.png
 findings:
   - id: input-qa-1
     type: bug
@@ -182,11 +198,184 @@ findings:
     expected: "The criterion, the spec's motion[] and the code say the same thing."
     fix: "Either widen motion[]/input-trn-1/input.mdx to 'border colour changes (hover, focus, error, value)' with a battery check for focus, or leave the AC as the 08 block words it and say in the Hover docs that every border change shares the transition. Designer or Cowork to choose; no code change."
     ac: [input-trn-1]
+  - id: input-qa-17
+    type: bug
+    severity: major
+    category: ac
+    source: "input-int-21 · props[minlength] · WCAG 3.3.1 Error Identification"
+    where: { story: Playground, mode: light, device: desktop, file: "packages/core/src/input/ds-input.ts" }
+    observed: "minlength is inert in real use. In Chromium 153, with minlength=3, typing 'ab' with real keys into a native input gives validity.tooShort = true; typing 'ab' into a ds-input gives tooShort = false, checkValidity() = true, and the inner native input's own validity.tooShort is false too (artifacts/minlength-and-invalid-events-run5.txt). The native input only reports tooShort for a value last changed by the user; ds-input then writes the same text back through the .value binding in render() (Lit sees this.value change from 'a' to 'ab' and assigns input.value), which makes the value an API value and clears the flag. A value set by an attribute reports no tooShort, as native does. So the form submits 'ab' and a ds-field shows no error, although the constraint attribute is on the native input (minlength=\"3\"). input-int-21 and input.mdx say the validity reports tooShort; the battery and the unit suite pass because they do not look at it (input-qa-18). pattern (patternMismatch), min, max and step (rangeUnderflow, rangeOverflow, stepMismatch) and maxlength (tooLong) all work with real keys; see artifacts/constraints-run5.txt. Run 6, uncommitted tree on 6ed6d2e: RESOLVED. Chromium 153, real keys (artifacts/minlength-live-run6.txt): typing 'ab' into minlength 3 gives tooShort true, checkValidity() false, message 'Please lengthen this text to 3 characters or more (you are currently using 2 characters).' on ds-input and on ds-textarea, the same as a native input and a native textarea, and the inner control's own validity.tooShort is true too; a real click on the submit button does not submit (count 0) and fires invalid on ds-input and ds-textarea; typing 'c' makes it valid and the form submits (count 1); Backspace back to 'ab' is tooShort again; emptying the field is valid; a value set by attribute or from code ('ab', 'a') is valid, as native. Inside ds-field, after a failed submit: the field shows the native message once, focus goes to the first invalid control, textbox 'Code' and textbox 'Notes' are the only named controls besides Clear, each invalid with the message as its description, no second node, no host aria-*; fix to 'abc' and the error clears and the form submits (artifacts/visual-minlength-in-field-run6.png). Nothing is exposed as invalid before the submit. The Playground reaches it too (?args=minlength:3, typed ab: tooShort true)."
+    expected: "input-int-21: a value shorter than minlength is reported as tooShort by the form validity and blocks the submit, as on a native input; an empty value and a value set from code or an attribute stay valid (native)."
+    repro: "Open atoms-input--playground, set minlength=3 on the ds-input (or run the repro in artifacts/minlength-and-invalid-events-run5.txt), focus it, type ab with real keys; read el.validity.tooShort and el.checkValidity(), then submit its form."
+    fix: "Resolved: the builder bound the inner value with live(). Original suggestion, for the record: keep the user-edit flag alive: bind the inner value with Lit's live() directive (or skip the write when input.value already equals this.value), so typing does not re-assign the native value. Or compute tooShort in ds-input like tooLong, from this.value.length < minlength for a non-empty value the user has edited. Then assert tooShort with real keys in the battery."
+    ac: [input-int-21]
+  - id: input-qa-18
+    type: improvement
+    category: ac
+    source: "08 Q13 · 12 C14"
+    where: { file: "apps/storybook/scripts/verify-input-browser.mjs" }
+    observed: "The new battery check 'the native constraints reach the input and its validity: min, max, step, minlength, pattern; inputmode is passed' computes tooShort ('tooShort: p0.tooShort || p0.patternMismatch') but the final assertion (nat.under && nat.over && nat.stepBad && nat.stepOk && nat.mismatch && nat.mode === 'numeric') never reads it, and it fills the field by setting input.value and dispatching an input event, which is not a user edit and so can never give tooShort. The unit test 'a native tooShort result is passed on to the form' (input.test.ts:1004) stubs the flag. Neither could notice input-qa-17. The maxlength check, in contrast, uses real keys and is sound. Run 6: RESOLVED. The battery has two new checks that type 'ab' with page.keyboard into a minlength=3 ds-input inside a form, assert validity.tooShort, a failed checkValidity and a blocked real submit, then type 'c' and assert the submit goes through (battery 54/54, log artifacts/browser-battery-input-run6.txt). I proved the checks can fail by running the same battery against the pre-fix build (my scratch build of the fifth run, served on a port of my own): 51/54, and the three that fail are exactly 'typing ab into minlength 3 is tooShort and blocks the submit' ({tooShort:false, valid:true}), 'one more character makes it valid and the form submits' and 'maxlength empty and -1 are no limit'. One residue, cosmetic: the older constraints check still computes 'tooShort: p0.tooShort || p0.patternMismatch' and never reads it (it prints tooShort:false in its detail), which is harmless now that the real-keys check exists."
+    expected: "A check that fails when minlength does not produce tooShort for typed text (08 Q13: a failing check is a finding, never loosened)."
+    fix: "Resolved. Optional: drop the unused tooShort term from the pattern line of the older check."
+    ac: [input-int-21]
+  - id: input-qa-19
+    type: improvement
+    category: ux
+    source: "judgement · native parity (maxlength attribute parsing) · ds-input.ts maxlength property"
+    where: { file: "packages/core/src/input/ds-input.ts" }
+    observed: "Edge values of the maxlength attribute differ from a native input (artifacts/constraints-run5.txt, 1.odd...). maxlength=\"\" is read as 0 by the Number converter, so the text 'hello' is tooLong and the input is invalid; a native input ignores an empty or invalid maxlength and has no limit (HTMLInputElement.maxLength -1). maxlength=\"-1\" makes even an empty value count as too long (0 > -1); a native input treats a negative value as no limit. maxlength=\"abc\" is null (no limit, as native) and \"3.7\" works. Reach: a template that writes maxlength=${x} with an empty x, or a React prop of '' , turns every value invalid. Run 6: RESOLVED for what was reported (artifacts/constraints-run6.txt, artifacts/minlength-live-run6.txt). ds-input and ds-textarea, value 'hello': maxlength=\"\" and \"abc\" read as null and are valid, \"-1\" is -1 and valid (no limit), \"0\" is a real limit (tooLong true, native maxLength 0), \"5\" fine; as properties, -1, NaN, null and '' are no limit and 0 and 3 are tooLong; in a ds-field with counter, '', '-1' and 'abc' show the bare count '5' and no error, '0' shows '5 / 0' and 'Shorten by 5 characters', '8' shows '5 / 8'. One narrower difference is new, see input-qa-22."
+    expected: "An empty, negative or non-numeric maxlength means no limit, as on a native input."
+    fix: "Resolved. See input-qa-22 for the non-integer edge the new rule leaves."
+  - id: input-qa-20
+    type: improvement
+    category: ac
+    source: "input.ac.md input-int-20, -21, -22 (stories: Playground) · input-log-9 decision 3"
+    where: { story: Playground }
+    observed: "The three new criteria name the Playground story, but input.stories.ts is unchanged: its controls list none of maxlength, minlength, pattern, inputmode, min, max or step, so a reader cannot try them in the story the criteria point to. The only place the props show is Field > With Counter (the nickname field), which covers maxlength only. The builder recorded this as a decision (input-log-9, unreviewed). Run 6: RESOLVED. input.stories.ts now lists maxlength, minlength, pattern, inputmode, min, max and step in the Playground argTypes and passes them through its render. Checked in the built story by URL args (artifacts/constraints-run6.txt): ?args=minlength:3 puts minlength=3 on the inner input and typing ab is tooShort; maxlength:4 with inputmode:numeric sets the property and the inner inputmode, typing abcdef is tooLong; pattern:abc then typing xy is patternMismatch; type:number with min:1, max:10, step:2 puts the three on the inner input and typing 11 is invalid. (Storybook's URL args cannot carry brackets, so a pattern like [a-z]+ has to be typed in the Controls panel; that is Storybook, not the component.)"
+    expected: "Each criterion's stories entry shows the behaviour, or the criterion names the story that does (07 template: stories[] link a criterion to where it can be seen)."
+    fix: "Resolved."
+    ac: [input-int-20, input-int-21, input-int-22]
+  - id: input-qa-21
+    type: improvement
+    severity: minor
+    category: ux
+    source: "judgement · native parity (focus selection) · ds-input delegatesFocus"
+    where: { story: In A Field, file: "packages/core/src/input/ds-input.ts" }
+    observed: "Focus that does not come from Tab selects all the text in ds-input, where a native input does not. Chromium 153 (artifacts/constraints-run6.txt): type 'ab', blur, then script focus(): native selection [2, 2], ds-input [0, 2]. A click on the label: native input [0, 0], ds-field label over a ds-input holding 'hello' [0, 5]. The same on the fifth run's build, so this is not caused by the live() change; it only showed up because my probe refocused a field and typed (the first character then replaced the text). Reach: clicking a ds-field label, or a consumer calling focus(), puts the whole value under the selection, so the next keystroke replaces it; a native label click puts the caret at the start."
+    expected: "Focus by label click or focus() behaves as on a native input (08 §5 keyboard; native parity as in input-qa-2, -8, -9)."
+    fix: "Probably the way focus is delegated (host focus() into the shadow input selects all in Chromium). If it is the platform, record it in input.mdx; otherwise forward focus() to the inner input with preventScroll and restore the selection. Not for the launch path unless the designer wants label-click parity."
+  - id: input-qa-22
+    type: improvement
+    severity: minor
+    category: ux
+    source: "judgement · native parity (maxlength parsing) · ds-input.ts lengthAttribute and limit"
+    where: { file: "packages/core/src/input/ds-input.ts" }
+    observed: "The new rule (a whole number >= 0) is stricter than a native input's, which parses the leading digits of a non-negative integer. Chromium 153, native input against ds-input (artifacts/constraints-run6.txt): maxlength=\"3.7\" native maxLength 3 (typing 12 characters keeps 3), ds-input limit none (the property is 3.7, not an integer, so tooLong never fires; in the fifth run's code 5 > 3.7 was tooLong); maxlength=\"5abc\" native 5, ds-input null (no limit); maxlength=\"1e1\" native 1, ds-input 10 (Number parsing). A template writing a decimal or a unit suffix gets no limit and no counter denominator. This is the edge of the edge; empty, negative and NaN, which input-qa-19 reported, are right."
+    expected: "A limit the way the platform parses it: the leading digits, or nothing."
+    fix: "Parse with the HTML rules (parseInt of the leading digits, reject a leading minus or no digits) in the converter instead of Number(); or say in the prop's doc that only a whole number is a limit. Either way keep maxlength=\"0\" a real limit."
 ---
 
 # Input — QA report
 
-## This run — component-qa, 2026-10-28, trigger change, commit 8941012
+## This run — component-qa, 2026-10-29, trigger change, uncommitted tree on 6ed6d2e (input-log-11)
+
+Sixth run, after the builder's fix for the fifth run's input-qa-17 (major) and -18, -19, -20. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against the builder's server on 6007 (I confirmed `storybook-static` is newer than `ds-input.ts` and `ds-textarea.ts`, and that it behaves as the fix: typing now gives `tooShort`); I started and stopped no server on 6007 and did not run the root `bun run test` or the Storybook `test` script (its parts ran by hand). For the pre-fix comparison I served my own scratch build of the fifth run on a port of my own and stopped it. No speech, no VoiceOver, no macOS setting touched.
+
+**Verdict: pass-with-improvements.** The major bug is **resolved**: input-qa-17, `minlength` now reports `tooShort` for typed text on `ds-input`, inside `ds-field` and on `ds-textarea`, blocks a real submit, and behaves as a native input on every case I tried (attribute and programmatic values stay valid). input-qa-18, -19 and -20 are resolved. The `live()` change did not alter anything else Input does: clear, external value, controlled reset, form reset, number bad input and the battery all hold. Two new minor improvements: input-qa-21 (focus other than by Tab selects all text; older than this change) and input-qa-22 (`maxlength` of `3.7` or `5abc` is no limit, where a native input reads 3 and 5). Open and unchanged: input-qa-7 (no `input.sr.json`, ruling A4), input-qa-14 (accepted, ruling C9), input-qa-15 (spec `figma.readAt` provenance; no Figma tools here), input-qa-16.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass (spec/AC/log schemas valid; typecheck, build, tests green); `figma.readAt` provenance not checkable (input-qa-15) |
+| 2 Accessibility tree and behaviour (Chromium) | pass: battery 54/54, tree sweep 28/28, axe 0, keyboard, qa-17 re-verified with real keys |
+| 3 Visual matrix, zoom, reflow, reduced motion | pass |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (parked: ruling A4); no `input.sr.json` (input-qa-7) |
+| 5 Live site smoke | not run (this tree is uncommitted and not deployed) |
+
+### 1 Static — pass
+
+- `bun run typecheck -- --force` 14/14. `bun run build -- --force --filter='./packages/*'` 6/6 (packages only, so `storybook-static` under the builder's server was not rewritten). Tests, forced, every package except Storybook: `@ds/core` **626/626** (input.test.ts **149/149**; input, textarea and field files together 330), `@ds/figma` Code Connect drift 34/34, `@ds/theme` 55/55, `@ds/motion` 15/15, docs-kit 24/24, react no test files. Tokens validate 0 failures; the token build ran and left no diff. By hand against 6007: `verify-story-runtime` **97 entries, 0 failures**, `verify-input-browser` **54/54** (`artifacts/browser-battery-input-run6.txt`), and as regression for the shared change `verify-field-browser` **59/59**, `verify-textarea-browser` **72/72**, `verify-sr-match` 17/17. I did not run `test-storybook` this time, nor the Button and Select batteries.
+- Schemas (Ajv 2020-12 from outside the repo, string formats not checked): `input.spec.json`, `input.ac.md`, the previous `input.qa.md` front matter and the mini-log entries `input-log-1` to `-11` validate; the new front matter of this file is validated after writing.
+- Code read: `ds-input.ts` binds `.value=${live(this.value)}`, `maxlength`/`minlength` use a converter (empty or whitespace is null) and `limit` requires an integer >= 0; `ds-field`'s limit reader now has the same rule (the counter shows a bare count for `''`, `-1`, `abc`). No colour literal or raw `px` added. `ds-textarea` has the same `live()` and converter.
+- Spec against Figma: `figma.readAt` is unchanged (2026-10-28T23:17:44Z), the recording in `figma/code-connect/figma-properties.json` is dated 2026-10-28 and Input's properties in it are unchanged; no Figma tools in this session, so input-qa-15 stays open as it was.
+
+### 2 Accessibility tree and behaviour — pass
+
+**input-qa-17 re-verified by me, real keys** (`artifacts/minlength-live-run6.txt`, my own script, not the builder's): `minlength=3`, native input, native textarea, `ds-input` and `ds-textarea` in one form; each focused and typed 'ab' with `page.keyboard`.
+- Native input and textarea: tooShort true. ds-input and ds-textarea: tooShort true, valid false, message 'Please lengthen this text to 3 characters or more (you are currently using 2 characters).', and the inner control's own `validity.tooShort` true as well.
+- Real click on the submit button: not submitted (0), `invalid` fired on ds-input and ds-textarea (and the two natives). Typing 'c': all four valid, submit count 1, no invalid events. Backspace back to 'ab': tooShort again. Typing in the middle ('aXYZb' with the caret at 1): the caret ends at 4, so the render does not move it. Emptied by the user: valid.
+- Values from an attribute (`value="ab"`) and from code (`el.value = 'a'`): valid, as native.
+- **Inside ds-field** (Code with ds-input, Notes with ds-textarea, minlength 3): typing 'ab' shows no error before a submit (field-int-10); after a real submit click: not submitted, focus on the first invalid control (the input), both fields in Error showing the native message once, inner `aria-invalid=true`, `aria-description` the message, no `aria-*` on either host; full tree from the root: textbox 'Code' and textbox 'Notes', each invalid with the message as description, one button 'Clear', nothing else named. Typing 'c' into each and submitting: errors clear, submit count 1. Screenshot `artifacts/visual-minlength-in-field-run6.png`.
+- **ds-textarea minlength** (the item I raised): same results as ds-input in every line above; textarea battery 72/72.
+
+**live() side effects** (same script): typing after an initial value appends ('start' plus '123', inner equal to host); setting `.value` from code updates the inner control; a consumer that resets the value to 'ok' on every `ds-input` event keeps both inner controls at 'ok' (the write-back the old code did is not needed for that); form reset returns to the default value; the clear button empties the inner input; a number field typed '1e' keeps its bad input (`badInput` true, `checkValidity()` false, which the old write-back would have wiped) and '1e3' gives value '1e3'. Console and page errors: none.
+
+**maxlength edge values** (`artifacts/minlength-live-run6.txt`, `artifacts/constraints-run6.txt`): input-qa-19 confirmed resolved on ds-input, ds-textarea and the ds-field counter, see the finding. Remaining difference from native: input-qa-22.
+
+**Regression pass:** battery 54/54 includes Enter submission order and the submitter, the cancelling cases, axe on all 14 Input stories in both modes, motion, the over-the-limit states; my tree sweep (`artifacts/ax-tree-all-stories-run6.json`): 14 stories x light and dark = **28 of 28** pass `singleAnnouncementProblems` from the root, one focusable named node per control (Filled 2, Types 7, In A Field 3, Overview 45), no ancestor repeats a name or description, `invalid` only where a story sets it (In A Field's one invalid node is the story's own error). Keyboard: Tab then Clear, Enter and Space on Clear empty the value and return focus to the input (ds-clear, ds-input, ds-change in that order), Escape clears a `type=search`, Enter with an over-limit sibling fires ds-change and is blocked, after the fix it submits. Reduced motion: `.root` transition border-color 0s linear against 0.12s cubic-bezier(0.2, 0, 0, 1) without the preference. Constraints with real keys (min, max, step, pattern, inputmode, maxlength) are covered by the battery, which I re-ran, and by my fifth-run script, not repeated.
+
+### 3 Visual matrix, zoom and reflow — pass
+
+`verify-visual.mjs input` 9/9 clear, 0 px horizontal overflow, no running animation under reduced motion. I looked at all nine PNGs again (light and dark Overview at desktop, tablet and mobile, the 320 px and 200 % Playground, the reduced-motion capture): 33 cells, three sizes of 11, captioned; the clear x on the 12 cells with a value; the blue 3 px double ring not clipped; hover plainly stronger than default; error red; disabled dimmed; read-only filled; nothing clipped or overlapping at 320 px or 200 %. They are the same as the fifth run's; the change touched no pixel. Anti-"AI look" (01 §4): 0 hits. Not tested: text spacing, 400 % zoom, forced-colors.
+
+### 4 Screen reader — not run (parked: ruling A4)
+
+No VoiceOver, no Guidepup, nothing in macOS touched; `input.sr.json` still does not exist (input-qa-7).
+
+### 5 Live site smoke — not run
+
+The tree is uncommitted, so the deployed site does not have it, and the Chrome extension layer cannot show it.
+
+## Manual — left for the designer
+
+- **screen-reader**: parked until after launch (ruling A4). When released, `input.sr.json` should include the new cases: a labelled Input with `minlength` failing a submit in a Field (error once, no 'group'), and one over its `maxlength` with a counter.
+- **visual-matrix**: nothing changed visually; the accepted matrix (A3) stands.
+
+## Not checked
+
+The React wrapper at runtime (`minLength` and friends as props); Firefox and Safari (Chromium only: the `tooShort` flag for user-edited text is Chromium's behaviour, other engines may differ); IME composition; a real mobile keyboard for `inputmode`; whether the 08 block was re-read for C5 (no Figma tools); Code Connect Tier 2; the Button and Select batteries and `test-storybook` this run; the Storybook `test` script as one command; text spacing; 400 % zoom; forced-colors.
+
+---
+
+## Fifth run — component-qa, 2026-10-28, trigger change, uncommitted tree on 6ed6d2e (input-log-9)
+
+Kept as recorded. Its verdict was fail on input-qa-17, which is resolved in the sixth run above, as are -18, -19 and -20.
+
+Fifth run, after the constraint props of ruling C5 (`maxlength`, `minlength`, `pattern`, `inputmode`, `min`, `max`, `step`; input-int-20 to -22). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against the builder's server on 6007 (the build in `apps/storybook/storybook-static`, which I confirmed contains the new `ds-input` code); I started and stopped no server of my own on 6007 (`verify-visual.mjs` used a free port). No speech, no VoiceOver, no macOS setting touched.
+
+**Verdict: fail.** One major bug: **input-qa-17, `minlength` never produces `tooShort` when a person types.** A native input reports it, ds-input does not, so a form with `minlength` accepts text that is too short and a `ds-field` shows no error. Everything else in the new feature works with real keys, and nothing Input did before regressed. New minor improvements: input-qa-18 (the battery and unit test cannot see qa-17), input-qa-19 (`maxlength=""` and `-1` are limits instead of no limit), input-qa-20 (the criteria point at a Playground that has no controls for the props). Open from earlier runs and unchanged: input-qa-7 (no `input.sr.json`, ruling A4), input-qa-14 (accepted by ruling C9), input-qa-15 (see Static), input-qa-16.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass (spec/AC/log schemas valid; typecheck, build, tests green); `figma.readAt` provenance not checkable (input-qa-15) |
+| 2 Accessibility tree and behaviour (Chromium) | **fail** (input-qa-17); the rest pass: battery 51/51, tree sweep 28/28, axe 0, keyboard, Enter, clear |
+| 3 Visual matrix, zoom, reflow, reduced motion | pass |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (parked: ruling A4); no `input.sr.json` (input-qa-7) |
+| 5 Live site smoke | not run (this tree is uncommitted and not deployed; the live site cannot show it) |
+
+### 1 Static — pass
+
+- `bun run typecheck -- --force` 14/14 tasks. Build: `bun run build -- --force --filter='./packages/*'` 6/6 (not the root build, so `storybook-static` under the builder's server was not rewritten). Tests, forced, same scope: `@ds/core` **614/614** (input.test.ts **143/143**, field 96, select 141, button 142, textarea and icon the rest), `@ds/figma` Code Connect drift 34/34, `@ds/theme` 55/55, tokens validate and `build --check` clean, react and docs-kit no test files. The Storybook package's `test` script was not run as one command, as asked; its parts ran by hand against 6007: `test-storybook` **90/90** (16 suites), `verify-story-runtime` **97 entries, 0 failures**, `verify-input-browser` **51/51** (`artifacts/browser-battery-input-run5.txt`), `verify-sr-match` 17/17. I did not re-run the Button, Select, Field or Textarea batteries.
+- Schemas (Ajv 2020-12 from outside the repo, string formats such as date-time not checked): `input.spec.json`, `input.ac.md` (56 criteria, 46 testable), the previous `input.qa.md` front matter and mini-log entries `input-log-1` to `-9` validate; the new front matter of this file is validated after writing.
+- Spec against the code: the seven props exist in the spec with the types and defaults the code has (`maxlength` and `minlength` number or null, `pattern`, `min`, `max`, `step` strings, `inputmode` the eight values), notes say code-only. Changeset: `.changeset/textarea-field-counter.md` (@ds/core and @ds/react minor) names the Input props. Mini log `input-log-9` present. `input.stories.ts` is unchanged (input-qa-20).
+- Spec against Figma: `figma.readAt` is now 2026-10-28T23:17:44Z (it was not moved in the fourth run, input-qa-15). The recording `figma/code-connect/figma-properties.json` is dated 2026-10-28 (a date, no time) and Input's component properties in it are unchanged (the new props are code-only in the spec, not Figma variant properties), so no drift can be shown; but this session has no Figma tools, so I cannot confirm the 08 block was re-read (C5) or that the stale gray/200 flag line was fixed. input-qa-15 stays open for that.
+
+### 2 Accessibility tree and behaviour — fail (input-qa-17)
+
+Real keys in Chromium, `artifacts/constraints-run5.txt`:
+
+- **maxlength, standalone** (`maxlength=5`, focus, `page.keyboard.type`): at 5 characters valid; the 6th is accepted, `value` is 'abcdef', `tooLong` true, `checkValidity()` false, `validationMessage` 'Please shorten this text to 5 characters or less (you are currently using 6 characters).', the inner input has `aria-invalid=true`, and no `maxlength` attribute is on the inner input (typing past it is allowed, as the 08 block says). 10 characters likewise. Enter in a form is blocked (submit count 0); Backspace back to 5 clears the invalid state and Enter submits (count 1). A paste-like `insertText` of 10 and a programmatic value of 6 are tooLong; the clear button empties it and revalidates; changing `maxlength` to 8 or removing it re-validates at once.
+- **maxlength in a ds-field with `counter`** (real keys, `maxlength=6`, value Ana): the counter reads '3 / 6', '6 / 6', then '7 / 6' with the message 'Shorten by 1 character', and at 10 characters '10 / 6' and 'Shorten by 4 characters', the polite status '4 characters over the limit'; the inner input gets `aria-invalid=true`, `aria-description` 'Shorten by 4 characters. 10 of 6 characters', the host carries no aria attribute. Full tree from the root while over the limit: `textbox 'Nickname'` (invalid, focusable, described by the error text) and `button 'Clear'`; no second node named Nickname, no group. Enter is blocked with the `invalid` event fired on the control; Backspace x4 returns to 6 and Enter submits. Screenshot: `artifacts/visual-counter-input-over-light-run5.png` (red border on the Nickname input, red alert icon, 'Shorten by 1 character', '13 / 12' in red) and the standalone red border after blur in `artifacts/visual-standalone-over-dark-run5.png`; computed border rgb(169, 19, 31) light and rgb(254, 191, 185) dark, equal to `--ds-input-border-error`.
+- **min, max, step** (`type=number`, `min=1 max=10 step=2`, typing, then a real click on the submit button): '0' gives rangeUnderflow (and stepMismatch, native too) and the form does not submit, '11' rangeOverflow, '4' stepMismatch with the native message 'The two nearest valid values are 3 and 5', '5' and empty are valid and submit, '-3' rangeUnderflow. ArrowUp from 5 gives 7, ArrowDown from 2 gives 1: the native stepping honours the constraints. The same attributes on a `type=text` input are absent from the inner input; switching `type` from number to text drops them and the error, and back restores them; `step="any"` clears the stepMismatch.
+- **pattern** `[a-z]+`: 'abc' and 'abcd' valid and submit; 'ABC' and 'ab1' give patternMismatch, 'Please match the requested format.', no submit. In a ds-field the message shows only after a failed submit (the field owns the error, field-int-10): 'Please match the requested format.' and 'The two nearest valid values are 3 and 5.', focus moves to the first invalid control (`artifacts/visual-constraints-in-field-run5.png`).
+- **minlength: fails.** See input-qa-17. Typing 'ab' into `minlength=3` gives `tooShort` true on a native input and false on ds-input, form valid, submit goes through.
+- **inputmode:** `inputmode="numeric"` reaches the inner input (`inputMode` 'numeric'), none when not set (also for `type=email`), setting the property to 'decimal' updates it and removing the attribute removes it.
+- **Regression pass, nothing changed:** battery 51/51 including Enter submission order and the submitter, the cancelling cases, axe on all 14 stories in both modes, no console errors; my own sweep (`artifacts/ax-tree-all-stories-run5.json`): 14 stories x light and dark = **28 of 28** pass `singleAnnouncementProblems` from the root, one focusable named node per control (Filled 2, Types 7, Overview 45), no ancestor repeats a name or description, `invalid` only where a story sets it (Error 1, In A Field 1, Overview 6), Tab stops equal the controls then leave the page. Keyboard: Tab from the input reaches Clear, Enter and Space on Clear empty the value (ds-clear, ds-input, ds-change in that order) and put focus back in the input, Escape clears a `type=search`; Enter in a form with an over-limit sibling fires ds-change on the field being edited and is blocked, and after the sibling is fixed it submits. Reduced motion: `.root` transition is border-color 0s linear, against 0.12s cubic-bezier(0.2, 0, 0, 1) without the preference.
+- The only `invalid` events counted twice in my first measurement came from my own `checkValidity()` calls in the script, not the component; a clean count is one per control per submit (artifacts/minlength-and-invalid-events-run5.txt).
+
+### 3 Visual matrix, zoom and reflow — pass
+
+`verify-visual.mjs input` 9/9 clear, 0 px horizontal overflow, no running animation under reduced motion. I looked at all nine PNGs and the new crops. The Overview in light and dark at desktop, tablet and mobile is as in the fourth run (33 cells, three sizes of 11, captions, the clear x on the 12 cells with a value, the blue 3 px double ring on focus not clipped, hover stronger than the default border, error red, disabled dimmed, read-only filled); the new props changed no pixel of it. `visual-playground-320.png` and `visual-playground-zoom200.png`: nothing clipped. The over-the-limit states look right (above). Anti-"AI look" (01 §4): 0 hits. Not tested: text spacing, 400 % zoom, forced-colors.
+
+### 4 Screen reader — not run (parked: ruling A4)
+
+No VoiceOver, no Guidepup, nothing in macOS touched; `input.sr.json` still does not exist (input-qa-7).
+
+### 5 Live site smoke — not run
+
+This tree is uncommitted, so the deployed site does not have it; the Claude in Chrome layer cannot show it.
+
+## Manual — left for the designer
+
+- **screen-reader**: parked until after launch (ruling A4). When released, add the new cases to `input.sr.json`: a labelled Input over its `maxlength` in a Field with a counter (expect the error line once, no 'group').
+- **visual-matrix**: nothing changed visually; the accepted matrix (A3) stands. Glance at the two over-the-limit crops if you want to see the new states.
+
+## Not checked
+
+The React wrapper at runtime (`maxLength` and friends as props); Firefox and Safari; IME composition; a real mobile keyboard for `inputmode`; whether the 08 block was re-read for C5 (no Figma tools); Code Connect Tier 2; the Button, Select, Field and Textarea batteries; the Storybook `test` script as one command; the same minlength check on `ds-textarea` (out of scope, but it has `minlength` too, and the same re-assignment of `.value` may apply: worth a look by whoever fixes qa-17); the Input standalone `tooLong` message when combined with other native flags (the message then comes from the native input); text spacing; 400 % zoom; forced-colors.
+
+---
+
+## Fourth run — component-qa, 2026-10-28, trigger change, commit 8941012
 
 Fourth run, after the builder's commit for Cowork's rulings A1 and A2 of 2026-10-27 (input-log-7) and the token sync of afb576c. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. Run on macOS, headless Chromium 153 via Playwright. Storybook was built by `storybook build -o <scratch>` (not `bun run build`, so the repo's `storybook-static` was left alone), served on my own port 6147 and stopped at the end; no other server was touched. No speech was produced, VoiceOver was not started and no macOS setting was touched. The Claude in Chrome extension was not connected.
 

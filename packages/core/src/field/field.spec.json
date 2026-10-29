@@ -9,8 +9,8 @@
     "fileKey": "llucUVF9uhsKKOhCMVuSpx",
     "node": "246:1628",
     "frame": "253:1564",
-    "version": "0.1.0",
-    "readAt": "2026-10-22T21:43:27Z"
+    "version": "0.2.0",
+    "readAt": "2026-10-28T23:17:44Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -64,6 +64,27 @@
       "figmaProperty": "State"
     },
     {
+      "name": "counter",
+      "type": "boolean",
+      "default": false,
+      "note": "shows n / max at the end of the message row; max is the slotted control's maxlength",
+      "figmaProperty": "Counter"
+    },
+    {
+      "name": "count",
+      "type": "string",
+      "default": "0 / 200",
+      "note": "Figma-only sample text; code computes it from the value length",
+      "figmaProperty": "Count"
+    },
+    {
+      "name": "group",
+      "type": "boolean",
+      "default": false,
+      "note": "auto-set when the field holds more than one control or a radio set; renders <fieldset> with the label as <legend>. required means at least one; the counter is unavailable. Built with Checkbox (not in code yet)",
+      "figmaProperty": "Group"
+    },
+    {
       "name": "for",
       "type": "string",
       "default": "",
@@ -92,6 +113,11 @@
       "reason": "helper text and error message share this node"
     },
     {
+      "name": "counter",
+      "public": true,
+      "reason": "character count; announced politely, debounced, at thresholds"
+    },
+    {
       "name": "icon",
       "public": false,
       "reason": "decorative alert-circle; present only while invalid"
@@ -111,6 +137,13 @@
       },
       {
         "name": "show-message"
+      },
+      {
+        "name": "counter"
+      },
+      {
+        "name": "group",
+        "note": "Figma Group variant: fieldset mode for checkbox and radio sets (built with Checkbox)"
       }
     ],
     "precedence": [
@@ -118,6 +151,11 @@
         "when": "invalid",
         "renders": "error message in place of helper text",
         "note": "one node; the description never doubles up or goes stale"
+      },
+      {
+        "when": "counter AND over the limit",
+        "renders": "error: counter in field/counter/over, message says how much to cut",
+        "note": "typing past maxlength is allowed; the field becomes invalid, colour is never the only cue"
       },
       {
         "when": "not show-message",
@@ -156,6 +194,54 @@
       "size": "lg",
       "state": "error",
       "figmaNode": "246:1613"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "group"
+      ],
+      "figmaNode": "324:2832"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "booleans": [
+        "group"
+      ],
+      "figmaNode": "324:2870"
+    },
+    {
+      "size": "sm",
+      "state": "default",
+      "booleans": [
+        "group"
+      ],
+      "figmaNode": "324:2918"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "booleans": [
+        "group"
+      ],
+      "figmaNode": "324:2966"
+    },
+    {
+      "size": "lg",
+      "state": "default",
+      "booleans": [
+        "group"
+      ],
+      "figmaNode": "324:3014"
+    },
+    {
+      "size": "lg",
+      "state": "error",
+      "booleans": [
+        "group"
+      ],
+      "figmaNode": "324:3052"
     }
   ],
   "anatomy": [
@@ -185,6 +271,11 @@
     {
       "part": "icon",
       "role": "icon",
+      "optional": true
+    },
+    {
+      "part": "counter",
+      "role": "status",
       "optional": true
     }
   ],
@@ -346,6 +437,24 @@
       "path": "typography/body/sm",
       "tier": "semantic",
       "modeInvariant": false
+    },
+    {
+      "part": "counter",
+      "property": "foreground",
+      "state": "default",
+      "path": "field/counter/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "counter",
+      "property": "foreground",
+      "state": "error",
+      "path": "field/counter/over",
+      "tier": "component",
+      "aliasOf": "color/status/danger/foreground",
+      "modeInvariant": false
     }
   ],
   "typography": {
@@ -391,7 +500,9 @@
     "inside a Field the browser's own validation popup never shows (the control's invalid event is prevented); on a failed submit the field shows the form's message if it sets one, otherwise the control's localized validationMessage, in the field's own error line",
     "the label keeps field/label/foreground when the control is disabled: it is still the accessible name",
     "the field paints no background, border or padding; every box belongs to the control",
-    "size is forwarded to the control and switches the label text style at sm"
+    "size is forwarded to the control and switches the label text style at sm",
+    "group mode: <fieldset part=root> with <legend part=label>; options stack with spacing/stack/xs; one message for the group, described on the fieldset; invalid marks every option and the message says what to do (\"Choose at least one\")",
+    "counter: n / max in tabular figures at the end of the message row; max from the control's maxlength (Input, Textarea); typing past it is allowed, the counter turns field/counter/over and the field becomes invalid with a message (\"Shorten by n characters\"); the count is announced through a polite live region, debounced, at thresholds (e.g. 20 left, 0 left, over), never on every keystroke (4.1.3)"
   ],
   "content": {
     "note": "Label names the data, not the action: \"Country\", not \"Select your country\". Sentence case, no trailing colon. Helper text is a format hint or a constraint, written before anything goes wrong. An error message says what is wrong and what to do: \"Choose a country\", not \"Invalid input\". Required is marked with an asterisk plus one \"* Required\" legend per form."
@@ -405,7 +516,7 @@
     {
       "severity": "info",
       "code": "control-agnostic",
-      "detail": "only Select exists to slot today; Input, Checkbox, Radio and Switch will reuse this wrapper unchanged"
+      "detail": "Select, Input and Textarea slot today; Checkbox, Radio and Switch will reuse this wrapper unchanged"
     },
     {
       "severity": "info",
@@ -477,6 +588,10 @@
     },
     {
       "name": "Form Submit Fallback",
+      "kind": "composition"
+    },
+    {
+      "name": "With Counter",
       "kind": "composition"
     },
     {
@@ -760,6 +875,48 @@
       "id": "field-cmp-8",
       "source": "slots[default] · behavior[1] · flags[shadow-wiring]",
       "hint": "the control is named and described once: on its native element, not also on its host"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-15",
+      "source": "props[counter] · behavior[counter]",
+      "hint": "the field shows `14 / 200` at the end of the message row in `field/counter/foreground` with tabular figures; with no `maxlength` it shows the length alone; without `counter` it shows nothing"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-16",
+      "source": "stateModel.precedence[counter AND over the limit]",
+      "hint": "the counter takes `field/counter/over`, the message row is the error line with the alert icon and says \"Shorten by 14 characters\", and the control is invalid; deleting the excess clears all three"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-17",
+      "source": "stateModel.precedence[invalid]",
+      "hint": "the form's message is shown, not \"Shorten by n characters\""
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-14",
+      "source": "behavior[counter] · SC 4.1.3",
+      "hint": "a polite live region says \"20 characters left\" once at 20 left, \"No characters left\" at 0 and \"1 character over the limit\" over it, each after typing pauses; ordinary keystrokes announce nothing"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-15",
+      "source": "a11y.states · behavior[counter]",
+      "hint": "the control's description is the message followed by \"n of max characters\", and the visible count is hidden from assistive technology so it is not read twice"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-18",
+      "source": "behavior[counter] · field-qa-18",
+      "hint": "the count, the over-limit error, the invalid control and the control's description follow it at once, and a control that is replaced is followed instead"
+    },
+    {
+      "section": "responsive",
+      "id": "field-rsp-2",
+      "source": "behavior[counter] · field-qa-19 · SC 1.4.10",
+      "hint": "the page does not scroll sideways: the live region is bounded to the field"
     }
   ]
 }

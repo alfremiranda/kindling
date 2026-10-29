@@ -1,0 +1,1188 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Textarea",
+  "tag": "ds-textarea",
+  "className": "DsTextarea",
+  "folder": "textarea",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "303:2284",
+    "frame": "316:2348",
+    "version": "0.1.0",
+    "readAt": "2026-10-28T23:13:43Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Multi-line text input: a native <textarea> with a vertical resize grip and a state matrix bound to component tokens. Label, helper text, error message, required marker and character counter belong to ds-field.",
+  "props": [
+    {
+      "name": "size",
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "figmaProperty": "Size"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "default": "",
+      "note": "Figma's Text shows the placeholder when Has value=false and the value when true; the visible label belongs to ds-field",
+      "figmaProperty": "Text"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "",
+      "note": "code-only"
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "default": 3,
+      "note": "code-only; sets the resting height"
+    },
+    {
+      "name": "maxlength",
+      "type": "number",
+      "default": null,
+      "note": "code-only; read by ds-field's counter. Typing past it is allowed; the field turns invalid"
+    },
+    {
+      "name": "minlength",
+      "type": "number",
+      "default": null,
+      "note": "code-only; native validation"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "",
+      "note": "code-only; native form name"
+    },
+    {
+      "name": "autocomplete",
+      "type": "string",
+      "default": "",
+      "note": "code-only; passed through (WCAG 1.3.5)"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; renders aria-disabled, not the native attribute (R8)"
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; native readonly; Figma State=Read-only"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; drives the error border, set by ds-field"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the native <textarea> consumers style and target"
+    },
+    {
+      "name": "grip",
+      "public": false,
+      "reason": "browser-drawn resize grip; Figma draws a stand-in"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "error",
+        "disabled",
+        "read-only"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "has-value",
+        "note": "Figma-only documentation axis (Has value): code derives it from value; orthogonal to state, so error-with-value is drawable"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled",
+        "renders": "disabled over every other state",
+        "note": "aria-disabled=true; keeps keyboard focus; typing ignored"
+      },
+      {
+        "when": "read-only",
+        "renders": "read-only over hover",
+        "note": "focusable, selectable and scrollable; no hover border change; no resize"
+      },
+      {
+        "when": "error AND focus",
+        "renders": "focus",
+        "note": "the focus ring wins visually; the error border stays beneath it and the message remains"
+      },
+      {
+        "when": "has-value AND hover",
+        "renders": "hover",
+        "note": "hover border (foreground/strong) is one step past border/filled"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "303:2316"
+    },
+    {
+      "size": "sm",
+      "state": "default",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "303:2332"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "303:2321"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2443"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "303:2326"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2446"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "figmaNode": "303:2342"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2450"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "303:2337"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2453"
+    },
+    {
+      "size": "sm",
+      "state": "read-only",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "303:2383"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "figmaNode": "303:2285"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "303:2301"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "303:2290"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2430"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "303:2295"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2433"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "figmaNode": "303:2311"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2437"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "303:2306"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2440"
+    },
+    {
+      "size": "md",
+      "state": "read-only",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "303:2378"
+    },
+    {
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "303:2347"
+    },
+    {
+      "size": "lg",
+      "state": "default",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "303:2363"
+    },
+    {
+      "size": "lg",
+      "state": "hover",
+      "figmaNode": "303:2352"
+    },
+    {
+      "size": "lg",
+      "state": "hover",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2456"
+    },
+    {
+      "size": "lg",
+      "state": "focus",
+      "figmaNode": "303:2357"
+    },
+    {
+      "size": "lg",
+      "state": "focus",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2459"
+    },
+    {
+      "size": "lg",
+      "state": "error",
+      "figmaNode": "303:2373"
+    },
+    {
+      "size": "lg",
+      "state": "error",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2463"
+    },
+    {
+      "size": "lg",
+      "state": "disabled",
+      "figmaNode": "303:2368"
+    },
+    {
+      "size": "lg",
+      "state": "disabled",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "314:2466"
+    },
+    {
+      "size": "lg",
+      "state": "read-only",
+      "booleans": [
+        "has-value"
+      ],
+      "figmaNode": "303:2388"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "grip",
+      "role": "icon"
+    },
+    {
+      "part": "focus-ring",
+      "role": "indicator",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "state": "default",
+      "path": "textarea/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "hover",
+      "path": "textarea/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "focus",
+      "path": "textarea/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "error",
+      "path": "textarea/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "disabled",
+      "path": "textarea/background/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "state": "read-only",
+      "path": "textarea/background/readonly",
+      "tier": "component",
+      "aliasOf": "color/background/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "default",
+      "path": "textarea/border/default",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "hover",
+      "path": "textarea/border/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "focus",
+      "path": "textarea/border/focus",
+      "tier": "component",
+      "aliasOf": "color/action/primary/focus",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "error",
+      "path": "textarea/border/error",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "disabled",
+      "path": "textarea/border/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "read-only",
+      "path": "textarea/border/readonly",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "state": "has-value",
+      "path": "textarea/border/filled",
+      "tier": "component",
+      "aliasOf": "color/border/emphasis",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "state": "default",
+      "path": "textarea/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "state": "hover",
+      "path": "textarea/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "state": "focus",
+      "path": "textarea/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "state": "error",
+      "path": "textarea/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "textarea/foreground/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "state": "read-only",
+      "path": "textarea/foreground/value",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "state": "has-value",
+      "path": "textarea/foreground/value",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "grip",
+      "property": "foreground",
+      "state": "default",
+      "path": "textarea/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "grip",
+      "property": "foreground",
+      "state": "hover",
+      "path": "textarea/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "grip",
+      "property": "foreground",
+      "state": "focus",
+      "path": "textarea/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "grip",
+      "property": "foreground",
+      "state": "error",
+      "path": "textarea/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "grip",
+      "property": "foreground",
+      "state": "read-only",
+      "path": "textarea/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "grip",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "textarea/icon/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/stack/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/lg",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/stack/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/xl",
+      "tier": "semantic",
+      "aliasOf": "spacing/20",
+      "modeInvariant": false,
+      "variant": "lg"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inset/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false,
+      "variant": "lg"
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false,
+      "variant": "sm"
+    },
+    {
+      "part": "root",
+      "property": "font",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false,
+      "variant": "md"
+    },
+    {
+      "part": "root",
+      "property": "font",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false,
+      "variant": "lg"
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "sm": "typography/body/sm",
+      "md": "typography/body/md",
+      "lg": "typography/body/md"
+    }
+  },
+  "a11y": {
+    "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea",
+    "role": "textbox (native <textarea>, aria-multiline implied)",
+    "accessibleName": "from ds-field's <label for>; the placeholder is not a name",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "focus the textarea; Tab again leaves it (Tab never inserts a tab character)"
+      },
+      {
+        "keys": "printable characters",
+        "action": "type into the field"
+      },
+      {
+        "keys": "Enter",
+        "action": "inserts a new line; it never submits the form"
+      }
+    ],
+    "focus": {
+      "model": "single",
+      "initial": "n/a",
+      "ring": "05 F13a ring via :focus-visible outline + outline-offset"
+    },
+    "targetSize": {
+      "min": 44,
+      "note": "every size is taller than 44 at rows >= 2; the component keeps a floor of size/touch/target so rows=1 holds too"
+    },
+    "states": "disabled -> aria-disabled=true; read-only -> readonly; invalid -> aria-invalid=true and aria-describedby the ds-field message and counter",
+    "reducedMotion": "border-color transitions over duration/fast with easing/standard, the same as Button; 0ms under reduced motion"
+  },
+  "events": [
+    {
+      "name": "ds-input",
+      "detail": "{ value: string }",
+      "when": "every edit"
+    },
+    {
+      "name": "ds-change",
+      "detail": "{ value: string }",
+      "when": "the value is committed (blur)"
+    }
+  ],
+  "behavior": [
+    "renders a native <textarea part=root>; typing, selection, IME, spellcheck and the resize grip are the browser's",
+    "resize: vertical only; none when disabled or read-only. The width follows the container",
+    "height at rest = rows x line-height + vertical padding; it does not auto-grow",
+    "value text uses textarea/foreground/placeholder while empty, then textarea/foreground/value; the Default border moves to textarea/border/filled once there is a value",
+    "disabled keeps keyboard focus (R8), blocks typing and shows foreground/disabled on a muted fill with a foreground/disabled border",
+    "error is set by ds-field via invalid; over ds-field's counter limit is an error with a message, never colour alone (1.4.1)"
+  ],
+  "content": {
+    "note": "Placeholder shows an example or the expected shape, never the label or an instruction. Limits and guidance go in ds-field's helper text, and the counter states the limit."
+  },
+  "motion": [
+    {
+      "from": "default",
+      "to": "hover",
+      "preset": "state",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "border"
+      ]
+    }
+  ],
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "severity": "info",
+      "code": "field-dependency",
+      "detail": "label, helper text, error message, required marker and character counter are ds-field's"
+    },
+    {
+      "severity": "info",
+      "code": "browser-grip",
+      "detail": "the resize grip is drawn by the browser; textarea/icon/* only colours the Figma stand-in"
+    },
+    {
+      "severity": "info",
+      "code": "cross-category-alias",
+      "detail": "textarea/border/hover and /disabled alias foreground tokens, as Input and Select do"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Small",
+      "kind": "size",
+      "args": {
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Medium",
+      "kind": "size",
+      "args": {
+        "size": "md"
+      }
+    },
+    {
+      "name": "Large",
+      "kind": "size",
+      "args": {
+        "size": "lg"
+      }
+    },
+    {
+      "name": "Hover",
+      "kind": "state",
+      "args": {
+        "forceState": "hover"
+      }
+    },
+    {
+      "name": "Focus",
+      "kind": "state",
+      "args": {
+        "forceState": "focus"
+      }
+    },
+    {
+      "name": "Filled",
+      "kind": "state",
+      "args": {
+        "value": "Leave it at the front desk if nobody answers."
+      }
+    },
+    {
+      "name": "Disabled",
+      "kind": "state",
+      "args": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "Read Only",
+      "kind": "state",
+      "args": {
+        "readonly": true,
+        "value": "Leave it at the front desk if nobody answers."
+      }
+    },
+    {
+      "name": "Error",
+      "kind": "state",
+      "args": {
+        "invalid": true
+      }
+    },
+    {
+      "name": "Rows",
+      "kind": "composition"
+    },
+    {
+      "name": "In A Field",
+      "kind": "composition"
+    },
+    {
+      "name": "With Counter",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "textarea-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the box background and border and the text colour equal `textarea/<property>/<state>` for that state"
+    },
+    {
+      "section": "building",
+      "id": "textarea-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "inline padding is `spacing/inline/md`, vertical padding is `spacing/stack/xs` less the border width, and the text is `typography/body/sm`"
+    },
+    {
+      "section": "building",
+      "id": "textarea-bld-3",
+      "source": "tokens · 05 F3",
+      "hint": "inline padding is `spacing/inline/lg`, vertical padding is `spacing/stack/xs` less the border width, and the text is `typography/body/md`"
+    },
+    {
+      "section": "building",
+      "id": "textarea-bld-4",
+      "source": "tokens · 05 F3",
+      "hint": "inline padding is `spacing/inline/xl`, vertical padding is `spacing/inset/sm` less the border width, and the text is `typography/body/md`"
+    },
+    {
+      "section": "building",
+      "id": "textarea-bld-5",
+      "source": "tokens · 05 F3",
+      "hint": "the corners are `radius/control` and the border is `size/border/default` wide"
+    },
+    {
+      "section": "building",
+      "id": "textarea-bld-6",
+      "source": "props[].default",
+      "hint": "`size` is `md`, `rows` is 3, `placeholder`, `value`, `name` and `autocomplete` are empty, `maxlength` and `minlength` are unset, and `required`, `disabled`, `readonly` and `invalid` are false"
+    },
+    {
+      "section": "building",
+      "id": "textarea-bld-7",
+      "source": "behavior[2] · 05 · Sizes",
+      "hint": "the resting height is rows × line-height + 2 × the vertical padding (76 / 88 / 96 at rows = 3), measured outside the border box; it does not grow while typing"
+    },
+    {
+      "section": "building",
+      "id": "textarea-bld-8",
+      "source": "behavior[1] · anatomy",
+      "hint": "it fills the container's inline axis and its width never changes with the value; `resize` is `vertical`"
+    },
+    {
+      "section": "building",
+      "id": "textarea-bld-9",
+      "source": "typography · behavior",
+      "hint": "the value text is `typography/body/sm` at sm and `typography/body/md` at md and lg"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-1",
+      "source": "stateModel.variant",
+      "hint": "the border resolves to `textarea/border/hover`; a disabled or read-only textarea does not change"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-2",
+      "source": "stateModel.variant · a11y.focus",
+      "hint": "the border resolves to `textarea/border/focus` and the double ring of 05 F13a is drawn"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-3",
+      "source": "stateModel.variant · behavior[3]",
+      "hint": "the text uses `textarea/foreground/value` instead of `textarea/foreground/placeholder` and the border resolves to `textarea/border/filled`"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-4",
+      "source": "stateModel.variant · props[disabled]",
+      "hint": "the fill, border and text resolve to the `textarea/*/disabled` tokens and `aria-disabled=\"true\"` is set on the native textarea"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-5",
+      "source": "stateModel.variant · props[readonly]",
+      "hint": "the fill and border resolve to `textarea/background/readonly` and `textarea/border/readonly`, the native `readonly` attribute is set, the value stays selectable and scrollable and there is no resize"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-6",
+      "source": "stateModel.variant · props[invalid]",
+      "hint": "the border resolves to `textarea/border/error` and `aria-invalid=\"true\"` is exposed"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-7",
+      "source": "a11y.keyboard[2]",
+      "hint": "a new line is inserted and the form is not submitted"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-8",
+      "source": "a11y.keyboard[0]",
+      "hint": "focus leaves the textarea and no tab character is inserted"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-9",
+      "source": "events[ds-input]",
+      "hint": "`ds-input` is dispatched with the new `value`, bubbling and composed"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-10",
+      "source": "events[ds-change] · R8",
+      "hint": "`ds-change` is dispatched with `value`, bubbling and composed; it is not dispatched while disabled"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-11",
+      "source": "a11y.states · 05 R8",
+      "hint": "focus is received, `aria-disabled=\"true\"` is exposed, the native `disabled` attribute is never used and the value does not change"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-12",
+      "source": "stateModel.precedence[0]",
+      "hint": "the disabled tokens apply, and a focused one keeps the focus ring but not the focus border"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-13",
+      "source": "stateModel.precedence[1]",
+      "hint": "the read-only tokens apply, the hover border does not and there is no resize"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-14",
+      "source": "stateModel.precedence[2]",
+      "hint": "the focus ring is drawn, the error border stays visible beneath it and `aria-invalid` stays"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-15",
+      "source": "stateModel.precedence[3]",
+      "hint": "the border resolves to `textarea/border/hover`, not `textarea/border/filled`"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-16",
+      "source": "props[name] · props[autocomplete]",
+      "hint": "the native textarea carries `autocomplete`, the form value is the text under `name`, and reset restores the initial value"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-17",
+      "source": "props[maxlength]",
+      "hint": "the text is kept, the form value is the whole text, the validity reports `tooLong`, and a ds-field around it shows the error"
+    },
+    {
+      "section": "interaction",
+      "id": "textarea-int-18",
+      "source": "props[minlength]",
+      "hint": "the validity reports `tooShort`"
+    },
+    {
+      "section": "transition",
+      "id": "textarea-trn-1",
+      "source": "motion[0] · 09 M1",
+      "hint": "the change runs over `duration/fast` with `easing/standard`"
+    },
+    {
+      "section": "responsive",
+      "id": "textarea-rsp-1",
+      "source": "responsive",
+      "hint": "Not applicable — no per-device differences are documented"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-1",
+      "source": "a11y.role · a11y.accessibleName · SC 4.1.2",
+      "hint": "the native `<textarea>` has no role attribute and takes its name from `ariaLabel` or the associated label; the placeholder is never the name"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-2",
+      "source": "a11y.states · SC 4.1.2",
+      "hint": "`aria-disabled`, the native `readonly`, `aria-invalid`, `aria-required` and `aria-description` are on the native textarea, and the host carries none of them"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-3",
+      "source": "tokens · SC 1.4.3 · SC 1.4.11",
+      "hint": "text, placeholder and read-only text meet 4.5:1 on their fills, and borders and the ring meet 3:1; disabled is exempt"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-4",
+      "source": "a11y.focus.ring · 05 F13a · SC 2.4.7 · SC 2.4.11",
+      "hint": "the ring is `size/border/focus` in `color/action/primary/focus`, outside the box with a background gap, at least 3:1 against `color/background/default`"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-5",
+      "source": "a11y.targetSize · SC 2.5.8",
+      "hint": "no size is shorter than `size/touch/target`"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-6",
+      "source": "behavior[5] · SC 1.4.1",
+      "hint": "the field pairs the border with a message and an icon"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-7",
+      "source": "SC 1.4.4 · SC 1.4.10",
+      "hint": "no content or functionality is lost"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-8",
+      "source": "axe",
+      "hint": "zero violations are reported"
+    },
+    {
+      "section": "accessibility",
+      "id": "textarea-a11y-9",
+      "source": "a11y.reducedMotion · SC 2.3.3",
+      "hint": "the change is instant, because `duration/fast` resolves to 0"
+    },
+    {
+      "section": "content",
+      "id": "textarea-cnt-1",
+      "source": "content.note",
+      "hint": "the placeholder shows an example answer or its shape, and limits and guidance are in the field's helper text"
+    },
+    {
+      "section": "content",
+      "id": "textarea-cnt-2",
+      "source": "a11y.accessibleName · content.note",
+      "hint": "it has no accessible name unless `ariaLabel` is set: the placeholder is not used as one; ds-field supplies the name"
+    },
+    {
+      "section": "content",
+      "id": "textarea-cnt-3",
+      "source": "content.rtl",
+      "hint": "Not applicable — the block declares no rtl rule"
+    },
+    {
+      "section": "composition",
+      "id": "textarea-cmp-1",
+      "source": "parts[]",
+      "hint": "`root` is the native `<textarea>` and is exposed as a `::part()` name"
+    },
+    {
+      "section": "composition",
+      "id": "textarea-cmp-2",
+      "source": "behavior[0]",
+      "hint": "a native `<textarea part=\"root\">` holds the text; typing, selection, IME and spellcheck are the browser's"
+    },
+    {
+      "section": "composition",
+      "id": "textarea-cmp-3",
+      "source": "stateModel · behavior",
+      "hint": "no `state` property exists and hover and focus are `:hover` and `:focus-visible` rules"
+    },
+    {
+      "section": "composition",
+      "id": "textarea-cmp-4",
+      "source": "layer · flags[field-dependency]",
+      "hint": "the textarea's accessible name is the field's label, its description is the field's message, it is marked required and exposes invalid while the field is, and an empty required one blocks its form"
+    }
+  ]
+}

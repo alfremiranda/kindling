@@ -8,6 +8,11 @@ export type DsFieldSize = 'sm' | 'md' | 'lg';
 const ARIA_PROPERTY = { 'aria-label': 'ariaLabel', 'aria-description': 'ariaDescription', 'aria-required': 'ariaRequired' } as const;
 type AriaAttribute = keyof typeof ARIA_PROPERTY;
 
+/** How long a count stays unannounced after the last edit: a screen reader hears a threshold, never each keystroke. */
+const ANNOUNCE_DELAY = 1000;
+
+const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
 /** Runs `fn` once, after the task that called it has finished and before the next paint (a timeout is the backstop). */
 function afterTask(fn: () => void): void {
   let done = false;
@@ -45,7 +50,13 @@ function afterTask(fn: () => void): void {
  *
  * @element ds-field
  *
- * @slot - The one form control (`ds-select` today).
+ * Counter. With `counter` set, the field shows `n / max` at the end of the message row, where `max` is the slotted control's
+ * `maxlength` (`ds-input`, `ds-textarea`) and `n` its text length. Typing past the limit is allowed: the counter turns
+ * `field/counter/over`, and the field shows its error with the message "Shorten by n characters" (the form's `invalid` and
+ * `message` still win). The count is announced through a polite live region, after typing pauses, only when it reaches a
+ * threshold: close to the limit (a tenth of it, at most 20 left), at none left, and over; never on every keystroke (4.1.3).
+ *
+ * @slot - The one form control (`ds-select`, `ds-input`, `ds-textarea`).
  *
  * @attr {'sm'|'md'|'lg'} size - Default `md`. Forwarded to the control; `sm` also switches the label style.
  * @attr {string} label - The visible label, and the control's accessible name.
@@ -53,12 +64,15 @@ function afterTask(fn: () => void): void {
  * @attr {string} message - Helper text, or the error message while `invalid`. One node, one description.
  * @attr {boolean} show-message - `false` removes the message row entirely. Default true.
  * @attr {boolean} invalid - Error state: message colour, alert-circle icon, `invalid` on the control.
+ * @attr {boolean} counter - Shows `n / max` at the end of the message row. `max` is the slotted control's `maxlength`; with
+ *   none the field shows the length alone.
  * @attr {string} for - Id of the slotted control when there is more than one candidate. Kept for parity with a native
  *   `<label for>`; the wiring does not depend on ids.
  *
  * @csspart root - The wrapper.
  * @csspart label - The visible label.
- * @csspart message - The message row: helper text or error message.
+ * @csspart message - The helper text or error message, with its icon.
+ * @csspart counter - The character count.
  */
 export class DsField extends LitElement {
   static readonly tagName = 'ds-field';
@@ -74,6 +88,7 @@ export class DsField extends LitElement {
     }
 
     .root {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: var(--_gap-rows);
@@ -120,6 +135,43 @@ export class DsField extends LitElement {
     :host([invalid]) .message {
       color: var(--ds-field-error-foreground);
     }
+    .root.is-over .message {
+      color: var(--ds-field-error-foreground);
+    }
+    .status {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--_gap-inline);
+    }
+    .status .message {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .counter {
+      flex: none;
+      margin-inline-start: auto;
+      color: var(--ds-field-counter-foreground);
+      /* typography/body/sm, like the message it sits beside */
+      font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
+      font-weight: var(--ds-typography-weight-body-sm);
+      font-size: calc(var(--ds-typography-size-body-sm) / 16 * 1rem);
+      line-height: calc(var(--ds-typography-line-height-body-sm) / 16 * 1rem);
+      font-variant-numeric: tabular-nums;
+    }
+    .root.is-over .counter {
+      color: var(--ds-field-counter-over);
+    }
+    /* the live region: in the accessibility tree, off the screen */
+    .announce {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      max-inline-size: 100%;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
     .message-text {
       min-width: 0;
       overflow-wrap: anywhere;
@@ -150,8 +202,27 @@ export class DsField extends LitElement {
   @property({ type: Boolean, reflect: true })
   invalid = false;
 
+  /** Shows the character count at the end of the message row (props[counter]). Figma's `Count` is sample text only. */
+  @property({ type: Boolean, reflect: true })
+  counter = false;
+
   @property()
   for = '';
+
+  /** The text length of the slotted control, and its `maxlength` (null when it has none). Plain fields, not state: they are
+   * read in `wire()`, which runs inside `updated()`, and an update is requested explicitly once they change. */
+  private length = 0;
+  private limit: number | null = null;
+
+  /** What the polite live region says now; set only at a threshold, after typing pauses. */
+  @state()
+  private announcement = '';
+  private announceTimer?: ReturnType<typeof setTimeout>;
+  private announcedBucket: 'none' | 'near' | 'zero' | 'over' = 'none';
+  private announcedLength = -1;
+  /** Hooked onto the control's own update cycle, so a value or limit set from code (a reset, a controlled value) is counted too. */
+  private readonly countWatcher = { hostConnected() {}, hostUpdated: () => this.handleEdit() };
+  private watching: { removeController?: (c: unknown) => void } | null = null;
 
   /** The control's own `validationMessage`, while the field is in Error because of a failed submit the form did not handle. */
   @state()
@@ -216,8 +287,93 @@ export class DsField extends LitElement {
       for (const [name, value] of this.wasSet) this.write(control, name, value);
     }
     this.wasSet.clear();
+    this.unwatch();
     this.control = null;
   }
+
+  /** Follows the control's updates (Lit's ReactiveController hook) while the field has `counter`; any other control is left alone. */
+  private watch(): void {
+    const control = this.control as unknown as { addController?: (c: unknown) => void; removeController?: (c: unknown) => void } | null;
+    if (this.watching === control) return;
+    this.unwatch();
+    if (control?.addController) {
+      control.addController(this.countWatcher);
+      this.watching = control;
+    }
+  }
+
+  private unwatch(): void {
+    this.watching?.removeController?.(this.countWatcher);
+    this.watching = null;
+  }
+
+  /** Reads the control's text length and limit. Returns whether either changed. */
+  private readCount(): boolean {
+    const control = this.control as (Element & { value?: unknown; maxlength?: unknown }) | null;
+    const length = typeof control?.value === 'string' ? control.value.length : 0;
+    const limit = typeof control?.maxlength === 'number' && Number.isInteger(control.maxlength) && control.maxlength >= 0 ? control.maxlength : null;
+    const changed = length !== this.length || limit !== this.limit;
+    this.length = length;
+    this.limit = limit;
+    return changed;
+  }
+
+  /** Over the limit: the counter is on, the control has a limit and its text is longer. */
+  private get over(): boolean {
+    return this.counter && this.limit !== null && this.length > this.limit;
+  }
+
+  /** The field is in Error: the form set it, or the text is over the limit. */
+  private get showsInvalid(): boolean {
+    return this.invalid || this.over;
+  }
+
+  private get bucket(): 'none' | 'near' | 'zero' | 'over' {
+    if (!this.counter || this.limit === null) return 'none';
+    const left = this.limit - this.length;
+    if (left < 0) return 'over';
+    if (left === 0) return 'zero';
+    return left <= Math.min(20, Math.max(1, Math.floor(this.limit / 10))) ? 'near' : 'none';
+  }
+
+  /** `n / max`, or `n` when the control has no limit. */
+  private get counterText(): string {
+    return this.limit === null ? `${this.length}` : `${this.length} / ${this.limit}`;
+  }
+
+  /** The message row says how far over the text is while the form has said nothing itself. */
+  private get overMessage(): string {
+    return `Shorten by ${plural(this.length - (this.limit ?? 0), 'character', 'characters')}`;
+  }
+
+  /** The count changed through an edit: schedule a spoken update, which waits for typing to pause. */
+  private scheduleAnnouncement(): void {
+    clearTimeout(this.announceTimer);
+    if (!this.counter) return;
+    this.announceTimer = setTimeout(() => {
+      const bucket = this.bucket;
+      const crossed = bucket !== this.announcedBucket;
+      // Inside the over band the number keeps changing; say it again once typing has paused, not per key.
+      if (!crossed && !(bucket === 'over' && this.length !== this.announcedLength)) return;
+      const wasOver = this.announcedBucket === 'over';
+      this.announcedBucket = bucket;
+      this.announcedLength = this.length;
+      const left = (this.limit ?? 0) - this.length;
+      // Leaving the over band is said once, so the error going away is not silent.
+      this.announcement =
+        bucket === 'over' ? `${plural(-left, 'character', 'characters')} over the limit` : bucket === 'zero' ? 'No characters left' : bucket === 'near' ? `${plural(left, 'character', 'characters')} left` : wasOver ? 'Within the limit' : '';
+    }, ANNOUNCE_DELAY);
+  }
+
+  /** The control's text changed through an edit. */
+  private handleEdit = (): void => {
+    if (!this.control) return;
+    if (this.readCount()) {
+      this.scheduleAnnouncement();
+      this.wire();
+      this.requestUpdate();
+    }
+  };
 
   /** The one place the control is wired: its size, required, invalid, name and description. */
   private wire = (): void => {
@@ -237,15 +393,27 @@ export class DsField extends LitElement {
     this.setText('size', this.size);
     this.setFlag('in-field', true);
     this.setFlag('required', this.required);
-    this.setFlag('invalid', this.invalid);
+    this.watch();
+    // wire() runs inside updated(): an update requested synchronously from here would warn, so it goes on a microtask.
+    if (this.readCount()) queueMicrotask(() => this.requestUpdate());
+    this.setFlag('invalid', this.showsInvalid);
     this.setAria('aria-required', this.required ? 'true' : null);
     this.setAria('aria-label', this.label || null);
-    this.setAria('aria-description', this.showMessage && this.shownMessage ? this.shownMessage : null);
+    this.setAria('aria-description', this.description);
   };
 
-  /** What the message row says: the form's `message`, or the control's own text while the field raised the error itself. */
+  /** What the message row says: the form's `message`, or the control's own text while the field raised the error itself, or how far over the limit the text is. */
   private get shownMessage(): string {
-    return this.invalid && this.autoMessage !== null ? this.autoMessage : this.message;
+    if (this.invalid) return this.autoMessage !== null ? this.autoMessage : this.message;
+    return this.over ? this.overMessage : this.message;
+  }
+
+  /** The control's description: the message, then the count. */
+  private get description(): string | null {
+    const message = this.showMessage ? this.shownMessage : '';
+    const count = this.counter ? (this.limit === null ? `${this.length} characters` : `${this.length} of ${this.limit} characters`) : '';
+    if (!message || !count) return message || count || null;
+    return `${message}${/[.!?…]$/.test(message) ? '' : '.'} ${count}`;
   }
 
   /** A label is not a labelled control to the platform from inside a shadow root, so a click is relayed. */
@@ -259,6 +427,7 @@ export class DsField extends LitElement {
     // listener (the form is an ancestor) before this one, which is what lets the form's message win.
     this.addEventListener('invalid', this.handleInvalid, true);
     for (const type of ['change', 'ds-change', 'input']) this.addEventListener(type, this.handleChange);
+    for (const type of ['input', 'ds-input', 'ds-clear']) this.addEventListener(type, this.handleEdit);
     if (this.hasUpdated) this.wire();
   }
 
@@ -266,6 +435,8 @@ export class DsField extends LitElement {
     super.disconnectedCallback();
     this.removeEventListener('invalid', this.handleInvalid, true);
     for (const type of ['change', 'ds-change', 'input']) this.removeEventListener(type, this.handleChange);
+    for (const type of ['input', 'ds-input', 'ds-clear']) this.removeEventListener(type, this.handleEdit);
+    clearTimeout(this.announceTimer);
     this.release();
   }
 
@@ -278,7 +449,8 @@ export class DsField extends LitElement {
     afterTask(() => {
       this.focusIfFirstInvalid(control);
       // Anything the form set during the dispatch is the form's: its copy wins and the control's text never shows.
-      if (this.invalid || this.message !== message || !control.validationMessage) return;
+      // Over the counter limit the field already says how much to cut; the browser's longer sentence would replace it.
+      if (this.invalid || this.over || this.message !== message || !control.validationMessage) return;
       this.autoMessage = control.validationMessage;
       this.invalid = true;
     });
@@ -307,13 +479,15 @@ export class DsField extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
-    if (!changed.has('for') && !['size', 'label', 'required', 'message', 'showMessage', 'invalid', 'autoMessage'].some((name) => changed.has(name))) return;
+    if (!changed.has('for') && !['size', 'label', 'required', 'message', 'showMessage', 'invalid', 'autoMessage', 'counter'].some((name) => changed.has(name))) return;
     this.wire();
   }
 
   protected override render(): TemplateResult {
     const showMessage = this.showMessage && !!this.shownMessage;
-    return html`<div class="root" part="root">
+    const status = showMessage || this.counter;
+    const error = this.showsInvalid;
+    return html`<div class=${this.over ? 'root is-over' : 'root'} part="root">
       ${this.label
         ? html`<div class="label-row">
             <label class="label" part="label" @click=${this.focusControl}>${this.label}</label>
@@ -321,12 +495,18 @@ export class DsField extends LitElement {
           </div>`
         : nothing}
       <slot @slotchange=${this.wire}></slot>
-      ${showMessage
-        ? html`<div class="message" part="message">
-            ${this.invalid ? html`<ds-icon class="icon" name="alert-circle" size="sm" aria-hidden="true"></ds-icon>` : nothing}
-            <span class="message-text">${this.shownMessage}</span>
+      ${status
+        ? html`<div class="status">
+            ${showMessage
+              ? html`<div class="message" part="message">
+                  ${error ? html`<ds-icon class="icon" name="alert-circle" size="sm" aria-hidden="true"></ds-icon>` : nothing}
+                  <span class="message-text">${this.shownMessage}</span>
+                </div>`
+              : nothing}
+            ${this.counter ? html`<span class="counter" part="counter" aria-hidden="true">${this.counterText}</span>` : nothing}
           </div>`
         : nothing}
+      ${this.counter ? html`<span class="announce" role="status" aria-live="polite">${this.announcement}</span>` : nothing}
     </div>`;
   }
 }

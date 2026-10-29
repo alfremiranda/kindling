@@ -10,7 +10,7 @@
     "node": "294:1822",
     "frame": "300:1854",
     "version": "0.1.0",
-    "readAt": "2026-10-28T15:18:59Z"
+    "readAt": "2026-10-28T23:17:44Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -72,6 +72,58 @@
       "type": "boolean",
       "default": false,
       "note": "code-only"
+    },
+    {
+      "name": "maxlength",
+      "type": "number",
+      "default": null,
+      "note": "code-only; read by ds-field's counter; typing past it is allowed, the field turns invalid"
+    },
+    {
+      "name": "minlength",
+      "type": "number",
+      "default": null,
+      "note": "code-only; native validation"
+    },
+    {
+      "name": "pattern",
+      "type": "string",
+      "default": "",
+      "note": "code-only; native validation; ds-field shows the message"
+    },
+    {
+      "name": "inputmode",
+      "type": "enum",
+      "values": [
+        "none",
+        "text",
+        "decimal",
+        "numeric",
+        "tel",
+        "search",
+        "email",
+        "url"
+      ],
+      "default": null,
+      "note": "code-only; mobile keyboard hint"
+    },
+    {
+      "name": "min",
+      "type": "string",
+      "default": "",
+      "note": "code-only; type=number only"
+    },
+    {
+      "name": "max",
+      "type": "string",
+      "default": "",
+      "note": "code-only; type=number only"
+    },
+    {
+      "name": "step",
+      "type": "string",
+      "default": "",
+      "note": "code-only; type=number only"
     },
     {
       "name": "disabled",
@@ -1489,6 +1541,24 @@
       "id": "input-cmp-6",
       "source": "layer · flags[field-dependency]",
       "hint": "the input's accessible name is the field's label, its description is the field's message, it is marked required and exposes invalid while the field is, and an empty required one blocks its form"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-20",
+      "source": "props[maxlength]",
+      "hint": "the text is kept past the limit, the form value is the whole text, the validity reports `tooLong` and a ds-field around it shows the error"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-21",
+      "source": "props[minlength] · props[pattern] · props[min] · props[max] · props[step]",
+      "hint": "the constraints reach the native input (`min`, `max` and `step` only for `type=number`) and the validity reports `tooShort`, `patternMismatch`, `rangeUnderflow`, `rangeOverflow` and `stepMismatch`"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-22",
+      "source": "props[inputmode]",
+      "hint": "`inputmode` reaches the native input and is absent when not set"
     }
   ]
 }

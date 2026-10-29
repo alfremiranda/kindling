@@ -954,3 +954,99 @@ describe('the spec', () => {
     expect(states.sort()).toEqual([...spec.stateModel.variant.values].sort());
   });
 });
+
+// input-int-20 — typing past maxlength is allowed and the field becomes invalid
+describe('input-int-20', () => {
+  it('maxlength is not on the native input, so typing past it is allowed; the text is kept and the validity is tooLong', async () => {
+    const el = await mount({}, { maxlength: 10 });
+    expect(inner(el).hasAttribute('maxlength')).toBe(false);
+    await type(el, 'x'.repeat(14));
+    expect(el.value).toHaveLength(14);
+    expect(internals(el).value).toBe('x'.repeat(14));
+    expect(internals(el).validity?.flags.tooLong).toBe(true);
+    expect(el.checkValidity()).toBe(false);
+    expect(internals(el).validity?.message).toBe('Please shorten this text to 10 characters or less (you are currently using 14 characters).');
+  });
+  it('back under the limit, or exactly at it, is valid', async () => {
+    const el = await mount({}, { maxlength: 10 });
+    await type(el, 'x'.repeat(11));
+    expect(el.checkValidity()).toBe(false);
+    await type(el, 'x'.repeat(10));
+    expect(el.checkValidity()).toBe(true);
+  });
+  it('reads the attribute, and a standalone input shows the error once touched', async () => {
+    const el = await mount({ maxlength: '5' });
+    expect(el.maxlength).toBe(5);
+    await type(el, 'abcdefg');
+    expect(inner(el).getAttribute('aria-invalid')).toBe('true');
+  });
+});
+
+// input-int-21 — native constraints reach the input and its validity
+describe('input-int-21', () => {
+  it('minlength and pattern reach the native input and are absent when unset', async () => {
+    const el = await mount({}, { minlength: 3, pattern: '[a-z]+' });
+    expect(inner(el).getAttribute('minlength')).toBe('3');
+    expect(inner(el).getAttribute('pattern')).toBe('[a-z]+');
+    const bare = await mount();
+    for (const name of ['minlength', 'pattern', 'min', 'max', 'step', 'inputmode']) expect(inner(bare).hasAttribute(name), name).toBe(false);
+  });
+  it('min, max and step reach a number input only', async () => {
+    const num = await mount({ type: 'number' }, { min: '0', max: '10', step: '0.5' });
+    expect([inner(num).getAttribute('min'), inner(num).getAttribute('max'), inner(num).getAttribute('step')]).toEqual(['0', '10', '0.5']);
+    const text = await mount({ type: 'text' }, { min: '0', max: '10', step: 'any' });
+    for (const name of ['min', 'max', 'step']) expect(inner(text).hasAttribute(name), name).toBe(false);
+  });
+  it('step accepts "any" and the numeric attributes are read as strings', async () => {
+    const el = await mount({ type: 'number', min: '1', max: '5', step: 'any' });
+    expect([el.min, el.max, el.step]).toEqual(['1', '5', 'any']);
+  });
+  it.each(['tooShort', 'patternMismatch', 'rangeUnderflow', 'rangeOverflow', 'stepMismatch'] as const)('a native %s result is passed on to the form', async (flag) => {
+    const el = await mount({ type: 'number' });
+    Object.defineProperty(inner(el), 'validity', { value: { [flag]: true }, configurable: true });
+    Object.defineProperty(inner(el), 'validationMessage', { value: `native ${flag}`, configurable: true });
+    await type(el, '7');
+    expect(internals(el).validity?.flags[flag]).toBe(true);
+    expect(internals(el).validity?.message).toBe(`native ${flag}`);
+  });
+});
+
+// input-int-22 — inputmode reaches the native input
+describe('input-int-22', () => {
+  it('reaches the native input, and is absent when not set', async () => {
+    const el = await mount({ inputmode: 'numeric' });
+    expect(inner(el).getAttribute('inputmode')).toBe('numeric');
+    expect(inner(await mount()).hasAttribute('inputmode')).toBe(false);
+  });
+});
+
+// input-qa: a user's edit must stay a user's edit (the native tooShort exists only for those), and a bad limit is no limit
+describe('input-constraints-hardening', () => {
+  it('rendering does not write the typed text back into the native control, which would clear its "user edited" flag', async () => {
+    const el = await mount({}, { minlength: 3 });
+    const control = inner(el) as HTMLInputElement | HTMLTextAreaElement;
+    let writes = 0;
+    const proto = Object.getPrototypeOf(control);
+    const desc = Object.getOwnPropertyDescriptor(proto, 'value')!;
+    Object.defineProperty(control, 'value', { configurable: true, get() { return desc.get!.call(this); }, set(v: string) { writes++; desc.set!.call(this, v); } });
+    control.value = 'ab'; // the user's edit (counts as 1 write here)
+    writes = 0;
+    control.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(el.value).toBe('ab');
+    expect(writes).toBe(0);
+  });
+  it.each([['', null], ['-1', -1], ['abc', NaN], ['2.5', 2.5]] as const)('maxlength=%j is no limit and never makes the text too long', async (attr, parsed) => {
+    const el = await mount({ maxlength: attr });
+    if (Number.isNaN(parsed)) expect(Number.isNaN(el.maxlength)).toBe(true);
+    else expect(el.maxlength).toBe(parsed);
+    await type(el, 'x'.repeat(50));
+    expect(el.checkValidity()).toBe(true);
+    expect(internals(el).validity?.flags.tooLong).toBeUndefined();
+  });
+  it('maxlength="0" is a real limit of zero', async () => {
+    const el = await mount({ maxlength: '0' });
+    await type(el, 'a');
+    expect(internals(el).validity?.flags.tooLong).toBe(true);
+  });
+});

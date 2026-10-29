@@ -1,3 +1,75 @@
+## 2026-10-29 · v0.4.2 · Sixth component-qa run (trigger change): pass-with-improvements, minlength fixed
+
+<!-- {"id":"input-log-12","date":"2026-10-29","version":"0.4.2","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"294:1822","stories":["Playground"],"answers":[{"entry":"input-log-11","answer":"input-qa-17 (minlength tooShort when typed) is resolved, verified with real keys in ds-input, inside ds-field and in ds-textarea; input-qa-18, -19 and -20 are resolved"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no blocker, major or bug open; two new minor improvements, input-qa-21 and input-qa-22"},{"kind":"rule","status":"unreviewed","summary":"live VoiceOver not run (parked, ruling A4) and the live-site smoke not run (the tree is uncommitted and not deployed); screen-reader and visual-matrix stay under manual"},{"kind":"tradeoff","status":"unreviewed","summary":"the new battery checks were proved able to fail by running the battery against the pre-fix build served on my own port (51/54, the three expected checks fail); the Storybook test script and test-storybook were not run, the Input, Field, Textarea and story-runtime batteries ran by hand against the builder's server"}],"open":["input-qa-21: focus by label click or focus() selects all text in ds-input, a native input does not (older than this change)","input-qa-22: maxlength 3.7 or 5abc is no limit, a native input reads 3 and 5","input-qa-7: no input.sr.json (parked, ruling A4)","input-qa-14: accepted by ruling C9","input-qa-15: spec figma.readAt provenance and the stale gray/200 flag line need a Figma session","input-qa-16: the AC says hover, the transition covers every border change"]} -->
+
+**What changed.** Nothing in the component. `input.qa.md` has a new run on top (the earlier ones are kept below it); input-qa-17 to -20 are resolved and input-qa-21 and -22 are new. Artefacts added: `minlength-live-run6.txt` (real-keys comparison with native input and textarea, live() side effects, maxlength edge values), `constraints-run6.txt`, the battery and story-runtime logs, the tree sweep and `visual-minlength-in-field-run6.png`; the nine matrix PNGs were re-captured.
+
+**Why.** Every change is checked by an agent that did not write it (08 Q14); this one follows input-log-11.
+
+**Look at.** `artifacts/minlength-live-run6.txt` (ds-input and ds-textarea tooShort after typing 'ab', the blocked submit, the ds-field error) and `artifacts/visual-minlength-in-field-run6.png`.
+
+**Decisions I made.** See the `decisions` array. All unreviewed.
+
+**Open.** The six in the `open` array. None blocks; the two new ones are minor.
+
+---
+
+## 2026-10-28 · v0.4.1 · minlength reports tooShort when typed; a bad limit is no limit
+
+<!-- {"id":"input-log-11","date":"2026-10-28","version":"0.4.1","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"294:1822","stories":["Playground"],"answers":[{"entry":"input-log-10","answer":"input-qa-17 (minlength never tooShort when typed), -18, -19 and -20 are fixed"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"the value binding is Lit's live(): the render no longer writes the typed text back into the native input, which cleared the browser's user-edited flag and with it the native tooShort (and any other check that exists only for typed text); ds-textarea had the same flaw and has the same fix"},{"kind":"tradeoff","status":"unreviewed","summary":"a length attribute that is empty, negative or not a number is no limit, as it is natively: maxlength empty used to parse as 0 and make any text too long; maxlength 0 stays a real limit of zero"},{"kind":"tradeoff","status":"unreviewed","summary":"the Playground gets controls for the seven new props, so the ACs that name it are true; the battery now types into minlength with real keys and submits, where the earlier check set .value and could not catch qa-17"}],"open":["the live VoiceOver run is parked until after launch (ruling A4)","the component-qa re-run is the next entry"]} -->
+
+**What changed.** `ds-input` binds its value with `live()`, so rendering stops overwriting what the person typed in the native input (that write cleared the flag the browser keeps for text a person edited, and `minlength` could never report `tooShort`). A `maxlength` or `minlength` that is empty, negative or not a number is no limit. The Playground has controls for `maxlength`, `minlength`, `pattern`, `inputmode`, `min`, `max` and `step`. Same fixes in `ds-textarea`.
+
+**Why.** input-qa-17 (major), -18, -19 and -20 from `input.qa.md` (fifth run, fail).
+
+**Look at.** Storybook › Atoms › Input › *Playground*: set `minlength` to 3 and type "ab" inside a form with a submit button.
+
+**Decisions I made.** See the `decisions` array, all unreviewed.
+
+**Tokens.** None.
+
+**QA.** To be re-run.
+
+**Open.** See the `open` array.
+
+---
+
+## 2026-10-28 · v0.4.0 · Fifth component-qa run (trigger change): fail, minlength never reports tooShort
+
+<!-- {"id":"input-log-10","date":"2026-10-28","version":"0.4.0","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"fail","breaking":false,"figma":"294:1822","stories":["Playground","Overview"],"answers":[{"entry":"input-log-9","answer":"the constraint props work with real keys except minlength: maxlength (standalone and in a ds-field counter), min, max, step, pattern and inputmode are confirmed; typing under minlength never gives tooShort, so one major bug (input-qa-17)"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict fail: one major bug, input-qa-17 (minlength never reports tooShort for typed text, input-int-21); three minor improvements input-qa-18 to -20"},{"kind":"rule","status":"unreviewed","summary":"live VoiceOver not run (parked, ruling A4) and the live-site smoke not run (the tree is uncommitted and not deployed); screen-reader and visual-matrix stay under manual"},{"kind":"tradeoff","status":"unreviewed","summary":"the Storybook package's test script was not run as one command; test-storybook, story runtime, the Input battery and the SR matcher ran by hand against the builder's server on 6007, and the repo build was limited to the packages so storybook-static was not rewritten"}],"open":["input-qa-17 (major): minlength never produces tooShort when typed; the fix and a real-keys battery check are the builder's","input-qa-18: the battery and unit test for the constraints cannot fail on qa-17","input-qa-19: maxlength=\"\" and \"-1\" act as limits, a native input ignores them","input-qa-20: input-int-20..22 point at a Playground with no controls for the props","input-qa-7: no input.sr.json (parked, ruling A4)","input-qa-14: accepted by ruling C9","input-qa-15: spec figma.readAt provenance and the stale gray/200 flag line need a Figma session"]} -->
+
+**What changed.** Nothing in the component. `input.qa.md` has a new run on top (the earlier ones are kept below it); input-qa-17 to -20 are new. Artefacts added: the constraint measurements with real keys (`constraints-run5.txt`), the minlength and invalid-event comparison with a native input, the tree sweep, the battery log and the over-the-limit captures; the nine matrix PNGs were re-captured.
+
+**Why.** Every change is checked by an agent that did not write it (08 Q14); this one follows input-log-9 (the constraint props, ruling C5).
+
+**Look at.** `artifacts/minlength-and-invalid-events-run5.txt` (native tooShort true, ds-input false after typing 'ab' into minlength 3) and `artifacts/visual-counter-input-over-light-run5.png`.
+
+**Decisions I made.** See the `decisions` array. All unreviewed.
+
+**Open.** The seven in the `open` array. Only input-qa-17 blocks (major): everything else in the new props works.
+
+---
+
+## 2026-10-28 · v0.4.0 · Constraint props: maxlength, minlength, pattern, inputmode, min, max, step
+
+<!-- {"id":"input-log-9","date":"2026-10-28","version":"0.4.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"294:1822","stories":["Playground"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"maxlength is not given to the native input: the 08 block says typing past it is allowed, so the component computes tooLong itself and ds-field's counter shows the error (the same as Textarea)"},{"kind":"tradeoff","status":"unreviewed","summary":"min, max and step are strings (the 08 block types them string with default \"\"), so step can be \"any\", and they reach the native input only for type=number, as the block says"},{"kind":"tradeoff","status":"unreviewed","summary":"no story changed: the Playground controls do not list the new props, because the storyPlan has no story that would show them better than the Textarea counter story does"}],"open":["the live VoiceOver run is parked until after launch (ruling A4)","the component-qa run for this change is the next entry"]} -->
+
+**What changed.** `ds-input` gains the constraint props the 08 block lists (ruling C5). `minlength`, `pattern` and `inputmode` go to the native input; `min`, `max` and `step` go to it for `type="number"` only; `maxlength` is read by `ds-field`'s counter and is not given to the native input, so typing past it is allowed and the validity is `tooLong`. Spec and acceptance criteria follow (input-int-20..22), with tests and Chromium checks.
+
+**Why.** Ruling C5, built with the Field counter.
+
+**Look at.** Storybook › Atoms › Field › *With Counter*, the third field (a 12-character nickname).
+
+**Decisions I made.** See the `decisions` array, all unreviewed.
+
+**Tokens.** None.
+
+**QA.** Not re-run yet; the unit suite (143) and the Chromium battery (51) pass.
+
+**Open.** See the `open` array.
+
+---
+
 ## 2026-10-28 · v0.3.1 · Fourth component-qa run (trigger change): pass-with-improvements, rulings A1 and A2 confirmed
 
 <!-- {"id":"input-log-8","date":"2026-10-28","version":"0.3.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"294:1822","stories":["Hover","Overview","Filled"],"answers":[{"entry":"input-log-7","answer":"input-qa-3 and input-qa-6 are resolved: hover against filled measures 1.99:1 light and 1.54:1 dark; Input transitions border-color over 120 ms with the same easing as Select and Button and instantly under reduced motion; the focus ring and the filled border do not flicker; the forced Hover and Focus cells settle on the right tokens"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no bug, blocker or major; two new minor improvements (input-qa-15 spec figma.readAt not moved and a stale gray/200 flag, input-qa-16 AC and spec say hover while every border change transitions)"},{"kind":"tradeoff","status":"unreviewed","summary":"Storybook was built with storybook build into a scratch directory and served on my own port, not bun run build in the repo root, so the working tree was left alone; the Storybook test script was not run as one command"},{"kind":"tradeoff","status":"unreviewed","summary":"the live-site layer is not run (Claude in Chrome not connected); a headless Chromium read of the deployed Filled story is recorded as a substitute, not as the layer"}],"open":["input-qa-7: no input.sr.json for the held VoiceOver layer (parked until after launch)","input-qa-14: a keypress listener that cancels Enter stops a native input's submit but not ds-input's","input-qa-15: input.spec.json figma.readAt is still 2026-10-27T22:17:50Z after the spec changed; the 08 block's gray/200 flag line is stale","input-qa-16: input-trn-1 and motion[0] describe default to hover; the transition covers every border change"]} -->

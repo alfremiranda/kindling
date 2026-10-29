@@ -507,12 +507,31 @@ check('the field has no transition, animation or transform (SC 2.3.3)', motion.e
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 
 // ---- 10. every story ---------------------------------------------------------------------------------------------------
+// Every story slots a real control. Select is the control the field is built around; the counter story slots the controls
+// that have a `maxlength` (ds-textarea, ds-input), which is what it needs to show.
 for (const id of FIELD_STORIES) {
   await open(`atoms-field--${id}`);
-  const present = await page.evaluate(() => ({ field: document.querySelectorAll('ds-field').length, select: document.querySelectorAll('ds-field > ds-select').length }));
-  if (present.field === 0 || present.field !== present.select) check(`story ${id} slots a ds-select in every ds-field`, false, JSON.stringify(present));
+  const control = id === 'with-counter' ? 'ds-textarea, ds-field > ds-input' : 'ds-field > ds-select';
+  const present = await page.evaluate((control) => ({ field: document.querySelectorAll('ds-field').length, control: document.querySelectorAll(`ds-field > :is(${control.split(', ').map((c) => c.replace('ds-field > ', '')).join(', ')})`).length }), control);
+  if (present.field === 0 || present.field !== present.control) check(`story ${id} slots a control in every ds-field`, false, JSON.stringify(present));
 }
-check(`every Field story (${FIELD_STORIES.length}) slots a ds-select in every ds-field`, !results.some((r) => !r.ok && r.name.startsWith('story ')));
+check(`every Field story (${FIELD_STORIES.length}) slots a control in every ds-field (ds-select; the counter story ds-textarea and ds-input)`, !results.some((r) => !r.ok && r.name.startsWith('story ')));
+
+// ---- 11. the counter (the wiring; the typing is in verify-textarea-browser.mjs) ---------------------------------------------
+await fixture('<ds-field id="f" label="Notes" message="Hint" counter><ds-textarea id="a" maxlength="10" value="abcdef"></ds-textarea></ds-field>');
+await page.evaluate(() => Promise.all([...document.querySelectorAll('ds-textarea,ds-field')].map((s) => s.updateComplete)));
+const cnt = await page.evaluate(() => {
+  const sr = document.getElementById('f').shadowRoot;
+  const rows = [...sr.querySelectorAll('.status > *')].map((n) => n.className);
+  const c = sr.querySelector('.counter');
+  return { rows, text: c.textContent, hidden: c.getAttribute('aria-hidden'), part: c.getAttribute('part'), live: sr.querySelector('[role=status]')?.getAttribute('aria-live'), desc: document.getElementById('a').ariaDescription, tab: getComputedStyle(c).fontVariantNumeric };
+});
+check('the counter sits in the message row after the message, is hidden from assistive technology, a part, tabular, with a polite live region and the count in the control\'s description',
+  cnt.rows.join('|') === 'message|counter' && cnt.text === '6 / 10' && cnt.hidden === 'true' && cnt.part === 'counter' && cnt.live === 'polite' && cnt.desc === 'Hint. 6 of 10 characters' && /tabular-nums/.test(cnt.tab), JSON.stringify(cnt));
+await fixture('<ds-field id="f" label="Notes" show-message="false" counter><ds-textarea id="a" maxlength="10" value="abc"></ds-textarea></ds-field>');
+await page.evaluate(() => Promise.all([...document.querySelectorAll('ds-textarea,ds-field')].map((s) => s.updateComplete)));
+const only = await page.evaluate(() => { const sr = document.getElementById('f').shadowRoot; const c = sr.querySelector('.counter'); const root = sr.querySelector('.root').getBoundingClientRect(); return { message: !!sr.querySelector('.message'), text: c.textContent, right: Math.round(c.getBoundingClientRect().right) === Math.round(root.right) }; });
+check('with the message hidden the counter still shows, at the end of the row', !only.message && only.text === '3 / 10' && only.right, JSON.stringify(only));
 
 // Storybook's a11y addon runs its own axe pass inside the story iframe shortly after render. axe-core refuses to start
 // while another run is in flight ("Axe is already running"): wait for the addon's pass, retry on the collision.

@@ -9,7 +9,7 @@
  * the layout are the browser's job: apps/storybook/scripts/verify-field-browser.mjs checks them in Chromium with a
  * real ds-select in the slot, and the criteria only a person can judge are `testable: false` in field.ac.md.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CSSResult } from 'lit';
@@ -35,6 +35,8 @@ import axe from 'axe-core';
 };
 import { DsField } from './ds-field.js';
 import '../select/ds-select.js';
+import '../textarea/ds-textarea.js';
+import type { DsTextarea } from '../textarea/ds-textarea.js';
 import type { DsSelect } from '../select/ds-select.js';
 
 // process.cwd() is this package's root (packages/core) under vitest.
@@ -124,7 +126,7 @@ describe('field-bld-1', () => {
       spec.tokens.filter((t: { path: string }) => t.path.startsWith('field/')).map((t: { path: string }) => `--ds-${t.path.replace(/\//g, '-')}`),
     );
     const inCss = new Set(css.match(/--ds-field-[a-z]+-[a-z]+/g) ?? []);
-    expect(inSpec.size).toBe(5);
+    expect(inSpec.size).toBe(7);
     expect([...inCss].sort()).toEqual([...inSpec].sort());
   });
 
@@ -440,7 +442,7 @@ describe('field-a11y-7', () => {
 });
 
 describe('field-a11y-12', () => {
-  it('the field announces nothing itself: no role, no live region anywhere in it', async () => {
+  it('the field announces nothing itself: no role, no live region anywhere in it (without counter)', async () => {
     const el = await mount({ required: '', invalid: '', message: 'Choose a country' });
     expect(root(el).querySelectorAll('[role], [aria-live], [aria-atomic], [aria-relevant]')).toHaveLength(0);
     expect(css).not.toMatch(/aria-live|role=/);
@@ -462,10 +464,10 @@ describe('field-cmp-1', () => {
   it('root, label and message are public parts; the asterisk and the icon are internal', async () => {
     const el = await mount({ required: '', invalid: '' });
     const parts = Array.from(root(el).querySelectorAll('[part]')).map((n) => n.getAttribute('part')).sort();
-    expect(parts).toEqual(['label', 'message', 'root']);
+    expect(parts).toEqual(['label', 'message', 'root']); // no counter on this field
     expect(root(el).querySelector('.required')!.hasAttribute('part')).toBe(false);
     expect(root(el).querySelector('ds-icon')!.hasAttribute('part')).toBe(false);
-    expect(spec.parts.filter((p: { public: boolean }) => p.public).map((p: { name: string }) => p.name)).toEqual(['root', 'label', 'message']);
+    expect(spec.parts.filter((p: { public: boolean }) => p.public).map((p: { name: string }) => p.name)).toEqual(['root', 'label', 'message', 'counter']);
   });
 });
 
@@ -817,5 +819,234 @@ describe('field-a11y-9', () => {
       expect(results.violations, `axe violations for "${name}" in ${theme}`).toEqual([]);
       el.remove();
     }
+  });
+});
+
+// — the character counter (field-int-15..17, field-a11y-14..15) —
+const TEXTAREA = (max: number | null, value = ''): string => `<ds-textarea${max === null ? '' : ` maxlength="${max}"`}>${value}</ds-textarea>`;
+async function mountCounter(attrs: Record<string, string>, max: number | null, value = ''): Promise<{ el: DsField; area: DsTextarea }> {
+  const el = await mount({ counter: '', ...attrs }, TEXTAREA(max));
+  const area = ctl(el) as DsTextarea;
+  area.value = value;
+  await area.updateComplete;
+  area.dispatchEvent(new CustomEvent('ds-input', { bubbles: true, composed: true }));
+  await el.updateComplete;
+  return { el, area };
+}
+const counterEl = (el: DsField) => root(el).querySelector<HTMLElement>('.counter');
+const live = (el: DsField) => root(el).querySelector<HTMLElement>('[role="status"]');
+
+describe('field-int-15', () => {
+  it('shows n / max in the counter part, tabular figures, field/counter/foreground', async () => {
+    const { el } = await mountCounter({}, 200, 'x'.repeat(14));
+    expect(counterEl(el)!.textContent).toBe('14 / 200');
+    expect(counterEl(el)!.getAttribute('part')).toBe('counter');
+    expect(rule('.counter')).toContain('color: var(--ds-field-counter-foreground)');
+    expect(rule('.counter')).toContain('font-variant-numeric: tabular-nums');
+    expect(rule('.counter')).toContain('margin-inline-start: auto');
+  });
+  it('shows the length alone when the control has no maxlength, and nothing without the attribute', async () => {
+    const { el } = await mountCounter({}, null, 'abc');
+    expect(counterEl(el)!.textContent).toBe('3');
+    const plain = await mount({}, TEXTAREA(200));
+    expect(counterEl(plain)).toBeNull();
+    expect(live(plain)).toBeNull();
+  });
+  it('follows the typing', async () => {
+    const { el, area } = await mountCounter({}, 200, 'abc');
+    area.value = 'abcdef';
+    await area.updateComplete;
+    area.dispatchEvent(new CustomEvent('ds-input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(counterEl(el)!.textContent).toBe('6 / 200');
+  });
+  it('is shown with no message row text and with show-message off', async () => {
+    const { el } = await mountCounter({ 'show-message': 'false' }, 200, 'abc');
+    expect(messageEl(el)).toBeNull();
+    expect(counterEl(el)!.textContent).toBe('3 / 200');
+  });
+});
+
+describe('field-int-16', () => {
+  it('over the limit: error line, "Shorten by n characters", counter over, control invalid; back under clears all', async () => {
+    const { el, area } = await mountCounter({}, 60, 'x'.repeat(74));
+    expect(messageEl(el)!.textContent).toContain('Shorten by 14 characters');
+    expect(messageEl(el)!.querySelector('ds-icon')).not.toBeNull();
+    expect(root(el).querySelector('.root')!.classList.contains('is-over')).toBe(true);
+    expect(rule('.root.is-over .counter')).toContain('color: var(--ds-field-counter-over)');
+    expect(area.hasAttribute('invalid')).toBe(true);
+    expect(el.invalid).toBe(false); // the public prop is the form's; the over state is derived
+    area.value = 'x'.repeat(60);
+    await area.updateComplete;
+    area.dispatchEvent(new CustomEvent('ds-input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(messageEl(el)!.textContent).toContain('Helper text');
+    expect(messageEl(el)!.querySelector('ds-icon')).toBeNull();
+    expect(area.hasAttribute('invalid')).toBe(false);
+  });
+  it('says "1 character" in the singular', async () => {
+    const { el } = await mountCounter({}, 5, 'abcdef');
+    expect(messageEl(el)!.textContent).toContain('Shorten by 1 character');
+    expect(messageEl(el)!.textContent).not.toContain('characters');
+  });
+  it('with no counter the same text is not an error', async () => {
+    const el = await mount({}, TEXTAREA(5, 'abcdefgh'));
+    expect(ctl(el).hasAttribute('invalid')).toBe(false);
+  });
+});
+
+describe('field-int-17', () => {
+  it("the form's invalid and message win over the counter's", async () => {
+    const { el } = await mountCounter({ invalid: '', message: 'Add the gate code' }, 60, 'x'.repeat(74));
+    expect(messageEl(el)!.textContent).toContain('Add the gate code');
+    expect(messageEl(el)!.textContent).not.toContain('Shorten');
+    expect(counterEl(el)!.textContent).toBe('74 / 60');
+  });
+});
+
+describe('field-a11y-14', () => {
+  afterEach(() => vi.useRealTimers());
+  const type = async (el: DsField, area: DsTextarea, n: number) => {
+    area.value = 'x'.repeat(n);
+    await area.updateComplete;
+    area.dispatchEvent(new CustomEvent('ds-input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+  };
+  it('announces at the thresholds, once typing pauses, and not on ordinary keystrokes', async () => {
+    const { el, area } = await mountCounter({}, 200);
+    vi.useFakeTimers();
+    await type(el, area, 100);
+    await vi.advanceTimersByTimeAsync(1500);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('');
+    await type(el, area, 180);
+    await vi.advanceTimersByTimeAsync(1500);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('20 characters left');
+    await type(el, area, 185);
+    await vi.advanceTimersByTimeAsync(1500);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('20 characters left'); // same band: nothing new
+    await type(el, area, 200);
+    await vi.advanceTimersByTimeAsync(1500);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('No characters left');
+    await type(el, area, 201);
+    await vi.advanceTimersByTimeAsync(1500);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('1 character over the limit');
+  });
+  it('waits for typing to pause: nothing is said while keystrokes keep coming', async () => {
+    const { el, area } = await mountCounter({}, 200);
+    vi.useFakeTimers();
+    for (const n of [195, 196, 197, 198]) {
+      await type(el, area, n);
+      await vi.advanceTimersByTimeAsync(300);
+    }
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('');
+    await vi.advanceTimersByTimeAsync(1000);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('2 characters left');
+  });
+  it('is a polite status region, and the visible count is hidden from assistive technology', async () => {
+    const { el } = await mountCounter({}, 200, 'abc');
+    expect(live(el)!.getAttribute('aria-live')).toBe('polite');
+    expect(counterEl(el)!.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('the live region takes no layout box, leaves the screen and cannot widen the page', () => {
+    const announce = rule('.announce');
+    expect(announce).toContain('position: absolute');
+    expect(announce).toContain('clip-path: inset(50%)');
+    expect(announce).toContain('max-inline-size: 100%');
+    expect(announce).toContain('overflow: hidden');
+    expect(rule('.root')).toContain('position: relative');
+  });
+  it('says "Within the limit" once when the text comes back under the limit, and nothing for an ordinary change', async () => {
+    const { el, area } = await mountCounter({}, 200);
+    vi.useFakeTimers();
+    await type(el, area, 205);
+    await vi.advanceTimersByTimeAsync(1500);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('5 characters over the limit');
+    await type(el, area, 100);
+    await vi.advanceTimersByTimeAsync(1500);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('Within the limit');
+    await type(el, area, 101);
+    await vi.advanceTimersByTimeAsync(1500);
+    await el.updateComplete;
+    expect(live(el)!.textContent).toBe('Within the limit'); // unchanged: no new announcement
+  });
+});
+
+describe('field-a11y-15', () => {
+  it("the control's description is the message and then the count", async () => {
+    const { el, area } = await mountCounter({ message: 'Anything the courier should know.' }, 200, 'x'.repeat(14));
+    expect(area.ariaDescription).toBe('Anything the courier should know. 14 of 200 characters');
+    area.value = 'x'.repeat(214);
+    await area.updateComplete;
+    area.dispatchEvent(new CustomEvent('ds-input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(area.ariaDescription).toBe('Shorten by 14 characters. 214 of 200 characters');
+  });
+});
+
+// field-int-18 — the counter follows the control when its value or limit is set from code (field-qa-18)
+describe('field-int-18', () => {
+  it('a value set from code (a reset, a controlled value) is counted, and clears the error', async () => {
+    const { el, area } = await mountCounter({}, 10, 'x'.repeat(14));
+    expect(counterEl(el)!.textContent).toBe('14 / 10');
+    expect(area.hasAttribute('invalid')).toBe(true);
+    area.value = '';
+    await area.updateComplete;
+    await el.updateComplete;
+    await tick();
+    expect(counterEl(el)!.textContent).toBe('0 / 10');
+    expect(messageEl(el)!.textContent).toContain('Helper text');
+    expect(area.hasAttribute('invalid')).toBe(false);
+    expect(area.ariaDescription).toBe('Helper text. 0 of 10 characters');
+  });
+  it('a limit set from code is counted', async () => {
+    const { el, area } = await mountCounter({}, 200, 'x'.repeat(14));
+    area.maxlength = 10;
+    await area.updateComplete;
+    await el.updateComplete;
+    await tick();
+    expect(counterEl(el)!.textContent).toBe('14 / 10');
+    expect(messageEl(el)!.textContent).toContain('Shorten by 4 characters');
+  });
+  it('stops following a control that leaves, and follows its replacement', async () => {
+    const { el, area } = await mountCounter({}, 10, 'abc');
+    const next = document.createElement('ds-textarea') as DsTextarea;
+    next.maxlength = 20;
+    next.value = 'abcdefg';
+    area.replaceWith(next);
+    await next.updateComplete;
+    await el.updateComplete;
+    await tick();
+    expect(counterEl(el)!.textContent).toBe('7 / 20');
+    area.value = 'zz';
+    await area.updateComplete;
+    await tick();
+    expect(counterEl(el)!.textContent).toBe('7 / 20');
+  });
+  it('a control that is not a Lit element is counted on its input events only, with no error', async () => {
+    const el = await mount({ counter: '' }, '<textarea maxlength="5"></textarea>');
+    const area = ctl(el) as unknown as HTMLTextAreaElement;
+    area.value = 'abc';
+    area.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(counterEl(el)!.textContent).toBe('3');
+  });
+});
+
+describe('field-rsp-2', () => {
+  it('the live region is bounded to the field, so it cannot widen the page', () => {
+    const announce = rule('.announce');
+    expect(announce).toContain('max-inline-size: 100%');
+    expect(announce).toContain('overflow: hidden');
+    expect(announce).toContain('inset-inline-start: 0');
+    expect(rule('.root')).toContain('position: relative');
   });
 });

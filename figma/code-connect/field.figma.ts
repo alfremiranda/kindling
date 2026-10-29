@@ -5,7 +5,7 @@
 // Code Connect v2 template — Field. Maps the Figma "Field" component set (node 246:1628) to the
 // @ds/react wrapper (Web Component tag <ds-field>).
 //
-// Every Figma property is mapped:
+// Every Figma property is mapped except `Count` and `Group`, which are left out on purpose (below):
 //   Label         (TEXT)    -> label
 //   Message       (TEXT)    -> message, helper text or the error message (one node)
 //   Required      (BOOLEAN) -> required
@@ -15,8 +15,9 @@
 //                              and a boolean in code (field.spec.json props[invalid]); the drift test
 //                              checks that exactly one Figma value means true.
 // `for` is code-only and has no Figma property.
-// `Counter` and `Count` are left out on purpose: they were designed in Figma on 2026-10-27 for Textarea and
-// ds-field has no counter yet (the Textarea batch builds it).
+//   Counter       (BOOLEAN) -> counter, the bare attribute when on (max is the slotted control's maxlength)
+// `Count` is left out on purpose: it is the sample text of the counter in the Figma drawing; code computes it
+// from the control's value length (field.spec.json props[count]).
 // `Group` is left out on purpose too: group mode (a fieldset with a legend) is built with Checkbox and Radio.
 //
 // The slotted control is not a property: it is an exposed nested instance, and a template cannot
@@ -31,6 +32,7 @@ const label = instance.getString('Label')
 const message = instance.getString('Message')
 const required = instance.getBoolean('Required')
 const showMessage = instance.getBoolean('Show message')
+const counter = instance.getBoolean('Counter')
 const size = instance.getEnum('Size', {
   'Small': 'sm',
   'Medium': 'md',
@@ -44,6 +46,7 @@ const invalid = instance.getEnum('State', {
 const attributes = [`label="${label}"`, `size="${size}"`]
 if (required) attributes.push('required')
 if (invalid) attributes.push('invalid')
+if (counter) attributes.push('counter')
 attributes.push(showMessage ? `message="${message}"` : 'showMessage={false}')
 
 export default {

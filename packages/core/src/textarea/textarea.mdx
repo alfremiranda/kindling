@@ -1,0 +1,141 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as TextareaStories from './textarea.stories';
+import '@ds/docs-kit';
+
+<Meta of={TextareaStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Textarea">
+  <p>
+    A styled native <code>&lt;textarea&gt;</code> for free text that can run past one line: three sizes and a full state matrix
+    bound to component tokens, a vertical resize grip, and a height set by <code>rows</code>. It renders the control only — the
+    label, helper text, error message, required marker and character counter belong to <code>ds-field</code>.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 303:2284</span>
+  <span slot="meta">3 sizes · 6 states</span>
+</ds-doc-hero>
+
+<Canvas of={TextareaStories.Playground} />
+<Controls of={TextareaStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-field label="Delivery notes" message="Anything the courier should know." counter>
+  <ds-textarea name="notes" rows="4" maxlength="200" placeholder="Leave it at the front desk…"></ds-textarea>
+</ds-field>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Field, Textarea } from '@ds/react';
+
+<Field label="Delivery notes" message="Anything the courier should know." counter>
+  <Textarea name="notes" rows={4} maxlength={200} placeholder="Leave it at the front desk…" onDsInput={(e) => setNotes(e.detail.value)} />
+</Field>;
+```
+
+  </ds-doc-code>
+  The text is a native <code>&lt;textarea&gt;</code> inside the component, so typing, selection, spellcheck, IME and the resize
+  grip are the browser's. It emits <code>ds-input</code> (React: <code>onDsInput</code>) on every edit and <code>ds-change</code>
+  (<code>onDsChange</code>) when the value is committed with blur; both carry <code>{'{ value }'}</code> and bubble and are
+  composed. It is form-associated, so <code>name</code>, <code>value</code> and <code>required</code> take part in a real form and
+  a <code>&lt;label for&gt;</code> focuses it. <strong>Enter adds a line and never submits the form</strong> and Tab moves focus
+  on without inserting a tab character (SC 2.1.2). <code>required</code> is enforced through the form (an empty required textarea
+  blocks submission) but its error shows only once the control has been left or a submit has failed; the native textarea carries
+  <code>aria-required</code> and not the native <code>required</code> attribute. Inside a <code>ds-field</code> (which sets
+  <code>in-field</code>) the textarea never shows an error of its own: the field owns the error state. Name a textarea by putting it
+  in a <code>ds-field</code>, or through the <code>ariaLabel</code> property: an <code>aria-label</code> attribute on the host, and
+  a <code>&lt;label for&gt;</code>, both also name the host, which Chromium exposes as a second named node beside the native
+  textarea, so a screen reader says the name twice (the textarea warns once in the console for the attribute; every story here
+  uses the property).
+</ds-doc-section>
+
+<ds-doc-section id="sizes" heading="Sizes and height">
+  <code>sm</code>, <code>md</code> (default) and <code>lg</code> set the text style — <code>typography/body/sm</code> at <code>sm</code>,
+  <code>typography/body/md</code> at <code>md</code> and <code>lg</code> (16 px, so iOS Safari does not zoom on focus) — and the
+  horizontal padding, so a textarea lines up with an Input and a Select beside it. <strong>The height does not come from the
+  size.</strong> It is <code>rows</code> × line-height + twice the vertical padding (<code>spacing/stack/xs</code> at <code>sm</code>
+  and <code>md</code>, <code>spacing/inset/sm</code> at <code>lg</code>): 76 / 88 / 96 at the default of 3 rows. It does not
+  auto-grow; long text scrolls, and people can drag the grip to see more. A floor of <code>size/touch/target</code> keeps even a
+  one-row textarea at least 44 tall. The control fills its container's inline axis and has no width of its own.
+</ds-doc-section>
+
+<Story of={TextareaStories.Rows} />
+<Story of={TextareaStories.Overview} />
+
+<ds-doc-section id="states" heading="States">
+  <code>hover</code> and <code>focus</code> are CSS states, not props: the <em>State</em> variant in Figma is documentation. While the
+  field is empty the text is the placeholder; once there is a value it uses the value colour and the border moves to
+  <code>textarea/border/filled</code>. <code>disabled</code> renders <code>aria-disabled="true"</code> on the control and keeps keyboard
+  focus, so a disabled textarea can still be reached and announced, but typing is ignored and there is no resize grip — the HTML
+  <code>disabled</code> attribute is never set on the control (R8). <code>readonly</code> is the native attribute: the value is
+  focusable, selectable and scrollable but not editable, there is no hover change and no resize, and it is told apart from disabled by a
+  lighter fill and a border that keeps 3:1. <code>invalid</code> draws the error border and sets <code>aria-invalid="true"</code>;
+  <code>ds-field</code> pairs it with a message, because colour is never the only channel (SC 1.4.1). Error and focus together show
+  the focus ring over the error border.
+</ds-doc-section>
+
+<Story of={TextareaStories.Disabled} />
+<Story of={TextareaStories.ReadOnly} />
+<Story of={TextareaStories.Error} />
+
+<ds-doc-section id="counter" heading="Limits and the counter">
+  <code>maxlength</code> is the limit that <code>ds-field</code>'s counter reads; <code>minlength</code> is the native minimum. The limit
+  is deliberately <em>not</em> given to the native textarea, because blocking keystrokes at the limit loses what people were typing
+  (a paste is cut off without a word). Typing past it is allowed: the text is kept, the form value is the whole text, the validity is
+  <code>tooLong</code>, and the field shows how much to cut. Count is in UTF-16 code units, as the platform counts.
+</ds-doc-section>
+
+<Story of={TextareaStories.InAField} />
+<Story of={TextareaStories.WithCounter} />
+
+<ds-doc-section id="parts" heading="Parts">
+  Public: <code>::part(root)</code> is the native <code>&lt;textarea&gt;</code> — fill, border, radius, padding and the focus ring. The
+  resize grip is drawn by the browser and is not a part; <code>textarea/icon/*</code> only colours the stand-in drawn in Figma.
+</ds-doc-section>
+
+<ds-doc-section id="motion" heading="Motion">
+  A change of border colour (hover, focus, error, a first value) runs over <code>duration/fast</code> with <code>easing/standard</code>, as
+  in Input, Select and Button. Nothing else moves. Under <em>prefers-reduced-motion</em> the duration resolves to 0 and the change is
+  instant (SC 2.3.3).
+</ds-doc-section>
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  A native <code>&lt;textarea&gt;</code>: role <code>textbox</code> (multi-line), operated by Tab and typing as the platform defines
+  them (SC 2.1.1, 4.1.2). The accessible name comes from an associated <code>&lt;label for&gt;</code> (its text is copied onto the
+  control, because a label does not reach a textarea inside a shadow root) or from <code>aria-label</code> (either also names the
+  host: prefer a <code>ds-field</code> or the <code>ariaLabel</code> property); the placeholder is <em>not</em> a name. Keyboard focus
+  draws a double ring — <code>size/border/focus</code> in <code>color/action/primary/focus</code>, offset by a background gap — checked
+  at ≥ 3:1 in light and dark (SC 2.4.7, 2.4.11). The text is ≥ 4.5:1 on the fill and the visible border ≥ 3:1 (SC 1.4.3, 1.4.11). Every
+  size is at least 44 tall at two rows or more, and a floor keeps one row there too (SC 2.5.8). Tab is never trapped (SC 2.1.2).
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  The placeholder shows an example of a good answer — <code>Leave it at the front desk…</code> — never the label and never an
+  instruction. It disappears on typing, so limits and guidance go in the field's helper text, and the counter states the limit. Size
+  <code>rows</code> to the answer you expect: 3 for a note, 5–8 for a description.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>use it for free text that can run past one line: notes, descriptions, messages</li>
+      <li>pair it with a <code>ds-field</code>, and turn on the counter when there is a limit</li>
+      <li>set <code>rows</code> to the length of answer you expect</li>
+    </ul>
+    <ul slot="dont">
+      <li>use it for a single short value — that is an Input</li>
+      <li>hard-block typing at the limit; let people overflow, then show what to cut</li>
+      <li>put the label or an instruction in the placeholder</li>
+      <li>make Enter submit the form — it adds a line</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).

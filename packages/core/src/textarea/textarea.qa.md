@@ -1,0 +1,283 @@
+---
+component: textarea
+specVersion: 0.2.0
+run: "2026-10-29T00:40:00Z"
+trigger: change
+verdict: pass-with-improvements
+automated:
+  tests: 844/844
+  axe: 0
+  contrast: pass
+  tokens: pass
+  modes: pass
+  devices: pass
+  reducedMotion: pass
+  codeConnect: pass
+manual: [screen-reader, visual-matrix]
+aiLook: { hits: 0, verdict: pass, codes: [] }
+dod: [C7, C8, C9, C10, C11, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26, C27, C31, C32, C33]
+artifacts:
+  - artifacts/visual-overview-light-desktop.png
+  - artifacts/visual-overview-light-tablet.png
+  - artifacts/visual-overview-light-mobile.png
+  - artifacts/visual-overview-dark-desktop.png
+  - artifacts/visual-overview-dark-tablet.png
+  - artifacts/visual-overview-dark-mobile.png
+  - artifacts/visual-overview-reduced-motion.png
+  - artifacts/visual-playground-zoom200.png
+  - artifacts/visual-playground-320.png
+  - artifacts/visual-summary.json
+  - artifacts/visual-r2-rows-light-desktop.png
+  - artifacts/visual-r2-rows-light-tablet.png
+  - artifacts/visual-r2-rows-light-320.png
+  - artifacts/visual-r2-rows-dark-320.png
+  - artifacts/visual-r2-with-counter-light-320.png
+  - artifacts/visual-r2-with-counter-dark-320.png
+  - artifacts/visual-r2-with-counter-light-zoom200.png
+  - artifacts/visual-r2-in-a-field-light-320.png
+  - artifacts/visual-r2-in-a-field-dark-320.png
+  - artifacts/visual-r2-320-overview.png
+  - artifacts/visual-r2-320-focus.png
+  - artifacts/visual-r2-playground-zoom200.png
+  - artifacts/qa-rows-320-run2.txt
+  - artifacts/qa-behaviour-run2.txt
+  - artifacts/ax-tree-all-stories-run2.json
+  - artifacts/browser-battery-textarea-run2.txt
+  - artifacts/visual-rows-light-desktop-run1-bug.png
+  - artifacts/visual-rows-light-320-run1-bug.png
+  - artifacts/visual-summary-run1.json
+  - artifacts/ax-tree-all-stories-run3.json
+  - artifacts/axe-run3.txt
+  - artifacts/qa-behaviour-run3.txt
+  - artifacts/keyboard-focus-paths-run3.txt
+  - artifacts/reflow-320-run3.txt
+  - artifacts/browser-battery-textarea-run3.txt
+  - artifacts/visual-r3-minlength-in-field-after-submit.png
+  - artifacts/visual-r3-in-a-field-light-320.png
+  - artifacts/visual-r3-in-a-field-dark-320.png
+  - artifacts/visual-r3-with-counter-light-320.png
+  - artifacts/visual-r3-with-counter-dark-320.png
+  - artifacts/visual-r3-with-counter-light-zoom200.png
+  - artifacts/visual-r3-in-a-field-light-zoom200.png
+  - artifacts/visual-r3-rows-light-320.png
+  - artifacts/visual-r3-rows-dark-320.png
+  - artifacts/visual-summary-run2.json
+findings:
+  - id: textarea-qa-2
+    type: improvement
+    category: visual
+    source: "judgement"
+    where: { story: With Counter, mode: light, device: desktop }
+    observed: "Unchanged from run 1 and left for the designer on purpose. When the text is longer than the rows allow (With Counter, second field, 120 characters in 3 rows), the fourth line shows through the bottom padding and is sliced by the border: artifacts/visual-r2-with-counter-dark-320.png and visual-r2-with-counter-light-zoom200.png show the top of 'is friendly.' under the third line. It is the browser's native scroll area, so it reads as clipped text, but it is also a hint that more text follows."
+    expected: "No expectation in the spec; the designer's call. Figma 05 draws only the resting box."
+    fix: "Leave as is, or decide it in review. No code change proposed unless the designer wants one."
+---
+
+# Textarea · QA
+
+## Run 3 (trigger: change) · verdict pass-with-improvements
+
+Run on the uncommitted working tree on top of 6ed6d2e, 2026-10-29, Chromium 153 through Playwright, against the Storybook in `apps/storybook/storybook-static` (index.json newer than `ds-textarea.ts` and `ds-field.ts`) served on http://127.0.0.1:6007 by the caller's server, which I did not touch. I did not rebuild Storybook (the caller said it is current and the Input QA run reads it at the same time); typecheck and the other packages' builds were forced. No sound or screen takeover (no VoiceOver was started). Change under test: textarea-log-5 (`live()` value binding, length-attribute converter, `ds-field` limit reader, In A Field label).
+
+**Verdict: pass-with-improvements.** The `live()` fix works with real keys: a native `tooShort` is reported for `minlength`, typed text is never rewritten, and the Field counter still counts typing, going past the limit, `form.reset()` and values set from code. textarea-qa-3 is fixed. One improvement stays open: textarea-qa-2 (native scroll sliver), the designer's call.
+
+| # | Layer | Result |
+|---|---|---|
+| 1 | Static | pass (Figma 08 block not re-read, see below) |
+| 2 | Accessibility tree and behaviour | pass |
+| 3 | Visual matrix, zoom and reflow | pass (qa-2 open as improvement) |
+| 4 | Screen reader, real VoiceOver | not run (parked: ruling A4) |
+| 5 | Live site smoke | not run (not deployed: the build is uncommitted) |
+
+### Does `live()` do what the change claims? Yes (artifacts/qa-behaviour-run3.txt, 39 checks, 0 failed)
+
+- **minlength 3, real keys, inside a form.** Typed "ab": the native textarea holds "ab", `validity.tooShort` is true on the host and on the inner control, the message is the browser's "Please lengthen this text to 3 characters or more (you are currently using 2 characters)." After leaving the field the control is `aria-invalid`. A submit with "ab" is blocked (no submit event, `checkValidity()` false, focus goes back to the textarea). Typing "c" gives "abc": valid, submit fires once. Backspace to "ab": tooShort again. Emptied: not tooShort (native: empty is exempt).
+- **In a ds-field, minlength 3 + maxlength 10 + counter.** "ab", submit: blocked, control `aria-invalid`, the field shows the browser's message once, the control's description reads "Please lengthen ... 2 characters). 2 of 10 characters" (one description, count included). Screenshot: visual-r3-minlength-in-field-after-submit.png (red border under the focus ring, alert icon, message, "2 / 20" at the end of the row).
+- **Typed text and caret are not rewritten.** "abcd", two ArrowLeft, "XY" gives "abXYcd" with the caret at 4. Native undo still works. Enter adds a line (value "abcd\nz").
+- **Value from code and reset.** `value = 'from code'` reaches the native control; typing appends; `value = ''` empties it even after user typing; `form.reset()` restores the default and FormData agrees.
+- **Length attributes.** In a ds-field with counter, `maxlength` of "", " ", "abc", "-1" and "2.5" gives a bare count ("0": no limit); "0" gives "0 / 0" and typing one character is allowed and `tooLong` ("0" is a real limit); "5" gives "0 / 5". Property values -1, NaN, 2.5, Infinity and null are no limit; 3 and 0 are limits. `minlength` "", "-1" and "abc" do not make "a" invalid.
+- **Field counter after the change.** Initial "3 / 10"; typed to "8 / 10"; typed past the limit to 14: all text kept, "14 / 10", the field in error ("Shorten by 4 characters"), the control `aria-invalid`, description "Shorten by 4 characters. 14 of 10 characters"; five Backspaces to 9: "9 / 10", helper text returns, not invalid; `form.reset()` back to "3 / 10"; value set from code to 16 characters: "16 / 10", over, "Shorten by 6 characters"; back to "ok": "2 / 10"; `maxlength` changed from code to 1 and emptied as an attribute: "2 / 1" over, then "2" not over. No console or page errors.
+- Two check lines failed on my first pass only because my regex said "at least 3" while the browser says "lengthen ... to 3 characters or more"; I fixed my script and the rerun is 39/39. Not a component finding.
+
+### 1. Static: pass
+
+- `bun run typecheck -- --force` 14/14. `turbo run build --force --filter='!@ds/storybook'` 6/6. Tests forced (`turbo run test --force --filter='!@ds/storybook'`): core 626/626, figma 34/34, theme 55/55, docs-kit 24/24, motion 15/15, tokens 0 failures. By hand against your server: `test-storybook` 90/90 (16 suites), `verify-story-runtime` 97 entries 0 failures, `verify-textarea-browser` 72/72 (artifacts/browser-battery-textarea-run3.txt), `verify-field-browser` 59/59, `verify-sr-match` 17/17. Total counted in the front matter: 844/844 (vitest 754 + test-storybook 90). The storybook package's `test` script was not run (it starts its own server on 6007).
+- Schemas (ajv 2020-12 with formats): textarea spec, AC front matter, this report and every CHANGELOG entry (textarea-log-1 to -5, plus the entry I add for this run) validate.
+- Spec vs Figma: not re-read. This agent has no Figma tool, so the `08 · Spec` block could not be parsed again. `figma.readAt` is 2026-10-28T23:13:43Z; `figma-properties.json` has `recordedAt: "2026-10-28"` (a date), so same-day order cannot be shown. The spec is unchanged by this run; I report no drift.
+
+### 2. Accessibility tree and behaviour: pass
+
+- Full tree from the story root down, all 14 stories (artifacts/ax-tree-all-stories-run3.json): exactly one focusable named textbox per control (1; 4 in Rows; 2 in In A Field; 2 in With Counter; 33 in Overview), no unnamed textbox, no ancestor repeating a name or description, no second non-focusable node with a control's name, no `aria-*` or `role` on any host. `aria-invalid` only where the story sets `invalid` (Error 1, In A Field 1, With Counter 1, Overview 6). In A Field now reads "Delivery notes" (described by "Anything the courier should know.") and "Where to leave it" (described by "Tell the courier where to leave it."): textarea-qa-3 is closed.
+- Keyboard, every story (artifacts/keyboard-focus-paths-run3.txt): Tab enters, Tab leaves (to the document body; to the next textarea in Rows, In A Field, With Counter, Overview), Shift+Tab returns; typing, Enter (adds a line) and no tab character inserted in every editable first stop; Disabled and Read Only stay focusable. Keys in `a11y.keyboard` (Tab, printable characters, Enter) all pressed.
+- axe, 14 stories × light and dark = 28 runs scoped to `#storybook-root`: 0 violations (artifacts/axe-run3.txt).
+- Contrast, text spacing, 44 px floor, `rows` fallbacks: covered by the 72-check battery (all pass); not re-measured by hand.
+
+### 3. Visual matrix, zoom and reflow: pass
+
+- `verify-visual.mjs textarea` 9/9 clear (Overview × light/dark × desktop/tablet/mobile, Playground at 200 % and 320 px, reduced motion). I looked at overview-dark-desktop and overview-light-tablet: 33 cells per theme with captions, sizes sm / md / lg, focus ring with its gap not cut off, red error border (soft pink in dark), flat grey disabled, read-only lighter fill without a grip. Nothing clipped or overlapping.
+- 320 px, all 14 stories in both modes (28 pages, artifacts/reflow-320-run3.txt): no sideways scroll, no textarea outside the viewport. I looked at In A Field light, With Counter dark and Rows dark at 320: whole boxes, the second In A Field field labelled "Where to leave it *" with the red state and alert message, the helper text wrapping beside the counter, the over-limit state red with "120 / 60". 200 % zoom captures of With Counter and In A Field taken (visual-r3-*-light-zoom200.png).
+- Reduced motion (`emulateMedia` reduce): 0 running animations on Overview, With Counter and Hover; border transition `0s` (`0.12s` without the preference).
+- Anti-"AI look": 0 hits.
+- Open: textarea-qa-2 (the fourth line still shows sliced through the bottom padding in With Counter's second field, visible in visual-r3-with-counter-dark-320.png). Unchanged; designer's call.
+
+### 4. Screen reader: not run (parked: ruling A4)
+
+No VoiceOver was started, `npx @guidepup/setup` was not run, no macOS setting was touched. No `textarea.sr.json` exists. Under `manual: screen-reader`. NVDA and Firefox: not run (platform).
+
+### 5. Live site smoke: not run (not deployed)
+
+The build is uncommitted, so the deployed Storybook has no Textarea stories. Re-run after the commit and a green `storybook-deploy`.
+
+## Findings (open)
+
+- **textarea-qa-2 · improvement · judgement.** Native scroll sliver under the bottom padding when text exceeds the rows. Designer's call; deliberately not fixed.
+
+Closed: textarea-qa-1 (run 2), textarea-qa-3 (this run, verified in the accessibility tree and at 320 px).
+
+Observation, not a finding: with `maxlength` 1 the Field description reads "2 of 1 characters" while the message says "Shorten by 1 character" (plural of the count phrase is not singularised for the limit). Real limits are larger; no action proposed.
+
+## Needs a human
+
+- `visual-matrix`: accept or reopen the six Overview PNGs and the r3 captures.
+- `screen-reader`: parked (A4).
+- Rule on textarea-qa-2.
+
+## What I did not check
+
+The Figma `08 · Spec` block against the spec; the React wrapper at runtime; VoiceOver, NVDA, Firefox; Safari and WebKit; the deployed site; forced-colors mode; IME input; the native validation bubble itself (headless Chromium does not draw it, so "no native popup in a Field" rests on the field's own message being shown and the battery's checks).
+
+## Run 2 (trigger: change) · verdict pass-with-improvements
+
+Run on the uncommitted working tree on top of 6ed6d2e, 2026-10-28, Chromium 153 through Playwright, against the Storybook built by `bun run build -- --force` (index.json newer than textarea.stories.ts) and served on http://127.0.0.1:6007 by the caller's server, which I did not touch. No sound or screen takeover (no VoiceOver was started). Change under test: textarea-log-3 (`textarea.stories.ts` and `verify-textarea-browser.mjs` only).
+
+**Verdict: pass-with-improvements.** textarea-qa-1 (major, Rows story overlap and 20 px sideways scroll at 320 px) is fixed and I re-verified it in Chromium. Two improvements remain open: textarea-qa-2 (native scroll sliver, left for the designer on purpose) and one new one, textarea-qa-3 (two identically named fields in In A Field).
+
+| # | Layer | Result |
+|---|---|---|
+| 1 | Static | pass (Figma 08 block not re-read, see below) |
+| 2 | Accessibility tree and behaviour | pass |
+| 3 | Visual matrix, zoom and reflow | pass (textarea-qa-1 closed; qa-2 open as improvement) |
+| 4 | Screen reader, real VoiceOver | not run (parked: ruling A4) |
+| 5 | Live site smoke | not run (not deployed: the build is uncommitted) |
+
+### Was textarea-qa-1 fixed? Yes
+
+- **Rows, measured** (artifacts/qa-rows-320-run2.txt), light and dark, at 1440, 834, 390 and 320 px: each figure is 240 px and its ds-textarea is 240 px (run 1: figure 240, textarea 320). Heights 64 / 88 / 136 / 208 for rows 2 / 3 / 5 / 8. Zero overlapping boxes, zero sideways scroll (run 1: 20 px at 320). At 1440 the four sit in one row 24 px apart; at 834 the fourth wraps; at 390 and 320 they stack, with a 20 px left margin and right edge at 260.
+- **I looked at** visual-r2-rows-light-desktop.png, visual-r2-rows-light-320.png and visual-r2-rows-dark-320.png: four complete boxes, full border and resize grip on each, captions under each, nothing cut. The run-1 images are kept beside them as `*-run1-bug.png`.
+- **Every Textarea story at 320 px, light and dark (28 pages):** `scrollWidth - innerWidth` is 0 and every ds-textarea lies inside 0..320 px (the Focus and Overview cells inside 32..288 because of the figure padding). Overview, In A Field and With Counter at 320 px: viewed, no clipping, the helper text wraps cleanly beside the counter, the over-limit state shows the red border, alert icon, "Shorten by 60 characters" and "120 / 60".
+- **The new battery check:** `verify-textarea-browser.mjs` 69/69 against the caller's server, including "every Textarea story (14) fits a 320 px viewport: no sideways scroll, no control wider than its cell". It agrees with my independent measurement, and would have failed on run 1's Rows.
+
+### 1. Static: pass
+
+- `bun run typecheck -- --force` 14/14; `bun run build -- --force` 7/7 (Storybook rebuilt in place; the server kept answering 200).
+- Tests, forced, storybook package excluded (`turbo run test --force --filter='!@ds/storybook'`): core 614/614 (run 1: 608; the rise is Field and Input work in the same tree, Textarea unchanged), figma 34/34, theme 55/55, docs-kit 24/24, motion 15/15. Run by hand against your server: `test-storybook` 90/90 across 16 suites, `verify-story-runtime` 97 entries 0 failures, `verify-textarea-browser` 69/69, `verify-sr-match` 17/17. The storybook `test` script itself was not run (it starts its own server on 6007).
+- Schemas: textarea spec, AC front-matter, every CHANGELOG entry (log-1, -2, -3) and this report validate against their schemas (ajv 2020-12 with formats).
+- Spec vs Figma: not re-read. This agent has no Figma tool in this session, so I could not parse the `08 · Spec` block again; the spec and component did not change in this run, and I report no drift.
+
+### 2. Accessibility tree and behaviour: pass
+
+- Own run from the story root down, all 14 stories (artifacts/ax-tree-all-stories-run2.json): exactly one focusable named textbox per control (1, 4 in Rows, 2 in In A Field, 2 in With Counter, 33 in Overview); no ancestor repeats a name or description; no unnamed textbox; `aria-invalid` only where the story sets `invalid` (Error 1, In A Field 1, With Counter 1, Overview 6). With Counter now reads "Delivery notes" (described by "Anything the courier should know. 45 of 200 characters") and "Gate and directions" (described by "Shorten by 60 characters. 120 of 60 characters"): distinct names, as the change promised. Rows reads "Delivery notes, 2 / 3 / 5 / 8 rows".
+- Keyboard, every story: Tab enters, Tab leaves, Shift+Tab returns; Rows 2 > 3 > 5 > 8; With Counter and In A Field 1 > 2 > body. Enter adds a line without submitting; label click focuses; disabled keeps focus and ignores typing and paste (artifacts/qa-behaviour-run2.txt, 10 checks pass).
+- axe, 14 stories × 2 modes = 28 runs, scoped to `#storybook-root`: 0 violations.
+- Contrast from rendered colours, both modes: lowest text 6.54 (light) / 10.23 (dark), lowest border against its fill 4.32 / 6.08, focus ring at 3:1 or more. Unchanged from run 1.
+- Text spacing (SC 1.4.12), 200 unbroken characters, `rows` fallbacks, the 44 px floor, and the aria-label-on-host warning: all as in run 1.
+
+### 3. Visual matrix, zoom and reflow: pass
+
+- Overview, light and dark × desktop / tablet / mobile: `verify-visual.mjs textarea` 9/9 clear (no overflow, no running animation). I looked at dark-desktop, light-tablet and the 320 px full-page capture: 33 cells per theme, captions legible, focus ring with its gap not cut off, error red (light) and soft pink (dark), disabled flat grey, read-only lighter fill and no grip, hover darker. "default · has value" and "hover · has value" borders are close in light: ruling A1, accepted.
+- Playground at 200 % (640 px @2x) and at 320 px: label, box and placeholder intact, no sideways scroll.
+- Reduced motion: no running animation on Overview, Rows or With Counter; border transition `0s`.
+- Anti-"AI look": 0 hits.
+- Open: textarea-qa-2 (native scroll sliver in With Counter, designer's call, unchanged).
+
+### 4. Screen reader: not run (parked: ruling A4)
+
+No VoiceOver was started, `npx @guidepup/setup` was not run, no macOS setting was touched. No `textarea.sr.json` exists yet. Listed under `manual: screen-reader`. NVDA and Firefox: not run (platform).
+
+### 5. Live site smoke: not run (not deployed)
+
+The build is uncommitted, so the deployed Storybook has no Textarea stories. Re-run after the commit and a green `storybook-deploy`.
+
+## Findings (open)
+
+- **textarea-qa-2 · improvement · judgement.** Native scroll sliver under the bottom padding when text exceeds the rows. Designer's call; deliberately not fixed.
+- **textarea-qa-3 · improvement · content.** In A Field has two fields both labelled "Delivery notes". Rename the second, or keep it if deliberate.
+
+Closed since run 1: textarea-qa-1 (major, Rows story), verified above.
+
+## Needs a human
+
+- `visual-matrix`: accept or reopen the six Overview PNGs, now with Rows fixed (`visual-r2-rows-*.png`).
+- `screen-reader`: parked (A4).
+- Rule on textarea-qa-2.
+
+## What I did not check
+
+The Figma `08 · Spec` block against the spec; the React wrapper at runtime (no tests exist); VoiceOver, NVDA, Firefox; Safari and WebKit; the deployed site; forced-colors mode; IME input.
+
+## Run 1 (trigger: build) · verdict fail · kept for the record
+
+Run on the uncommitted working tree on top of 6ed6d2e, 2026-10-28, Chromium 153 through Playwright, against the Storybook built by `bun run build --force` and served on http://127.0.0.1:6007. No sound or screen takeover (no VoiceOver was started).
+
+**Verdict: fail.** One major finding (textarea-qa-1) in the Rows story: the story overlaps its own boxes and scrolls sideways at 320 px. The component itself passed everything that was run. One improvement (textarea-qa-2) is the designer's call.
+
+### Layers
+
+| # | Layer | Result |
+|---|---|---|
+| 1 | Static | pass (one thing not re-read: the Figma 08 block, see below) |
+| 2 | Accessibility tree and behaviour | pass |
+| 3 | Visual matrix, zoom and reflow | fail (textarea-qa-1: Rows story) |
+| 4 | Screen reader, real VoiceOver | not run (parked: ruling A4) |
+| 5 | Live site smoke | not run (not deployed: the build is uncommitted) |
+
+#### 1. Static: pass
+
+- `bun run typecheck -- --force`: 14/14 tasks. `bun run build -- --force`: 7/7 tasks, Storybook builds.
+- Tests, forced (`turbo run test --force`): core 608/608 (textarea.test.ts 79), figma Code Connect 34/34, theme 55/55; `test-storybook` against the live build 90/90 across 16 suites. Total 787/787. I ran the storybook package's own `test` script by hand in pieces rather than as `bun run test`, because that script starts its own server on port 6007, which was in use by yours. `@ds/react` has no tests at all (turbo prints "No test files found"), so the Textarea wrapper's event mapping (`onDsInput`, `onDsChange`) has no runtime test; it typechecks and Code Connect checks its props.
+- Schemas (ajv 2020-12 with formats): textarea.spec.json, textarea.ac.md front-matter, the CHANGELOG entry and this report all validate. AC counts: 45 total, 37 testable, 8 manual, equal to the list and to the 45 bodies. Every testable AC has a describe in textarea.test.ts (ranges `bld-2..4`, `int-1..6`, `int-12..15`, `cmp-1..3` and the grouped `a11y-1 / 2 / cnt-2` cover the rest). Every AC names stories that exist in the built index.
+- Tokens: `bun run tokens:validate` 0 failures; `build:check` "dist is up to date". All 32 `--ds-*` custom properties the component uses exist in dist. No colour literal in `static styles`; the only literals are `var()` fallbacks, the same pattern as Button, Input and Select.
+- Story order in the built index: Docs, Playground, Small, Medium, Large, Hover, Focus, Filled, Disabled, Read Only, Error, Rows, In A Field, With Counter, Overview: per the storyPlan and 03 §3. Docs page has purpose, usage, sizes, states, counter, parts, motion, accessibility, content, do/don't and the changelog pointer. Changeset `.changeset/textarea-field-counter.md` covers core and react (minor).
+- Spec vs Figma: **not re-read.** This agent has no Figma tool in this session, so I could not parse the `08 · Spec` block again. `figma.readAt` is 2026-10-28T23:13:43Z and `figma-properties.json` records `recordedAt: "2026-10-28"` (a date, not a time), so same-day order cannot be shown either way; I report no drift, and the 33 matrix node ids are not in `claude/figma-variant-ids-2026-10-27.json` (that file only holds Input and Select). Code Connect Tier 1 passes: the drift test knows Textarea's `State` and `Has value` as deliberately unmapped with reasons.
+
+#### 2. Accessibility tree and behaviour: pass
+
+- Builder's battery `verify-textarea-browser.mjs`: 61/61 (artifacts/browser-battery-textarea.txt). `verify-story-runtime.mjs`: 97 entries, 0 failures.
+- My own independent run, from the story root down, over all 14 stories (artifacts/ax-tree-all-stories.json): exactly one focusable named textbox per control in every story (1, 4 in Rows, 2 in In A Field, 2 in With Counter, 33 in Overview); no ancestor repeats a name or description; no unnamed textbox; the host carries no `aria-*` or `role` attribute in any story; `aria-invalid` is exposed only where the story sets `invalid` (Error: 1, In A Field: 1, With Counter: 1, Overview: 6 = 3 sizes × 2). Standalone textareas read "Delivery notes" (property), field ones read the label with the message as description ("Anything the courier should know. 45 of 200 characters"; over the limit: "Shorten by 60 characters. 120 of 60 characters").
+- Keyboard, every story: Tab enters the textarea, a second Tab leaves it (the path then cycles through the document), Shift+Tab goes back, Rows tabs 2 → 3 → 5 → 8 rows, Overview tabs through all 33 including the disabled ones (R8). In a real form: Enter adds a line (value `hello\nx`) and no submit fired; no tab character is inserted; a label click focuses the control; disabled keeps focus, ignores typing and a synthetic paste, and has `aria-disabled="true"` without the native `disabled`.
+- Combinations, both modes (artifacts/qa-behaviour-run1.txt): a focused disabled and invalid textarea keeps the disabled border with the 3 px focus ring; a focused invalid one keeps the error border under the ring; hovering disabled or invalid leaves their border; a pristine required field in a ds-field has one textbox, not invalid, `aria-required` on the native control and no native `required`; touched and left empty it is still not invalid; an empty submit makes it invalid with the browser's message as its description, and still one node.
+- axe, 14 stories × light and dark = 28 runs, scoped to `#storybook-root`, default rule set: 0 violations. (Unscoped, axe reports the three page-level rules `landmark-one-main`, `page-has-heading-one` and `region` on the Storybook preview page itself; these are not the component's, and the shared runner scopes them out.)
+- Contrast, computed from rendered colours in Chromium: every non-disabled cell has text at 4.5:1 or more (lowest 6.54 light, 10.23 dark), a border at 3:1 or more against its own fill (lowest 4.32 light, 6.08 dark) and a focus ring at 3:1 or more against the page, in both modes. Disabled is exempt (SC 1.4.3).
+- Robustness probes (all fine): `rows` of 0, -2, "abc" and null fall back to 3, 2.7 gives 2; a textarea forced to 10 px stays at 44; 200 unbroken characters wrap and the width stays 320; a text-spacing override (SC 1.4.12) causes no horizontal clip; an `aria-label` attribute on the host warns once in the console.
+
+#### 3. Visual matrix, zoom and reflow: fail
+
+I opened and looked at all nine matrix PNGs and the additional captures.
+
+- **Overview, light and dark, desktop / tablet / mobile:** 33 cells per theme (11 per size, each captioned), no horizontal overflow at any width (verify-visual 9/9). Sizes look right (76 / 88 / 96 tall at rows 3); the double focus ring has a visible background gap and is not cut off by the section padding; error borders are red in light and a soft pink in dark; disabled cells are flat grey with no grip and low-contrast text as intended; read-only has the lighter fill and no grip; hover is plainly darker (light) or whiter (dark) than default; the "hover · has value" and "default · has value" borders are close in light, which is ruling A1, accepted. No clipped text, no overlap, in any of the six. On mobile the grid is one column and nothing wraps badly.
+- **Playground, 200 % zoom (640 px @2x) and 320 px:** label, box and placeholder intact, no horizontal scroll, ring room is present. In A Field and With Counter at 320 px in light and dark: no horizontal scroll; the helper text wraps under the counter cleanly; the over-limit state shows the border, the alert icon, "Shorten by 60 characters" and "120 / 60" in red (both modes). With Counter at 200 % zoom is fine apart from textarea-qa-2.
+- **Rows story: fail** (textarea-qa-1): overlapping boxes at every width, and a 20 px sideways scroll at 320 px.
+- **Reduced motion:** `emulateMedia({ reducedMotion: 'reduce' })`: no running animations on Overview or Hover, and the border transition duration reads `0s` (and `0.12s` without the preference).
+- **Anti-"AI look":** 0 hits of A1 to A19; near-neutral ramp colours (not pure black or white), one hairline border per control because the control is the border, no emoji, no gradient, no glow. The Overview's literal "Placeholder" text in empty cells matches the Figma drawing and the accepted Input Overview.
+
+#### 4. Screen reader: not run (parked: ruling A4)
+
+Live VoiceOver through Guidepup is parked by the designer until after launch (`.bus/to-code.md`, A4). Nothing was started, `npx @guidepup/setup` was not run and no macOS setting was touched. No `textarea.sr.json` exists yet; Field's (`field.sr.json`) is the reference for when it is written: Textarea in a Field (Tab in: label, "edit text", message once), the Counter threshold announcement, and the over-limit error spoken once. Listed under `manual: screen-reader`. NVDA and Firefox: not run (platform).
+
+#### 5. Live site smoke: not run (not deployed)
+
+The Chrome tools are present, but the build is not committed, so https://alfremiranda.github.io/kindling/index.json has no `atoms-textarea` stories (checked: 0 matches). Nothing to open. Re-run after the commit and a green `storybook-deploy`.
+
+### Findings
+
+- **textarea-qa-1 · major · bug · SC 1.4.10, textarea-bld-7.** The Rows story: textareas 320 px wide inside 240 px figures, overlapping each other, and a 20 px horizontal scroll at 320 px. Story-only; the component and every other story are clean. Details, repro and fix are in the front-matter.
+- **textarea-qa-2 · improvement · judgement.** With more text than rows, the next line shows sliced through the bottom padding. Designer's call.
+
+### Needs a human
+
+- `visual-matrix`: look at `artifacts/visual-overview-*.png` (six images) and accept or reopen; the Rows image `visual-rows-light-desktop.png` shows the bug.
+- `screen-reader`: parked (A4), listen to Playground / In A Field / With Counter when the run is lifted.
+
+### What I did not check
+
+The Figma `08 · Spec` block against the spec (no Figma tool here); the React wrapper at runtime (no tests exist for any wrapper); VoiceOver, NVDA and Firefox; Safari and WebKit rendering (Chromium only); the deployed site; forced-colors mode; IME input.

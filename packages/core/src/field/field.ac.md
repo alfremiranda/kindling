@@ -4,7 +4,7 @@ spec: field.spec.json
 specVersion: 0.2.0
 generated: "2026-10-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 46, testable: 36, manual: 10 }
+counts: { total: 53, testable: 43, manual: 10 }
 criteria:
   - { id: field-bld-1, section: building, title: "label, marker, helper, error and icon colours come from tokens", given: "state ∈ {default, error}, mode ∈ {light, dark}, `required` is true", when: "the field is rendered", then: "the label text resolves to `field/label/foreground`, the asterisk to `field/required/foreground`, the message text to `field/helper/foreground` (default) or `field/error/foreground` (error) and the alert-circle icon to `field/error/icon`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: field-bld-2, section: building, title: "spacing and icon size come from tokens", given: "any size, the error state", when: "the field is rendered", then: "the label row and the message row are `spacing/stack/xs` apart, the label and its asterisk and the icon and the message text are `spacing/inline/xs` apart, and the icon is `size/icon/sm`", source: "tokens · 05 F3", testable: true, stories: ["Medium", "Error"] }
@@ -39,7 +39,7 @@ criteria:
   - { id: field-a11y-9, section: accessibility, title: "zero axe violations", given: "every story, in light and dark", when: "axe runs", then: "there are no violations", source: "axe", testable: true, stories: ["Overview"] }
   - { id: field-a11y-10, section: accessibility, title: "no motion", given: "`prefers-reduced-motion` set or not", when: "the field is rendered", then: "the field defines no transition, animation or transform, so there is nothing to reduce", source: "a11y.reducedMotion · SC 2.3.3", testable: true, stories: ["Overview"], wcag: ["2.3.3"] }
   - { id: field-a11y-11, section: accessibility, title: "adds no hit area", given: "any size, any device", when: "the field is rendered", then: "the field adds no minimum height, extender or padding: the control's own target size applies", source: "a11y.targetSize · SC 2.5.8", testable: true, stories: ["Medium"], wcag: ["2.5.8"] }
-  - { id: field-a11y-12, section: accessibility, title: "the field announces nothing itself", given: "`invalid` becomes true", when: "the field is rendered", then: "the field has no role and no live region, so a newly shown error is not announced by it: the form validates on submit and moves focus to the first invalid field or an error summary", source: "a11y.states · SC 4.1.3", testable: true, stories: ["Error"], wcag: ["4.1.3"] }
+  - { id: field-a11y-12, section: accessibility, title: "the field announces nothing itself", given: "`invalid` becomes true", when: "the field is rendered", then: "the field has no role and, unless `counter` is set, no live region (the counter's announces the count, never an error), so a newly shown error is not announced by it: the form validates on submit and moves focus to the first invalid field or an error summary", source: "a11y.states · SC 4.1.3", testable: true, stories: ["Error"], wcag: ["4.1.3"] }
   - { id: field-a11y-13, section: accessibility, title: "one named node, and nothing invalid before a failed submit", given: "a required field with an empty select, on load and after touching it", when: "the accessibility tree is read", then: "exactly one node is named by the label and described by the message, the select, and none is exposed as invalid; once the form sets `invalid` that one node is invalid with the error as its description", source: "behavior[1] · behavior[3] · a11y.states · SC 4.1.2 · SC 3.3.1", testable: false, manual: "Read the full accessibility tree in Chromium, from the field host down (verify-field-browser.mjs does): one named node carrying the label and the message, and no node invalid before the form sets invalid. Then VoiceOver in Chrome and in Safari on Required: the select is announced once, with its label, the helper text and \"required\", and not a second time as a group, and not as \"invalid data\" before the failed submit.", stories: ["Required", "Form Submit"], wcag: ["4.1.2", "3.3.1"] }
   - { id: field-cnt-1, section: content, title: "long label and message wrap", given: "a long label and a long message in a narrow container", when: "the field is rendered", then: "both wrap inside the container and nothing overflows it", source: "content.note · 07 C-a", testable: false, manual: "Edit label and message in the Playground story to a long sentence with the canvas narrowed: both wrap. verify-field-browser.mjs checks a 70-character unbreakable word at 200 px.", stories: ["Overview"] }
   - { id: field-cnt-2, section: content, title: "editorial rules", given: "label, helper and error text written for a form", when: "the field is rendered", then: "the label names the data in sentence case with no trailing colon, the helper is a format hint written before anything goes wrong, and the error says what is wrong and what to do", source: "content.note", testable: false, manual: "Editorial review of the strings in the stories and in the product: \"Country\" not \"Select your country\"; \"Choose a country\" not \"Invalid input\"; required is the asterisk plus one \"* Required\" legend per form.", stories: ["Overview"] }
@@ -52,6 +52,13 @@ criteria:
   - { id: field-cmp-6, section: composition, title: "works with any control, not only ds-select", given: "a native `<input>` in the slot", when: "the field is rendered", then: "the label becomes its accessible name, the message its description, and `aria-required` and `size` are forwarded the same way", source: "flags[control-agnostic]", testable: true, stories: ["Playground"] }
   - { id: field-cmp-7, section: composition, title: "a real ds-select inside the field", given: "a `ds-select` in the slot", when: "the field is rendered", then: "the select's accessible name is the label, its description is the message, it is marked required and exposes invalid while the field is, and an empty required one blocks its form", source: "behavior[1] · a11y.states", testable: false, manual: "Storybook › Playground, Required and Error: with VoiceOver or NVDA the select is announced with its label, \"required\" and, in the error state, \"invalid\" and the message. verify-field-browser.mjs asserts the same accessibility tree and the form blocking in Chromium.", stories: ["Playground", "Error", "Required"], wcag: ["1.3.1", "3.3.1", "4.1.2"] }
   - { id: field-cmp-8, section: composition, title: "the control's host gets no ARIA attribute from the field", given: "a `ds-select` in the field", when: "the field has wired it", then: "its host has no `aria-label`, `aria-description` or `aria-required` attribute, so it is not a second named node beside the native select", source: "slots[default] · behavior[1] · flags[shadow-wiring]", testable: true, stories: ["Playground"] }
+  - { id: field-int-15, section: interaction, title: "the counter shows n / max", given: "`counter` is set and the slotted control has `maxlength` = 200", when: "the control holds 14 characters", then: "the field shows `14 / 200` at the end of the message row in `field/counter/foreground` with tabular figures; with no `maxlength` it shows the length alone; without `counter` it shows nothing", source: "props[counter] · behavior[counter]", testable: true, stories: ["With Counter"] }
+  - { id: field-int-16, section: interaction, title: "over the limit the field is in Error", given: "`counter` is set, `maxlength` = 60 and the text is 74 characters", when: "the field is rendered", then: "the counter takes `field/counter/over`, the message row is the error line with the alert icon and says \"Shorten by 14 characters\", and the control is invalid; deleting the excess clears all three", source: "stateModel.precedence[counter AND over the limit]", testable: true, stories: ["With Counter"], wcag: ["1.4.1", "3.3.1"] }
+  - { id: field-int-17, section: interaction, title: "the form's own error wins over the counter's", given: "the text is over the limit and the form sets `invalid` and `message`", when: "the field is rendered", then: "the form's message is shown, not \"Shorten by n characters\"", source: "stateModel.precedence[invalid]", testable: true, stories: ["With Counter"] }
+  - { id: field-a11y-14, section: accessibility, title: "the count is announced at thresholds, never per keystroke", given: "`counter` is set and `maxlength` = 200", when: "the user types from 0 to 201 characters", then: "a polite live region says \"20 characters left\" once at 20 left, \"No characters left\" at 0 and \"1 character over the limit\" over it, each after typing pauses; ordinary keystrokes announce nothing", source: "behavior[counter] · SC 4.1.3", testable: true, stories: ["With Counter"], wcag: ["4.1.3"] }
+  - { id: field-a11y-15, section: accessibility, title: "the count is part of the control's description", given: "`counter` is set", when: "the field wires the control", then: "the control's description is the message followed by \"n of max characters\", and the visible count is hidden from assistive technology so it is not read twice", source: "a11y.states · behavior[counter]", testable: true, stories: ["With Counter"], wcag: ["1.3.1"] }
+  - { id: field-int-18, section: interaction, title: "the counter follows a value or limit set from code", given: "`counter` is set and the control is a Lit element", when: "the control's `value` or `maxlength` is set from code (a form reset, a controlled value, a new limit) with no input event", then: "the count, the over-limit error, the invalid control and the control's description follow it at once, and a control that is replaced is followed instead", source: "behavior[counter] · field-qa-18", testable: true, stories: ["With Counter"], wcag: ["4.1.2", "3.3.1"] }
+  - { id: field-rsp-2, section: responsive, title: "the live region never widens the page", given: "`counter` is set at a 320 px viewport and the field is not at the left edge", when: "an announcement is made", then: "the page does not scroll sideways: the live region is bounded to the field", source: "behavior[counter] · field-qa-19 · SC 1.4.10", testable: true, stories: ["With Counter"], wcag: ["1.4.10"] }
 ---
 
 ### field-bld-1 — label, marker, helper, error and icon colours come from tokens
@@ -326,7 +333,7 @@ Then the field adds no minimum height, extender or padding: the control's own ta
 ### field-a11y-12 — the field announces nothing itself
 Given `invalid` becomes true
 When the field is rendered
-Then the field has no role and no live region, so a newly shown error is not announced by it: the form validates on submit and moves focus to the first invalid field or an error summary
+Then the field has no role and, unless `counter` is set, no live region (the counter's announces the count, never an error), so a newly shown error is not announced by it: the form validates on submit and moves focus to the first invalid field or an error summary
 - source: a11y.states · SC 4.1.3
 - testable: true
 - stories: [Error]
@@ -431,3 +438,64 @@ Then its host has no `aria-label`, `aria-description` or `aria-required` attribu
 - source: slots[default] · behavior[1] · flags[shadow-wiring]
 - testable: true
 - stories: [Playground]
+
+### field-int-15 — the counter shows n / max
+Given `counter` is set and the slotted control has `maxlength` = 200
+When the control holds 14 characters
+Then the field shows `14 / 200` at the end of the message row in `field/counter/foreground` with tabular figures; with no `maxlength` it shows the length alone; without `counter` it shows nothing
+- source: props[counter] · behavior[counter]
+- testable: true
+- stories: [With Counter]
+
+### field-int-16 — over the limit the field is in Error
+Given `counter` is set, `maxlength` = 60 and the text is 74 characters
+When the field is rendered
+Then the counter takes `field/counter/over`, the message row is the error line with the alert icon and says "Shorten by 14 characters", and the control is invalid; deleting the excess clears all three
+- source: stateModel.precedence[counter AND over the limit]
+- testable: true
+- stories: [With Counter]
+- wcag: 1.4.1, 3.3.1
+
+### field-int-17 — the form's own error wins over the counter's
+Given the text is over the limit and the form sets `invalid` and `message`
+When the field is rendered
+Then the form's message is shown, not "Shorten by n characters"
+- source: stateModel.precedence[invalid]
+- testable: true
+- stories: [With Counter]
+
+### field-a11y-14 — the count is announced at thresholds, never per keystroke
+Given `counter` is set and `maxlength` = 200
+When the user types from 0 to 201 characters
+Then a polite live region says "20 characters left" once at 20 left, "No characters left" at 0 and "1 character over the limit" over it, each after typing pauses; ordinary keystrokes announce nothing
+- source: behavior[counter] · SC 4.1.3
+- testable: true
+- stories: [With Counter]
+- wcag: 4.1.3
+
+### field-a11y-15 — the count is part of the control's description
+Given `counter` is set
+When the field wires the control
+Then the control's description is the message followed by "n of max characters", and the visible count is hidden from assistive technology so it is not read twice
+- source: a11y.states · behavior[counter]
+- testable: true
+- stories: [With Counter]
+- wcag: 1.3.1
+
+### field-int-18 — the counter follows a value or limit set from code
+Given `counter` is set and the control is a Lit element
+When the control's `value` or `maxlength` is set from code (a form reset, a controlled value, a new limit) with no input event
+Then the count, the over-limit error, the invalid control and the control's description follow it at once, and a control that is replaced is followed instead
+- source: behavior[counter] · field-qa-18
+- testable: true
+- stories: [With Counter]
+- wcag: 4.1.2, 3.3.1
+
+### field-rsp-2 — the live region never widens the page
+Given `counter` is set at a 320 px viewport and the field is not at the left edge
+When an announcement is made
+Then the page does not scroll sideways: the live region is bounded to the field
+- source: behavior[counter] · field-qa-19 · SC 1.4.10
+- testable: true
+- stories: [With Counter]
+- wcag: 1.4.10

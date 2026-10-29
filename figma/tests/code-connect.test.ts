@@ -68,11 +68,18 @@ const expectations: Record<string, Expectation> = {
     },
     swaps: {},
   },
+  Textarea: {
+    variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover/focus are CSS states, disabled/read-only/invalid are booleans (textarea.spec.json stateModel)',
+      'Has value': 'Figma-only documentation axis: code derives it from `value` (textarea.spec.json stateModel.booleans[has-value])',
+    },
+    swaps: {},
+  },
   Field: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
     deliberatelyUnmapped: {
-      Counter: 'designed in Figma 2026-10-27 for Textarea; ds-field has no counter yet (the Textarea batch builds it)',
-      Count: 'text of the Counter above; same reason',
+      Count: 'the sample text of the Counter drawing: code computes the count from the control\'s value length (field.spec.json props[count])',
       Group: 'designed in Figma 2026-10-27 (fieldset and legend mode); ds-field has no group mode yet (built with Checkbox and Radio)',
     },
     swaps: {},
@@ -157,10 +164,27 @@ function behaviour(reg: Registry): string[] {
     }
     if (/full-?width|fullWidth/i.test(input({}))) failures.push(`Input must not carry a width prop (the control fills its container):\n${input({})}`);
 
+    // Textarea: Text is the placeholder and Size follows N8a. State and Has value never reach the snippet, and no width
+    // or rows prop is invented (the height comes from `rows`, a code-only prop).
+    const textarea = (values: Record<string, unknown>) =>
+      evaluate('Textarea', reg, { Text: 'Leave it at the front desk', Size: 'Medium', State: 'Default', 'Has value': 'false', ...values } as never).example;
+    if (!textarea({}).includes('placeholder="Leave it at the front desk"')) failures.push(`Textarea's Text is not passed through as the placeholder prop:\n${textarea({})}`);
+    for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md', Large: 'lg' })) {
+      if (!textarea({ Size: size }).includes(`size="${code}"`)) failures.push(`Textarea Size=${size} rendered:\n${textarea({ Size: size })}`);
+    }
+    if (/\b(readonly|disabled|invalid|value|rows)\b/.test(textarea({ State: 'Error', 'Has value': 'true' }))) failures.push(`Textarea must not carry State or Has value into the snippet:\n${textarea({ State: 'Error', 'Has value': 'true' })}`);
+    for (const out of [textarea({}), textarea({ Size: 'Large' })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Textarea)\s([^>]*?)\/?>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Field: Label and Message are the label and message props, State=Error is the bare `invalid`, Show message is
     // written only when it is off, and no control is named (the slotted control is not a Figma property).
     const field = (values: Record<string, unknown>) =>
-      evaluate('Field', reg, { Label: 'Country', Message: 'Choose where we ship', Required: false, 'Show message': true, Size: 'Medium', State: 'Default', ...values } as never).example;
+      evaluate('Field', reg, { Label: 'Country', Message: 'Choose where we ship', Required: false, 'Show message': true, Counter: false, Size: 'Medium', State: 'Default', ...values } as never).example;
     if (!field({}).includes('label="Country"') || !field({}).includes('message="Choose where we ship"')) failures.push(`Field's Label and Message are not passed through as props:\n${field({})}`);
     for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md', Large: 'lg' })) {
       if (!field({ Size: size }).includes(`size="${code}"`)) failures.push(`Field Size=${size} rendered:\n${field({ Size: size })}`);
@@ -170,6 +194,8 @@ function behaviour(reg: Registry): string[] {
     if (field({}).includes('showMessage') || !field({ 'Show message': false }).includes('showMessage={false}') || field({ 'Show message': false }).includes('message=')) {
       failures.push(`Field's showMessage must be written only when Show message is off, and the message dropped with it:\n${field({})}\n${field({ 'Show message': false })}`);
     }
+    if (!/\scounter[\s>]/.test(field({ Counter: true })) || /counter/.test(field({}))) failures.push(`Field's counter must be the bare attribute, written only when Counter is on:\n${field({})}\n${field({ Counter: true })}`);
+    if (/count[=\s]/.test(field({ Counter: true }))) failures.push(`Field must not carry the Figma-only Count sample text:\n${field({ Counter: true })}`);
     if (/<(Select|Input|Checkbox)\b/.test(field({}))) failures.push(`Field must not name its control:\n${field({})}`);
     for (const out of [field({}), field({ State: 'Error', Required: true }), field({ 'Show message': false })]) {
       for (const [, tag, attributes] of out.matchAll(/<(Field)\s([^>]*?)>/g)) {

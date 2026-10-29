@@ -56,6 +56,15 @@
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled", "Error", "Read-only"] },
         { "name": "Has value", "figmaKey": "Has value", "type": "VARIANT", "default": "false", "options": ["false", "true"] }
       ]
+    },
+    "Textarea": {
+      "node": "303:2284",
+      "properties": [
+        { "name": "Text", "figmaKey": "Text#214:0", "type": "TEXT", "default": "Placeholder" },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small", "Large"] },
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled", "Error", "Read-only"] },
+        { "name": "Has value", "figmaKey": "Has value", "type": "VARIANT", "default": "false", "options": ["false", "true"] }
+      ]
     }
   }
 }
