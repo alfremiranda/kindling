@@ -1,5 +1,13 @@
 # @ds/motion
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [8bc25da]
+- Updated dependencies [afb576c]
+  - @ds/tokens@0.4.0
+
 ## 0.2.1
 
 ### Patch Changes
