@@ -20,7 +20,14 @@ function valueMissingMessage(): string {
 }
 
 /** A length attribute is a number only when it is written as one: `maxlength=""` is no limit, as it is natively (not 0). */
-const lengthAttribute = { fromAttribute: (value: string | null): number | null => (value === null || value.trim() === '' ? null : Number(value)) };
+// The browser's rules for parsing a non-negative integer: leading digits count, anything after them is ignored ("5abc" is 5,
+// "3.7" is 3, "1e1" is 1), and no digits or a minus sign is no limit.
+const lengthAttribute = {
+  fromAttribute: (value: string | null): number | null => {
+    const digits = value === null ? null : /^[\t\n\f\r ]*\+?(\d+)/.exec(value);
+    return digits ? Number(digits[1]) : null;
+  },
+};
 
 /**
  * `<ds-textarea>` — the styled native multi-line text input. Renders the control only: the visible label, helper text,
@@ -331,6 +338,16 @@ export class DsTextarea extends LitElement {
     return this.internals.reportValidity();
   }
 
+  /**
+   * Focuses the native textarea itself. Through `delegatesFocus` alone, Chromium selects all the text on a script or label
+   * focus; a native control keeps its caret and selection, and so does this one (input-qa-21).
+   */
+  override focus(options?: FocusOptions): void {
+    const control = this.control;
+    if (control) control.focus(options);
+    else super.focus(options);
+  }
+
   /** Selects the text, as a native textarea's `select()` does. */
   select(): void {
     this.control?.select();
@@ -413,10 +430,10 @@ export class DsTextarea extends LitElement {
     this.hasError = true;
   }
 
-  /** The limit when it is a whole number of at least 0; anything else (empty, negative, NaN) means no limit, as it does natively. */
+  /** The limit when it is a number of at least 0, cut to a whole number as the native property does; anything else (empty, negative, NaN) means no limit. */
   private get limit(): number | null {
     const max = this.maxlength;
-    return typeof max === 'number' && Number.isInteger(max) && max >= 0 ? max : null;
+    return typeof max === 'number' && Number.isFinite(max) && max >= 0 ? Math.trunc(max) : null;
   }
 
   formResetCallback(): void {

@@ -463,6 +463,34 @@ await page.keyboard.type('abc');
 const lim = await page.evaluate(() => ({ empty: document.getElementById('e').checkValidity(), neg: document.getElementById('n').checkValidity() }));
 check('maxlength="" and maxlength="-1" are no limit, as they are natively', lim.empty && lim.neg, JSON.stringify(lim));
 
+// input-qa-21 / -22: focus() and a label click keep the caret as a native input does; maxlength is read like the browser reads it.
+await fixture('<ds-field id="f" label="Name"><ds-input id="a"></ds-input></ds-field><input id="nat" aria-label="native">');
+await page.evaluate(() => document.getElementById('a').shadowRoot.querySelector('input').focus());
+await page.keyboard.type('ab');
+await page.evaluate(() => document.getElementById('a').blur());
+await page.evaluate(() => document.getElementById('a').focus());
+const caretHost = await page.evaluate(() => { const i = document.getElementById('a').shadowRoot.querySelector('input'); return [i.selectionStart, i.selectionEnd]; });
+await page.evaluate(() => document.getElementById('a').blur());
+await page.evaluate(() => document.getElementById('f').shadowRoot.querySelector('label').click());
+const caretLabel = await page.evaluate(() => { const i = document.getElementById('a').shadowRoot.querySelector('input'); return [i.selectionStart, i.selectionEnd, document.getElementById('a').shadowRoot.activeElement === i]; });
+await page.focus('#nat');
+await page.keyboard.type('ab');
+await page.evaluate(() => document.getElementById('nat').blur());
+await page.evaluate(() => document.getElementById('nat').focus());
+const caretNative = await page.evaluate(() => { const i = document.getElementById('nat'); return [i.selectionStart, i.selectionEnd]; });
+check('script focus() and a label click leave the caret where it was (no select-all), exactly as a native input does', caretHost.join() === '2,2' && caretLabel.join() === '2,2,true' && caretNative.join() === '2,2', JSON.stringify({ caretHost, caretLabel, caretNative }));
+await fixture('<ds-input id="a" ariaLabel="a" maxlength="5abc"></ds-input><ds-input id="b" ariaLabel="b" maxlength="3.7"></ds-input><input id="na" maxlength="5abc"><input id="nb" maxlength="3.7">');
+for (const id of ['a', 'b']) {
+  await page.evaluate((id) => document.getElementById(id).shadowRoot.querySelector('input').focus(), id);
+  await page.keyboard.type('abcdefg');
+}
+await page.focus('#na');
+await page.keyboard.type('abcdefg');
+await page.focus('#nb');
+await page.keyboard.type('abcdefg');
+const lens = await page.evaluate(() => ({ a: document.getElementById('a').value.length, b: document.getElementById('b').value.length, aTooLong: document.getElementById('a').validity.tooLong, bTooLong: document.getElementById('b').validity.tooLong, nativeA: document.getElementById('na').maxLength, nativeB: document.getElementById('nb').maxLength }));
+check('maxlength "5abc" is 5 and "3.7" is 3, the way a native input reads them (the text is too long, not cut)', lens.nativeA === 5 && lens.nativeB === 3 && lens.aTooLong && lens.bTooLong && lens.a === 7 && lens.b === 7, JSON.stringify(lens));
+
 check('no console or page errors during the whole run', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
 await browser.close();

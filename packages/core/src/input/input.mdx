@@ -94,7 +94,8 @@ import { Input } from '@ds/react';
   <code>inputmode</code> picks the on-screen keyboard when <code>type</code> does not. <code>maxlength</code> is different: it is
   <em>not</em> given to the native input, because typing past the limit is allowed. The text is kept, the form value is the whole
   text, the validity is <code>tooLong</code>, and <code>ds-field</code> with <code>counter</code> shows <code>n / max</code> and the
-  error. A standalone input shows its own error border once touched.
+  error. A standalone input shows its own error border once touched. The limit is read as the browser reads it: the leading
+  digits count (<code>"5abc"</code> is 5, <code>"3.7"</code> is 3), and no digits, or a minus sign, is no limit.
 </ds-doc-section>
 
 <ds-doc-section id="icons" heading="Leading icon and clear button">

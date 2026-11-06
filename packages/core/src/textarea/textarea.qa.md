@@ -1,11 +1,11 @@
 ---
 component: textarea
 specVersion: 0.2.0
-run: "2026-10-29T00:40:00Z"
+run: "2026-11-06T15:34:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 844/844
+  tests: 772/772
   axe: 0
   contrast: pass
   tokens: pass
@@ -62,6 +62,13 @@ artifacts:
   - artifacts/visual-r3-rows-light-320.png
   - artifacts/visual-r3-rows-dark-320.png
   - artifacts/visual-summary-run2.json
+  - artifacts/browser-battery-textarea-run4.txt
+  - artifacts/story-runtime-run4.txt
+  - artifacts/qa-behaviour-run4.txt
+  - artifacts/ax-tree-all-stories-run4.json
+  - artifacts/keyboard-focus-paths-run4.txt
+  - artifacts/reflow-320-run4.txt
+  - artifacts/verify-visual-run4.txt
 findings:
   - id: textarea-qa-2
     type: improvement
@@ -70,10 +77,108 @@ findings:
     where: { story: With Counter, mode: light, device: desktop }
     observed: "Unchanged from run 1 and left for the designer on purpose. When the text is longer than the rows allow (With Counter, second field, 120 characters in 3 rows), the fourth line shows through the bottom padding and is sliced by the border: artifacts/visual-r2-with-counter-dark-320.png and visual-r2-with-counter-light-zoom200.png show the top of 'is friendly.' under the third line. It is the browser's native scroll area, so it reads as clipped text, but it is also a hint that more text follows."
     expected: "No expectation in the spec; the designer's call. Figma 05 draws only the resting box."
-    fix: "Leave as is, or decide it in review. No code change proposed unless the designer wants one."
+    fix: "Accepted by the designer as native scroll behaviour on 2026-11-04 (bus ruling, Textarea 10-29 item 3). No change. Kept here only so the history reads."
+  - id: textarea-qa-4
+    type: improvement
+    category: ux
+    source: "judgement (textarea-log-7: attributes are read like the browser)"
+    where: { story: With Counter, file: "packages/core/src/textarea/ds-textarea.ts:25" }
+    observed: "The length parsing matches a native textarea for 19 of 23 attribute values (artifacts/qa-behaviour-run4.txt) and for every realistic one (5, ' 5', +5, 5abc, 3.7, 1e1, 0, 00, 007, 1,5, '\\n7', and no limit for '', ' ', -1, abc, .5, a non-ASCII digit). It differs at the edges: maxlength='-0' native 0, ds no limit; maxlength / minlength of 2147483648, 4294967296 and 99999999999999999999 native no limit (-1), ds keeps the number and a ds-field counter would read 'n / 2147483648'. From code: maxlength = -0.5 native 0, ds no limit (the sign test runs before Math.trunc); a numeric string ('5') or '5abc' set as a property is no limit in ds (typeof check) where native converts it."
+    expected: "textarea-log-7 says the attribute is read like the browser reads a non-negative integer; Cowork ruling input-qa-22."
+    fix: "Optional. Treat a parsed value above 2147483647 as no limit, accept '-0' as 0 (the spec's parser returns -0, not an error), and truncate before the >= 0 test. None of it has a practical effect on a limit a person types; say 'accepted' in the next ruling if the designer prefers to leave it."
+  - id: textarea-qa-5
+    type: improvement
+    category: a11y
+    source: "judgement (WCAG 2.4.3 Focus Order, focus management by script)"
+    where: { story: Playground, file: "packages/core/src/textarea/ds-textarea.ts:341" }
+    observed: "focus() before the first render does nothing. A ds-textarea created, appended and focused in the same task is not focused (document.activeElement is not the host), while a native textarea in the same position is. The override falls back to super.focus() when this.control is null, and the shadow root is still empty. Not a regression: the same call also did nothing before textarea-log-7. It would matter to a framework that focuses in a layout effect or in connectedCallback."
+    expected: "A native textarea is focusable as soon as it is connected."
+    repro: "const t = document.createElement('ds-textarea'); document.body.append(t); t.focus(); document.activeElement === t  // false; with a native textarea true"
+    fix: "Optional. When there is no control yet, `this.updateComplete.then(() => this.control?.focus(options))`, or document that focus() needs the element to have rendered."
 ---
 
 # Textarea · QA
+
+## Run 4 (trigger: change) · verdict pass-with-improvements
+
+Run on the uncommitted working tree on top of fc4d876, 2026-11-06, Chromium 153 through Playwright, against `apps/storybook/storybook-static` (index.json newer than `ds-textarea.ts`, `ds-field.ts` and the stories) served by me on http://127.0.0.1:6103; I did not rebuild Storybook and did not touch any other port or process. No sound or screen takeover (no VoiceOver was started). Change under test: textarea-log-7 (`focus()` forwards to the native textarea; `maxlength` / `minlength` read like the browser; the Field counter reads the limit the same way).
+
+**Verdict: pass-with-improvements.** The change does what it says. Script focus, a ds-field label click and Tab all keep the caret and a partial selection exactly as a native textarea does; Enter still adds a line and never submits; the length table agrees with a native textarea for every value a person would write, and the Field counter, the control's limit and `validity.tooLong` agree for every attribute form. No earlier finding regressed. Two minor improvements are new (textarea-qa-4, textarea-qa-5); textarea-qa-2 was accepted by the designer on 2026-11-04.
+
+| # | Layer | Result |
+|---|---|---|
+| 1 | Static | pass (Figma 08 block not re-read, as instructed) |
+| 2 | Accessibility tree and behaviour | pass |
+| 3 | Visual matrix, zoom and reflow | pass |
+| 4 | Screen reader, real VoiceOver | not run (parked: ruling A4) |
+| 5 | Live site smoke | not run (not deployed: the build is uncommitted) |
+
+### The focus() change (artifacts/qa-behaviour-run4.txt)
+
+Compared against a native `<textarea>` in the same page, with a value set and the caret placed after the render settled:
+
+- `host.focus()`: caret [2,2] stays [2,2]; a 1..4 selection stays 1..4 (native identical). The host is `document.activeElement`, the inner textarea the shadow `activeElement`, `focus` and `focusin` fire once each on the host, `:focus-visible` matches native.
+- ds-field label click (script `click()` and a real mouse click): control focused, caret [2,2], no select-all. Tab in from a button: caret [2,2], same as native. A mouse click inside puts a caret (no select-all).
+- Disabled: `focus()` focuses it (R8), `aria-disabled="true"`, native `disabled` absent, caret kept, typing blocked. Read-only: focus works, caret kept, typing blocked.
+- Scroll and grip: `focus({ preventScroll: true })` does not scroll the page; plain `focus()` scrolls an off-screen ds-textarea into view, same distance as native (1243 px); the textarea's own `scrollTop` (200) is untouched by focus when the caret is in view; a resized box (200 px) keeps its height and `resize: vertical`.
+- C9: after `host.focus()`, typing "ab", Enter, "cd" gives "ab\ncd" and the form's submit fires 0 times; Ctrl+Enter does not submit either.
+- Not covered by native behaviour: see textarea-qa-5 (focus before the first render).
+
+### Length parsing against a native textarea (23 attribute values)
+
+Agrees with native for: '', ' ', 5, ' 5', +5, 5abc, 3.7, 1e1, 0, 00, 007, -1, abc, .5, 0.9, 1,5, a non-ASCII digit, '\n7', '7\n'. Differs for '-0' and for values above 2147483647 (textarea-qa-4). `validity.tooLong` follows the parsed limit for 5abc, 3.7, +5, abc, -1, '', 0, 1e1 (at and one over the limit). `minlength` 3.7, 3abc, +3 with real typing: "ab" is `tooShort`, "abc" is not, same as native. Properties from code: 3.7, 3, 0.9 are limits of 3, 3, 0 (the counter reads "4 / 3", "4 / 3", "4 / 0"); -1, NaN, Infinity, null are no limit; see textarea-qa-4 for -0.5 and numeric strings.
+
+### Field counter after the change
+
+ds-field with `counter` and a value of 6 characters: `maxlength` 5abc reads "6 / 5", 3.7 reads "6 / 3", +4 reads "6 / 4", each with `tooLong` true, the control `aria-invalid`, the message "Shorten by n character(s)" and the description "... 6 of 5 characters"; abc, -1 and '' read a bare "6" with no limit and no error. The counter, the control's `maxlength` and `validity.tooLong` always agree.
+
+### 1. Static: pass
+
+- `bun run typecheck -- --force` 14/14. `turbo run build --force --filter='!@ds/storybook'` 6/6 (Storybook not rebuilt). Tests by hand, not through the root script: core vitest 642/642 (textarea 91), figma 36/36, theme 55/55, docs-kit 24/24, motion 15/15; total 772/772 in the front matter. `test-storybook` and the storybook package's `test` script were not run (told not to; no server on 6007).
+- Browser battery `verify-textarea-browser.mjs` 73/73 (artifacts/browser-battery-textarea-run4.txt), including the new caret check (`tCaretHost [2,2]`, `tCaretLabel [2,2,true]`, `tCaretNative [2,2]`). `verify-story-runtime.mjs` 98 entries, 0 failures.
+- Schemas: spec, AC front matter, this report and the CHANGELOG entries validated (see the run line in the mini-log entry).
+- Spec vs Figma: not re-read (as instructed; no Figma tool in this agent). `textarea.spec.json` is at 0.2.0 and was not re-stamped (textarea-log-7); the Input and Field 08 blocks are 0.3.0. Not drift in code, but the Textarea 08 block has not been read since 2026-10-28.
+
+### 2. Accessibility tree and behaviour: pass
+
+- Full tree from the story root down, all 14 stories (artifacts/ax-tree-all-stories-run4.json): exactly one focusable named textbox per ds-textarea (1; 4 in Rows; 2 in In A Field and With Counter; 33 in Overview), none unnamed, no ancestor repeats a name or description, no `aria-*` or `role` on any host, `aria-invalid` only where the story sets it (Error 1, In A Field 1, With Counter 1, Overview 6).
+- Keyboard, every story (artifacts/keyboard-focus-paths-run4.txt): Tab enters, the next Tab leaves (to the next textarea in Rows, In A Field, With Counter, Overview, with the four disabled cells reached and marked `aria-disabled`; otherwise to the body); typing, Enter (adds a line) and no tab character in every editable first stop; Disabled and Read Only stay focusable. Keys in `a11y.keyboard` (Tab, printable characters, Enter) all pressed.
+- axe: the battery runs 14 stories × light and dark, 0 violations.
+
+### 3. Visual matrix, zoom and reflow: pass
+
+- `verify-visual.mjs textarea` 9/9 clear (artifacts/verify-visual-run4.txt), the six Overview PNGs overwritten with this run's. I looked at overview-dark-desktop, overview-light-tablet, playground-zoom200 and playground-320: 11 captioned cells per size, focus ring with its gap not cut off, red error border (soft pink in dark), flat grey disabled, lighter read-only fill without a grip, label and box intact at 200 % and 320 px, nothing clipped or overlapping.
+- 320 px, all 14 stories (artifacts/reflow-320-run4.txt): no sideways scroll, no control outside the viewport.
+- Reduced motion: covered by verify-visual (no running animation) and the battery (border transition `0s`, `0.12s` without the preference).
+- Anti-"AI look": 0 hits.
+
+### 4. Screen reader: not run (parked: ruling A4)
+
+No VoiceOver, no `npx @guidepup/setup`, no macOS setting touched. NVDA and Firefox: not run (platform).
+
+### 5. Live site smoke: not run (not deployed)
+
+The change is uncommitted. Chrome tools were not used.
+
+## Findings (open)
+
+- **textarea-qa-4 · improvement · ux.** Edge cases of the length parsing differ from native: '-0', values above 2147483647, -0.5 and numeric strings from code. No practical effect.
+- **textarea-qa-5 · improvement · a11y.** `focus()` before the first render does nothing (native focuses at once). Not a regression.
+
+Closed or accepted: textarea-qa-1, textarea-qa-3 (fixed, earlier runs); textarea-qa-2 (accepted by the designer, 2026-11-04).
+
+## Needs a human
+
+- `visual-matrix`: glance at the regenerated Overview PNGs (unchanged in look; the matrix was accepted on 2026-11-04).
+- `screen-reader`: parked (A4).
+- Say whether textarea-qa-4 and -5 are fixed or accepted.
+
+## What I did not check
+
+The Figma `08 · Spec` block; the React wrapper at runtime; VoiceOver, NVDA, Firefox; Safari and WebKit; the deployed site; forced-colors mode; IME input; `test-storybook` (told not to run it).
+
+---
+
 
 ## Run 3 (trigger: change) · verdict pass-with-improvements
 

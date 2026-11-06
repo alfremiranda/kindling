@@ -9,10 +9,10 @@
     "fileKey": "llucUVF9uhsKKOhCMVuSpx",
     "node": "294:1822",
     "frame": "300:1854",
-    "version": "0.1.0",
-    "readAt": "2026-10-28T23:17:44Z"
+    "version": "0.3.0",
+    "readAt": "2026-11-06T15:12:53Z"
   },
-  "specVersion": "0.2.0",
+  "specVersion": "0.3.0",
   "status": "in-review",
   "description": "Single-line text input: native <input> with an optional leading icon and a clear button. Label, helper text, error message and required marker belong to ds-field.",
   "props": [

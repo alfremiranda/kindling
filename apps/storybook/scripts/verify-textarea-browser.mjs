@@ -383,6 +383,23 @@ for (const theme of ['light', 'dark']) {
   check(`axe: zero violations on every Textarea story (${STORIES.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
 }
 
+// textarea twin of input-qa-21: focus() keeps the caret as a native textarea does.
+await fixture('<ds-field id="f" label="Note"><ds-textarea id="a"></ds-textarea></ds-field><textarea id="nat" aria-label="native"></textarea>');
+await page.evaluate(() => document.getElementById('a').shadowRoot.querySelector('textarea').focus());
+await page.keyboard.type('ab');
+await page.evaluate(() => document.getElementById('a').blur());
+await page.evaluate(() => document.getElementById('a').focus());
+const tCaretHost = await page.evaluate(() => { const i = document.getElementById('a').shadowRoot.querySelector('textarea'); return [i.selectionStart, i.selectionEnd]; });
+await page.evaluate(() => document.getElementById('a').blur());
+await page.evaluate(() => document.getElementById('f').shadowRoot.querySelector('label').click());
+const tCaretLabel = await page.evaluate(() => { const i = document.getElementById('a').shadowRoot.querySelector('textarea'); return [i.selectionStart, i.selectionEnd, document.getElementById('a').shadowRoot.activeElement === i]; });
+await page.focus('#nat');
+await page.keyboard.type('ab');
+await page.evaluate(() => document.getElementById('nat').blur());
+await page.evaluate(() => document.getElementById('nat').focus());
+const tCaretNative = await page.evaluate(() => { const i = document.getElementById('nat'); return [i.selectionStart, i.selectionEnd]; });
+check('script focus() and a label click leave the caret where it was (no select-all), exactly as a native textarea does', tCaretHost.join() === '2,2' && tCaretLabel.join() === '2,2,true' && tCaretNative.join() === '2,2', JSON.stringify({ tCaretHost, tCaretLabel, tCaretNative }));
+
 check('no console or page errors during the whole run', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
 await browser.close();

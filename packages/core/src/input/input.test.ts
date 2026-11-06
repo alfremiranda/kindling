@@ -1036,12 +1036,26 @@ describe('input-constraints-hardening', () => {
     expect(el.value).toBe('ab');
     expect(writes).toBe(0);
   });
-  it.each([['', null], ['-1', -1], ['abc', NaN], ['2.5', 2.5]] as const)('maxlength=%j is no limit and never makes the text too long', async (attr, parsed) => {
+  it.each([['', null], ['-1', null], ['abc', null], ['-', null]] as const)('maxlength=%j is no limit and never makes the text too long', async (attr, parsed) => {
     const el = await mount({ maxlength: attr });
-    if (Number.isNaN(parsed)) expect(Number.isNaN(el.maxlength)).toBe(true);
-    else expect(el.maxlength).toBe(parsed);
+    expect(el.maxlength).toBe(parsed);
     await type(el, 'x'.repeat(50));
     expect(el.checkValidity()).toBe(true);
+    expect(internals(el).validity?.flags.tooLong).toBeUndefined();
+  });
+  // input-qa-22: the browser reads the leading digits and ignores the rest, so these are limits, as on a native control.
+  it.each([['2.5', 2], ['5abc', 5], ['1e1', 1], [' 7', 7], ['+3', 3]] as const)('maxlength=%j is read like the browser reads it: a limit of %j', async (attr, parsed) => {
+    const el = await mount({ maxlength: attr });
+    expect(el.maxlength).toBe(parsed);
+    await type(el, 'x'.repeat(50));
+    expect(internals(el).validity?.flags.tooLong).toBe(true);
+  });
+  it('a maxlength set from code is cut to a whole number as the native property does', async () => {
+    const el = await mount({});
+    el.maxlength = 3.7;
+    await type(el, 'abcd');
+    expect(internals(el).validity?.flags.tooLong).toBe(true);
+    await type(el, 'abc');
     expect(internals(el).validity?.flags.tooLong).toBeUndefined();
   });
   it('maxlength="0" is a real limit of zero', async () => {

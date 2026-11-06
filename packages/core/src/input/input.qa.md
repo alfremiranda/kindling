@@ -1,11 +1,11 @@
 ---
 component: input
-specVersion: 0.2.0
-run: "2026-10-29T00:15:00Z"
+specVersion: 0.3.0
+run: "2026-11-06T15:40:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 149/149
+  tests: 155/155
   axe: 0
   contrast: pass
   tokens: pass
@@ -58,6 +58,12 @@ artifacts:
   - artifacts/constraints-run6.txt
   - artifacts/ax-tree-all-stories-run6.json
   - artifacts/visual-minlength-in-field-run6.png
+  - artifacts/browser-battery-input-run7.txt
+  - artifacts/story-runtime-run7.txt
+  - artifacts/focus-and-maxlength-run7.txt
+  - artifacts/focus-paths-run7.txt
+  - artifacts/focus-click-paths-run7.txt
+  - artifacts/ax-tree-all-stories-run7.json
 findings:
   - id: input-qa-1
     type: bug
@@ -241,23 +247,105 @@ findings:
     category: ux
     source: "judgement · native parity (focus selection) · ds-input delegatesFocus"
     where: { story: In A Field, file: "packages/core/src/input/ds-input.ts" }
-    observed: "Focus that does not come from Tab selects all the text in ds-input, where a native input does not. Chromium 153 (artifacts/constraints-run6.txt): type 'ab', blur, then script focus(): native selection [2, 2], ds-input [0, 2]. A click on the label: native input [0, 0], ds-field label over a ds-input holding 'hello' [0, 5]. The same on the fifth run's build, so this is not caused by the live() change; it only showed up because my probe refocused a field and typed (the first character then replaced the text). Reach: clicking a ds-field label, or a consumer calling focus(), puts the whole value under the selection, so the next keystroke replaces it; a native label click puts the caret at the start."
+    observed: "Focus that does not come from Tab selects all the text in ds-input, where a native input does not. Chromium 153 (artifacts/constraints-run6.txt): type 'ab', blur, then script focus(): native selection [2, 2], ds-input [0, 2]. A click on the label: native input [0, 0], ds-field label over a ds-input holding 'hello' [0, 5]. The same on the fifth run's build, so this is not caused by the live() change; it only showed up because my probe refocused a field and typed (the first character then replaced the text). Reach: clicking a ds-field label, or a consumer calling focus(), puts the whole value under the selection, so the next keystroke replaces it; a native label click puts the caret at the start. Run 7: RESOLVED for focus() and a label click (ruling: match native, Cowork 2026-11-04). ds-input.ts overrides focus() to call the native input's focus(options). Chromium 153, artifacts/focus-and-maxlength-run7.txt, focus-paths-run7.txt and the battery log: type 'ab', blur, host.focus(): caret [2,2] (native [2,2]); ds-field label click after caret 2: [2,2] and the inner input holds focus (native label click [2,2]); a selection [1,3] survives blur plus host.focus() as natively; Tab in still selects all [0,5], as native; focus({preventScroll:true}) does not scroll (scrollY 0), plain focus() scrolls, as native; focus({focusVisible:true}) does not throw; focus() twice fires focus and focusin once; a disabled ds-input is still focusable and typing changes nothing (R8); read-only is focusable and unchanged; a failed submit in a required ds-field puts focus on the inner input; clear returns focus to the input (click and keys) and typing continues. The battery check was proved able to fail without the fix, see the run 7 section. A related path the override does not cover is new: input-qa-23."
     expected: "Focus by label click or focus() behaves as on a native input (08 §5 keyboard; native parity as in input-qa-2, -8, -9)."
-    fix: "Probably the way focus is delegated (host focus() into the shadow input selects all in Chromium). If it is the platform, record it in input.mdx; otherwise forward focus() to the inner input with preventScroll and restore the selection. Not for the launch path unless the designer wants label-click parity."
+    fix: "Probably the way focus is delegated (host focus() into the shadow input selects all in Chromium). If it is the platform, record it in input.mdx; otherwise forward focus() to the inner input with preventScroll and restore the selection. Not for the launch path unless the designer wants label-click parity. Run 7: resolved, see observed."
   - id: input-qa-22
     type: improvement
     severity: minor
     category: ux
     source: "judgement · native parity (maxlength parsing) · ds-input.ts lengthAttribute and limit"
     where: { file: "packages/core/src/input/ds-input.ts" }
-    observed: "The new rule (a whole number >= 0) is stricter than a native input's, which parses the leading digits of a non-negative integer. Chromium 153, native input against ds-input (artifacts/constraints-run6.txt): maxlength=\"3.7\" native maxLength 3 (typing 12 characters keeps 3), ds-input limit none (the property is 3.7, not an integer, so tooLong never fires; in the fifth run's code 5 > 3.7 was tooLong); maxlength=\"5abc\" native 5, ds-input null (no limit); maxlength=\"1e1\" native 1, ds-input 10 (Number parsing). A template writing a decimal or a unit suffix gets no limit and no counter denominator. This is the edge of the edge; empty, negative and NaN, which input-qa-19 reported, are right."
+    observed: "The new rule (a whole number >= 0) is stricter than a native input's, which parses the leading digits of a non-negative integer. Chromium 153, native input against ds-input (artifacts/constraints-run6.txt): maxlength=\"3.7\" native maxLength 3 (typing 12 characters keeps 3), ds-input limit none (the property is 3.7, not an integer, so tooLong never fires; in the fifth run's code 5 > 3.7 was tooLong); maxlength=\"5abc\" native 5, ds-input null (no limit); maxlength=\"1e1\" native 1, ds-input 10 (Number parsing). A template writing a decimal or a unit suffix gets no limit and no counter denominator. This is the edge of the edge; empty, negative and NaN, which input-qa-19 reported, are right. Run 7: RESOLVED for what was reported (ruling: match native). The converter reads leading whitespace, an optional plus sign and the leading digits. Chromium 153, 31 attribute values compared with a native input's maxLength and minLength (artifacts/focus-and-maxlength-run7.txt, B rows): '', ' ', ' 7', tab-newline-space 7, '+3', '+ 3' (none), '-1' (none), '+0', 'abc' (none), '5abc' = 5, '3.7' = 3, '.5' (none), '1e1' = 1, '0', '00', '007' = 7, '1_000' = 1, '1,000' = 1, Arabic and fullwidth digits (none), 'Infinity' (none), '0x10' = 0, '3 4' = 3, 2147483647: all MATCH the native value, and minlength also matches on the inner native input. Typing ten characters: '5abc', '3.7', '1e1', ' 7', '+3' and '0' give limits 5, 3, 1, 7, 3, 0 and tooLong true; '-1', 'abc' and '' give no limit and valid (native truncates where ds keeps the text, by design, input-int-20). In a ds-field with counter: '5abc' shows '5 / 5', '3.7' shows '5 / 3', '1e1' shows '5 / 1', '-1' and 'abc' show the bare '5', '0' shows '5 / 0'. A code-set 3.7 is cut to 3 (tooLong at 4 characters). Three residual differences at the edge of the edge are in input-qa-24."
     expected: "A limit the way the platform parses it: the leading digits, or nothing."
-    fix: "Parse with the HTML rules (parseInt of the leading digits, reject a leading minus or no digits) in the converter instead of Number(); or say in the prop's doc that only a whole number is a limit. Either way keep maxlength=\"0\" a real limit."
+    fix: "Parse with the HTML rules (parseInt of the leading digits, reject a leading minus or no digits) in the converter instead of Number(); or say in the prop's doc that only a whole number is a limit. Either way keep maxlength=\"0\" a real limit. Run 7: resolved, see observed; residue in input-qa-24."
+  - id: input-qa-23
+    type: improvement
+    category: ux
+    source: "judgement · native parity (click placement) · same root cause as input-qa-21 · ds-input.ts handleRootClick, delegatesFocus"
+    where: { story: In A Field, file: "packages/core/src/input/ds-input.ts" }
+    observed: "A click on the box outside the native input's own rectangle (the left padding, the top and bottom edge, which is also where the F28 touch extender sits) selects all the text. Chromium 153, ds-input holding 'hello', fresh page per click (artifacts/focus-click-paths-run7.txt): click 1 px and 6 px inside the box's left edge, and 1 px inside its top and bottom edge, each give selection [0,5] and focus on the inner input; the same click on a native input with a 17 px left padding gives [0,0]. Clicks inside the native rectangle are right (start [0,0], end [5,5]). The result is identical with the focus() override removed, so this path was not changed by input-log-13: the click lands on the shadow host's root div, Chromium delegates focus and selects all, and handleRootClick then calls control.focus() on an input that already has focus. Reach: a person clicking just left of the text, or just above or below it, puts the whole value under the selection and the next keystroke replaces it; the label click path (input-qa-21) is fixed, this one is not."
+    expected: "A click in the box behaves as a click in a native input's own padding: the caret goes to the nearest position and the text is not selected (native parity as in input-qa-21, ruling 'match native')."
+    repro: "Storybook › Atoms/Input › Filled, click 4 px inside the left border of the box (or the very top edge); every character of the value is highlighted. Native input in the same page: caret at the start."
+    fix: "Handle mousedown on .root (target not the input or the clear button): preventDefault, focus the native input and put the caret where the pointer is (or at the end for the extender), or give the native input the box's padding so its own rectangle covers the box. Designer's call whether this is wanted for launch."
+  - id: input-qa-24
+    type: improvement
+    category: ux
+    source: "judgement · native parity (maxlength and minlength edge values) · ds-input.ts lengthAttribute and limit"
+    where: { file: "packages/core/src/input/ds-input.ts" }
+    observed: "Three residual differences from a native input after input-qa-22, all at the extreme edge (artifacts/focus-and-maxlength-run7.txt, B rows and B4). (1) A value above the 32-bit limit: maxlength and minlength '2147483648', '4294967295', '4294967296', '99999999999' and '9999999999999999999999' are no limit on a native input (maxLength -1) and a limit on ds-input (the property reads 2147483648 ... 1e+22); in a ds-field counter that is 'n / 99999999999' where a native input has no limit; the validity is unaffected (no text can be that long). minlength '9999999999999999999999' is written to the inner input as '1e+22', which the browser reads as 1. (2) '-0': native reads 0 (a limit of zero), ds-input reads no limit. (3) A string set as a property from code (el.maxlength = '2', value 'abcd'): native maxLength coerces to 2, ds-input ignores it (typeof number only; tooLong false). Setting NaN or Infinity gives a native limit of 0 and no limit here; native throws IndexSizeError for a negative number, ds-input does not throw."
+    expected: "The browser's own reading of a non-negative integer (input-qa-22 ruling), where it matters: at least the 32-bit cut-off, so the counter does not show an impossible limit."
+    fix: "In lengthAttribute, treat a parsed value above 2147483647 as null; optionally accept '-0'. Coercing a numeric string in the property is optional. None of these is reachable by typing; fine to accept as an edge and say so in input.mdx."
+  - id: input-qa-25
+    type: improvement
+    category: ux
+    source: "judgement · native parity (focus before first render) · ds-input.ts focus()"
+    where: { file: "packages/core/src/input/ds-input.ts" }
+    observed: "focus() called in the same task as the element is connected, before its first render, does nothing: Chromium 153, document.createElement('ds-input'), append, focus(): document.activeElement is not the element, and it is still not focused after updateComplete (a native input created the same way is focused at once). The override falls back to super.focus() when the native input does not exist yet, and there is nothing to delegate to. Identical before the override (artifacts/focus-paths-run7.txt, last two lines), so this is not a regression; the autofocus attribute works (the input is focused after render). Reach: a consumer that calls focus() from a layout effect or straight after appending."
+    expected: "focus() right after insertion focuses the input, as a native input does, or the limit is documented."
+    fix: "When the native input is missing, wait for the first update and then focus it (void this.updateComplete.then(() => this.control?.focus(options))), or note in input.mdx that focus() needs the first render."
 ---
 
 # Input — QA report
 
-## This run — component-qa, 2026-10-29, trigger change, uncommitted tree on 6ed6d2e (input-log-11)
+## This run — component-qa, 2026-11-06, trigger change, uncommitted tree on fc4d876 (input-log-13)
+
+Seventh run, after `focus()` forwarding (input-qa-21), the browser's reading of `maxlength` and `minlength` (input-qa-22), the spec re-read at 0.3.0 and one new sentence in `input.mdx`. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against `storybook-static` (newer than `ds-input.ts`, and it contains the change: the battery's new checks pass) served on a port of my own (6102), stopped at the end. I did not run the root `bun run test` or the Storybook `test` script and did not rebuild Storybook; the Input unit file ran on its own. No speech, no VoiceOver, no macOS setting touched.
+
+**Verdict: pass-with-improvements.** input-qa-21 and input-qa-22 are **resolved** with measurements against a native input (see the findings). No regression found in keyboard behaviour, clear, disabled and read-only focus, the Field submit path or the matrix. Three new minor improvements, none a regression: input-qa-23 (a click on the box's padding or edge still selects all text; the label and `focus()` paths are fixed, this one is not), input-qa-24 (maxlength and minlength above 2^31, `-0` and a numeric string set as a property differ from native), input-qa-25 (`focus()` before the first render does nothing; same as before). Open and unchanged: input-qa-7 (no `input.sr.json`, ruling A4), input-qa-14 (accepted, ruling C9), input-qa-15 (spec `figma.readAt` provenance; no Figma read this run), input-qa-16.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: typecheck 14/14 forced, package build 6/6 forced, input.test.ts 155/155 (input, field, textarea files 346/346); spec, AC, qa front matter and all 13 mini-log entries valid; no spec drift visible |
+| 2 Accessibility tree and behaviour (Chromium) | pass: battery 56/56, story runtime 98 entries 0 failures, tree sweep 28/28, axe 0 (in the battery), keyboard and focus probes |
+| 3 Visual matrix, zoom and reflow | pass (looked at the PNGs; nothing changed visually) |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (parked: ruling A4); no `input.sr.json` (input-qa-7) |
+| 5 Live site smoke | not run (not deployed; the tree is uncommitted) |
+
+### 1 Static — pass
+
+- `bun run typecheck -- --force` 14/14. `bun run build -- --force --filter='./packages/*'` 6/6 (packages only; `storybook-static` untouched). `input.test.ts` **155/155** (run by itself in `packages/core`), with the field and textarea files 346/346. Not run, as instructed: the root test and the Storybook test.
+- Schemas (Ajv 2020-12, string formats not checked): `input.spec.json`, `input.ac.md` front matter, this file's front matter and mini-log entries `input-log-1` to `-13` validate.
+- Diff read: `ds-input.ts` adds `override focus(options)` (native input's `focus(options)`, falls back to `super.focus` when there is no native input yet), a converter that reads `^[\t\n\f\r ]*\+?(\d+)`, and a `limit` getter of `Math.trunc` for a finite value >= 0. `ds-field`'s counter reads the property with the same rule (`isFinite`, `>= 0`, `Math.trunc`), so the counter and the validity agree. `ds-textarea` has the same override and rule. `input.mdx` has the sentence it was said to have. No colour literal or raw `px` added.
+- Spec against Figma: `figma.version` 0.3.0 and `readAt` 2026-11-06T15:12:53Z; `figma-properties.json` `recordedAt` is 2026-11-06 and Input's recorded properties are unchanged in that diff (only the date moved). Same day, no drift visible; I did not re-read Figma (instructed), so input-qa-15 stays open.
+
+### 2 Accessibility tree and behaviour — pass
+
+**Battery** (`artifacts/browser-battery-input-run7.txt`): 56/56, including the two new checks (`caretHost [2,2]`, `caretLabel [2,2,true]`, `caretNative [2,2]`; maxlength `5abc` is 5 and `3.7` is 3). **Story runtime**: 98 entries, 0 failures (`artifacts/story-runtime-run7.txt`). **Tree sweep from the story root** (`artifacts/ax-tree-all-stories-run7.json`): 14 stories x light and dark = 28 of 28 pass `singleAnnouncementProblems` (one focusable named node per control, no ancestor repeats a name or description); `invalid` appears only in Error, In A Field and the Overview's error cells, which set it.
+
+**Would the new focus check fail on the old behaviour? Yes, proved without a rebuild.** I removed the override from the loaded page (`delete customElements.get('ds-input').prototype.focus`, which restores the platform's delegatesFocus path, exactly the pre-change code) and ran the battery's own steps: `caretHost [0,2]`, `caretLabel [0,2,true]`, native `[2,2]`, so the check's `=== '2,2'` and `'2,2,true'` comparisons fail (`artifacts/focus-paths-run7.txt`); with the override: `[2,2]`, `[2,2,true]`. This matches the `[0,2]` recorded in input-qa-21. The maxlength check was not mutation-proved this run; it compares against the browser's `maxLength` for `5abc` and `3.7`, and the old converter gave null and 3.7 there (input-qa-22), so it would have failed too.
+
+**focus() paths against a native input** (`artifacts/focus-and-maxlength-run7.txt` A rows, `focus-paths-run7.txt`): script focus after typing: caret kept; a non-collapsed selection [1,3] survives blur plus focus(); Tab in selects all [0,5] as native; Tab path is input, then Clear, then the next control, Shift+Tab goes back; label click and a real mouse click on the label keep caret [2,2]; a click inside the native rectangle puts the caret where clicked (start [0,0], end [5,5]); disabled stays focusable (R8) and typing changes nothing; read-only is focusable and unchanged; `preventScroll` honoured (scrollY 0, plain focus scrolls to 2026, native 2058); `focusVisible` option does not throw; focus() twice fires one focus and one focusin; clear by click or by keys returns focus to the inner input and typing continues; every `type` (email, number, password, search, tel, url) focuses without throwing; the `autofocus` attribute works; a failed submit in a required ds-field blocks the submit and focuses the inner input with `aria-invalid="true"`. A never-focused ds-input holding 'hello' puts the caret at the end [5,5] on script focus, the same as a native input whose value was set from code (a native input with a `value` attribute would show [0,0]; ds-input's value is a property).
+
+**maxlength and minlength against a native input**: 31 values, see input-qa-22 (match) and input-qa-24 (the residue). Typing, validity and the ds-field counter for the table's key rows are recorded in the finding.
+
+Not a finding, for the record: input-qa-23's click path is the one place the new "match native" caret behaviour does not reach.
+
+### 3 Visual matrix, zoom and reflow — pass
+
+`verify-visual.mjs input` 9/9 clear, 0 px horizontal overflow, no running animation under reduced motion (it re-captured the nine PNGs, same names). I looked at the light desktop and dark mobile Overview and the 320 px Playground: 33 cells in three sizes of 11, captioned, the clear x on cells with a value, the focus ring complete, hover stronger than default, error red, disabled dimmed, read-only filled, nothing clipped or overlapping. The change touched no pixel. Anti-"AI look" (01 §4): 0 hits. Not tested: text spacing, 400 % zoom, forced-colors.
+
+### 4 Screen reader — not run (parked: ruling A4)
+
+No VoiceOver, no Guidepup, nothing in macOS touched. When released, `input.sr.json` should also cover "label click on a ds-field keeps the caret and speaks the label once".
+
+### 5 Live site smoke — not run (not deployed)
+
+## Manual — left for the designer
+
+- **screen-reader**: parked until after launch (ruling A4).
+- **visual-matrix**: nothing changed visually; the accepted matrix (A3) stands.
+- Decide whether input-qa-23 (click on the box edge selects all) is wanted for launch.
+
+## Not checked
+
+Firefox and Safari (Chromium only; the select-all on delegated focus is Chromium's behaviour and other engines may differ); the React wrapper at runtime; IME composition; a real touch tap on the F28 extender; the full Storybook `test` script.
+
+---
+
+## Sixth run — component-qa, 2026-10-29, trigger change, uncommitted tree on 6ed6d2e (input-log-11)
+
+Kept as recorded.
 
 Sixth run, after the builder's fix for the fifth run's input-qa-17 (major) and -18, -19, -20. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against the builder's server on 6007 (I confirmed `storybook-static` is newer than `ds-input.ts` and `ds-textarea.ts`, and that it behaves as the fix: typing now gives `tooShort`); I started and stopped no server on 6007 and did not run the root `bun run test` or the Storybook `test` script (its parts ran by hand). For the pre-fix comparison I served my own scratch build of the fifth run on a port of my own and stopped it. No speech, no VoiceOver, no macOS setting touched.
 
