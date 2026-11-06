@@ -511,7 +511,7 @@ await page.emulateMedia({ reducedMotion: 'no-preference' });
 // that have a `maxlength` (ds-textarea, ds-input), which is what it needs to show.
 for (const id of FIELD_STORIES) {
   await open(`atoms-field--${id}`);
-  const control = id === 'with-counter' ? 'ds-textarea, ds-field > ds-input' : 'ds-field > ds-select';
+  const control = id === 'with-counter' ? 'ds-textarea, ds-field > ds-input' : id === 'over-limit-message-hidden' ? 'ds-textarea' : 'ds-field > ds-select';
   const present = await page.evaluate((control) => ({ field: document.querySelectorAll('ds-field').length, control: document.querySelectorAll(`ds-field > :is(${control.split(', ').map((c) => c.replace('ds-field > ', '')).join(', ')})`).length }), control);
   if (present.field === 0 || present.field !== present.control) check(`story ${id} slots a control in every ds-field`, false, JSON.stringify(present));
 }
@@ -532,6 +532,18 @@ await fixture('<ds-field id="f" label="Notes" show-message="false" counter><ds-t
 await page.evaluate(() => Promise.all([...document.querySelectorAll('ds-textarea,ds-field')].map((s) => s.updateComplete)));
 const only = await page.evaluate(() => { const sr = document.getElementById('f').shadowRoot; const c = sr.querySelector('.counter'); const root = sr.querySelector('.root').getBoundingClientRect(); return { message: !!sr.querySelector('.message'), text: c.textContent, right: Math.round(c.getBoundingClientRect().right) === Math.round(root.right) }; });
 check('with the message hidden the counter still shows, at the end of the row', !only.message && only.text === '3 / 10' && only.right, JSON.stringify(only));
+// field-qa-23: over the limit the error line shows even with show-message off, and goes away again under it.
+await fixture('<ds-field id="f" label="Notes" show-message="false" counter><ds-textarea id="a" maxlength="5" value="abcdefghi"></ds-textarea></ds-field>');
+await page.waitForTimeout(100);
+const hiddenOver = await page.evaluate(() => { const f = document.getElementById('f'); const sr = f.shadowRoot; const m = sr.querySelector('.message'); const a = document.getElementById('a'); return { text: m ? m.textContent.trim() : null, icon: !!(m && m.querySelector('ds-icon')), over: sr.querySelector('.root').classList.contains('is-over'), invalid: a.hasAttribute('invalid'), desc: a.shadowRoot.querySelector('textarea').getAttribute('aria-description'), colour: m ? getComputedStyle(m.querySelector('.message-text')).color : null }; });
+check('over the limit with the message hidden, the error line shows with the icon, the control is invalid and the description carries it', hiddenOver.text === 'Shorten by 4 characters' && hiddenOver.icon && hiddenOver.over && hiddenOver.invalid && hiddenOver.desc === 'Shorten by 4 characters. 9 of 5 characters', JSON.stringify(hiddenOver));
+await page.focus('#a');
+await page.keyboard.press('End');
+for (let i = 0; i < 4; i++) await page.keyboard.press('Backspace');
+await page.waitForTimeout(100);
+const hiddenUnder = await page.evaluate(() => { const sr = document.getElementById('f').shadowRoot; return { row: !!sr.querySelector('.message'), count: sr.querySelector('.counter').textContent, desc: document.getElementById('a').shadowRoot.querySelector('textarea').getAttribute('aria-description') }; });
+check('back under the limit by typing, the row goes away again and the description is the count alone', !hiddenUnder.row && hiddenUnder.count === '5 / 5' && hiddenUnder.desc === '5 of 5 characters', JSON.stringify(hiddenUnder));
+
 
 // Storybook's a11y addon runs its own axe pass inside the story iframe shortly after render. axe-core refuses to start
 // while another run is in flight ("Axe is already running"): wait for the addon's pass, retry on the collision.

@@ -9,10 +9,10 @@
     "fileKey": "llucUVF9uhsKKOhCMVuSpx",
     "node": "246:1628",
     "frame": "253:1564",
-    "version": "0.2.0",
-    "readAt": "2026-10-28T23:17:44Z"
+    "version": "0.3.0",
+    "readAt": "2026-11-06T15:12:27Z"
   },
-  "specVersion": "0.2.0",
+  "specVersion": "0.3.0",
   "status": "in-review",
   "description": "Form field wrapper: label, required marker, one control, one message line.",
   "props": [
@@ -81,7 +81,7 @@
       "name": "group",
       "type": "boolean",
       "default": false,
-      "note": "auto-set when the field holds more than one control or a radio set; renders <fieldset> with the label as <legend>. required means at least one; the counter is unavailable. Built with Checkbox (not in code yet)",
+      "note": "auto-set when the field holds more than one control or a radio set; renders <fieldset> with the label as <legend>. required means at least one; the counter is unavailable",
       "figmaProperty": "Group"
     },
     {
@@ -143,7 +143,7 @@
       },
       {
         "name": "group",
-        "note": "Figma Group variant: fieldset mode for checkbox and radio sets (built with Checkbox)"
+        "note": "Figma Group variant: fieldset mode for checkbox and radio sets"
       }
     ],
     "precedence": [
@@ -156,6 +156,11 @@
         "when": "counter AND over the limit",
         "renders": "error: counter in field/counter/over, message says how much to cut",
         "note": "typing past maxlength is allowed; the field becomes invalid, colour is never the only cue"
+      },
+      {
+        "when": "counter AND over the limit AND not show-message",
+        "renders": "the error line is shown anyway",
+        "note": "field-qa-23: colour alone is not enough (1.4.1); show-message hides helper text, never an error"
       },
       {
         "when": "not show-message",
@@ -645,7 +650,7 @@
     {
       "section": "interaction",
       "id": "field-int-2",
-      "source": "stateModel.precedence[1] · props[show-message]",
+      "source": "stateModel.precedence[3] · props[show-message]",
       "hint": "the row renders only when message has text; show-message=false force-hides it; the description is cleared from the control with it"
     },
     {
@@ -911,6 +916,12 @@
       "id": "field-int-18",
       "source": "behavior[counter] · field-qa-18",
       "hint": "the count, the over-limit error, the invalid control and the control's description follow it at once, and a control that is replaced is followed instead"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-19",
+      "source": "stateModel.precedence[2] · field-qa-23 · SC 1.4.1",
+      "hint": "counter AND over the limit AND show-message off: the error line is shown anyway, with the icon and in the control's description; show-message hides helper text, never an error"
     },
     {
       "section": "responsive",

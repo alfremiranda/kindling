@@ -195,6 +195,16 @@ export const WithCounter: Story = {
   </div>`,
 };
 
+/** `show-message="false"` hides helper text, never an error: over the limit the error line is shown anyway (field-qa-23). */
+export const OverLimitMessageHidden: Story = {
+  name: 'Over Limit, Message Hidden',
+  render: () => html`<div style="width: 320px; max-width: 100%;">
+    <ds-field label="Gate and directions" message="Anything the courier should know." show-message="false" counter>
+      <ds-textarea .maxlength=${60} value=${LONG_NOTE} placeholder="Leave it at the front desk…"></ds-textarea>
+    </ds-field>
+  </div>`,
+};
+
 const STATES: ReadonlyArray<{ name: string; args: Partial<Args>; disabled?: boolean }> = [
   { name: 'default', args: {} },
   { name: 'required', args: { required: true } },

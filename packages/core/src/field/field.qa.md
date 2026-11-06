@@ -1,11 +1,11 @@
 ---
 component: field
-specVersion: 0.2.0
-run: "2026-10-28T23:52:41Z"
+specVersion: 0.3.0
+run: "2026-11-06T15:36:25Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 96/96
+  tests: 100/100
   axe: 0
   contrast: pass
   tokens: pass
@@ -55,6 +55,27 @@ artifacts:
   - packages/core/src/field/artifacts/counter-behaviour-run4-a.txt
   - packages/core/src/field/artifacts/counter-behaviour-run4-b.txt
   - packages/core/src/field/artifacts/qa-minilog-entry-field-log-13.md
+  - packages/core/src/field/artifacts/over-limit-hidden-run5.txt
+  - packages/core/src/field/artifacts/counter-run5-chromium.txt
+  - packages/core/src/field/artifacts/counter-run5-lifecycle.txt
+  - packages/core/src/field/artifacts/counter-run5-edge.txt
+  - packages/core/src/field/artifacts/axe-overlimit-run5.txt
+  - packages/core/src/field/artifacts/visual-overlimit-light-desktop.png
+  - packages/core/src/field/artifacts/visual-overlimit-light-tablet.png
+  - packages/core/src/field/artifacts/visual-overlimit-light-mobile.png
+  - packages/core/src/field/artifacts/visual-overlimit-dark-desktop.png
+  - packages/core/src/field/artifacts/visual-overlimit-dark-tablet.png
+  - packages/core/src/field/artifacts/visual-overlimit-dark-mobile.png
+  - packages/core/src/field/artifacts/visual-overlimit-320.png
+  - packages/core/src/field/artifacts/visual-overlimit-320-dark.png
+  - packages/core/src/field/artifacts/visual-overlimit-zoom200.png
+  - packages/core/src/field/artifacts/visual-overlimit-zoom200-dark.png
+  - packages/core/src/field/artifacts/visual-overlimit-hidden-light-focus.png
+  - packages/core/src/field/artifacts/visual-overlimit-hidden-dark-focus.png
+  - packages/core/src/field/artifacts/qa-scripts/over-hidden.mjs
+  - packages/core/src/field/artifacts/qa-scripts/shots-overlimit.mjs
+  - packages/core/src/field/artifacts/qa-scripts/axe-overlimit.mjs
+  - packages/core/src/field/artifacts/qa-minilog-entry-field-log-15.md
 dod: [C7, C8, C9, C10, C11, C13, C14, C15, C17, C18, C19, C20, C22, C23, C30, C31, C32, C33]
 findings:
   - id: field-qa-1
@@ -256,10 +277,10 @@ findings:
     type: improvement
     category: ux
     source: "SC 1.4.1 Use of Color · SC 3.3.1"
-    observed: "STILL OPEN, deliberately not changed by the builder (field-log-12), re-observed in run 4 (counter-behaviour-run4-b.txt, S9: counter '9 / 5', no message row, tree 'textbox | Hidden msg | 9 of 5 characters | invalid'). Original finding (run 3, 2026-10-28): With show-message=false and a counter over its limit (9 of 5 characters), the field shows only a red counter '9 / 5' (no alert icon, no 'Shorten by' line, since the message row is hidden) and the control is aria-invalid with the description '9 of 5 characters'. Nothing says what to do. The numbers still carry the meaning, so this is an edge, not a failure."
+    observed: "RESOLVED (run 5, 2026-11-06, real Chromium with real keys; artifacts/over-limit-hidden-run5.txt). Ruled by the designer 2026-11-04 (show-message hides helper text, never an error) and built in field-log-14 (rowMessage in ds-field.ts, field-int-19, spec precedence[2]). The new story renders 'Shorten by 60 characters' with the alert-circle icon (aria-hidden), the red counter '120 / 60' and the red border together, in both modes, and the control's description is 'Shorten by 60 characters. 120 of 60 characters' (once, no helper text). Walking down with Backspace: 61 / 60 shows 'Shorten by 1 character'; at 60 / 60 the row goes away, the counter stays neutral, aria-invalid is gone and the description is '60 of 60 characters'; typing one more brings the row back. The form's own message wins (invalid + message gives the form's sentence with the icon; invalid with an empty message falls back to 'Shorten by n'). Original finding (run 3): with show-message=false and the counter over its limit only a red counter showed, with no icon and no line saying what to do."
     expected: "Over the limit the cue is more than colour and says what to do (field-int-16: icon and message)."
-    fix: "Needs the designer's ruling: the 08 block says show-message=false force-hides the row; SC 1.4.1 says colour alone is not enough. Options as before: render the error line anyway when counter is over, or add 'Shorten by n characters' to the description, or document that the counter needs the message row."
-    ac: [field-int-16]
+    fix: "Resolved by the builder (field-log-14) as ruled. Nothing further."
+    ac: [field-int-16, field-int-19]
   - id: field-qa-24
     type: improvement
     category: content
@@ -271,7 +292,7 @@ findings:
     type: improvement
     category: rule
     source: "08 §7 · Q13 · K11"
-    observed: "PARTLY RESOLVED (run 4, 2026-10-28). (1) Lit warning: vitest on src/field, src/textarea and src/input (318 tests) prints nothing at all, no 'scheduled an update after an update completed'; the Storybook build is a production build, so only vitest can show it. (2) Real-browser coverage: verify-textarea-browser.mjs is 69/69 (was 61) and now types with real keys: no announcement per key, nothing before the pause, '1 character left' after it, over the limit with icon, border and announcement, deleting the excess, form.reset(), value and limit set from code, emptying from code, an announcement at 320 px not scrolling the page, and 'Within the limit' once; verify-field-browser.mjs checks the counter wiring. (3) Still missing: field.sr.json has no With Counter scenario (git shows it unchanged), so the VoiceOver run, when un-parked, would not hear the counter. Original finding (run 3, 2026-10-28): Coverage of the new behaviour is lighter in the real browser than in happy-dom: verify-field-browser.mjs has two counter checks (structure, tabular figures, hidden count, description; message hidden) and none types, crosses a threshold, goes over the limit, resets or runs the live region with real timers; those are in field.test.ts with fake timers only. field.sr.json has no scenario for the With Counter story, so the held VoiceOver run would not hear the counter at all. Separately, vitest prints Lit's 'scheduled an update after an update completed' warning for ds-field (field-int-14, field-int-16) and ds-textarea: wire() runs in updated() and readCount() sets the length and limit state there."
+    observed: "PARTLY RESOLVED (run 4, 2026-10-28). (1) Lit warning: vitest on src/field, src/textarea and src/input (318 tests) prints nothing at all, no 'scheduled an update after an update completed'; the Storybook build is a production build, so only vitest can show it. (2) Real-browser coverage: verify-textarea-browser.mjs is 69/69 (was 61) and now types with real keys: no announcement per key, nothing before the pause, '1 character left' after it, over the limit with icon, border and announcement, deleting the excess, form.reset(), value and limit set from code, emptying from code, an announcement at 320 px not scrolling the page, and 'Within the limit' once; verify-field-browser.mjs checks the counter wiring. (3) Still missing: field.sr.json has no With Counter scenario (git shows it unchanged), so the VoiceOver run, when un-parked, would not hear the counter. Original finding (run 3, 2026-10-28): Coverage of the new behaviour is lighter in the real browser than in happy-dom: verify-field-browser.mjs has two counter checks (structure, tabular figures, hidden count, description; message hidden) and none types, crosses a threshold, goes over the limit, resets or runs the live region with real timers; those are in field.test.ts with fake timers only. field.sr.json has no scenario for the With Counter story, so the held VoiceOver run would not hear the counter at all. Separately, vitest prints Lit's 'scheduled an update after an update completed' warning for ds-field (field-int-14, field-int-16) and ds-textarea: wire() runs in updated() and readCount() sets the length and limit state there. Run 5 (2026-11-06): vitest on src/field, src/input and src/textarea (346 tests) again prints no Lit warning; the Field battery is 61/61 (two new checks for field-int-19). The remainder is unchanged and now also covers the Over Limit, Message Hidden story: field.sr.json has no scenario for the counter or for it (VoiceOver parked, ruling A4)."
     expected: "Each testable AC proven in the layer that can see it (field-a11y-14 needs a live region and a timer; field-qa-18 needs a real reset)."
     fix: "Add to the Chromium battery: type to 20 left, assert one announcement after the pause and none per key; over the limit; form.reset(); programmatic value. Add a with-counter scenario to field.sr.json for when the VoiceOver run is un-parked (focus the first field, type to 180, expect '20 characters left' once, plus the description on focus). Move the count read out of updated() (willUpdate or the event handler) to silence the Lit warning."
   - id: field-qa-26
@@ -281,13 +302,66 @@ findings:
     observed: "Group mode (fieldset with a legend, props[group], six matrix cells, one behaviour line) is in the spec and the Figma block and is not built; there is no group AC and no Group story, and code connect leaves Group unmapped on purpose. Reported as a known open item, as instructed, not as a failure."
     expected: "Built with Checkbox (rulings of 2026-10-27, build order)."
     fix: "None now. When Checkbox lands: ACs for the fieldset and legend, required as at-least-one, one message per group, no counter; a story; the matrix cells; Code Connect mapping."
+  - id: field-qa-27
+    type: improvement
+    category: rule
+    source: "judgement · field-log-14 decision (tradeoff) · field-int-19"
+    observed: "The mini log (field-log-14) says that with show-message off the row appears over the limit \"so the control below it moves by one row at that moment\". Measured in real Chromium (over-limit-hidden-run5.txt, content below the field read before and after crossing the limit with real Backspace keys): it does not move. At a container of 320 and 256 px the content below moved 0 px in both directions (field height 141 px over and under), because the counter already keeps the status row at one line, so the error line takes the place of nothing. It moves by one row (20 px) only when the error line no longer fits beside the counter and wraps: at 240 px and 180 px (statusH 20 to 40), and by 60 px at 140 px (4 lines). Nothing clips or overlaps at any width; scrollWidth stays 320 at a 320 px viewport (visual-overlimit-320.png)."
+    expected: "The logged tradeoff describes what the component does."
+    fix: "Correct the decision wording in field-log-14 (or a later entry): no shift at 256 px and wider, one row when the line wraps in a narrow container. No code change. Optionally add the 0 px result as a criterion under field-int-19 if the designer wants the no-shift promise kept."
+    ac: [field-int-19]
+  - id: field-qa-28
+    type: improvement
+    category: drift
+    source: "field.spec.json props[show-message].note · stateModel.precedence[2] · field.mdx"
+    observed: "props[show-message].note in field.spec.json still reads 'show-message=false force-hides it', with no exception, while precedence[2] in the same spec, field.mdx (lines 51 and 125), field-int-19 and the code say that over the limit the error line is shown anyway. Only the spec prop note lacks the exception; since the spec is a parse of the 08 block, the sentence is the block's."
+    expected: "One statement of the behaviour across the prop note, the precedence list and the docs."
+    fix: "The designer adds 'except an error over the counter's limit' to the show-message note in the 08 block; the next Read brings it into the spec. No code change."
+    ac: [field-int-2, field-int-19]
+    drift: { kind: spec, figma: "253:2041 · 08 · Spec", code: "packages/core/src/field/field.spec.json", proposed: "props[show-message].note: add the exception for an error over the counter's limit.", breaking: false }
 ---
 
 # Field — QA report
 
-**Verdict of the fourth run, 2026-10-28: pass-with-improvements. The counter fixes hold in real Chromium; field-qa-18, -19, -20, -21 (first edge), -22 and -24 are resolved, field-qa-25 is resolved except the VoiceOver scenario, field-qa-23 stays open for a ruling, field-qa-26 (group mode) is the known open item. The verdicts below it are older: the third run (earlier today) was fail, the one before that pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
+**Verdict of the fifth run, 2026-11-06: pass-with-improvements. field-qa-23 (the error line with show-message off) is built as ruled and holds in real Chromium, field-int-2 without a counter is unchanged, and the counter behaviour of field-qa-18 to -25 is unchanged by the change (the 26-check counter script and the lifecycle script give the same results as run 4). Two minor improvements are new (field-qa-27, field-qa-28); field-qa-25 (a counter scenario for the parked VoiceOver run) and field-qa-26 (group mode) stay open.** **Earlier, the verdict of the fourth run, 2026-10-28: pass-with-improvements. The counter fixes hold in real Chromium; field-qa-18, -19, -20, -21 (first edge), -22 and -24 are resolved, field-qa-25 is resolved except the VoiceOver scenario, field-qa-23 stays open for a ruling, field-qa-26 (group mode) is the known open item. The verdicts below it are older: the third run (earlier today) was fail, the one before that pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
 
-## This run — component-qa, 2026-10-28, trigger change, fourth run, uncommitted working tree on 6ed6d2e
+## This run — component-qa, 2026-11-06, trigger change, fifth run, uncommitted working tree on fc4d876
+
+Triggered by field-log-14 (field-qa-23 ruled and built, spec re-read at 0.3.0, the limit read with Math.trunc). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited and nothing was committed or pushed. Verdict: **pass-with-improvements**. VoiceOver was never started and nothing was spoken. I served the existing `storybook-static` on my own port (6101) and did not rebuild it (it is newer than every source file of Field: built 10:25, ds-field.ts 10:17, stories 10:14, spec 10:13); I did not run the root `bun run test` and did not touch port 6007.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: `bun run typecheck --force` 14/14; packages `build --force` 6/6 (the Storybook app was not rebuilt); `turbo run test --force` for everything but the Storybook app 10/10 (`@ds/core` 642 tests in 6 files, Field 100/100 including the four new tests for field-int-19, Field + Input + Textarea 346 with no Lit warning, `@ds/figma` 36, `@ds/theme` 55, docs-kit 24, motion 15; tokens validate 0 failures, 1 warning = the usual unaliased primitives). `field.spec.json` (specVersion 0.3.0), `field.ac.md` front matter (54 criteria, matches `counts.total`), `field.qa.md` front matter and all 14 mini-log entries validate against their schemas (ajv 2020). `field-int-2` cites `precedence[3]` and the new line is `precedence[2]`, as logged. Spec to Figma: `figma.readAt` 2026-11-06T15:12:27Z, `figma-properties.json` recordedAt 2026-11-06 (day granularity, same day): no drift detectable; the Field entries of the recording did not change (only recordedAt did), the Code Connect Tier 1 suite passes 36/36. CHANGELOG.md: `git diff --numstat` against HEAD shows additions only (12 added, 0 deleted before this run's entry); field-log-1 to -13 intact. Finding field-qa-28 (a prop note in the spec). |
+| 2 Accessibility tree and behaviour | pass. Batteries on port 6101: Field 61/61, Select 60/60, Button 85/85, story runtime 98 entries 0 failures, sr matcher 17/17 (Input and Textarea batteries belong to the parallel runs). My full-tree sweep from the root, 13 stories x 2 themes (`artifacts/ax-tree-all-stories.json`, rewritten): 26/26, exactly one focusable named node per control, no ancestor repeating a name or description, no ARIA on any host, invalid only where it should be: Error (1), With Counter (1), **Over Limit, Message Hidden (1: `textbox "Gate and directions"`, described `Shorten by 60 characters. 120 of 60 characters`)**, Overview (3). Keyboard, real keys: Tab lands on `ds-textarea>textarea`, the next Tab leaves the story; label, error line, icon and counter are not stops. axe 0 violations on all 13 stories x 2 modes (battery), and by my own run on the new story at 320 px in both modes in three states (over, under, over and focused): `artifacts/axe-overlimit-run5.txt`. My own script, 50 checks, all pass (`artifacts/over-limit-hidden-run5.txt`, `qa-scripts/over-hidden.mjs`), see below. |
+| 3 Visual matrix, zoom and reflow | pass. `qa:visual field` 9/9 clear (0 px overflow, no running animation). New story, Over Limit, Message Hidden, x {light, dark} x {desktop, tablet, mobile} (`visual-overlimit-*.png`), 320 px and the 200 % equivalent (640 px at 2x) in both modes: 0 px horizontal overflow in all, no clipped text (message, counter and label `scrollWidth` within `clientWidth`). I looked at light 320, dark mobile, dark 200 %, light desktop, the focused dark state with 61 / 60, the Overview at tablet and the Playground at 320: the error line sits at the left under the control with the alert-circle icon, the counter at the right end in tabular figures, both in the error colour with the red border (dark: salmon `rgb(254,191,185)`, light: `rgb(169,19,31)`); the focus ring is whole; nothing overlaps; the Overview is unchanged and its captions share a baseline. The textarea shows three lines of 120 characters and cuts the fourth: ordinary overflow of a textarea of that height, not a defect. Reduced motion: no running animation and no transition, transform or animation on any part of the field across the over and under crossing. Anti-"AI look": 0 hits. |
+| 4 Screen reader (VoiceOver, Guidepup) | **not run (parked: ruling A4).** VoiceOver not started, `@guidepup/setup` not run, no macOS setting touched. field.sr.json has no scenario for the counter or the new story (field-qa-25). |
+| 5 Live site smoke (Claude in Chrome) | **not run (not deployed).** The change is uncommitted on fc4d876, so the live site does not have the Over Limit story. The Chrome tools were not used. |
+
+### What I checked for field-int-19 (all in real Chromium, real keys where a key matters)
+
+- **The line, the icon, the description.** Story as shipped, both modes: row shown, text `Shorten by 60 characters`, icon present and `aria-hidden`, counter `120 / 60`, the control `aria-invalid="true"`, no ARIA attribute on the ds-textarea host, description `Shorten by 60 characters. 120 of 60 characters` (the helper text is not in it and the count is not doubled).
+- **Crossing the limit.** Tab in, End, 59 Backspaces: 61 / 60 shows `Shorten by 1 character`; one more: 60 / 60, row gone, no icon, counter neutral, `aria-invalid` gone, description `60 of 60 characters`; typing `x`: the row is back with the icon. The live region says `1 character over the limit` once after the pause, not the error line as well. Same in dark.
+- **Layout shift.** 0 px at containers of 320 and 256 px (the content below the field did not move in either direction); one row (20 px) when the line wraps at 240 and 180 px, 60 px at 140 px; never clipped. That is not what field-log-14 says (field-qa-27).
+- **Precedence.** Counter, show-message off: under the limit no row (also with invalid set); over: the error line. With `invalid` and a `message` set by a form while over: the form's sentence is the line, with the icon, and the description starts with it; invalid with an empty message falls back to `Shorten by n`. show-message toggled off at run time while over: the line stays, exactly one row. counter switched off at run time: the row goes away and the description is cleared. A value set from code over the limit shows the line; a real click on a reset button takes it back under with the row gone and the description `3 of 5 characters`. `ds-input` in the same configuration behaves the same.
+- **field-int-2 unchanged without a counter.** show-message off and text past maxlength: no row, no description, not invalid; with `invalid` set: no row, no description, the control still `aria-invalid`; a counter with no maxlength and show-message off: no row, the count alone (`9 characters`).
+- **Regression, field-qa-18 to -25.** `qa-scripts/counter3.mjs` (26 checks) 26/26 and `counter4.mjs` (lifecycle) are identical to run 4 apart from timings (`counter-run5-chromium.txt`, `counter-run5-lifecycle.txt`): reset, value and maxlength from code, the thresholds, `Within the limit` once, the tree, the 500-set burst, a replaced control. `edge.mjs`: scrollWidth 320 at 320 px with the field 130 px in and announcing (`counter-run5-edge.txt`).
+- **Math.trunc limit.** `maxlength` 5.7 gives `6 / 5` for six characters, 0.5 and 0 give `6 / 0`, NaN, Infinity, -1, -0.5, a numeric string and unset give the length alone (`6`): no regression and no exception thrown; before the change a fractional limit gave the length alone. In a counter field the ds-textarea does not put a native `maxlength` on its inner control (typing past the limit is allowed by design), so a fractional limit can never disagree with the browser there. No console or page error in any run.
+
+### Findings of this run
+
+- Resolved: field-qa-23.
+- New, both improvements: field-qa-27 (the mini log says the layout moves by one row; it does not, except when the line wraps in a narrow container), field-qa-28 (the spec's show-message prop note still says force-hides, without the exception).
+- Still open: field-qa-25 (remainder: counter and Over Limit scenarios in field.sr.json, before the parked VoiceOver run), field-qa-26 (group mode, known).
+
+### Needs the designer
+
+The visual matrix of the new story (the captures above), a real 200 % zoom, and the 08 block sentence of field-qa-28.
+
+### Not checked
+
+VoiceOver, NVDA, Safari and Firefox (not run); the live site; a live Figma read (the spec was taken as a parse of the block as stated by the caller); the Input and Textarea batteries and their Math.trunc behaviour (parallel runs); the React wrapper at runtime; a control that is not a Lit element in the field; a real browser zoom.
+
+## Previous run — component-qa, 2026-10-28, trigger change, fourth run, uncommitted working tree on 6ed6d2e
 
 Triggered by field-log-12 (the builder's fixes for the third run). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, and nothing was committed or pushed. Verdict: **pass-with-improvements**. No bug is open. Every fixed finding was re-verified by me in headless Chromium with real keys (Playwright keyboard, a real click on a reset button), not read from the builder's tests. VoiceOver was never started and nothing was spoken during this run.
 

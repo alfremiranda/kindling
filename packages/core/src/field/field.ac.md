@@ -1,10 +1,10 @@
 ---
 component: field
 spec: field.spec.json
-specVersion: 0.2.0
+specVersion: 0.3.0
 generated: "2026-10-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 53, testable: 43, manual: 10 }
+counts: { total: 54, testable: 44, manual: 10 }
 criteria:
   - { id: field-bld-1, section: building, title: "label, marker, helper, error and icon colours come from tokens", given: "state ∈ {default, error}, mode ∈ {light, dark}, `required` is true", when: "the field is rendered", then: "the label text resolves to `field/label/foreground`, the asterisk to `field/required/foreground`, the message text to `field/helper/foreground` (default) or `field/error/foreground` (error) and the alert-circle icon to `field/error/icon`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: field-bld-2, section: building, title: "spacing and icon size come from tokens", given: "any size, the error state", when: "the field is rendered", then: "the label row and the message row are `spacing/stack/xs` apart, the label and its asterisk and the icon and the message text are `spacing/inline/xs` apart, and the icon is `size/icon/sm`", source: "tokens · 05 F3", testable: true, stories: ["Medium", "Error"] }
@@ -13,7 +13,7 @@ criteria:
   - { id: field-bld-5, section: building, title: "paints no box of its own", given: "any state", when: "the field is rendered", then: "the root has no background, no border, no padding and no minimum height: every box on screen belongs to the control it wraps", source: "behavior[6] · 02 · Anatomy", testable: true, stories: ["Medium"] }
   - { id: field-bld-6, section: building, title: "fills its container", given: "the field in containers of different widths", when: "the field is rendered", then: "it fills the container's inline axis and has no intrinsic width", source: "anatomy · 02 · Anatomy", testable: true, stories: ["Medium"] }
   - { id: field-int-1, section: interaction, title: "invalid swaps the message colour and reveals the icon", given: "a field with a message", when: "`invalid` becomes true", then: "the message text resolves from `field/helper/foreground` to `field/error/foreground` and the alert-circle icon appears; the message node is the same node", source: "stateModel.variant · behavior[2]", testable: true, stories: ["Error"] }
-  - { id: field-int-2, section: interaction, title: "the message row renders only when there is text", given: "`show-message` is false, or `message` is empty", when: "the field is rendered", then: "no message row is rendered, so it reserves no space, and the control has no description", source: "stateModel.precedence[1] · props[show-message]", testable: true, stories: ["Without Message"] }
+  - { id: field-int-2, section: interaction, title: "the message row renders only when there is text", given: "`show-message` is false, or `message` is empty", when: "the field is rendered", then: "no message row is rendered, so it reserves no space, and the control has no description", source: "stateModel.precedence[3] · props[show-message]", testable: true, stories: ["Without Message"] }
   - { id: field-int-3, section: interaction, title: "required reveals the asterisk and reaches the control", given: "`required` is true", when: "the field is rendered", then: "the asterisk is shown in `field/required/foreground` and the slotted control has `required` and `aria-required=\"true\"` set; with `required` false neither the asterisk nor the attributes are present", source: "props[required] · a11y.states", testable: true, stories: ["Required"] }
   - { id: field-int-4, section: interaction, title: "clicking the label focuses the control", given: "a field with an enabled control", when: "the label is clicked", then: "focus moves to the control", source: "a11y.keyboard[1]", testable: true, stories: ["Playground"] }
   - { id: field-int-5, section: interaction, title: "the label and message are not focus stops", given: "a field with a control", when: "the field is rendered", then: "the label, the asterisk, the message and the icon have no `tabindex` and are not focusable", source: "a11y.keyboard[0] · a11y.focus.model", testable: true, stories: ["Playground"] }
@@ -58,6 +58,7 @@ criteria:
   - { id: field-a11y-14, section: accessibility, title: "the count is announced at thresholds, never per keystroke", given: "`counter` is set and `maxlength` = 200", when: "the user types from 0 to 201 characters", then: "a polite live region says \"20 characters left\" once at 20 left, \"No characters left\" at 0 and \"1 character over the limit\" over it, each after typing pauses; ordinary keystrokes announce nothing", source: "behavior[counter] · SC 4.1.3", testable: true, stories: ["With Counter"], wcag: ["4.1.3"] }
   - { id: field-a11y-15, section: accessibility, title: "the count is part of the control's description", given: "`counter` is set", when: "the field wires the control", then: "the control's description is the message followed by \"n of max characters\", and the visible count is hidden from assistive technology so it is not read twice", source: "a11y.states · behavior[counter]", testable: true, stories: ["With Counter"], wcag: ["1.3.1"] }
   - { id: field-int-18, section: interaction, title: "the counter follows a value or limit set from code", given: "`counter` is set and the control is a Lit element", when: "the control's `value` or `maxlength` is set from code (a form reset, a controlled value, a new limit) with no input event", then: "the count, the over-limit error, the invalid control and the control's description follow it at once, and a control that is replaced is followed instead", source: "behavior[counter] · field-qa-18", testable: true, stories: ["With Counter"], wcag: ["4.1.2", "3.3.1"] }
+  - { id: field-int-19, section: interaction, title: "over the limit the error line shows even with show-message off", given: "`counter` is set, `show-message` is false and the text is over the limit", when: "the field is rendered or the text grows past the limit", then: "the error line (\"Shorten by n characters\", or the form's own message) is shown with the alert-circle icon and is part of the control's description; back under the limit the row goes away again; with no counter `show-message` off shows no row", source: "stateModel.precedence[2] · field-qa-23 · SC 1.4.1", testable: true, stories: ["Over Limit, Message Hidden"], wcag: ["1.4.1", "3.3.1"] }
   - { id: field-rsp-2, section: responsive, title: "the live region never widens the page", given: "`counter` is set at a 320 px viewport and the field is not at the left edge", when: "an announcement is made", then: "the page does not scroll sideways: the live region is bounded to the field", source: "behavior[counter] · field-qa-19 · SC 1.4.10", testable: true, stories: ["With Counter"], wcag: ["1.4.10"] }
 ---
 
@@ -120,8 +121,8 @@ Then the message text resolves from `field/helper/foreground` to `field/error/fo
 ### field-int-2 — the message row renders only when there is text
 Given `show-message` is false, or `message` is empty
 When the field is rendered
-Then no message row is rendered, so it reserves no space, and the control has no description
-- source: stateModel.precedence[1] · props[show-message]
+Then no message row is rendered, so it reserves no space, and the control has no description (the one exception is an error over the counter's limit, field-int-19)
+- source: stateModel.precedence[3] · props[show-message]
 - testable: true
 - stories: [Without Message]
 
@@ -490,6 +491,15 @@ Then the count, the over-limit error, the invalid control and the control's desc
 - testable: true
 - stories: [With Counter]
 - wcag: 4.1.2, 3.3.1
+
+### field-int-19 — over the limit the error line shows even with show-message off
+Given `counter` is set, `show-message` is false and the text is over the limit
+When the field is rendered or the text grows past the limit
+Then the error line ("Shorten by n characters", or the form's own message) is shown with the alert-circle icon and is part of the control's description; back under the limit the row goes away again; with no counter `show-message` off shows no row
+- source: stateModel.precedence[2] · field-qa-23 · SC 1.4.1
+- testable: true
+- stories: [Over Limit, Message Hidden]
+- wcag: 1.4.1, 3.3.1
 
 ### field-rsp-2 — the live region never widens the page
 Given `counter` is set at a 320 px viewport and the field is not at the left edge

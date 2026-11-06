@@ -1041,6 +1041,37 @@ describe('field-int-18', () => {
   });
 });
 
+describe('field-int-19', () => {
+  it('over the limit with show-message off: the error line is shown anyway, and the control keeps its description', async () => {
+    const { el, area } = await mountCounter({ 'show-message': 'false' }, 5, 'x'.repeat(9));
+    expect(messageEl(el)!.textContent).toContain('Shorten by 4 characters');
+    expect(messageEl(el)!.querySelector('ds-icon')).not.toBeNull();
+    expect(counterEl(el)!.textContent).toBe('9 / 5');
+    expect(area.hasAttribute('invalid')).toBe(true);
+    expect(area.ariaDescription).toBe('Shorten by 4 characters. 9 of 5 characters');
+  });
+  it('back under the limit the row goes away again and the description is the count alone', async () => {
+    const { el, area } = await mountCounter({ 'show-message': 'false' }, 5, 'x'.repeat(9));
+    area.value = 'abc';
+    await area.updateComplete;
+    area.dispatchEvent(new CustomEvent('ds-input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(messageEl(el)).toBeNull();
+    expect(area.hasAttribute('invalid')).toBe(false);
+    expect(area.ariaDescription).toBe('3 of 5 characters');
+  });
+  it('the form\'s own message wins over the limit text while show-message is off', async () => {
+    const { el, area } = await mountCounter({ 'show-message': 'false', invalid: '', message: 'Too long for the form' }, 5, 'x'.repeat(9));
+    expect(messageEl(el)!.textContent).toContain('Too long for the form');
+    expect(messageEl(el)!.textContent).not.toContain('Shorten by');
+    expect(area.ariaDescription).toBe('Too long for the form. 9 of 5 characters');
+  });
+  it('without a counter, show-message off still shows no row, even when invalid', async () => {
+    const el = await mount({ 'show-message': 'false', invalid: '', message: 'Bad' }, TEXTAREA(5));
+    expect(messageEl(el)).toBeNull();
+  });
+});
+
 describe('field-rsp-2', () => {
   it('the live region is bounded to the field, so it cannot widen the page', () => {
     const announce = rule('.announce');

@@ -62,7 +62,8 @@ function afterTask(fn: () => void): void {
  * @attr {string} label - The visible label, and the control's accessible name.
  * @attr {boolean} required - Shows the asterisk and sets `required` and `aria-required` on the control, which enforces it.
  * @attr {string} message - Helper text, or the error message while `invalid`. One node, one description.
- * @attr {boolean} show-message - `false` removes the message row entirely. Default true.
+ * @attr {boolean} show-message - `false` removes the message row entirely. Default true. Over the counter's limit the error
+ *   line is shown anyway: it hides helper text, never an error.
  * @attr {boolean} invalid - Error state: message colour, alert-circle icon, `invalid` on the control.
  * @attr {boolean} counter - Shows `n / max` at the end of the message row. `max` is the slotted control's `maxlength`; with
  *   none the field shows the length alone.
@@ -311,7 +312,7 @@ export class DsField extends LitElement {
   private readCount(): boolean {
     const control = this.control as (Element & { value?: unknown; maxlength?: unknown }) | null;
     const length = typeof control?.value === 'string' ? control.value.length : 0;
-    const limit = typeof control?.maxlength === 'number' && Number.isInteger(control.maxlength) && control.maxlength >= 0 ? control.maxlength : null;
+    const limit = typeof control?.maxlength === 'number' && Number.isFinite(control.maxlength) && control.maxlength >= 0 ? Math.trunc(control.maxlength) : null;
     const changed = length !== this.length || limit !== this.limit;
     this.length = length;
     this.limit = limit;
@@ -408,9 +409,19 @@ export class DsField extends LitElement {
     return this.over ? this.overMessage : this.message;
   }
 
+  /**
+   * What the message row says. `show-message="false"` hides the helper text and never an error: over the counter's
+   * limit the error line is shown anyway, since the red counter and border alone would leave colour as the only cue (1.4.1).
+   */
+  private get rowMessage(): string {
+    if (this.showMessage) return this.shownMessage;
+    if (!this.over) return '';
+    return this.invalid && this.shownMessage ? this.shownMessage : this.overMessage;
+  }
+
   /** The control's description: the message, then the count. */
   private get description(): string | null {
-    const message = this.showMessage ? this.shownMessage : '';
+    const message = this.rowMessage;
     const count = this.counter ? (this.limit === null ? `${this.length} characters` : `${this.length} of ${this.limit} characters`) : '';
     if (!message || !count) return message || count || null;
     return `${message}${/[.!?…]$/.test(message) ? '' : '.'} ${count}`;
@@ -484,7 +495,8 @@ export class DsField extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    const showMessage = this.showMessage && !!this.shownMessage;
+    const rowMessage = this.rowMessage;
+    const showMessage = !!rowMessage;
     const status = showMessage || this.counter;
     const error = this.showsInvalid;
     return html`<div class=${this.over ? 'root is-over' : 'root'} part="root">
@@ -500,7 +512,7 @@ export class DsField extends LitElement {
             ${showMessage
               ? html`<div class="message" part="message">
                   ${error ? html`<ds-icon class="icon" name="alert-circle" size="sm" aria-hidden="true"></ds-icon>` : nothing}
-                  <span class="message-text">${this.shownMessage}</span>
+                  <span class="message-text">${rowMessage}</span>
                 </div>`
               : nothing}
             ${this.counter ? html`<span class="counter" part="counter" aria-hidden="true">${this.counterText}</span>` : nothing}
