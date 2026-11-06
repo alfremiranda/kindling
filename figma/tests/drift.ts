@@ -166,10 +166,15 @@ export function checkRecordingFresh(recordedAt: string, specs: Record<string, Sp
   return failures;
 }
 
+/** R0: the npm scope the packages live under: `scope` in kindling.config.json, or the prefix when there is none. */
+export function packageScope(config: { prefix: string; scope?: string }): string {
+  return config.scope ?? config.prefix;
+}
+
 /** R0: a template's import names the configured package scope, never a literal one that survived a rename (13 K3). */
-export function checkPackageScope(source: string, prefix: string): string[] {
-  const expected = `@${prefix}/react`;
+export function checkPackageScope(source: string, scope: string): string[] {
+  const expected = `@${scope}/react`;
   const named = [...source.matchAll(/@[a-z0-9][a-z0-9-]*\/react\b/g)].map((m) => m[0]);
   if (!named.length) return [`the template never names the React wrapper package (${expected})`];
-  return [...new Set(named)].filter((scope) => scope !== expected).map((scope) => `the template names ${scope}, but the configured package is ${expected} (kindling.config.json prefix "${prefix}", R0, 13 K3)`);
+  return [...new Set(named)].filter((other) => other !== expected).map((other) => `the template names ${other}, but the configured package is ${expected} (kindling.config.json scope "${scope}", or its prefix when there is no scope; R0, 13 K3)`);
 }

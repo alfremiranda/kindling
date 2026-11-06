@@ -28,7 +28,7 @@ last_reviewed: 2026-09-02
 |---|---|---|
 | K1 | Read `AGENTS.md` and this document; verify the toolchain: Bun, Figma MCP connected with write access, skills `figma-use` and `figma-generate-library` — **stop** with a one-line fix if any is missing; `figma-specsheet` — **warn** and continue (04 §3.1 step 5 has the fallback; Read will refuse components until it is installed) | — |
 | K2 | Run the interview (§3); write every answer to `kindling.config.json`; nothing else is written until the config validates against `kindling-config.schema.json` | R0 |
-| K3 | Rename: package scope, element prefix, CSS prefix, event prefix, React prefix, from `prefix`; system name in README, Storybook title, Figma file name. The package scope is also written literally in `figma/code-connect/*.figma.ts` (each template's `imports` and header), because a Code Connect template runs inside Figma and cannot read `kindling.config.json`: the rename MUST reach those files, and `bun run --filter @ds/figma test` fails if a template names a scope other than `@<prefix>/react` | R0, 03 |
+| K3 | Rename: package scope, element prefix, CSS prefix, event prefix, React prefix, from `prefix`; system name in README, Storybook title, Figma file name. The package scope (`scope`, or the prefix when none is set) is also written literally in `figma/code-connect/*.figma.ts` (each template's `imports` and header), because a Code Connect template runs inside Figma and cannot read `kindling.config.json`: the rename MUST reach those files, and `bun run --filter @ds/figma test` fails if a template names a scope other than `@<scope>/react` | R0, 03 |
 | K4 | Figma: create a new file from the Kindling community template (or connect an existing one — §2) and write the file key to the config; pin the collections and modes the interview chose; apply the brand primitives (hues, font, radius scale) to the `Primitives` collection | 05, 04 §2.1 |
 | K5 | Run `sync-figma-tokens`; token validation must pass clean (04 §5) before anything else is generated | R13 (token validation gate) |
 | K6 | Build `Foundations/*` stories from the generated files and start Storybook | F41 |
@@ -101,7 +101,7 @@ Asked one question at a time, each with a default and the option "not yet". Ever
 
 The template never publishes. When a system needs to be consumed from another repo:
 
-1. Choose the npm scope (`@<prefix>` if free, otherwise `@<org>`); update `kindling.config.json` → `publish.scope`; the agent rewrites package names.
+1. Choose the npm scope (`@<prefix>` if free, otherwise `@<org>`); set `kindling.config.json` → `scope` (the name without the @; `publish.scope` is deprecated) and run `node scripts/apply-scope.mjs <scope>` (a dry run) and then with `--write`, which rewrites the package names; the prefix (`<ds-button>`, `--ds-*`) does not change.
 2. Registry: GitHub Packages (private, free with the repo) or npm (public). The `release` workflow is pre-configured for both; set the secret named in `.github/workflows/release.yml`.
 3. Changesets drive versions; `bun run release` on `main` publishes what changed.
 

@@ -25,7 +25,12 @@
     "prefix": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]{1,5}$",
-      "description": "2–6 lowercase alphanumerics, starting with a letter. Drives element tags, CSS variables, events, React names and package scope."
+      "description": "2–6 lowercase alphanumerics, starting with a letter. Drives element tags, CSS variables, events and React names, and the package scope unless `scope` is set."
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The npm scope the packages live under, without the @: `@<scope>/tokens`, `@<scope>/core`, `@<scope>/react`, `@<scope>/motion`. Optional; when absent the scope is the prefix. It exists so a system can keep a short prefix (`ds`: `<ds-button>`, `--ds-*`) under an organisation name (`kindling`) that is free on npm. Changing it renames every package (run scripts/apply-scope.mjs); it never changes tags, CSS variables or events."
     },
     "mode": {
       "type": "string",
@@ -209,7 +214,8 @@
       "properties": {
         "scope": {
           "type": "string",
-          "pattern": "^@[a-z0-9-]+$"
+          "pattern": "^@[a-z0-9-]+$",
+          "description": "Deprecated: use the top-level `scope` (no @). Read by nothing; kept so existing configs still validate."
         },
         "registry": {
           "type": "string",

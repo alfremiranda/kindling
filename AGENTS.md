@@ -3,7 +3,7 @@
 > You are reading the entry point of **Kindling**, a design-system kickoff kit owned by designers and built with AI agents.
 > Read this file completely before touching anything. It tells you what Kindling is, what you may and may not do, and which document to open for each kind of task.
 
-**Version:** 0.1.23 · **Project phase:** 0 — Kickoff documentation (see `kickoff/00-KICKOFF-PLAN.md` §4)
+**Version:** 0.1.24 · **Project phase:** 0 — Kickoff documentation (see `kickoff/00-KICKOFF-PLAN.md` §4)
 **License:** MIT · **Repo:** github.com/alfremiranda/kindling
 
 ---
@@ -44,7 +44,7 @@ The remaining kickoff documents (`04`, `06`–`11`, `13`) are task-specific; §6
 These are checkable. CI enforces the ones it can; you enforce the rest. **MUST** and **MUST NOT** are absolute; **SHOULD** allows an exception only if you say why in the mini log.
 
 ### Prefix
-- R0. The system prefix is **chosen by the designer** during the `kickoff` interview and stored once in `kindling.config.json` (`"prefix": "…"`). Every generated name derives from it: element tags `<prefix>-button`, React exports `<Prefix>Button`, CSS custom properties `--<prefix>-*`, events `<prefix>-change`, package scope `@<prefix>/*`. Documents write `<prefix>` literally; agents MUST read the real value from `kindling.config.json` and MUST NOT hardcode any prefix in source. The template ships with `"prefix": "ds"` as a placeholder that the interview replaces.
+- R0. The system prefix is **chosen by the designer** during the `kickoff` interview and stored once in `kindling.config.json` (`"prefix": "…"`). Every generated name derives from it: element tags `<prefix>-button`, React exports `<Prefix>Button`, CSS custom properties `--<prefix>-*`, events `<prefix>-change`, package scope `@<scope>/*`, where `<scope>` is `kindling.config.json` → `scope` when set (the npm organisation, without the @) and the prefix otherwise; the scope never changes tags, variables or events. Documents write `<prefix>` literally; agents MUST read the real value from `kindling.config.json` and MUST NOT hardcode any prefix in source. The template ships with `"prefix": "ds"` as a placeholder that the interview replaces.
 
 ### Tokens
 - R1. Tokens have three tiers: **Primitives → Semantic → Component**. Component code MUST consume **component tokens** where they exist and **semantic tokens** otherwise. Primitives MUST NOT be referenced from component code.

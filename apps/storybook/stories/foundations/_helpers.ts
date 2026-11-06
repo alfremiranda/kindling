@@ -1,9 +1,11 @@
 import { html, type TemplateResult } from 'lit';
-import { tokens, prefix, springs } from '@ds/tokens';
+import { tokens, prefix, scope, springs } from '@ds/tokens';
 import '@ds/docs-kit';
 
-export { tokens, prefix, springs };
+export { tokens, prefix, scope, springs };
 export const P = prefix;
+/** The npm scope the packages live under, without the @. */
+export const S = scope;
 type Leaf = { css: string; value: string | number };
 export const isLeaf = (v: unknown): v is Leaf => !!v && typeof v === 'object' && 'css' in (v as object);
 

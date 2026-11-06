@@ -276,12 +276,14 @@ export function validateTheme(sources: TokenSources, prefix = 'ds'): { failures:
 export interface CssTarget {
   /** CSS prefix; kindling.config.json → prefix */
   prefix?: string;
+  /** npm scope in the header comment; kindling.config.json → scope, or the prefix when there is none */
+  scope?: string;
   name?: string;
 }
 
 /** The text of `dist/tokens.css` for this theme: dark and device modes included. The default theme is byte-identical to the build. */
 export function toCSS(theme: Theme, target: CssTarget = {}): string {
-  return renderCss(theme.sources, { prefix: target.prefix ?? 'ds', name: target.name ?? 'Kindling' });
+  return renderCss(theme.sources, { prefix: target.prefix ?? 'ds', scope: target.scope, name: target.name ?? 'Kindling' });
 }
 
 /** The theme as DTCG, in the shape of packages/tokens/source: one tree per collection, ready to write as the five JSON files. */

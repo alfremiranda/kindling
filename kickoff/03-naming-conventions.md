@@ -118,7 +118,7 @@ last_reviewed: 2026-09-02
 | Class | `<Prefix>` + PascalCase | `DsFormField` |
 | React export | `<Prefix>` + PascalCase | `DsFormField` (also re-exported as `FormField` from the package index) |
 | Folder | kebab-case, matches tag without prefix | `packages/core/src/form-field/` |
-| Package | `@<prefix>/tokens` · `@<prefix>/core` · `@<prefix>/react` · `@<prefix>/motion` | `@ds/core` |
+| Package | `@<scope>/tokens` · `@<scope>/core` · `@<scope>/react` · `@<scope>/motion`; `<scope>` is `kindling.config.json` → `scope`, or the prefix when there is none | `@ds/core` (scope `ds`) |
 
 - N7. One component per folder; the folder name is the single source for every derived name.
 - N8. No abbreviations in component names (`Navigation bar`, not `Navbar`; `Data table`, not `Table` if it does more than a table).

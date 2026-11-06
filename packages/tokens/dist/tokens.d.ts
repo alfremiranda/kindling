@@ -1,4 +1,6 @@
 export declare const prefix: "ds";
+/** The npm scope the packages live under, without the @ (kindling.config.json scope, or the prefix). */
+export declare const scope: "ds";
 export type Mode = "light" | "dark";
 export type Device = "desktop" | "tablet" | "mobile";
 /** Token map: every semantic, component, layout and motion token → its CSS custom property name and its light/desktop/default value. */

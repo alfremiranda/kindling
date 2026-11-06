@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import { P, tokens, springs as springParams, page, section, code, cssValue } from './_helpers';
+import { P, S, tokens, springs as springParams, page, section, code, cssValue } from './_helpers';
 import { enter, exit, emphasis, expand, collapse, indicator, sequence, skeleton } from '@ds/motion';
 
 const meta: Meta = { title: 'Foundations/Motion', parameters: { layout: 'fullscreen' } };
@@ -54,7 +54,7 @@ function presetRow(name: string, tokensUsed: string, description: string, mount:
 const chip = () => { const c = document.createElement('div'); c.style.cssText = 'width:32px;height:32px;border-radius:6px;background:var(--ds-color-action-primary-default)'; return c; };
 
 export const Presets: StoryObj = {
-  render: () => page('Motion · Presets', 'Every @' + P + '/motion export, played live (09 §3). Toggle Motion → reduced in the toolbar and press Play again: each preset switches to its reduced-motion contract from 09 §4 instead of skipping the change.', ['09 §3', `@${P}/motion`, 'reduced-motion contract: 09 §4'], html`
+  render: () => page('Motion · Presets', 'Every @' + S + '/motion export, played live (09 §3). Toggle Motion → reduced in the toolbar and press Play again: each preset switches to its reduced-motion contract from 09 §4 instead of skipping the change.', ['09 §3', `@${P}/motion`, 'reduced-motion contract: 09 §4'], html`
     ${section('Enter / Exit', 'Fade + small move from an edge; reduced motion drops the move (fade only).', html`
       ${presetRow('enter', 'duration/base · easing/enter', 'Fades and slides in from the bottom.', (stage, done) => { stage.innerHTML = ''; const el = chip(); stage.appendChild(el); enter(el, { from: 'bottom' }).then(done); })}
       ${presetRow('exit', 'duration/base · easing/exit', 'Fades and slides out to the right; the element is left hidden for the caller to remove.', (stage, done) => { if (!stage.firstElementChild) stage.appendChild(chip()); exit(stage.firstElementChild as HTMLElement, { to: 'right' }).then(done); })}
