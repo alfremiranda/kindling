@@ -1,7 +1,7 @@
 ---
 component: field
 specVersion: 0.3.0
-run: "2026-11-06T16:33:19Z"
+run: "2026-11-06T17:30:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -148,6 +148,24 @@ artifacts:
   - packages/core/src/field/artifacts/qa-scripts/axe-all.mjs
   - packages/core/src/field/artifacts/qa-scripts/shots-run7.mjs
   - packages/core/src/field/artifacts/qa-minilog-entry-field-log-19.md
+  - packages/core/src/field/artifacts/run8-radio.txt
+  - packages/core/src/field/artifacts/run8-run7.txt
+  - packages/core/src/field/artifacts/run8-group-flow.txt
+  - packages/core/src/field/artifacts/run8-group-extra.txt
+  - packages/core/src/field/artifacts/run8-group-tree.txt
+  - packages/core/src/field/artifacts/run8-group-leak.txt
+  - packages/core/src/field/artifacts/run8-group-move.txt
+  - packages/core/src/field/artifacts/run8-battery-field.txt
+  - packages/core/src/field/artifacts/run8-battery-select.txt
+  - packages/core/src/field/artifacts/run8-battery-checkbox.txt
+  - packages/core/src/field/artifacts/run8-battery-radio.txt
+  - packages/core/src/field/artifacts/run8-story-runtime.txt
+  - packages/core/src/field/artifacts/axe-radio-run8.txt
+  - packages/core/src/field/artifacts/visual-run8-radio-error-light.png
+  - packages/core/src/field/artifacts/visual-run8-radio-error-dark.png
+  - packages/core/src/field/artifacts/qa-scripts/radio8.mjs
+  - packages/core/src/field/artifacts/qa-scripts/axe-radio8.mjs
+  - packages/core/src/field/artifacts/qa-minilog-entry-field-log-21.md
 dod: [C7, C8, C9, C10, C11, C13, C14, C15, C17, C18, C19, C20, C22, C23, C30, C31, C32, C33]
 findings:
   - id: field-qa-1
@@ -472,13 +490,79 @@ findings:
     expected: "judgement: invalid styling is for the options the user can act on; a disabled option stays in its disabled look."
     fix: "Do not forward invalid to a disabled option (or let Checkbox's disabled style beat invalid). The designer may prefer the current look; Checkbox's disabled-plus-invalid rule is the owner."
     ac: ["field-int-21", "field-int-22"]
+  - id: field-qa-37
+    type: bug
+    severity: minor
+    category: a11y
+    source: "field-log-20 decision (the browser's own localised text for a required radio set) · SC 3.3.1 Error Identification"
+    where: {file: "packages/core/src/field/ds-field.ts"}
+    observed: "radioMissing() reads the text from a detached required radio created WITHOUT a name. In Chromium that radio's validationMessage is the empty string; the same radio with name='g' gives 'Please select one of these options.' (run8-radio.txt line 2). So the probe always returns '', the code falls through to the hard-coded English fallback, and the text is never the browser's own: in a browser whose UI is not English the Error line would still read English. Headless Chromium has no localised UI, so the shown text is identical in this run; the defect is the probe, not the pixels."
+    expected: "The carried error is the browser's own localised text (field-log-20; radio-qa-2 in the Radio report)."
+    repro: "page.evaluate: const i = document.createElement('input'); i.type='radio'; i.required=true; i.validationMessage === '' ; set i.name='g' and it is 'Please select one of these options.'"
+    fix: "Give the probe a name (probe.name = 'ds-probe') before reading validationMessage; keep the English fallback for engines that still return ''."
+    ac: ["field-int-22"]
+  - id: field-qa-38
+    type: improvement
+    category: ux
+    source: "judgement · field-int-22 · SC 3.3.1 Error Identification"
+    where: {story: "Group", file: "packages/core/src/field/ds-field.ts"}
+    observed: "A required mixed group (one ds-checkbox, two ds-radios) now wants one box AND one radio: the two kinds are enforced separately. After a failed submit (Error 'Choose at least one', focus on the box) checking the box leaves the Error line reading 'Choose at least one' although the thing still missing is a radio; the radio set still blocks (first radio's validationMessage is the radio text, Error stays, form blocked) until a radio is chosen, then everything clears (run8-radio.txt section 4). Nothing says that mixed means 'one of each'."
+    expected: "judgement: the message names what is missing, or the rule for a mixed group is written (field.mdx / field-int-20)."
+    fix: "Either refresh the field's own message to the remaining kind's text when one kind becomes valid, or state in field.mdx that a required mixed group needs one choice in each set. A mixed group is rare, so documenting may be enough."
+    ac: ["field-int-20", "field-int-22"]
+  - id: field-qa-39
+    type: bug
+    severity: minor
+    category: a11y
+    source: "field-log-20 (a radio set renders role=radiogroup and aria-required) · SC 4.1.2 Name, Role, Value"
+    where: {story: "Group", file: "packages/core/src/field/ds-field.ts"}
+    observed: "The fieldset's role and aria-required are decided in render() from Array.from(this.children).some(c => c.localName === 'ds-radio'), which is not reactive. A ds-radio appended to a group that already holds checkboxes leaves the fieldset a plain group (role absent, no aria-required) 800 ms later; it becomes radiogroup only after an unrelated update (requestUpdate or a property change). The reverse holds too: removing the last radio leaves role=radiogroup until the next update. A group built from nothing and filled with radios, and a field whose radios are all there at first render, are right (run8-radio.txt section 5; the debug showed 'append [null, 3]' then 'radiogroup' after requestUpdate)."
+    expected: "role and aria-required follow the options present (radiogroup while a ds-radio is a child, group otherwise), also when they change after the first render."
+    repro: "Mount <ds-field group label=Dyn><ds-checkbox/><ds-checkbox/></ds-field>, append a ds-radio, wait: shadowRoot fieldset has no role. requestUpdate(): radiogroup."
+    fix: "Call requestUpdate() where the field already tracks options (the slotchange / hostUpdated path that sets groupControls), or compute the radio flag from groupControls."
+    ac: ["field-int-20"]
 ---
 
 # Field — QA report
 
-**Verdict of the seventh run, 2026-11-06: pass-with-improvements. The three bugs of run 6 are fixed and hold in real Chromium: field-qa-29 (major: a disabled first checkbox no longer defeats a required group), field-qa-30 (a one-time console warning and a docs paragraph for an unnamed input, select or textarea in a group), field-qa-31 (a form reset clears the error the field raised). checkbox-qa-7 holds on the Field side: a single checkbox in a field keeps its own label as its name and the message as its description. Single mode did not regress. One new minor improvement (field-qa-36); field-qa-32 to -35 stay open as recorded.** **Earlier, the verdict of the sixth run, 2026-11-06: fail (field-qa-29).** **Verdict of the sixth run, 2026-11-06: fail. Group mode (field-log-16) is built as described and most of it holds in real Chromium: the group's accessibility tree, the failed-submit flow, the form's message, invalid on every option, dynamic add and remove, `for`, a shadow root. One major bug: a required group whose first checkbox is disabled lets the form submit with nothing checked (field-qa-29). Two minor bugs (field-qa-30, field-qa-31) and four improvements (field-qa-32 to -35). Single mode is unchanged.** **Earlier, the verdict of the fifth run, 2026-11-06: pass-with-improvements. field-qa-23 (the error line with show-message off) is built as ruled and holds in real Chromium, field-int-2 without a counter is unchanged, and the counter behaviour of field-qa-18 to -25 is unchanged by the change (the 26-check counter script and the lifecycle script give the same results as run 4). Two minor improvements are new (field-qa-27, field-qa-28); field-qa-25 (a counter scenario for the parked VoiceOver run) and field-qa-26 (group mode) stay open.** **Earlier, the verdict of the fourth run, 2026-10-28: pass-with-improvements. The counter fixes hold in real Chromium; field-qa-18, -19, -20, -21 (first edge), -22 and -24 are resolved, field-qa-25 is resolved except the VoiceOver scenario, field-qa-23 stays open for a ruling, field-qa-26 (group mode) is the known open item. The verdicts below it are older: the third run (earlier today) was fail, the one before that pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
+**Verdict of the eighth run, 2026-11-06 (focused regression after field-log-20, radio sets in a Field): pass-with-improvements. Everything the change promises holds in real Chromium, both themes: a radio set is a radiogroup named by the legend and described by the message, aria-required while required, one named radio each, one tab stop; a required empty set blocks a real submit with no popup, Error with the browser text, focus on the first enabled radio, every radio invalid, cleared by arrow key, click and form reset; a mixed group, a disabled carrier and options changed from code behave; single mode, the group scripts and the batteries are unchanged. Three new findings, none a blocker or major: field-qa-37 (bug, minor: the text probe has no name, so the browser's own text is never used), field-qa-39 (bug, minor: the radiogroup role is not recomputed when a radio is added to or removed from a populated group), field-qa-38 (improvement: a mixed group's message goes stale).** **Earlier, verdict of the seventh run, 2026-11-06: pass-with-improvements. The three bugs of run 6 are fixed and hold in real Chromium: field-qa-29 (major: a disabled first checkbox no longer defeats a required group), field-qa-30 (a one-time console warning and a docs paragraph for an unnamed input, select or textarea in a group), field-qa-31 (a form reset clears the error the field raised). checkbox-qa-7 holds on the Field side: a single checkbox in a field keeps its own label as its name and the message as its description. Single mode did not regress. One new minor improvement (field-qa-36); field-qa-32 to -35 stay open as recorded.** **Earlier, the verdict of the sixth run, 2026-11-06: fail (field-qa-29).** **Verdict of the sixth run, 2026-11-06: fail. Group mode (field-log-16) is built as described and most of it holds in real Chromium: the group's accessibility tree, the failed-submit flow, the form's message, invalid on every option, dynamic add and remove, `for`, a shadow root. One major bug: a required group whose first checkbox is disabled lets the form submit with nothing checked (field-qa-29). Two minor bugs (field-qa-30, field-qa-31) and four improvements (field-qa-32 to -35). Single mode is unchanged.** **Earlier, the verdict of the fifth run, 2026-11-06: pass-with-improvements. field-qa-23 (the error line with show-message off) is built as ruled and holds in real Chromium, field-int-2 without a counter is unchanged, and the counter behaviour of field-qa-18 to -25 is unchanged by the change (the 26-check counter script and the lifecycle script give the same results as run 4). Two minor improvements are new (field-qa-27, field-qa-28); field-qa-25 (a counter scenario for the parked VoiceOver run) and field-qa-26 (group mode) stay open.** **Earlier, the verdict of the fourth run, 2026-10-28: pass-with-improvements. The counter fixes hold in real Chromium; field-qa-18, -19, -20, -21 (first edge), -22 and -24 are resolved, field-qa-25 is resolved except the VoiceOver scenario, field-qa-23 stays open for a ruling, field-qa-26 (group mode) is the known open item. The verdicts below it are older: the third run (earlier today) was fail, the one before that pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
 
-## This run — component-qa, 2026-11-06, trigger change, seventh run (re-run after the fail of run 6), uncommitted working tree on bce0195
+## This run — component-qa, 2026-11-06, trigger change, eighth run (focused regression for field-log-20: radio sets), uncommitted working tree on fcf48e6
+
+Triggered by field-log-20 (a group with ds-radio is a radiogroup; required radio sets; an error ends when an option changes from code). Focused, not a full run, as asked. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed or pushed. Verdict: **pass-with-improvements**. I served the existing `storybook-static` on my own port 6101 (index.json 12:07, newer than ds-field.ts 12:05 and ds-radio.ts 12:04), did not rebuild it, did not run the root `bun run test` or the Storybook test, and touched no other port or process. VoiceOver was never started and nothing was spoken.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: `bun run typecheck --force` 14/14; `vitest run src/field src/radio src/checkbox` in `@ds/core` 266/266 (Field 120, Radio 71, Checkbox 75 as counted by the three files). CHANGELOG.md: `git diff --numstat` 8 additions, 0 deletions before this entry. Spec, ACs and Figma recording not re-read (not part of this change): no drift check this run. |
+| 2 Accessibility tree and behaviour | pass with two minor bugs. Batteries on 6101: Field 61/61, Select 60/60, Checkbox 78/78, Radio 78/78, story runtime 130 entries 0 failures. Re-run scripts: `run7.mjs` 42/42; `group-flow.mjs` 47/48 (the one failure is the intended field-qa-30 warning, as in run 7); `group-extra`, `group-tree`, `group-leak`, `group-move` output identical to run 7 (diff clean). New `radio8.mjs`, light and dark: 120 passed, 6 failed, all six being the three findings below (each twice). |
+| 3 Visual | pass for what changed. Captured and looked at `visual-run8-radio-error-light.png` and `-dark.png`: required radio set after a failed submit, 3 radios with the error border, the first focused with its ring, asterisk on the legend, the icon plus 'Please select one of these options.' in the error colour, readable in both modes. The matrix, zoom and reflow were not repeated: no styling changed. axe on a radio field (optional, required, failed submit, mixed failed, light and dark, 320 px): 0 violations in 8 states. |
+| 4 Screen reader | not run (parked: ruling A4). |
+| 5 Live site | not run (not deployed). |
+
+### What I checked for field-log-20 (real Chromium, real keys)
+
+- **Tree**: a required radio set is one `radiogroup` named by the legend, described by the message, fieldset `aria-required=true`; an optional one is a `radiogroup` with no aria-required; a checkbox set stays a plain `group` with no aria-required. Three focusable named radios, no name or description repeated by an ancestor, no aria-label added by the field to a self-labelled radio, one Tab stop for the set, nothing exposed invalid before submit. `run8-radio.txt` section 1.
+- **Required radio set, failed submit**: the first radio carries the browser text before any submit (no Error shown); Enter on the submit button is blocked, one `invalid` event on the first radio only and `defaultPrevented` (no popup), Error with the icon, focus on the first enabled radio (also with the first disabled: focus goes to the second), every radio `invalid` and exposed invalid in the tree; ArrowDown (select) clears Error and every radio's validity, the form then submits with the right value; form reset clears the selection and the Error, and an empty submit blocks again; reset while in Error clears it; a mouse click clears it; a preselected radio and a not-required set submit; `required` switched on and off at runtime adds and removes aria-required and the carrier.
+- **Mixed group (checkbox plus radios)**: role radiogroup, aria-required; the checkbox carries 'Choose at least one', the first radio the radio text; failed submit puts focus on the checkbox; it needs one of each (field-qa-38).
+- **Option changed from code while in Error**: `radio.checked = true` ends the Error with no event and clears validity and invalid on every radio; unchecking brings the requirement back without an Error; the first radio disabled from code moves the carrier to the next and keeps the Error; checking another from code ends it; `required` removed from code ends it; an Error the author set (invalid plus message) is not ended by a valid group; all options disabled while in Error ends the Error (nothing can be chosen).
+- **Single mode**: required input blocks, Error, typing clears it, no fieldset; counter over-limit gives the 'Shorten by' line with icon and going back under clears it; `for` with two controls gives one labelled control and no fieldset; required select blocks and reset clears. No change; the console shows only the intended field-qa-30 warning.
+
+### Findings of this run
+
+- **field-qa-37 (bug, minor)**: the radio text probe is a nameless radio, whose validationMessage is empty in Chromium, so the English fallback is always used; 'the browser's own localised text' is not what is built. One line to fix (give the probe a name).
+- **field-qa-39 (bug, minor)**: role and aria-required are not recomputed when a ds-radio is added to or removed from a group that already has options (the fieldset stays a plain group, or stays a radiogroup, until another update).
+- **field-qa-38 (improvement)**: in a required mixed group, checking the box leaves 'Choose at least one' while the radio is what is missing; write the rule or refresh the message.
+- Earlier findings: field-qa-32 (required announced before submit) is now resolved for radio sets (aria-required on the radiogroup) and stays open for checkbox sets (the field-log-20 note); field-qa-33 to -36 unchanged.
+
+### Not checked
+
+VoiceOver, NVDA, Safari, Firefox (so the localised text and the radiogroup name and required announcement were not heard); the live site; a live Figma read and spec drift; the Storybook build and the root tests (forbidden here); the full visual matrix, zoom and reflow; the React wrapper; Radio's own behaviour (the Radio QA agent's).
+
+### Needs the designer
+
+Unchanged: the Group story's visual matrix, a real 200 % zoom, the 08 block's a11y lines for group (field-qa-33), field-qa-36, and the call on field-qa-32 for checkbox sets.
+
+## Previous run — component-qa, 2026-11-06, trigger change, seventh run (re-run after the fail of run 6), uncommitted working tree on bce0195
 
 Triggered by field-log-18 (field-qa-29, -30, -31 and checkbox-qa-7 fixed). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed or pushed. Verdict: **pass-with-improvements**. I served the existing `storybook-static` on my own port 6101 (index.json 11:19, newer than ds-field.ts 11:18, ds-checkbox.ts 11:18 and the tests), did not rebuild it, did not run the root `bun run test` and did not touch port 6007 or another agent's server. VoiceOver was never started and nothing was spoken. One housekeeping note: re-running the run-6 scripts overwrote `group-flow-run6.txt`, `group-extra-run6.txt` and `group-ax-tree-run6.txt` (git-ignored) with the same-run output, and the scripts now write `-run7`; the run-6 results are quoted in the section below.
 

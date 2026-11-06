@@ -77,6 +77,17 @@
         { "name": "Checked", "figmaKey": "Checked", "type": "VARIANT", "default": "false", "options": ["false", "true", "mixed"] },
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled", "Error"] }
       ]
+    },
+    "Radio": {
+      "node": "327:3663",
+      "properties": [
+        { "name": "Label", "figmaKey": "Label#327:0", "type": "TEXT", "default": "Standard · 5–7 days" },
+        { "name": "Description", "figmaKey": "Description#327:21", "type": "BOOLEAN", "default": false },
+        { "name": "Description text", "figmaKey": "Description text#327:42", "type": "TEXT", "default": "Free on orders over $50." },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] },
+        { "name": "Checked", "figmaKey": "Checked", "type": "VARIANT", "default": "false", "options": ["false", "true"] },
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled", "Error"] }
+      ]
     }
   }
 }

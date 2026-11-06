@@ -1,11 +1,11 @@
 ---
 component: checkbox
 specVersion: 0.2.0
-run: "2026-11-06T17:02:00Z"
+run: "2026-11-06T17:20:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 72/72
+  tests: 73/73
   axe: 0
   contrast: pass
   tokens: pass
@@ -64,6 +64,30 @@ artifacts:
   - packages/core/src/checkbox/artifacts/qa-scripts/hover-run2.mjs
   - packages/core/src/checkbox/artifacts/qa-scripts/tree-keys-run2.mjs
   - packages/core/src/checkbox/artifacts/qa-scripts/reset-run2.mjs
+  - packages/core/src/checkbox/artifacts/forced-run3-light-forced.png
+  - packages/core/src/checkbox/artifacts/forced-run3-dark-forced.png
+  - packages/core/src/checkbox/artifacts/forced-run3-light-normal.png
+  - packages/core/src/checkbox/artifacts/forced-run3-dark-normal.png
+  - packages/core/src/checkbox/artifacts/forced-run3-focus-unchecked-light-forced.png
+  - packages/core/src/checkbox/artifacts/forced-run3-focus-checked-light-forced.png
+  - packages/core/src/checkbox/artifacts/forced-run3-focus-disabled-light-forced.png
+  - packages/core/src/checkbox/artifacts/forced-run3-focus-unchecked-dark-forced.png
+  - packages/core/src/checkbox/artifacts/forced-run3-focus-checked-dark-forced.png
+  - packages/core/src/checkbox/artifacts/forced-run3-focus-disabled-dark-forced.png
+  - packages/core/src/checkbox/artifacts/forced-run3-hover-checked-light.png
+  - packages/core/src/checkbox/artifacts/forced-colors-run3.txt
+  - packages/core/src/checkbox/artifacts/forced-probe-run3.txt
+  - packages/core/src/checkbox/artifacts/regress-run3.txt
+  - packages/core/src/checkbox/artifacts/battery-chromium-run3.txt
+  - packages/core/src/checkbox/artifacts/story-runtime-run3.txt
+  - packages/core/src/checkbox/artifacts/tree-run3.txt
+  - packages/core/src/checkbox/artifacts/ax-tree-and-focus-all-stories-run3.json
+  - packages/core/src/checkbox/artifacts/qa-scripts/forced-run3.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/focus-run3.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/forced-hover-run3.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/forced-probe-run3.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/regress-run3.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/tree-keys-run3.mjs
 findings:
   - id: checkbox-qa-1
     type: bug
@@ -116,7 +140,7 @@ findings:
     where: { story: Overview, mode: dark, device: desktop }
     observed: "With forced-colors: active (Chromium emulation) every cell collapses to one black or white outline: disabled and enabled are identical (box border rgb(0,0,0) and label colour the same in both; artifacts/forced-colors-light.png, -dark.png), and error looks like default. Checked and mixed stay distinguishable because the mark is drawn. No component in the repo handles forced colours yet (grep forced-colors in packages/core finds only QA notes)."
     expected: "Disabled reads as disabled in Windows High Contrast (GrayText), and the error border keeps a distinct system colour."
-    fix: "Add a `@media (forced-colors: active)` block: `GrayText` for the disabled box border and text, and a distinct system colour for the unchecked error border. It is a rule for the whole system, so a designer call, not only Checkbox's."
+    fix: "RESOLVED in run 3 (2026-11-06) for checked, mixed and disabled; the error part stays a documented decision (checkbox-log-5: aria-invalid and the field message carry it), see checkbox-qa-10. Evidence, forced-colors: active in Chromium: unchecked box Canvas fill, ButtonText border (light rgb(0,0,0) on rgb(255,255,255); dark rgb(255,255,255) on rgb(0,0,0)); checked and mixed Highlight fill and border (light rgba(5,0,73,0.8), dark rgba(26,235,255,0.8)) with the mark in HighlightText (white in light, black in dark, visible in forced-run3-*-forced.png); disabled GrayText border (light rgb(96,0,0), dark rgb(63,242,63)); disabled checked GrayText fill with the mark kept; hover changes nothing in forced colours; the focus ring stays drawn on every state. Forced colours off: Overview in light and dark at desktop and mobile has 0 differing pixels against the run-1 matrix (regress-run3.txt). Original suggestion: Add a `@media (forced-colors: active)` block: `GrayText` for the disabled box border and text, and a distinct system colour for the unchecked error border. It is a rule for the whole system, so a designer call, not only Checkbox's."
   - id: checkbox-qa-6
     type: improvement
     category: visual
@@ -153,7 +177,41 @@ findings:
     expected: "The numbers an AC states are asserted, so a change to the row or to the group spacing fails by criterion id."
     fix: "Add to the battery: labelled sm row is 20 tall at 1400 and 44 at 834; two stacked sm rows in a ds-field group keep a centre pitch of at least 24."
     ac: [checkbox-a11y-4]
+  - id: checkbox-qa-10
+    type: improvement
+    severity: minor
+    category: a11y
+    source: "SC 1.4.1 Use of Color · SC 1.4.11 Non-text Contrast · judgement (forced-colors, residual of checkbox-qa-5)"
+    link: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+    where: { story: Error, mode: dark, device: desktop }
+    observed: "With forced-colors: active an unchecked invalid box is identical to a plain unchecked one (border rgb(0,0,0) light and rgb(255,255,255) dark in both; artifacts/forced-colors-run3.txt rows unchecked and error; forced-run3-light-forced.png, forced-run3-dark-forced.png). The label of a disabled checkbox keeps CanvasText (forced-run3-*-forced.png: the word 'disabled' is drawn like every other label); only the box says it is disabled."
+    expected: "A standalone invalid checkbox keeps one non-colour cue in High Contrast (the colour cue is gone by design, checkbox-log-5); a disabled row reads as disabled in its label too (GrayText)."
+    fix: "Optional. A shape cue for the invalid box that survives forced colours, for example a thicker or double border inside the forced-colors block (border-style: double, or 3 px), and `.root.is-disabled .label { color: GrayText }` there. A designer call; aria-invalid and the ds-field message already carry the error to assistive technology."
 ---
+
+# Checkbox — QA run 3 (change)
+
+Run `2026-11-06T17:20:00Z`, trigger `change`, against the uncommitted tree on top of `fcf48e6` (checkbox-log-5: forced colours). Focused run, independent of the builder; no component file was touched. Chromium headless. The existing `storybook-static` was served on QA's own port 6103 (stopped at the end); no rebuild, no root `bun run test`. **VoiceOver was not run; nothing spoke aloud.**
+
+**Verdict: pass-with-improvements.** `checkbox-qa-5` is resolved for checked, mixed and disabled. One new improvement, `-10` (the residue: invalid box and disabled label in forced colours). Still open from before: `-4`, `-6`, `-8`, `-9`.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass** for what ran: Checkbox unit tests 73/73 (vitest in `packages/core`, alone). `git diff HEAD` of `ds-checkbox.ts` is only the 22-line forced-colors block. Typecheck, build, root test and Figma drift not re-run (rule / scope). |
+| 2 Tree and behaviour | **pass.** Battery 78/78 (incl. the new forced-colours check, line 44); story runtime 130 entries, 0 failures; tree sweep of 17 Checkbox stories plus Field Group: 0 differences from run 2, no ancestor repeats a name or description, console clean; axe 0 on 16 stories, light and dark. |
+| 3 Visual | **pass** for this change: forced-colours close-ups below; forced colours off, Overview light and dark at desktop and mobile: 0 differing pixels against the run-1 matrix. Tablet, 200 %, 320 px and reduced motion not retaken (nothing there can change; the block is inside `@media (forced-colors: active)`). |
+| 4 Screen reader | **not run (parked, ruling A4).** |
+| 5 Live site | **not run (not deployed).** |
+
+**Forced colours, Chromium `forcedColors: active`, light and dark (I looked at every screenshot).**
+- Unchecked: Canvas fill, ButtonText border. Checked and mixed: Highlight fill and border, the check or dash drawn in HighlightText, clearly visible. Disabled: GrayText border, visibly different from enabled; disabled checked: GrayText fill with the mark. All seven states are pairwise distinguishable except the two below. Values in `forced-colors-run3.txt`; picture in `forced-run3-light-forced.png`, `-dark-forced.png`.
+- Chromium's emulated palette is unusual (Highlight is rgba with 0.8 alpha, GrayText is dark red in light and green in dark); the block uses the keywords, so a real Windows theme takes its own values. Contrast of the mark follows the theme's HighlightText on Highlight.
+- Hover changes nothing in forced colours (14 of 14 SAME; a control with forced colours off does change). Focus ring: 3 px outline, light rgb(17,90,169), dark rgb(179,212,255), on all five states tried, visible against Canvas (`forced-run3-focus-*-forced.png`).
+- Residue (`checkbox-qa-10`): invalid unchecked looks like plain unchecked; a disabled label keeps CanvasText.
+
+**Not checked.** A real Windows High Contrast theme; Firefox and Safari forced colours; tablet, zoom and reflow retake; everything listed under run 1.
+
+**For the designer.** Rule on `-10` (a shape cue for invalid in forced colours is optional), and on `-4`, `-6`, `-8` as before.
 
 # Checkbox — QA run 2 (change)
 

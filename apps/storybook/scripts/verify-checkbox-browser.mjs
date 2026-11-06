@@ -122,6 +122,14 @@ await page.waitForTimeout(250);
 const [, errHoverBd] = await boxStyle('e');
 check('hovering an invalid unchecked box keeps checkbox/border/error (checkbox-qa-1)', errHoverBd === (await tokenColour('border-error')), errHoverBd);
 
+// checkbox-qa-5: forced colours keep the states visible.
+await fixture('<ds-checkbox id="u" label="Unchecked"></ds-checkbox><ds-checkbox id="c" label="Checked" checked></ds-checkbox><ds-checkbox id="d" label="Disabled" disabled></ds-checkbox>');
+await page.emulateMedia({ forcedColors: 'active' });
+await page.waitForTimeout(100);
+const forcedBox = await page.evaluate(() => { const get = (id) => { const b = getComputedStyle(document.getElementById(id).shadowRoot.querySelector('.box')); return { bg: b.backgroundColor, border: b.borderTopColor }; }; return { u: get('u'), c: get('c'), d: get('d') }; });
+await page.emulateMedia({ forcedColors: 'none' });
+check('in forced colours a checked box differs from an unchecked one and disabled differs from enabled (checkbox-qa-5)', forcedBox.c.bg !== forcedBox.u.bg && forcedBox.d.border !== forcedBox.u.border, JSON.stringify(forcedBox));
+
 // ---- 3. geometry from tokens -------------------------------------------------------------------------------------------------
 await fixture('<ds-checkbox id="md" label="Medium" description="Note"></ds-checkbox><ds-checkbox id="sm" size="sm" label="Small" description="Note"></ds-checkbox><ds-checkbox id="n" ariaLabel="x" hide-label></ds-checkbox>');
 const geo = await page.evaluate(() => {

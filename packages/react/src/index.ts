@@ -10,3 +10,4 @@ export { Field } from './Field/Field.js';
 export { Input } from './Input/Input.js';
 export { Textarea } from './Textarea/Textarea.js';
 export { Checkbox } from './Checkbox/Checkbox.js';
+export { Radio } from './Radio/Radio.js';

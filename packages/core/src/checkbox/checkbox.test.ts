@@ -520,6 +520,16 @@ describe('checkbox-a11y-3', () => {
   });
 });
 
+// checkbox-qa-5 — forced colours
+describe('checkbox-a11y-3 (forced colours)', () => {
+  it('in forced colours the states survive: Highlight when selected or mixed (the mark takes HighlightText), ButtonText when not, GrayText when disabled', () => {
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
+    expect(forced).toMatch(/\.root\.is-on \.box \{[^}]*background: Highlight;[^}]*--ds-icon-foreground-default: HighlightText;/);
+    expect(forced).toMatch(/\.box \{[^}]*border-color: ButtonText;/);
+    expect(forced).toContain('GrayText');
+  });
+});
+
 // checkbox-a11y-4 — target size
 describe('checkbox-a11y-4', () => {
   it('a checkbox with no label keeps a 24 by 24 target; a labelled row is its whole label, as drawn (sm is 20 tall on desktop)', () => {

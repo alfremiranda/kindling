@@ -18,8 +18,22 @@ const CONTROL_TAGS = new Set(['ds-checkbox', 'ds-radio', 'ds-switch', 'ds-input'
 /** Controls that carry their own visible label: a field around one of them does not rename it (SC 2.5.3). */
 const SELF_LABELLED = new Set(['ds-checkbox', 'ds-radio', 'ds-switch']);
 
-/** What a required group of checkboxes says while none is checked: no browser has text for it (a radio set has its own). */
+/** What a required group of checkboxes says while none is checked: no browser has text for it (a radio set uses the browser's own). */
 const AT_LEAST_ONE = 'Choose at least one';
+
+/** What a required radio set says while none is selected: the browser's own (localised) text, read from a detached required radio. */
+let radioMessage: string | undefined;
+function radioMissing(): string {
+  if (radioMessage === undefined) {
+    const probe = document.createElement('input');
+    probe.type = 'radio';
+    // Without a name the browser has no group to be missing a choice from, and its message is empty (field-qa-37).
+    probe.name = 'ds-probe';
+    probe.required = true;
+    radioMessage = probe.validationMessage || 'Please select one of these options.';
+  }
+  return radioMessage;
+}
 
 let groupSeq = 0;
 
@@ -519,7 +533,12 @@ export class DsField extends LitElement {
     }
     this.applyGroupValidity();
     this.warnUnnamedOptions();
+    // Radios added or removed after the first render change the fieldset's role: render again (wire() runs inside updated()).
+    if (controls.some((c) => c.localName === 'ds-radio') !== this.renderedRadios) queueMicrotask(() => this.requestUpdate());
   }
+
+  /** Whether the last render found radios among the options: the role of the fieldset follows it (field-qa-39). */
+  private renderedRadios = false;
 
   private warnedUnnamed = false;
 
@@ -534,12 +553,18 @@ export class DsField extends LitElement {
 
   /** `required` on a group is at least one: the first checkbox carries the custom error while none is checked, so the form blocks and focuses it. */
   private applyGroupValidity(): void {
-    const boxes = this.groupControls.filter((c) => c.localName === 'ds-checkbox') as Array<Element & { setCustomValidity?: (message: string) => void; checked?: boolean; indeterminate?: boolean }>;
-    if (!boxes.length) return;
-    const none = !boxes.some((c) => c.checked || c.indeterminate);
-    // On the first box that can be validated: a disabled one is barred from validation, so the error would never block (field-qa-29).
-    const carrier = boxes.find((c) => !(c as Element & { disabled?: boolean }).disabled);
-    boxes.forEach((box) => box.setCustomValidity?.(this.required && none && box === carrier ? AT_LEAST_ONE : ''));
+    type Option = Element & { setCustomValidity?: (message: string) => void; checked?: boolean; indeterminate?: boolean; disabled?: boolean };
+    // A checkbox set needs one checked; a radio set needs one selected, in the browser's own words (there are none for checkboxes).
+    for (const [tag, message] of [['ds-checkbox', AT_LEAST_ONE], ['ds-radio', undefined]] as const) {
+      const options = this.groupControls.filter((c) => c.localName === tag) as Option[];
+      if (!options.length) continue;
+      const none = !options.some((c) => c.checked || c.indeterminate);
+      // On the first option that can be validated: a disabled one is barred from validation, so the error would never block (field-qa-29).
+      const carrier = options.find((c) => !c.disabled);
+      options.forEach((option) => option.setCustomValidity?.(this.required && none && option === carrier ? (message ?? radioMissing()) : ''));
+    }
+    // An option changed from code: an error the field raised itself ends once the group is valid again (radio-qa-10).
+    if (this.autoMessage !== null && this.groupControls.every((c) => (c as Element & { validity?: ValidityState }).validity?.valid !== false)) this.invalid = false;
   }
 
   private releaseGroupControl(control: Element): void {
@@ -677,7 +702,11 @@ export class DsField extends LitElement {
     const error = this.showsInvalid;
     if (this.inGroup) {
       // Group mode: a fieldset named by its legend (the field's label), the options stacked, one message described on the fieldset.
-      return html`<fieldset class="group" part="root" aria-describedby=${ifDefined(showMessage ? 'message' : undefined)}>
+      // A radio set is a radiogroup, which can be required for assistive technology before any submit (SC 3.3.2); a checkbox
+      // set stays a group, because aria-required is not allowed on one.
+      const radios = Array.from(this.children).some((c) => c.localName === 'ds-radio');
+      this.renderedRadios = radios;
+      return html`<fieldset class="group" part="root" role=${ifDefined(radios ? 'radiogroup' : undefined)} aria-required=${ifDefined(radios && this.required ? 'true' : undefined)} aria-describedby=${ifDefined(showMessage ? 'message' : undefined)}>
         ${this.label
           ? html`<legend part="label">
               <span class="label-row"><span class="label">${this.label}</span>${this.required ? html`<span class="required" aria-hidden="true">*</span>` : nothing}</span>

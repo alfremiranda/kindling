@@ -1,3 +1,23 @@
+## 2026-11-06 · v0.1.2 · Third component-qa run of Checkbox: verdict pass-with-improvements
+
+<!-- {"id":"checkbox-log-6","date":"2026-11-06","version":"0.1.2","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"stories":["Overview"],"answers":[{"entry":"checkbox-log-5","answer":"QA run 3 done: checkbox-qa-5 (forced colours) is resolved for checked, mixed and disabled, with evidence in real Chromium; one new improvement, checkbox-qa-10 (invalid box and disabled label in forced colours)"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"checkbox-qa-5 is closed although the error part of it was not built as a colour: the builder decided error cannot be a colour in forced colours (checkbox-log-5); the residue is filed as checkbox-qa-10, an optional improvement for a shape cue, so the designer can rule on it"},{"kind":"tradeoff","status":"unreviewed","summary":"focused run: no root test, no Storybook rebuild, storybook-static served on QA's own port 6103; Checkbox unit tests ran alone in packages/core; tablet, zoom, 320 px and reduced-motion matrix not retaken, forced-colours-off Overview compared pixel by pixel with the run-1 matrix instead (0 differing pixels in four cells)"}],"open":["checkbox-qa-4, -6, -8, -9 and -10 (see checkbox.qa.md)","VoiceOver run parked (ruling A4); live site not deployed","a real Windows High Contrast theme was not tried (Chromium emulation only)","the visual matrix and the motion line are the designer's"]} -->
+
+**What changed.** QA artefacts only: `checkbox.qa.md` (run 3 on top, runs 1 and 2 kept), forced-colours close-ups (all states, light and dark, focus and hover), logs of the battery, the story runtime, the tree sweep and the pixel comparison, and the scripts. No component, story, test, spec, token or CI file was touched.
+
+**Why.** Re-run after checkbox-log-5.
+
+**Look at.** `artifacts/forced-run3-light-forced.png` and `forced-run3-dark-forced.png` (the states in High Contrast); `checkbox.qa.md` for `checkbox-qa-5` (resolved) and `checkbox-qa-10` (new).
+
+**QA.** Pass with improvements: Checkbox tests 73/73, battery 78/78, story runtime 130/0, axe 0 on 16 stories in both modes, tree identical to run 2 for 17 stories, forced colours off identical to the run-1 matrix. Resolved: checkbox-qa-5. New: checkbox-qa-10 (improvement). Layers 4 and 5 not run.
+
+## 2026-11-06 · v0.1.2 · Forced colours keep the states visible (checkbox-qa-5)
+
+<!-- {"id":"checkbox-log-5","date":"2026-11-06","version":"0.1.2","type":"a11y","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"320:3003","stories":["Overview"],"answers":[{"entry":"checkbox-log-4","answer":"checkbox-qa-5 (forced colours) is fixed, the way the Radio finding radio-qa-1 was"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"in forced colours the box takes system colours: Highlight with a HighlightText mark when checked or mixed, ButtonText when not, GrayText when disabled; error cannot be a colour there, so aria-invalid and the field message carry it"}],"open":["QA re-run for this change has not been done yet","checkbox-qa-4, -6, -8, -9 (see checkbox.qa.md)"]} -->
+
+**What changed.** A `@media (forced-colors: active)` block gives the box system colours, so checked, mixed and disabled differ from unchecked and enabled in High Contrast. One unit test (Checkbox 73) and one battery check (78).
+
+**QA.** Re-run pending.
+
 ## 2026-11-06 · v0.1.1 · Second component-qa run of Checkbox: verdict pass-with-improvements
 
 <!-- {"id":"checkbox-log-4","date":"2026-11-06","version":"0.1.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"stories":["Error","Overview"],"answers":[{"entry":"checkbox-log-3","answer":"QA run 2 done: checkbox-qa-1, -2, -3 and -7 are resolved with evidence; -4, -5, -6, -8 stay open; one new improvement (-9)"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"checkbox-qa-9 (new, improvement): the reworded a11y-4 states heights the tests do not assert (labelled sm row 20, 44 below 1280 px, the spacing the 2.5.8 exception needs); filed as an improvement, not a bug, because the numbers measured by QA match the AC"},{"kind":"tradeoff","status":"unreviewed","summary":"visual matrix not retaken: nothing changed visually except the hover border of an invalid box, retaken as close-ups; neither the root test run nor a Storybook rebuild was done, by rule"}],"open":["checkbox-qa-4, -5, -6, -8 and -9 (see checkbox.qa.md)","VoiceOver run parked (ruling A4); live site not deployed","the visual matrix and the motion line are the designer's"]} -->

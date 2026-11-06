@@ -261,6 +261,28 @@ export class DsCheckbox extends LitElement {
         content: none;
       }
     }
+
+    /* Forced colours (High Contrast): the fill is a background the browser replaces, so system colours keep the states:
+       Highlight when selected or mixed (the mark takes HighlightText), ButtonText when not, GrayText when disabled. Error
+       cannot be a colour here; aria-invalid and the field's message carry it. */
+    @media (forced-colors: active) {
+      .box {
+        forced-color-adjust: none;
+        background: Canvas;
+        border-color: ButtonText;
+      }
+      .root.is-on .box {
+        background: Highlight;
+        border-color: Highlight;
+        --ds-icon-foreground-default: HighlightText;
+      }
+      .root.is-disabled .box {
+        border-color: GrayText;
+      }
+      .root.is-disabled.is-on .box {
+        background: GrayText;
+      }
+    }
   `;
 
   /** Size scale (props[size]). Figma's Small/Medium map to sm/md (03 N8a). */

@@ -1,0 +1,136 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as RadioStories from './radio.stories';
+import '@ds/docs-kit';
+
+<Meta of={RadioStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Radio">
+  <p>
+    One option of a set of mutually exclusive choices: a native <code>&lt;input type="radio"&gt;</code> under a drawn circle, inside a
+    <code>&lt;label&gt;</code> whose whole row is the hit area. Used in a <code>ds-field</code> with <code>group</code>, which
+    renders the fieldset and its legend.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 327:3663</span>
+  <span slot="meta">2 sizes · 2 values · 5 states</span>
+</ds-doc-hero>
+
+<Canvas of={RadioStories.Playground} />
+<Controls of={RadioStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-field label="Delivery speed" message="You can change this until it ships.">
+  <ds-radio name="speed" value="standard" label="Standard · 5–7 days" checked></ds-radio>
+  <ds-radio name="speed" value="express" label="Express · 2 days"></ds-radio>
+</ds-field>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Field, Radio } from '@ds/react';
+
+<Field label="Delivery speed" message="You can change this until it ships.">
+  <Radio name="speed" value="standard" label="Standard · 5–7 days" checked onDsChange={(e) => setSpeed(e.detail.value)} />
+  <Radio name="speed" value="express" label="Express · 2 days" onDsChange={(e) => setSpeed(e.detail.value)} />
+</Field>;
+```
+
+  </ds-doc-code>
+  The label is the <code>label</code> attribute, or the text you slot; the description is the <code>description</code> attribute or
+  the <code>description</code> slot. The circle is drawn over a visually hidden native radio, so a click on the circle <em>or</em> the
+  label selects it. <code>ds-change</code> (React: <code>onDsChange</code>) fires on the radio the user selects, with
+  <code>{'{ value }'}</code>; it bubbles and is composed. Setting <code>checked</code> from code changes what is shown and submitted
+  and fires no event. It is form-associated: the checked radio submits <code>name=value</code>, an unchecked or disabled one submits
+  nothing, and a form reset goes back to the attributes as written.
+</ds-doc-section>
+
+<ds-doc-section id="grouping" heading="The set groups itself">
+  Radios that share a <code>name</code>, a root and a form are one set. A browser groups native radios by name, but not across
+  shadow roots, and every <code>ds-radio</code> keeps its native input in its own, so the component does what the platform does:
+  <strong>one is checked at a time</strong>; <strong>the set is one tab stop</strong>, on the checked radio or, when none is
+  checked, the first enabled one; <strong>the arrow keys</strong> (down and right, up and left, mirrored in right-to-left) move to
+  the next or previous enabled radio, select it and wrap around; a disabled radio is skipped; and <strong>a checked radio cannot
+  be unchecked by clicking it</strong>, so a set needs a default or a "choose one" message. A <code>ds-field</code> gives a set
+  that has no <code>name</code> one shared name.
+</ds-doc-section>
+
+<Story of={RadioStories.InAGroup} />
+
+<ds-doc-section id="sizes" heading="Sizes">
+  <code>md</code> (default) draws a 20 px circle with a 10 px dot and <code>typography/body/md</code>; <code>sm</code> draws a 16 px
+  circle with an 8 px dot and <code>typography/body/sm</code>. The dot is half the circle (<code>radio/dot/size-md</code> and
+  <code>radio/dot/size-sm</code>). The circle never changes size with the label: a long label wraps beside it and the circle stays
+  on line one. Size is usually set once on the <code>ds-field</code> and forwarded to every option.
+</ds-doc-section>
+
+<Story of={RadioStories.Small} />
+<Story of={RadioStories.Medium} />
+
+<ds-doc-section id="states" heading="States">
+  Unchecked and checked, each in default, hover, focus, disabled and error. <strong>Disabled</strong> renders
+  <code>aria-disabled</code> and not the native attribute (R8): activation is ignored and no event fires, and the arrow keys skip it.
+  <strong>Error</strong> (<code>invalid</code>, set on every radio of the set by the field) draws the red border only while the radio is
+  unchecked; a selected radio keeps its fill. Colour is never the only cue: each native input carries <code>aria-invalid</code> and
+  the field's message describes the fieldset (SC 1.4.1). Hover and focus are CSS states.
+</ds-doc-section>
+
+<Story of={RadioStories.Checked} />
+<Story of={RadioStories.Disabled} />
+<Story of={RadioStories.Error} />
+<Story of={RadioStories.WithDescription} />
+<Story of={RadioStories.LongLabel} />
+
+<ds-doc-section id="forms" heading="In a form">
+  A set is required by putting <code>required</code> on its <code>ds-field</code>: while none is selected the first enabled radio
+  carries a custom error with the browser's own text ("Please select one of these options"), the form blocks, and a failed submit
+  puts the group into Error and focuses that radio; selecting any clears it.
+</ds-doc-section>
+
+<Story of={RadioStories.InAForm} />
+
+<ds-doc-section id="motion" heading="Motion">
+  The circle fill and border change over <code>duration/fast</code> with <code>easing/standard</code>, as in Checkbox, Input and
+  Button. The dot appears with no animation of its own. Under <em>prefers-reduced-motion</em> the duration resolves to 0 and the
+  change is instant (SC 2.3.3).
+</ds-doc-section>
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  A native radio (APG <em>Radio Group</em>): role <code>radio</code>, named by its label, described by its description, grouped by
+  the fieldset whose legend is the question. Tab enters and leaves the set; the arrow keys move and select; Space selects the focused
+  radio (SC 2.1.1). Keyboard focus draws a double ring around the circle only (<code>size/border/focus</code> in
+  <code>color/action/primary/focus</code>, offset by a background gap; SC 2.4.7). The circle border is
+  <code>color/border/default</code> (≥ 3:1) and the label text is ≥ 4.5:1 (SC 1.4.3, 1.4.11). Below 1280 px each row is at least 44 tall
+  through a transparent extender, like Checkbox (SC 2.5.8). The host never carries a role or an ARIA attribute of its own.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  Labels are parallel, mutually exclusive and short; order them logically (time, price, likelihood). Pre-select the safest or most
+  common option unless choosing must be deliberate. The legend asks the question: <em>Delivery speed</em>.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>use it for one choice among a few options that are all worth seeing at once</li>
+      <li>put the set in a <code>ds-field</code> and write the legend as a question</li>
+      <li>pre-select a sensible default</li>
+    </ul>
+    <ul slot="dont">
+      <li>use it for several independent choices — that is a Checkbox</li>
+      <li>use it for more than about five options — that is a Select</li>
+      <li>use it for something that takes effect at once — that is a Switch</li>
+      <li>use a single radio on its own</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+<Story of={RadioStories.Overview} />
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).

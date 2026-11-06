@@ -1,0 +1,1091 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Radio",
+  "tag": "ds-radio",
+  "className": "DsRadio",
+  "folder": "radio",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "327:3663",
+    "frame": "327:3665",
+    "version": "0.2.0",
+    "readAt": "2026-11-06T16:36:13Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Radio: one option of a set, a native <input type=radio> visually hidden under a drawn circle, inside a <label> whose whole row is the hit area. Used inside ds-field group mode; the component groups radios of one name itself (single selection, one tab stop, arrow keys).",
+  "props": [
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md",
+      "note": "usually set once on the group (ds-field) and forwarded"
+    },
+    {
+      "name": "checked",
+      "figmaProperty": "Checked",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "label",
+      "figmaProperty": "Label",
+      "type": "string",
+      "default": ""
+    },
+    {
+      "name": "description",
+      "figmaProperty": "Description text",
+      "type": "string",
+      "default": "",
+      "note": "Figma Description toggles it; aria-describedby"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "",
+      "note": "code-only; required for a meaningful submission"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "",
+      "note": "code-only; shared by the set — ds-field group mode assigns it when missing"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; aria-disabled (R8); a disabled option is skipped by arrow keys"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; set on every radio of the group by ds-field"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the <label>: the whole row is the hit area"
+    },
+    {
+      "name": "circle",
+      "public": true,
+      "reason": "drawn circle over a visually hidden native input"
+    },
+    {
+      "name": "dot",
+      "public": false,
+      "reason": "decorative; state is the input's checked"
+    },
+    {
+      "name": "label",
+      "public": true,
+      "reason": "the visible label"
+    },
+    {
+      "name": "description",
+      "public": true,
+      "reason": "aria-describedby"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "disabled",
+        "error"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "description"
+      },
+      {
+        "name": "checked",
+        "note": "Figma Checked=true (a documentation axis: false, true)"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled",
+        "renders": "disabled over every other state",
+        "note": "aria-disabled; skipped by arrow keys"
+      },
+      {
+        "when": "error AND checked",
+        "renders": "checked fill; the group message carries the error"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "327:3596"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "327:3602"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "327:3608"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "327:3615"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "figmaNode": "327:3621"
+    },
+    {
+      "size": "sm",
+      "state": "default",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3627"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3634"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3641"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3649"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3656"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "figmaNode": "327:3529"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "327:3535"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "327:3541"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "327:3548"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "figmaNode": "327:3554"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3560"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3567"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3574"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3582"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "327:3589"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "circle",
+      "role": "container"
+    },
+    {
+      "part": "dot",
+      "role": "icon",
+      "optional": true
+    },
+    {
+      "part": "label",
+      "role": "label",
+      "slot": "default"
+    },
+    {
+      "part": "description",
+      "role": "label",
+      "slot": "description",
+      "optional": true
+    },
+    {
+      "part": "focus-ring",
+      "role": "indicator",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "default",
+      "path": "radio/background/unchecked",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "default",
+      "path": "radio/border/default",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "hover",
+      "path": "radio/background/unchecked",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "hover",
+      "path": "radio/border/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "focus",
+      "path": "radio/background/unchecked",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "focus",
+      "path": "radio/border/default",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "disabled",
+      "path": "radio/background/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "disabled",
+      "path": "radio/border/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "error",
+      "path": "radio/background/unchecked",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "error",
+      "path": "radio/border/error",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "dot",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "default",
+      "path": "radio/dot/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "checked",
+      "state": "default",
+      "path": "radio/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "checked",
+      "state": "default",
+      "path": "radio/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "dot",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "hover",
+      "path": "radio/dot/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "checked",
+      "state": "hover",
+      "path": "radio/background/checked-hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "checked",
+      "state": "hover",
+      "path": "radio/border/checked-hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "dot",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "focus",
+      "path": "radio/dot/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "checked",
+      "state": "focus",
+      "path": "radio/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "checked",
+      "state": "focus",
+      "path": "radio/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "dot",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "disabled",
+      "path": "radio/dot/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "checked",
+      "state": "disabled",
+      "path": "radio/background/checked-disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "checked",
+      "state": "disabled",
+      "path": "radio/border/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "dot",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "error",
+      "path": "radio/dot/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "background",
+      "variant": "checked",
+      "state": "error",
+      "path": "radio/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "variant": "checked",
+      "state": "error",
+      "path": "radio/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "default",
+      "path": "radio/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "default",
+      "path": "radio/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "hover",
+      "path": "radio/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "hover",
+      "path": "radio/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "focus",
+      "path": "radio/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "focus",
+      "path": "radio/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "radio/label/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "radio/label/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "error",
+      "path": "radio/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "error",
+      "path": "radio/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "width",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "width",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "radius",
+      "path": "radius/full",
+      "tier": "semantic",
+      "aliasOf": "radius/full",
+      "modeInvariant": false
+    },
+    {
+      "part": "circle",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "dot",
+      "property": "width",
+      "variant": "md",
+      "path": "radio/dot/size-md",
+      "tier": "component",
+      "aliasOf": "size/10",
+      "modeInvariant": true,
+      "justification": "primitive-justified: the dot is half the circle — 10 on the 20px circle. Aliases size/10, added 2026-10-27 for this."
+    },
+    {
+      "part": "dot",
+      "property": "width",
+      "variant": "sm",
+      "path": "radio/dot/size-sm",
+      "tier": "component",
+      "aliasOf": "spacing/8",
+      "modeInvariant": true,
+      "justification": "primitive-justified: the dot is half the circle — 8 on the 16px circle. Aliases spacing/8 (no semantic size names an 8px glyph); scales with the theme Scale like the circle."
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "md",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "sm",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "sm": "typography/body/sm",
+      "md": "typography/body/md",
+      "description": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+    "role": "radio (native <input type=radio>), grouped by <fieldset> in ds-field group mode",
+    "accessibleName": "the label slot; the group's name is the legend",
+    "keyboard": [
+      {
+        "keys": "Tab, Shift+Tab",
+        "action": "enter or leave the set; lands on the checked radio, or the first when none is"
+      },
+      {
+        "keys": "ArrowDown, ArrowRight",
+        "action": "move to the next radio and select it (wraps)"
+      },
+      {
+        "keys": "ArrowUp, ArrowLeft",
+        "action": "move to the previous radio and select it (wraps)"
+      },
+      {
+        "keys": "Space",
+        "action": "select the focused radio if not selected"
+      }
+    ],
+    "focus": {
+      "model": "roving-tabindex",
+      "initial": "checked radio, else first",
+      "ring": "05 F13a ring around the circle"
+    },
+    "targetSize": {
+      "min": 44,
+      "note": "each label row is the hit area; extender to 44 below 1280px (05 F28)"
+    },
+    "states": "checked -> checked; disabled -> aria-disabled=true; invalid -> aria-invalid=true on each radio and the ds-field message on the fieldset",
+    "reducedMotion": "the dot appears without animation"
+  },
+  "events": [
+    {
+      "name": "ds-change",
+      "detail": "{ value: string }",
+      "when": "the user selects this radio"
+    }
+  ],
+  "behavior": [
+    "renders a visually hidden native <input type=radio> inside <label part=root>; native name grouping gives single selection, arrow-key roving and form submission",
+    "a radio cannot be unchecked by clicking it; the set needs a default or a required message",
+    "used only inside ds-field group mode: fieldset + legend, one message for the set",
+    "the circle stays on the label's first line when the label wraps"
+  ],
+  "content": {
+    "note": "Labels are parallel, mutually exclusive and short; order them logically (time, price, likelihood). Pre-select the safest or most common option unless choosing must be deliberate. The legend asks the question: \"Delivery speed\"."
+  },
+  "motion": [
+    {
+      "from": "default",
+      "to": "hover",
+      "preset": "state",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "background",
+        "border"
+      ]
+    }
+  ],
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "primitive-justified",
+      "severity": "info",
+      "detail": "radio/dot/size-md aliases size/10 (new primitive), radio/dot/size-sm aliases spacing/8; the dot is half the circle"
+    },
+    {
+      "code": "field-group",
+      "severity": "info",
+      "detail": "requires ds-field group mode (Field Group=true)"
+    },
+    {
+      "code": "disabled-checked-stroke",
+      "severity": "info",
+      "detail": "in Figma the checked + disabled circle stroke is bound to radio/background/checked-disabled, not radio/border/disabled; both alias color/foreground/disabled, so the colour is the same and code uses border/disabled"
+    },
+    {
+      "code": "disabled-description",
+      "severity": "info",
+      "detail": "the disabled description is bound to radio/label/disabled (there is no radio/description/disabled); both alias color/foreground/disabled"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "a11y-pattern-unclear",
+      "where": "behavior[0], a11y.keyboard, a11y.focus",
+      "question": "The block says native name grouping gives single selection, arrow-key roving and form submission. In real Chromium, native radios with one name in different shadow roots do NOT group: both stay checked and the arrow keys do not move between them (probe run 2026-11-06). Built: ds-radio does the grouping itself (one checked per name within the same root and form, one tab stop, arrow keys with wrap, disabled skipped, mirrored in RTL), as the native radio group would. Right?",
+      "options": [
+        "as built: the component implements the group",
+        "a different approach (name it)"
+      ]
+    },
+    {
+      "code": "motion-undefined",
+      "where": "circle background and border, dot",
+      "question": "The block says only that the dot appears without animation under reduced motion. Built: the circle fill and border change over duration/fast with easing/standard (as Checkbox, Input and Button), the dot has no animation of its own. Right?",
+      "options": [
+        "as built",
+        "no transition at all",
+        "animate the dot too (name the preset)"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Small",
+      "kind": "size",
+      "args": {
+        "size": "sm",
+        "label": "Standard · 5–7 days"
+      }
+    },
+    {
+      "name": "Medium",
+      "kind": "size",
+      "args": {
+        "size": "md",
+        "label": "Standard · 5–7 days"
+      }
+    },
+    {
+      "name": "Checked",
+      "kind": "state",
+      "args": {
+        "checked": true
+      }
+    },
+    {
+      "name": "Hover",
+      "kind": "state",
+      "args": {
+        "forceState": "hover"
+      }
+    },
+    {
+      "name": "Focus",
+      "kind": "state",
+      "args": {
+        "forceState": "focus"
+      }
+    },
+    {
+      "name": "Disabled",
+      "kind": "state",
+      "args": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "Error",
+      "kind": "state",
+      "args": {
+        "invalid": true
+      }
+    },
+    {
+      "name": "With Description",
+      "kind": "variant",
+      "args": {
+        "description": "Free on orders over $50."
+      }
+    },
+    {
+      "name": "Long Label",
+      "kind": "responsive"
+    },
+    {
+      "name": "In A Group",
+      "kind": "composition"
+    },
+    {
+      "name": "In A Form",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "radio-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the circle fill and border, the dot and the label and description colours equal `radio/<property>/<state>` for that state, and the rules follow the precedence in source order"
+    },
+    {
+      "section": "building",
+      "id": "radio-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "the circle is `size/icon/md` (20) or `size/icon/sm` (16) round (`radius/full`) with a `size/border/default` border, the dot is `radio/dot/size-md` (10) or `radio/dot/size-sm` (8), half the circle, centred, and the gap to the text is `spacing/inline/sm`"
+    },
+    {
+      "section": "building",
+      "id": "radio-bld-3",
+      "source": "typography",
+      "hint": "the label is `typography/body/md` (`body/sm` at sm) and the description is `typography/body/sm`"
+    },
+    {
+      "section": "building",
+      "id": "radio-bld-4",
+      "source": "behavior[3]",
+      "hint": "the label wraps beside the circle, which keeps its size and stays on the first line"
+    },
+    {
+      "section": "building",
+      "id": "radio-bld-5",
+      "source": "props",
+      "hint": "`size` is `md`, it is not checked, disabled or invalid, `value` and `name` are empty, and the native control is a radio inside the label with no role or aria attribute on the host"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-1",
+      "source": "behavior[0] · a11y.keyboard",
+      "hint": "it is checked and `ds-change` fires once with `{ value }`; the whole row is the hit area"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-2",
+      "source": "behavior[1]",
+      "hint": "it stays checked and no event fires"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-3",
+      "source": "behavior[0] · props[name]",
+      "hint": "exactly one is checked, and the previous one is cleared with no event of its own; radios with another name, or in another form, are not touched"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-4",
+      "source": "a11y.keyboard",
+      "hint": "focus and selection move to the next (previous) enabled radio, wrap at the ends, skip disabled radios, and the keys are mirrored in right-to-left; `ds-change` fires on the radio that is selected"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-5",
+      "source": "a11y.focus",
+      "hint": "the set is one tab stop: it lands on the checked radio, or on the first enabled one when none is checked, and the other radios are not reached by Tab"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-6",
+      "source": "props[disabled] · stateModel.precedence[0]",
+      "hint": "it keeps `aria-disabled=\"true\"` (not the native attribute), does not select and fires no event, is skipped by the arrow keys, and is a tab stop only when it is the checked one (R8)"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-7",
+      "source": "props[name,value]",
+      "hint": "the checked radio submits name=value, an unchecked or disabled one submits nothing, and a reset goes back to the attributes as written"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-8",
+      "source": "props[description] · slots",
+      "hint": "it is wired as the native input's accessible description, and the accessible name is the label alone"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-9",
+      "source": "stateModel.precedence[1]",
+      "hint": "the native input has `aria-invalid`; only the unchecked circle draws `radio/border/error`, a checked one keeps its fill, and the host is never invalid to assistive technology by itself"
+    },
+    {
+      "section": "interaction",
+      "id": "radio-int-10",
+      "source": "events[0] · props[checked]",
+      "hint": "the circle and the dot follow, the rest of the set is cleared, the form value follows, and no `ds-change` is fired"
+    },
+    {
+      "section": "transition",
+      "id": "radio-trn-1",
+      "source": "motion[0] · a11y.reducedMotion",
+      "hint": "the fill and the border change over `duration/fast` with `easing/standard`, the dot appears with no animation of its own, and nothing moves under reduced motion"
+    },
+    {
+      "section": "responsive",
+      "id": "radio-rsp-1",
+      "source": "a11y.targetSize",
+      "hint": "below 1280 px a transparent extender makes each row at least `size/touch/target` tall; at 1280 px and above there is none"
+    },
+    {
+      "section": "responsive",
+      "id": "radio-rsp-2",
+      "source": "behavior[3] · SC 1.4.10",
+      "hint": "the label wraps, nothing overflows, and the page does not scroll sideways"
+    },
+    {
+      "section": "accessibility",
+      "id": "radio-a11y-1",
+      "source": "a11y.role · a11y.accessibleName",
+      "hint": "each radio is one focusable node named by its label, in a group named by the legend, with no ARIA on the host"
+    },
+    {
+      "section": "accessibility",
+      "id": "radio-a11y-2",
+      "source": "a11y.focus",
+      "hint": "a double ring of `size/border/focus` in `color/action/primary/focus` is drawn around the circle only, and not on a mouse click"
+    },
+    {
+      "section": "accessibility",
+      "id": "radio-a11y-3",
+      "source": "a11y.targetSize · SC 2.5.8",
+      "hint": "a radio with no label is at least `size/touch/min` (24) square; a labelled row is its whole label, so it is as tall as the text as drawn (20 at sm, 24 at md on desktop) and 44 below 1280 px through the extender (the SC 2.5.8 spacing exception for the sm desktop row)"
+    },
+    {
+      "section": "accessibility",
+      "id": "radio-a11y-4",
+      "source": "a11y.states · SC 1.4.1",
+      "hint": "`aria-invalid` is set on each radio and the `ds-field` message describes the fieldset"
+    },
+    {
+      "section": "accessibility",
+      "id": "radio-a11y-5",
+      "source": "a11y",
+      "hint": "there are no violations"
+    },
+    {
+      "section": "content",
+      "id": "radio-cnt-1",
+      "source": "content.note",
+      "hint": "they are parallel and mutually exclusive, ordered logically, the safest or most common option is pre-selected unless choosing must be deliberate, and the legend asks the question"
+    },
+    {
+      "section": "composition",
+      "id": "radio-cmp-1",
+      "source": "behavior[2] · flags[field-group]",
+      "hint": "they sit in a fieldset with the field label as its legend and one message; radios with no `name` are given one shared name; `required` on the field means one is selected, with the browser's own text; `invalid` marks every radio"
+    }
+  ]
+}

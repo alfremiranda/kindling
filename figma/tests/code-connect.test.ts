@@ -86,6 +86,15 @@ const expectations: Record<string, Expectation> = {
     // in Figma and the `group` boolean in code (props[group]).
     booleanVariants: { State: 'Error', Group: 'true' },
   },
+  Radio: {
+    variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover/focus are CSS states, disabled/invalid are booleans (radio.spec.json stateModel)',
+    },
+    swaps: {},
+    // Checked is a variant in Figma and the `checked` boolean in code (radio.spec.json props[checked]).
+    booleanVariants: { Checked: 'true' },
+  },
   Checkbox: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
     deliberatelyUnmapped: {
@@ -236,6 +245,25 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Radio: Label is the `label` prop, Description is written only when on, Checked=true is the bare `checked`, and State
+    // never reaches the snippet.
+    const radio = (values: Record<string, unknown>) =>
+      evaluate('Radio', reg, { Label: 'Standard', Description: false, 'Description text': 'Free over $50', Size: 'Medium', Checked: 'false', State: 'Default', ...values } as never).example;
+    if (!radio({}).includes('label="Standard"') || /description|checked/.test(radio({}))) failures.push(`Radio's default snippet is wrong:\n${radio({})}`);
+    for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md' })) {
+      if (!radio({ Size: size }).includes(`size="${code}"`)) failures.push(`Radio Size=${size} rendered:\n${radio({ Size: size })}`);
+    }
+    if (!/\schecked(\s|\/)/.test(radio({ Checked: 'true' }))) failures.push(`Radio Checked=true must be the bare checked:\n${radio({ Checked: 'true' })}`);
+    if (!radio({ Description: true }).includes('description="Free over $50"') || /description/.test(radio({}))) failures.push(`Radio's description must be written only when Description is on:\n${radio({})}\n${radio({ Description: true })}`);
+    if (/\b(disabled|invalid|name|value)\b/.test(radio({ State: 'Error' }))) failures.push(`Radio must not carry State into the snippet:\n${radio({ State: 'Error' })}`);
+    for (const out of [radio({}), radio({ Checked: 'true', Description: true })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Radio)\s([^>]*?)\/?>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Icon: every Figma value renders its own glyph id and hands the same id to a parent.
     for (const name of recording.components.Icon!.properties[0]!.options!) {
       const result = evaluate('Icon', reg, { Name: name });
@@ -334,7 +362,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -362,6 +390,10 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Field that ignores Required', component: 'Field', change: (s) => s.replace("if (required) attributes.push('required')", ''), expect: /required does not follow Required|"Required" is neither mapped|neither mapped/ },
     { name: 'Field that never writes group', component: 'Field', change: (s) => s.replace("if (group) attributes.push('group')", ''), expect: /group must be the bare attribute|"Group" is neither mapped|neither mapped/ },
     { name: 'Field that maps Group=false to true as well', component: 'Field', change: (s) => s.replace("'false': false,", "'false': true,"), expect: /only "true" means true/ },
+    { name: 'Radio that maps Checked=false to true as well', component: 'Radio', change: (s) => s.replace("'false': false,", "'false': true,"), expect: /only "true" means true/ },
+    { name: 'Radio that never writes checked', component: 'Radio', change: (s) => s.replace("if (checked) attributes.push('checked')", ''), expect: /Checked=true must be the bare checked/ },
+    { name: 'Radio that always writes the description', component: 'Radio', change: (s) => s.replace('if (hasDescription) attributes.push(`description="${description}"`)', 'attributes.push(`description="${description}"`)'), expect: /description must be written only when Description is on/ },
+    { name: 'Radio with its size hard-coded', component: 'Radio', change: (s) => s.replace('const attributes = [`size="${size}"`, `label="${label}"`]', 'const attributes = [`size="md"`, `label="${label}"`]'), expect: /Size=Small rendered|neither mapped/ },
     { name: 'Checkbox that maps Checked=mixed to checked', component: 'Checkbox', change: (s) => s.replace("'mixed': 'indeterminate'", "'mixed': 'checked'"), expect: /"mixed" maps to "checked", the test says "indeterminate"/ },
     { name: 'Checkbox that stopped mapping Checked=true', component: 'Checkbox', change: (s) => s.replace("  'true': 'checked',\n", ''), expect: /no entry for Figma value\(s\) "true"/ },
     { name: 'Checkbox that writes the label even when Show label is off', component: 'Checkbox', change: (s) => s.replace("if (showLabel) attributes.push(`label=\"${label}\"`)\nelse attributes.push(`hideLabel ariaLabel=\"${label}\"`)", 'attributes.push(`label="${label}"`)'), expect: /Show label off must write hideLabel|"Show label" is neither mapped/ },
