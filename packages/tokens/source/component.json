@@ -938,5 +938,524 @@
         "$value": "{color.foreground.muted}"
       }
     }
+  },
+  "badge": {
+    "background": {
+      "neutral": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.neutral.background}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.status.neutral.border-strong}"
+        }
+      },
+      "info": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.info.background}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.status.info.border-strong}"
+        }
+      },
+      "success": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.success.background}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.status.success.border-strong}"
+        }
+      },
+      "warning": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.warning.background}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.status.warning.border-strong}"
+        }
+      },
+      "danger": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.danger.background}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.status.danger.border-strong}"
+        }
+      }
+    },
+    "foreground": {
+      "neutral": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.neutral.foreground}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        }
+      },
+      "info": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.info.foreground}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        }
+      },
+      "success": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.success.foreground}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        }
+      },
+      "warning": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.warning.foreground}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        }
+      },
+      "danger": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.danger.foreground}"
+        },
+        "solid": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        }
+      }
+    },
+    "border": {
+      "neutral": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.neutral.border}"
+        }
+      },
+      "info": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.info.border}"
+        }
+      },
+      "success": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.success.border}"
+        }
+      },
+      "warning": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.warning.border}"
+        }
+      },
+      "danger": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.status.danger.border}"
+        }
+      }
+    }
+  },
+  "alert": {
+    "background": {
+      "neutral": {
+        "$type": "color",
+        "$value": "{color.status.neutral.surface}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{color.status.info.surface}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.status.success.surface}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.status.warning.surface}"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.status.danger.surface}"
+      }
+    },
+    "border": {
+      "neutral": {
+        "$type": "color",
+        "$value": "{color.status.neutral.border}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{color.status.info.border}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.status.success.border}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.status.warning.border}"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.status.danger.border}"
+      }
+    },
+    "icon": {
+      "neutral": {
+        "$type": "color",
+        "$value": "{color.status.neutral.border-strong}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{color.status.info.border-strong}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.status.success.border-strong}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.status.warning.border-strong}"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.status.danger.border-strong}"
+      }
+    },
+    "title": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.default}"
+      }
+    },
+    "body": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.default}"
+      }
+    },
+    "close": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      }
+    }
+  },
+  "toast": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.background.raised}",
+      "$description": "Toast surface; it floats on elevation/3 with a border, so it reads in both modes without a separate raised colour."
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.subtle}"
+    },
+    "title": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.default}"
+      }
+    },
+    "message": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      }
+    },
+    "close": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      }
+    },
+    "icon": {
+      "neutral": {
+        "$type": "color",
+        "$value": "{color.status.neutral.border-strong}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{color.status.info.border-strong}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.status.success.border-strong}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.status.warning.border-strong}"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.status.danger.border-strong}"
+      }
+    }
+  },
+  "card": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.background.raised}",
+      "$description": "Card surface: page colour in light (border or shadow separates it), one step up in dark."
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.subtle}",
+      "$description": "Decorative edge; the card is a grouping, not a control, so 1.4.11 does not apply."
+    },
+    "title": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.default}"
+      }
+    },
+    "description": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      }
+    },
+    "media": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.background.muted}",
+        "$description": "Placeholder fill behind media while it loads or when there is none."
+      }
+    }
+  },
+  "dialog": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.background.raised}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.subtle}",
+      "$description": "Decorative edge; in dark mode it separates the raised surface from the scrim."
+    },
+    "title": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.default}"
+      }
+    },
+    "body": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      }
+    },
+    "close": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.muted}"
+      }
+    },
+    "divider": {
+      "$type": "color",
+      "$value": "{color.border.subtle}",
+      "$description": "Shown under the header and above the footer only while the body scrolls."
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "{color.overlay.scrim}"
+    },
+    "width": {
+      "sm": {
+        "$type": "number",
+        "$value": "{primitive.size.400}",
+        "$description": "primitive-justified: dialog widths have no semantic size; 400 / 560 / 720 are the three reading widths."
+      },
+      "md": {
+        "$type": "number",
+        "$value": "{primitive.size.560}",
+        "$description": "primitive-justified: dialog widths have no semantic size; 400 / 560 / 720 are the three reading widths."
+      },
+      "lg": {
+        "$type": "number",
+        "$value": "{primitive.size.720}",
+        "$description": "primitive-justified: dialog widths have no semantic size; 400 / 560 / 720 are the three reading widths."
+      }
+    }
+  },
+  "tooltip": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.background.inverse}"
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": "{color.foreground.inverse}"
+    },
+    "offset": {
+      "$type": "number",
+      "$value": "{spacing.inline.sm}"
+    }
+  },
+  "tabs": {
+    "tab": {
+      "foreground": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.muted}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "selected": {
+          "$type": "color",
+          "$value": "{color.foreground.strong}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.disabled}"
+        }
+      }
+    },
+    "indicator": {
+      "selected": {
+        "$type": "color",
+        "$value": "{color.action.primary.default}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.border.muted}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.action.primary.disabled}"
+      },
+      "thickness": {
+        "$type": "number",
+        "$value": "{size.border.strong}"
+      }
+    },
+    "list": {
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.subtle}"
+      }
+    },
+    "pill": {
+      "background": {
+        "selected": {
+          "$type": "color",
+          "$value": "{color.action.primary.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.overlay.hover}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.action.primary.disabled}"
+        }
+      },
+      "foreground": {
+        "selected": {
+          "$type": "color",
+          "$value": "{color.foreground.inverse}"
+        }
+      }
+    },
+    "segmented": {
+      "track": {
+        "$type": "color",
+        "$value": "{color.background.subtle}"
+      },
+      "background": {
+        "selected": {
+          "$type": "color",
+          "$value": "{color.background.default}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.overlay.hover}"
+        }
+      },
+      "border": {
+        "selected": {
+          "$type": "color",
+          "$value": "{color.border.default}"
+        }
+      }
+    }
+  },
+  "avatar": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.background.muted}"
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": "{color.foreground.default}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.overlay.divider}"
+    },
+    "status": {
+      "online": {
+        "$type": "color",
+        "$value": "{color.status.success.border-strong}"
+      },
+      "away": {
+        "$type": "color",
+        "$value": "{color.status.warning.border-strong}"
+      },
+      "busy": {
+        "$type": "color",
+        "$value": "{color.status.danger.border-strong}"
+      },
+      "offline": {
+        "$type": "color",
+        "$value": "{color.status.neutral.border-strong}"
+      },
+      "ring": {
+        "$type": "color",
+        "$value": "{color.background.default}"
+      }
+    },
+    "group": {
+      "ring": {
+        "$type": "color",
+        "$value": "{color.background.default}"
+      }
+    }
+  },
+  "link": {
+    "foreground": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.action.primary.default}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.action.primary.hover}"
+      }
+    }
   }
 }

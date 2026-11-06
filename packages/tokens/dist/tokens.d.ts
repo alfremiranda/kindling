@@ -27,6 +27,10 @@ export declare const tokens: {
                 readonly css: "--ds-color-background-inverse";
                 readonly value: "#1e1f22";
             };
+            readonly raised: {
+                readonly css: "--ds-color-background-raised";
+                readonly value: "#f9fafb";
+            };
         };
         readonly foreground: {
             readonly default: {
@@ -254,6 +258,10 @@ export declare const tokens: {
                     readonly css: "--ds-color-status-danger-border-strong";
                     readonly value: "#a9131f";
                 };
+                readonly surface: {
+                    readonly css: "--ds-color-status-danger-surface";
+                    readonly value: "#feedec";
+                };
             };
             readonly success: {
                 readonly background: {
@@ -271,6 +279,10 @@ export declare const tokens: {
                 readonly borderStrong: {
                     readonly css: "--ds-color-status-success-border-strong";
                     readonly value: "#016e30";
+                };
+                readonly surface: {
+                    readonly css: "--ds-color-status-success-surface";
+                    readonly value: "#e3f9e6";
                 };
             };
             readonly warning: {
@@ -290,6 +302,10 @@ export declare const tokens: {
                     readonly css: "--ds-color-status-warning-border-strong";
                     readonly value: "#7b5100";
                 };
+                readonly surface: {
+                    readonly css: "--ds-color-status-warning-surface";
+                    readonly value: "#ffefdb";
+                };
             };
             readonly info: {
                 readonly background: {
@@ -308,6 +324,10 @@ export declare const tokens: {
                     readonly css: "--ds-color-status-info-border-strong";
                     readonly value: "#02628a";
                 };
+                readonly surface: {
+                    readonly css: "--ds-color-status-info-surface";
+                    readonly value: "#e5f5fe";
+                };
             };
             readonly neutral: {
                 readonly background: {
@@ -325,6 +345,10 @@ export declare const tokens: {
                 readonly borderStrong: {
                     readonly css: "--ds-color-status-neutral-border-strong";
                     readonly value: "#575b61";
+                };
+                readonly surface: {
+                    readonly css: "--ds-color-status-neutral-surface";
+                    readonly value: "#f0f2f3";
                 };
             };
         };
@@ -1654,6 +1678,516 @@ export declare const tokens: {
             readonly foreground: {
                 readonly css: "--ds-switch-description-foreground";
                 readonly value: "#575b61";
+            };
+        };
+    };
+    readonly badge: {
+        readonly background: {
+            readonly neutral: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-background-neutral-subtle";
+                    readonly value: "#f0f2f3";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-background-neutral-solid";
+                    readonly value: "#575b61";
+                };
+            };
+            readonly info: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-background-info-subtle";
+                    readonly value: "#e5f5fe";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-background-info-solid";
+                    readonly value: "#02628a";
+                };
+            };
+            readonly success: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-background-success-subtle";
+                    readonly value: "#e3f9e6";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-background-success-solid";
+                    readonly value: "#016e30";
+                };
+            };
+            readonly warning: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-background-warning-subtle";
+                    readonly value: "#ffefdb";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-background-warning-solid";
+                    readonly value: "#7b5100";
+                };
+            };
+            readonly danger: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-background-danger-subtle";
+                    readonly value: "#feedec";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-background-danger-solid";
+                    readonly value: "#a9131f";
+                };
+            };
+        };
+        readonly foreground: {
+            readonly neutral: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-foreground-neutral-subtle";
+                    readonly value: "#575b61";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-foreground-neutral-solid";
+                    readonly value: "#f9fafb";
+                };
+            };
+            readonly info: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-foreground-info-subtle";
+                    readonly value: "#02628a";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-foreground-info-solid";
+                    readonly value: "#f9fafb";
+                };
+            };
+            readonly success: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-foreground-success-subtle";
+                    readonly value: "#016e30";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-foreground-success-solid";
+                    readonly value: "#f9fafb";
+                };
+            };
+            readonly warning: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-foreground-warning-subtle";
+                    readonly value: "#7b5100";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-foreground-warning-solid";
+                    readonly value: "#f9fafb";
+                };
+            };
+            readonly danger: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-foreground-danger-subtle";
+                    readonly value: "#a9131f";
+                };
+                readonly solid: {
+                    readonly css: "--ds-badge-foreground-danger-solid";
+                    readonly value: "#f9fafb";
+                };
+            };
+        };
+        readonly border: {
+            readonly neutral: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-border-neutral-subtle";
+                    readonly value: "#c9ccd1";
+                };
+            };
+            readonly info: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-border-info-subtle";
+                    readonly value: "#9ddafe";
+                };
+            };
+            readonly success: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-border-success-subtle";
+                    readonly value: "#a7e2b2";
+                };
+            };
+            readonly warning: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-border-warning-subtle";
+                    readonly value: "#f6c889";
+                };
+            };
+            readonly danger: {
+                readonly subtle: {
+                    readonly css: "--ds-badge-border-danger-subtle";
+                    readonly value: "#febfb9";
+                };
+            };
+        };
+    };
+    readonly alert: {
+        readonly background: {
+            readonly neutral: {
+                readonly css: "--ds-alert-background-neutral";
+                readonly value: "#f0f2f3";
+            };
+            readonly info: {
+                readonly css: "--ds-alert-background-info";
+                readonly value: "#e5f5fe";
+            };
+            readonly success: {
+                readonly css: "--ds-alert-background-success";
+                readonly value: "#e3f9e6";
+            };
+            readonly warning: {
+                readonly css: "--ds-alert-background-warning";
+                readonly value: "#ffefdb";
+            };
+            readonly danger: {
+                readonly css: "--ds-alert-background-danger";
+                readonly value: "#feedec";
+            };
+        };
+        readonly border: {
+            readonly neutral: {
+                readonly css: "--ds-alert-border-neutral";
+                readonly value: "#c9ccd1";
+            };
+            readonly info: {
+                readonly css: "--ds-alert-border-info";
+                readonly value: "#9ddafe";
+            };
+            readonly success: {
+                readonly css: "--ds-alert-border-success";
+                readonly value: "#a7e2b2";
+            };
+            readonly warning: {
+                readonly css: "--ds-alert-border-warning";
+                readonly value: "#f6c889";
+            };
+            readonly danger: {
+                readonly css: "--ds-alert-border-danger";
+                readonly value: "#febfb9";
+            };
+        };
+        readonly icon: {
+            readonly neutral: {
+                readonly css: "--ds-alert-icon-neutral";
+                readonly value: "#575b61";
+            };
+            readonly info: {
+                readonly css: "--ds-alert-icon-info";
+                readonly value: "#02628a";
+            };
+            readonly success: {
+                readonly css: "--ds-alert-icon-success";
+                readonly value: "#016e30";
+            };
+            readonly warning: {
+                readonly css: "--ds-alert-icon-warning";
+                readonly value: "#7b5100";
+            };
+            readonly danger: {
+                readonly css: "--ds-alert-icon-danger";
+                readonly value: "#a9131f";
+            };
+        };
+        readonly title: {
+            readonly foreground: {
+                readonly css: "--ds-alert-title-foreground";
+                readonly value: "#2e3134";
+            };
+        };
+        readonly body: {
+            readonly foreground: {
+                readonly css: "--ds-alert-body-foreground";
+                readonly value: "#2e3134";
+            };
+        };
+        readonly close: {
+            readonly foreground: {
+                readonly css: "--ds-alert-close-foreground";
+                readonly value: "#575b61";
+            };
+        };
+    };
+    readonly toast: {
+        readonly background: {
+            readonly css: "--ds-toast-background";
+            readonly value: "#f9fafb";
+        };
+        readonly border: {
+            readonly css: "--ds-toast-border";
+            readonly value: "#e2e5e8";
+        };
+        readonly title: {
+            readonly foreground: {
+                readonly css: "--ds-toast-title-foreground";
+                readonly value: "#2e3134";
+            };
+        };
+        readonly message: {
+            readonly foreground: {
+                readonly css: "--ds-toast-message-foreground";
+                readonly value: "#575b61";
+            };
+        };
+        readonly close: {
+            readonly foreground: {
+                readonly css: "--ds-toast-close-foreground";
+                readonly value: "#575b61";
+            };
+        };
+        readonly icon: {
+            readonly neutral: {
+                readonly css: "--ds-toast-icon-neutral";
+                readonly value: "#575b61";
+            };
+            readonly info: {
+                readonly css: "--ds-toast-icon-info";
+                readonly value: "#02628a";
+            };
+            readonly success: {
+                readonly css: "--ds-toast-icon-success";
+                readonly value: "#016e30";
+            };
+            readonly warning: {
+                readonly css: "--ds-toast-icon-warning";
+                readonly value: "#7b5100";
+            };
+            readonly danger: {
+                readonly css: "--ds-toast-icon-danger";
+                readonly value: "#a9131f";
+            };
+        };
+    };
+    readonly card: {
+        readonly background: {
+            readonly css: "--ds-card-background";
+            readonly value: "#f9fafb";
+        };
+        readonly border: {
+            readonly css: "--ds-card-border";
+            readonly value: "#e2e5e8";
+        };
+        readonly title: {
+            readonly foreground: {
+                readonly css: "--ds-card-title-foreground";
+                readonly value: "#2e3134";
+            };
+        };
+        readonly description: {
+            readonly foreground: {
+                readonly css: "--ds-card-description-foreground";
+                readonly value: "#575b61";
+            };
+        };
+        readonly media: {
+            readonly background: {
+                readonly css: "--ds-card-media-background";
+                readonly value: "#e2e5e8";
+            };
+        };
+    };
+    readonly dialog: {
+        readonly background: {
+            readonly css: "--ds-dialog-background";
+            readonly value: "#f9fafb";
+        };
+        readonly border: {
+            readonly css: "--ds-dialog-border";
+            readonly value: "#e2e5e8";
+        };
+        readonly title: {
+            readonly foreground: {
+                readonly css: "--ds-dialog-title-foreground";
+                readonly value: "#2e3134";
+            };
+        };
+        readonly body: {
+            readonly foreground: {
+                readonly css: "--ds-dialog-body-foreground";
+                readonly value: "#575b61";
+            };
+        };
+        readonly close: {
+            readonly foreground: {
+                readonly css: "--ds-dialog-close-foreground";
+                readonly value: "#575b61";
+            };
+        };
+        readonly divider: {
+            readonly css: "--ds-dialog-divider";
+            readonly value: "#e2e5e8";
+        };
+        readonly scrim: {
+            readonly css: "--ds-dialog-scrim";
+            readonly value: "#0000007a";
+        };
+        readonly width: {
+            readonly sm: {
+                readonly css: "--ds-dialog-width-sm";
+                readonly value: 400;
+            };
+            readonly md: {
+                readonly css: "--ds-dialog-width-md";
+                readonly value: 560;
+            };
+            readonly lg: {
+                readonly css: "--ds-dialog-width-lg";
+                readonly value: 720;
+            };
+        };
+    };
+    readonly tooltip: {
+        readonly background: {
+            readonly css: "--ds-tooltip-background";
+            readonly value: "#1e1f22";
+        };
+        readonly foreground: {
+            readonly css: "--ds-tooltip-foreground";
+            readonly value: "#f9fafb";
+        };
+        readonly offset: {
+            readonly css: "--ds-tooltip-offset";
+            readonly value: 8;
+        };
+    };
+    readonly tabs: {
+        readonly tab: {
+            readonly foreground: {
+                readonly default: {
+                    readonly css: "--ds-tabs-tab-foreground-default";
+                    readonly value: "#575b61";
+                };
+                readonly hover: {
+                    readonly css: "--ds-tabs-tab-foreground-hover";
+                    readonly value: "#2e3134";
+                };
+                readonly selected: {
+                    readonly css: "--ds-tabs-tab-foreground-selected";
+                    readonly value: "#0e0f11";
+                };
+                readonly disabled: {
+                    readonly css: "--ds-tabs-tab-foreground-disabled";
+                    readonly value: "#adb1b8";
+                };
+            };
+        };
+        readonly indicator: {
+            readonly selected: {
+                readonly css: "--ds-tabs-indicator-selected";
+                readonly value: "#2171cc";
+            };
+            readonly hover: {
+                readonly css: "--ds-tabs-indicator-hover";
+                readonly value: "#c9ccd1";
+            };
+            readonly disabled: {
+                readonly css: "--ds-tabs-indicator-disabled";
+                readonly value: "#d4e6fe";
+            };
+            readonly thickness: {
+                readonly css: "--ds-tabs-indicator-thickness";
+                readonly value: 2;
+            };
+        };
+        readonly list: {
+            readonly border: {
+                readonly css: "--ds-tabs-list-border";
+                readonly value: "#e2e5e8";
+            };
+        };
+        readonly pill: {
+            readonly background: {
+                readonly selected: {
+                    readonly css: "--ds-tabs-pill-background-selected";
+                    readonly value: "#2171cc";
+                };
+                readonly hover: {
+                    readonly css: "--ds-tabs-pill-background-hover";
+                    readonly value: "#0000000a";
+                };
+                readonly disabled: {
+                    readonly css: "--ds-tabs-pill-background-disabled";
+                    readonly value: "#d4e6fe";
+                };
+            };
+            readonly foreground: {
+                readonly selected: {
+                    readonly css: "--ds-tabs-pill-foreground-selected";
+                    readonly value: "#f9fafb";
+                };
+            };
+        };
+        readonly segmented: {
+            readonly track: {
+                readonly css: "--ds-tabs-segmented-track";
+                readonly value: "#f0f2f3";
+            };
+            readonly background: {
+                readonly selected: {
+                    readonly css: "--ds-tabs-segmented-background-selected";
+                    readonly value: "#f9fafb";
+                };
+                readonly hover: {
+                    readonly css: "--ds-tabs-segmented-background-hover";
+                    readonly value: "#0000000a";
+                };
+            };
+            readonly border: {
+                readonly selected: {
+                    readonly css: "--ds-tabs-segmented-border-selected";
+                    readonly value: "#6d7279";
+                };
+            };
+        };
+    };
+    readonly avatar: {
+        readonly background: {
+            readonly css: "--ds-avatar-background";
+            readonly value: "#e2e5e8";
+        };
+        readonly foreground: {
+            readonly css: "--ds-avatar-foreground";
+            readonly value: "#2e3134";
+        };
+        readonly border: {
+            readonly css: "--ds-avatar-border";
+            readonly value: "#0000001f";
+        };
+        readonly status: {
+            readonly online: {
+                readonly css: "--ds-avatar-status-online";
+                readonly value: "#016e30";
+            };
+            readonly away: {
+                readonly css: "--ds-avatar-status-away";
+                readonly value: "#7b5100";
+            };
+            readonly busy: {
+                readonly css: "--ds-avatar-status-busy";
+                readonly value: "#a9131f";
+            };
+            readonly offline: {
+                readonly css: "--ds-avatar-status-offline";
+                readonly value: "#575b61";
+            };
+            readonly ring: {
+                readonly css: "--ds-avatar-status-ring";
+                readonly value: "#f9fafb";
+            };
+        };
+        readonly group: {
+            readonly ring: {
+                readonly css: "--ds-avatar-group-ring";
+                readonly value: "#f9fafb";
+            };
+        };
+    };
+    readonly link: {
+        readonly foreground: {
+            readonly default: {
+                readonly css: "--ds-link-foreground-default";
+                readonly value: "#2171cc";
+            };
+            readonly hover: {
+                readonly css: "--ds-link-foreground-hover";
+                readonly value: "#115aa9";
             };
         };
     };

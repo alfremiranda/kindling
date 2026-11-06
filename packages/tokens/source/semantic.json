@@ -70,6 +70,19 @@
             }
           }
         }
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{primitive.color.gray.50}",
+        "$description": "Floating surfaces (Toast, later Dialog, Tooltip, popovers). Light: same as background/default — the shadow lifts it. Dark: gray/900, one step above the page, because shadows barely show on dark.",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "light": "{primitive.color.gray.50}",
+              "dark": "{primitive.color.gray.900}"
+            }
+          }
+        }
       }
     },
     "foreground": {
@@ -708,6 +721,19 @@
               }
             }
           }
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{primitive.color.red.100}",
+          "$description": "Large status surface (Alert). Light: the status tint (= status/danger/background). Dark: red/950 — one step deeper than status/danger/background (900), so a full-width box keeps its colour but is quieter.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.red.100}",
+                "dark": "{primitive.color.red.950}"
+              }
+            }
+          }
         }
       },
       "success": {
@@ -756,6 +782,19 @@
               "modes": {
                 "light": "{primitive.color.green.700}",
                 "dark": "{primitive.color.green.300}"
+              }
+            }
+          }
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{primitive.color.green.100}",
+          "$description": "Large status surface (Alert). Light: the status tint (= status/success/background). Dark: green/950 — one step deeper than status/success/background (900), so a full-width box keeps its colour but is quieter.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.green.100}",
+                "dark": "{primitive.color.green.950}"
               }
             }
           }
@@ -810,6 +849,19 @@
               }
             }
           }
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{primitive.color.amber.100}",
+          "$description": "Large status surface (Alert). Light: the status tint (= status/warning/background). Dark: amber/950 — one step deeper than status/warning/background (900), so a full-width box keeps its colour but is quieter.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.amber.100}",
+                "dark": "{primitive.color.amber.950}"
+              }
+            }
+          }
         }
       },
       "info": {
@@ -861,6 +913,19 @@
               }
             }
           }
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{primitive.color.blue.100}",
+          "$description": "Large status surface (Alert). Light: the status tint (= status/info/background). Dark: blue/950 — one step deeper than status/info/background (900), so a full-width box keeps its colour but is quieter.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.blue.100}",
+                "dark": "{primitive.color.blue.950}"
+              }
+            }
+          }
         }
       },
       "neutral": {
@@ -909,6 +974,19 @@
               "modes": {
                 "light": "{primitive.color.gray.700}",
                 "dark": "{primitive.color.gray.300}"
+              }
+            }
+          }
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{primitive.color.gray.100}",
+          "$description": "Large status surface (Alert). Light: the status tint (= status/neutral/background). Dark: gray/900 — one step deeper than status/neutral/background (900), so a full-width box keeps its colour but stays quiet.",
+          "$extensions": {
+            "kindling": {
+              "modes": {
+                "light": "{primitive.color.gray.100}",
+                "dark": "{primitive.color.gray.900}"
               }
             }
           }

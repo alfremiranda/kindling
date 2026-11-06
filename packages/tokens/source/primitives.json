@@ -828,6 +828,22 @@
       "48": {
         "$type": "number",
         "$value": 48
+      },
+      "240": {
+        "$type": "number",
+        "$value": 240
+      },
+      "400": {
+        "$type": "number",
+        "$value": 400
+      },
+      "560": {
+        "$type": "number",
+        "$value": 560
+      },
+      "720": {
+        "$type": "number",
+        "$value": 720
       }
     },
     "typography": {
