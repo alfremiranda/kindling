@@ -1,0 +1,107 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as BadgeStories from './badge.stories';
+import '@ds/docs-kit';
+
+<Meta of={BadgeStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Badge">
+  <p>
+    A short status label, 24 px tall, in five tones (neutral, info, success, warning, danger) and two emphases (subtle and solid),
+    with an optional leading icon. It is plain inline text: it is not a button, not focusable and not a live region.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 342:4568</span>
+  <span slot="meta">5 tones · 2 emphases</span>
+</ds-doc-hero>
+
+<Canvas of={BadgeStories.Playground} />
+<Controls of={BadgeStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-badge tone="success" label="In stock"></ds-badge>
+<ds-badge tone="warning" emphasis="solid" icon>Low stock</ds-badge>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Badge } from '@ds/react';
+
+<Badge tone="danger" icon>
+  Out of stock
+</Badge>;
+```
+
+  </ds-doc-code>
+  The status text is the <code>label</code> attribute or the text you slot (the slot wins when both are given). It stays on one line
+  and the badge grows with it. A badge fires no events and takes no focus. If a badge changes after the page has loaded and the
+  change matters, the page announces it, for example from a <code>role="status"</code> container: the badge does not.
+</ds-doc-section>
+
+<ds-doc-section id="tones" heading="Tones and emphasis">
+  Each tone reads from the status colours: <code>badge/background</code>, <code>badge/foreground</code> and, for the subtle emphasis,
+  <code>badge/border</code>, per tone. <strong>Subtle</strong> is a tinted fill with a hairline border and the tone's text colour;
+  <strong>solid</strong> is a strong fill with inverse text and no border. Both clear 4.5:1 for the text in light and dark. There is no
+  brand-coloured tone at launch, and one size (24 px).
+</ds-doc-section>
+
+<Story of={BadgeStories.Neutral} />
+<Story of={BadgeStories.Info} />
+<Story of={BadgeStories.Success} />
+<Story of={BadgeStories.Warning} />
+<Story of={BadgeStories.Danger} />
+<Story of={BadgeStories.Solid} />
+
+<ds-doc-section id="icon" heading="Icon">
+  <code>icon</code> shows a leading glyph: the tone's own (<code>info</code> for neutral and info, <code>check-circle</code> for success,
+  <code>alert-triangle</code> for warning, <code>alert-circle</code> for danger), or the one <code>ds-icon</code> you slot as
+  <code>slot="icon"</code>. The icon is decorative and hidden from assistive technology: <strong>colour and icon are never the only
+  cue</strong>, the label always says the status in words (SC 1.4.1).
+</ds-doc-section>
+
+<Story of={BadgeStories.WithIcon} />
+<Story of={BadgeStories.CustomIcon} />
+<Story of={BadgeStories.LongLabel} />
+
+<ds-doc-section id="in-context" heading="In context">
+  A badge is centred on the text of its line, beside a heading or in a table cell or a list item, and keeps its 24 px height. On a line of 28 px or more (a heading) it does not make the line taller; on a shorter line, such as body text at 16/24, the badge sets the line height.
+</ds-doc-section>
+
+<Story of={BadgeStories.InContext} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  The badge is its text: no role, no name from an attribute, nothing focusable (an accessible name is its text content). In forced
+  colours it keeps a border and ButtonText text, solid included, so its shape survives when the fills are replaced (SC 1.4.11). There is
+  no motion.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  One to three words or a number, in sentence case: <em>In stock</em>, <em>Low stock</em>, <em>12</em>. Name the status, not an action,
+  and do not rely on the tone's colour to carry meaning the text does not say.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>use it to name a state of a thing: stock, a release, an order</li>
+      <li>write the status in words and let the tone and the icon reinforce it</li>
+      <li>keep it to one to three words</li>
+    </ul>
+    <ul slot="dont">
+      <li>use it as a button or a link — it is not interactive</li>
+      <li>use the tone to carry a meaning the text does not say</li>
+      <li>put a sentence or an action in it</li>
+      <li>expect it to announce a change: announce it from a status container</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+<Story of={BadgeStories.Overview} />
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).

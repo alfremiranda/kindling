@@ -1,0 +1,781 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Badge",
+  "tag": "ds-badge",
+  "className": "DsBadge",
+  "folder": "badge",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "342:4568",
+    "frame": "345:4573",
+    "version": "0.2.0",
+    "readAt": "2026-11-06T18:23:55Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Badge: a short status label, 24 px tall, in five tones (neutral, info, success, warning, danger) and two emphases (subtle, solid), with an optional leading icon. Plain inline text: not interactive, not focusable.",
+  "props": [
+    {
+      "name": "tone",
+      "figmaProperty": "Tone",
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral"
+    },
+    {
+      "name": "emphasis",
+      "figmaProperty": "Emphasis",
+      "type": "enum",
+      "values": [
+        "subtle",
+        "solid"
+      ],
+      "default": "subtle"
+    },
+    {
+      "name": "label",
+      "figmaProperty": "Label",
+      "type": "string",
+      "default": "",
+      "note": "slot text; one line"
+    },
+    {
+      "name": "icon",
+      "figmaProperty": "Icon",
+      "type": "boolean",
+      "default": false,
+      "note": "shows the leading slot; default glyph per tone (info, info, check-circle, alert-triangle, alert-circle)"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the inline element consumers place and style"
+    },
+    {
+      "name": "icon",
+      "public": true,
+      "reason": "decorative; aria-hidden"
+    },
+    {
+      "name": "label",
+      "public": true,
+      "reason": "the status text"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "icon"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "neutral",
+      "state": "default",
+      "figmaNode": "342:4528"
+    },
+    {
+      "variant": "info",
+      "state": "default",
+      "figmaNode": "342:4532"
+    },
+    {
+      "variant": "success",
+      "state": "default",
+      "figmaNode": "342:4536"
+    },
+    {
+      "variant": "warning",
+      "state": "default",
+      "figmaNode": "342:4540"
+    },
+    {
+      "variant": "danger",
+      "state": "default",
+      "figmaNode": "342:4544"
+    },
+    {
+      "variant": "neutral",
+      "state": "default",
+      "booleans": [
+        "solid"
+      ],
+      "figmaNode": "342:4548"
+    },
+    {
+      "variant": "info",
+      "state": "default",
+      "booleans": [
+        "solid"
+      ],
+      "figmaNode": "342:4552"
+    },
+    {
+      "variant": "success",
+      "state": "default",
+      "booleans": [
+        "solid"
+      ],
+      "figmaNode": "342:4556"
+    },
+    {
+      "variant": "warning",
+      "state": "default",
+      "booleans": [
+        "solid"
+      ],
+      "figmaNode": "342:4560"
+    },
+    {
+      "variant": "danger",
+      "state": "default",
+      "booleans": [
+        "solid"
+      ],
+      "figmaNode": "342:4564"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "icon",
+      "role": "icon",
+      "slot": "icon",
+      "optional": true
+    },
+    {
+      "part": "label",
+      "role": "label",
+      "slot": "default"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "neutral/subtle",
+      "path": "badge/background/neutral/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/background",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "neutral/subtle",
+      "path": "badge/foreground/neutral/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "neutral/subtle",
+      "path": "badge/foreground/neutral/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "neutral/subtle",
+      "path": "badge/border/neutral/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "info/subtle",
+      "path": "badge/background/info/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/info/background",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "info/subtle",
+      "path": "badge/foreground/info/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/info/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "info/subtle",
+      "path": "badge/foreground/info/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/info/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "info/subtle",
+      "path": "badge/border/info/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/info/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "success/subtle",
+      "path": "badge/background/success/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/success/background",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "success/subtle",
+      "path": "badge/foreground/success/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/success/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "success/subtle",
+      "path": "badge/foreground/success/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/success/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "success/subtle",
+      "path": "badge/border/success/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/success/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "warning/subtle",
+      "path": "badge/background/warning/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/warning/background",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "warning/subtle",
+      "path": "badge/foreground/warning/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/warning/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "warning/subtle",
+      "path": "badge/foreground/warning/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/warning/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "warning/subtle",
+      "path": "badge/border/warning/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/warning/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger/subtle",
+      "path": "badge/background/danger/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/danger/background",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "danger/subtle",
+      "path": "badge/foreground/danger/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/danger/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "danger/subtle",
+      "path": "badge/foreground/danger/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/danger/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "danger/subtle",
+      "path": "badge/border/danger/subtle",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "neutral/solid",
+      "path": "badge/background/neutral/solid",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "neutral/solid",
+      "path": "badge/foreground/neutral/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "neutral/solid",
+      "path": "badge/foreground/neutral/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "info/solid",
+      "path": "badge/background/info/solid",
+      "tier": "component",
+      "aliasOf": "color/status/info/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "info/solid",
+      "path": "badge/foreground/info/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "info/solid",
+      "path": "badge/foreground/info/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "success/solid",
+      "path": "badge/background/success/solid",
+      "tier": "component",
+      "aliasOf": "color/status/success/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "success/solid",
+      "path": "badge/foreground/success/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "success/solid",
+      "path": "badge/foreground/success/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "warning/solid",
+      "path": "badge/background/warning/solid",
+      "tier": "component",
+      "aliasOf": "color/status/warning/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "warning/solid",
+      "path": "badge/foreground/warning/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "warning/solid",
+      "path": "badge/foreground/warning/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger/solid",
+      "path": "badge/background/danger/solid",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "variant": "danger/solid",
+      "path": "badge/foreground/danger/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "danger/solid",
+      "path": "badge/foreground/danger/solid",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "subtle",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "size/component/xs",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "icon",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "path": "typography/label/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "label": "typography/label/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/span",
+    "role": "none (plain inline text; not a button, not a status live region)",
+    "accessibleName": "its text content",
+    "keyboard": [],
+    "focus": {
+      "model": "none",
+      "initial": "n/a",
+      "ring": "none — not focusable"
+    },
+    "states": "none. If the badge changes after load and the change matters, the consumer announces it (role=status on a container), not the badge",
+    "reducedMotion": "no motion"
+  },
+  "events": [],
+  "behavior": [
+    "renders <span part=root> with an optional icon slot and the label; never focusable, never clickable",
+    "the label stays on one line (white-space: nowrap); the badge grows with it",
+    "colour is never the only cue: the label always states the status, the icon is optional reinforcement (1.4.1)",
+    "corners follow radius/control"
+  ],
+  "content": {
+    "note": "One to three words or a number, sentence case: \"In stock\", \"Low stock\", \"12\". Name the status, not an action. Don't rely on the tone colour to carry meaning the text doesn't say."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "no-accent-tone",
+      "severity": "info",
+      "detail": "no brand-coloured tone at launch; would need a pale accent token"
+    },
+    {
+      "code": "one-size",
+      "severity": "info",
+      "detail": "24px only at launch"
+    },
+    {
+      "code": "not-interactive",
+      "severity": "info",
+      "detail": "a badge is never focusable or clickable, so it has no target size (the block says min: null)"
+    },
+    {
+      "code": "emphasis-axis",
+      "severity": "info",
+      "detail": "Emphasis (subtle, solid) is a real prop; the schema's stateModel.variant is for states, so tone and emphasis are the matrix variant and the solid boolean, and the spec has no state beyond default"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "part-visibility",
+      "where": "root height",
+      "question": "The block gives no token for the 24 px height and no vertical padding. Built: a minimum block size of size/component/xs (24), with the label centred; the width grows with the label. Right?",
+      "options": [
+        "as built",
+        "vertical padding from a spacing token (name it)"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Neutral",
+      "kind": "variant",
+      "args": {
+        "tone": "neutral"
+      }
+    },
+    {
+      "name": "Info",
+      "kind": "variant",
+      "args": {
+        "tone": "info"
+      }
+    },
+    {
+      "name": "Success",
+      "kind": "variant",
+      "args": {
+        "tone": "success"
+      }
+    },
+    {
+      "name": "Warning",
+      "kind": "variant",
+      "args": {
+        "tone": "warning"
+      }
+    },
+    {
+      "name": "Danger",
+      "kind": "variant",
+      "args": {
+        "tone": "danger"
+      }
+    },
+    {
+      "name": "Solid",
+      "kind": "variant",
+      "args": {
+        "emphasis": "solid"
+      }
+    },
+    {
+      "name": "With Icon",
+      "kind": "variant",
+      "args": {
+        "icon": true
+      }
+    },
+    {
+      "name": "Custom Icon",
+      "kind": "composition"
+    },
+    {
+      "name": "In Context",
+      "kind": "composition"
+    },
+    {
+      "name": "Long Label",
+      "kind": "responsive"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "badge-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the background, the label and icon colours and (subtle only) the border equal `badge/<property>/<tone>/<emphasis>`"
+    },
+    {
+      "section": "building",
+      "id": "badge-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "it is `size/component/xs` (24) tall, has inline padding `spacing/inline/sm`, a gap of `spacing/inline/xs` between the icon and the label, corners of `radius/control`, a `size/border/default` border when subtle and none when solid, and an icon of `size/icon/sm`"
+    },
+    {
+      "section": "building",
+      "id": "badge-bld-3",
+      "source": "typography · behavior[1]",
+      "hint": "the label uses `typography/label/sm` and stays on one line"
+    },
+    {
+      "section": "building",
+      "id": "badge-bld-4",
+      "source": "props",
+      "hint": "`tone` is `neutral`, `emphasis` is `subtle`, there is no icon, the root is a plain inline element with no role, no tabindex and no aria attribute"
+    },
+    {
+      "section": "building",
+      "id": "badge-bld-5",
+      "source": "props[icon] · slots",
+      "hint": "a leading icon shows: the default glyph for the tone (info, info, check-circle, alert-triangle, alert-circle for neutral, info, success, warning, danger) unless one `ds-icon` is slotted, which replaces it; without `icon` nothing shows; the icon is `aria-hidden`"
+    },
+    {
+      "section": "interaction",
+      "id": "badge-int-1",
+      "source": "a11y.keyboard · events",
+      "hint": "it is never a tab stop, never takes focus, never handles a click or a key, and fires no event"
+    },
+    {
+      "section": "interaction",
+      "id": "badge-int-2",
+      "source": "props[label] · slots",
+      "hint": "the slotted text is used when both are given, and the accessible text of the badge is its label"
+    },
+    {
+      "section": "responsive",
+      "id": "badge-rsp-1",
+      "source": "behavior[1]",
+      "hint": "the badge keeps one line (`white-space: nowrap`) and grows with its label; the containing element, not the badge, decides what happens when it is wider than the room (it can scroll or clip); the badge itself never forces the page sideways at 320 px with a short label"
+    },
+    {
+      "section": "accessibility",
+      "id": "badge-a11y-1",
+      "source": "a11y.role · a11y.accessibleName",
+      "hint": "the text is exposed as plain text with no role, no name from an attribute and no extra node; the icon is hidden from assistive technology"
+    },
+    {
+      "section": "accessibility",
+      "id": "badge-a11y-2",
+      "source": "behavior[2] · SC 1.4.1",
+      "hint": "the label states the status in words; the icon is only reinforcement"
+    },
+    {
+      "section": "accessibility",
+      "id": "badge-a11y-3",
+      "source": "tokens · SC 1.4.3",
+      "hint": "the label is at least 4.5:1 against the badge background in light and dark"
+    },
+    {
+      "section": "accessibility",
+      "id": "badge-a11y-4",
+      "source": "a11y",
+      "hint": "the badge keeps a visible border and its text in system colours"
+    },
+    {
+      "section": "accessibility",
+      "id": "badge-a11y-5",
+      "source": "a11y",
+      "hint": "there are no violations"
+    },
+    {
+      "section": "accessibility",
+      "id": "badge-a11y-6",
+      "source": "a11y.reducedMotion",
+      "hint": "nothing is animated or transitioned"
+    },
+    {
+      "section": "content",
+      "id": "badge-cnt-1",
+      "source": "content.note",
+      "hint": "it is one to three words or a number in sentence case, names the status and not an action, and does not rely on the tone colour for its meaning"
+    },
+    {
+      "section": "composition",
+      "id": "badge-cmp-1",
+      "source": "behavior[0]",
+      "hint": "it is centred on the text of its line and keeps its 24 px height; on a line of 28 px or more it does not make the line taller, and on a shorter line (for example body text at 16/24) it makes the line as tall as the badge"
+    }
+  ]
+}

@@ -101,6 +101,15 @@
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled"] },
         { "name": "Label position", "figmaKey": "Label position", "type": "VARIANT", "default": "End", "options": ["End", "Start"] }
       ]
+    },
+    "Badge": {
+      "node": "342:4568",
+      "properties": [
+        { "name": "Label", "figmaKey": "Label#342:0", "type": "TEXT", "default": "In stock" },
+        { "name": "Icon", "figmaKey": "Icon#342:11", "type": "BOOLEAN", "default": false },
+        { "name": "Tone", "figmaKey": "Tone", "type": "VARIANT", "default": "Neutral", "options": ["Neutral", "Info", "Success", "Warning", "Danger"] },
+        { "name": "Emphasis", "figmaKey": "Emphasis", "type": "VARIANT", "default": "Subtle", "options": ["Subtle", "Solid"] }
+      ]
     }
   }
 }
