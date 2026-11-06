@@ -600,6 +600,14 @@
       "kind": "composition"
     },
     {
+      "name": "Over Limit, Message Hidden",
+      "kind": "composition"
+    },
+    {
+      "name": "Group",
+      "kind": "composition"
+    },
+    {
       "name": "Overview",
       "kind": "overview"
     }
@@ -922,6 +930,24 @@
       "id": "field-int-19",
       "source": "stateModel.precedence[2] · field-qa-23 · SC 1.4.1",
       "hint": "counter AND over the limit AND show-message off: the error line is shown anyway, with the icon and in the control's description; show-message hides helper text, never an error"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-20",
+      "source": "behavior[8] · props[group]",
+      "hint": "it renders a `<fieldset>` with the field label as its `<legend>`, the options stacked with `spacing/stack/xs` in one slot, and one message described on the fieldset; the fieldset has no border or padding of its own; the options get the size and `in-field` and are not named, described or marked required from the field; `required` puts the asterisk in the legend; there is no counter"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-21",
+      "source": "props[group]",
+      "hint": "it is in group mode without the `group` attribute; one control is not a group; a radio set is, and its radios that have no `name` get one shared name; removing a control puts the field back to single mode and everything the field set on the options is put back"
+    },
+    {
+      "section": "interaction",
+      "id": "field-int-22",
+      "source": "behavior[8] · stateModel.precedence",
+      "hint": "invalid marks every option and shows the message with its icon; `required` is at least one: while none is checked the first checkbox carries a custom error, the form blocks and the browser popup does not show, the group goes into Error with \"Choose at least one\", and checking any option clears it"
     },
     {
       "section": "responsive",

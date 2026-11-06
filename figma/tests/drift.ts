@@ -29,6 +29,12 @@ export interface Expectation {
    * means true. Every other value must map to false, and the spec prop for it must be a boolean.
    */
   booleanVariants?: Record<string, string>;
+  /**
+   * A VARIANT that turns on one of several boolean props in code (Checkbox's Checked: false is none, true is `checked`,
+   * mixed is `indeterminate`): the prop each Figma value turns on, '' for none. Every named prop must be a boolean spec
+   * prop that comes from this Figma property.
+   */
+  booleanSets?: Record<string, Record<string, string>>;
 }
 
 const sorted = (values: Iterable<string>) => [...values].sort();
@@ -95,6 +101,19 @@ export function checkComponent(component: string, registry: Registry, spec: Spec
     const extra = diff(keys, figmaOptions);
     if (missing.length) failures.push(`${name}: the map has no entry for Figma value(s) ${missing.map((v) => `"${v}"`).join(', ')}`);
     if (extra.length) failures.push(`${name}: the map keys ${extra.map((v) => `"${v}"`).join(', ')} are not Figma values (Figma has ${figmaOptions.join(' | ')})`);
+
+    const booleanSet = expectation.booleanSets?.[name];
+    if (booleanSet) {
+      for (const key of figmaOptions) {
+        if (!(key in booleanSet)) failures.push(`${name}: the test has no entry for Figma value "${key}"`);
+        else if (options[key] !== booleanSet[key]) failures.push(`${name}: "${key}" maps to ${JSON.stringify(options[key])}, the test says ${JSON.stringify(booleanSet[key])}`);
+      }
+      for (const prop of new Set(Object.values(booleanSet).filter(Boolean))) {
+        const specProp = spec.props.find((p) => p.name === prop && p.figmaProperty === name);
+        if (specProp?.type !== 'boolean') failures.push(`${name}: no boolean spec prop "${prop}" has figmaProperty "${name}" (got ${specProp ? specProp.type : 'none'})`);
+      }
+      continue;
+    }
 
     const trueValue = expectation.booleanVariants?.[name];
     if (trueValue !== undefined) {

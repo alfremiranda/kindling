@@ -1,0 +1,139 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as CheckboxStories from './checkbox.stories';
+import '@ds/docs-kit';
+
+<Meta of={CheckboxStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Checkbox">
+  <p>
+    A native <code>&lt;input type="checkbox"&gt;</code> under a drawn box, inside a <code>&lt;label&gt;</code> whose whole row is
+    the hit area. Checked, mixed (<code>indeterminate</code>), disabled and error states bound to component tokens, a label and an
+    optional description. A group of them is a <code>ds-field</code> with <code>group</code>.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 320:3003</span>
+  <span slot="meta">2 sizes · 3 values · 5 states</span>
+</ds-doc-hero>
+
+<Canvas of={CheckboxStories.Playground} />
+<Controls of={CheckboxStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-checkbox name="news" value="yes" label="Email me about orders" description="Shipping updates and receipts only."></ds-checkbox>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Checkbox } from '@ds/react';
+
+<Checkbox name="news" value="yes" label="Email me about orders" checked={on} onDsChange={(e) => setOn(e.detail.checked)} />;
+```
+
+  </ds-doc-code>
+  The label is the <code>label</code> attribute, or the text you slot (inline content only, so a link to the terms works); the
+  description is the <code>description</code> attribute or the <code>description</code> slot. The box is drawn over a visually
+  hidden native checkbox, so a click on the box <em>or</em> the label toggles it, <strong>Space toggles and Enter does not</strong>,
+  and the browser's own focus, form submission and reset apply. It emits <code>ds-change</code> (React: <code>onDsChange</code>)
+  when the user toggles it, with <code>{'{ checked, indeterminate, value }'}</code>; it bubbles and is composed. Setting
+  <code>checked</code> or <code>indeterminate</code> from code changes what is shown and submitted and fires no event. It is
+  form-associated: a checked box submits <code>name=value</code> (<code>value</code> defaults to <code>on</code>), an unchecked or
+  disabled one submits nothing, and a form reset goes back to the attributes as written.
+</ds-doc-section>
+
+<ds-doc-section id="sizes" heading="Sizes">
+  <code>md</code> (default) draws a 20 px box with <code>typography/body/md</code>; <code>sm</code> draws a 16 px box with
+  <code>typography/body/sm</code>. The box is <code>size/icon/md</code> or <code>size/icon/sm</code>, its corners
+  <code>radius/indicator</code>, its border <code>size/border/default</code>, and it sits <code>spacing/inline/sm</code> from the
+  text. The box never changes size with the label: a long label wraps beside it and the box stays on line one.
+</ds-doc-section>
+
+<Story of={CheckboxStories.Small} />
+<Story of={CheckboxStories.Medium} />
+
+<ds-doc-section id="states" heading="States">
+  Unchecked, checked and mixed, each in default, hover, focus, disabled and error. <strong>Mixed</strong> is the minus mark and is
+  exposed to assistive technology as <em>mixed</em>; the next activation checks the box and clears <code>indeterminate</code>.
+  <strong>Disabled</strong> renders <code>aria-disabled</code> and not the native attribute, so the checkbox keeps keyboard focus and
+  can be found by a screen reader (R8); activation is ignored and no event fires. <strong>Error</strong> (<code>invalid</code>) draws
+  the red border only while the box is unchecked: error is about the requirement, so a checked box keeps its fill. Colour is never
+  the only cue: the native input carries <code>aria-invalid</code> and a <code>ds-field</code> message describes it (SC 1.4.1).
+  Hover and focus are CSS states.
+</ds-doc-section>
+
+<Story of={CheckboxStories.Checked} />
+<Story of={CheckboxStories.Indeterminate} />
+<Story of={CheckboxStories.Disabled} />
+<Story of={CheckboxStories.Error} />
+
+<ds-doc-section id="labels" heading="Description, hidden label and wrapping">
+  A description adds detail under the label (<code>typography/body/sm</code>) and is wired as the control's accessible description.
+  <code>hide-label</code> removes the visible label for a place where context names the control, such as a table row selector; it
+  needs an <code>aria-label</code> (the component warns once in the console when there is none), and it keeps a 24 by 24 target
+  (SC 2.5.8). Below 1280 px a transparent extender makes the row at least 44 tall, like Input and Button.
+</ds-doc-section>
+
+<Story of={CheckboxStories.WithDescription} />
+<Story of={CheckboxStories.HiddenLabel} />
+<Story of={CheckboxStories.LongLabel} />
+
+<ds-doc-section id="forms" heading="In a form, in a group, and select all">
+  <code>required</code> is the form's: an unchecked required box is value-missing (the browser's own message) and blocks the
+  submit; the native input carries <code>aria-required</code> and never the native <code>required</code> attribute. A group of
+  checkboxes is a <code>ds-field</code> with <code>group</code> (the field finds a group by itself when it holds more than one
+  control): a <code>&lt;fieldset&gt;</code> with the field's label as its <code>&lt;legend&gt;</code>, the options stacked, one
+  message for the group, and <code>required</code> on the field meaning <strong>at least one</strong> is checked. A parent that
+  follows its children (<em>Select All</em>) is the checkbox's <code>indeterminate</code> state wired by the page: mixed while some
+  children are checked, and one activation checks them all.
+</ds-doc-section>
+
+<Story of={CheckboxStories.InAForm} />
+<Story of={CheckboxStories.InAGroup} />
+<Story of={CheckboxStories.SelectAll} />
+
+<ds-doc-section id="motion" heading="Motion">
+  The box fill and border change over <code>duration/fast</code> with <code>easing/standard</code>, as in Input, Select and
+  Button. The mark appears with no animation of its own. Under <em>prefers-reduced-motion</em> the duration resolves to 0 and the
+  change is instant (SC 2.3.3).
+</ds-doc-section>
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  A native checkbox (APG <em>Checkbox</em>): role <code>checkbox</code>, named by its label (or by <code>aria-label</code> when the
+  label is hidden), described by its description. Tab focuses it and Space toggles it. Keyboard focus draws a double ring around
+  the box only (<code>size/border/focus</code> in <code>color/action/primary/focus</code>, offset by a background gap; SC 2.4.7).
+  The box border is <code>color/border/default</code> (≥ 3:1) and the label text is ≥ 4.5:1 (SC 1.4.3, 1.4.11). No target is smaller
+  than 24 by 24 (SC 2.5.8). Put the name on the component, not as an <code>aria-label</code> attribute on a <code>ds-field</code>
+  wrapper that also labels it: the host never carries a role or an ARIA attribute of its own.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  The label states what happens when the box is checked, positively: <em>Email me about orders</em>, not <em>Don't email me</em>.
+  Sentence case, no trailing punctuation. A description adds detail, not a second instruction. A consent label names what is agreed
+  to and links the terms.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>use it for an independent yes or no, and for choosing any number from a list</li>
+      <li>group related options in a <code>ds-field</code> with <code>group</code>, so a screen reader hears the legend</li>
+      <li>write the label so that checked means yes</li>
+    </ul>
+    <ul slot="dont">
+      <li>use it for one choice among several — that is a Radio</li>
+      <li>use it for something that takes effect at once — that is a Switch</li>
+      <li>hide the label without giving the control an <code>aria-label</code></li>
+      <li>use the error state for anything but an unmet requirement</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+<Story of={CheckboxStories.Overview} />
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).

@@ -19,23 +19,26 @@ import axe from 'axe-core';
 (HTMLElement.prototype as unknown as { attachInternals: () => unknown }).attachInternals = function () {
   // Records the validity so validity, validationMessage and checkValidity follow the required state, as the real ones do.
   let missing = false;
+  let custom = false;
   let message = '';
   return {
     set ariaInvalid(_v: string | null) {},
     setFormValue() {},
-    setValidity(flags: Record<string, boolean>, text?: string) { missing = flags.valueMissing === true; message = missing ? text ?? '' : ''; },
+    setValidity(flags: Record<string, boolean>, text?: string) { missing = flags.valueMissing === true; custom = flags.customError === true; message = missing || custom ? text ?? '' : ''; },
     labels: [],
     form: null,
     willValidate: true,
-    get validity() { return { valid: !missing, valueMissing: missing }; },
+    get validity() { return { valid: !(missing || custom), valueMissing: missing, customError: custom }; },
     get validationMessage() { return message; },
-    checkValidity() { return !missing; },
-    reportValidity() { return !missing; },
+    checkValidity() { return !(missing || custom); },
+    reportValidity() { return !(missing || custom); },
   };
 };
 import { DsField } from './ds-field.js';
 import '../select/ds-select.js';
 import '../textarea/ds-textarea.js';
+import '../checkbox/ds-checkbox.js';
+import type { DsCheckbox } from '../checkbox/ds-checkbox.js';
 import type { DsTextarea } from '../textarea/ds-textarea.js';
 import type { DsSelect } from '../select/ds-select.js';
 
@@ -212,8 +215,11 @@ describe('field-bld-4', () => {
 
 describe('field-bld-5 / field-a11y-11', () => {
   it('paints no background, border, padding or minimum height, and adds no hit-area extender', () => {
-    expect(css).not.toMatch(/background|border|padding|min-height|::after|::before/);
+    // Group mode resets the browser's own fieldset box (border 0, padding 0); that is the absence of a box, not a box.
+    const withoutGroupReset = css.replace(/\.group \{[^}]*\}/, '').replace(/\.group legend \{[^}]*\}/, '');
+    expect(withoutGroupReset).not.toMatch(/background|border|padding|min-height|::after|::before/);
     expect(rule('.root')).not.toMatch(/background|border|padding|height/);
+    expect(rule('.group')).toMatch(/margin: 0;\s*padding: 0;\s*border: 0;/);
   });
 });
 
@@ -490,12 +496,16 @@ describe('field-cmp-3', () => {
     expect(ctl(c).id).toBe('mine');
   });
 
-  it('`for` picks the control when there are several candidates; the first is the default', async () => {
+  it('`for` picks the control when there are several candidates; with no `for` several controls make a group', async () => {
     const el = await mount({}, '<input id="one"><input id="two">');
-    expect((el.querySelector('#one') as HTMLElement).getAttribute('aria-label')).toBe('Label');
-    expect((el.querySelector('#two') as HTMLElement).hasAttribute('aria-label')).toBe(false);
+    // No `for`: more than one control is a group, so no option is named from here: the fieldset is named by its legend.
+    expect(el.shadowRoot!.querySelector('fieldset')).not.toBeNull();
+    expect((el.querySelector('#one') as HTMLElement).hasAttribute('aria-label')).toBe(false);
     el.for = 'two';
     await el.updateComplete;
+    await Promise.resolve();
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('fieldset')).toBeNull();
     expect((el.querySelector('#two') as HTMLElement).getAttribute('aria-label')).toBe('Label');
     expect((el.querySelector('#one') as HTMLElement).hasAttribute('aria-label')).toBe(false);
   });
@@ -1069,6 +1079,210 @@ describe('field-int-19', () => {
   it('without a counter, show-message off still shows no row, even when invalid', async () => {
     const el = await mount({ 'show-message': 'false', invalid: '', message: 'Bad' }, TEXTAREA(5));
     expect(messageEl(el)).toBeNull();
+  });
+});
+
+const BOXES = '<ds-checkbox label="Orders"></ds-checkbox><ds-checkbox label="Offers"></ds-checkbox><ds-checkbox label="News"></ds-checkbox>';
+const boxes = (el: DsField) => Array.from(el.querySelectorAll<DsCheckbox>('ds-checkbox'));
+const fieldset = (el: DsField) => root(el).querySelector('fieldset');
+const settle = async (el: DsField) => {
+  await el.updateComplete;
+  await Promise.resolve();
+  await el.updateComplete;
+  await tick();
+};
+
+describe('field-int-20', () => {
+  it('group renders a fieldset named by its legend, with the options stacked in one slot', async () => {
+    const el = await mount({ group: '', label: 'Notify me about', message: 'Pick at least one.' }, BOXES);
+    await settle(el);
+    expect(fieldset(el)).not.toBeNull();
+    expect(fieldset(el)!.getAttribute('part')).toBe('root');
+    const legend = fieldset(el)!.querySelector('legend')!;
+    expect(legend.getAttribute('part')).toBe('label');
+    expect(legend.textContent).toContain('Notify me about');
+    expect(root(el).querySelectorAll('label')).toHaveLength(0);
+    expect(rule('.options')).toContain('display: grid');
+    expect(rule('.options')).toContain('gap: var(--_gap-rows)');
+  });
+  it('one message for the group, described on the fieldset', async () => {
+    const el = await mount({ group: '', label: 'Notify me about', message: 'Pick at least one.' }, BOXES);
+    await settle(el);
+    const describedBy = fieldset(el)!.getAttribute('aria-describedby')!;
+    expect(root(el).getElementById(describedBy)!.textContent).toContain('Pick at least one.');
+    expect(root(el).querySelectorAll('.message')).toHaveLength(1);
+  });
+  it('no option is named or described from the field: the legend and the fieldset do that', async () => {
+    const el = await mount({ group: '', label: 'Notify me about', message: 'Pick at least one.', required: '' }, BOXES);
+    await settle(el);
+    for (const box of boxes(el)) {
+      expect(box.ariaLabel).toBeNull();
+      expect(box.ariaDescription).toBeNull();
+      expect(box.ariaRequired).toBeNull();
+      expect(box.hasAttribute('in-field')).toBe(true);
+      expect(box.getAttribute('size')).toBe('md');
+    }
+  });
+  it('the size of the field reaches every option', async () => {
+    const el = await mount({ group: '', size: 'sm' }, BOXES);
+    await settle(el);
+    expect(boxes(el).map((b) => b.getAttribute('size'))).toEqual(['sm', 'sm', 'sm']);
+  });
+  it('required puts the asterisk in the legend, aria-hidden', async () => {
+    const el = await mount({ group: '', label: 'Notify me about', required: '' }, BOXES);
+    await settle(el);
+    const star = fieldset(el)!.querySelector('legend .required')!;
+    expect(star.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('there is no counter in a group', async () => {
+    const el = await mount({ group: '', counter: '' }, BOXES);
+    await settle(el);
+    expect(root(el).querySelector('.counter')).toBeNull();
+    expect(root(el).querySelector('.announce')).toBeNull();
+  });
+  it('the fieldset has no box of its own: the browser\'s border and padding are reset', () => {
+    expect(rule('.group')).toMatch(/margin: 0;\s*padding: 0;\s*border: 0;/);
+  });
+});
+
+describe('field-int-21', () => {
+  it('more than one control makes a group by itself, and one control does not', async () => {
+    const many = await mount({ label: 'Notify me about' }, BOXES);
+    await settle(many);
+    expect(fieldset(many)).not.toBeNull();
+    const one = await mount({ label: 'Notify me about' }, '<ds-checkbox label="Orders"></ds-checkbox>');
+    await settle(one);
+    expect(fieldset(one)).toBeNull();
+  });
+  it('a radio set is a group even with one radio in it, and its radios get one name when they have none', async () => {
+    const el = await mount({ label: 'Delivery' }, '<ds-radio label="Pickup"></ds-radio>');
+    await settle(el);
+    expect(fieldset(el)).not.toBeNull();
+    const radio = el.querySelector('ds-radio')!;
+    expect(radio.getAttribute('name')).toMatch(/^ds-group-\d+$/);
+    const named = await mount({ label: 'Delivery' }, '<ds-radio label="A" name="mine"></ds-radio><ds-radio label="B" name="mine"></ds-radio>');
+    await settle(named);
+    expect(named.querySelectorAll('ds-radio')[0]!.getAttribute('name')).toBe('mine');
+  });
+  it('removing a control puts the field back to single mode, and what it set on the others is put back', async () => {
+    const el = await mount({ label: 'Notify me about' }, BOXES);
+    await settle(el);
+    expect(fieldset(el)).not.toBeNull();
+    boxes(el)[1]!.remove();
+    boxes(el)[1]!.remove();
+    await settle(el);
+    expect(fieldset(el)).toBeNull();
+  });
+  it('leaving group mode puts back the size, in-field and invalid the field set', async () => {
+    const el = await mount({ group: '', invalid: '' }, '<ds-checkbox label="Orders"></ds-checkbox><ds-checkbox label="Offers" size="sm"></ds-checkbox>');
+    await settle(el);
+    const [a, b] = boxes(el);
+    expect(a!.hasAttribute('invalid')).toBe(true);
+    el.removeAttribute('group');
+    el.remove();
+    await tick();
+    expect(a!.hasAttribute('invalid')).toBe(false);
+    expect(a!.hasAttribute('in-field')).toBe(false);
+    expect(b!.getAttribute('size')).toBe('sm');
+  });
+});
+
+describe('field-int-22', () => {
+  it('invalid marks every option and shows the message with the icon', async () => {
+    const el = await mount({ group: '', invalid: '', message: 'Choose at least one.' }, BOXES);
+    await settle(el);
+    for (const box of boxes(el)) expect(box.hasAttribute('invalid')).toBe(true);
+    expect(root(el).querySelector('.message ds-icon')).not.toBeNull();
+    el.invalid = false;
+    await settle(el);
+    for (const box of boxes(el)) expect(box.hasAttribute('invalid')).toBe(false);
+  });
+  it('required is at least one: while none is checked the first checkbox carries a custom error, and checking any clears it', async () => {
+    const el = await mount({ group: '', required: '' }, BOXES);
+    await settle(el);
+    const [a, b] = boxes(el);
+    expect(a!.validity.customError).toBe(true);
+    expect(a!.validationMessage).toBe('Choose at least one');
+    expect(b!.validity.customError).toBeFalsy();
+    b!.shadowRoot!.querySelector('input')!.click();
+    await settle(el);
+    expect(a!.checkValidity()).toBe(true);
+    b!.shadowRoot!.querySelector('input')!.click();
+    await settle(el);
+    expect(a!.checkValidity()).toBe(false);
+  });
+  it('a group that is not required never blocks', async () => {
+    const el = await mount({ group: '' }, BOXES);
+    await settle(el);
+    expect(boxes(el).every((b) => b.checkValidity())).toBe(true);
+  });
+  it('a failed submit puts the group into Error with "Choose at least one", and checking one clears it', async () => {
+    const el = await mount({ group: '', required: '', message: 'Pick at least one.' }, BOXES);
+    await settle(el);
+    const [a] = boxes(el);
+    a!.dispatchEvent(new Event('invalid', { bubbles: false, cancelable: true, composed: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    await settle(el);
+    expect(el.invalid).toBe(true);
+    expect(root(el).querySelector('.message-text')!.textContent).toBe('Choose at least one');
+    for (const box of boxes(el)) expect(box.hasAttribute('invalid')).toBe(true);
+    a!.shadowRoot!.querySelector('input')!.click();
+    await settle(el);
+    expect(el.invalid).toBe(false);
+    expect(root(el).querySelector('.message-text')!.textContent).toBe('Pick at least one.');
+  });
+  it('the invalid event on an option is cancelled, so no browser popup shows', async () => {
+    const el = await mount({ group: '', required: '' }, BOXES);
+    await settle(el);
+    const event = new Event('invalid', { bubbles: false, cancelable: true, composed: true });
+    boxes(el)[0]!.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+});
+
+describe('field-int-22 (QA fixes)', () => {
+  it('field-qa-29: the "at least one" error sits on the first box that can be validated, so a disabled first box does not let the form through', async () => {
+    const el = await mount({ group: '', required: '' }, '<ds-checkbox label="Orders" disabled></ds-checkbox><ds-checkbox label="Offers"></ds-checkbox><ds-checkbox label="News"></ds-checkbox>');
+    await settle(el);
+    const [a, b, c] = boxes(el);
+    expect(a!.validity.customError).toBeFalsy();
+    expect(b!.validity.customError).toBe(true);
+    expect(c!.validity.customError).toBeFalsy();
+  });
+  it('field-qa-30: an Input or Select in a group has no name from the field, and the field warns once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await mount({ group: '', label: 'Address' }, '<input type="text"><input type="text">');
+    await settle(el);
+    el.requestUpdate();
+    await settle(el);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain('no accessible name');
+    const named = await mount({ group: '', label: 'Address' }, '<input type="text" aria-label="Street"><input type="text" aria-label="City">');
+    await settle(named);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+  it('field-qa-31: a form reset clears an error the field raised itself', async () => {
+    const form = document.createElement('form');
+    form.innerHTML = '<ds-field group required label="Notify me about" message="Pick at least one."><ds-checkbox label="Orders"></ds-checkbox><ds-checkbox label="Offers"></ds-checkbox></ds-field>';
+    document.body.appendChild(form);
+    const el = form.querySelector('ds-field') as DsField;
+    await settle(el);
+    boxes(el)[0]!.dispatchEvent(new Event('invalid', { bubbles: false, cancelable: true, composed: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    await settle(el);
+    expect(el.invalid).toBe(true);
+    form.dispatchEvent(new Event('reset', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 150));
+    await settle(el);
+    expect(el.invalid).toBe(false);
+    expect(root(el).querySelector('.message-text')!.textContent).toBe('Pick at least one.');
+  });
+  it('SC 2.5.3: a field around one checkbox does not replace its visible label in its name', async () => {
+    const el = await mount({ label: 'Terms', message: 'Required to continue.' }, '<ds-checkbox label="I agree"></ds-checkbox>');
+    await settle(el);
+    const box = boxes(el)[0]!;
+    expect(box.ariaLabel).toBeNull();
+    expect(box.ariaDescription).toBe('Required to continue.');
   });
 });
 

@@ -1,11 +1,11 @@
 ---
 component: field
 specVersion: 0.3.0
-run: "2026-11-06T15:36:25Z"
+run: "2026-11-06T16:33:19Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 100/100
+  tests: 120/120
   axe: 0
   contrast: pass
   tokens: pass
@@ -76,6 +76,78 @@ artifacts:
   - packages/core/src/field/artifacts/qa-scripts/shots-overlimit.mjs
   - packages/core/src/field/artifacts/qa-scripts/axe-overlimit.mjs
   - packages/core/src/field/artifacts/qa-minilog-entry-field-log-15.md
+  - packages/core/src/field/artifacts/visual-group-light-desktop.png
+  - packages/core/src/field/artifacts/visual-group-light-tablet.png
+  - packages/core/src/field/artifacts/visual-group-light-mobile.png
+  - packages/core/src/field/artifacts/visual-group-dark-desktop.png
+  - packages/core/src/field/artifacts/visual-group-dark-tablet.png
+  - packages/core/src/field/artifacts/visual-group-dark-mobile.png
+  - packages/core/src/field/artifacts/visual-group-light-320.png
+  - packages/core/src/field/artifacts/visual-group-dark-320.png
+  - packages/core/src/field/artifacts/visual-group-light-zoom200.png
+  - packages/core/src/field/artifacts/visual-group-dark-zoom200.png
+  - packages/core/src/field/artifacts/visual-group-light-reduced-motion.png
+  - packages/core/src/field/artifacts/visual-group-light-rtl.png
+  - packages/core/src/field/artifacts/visual-group-dark-rtl.png
+  - packages/core/src/field/artifacts/visual-group-light-focus.png
+  - packages/core/src/field/artifacts/visual-group-dark-focus.png
+  - packages/core/src/field/artifacts/visual-group-long-320-light.png
+  - packages/core/src/field/artifacts/visual-group-long-320-dark.png
+  - packages/core/src/field/artifacts/group-submit-error-light.png
+  - packages/core/src/field/artifacts/group-ax-tree-run6.txt
+  - packages/core/src/field/artifacts/group-flow-run6.txt
+  - packages/core/src/field/artifacts/group-extra-run6.txt
+  - packages/core/src/field/artifacts/group-move-run6.txt
+  - packages/core/src/field/artifacts/group-leak-run6.txt
+  - packages/core/src/field/artifacts/axe-group-run6.txt
+  - packages/core/src/field/artifacts/axe-overlimit-run6.txt
+  - packages/core/src/field/artifacts/counter-run6-chromium.txt
+  - packages/core/src/field/artifacts/counter-run6-lifecycle.txt
+  - packages/core/src/field/artifacts/counter-run6-edge.txt
+  - packages/core/src/field/artifacts/over-limit-hidden-run6.txt
+  - packages/core/src/field/artifacts/run6-battery-field.txt
+  - packages/core/src/field/artifacts/run6-battery-select.txt
+  - packages/core/src/field/artifacts/run6-battery-input.txt
+  - packages/core/src/field/artifacts/run6-battery-textarea.txt
+  - packages/core/src/field/artifacts/run6-battery-button.txt
+  - packages/core/src/field/artifacts/run6-story-runtime.txt
+  - packages/core/src/field/artifacts/qa-scripts/group-tree.mjs
+  - packages/core/src/field/artifacts/qa-scripts/group-flow.mjs
+  - packages/core/src/field/artifacts/qa-scripts/group-extra.mjs
+  - packages/core/src/field/artifacts/qa-scripts/group-move.mjs
+  - packages/core/src/field/artifacts/qa-scripts/group-leak.mjs
+  - packages/core/src/field/artifacts/qa-scripts/group-long.mjs
+  - packages/core/src/field/artifacts/qa-scripts/axe-group.mjs
+  - packages/core/src/field/artifacts/qa-scripts/shots-group.mjs
+  - packages/core/src/field/artifacts/qa-scripts/over-hidden6.mjs
+  - packages/core/src/field/artifacts/qa-scripts/asterisk.mjs
+  - packages/core/src/field/artifacts/qa-minilog-entry-field-log-17.md
+  - packages/core/src/field/artifacts/visual-run7-disabled-first-light.png
+  - packages/core/src/field/artifacts/visual-run7-disabled-first-dark.png
+  - packages/core/src/field/artifacts/run7-main.txt
+  - packages/core/src/field/artifacts/run7-group-flow.txt
+  - packages/core/src/field/artifacts/run7-group-extra.txt
+  - packages/core/src/field/artifacts/run7-group-tree.txt
+  - packages/core/src/field/artifacts/run7-group-leak.txt
+  - packages/core/src/field/artifacts/run7-group-move.txt
+  - packages/core/src/field/artifacts/run7-battery-field.txt
+  - packages/core/src/field/artifacts/run7-battery-select.txt
+  - packages/core/src/field/artifacts/run7-battery-input.txt
+  - packages/core/src/field/artifacts/run7-battery-textarea.txt
+  - packages/core/src/field/artifacts/run7-battery-checkbox.txt
+  - packages/core/src/field/artifacts/run7-battery-button.txt
+  - packages/core/src/field/artifacts/run7-story-runtime.txt
+  - packages/core/src/field/artifacts/run7-sweep.txt
+  - packages/core/src/field/artifacts/run7-over-hidden6.txt
+  - packages/core/src/field/artifacts/run7-counter4.txt
+  - packages/core/src/field/artifacts/run7-edge.txt
+  - packages/core/src/field/artifacts/axe-group-run7.txt
+  - packages/core/src/field/artifacts/axe-overlimit-run7.txt
+  - packages/core/src/field/artifacts/axe-all-run7.txt
+  - packages/core/src/field/artifacts/qa-scripts/run7.mjs
+  - packages/core/src/field/artifacts/qa-scripts/axe-all.mjs
+  - packages/core/src/field/artifacts/qa-scripts/shots-run7.mjs
+  - packages/core/src/field/artifacts/qa-minilog-entry-field-log-19.md
 dod: [C7, C8, C9, C10, C11, C13, C14, C15, C17, C18, C19, C20, C22, C23, C30, C31, C32, C33]
 findings:
   - id: field-qa-1
@@ -299,7 +371,7 @@ findings:
     type: improvement
     category: ac
     source: "spec props[group] · stateModel · matrix (6 group cells) · known open item"
-    observed: "Group mode (fieldset with a legend, props[group], six matrix cells, one behaviour line) is in the spec and the Figma block and is not built; there is no group AC and no Group story, and code connect leaves Group unmapped on purpose. Reported as a known open item, as instructed, not as a failure."
+    observed: "RESOLVED (run 6, 2026-11-06): built with Checkbox in field-log-16 (fieldset and legend, field-int-20 to -22, story Group, Code Connect Group mapped); judged in field-qa-29 to -35 and the sixth run below. Original finding: Group mode (fieldset with a legend, props[group], six matrix cells, one behaviour line) is in the spec and the Figma block and is not built; there is no group AC and no Group story, and code connect leaves Group unmapped on purpose. Reported as a known open item, as instructed, not as a failure."
     expected: "Built with Checkbox (rulings of 2026-10-27, build order)."
     fix: "None now. When Checkbox lands: ACs for the fieldset and legend, required as at-least-one, one message per group, no counter; a story; the matrix cells; Code Connect mapping."
   - id: field-qa-27
@@ -319,13 +391,168 @@ findings:
     fix: "The designer adds 'except an error over the counter's limit' to the show-message note in the 08 block; the next Read brings it into the spec. No code change."
     ac: [field-int-2, field-int-19]
     drift: { kind: spec, figma: "253:2041 · 08 · Spec", code: "packages/core/src/field/field.spec.json", proposed: "props[show-message].note: add the exception for an error over the counter's limit.", breaking: false }
+  - id: field-qa-29
+    type: bug
+    severity: major
+    category: a11y
+    source: "AC field-int-22 \u00b7 designer ruling field-qa-2 (required must enforce) \u00b7 SC 3.3.1 Error Identification"
+    where: {story: "Group", file: "packages/core/src/field/ds-field.ts"}
+    observed: "RESOLVED (run 7, 2026-11-06, field-log-18): applyGroupValidity puts the custom error on the first checkbox that is not disabled. Real Chromium, real Enter on the submit button (run7-main.txt section 1, and the Checkbox battery check at verify-checkbox-browser.mjs:252): first disabled gives validationMessage on the second only, submit blocked, Error with Choose at least one, focus on the enabled box, Space clears it, the form submits, unchecking brings the error back to the enabled box only; second disabled behaves the same; all disabled submits (nothing can be checked); a first box disabled after mount still blocks, and re-enabled takes the error back on the first. Original finding: A required group whose first checkbox is disabled does not enforce at least one. applyGroupValidity (ds-field.ts) always puts the custom error on boxes[0]; a disabled ds-checkbox is barred from validation (willValidate false), so the error never reaches the form. Real Chromium, form with required group, none checked, real Enter on the submit button (group-extra-run6.txt, section D): first disabled, second enabled gives custom error on the first with willValidate=false, the form SUBMITS (handler ran once), no Error, no focus move. Second disabled, first enabled: blocked, Error, first focused (works). All disabled: submits (nothing can be checked, arguably right)."
+    expected: "field-int-22: while none is checked the form blocks and the group goes into Error. The designer's ruling on required (field-qa-2) is that it enforces, for any option layout. A group with an unavailable first option is an ordinary layout."
+    repro: "Chromium, built Storybook, in the Group story page mount <form><ds-field required label=T message=m><ds-checkbox name=t label=A disabled></ds-checkbox><ds-checkbox name=t label=B></ds-checkbox></ds-field><button type=submit>Save</button></form>; focus the button and press Enter: the submit event fires with nothing checked. Script: artifacts/qa-scripts/group-extra.mjs."
+    fix: "Carry the custom error on the first option that can be validated (the first ds-checkbox that is not disabled), and when every box is disabled carry none. Add a unit test and a battery check with a disabled first option."
+    ac: ["field-int-22"]
+  - id: field-qa-30
+    type: bug
+    severity: minor
+    category: a11y
+    source: "SC 4.1.2 Name, Role, Value \u00b7 SC 3.3.2 Labels or Instructions \u00b7 field-int-20"
+    where: {story: "Group", file: "packages/core/src/field/ds-field.ts"}
+    observed: "RESOLVED (run 7, field-log-18): the option is documented (field.mdx) and ds-field warns once per field, in the console, for the first text input, select or textarea in a group with no aria-label, aria-labelledby or ariaLabel (run7-main.txt section 3): two unnamed inputs give one warning, four re-renders add none, a checkbox-only group, a single input, a named input and an ariaLabel set in the same task as the append give none, a select and a textarea give one. Axe still reports label on an unnamed input in a group (run7-group-extra.txt section C), by design: the author must name it. Residue: the once-flag is never reset and names only the first unnamed option, so a second unnamed option added later is silent; acceptable. Original finding: In group mode the field names the fieldset and never an option, which is right for a checkbox (it has its own label) but a ds-input in the same group has no name of its own: a ds-field holding a ds-checkbox and a ds-input (the usual 'Other: ____' row) exposes a focusable textbox with an empty name, and axe reports label (critical) on it (group-extra-run6.txt, sections C and group-flow-run6.txt section 5; with ariaLabel set by the author on the input the tree is clean and axe is 0). Nothing tells the author: no console warning (the Input warning fires only for a host aria-label attribute), and field.mdx says 'each option keeps its own label', which an Input cannot."
+    expected: "Every focusable option has an accessible name. Either the docs and a dev-mode warning say that a non-checkbox option in a group needs ariaLabel, or the field names such an option."
+    repro: "Chromium: <ds-field required label=Contact message=m><ds-checkbox label=Email></ds-checkbox><ds-input></ds-input></ds-field>; read the accessibility tree (textbox with empty name) or run axe (label, critical)."
+    fix: "Smallest: a sentence in field.mdx's Group section and a one-time console.warn in wireGroup for an option that is not a ds-checkbox/ds-radio/ds-switch and has no ariaLabel (the same device as the standalone-select warning, field-qa-10). Alternative: give such an option the field label as aria-label plus its own label, which the designer should rule on."
+    ac: ["field-int-20"]
+    proposedAc: "field-int-23: given a group that holds a ds-input, when it has no accessible name of its own, then the field warns in development and the docs say how to name it."
+  - id: field-qa-31
+    type: bug
+    severity: minor
+    category: a11y
+    source: "SC 4.1.2 Name, Role, Value \u00b7 SC 3.3.1 Error Identification \u00b7 AC field-int-22 \u00b7 compare field-qa-18"
+    where: {story: "Group", file: "packages/core/src/field/ds-field.ts"}
+    observed: "RESOLVED (run 7, field-log-18): the field listens to its form's reset (run7-main.txt section 2). Group: Error then reset gives no Error, no icon, helper text back, no option invalid, and the custom error is still on the first box so the next empty submit blocks and shows Error again; single required select and single required input: Error then reset clears it, the next empty submit blocks again; counter over limit then reset: 2 / 10 and the error gone; an error set by the form itself (invalid attribute and message) is kept after reset, as the documented rule says. Original finding: A form reset leaves a group (and a select) in Error. Required group, Orders checked then unchecked, failed submit: Error with 'Choose at least one', options invalid. Click a native reset button: Orders is checked again (initial state), the custom error is gone (validationMessage empty), but the field still shows 'Choose at least one', the icon and invalid on every option (group-flow-run6.txt, section 10). The same on a single required ds-select: Error before the reset, still in Error after it (group-extra-run6.txt, section A), so this is how the field always behaved, now also visible in groups. Only a change event clears the field's own error (handleChange)."
+    expected: "The field's own error (autoMessage) is cleared when the control(s) become valid again, by whatever route; field-qa-18 set the same standard for the counter after a reset."
+    repro: "Chromium: required group in a form with a reset button; uncheck the only checked box, press the submit button (Error), press reset: still in Error with the group valid."
+    fix: "Listen for the form's reset event (or use the same hostUpdated watcher already added to the options) and clear an error the field raised itself when every option is valid; same for the single-control path."
+    ac: ["field-int-22"]
+    proposedAc: "field-int-24: given the field is in Error because of a failed submit, when the form is reset, then the error clears with the control(s)."
+  - id: field-qa-32
+    type: improvement
+    category: a11y
+    source: "SC 1.3.1 Info and Relationships \u00b7 SC 3.3.2 Labels or Instructions \u00b7 judgement"
+    where: {story: "Group", file: "packages/core/src/field/ds-field.ts"}
+    observed: "A required group is not marked required for assistive technology. The asterisk is aria-hidden, a role=group fieldset supports no aria-required, and the field (by field-int-20) sets none on the options. In the tree the required group reads 'group | Notify me about | Pick the ones you want.' with its checkboxes unmarked (group-ax-tree-run6.txt): a screen reader user learns it is required only after a failed submit. Single mode sets aria-required on the control."
+    expected: "The requirement is available before submit to everyone (SC 3.3.2); in single mode it is."
+    fix: "A designer decision: add a visually hidden ' (required)' to the legend, or start the group's description with it, or accept it as is because the failed-submit error names the rule. Not a code defect of the rule as written."
+    ac: ["field-int-20", "field-int-22"]
+  - id: field-qa-33
+    type: improvement
+    category: drift
+    source: "field-a11y-1 \u00b7 field-a11y-12 \u00b7 field.mdx \u00b7 spec a11y.role \u00b7 SC 4.1.2"
+    where: {file: "packages/core/src/field/field.spec.json"}
+    observed: "Group mode makes the root a <fieldset> (role group) named by the legend, but the 08 block's a11y part (and what is built from it) still says the field has no role: spec a11y.role 'none (a grouping wrapper...)', a11y.accessibleName 'the label text, passed to the control', a11y.states (required -> aria-required on the control), field-a11y-1 'the root has no role', field-a11y-12 'the field has no role', field.mdx lines 99 and 158. Only behavior[8] and the new criteria field-int-20 to -22 describe the group. field-cmp-3's AC text (\"for only picks the control when several are slotted\") was not reworded although its test was."
+    expected: "One consistent account: no role in single mode; a group named by its legend and described by its message in group mode."
+    fix: "The designer adds the group role, name and required lines to the 08 block's a11y part; the next Read brings them into the spec; qualify field-a11y-1, field-a11y-12 and the two field.mdx sentences with 'in single mode', and say in field-cmp-3 that several controls with no `for` make a group."
+    ac: ["field-a11y-1", "field-a11y-12", "field-cmp-3"]
+    drift: { kind: spec, figma: "253:2041 · 08 · Spec", code: "packages/core/src/field/field.spec.json · field.ac.md · field.mdx", proposed: "Add the group role, the legend as name and the group description to the a11y part of the block; qualify no role as single mode.", breaking: false }
+  - id: field-qa-34
+    type: improvement
+    category: ux
+    source: "judgement \u00b7 props[group] note (required means at least one) \u00b7 field.mdx Group"
+    where: {story: "Group", file: "packages/core/src/field/ds-field.ts"}
+    observed: "What the group does outside the documented checkbox case (group-extra-run6.txt, group-flow-run6.txt): (1) required enforces only ds-checkbox options: a required group of two ds-inputs shows the asterisk and enforces nothing (validationMessage empty on both); a mixed checkbox + ds-input group with text in the input and no box checked blocks with 'Choose at least one'. (2) Options wrapped in another element (a div around the checkboxes) are not found: no size, in-field, invalid or required error reaches them, silently, with group set (the fieldset still renders). (3) `for` together with `group`: the group wins. (4) With show-message off, a failed required submit puts the options invalid and moves focus but shows no line (consistent with field-int-2 in single mode). (5) Field size lg is forwarded to Checkbox, which has only md and sm; it renders as md. (6) An empty label leaves the fieldset unnamed."
+    expected: "The edges are stated, so an author is not surprised."
+    fix: "A short 'In a group' list in field.mdx: required counts checked boxes only; options must be direct children; group beats for; lg falls back to the option's default."
+    ac: ["field-int-20", "field-int-21", "field-int-22"]
+  - id: field-qa-35
+    type: improvement
+    category: rule
+    source: "08 \u00a77 \u00b7 Q13 \u00b7 K11"
+    where: {file: "apps/storybook/scripts/verify-field-browser.mjs"}
+    observed: "Real-browser coverage of group mode is one check: verify-field-browser.mjs (+6 lines) asserts that the Group story has a fieldset and at least two checkboxes in every field. The behaviours field-int-22 promises (blocked submit, no popup, Error, focus on the first option, cleared by checking one, then submit) are only in happy-dom tests, which cannot see the popup, the focus move or a real disabled checkbox (field-qa-29 slipped through for that reason). Field battery 61/61 is the same count as before the change."
+    expected: "Each testable AC proven in a layer that can see it."
+    fix: "Fold artifacts/qa-scripts/group-flow.mjs (48 checks, real keys) into the Field battery, plus the disabled-first-option and reset cases once fixed."
+    ac: ["field-int-20", "field-int-21", "field-int-22"]
+  - id: field-qa-36
+    type: improvement
+    category: ux
+    source: "judgement · visual (run7 disabled-first captures)"
+    where: {story: "Group", file: "packages/core/src/field/ds-field.ts"}
+    observed: "In a required group in Error the field marks every option invalid, including a disabled one: the disabled box is drawn with the error (red) border beside its muted label (visual-run7-disabled-first-light.png and -dark.png, the Orders box). A control that cannot be changed carries an error the user cannot fix by touching it; the field-qa-29 fix made this situation more common."
+    expected: "judgement: invalid styling is for the options the user can act on; a disabled option stays in its disabled look."
+    fix: "Do not forward invalid to a disabled option (or let Checkbox's disabled style beat invalid). The designer may prefer the current look; Checkbox's disabled-plus-invalid rule is the owner."
+    ac: ["field-int-21", "field-int-22"]
 ---
 
 # Field — QA report
 
-**Verdict of the fifth run, 2026-11-06: pass-with-improvements. field-qa-23 (the error line with show-message off) is built as ruled and holds in real Chromium, field-int-2 without a counter is unchanged, and the counter behaviour of field-qa-18 to -25 is unchanged by the change (the 26-check counter script and the lifecycle script give the same results as run 4). Two minor improvements are new (field-qa-27, field-qa-28); field-qa-25 (a counter scenario for the parked VoiceOver run) and field-qa-26 (group mode) stay open.** **Earlier, the verdict of the fourth run, 2026-10-28: pass-with-improvements. The counter fixes hold in real Chromium; field-qa-18, -19, -20, -21 (first edge), -22 and -24 are resolved, field-qa-25 is resolved except the VoiceOver scenario, field-qa-23 stays open for a ruling, field-qa-26 (group mode) is the known open item. The verdicts below it are older: the third run (earlier today) was fail, the one before that pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
+**Verdict of the seventh run, 2026-11-06: pass-with-improvements. The three bugs of run 6 are fixed and hold in real Chromium: field-qa-29 (major: a disabled first checkbox no longer defeats a required group), field-qa-30 (a one-time console warning and a docs paragraph for an unnamed input, select or textarea in a group), field-qa-31 (a form reset clears the error the field raised). checkbox-qa-7 holds on the Field side: a single checkbox in a field keeps its own label as its name and the message as its description. Single mode did not regress. One new minor improvement (field-qa-36); field-qa-32 to -35 stay open as recorded.** **Earlier, the verdict of the sixth run, 2026-11-06: fail (field-qa-29).** **Verdict of the sixth run, 2026-11-06: fail. Group mode (field-log-16) is built as described and most of it holds in real Chromium: the group's accessibility tree, the failed-submit flow, the form's message, invalid on every option, dynamic add and remove, `for`, a shadow root. One major bug: a required group whose first checkbox is disabled lets the form submit with nothing checked (field-qa-29). Two minor bugs (field-qa-30, field-qa-31) and four improvements (field-qa-32 to -35). Single mode is unchanged.** **Earlier, the verdict of the fifth run, 2026-11-06: pass-with-improvements. field-qa-23 (the error line with show-message off) is built as ruled and holds in real Chromium, field-int-2 without a counter is unchanged, and the counter behaviour of field-qa-18 to -25 is unchanged by the change (the 26-check counter script and the lifecycle script give the same results as run 4). Two minor improvements are new (field-qa-27, field-qa-28); field-qa-25 (a counter scenario for the parked VoiceOver run) and field-qa-26 (group mode) stay open.** **Earlier, the verdict of the fourth run, 2026-10-28: pass-with-improvements. The counter fixes hold in real Chromium; field-qa-18, -19, -20, -21 (first edge), -22 and -24 are resolved, field-qa-25 is resolved except the VoiceOver scenario, field-qa-23 stays open for a ruling, field-qa-26 (group mode) is the known open item. The verdicts below it are older: the third run (earlier today) was fail, the one before that pass-with-improvements. Field is accepted as done by the designer (2026-10-23), with three manual items still his: the tablet and mobile visual matrix, 200 % zoom, and the 12 · Changelog headline.** The screen-reader gate (field-qa-7, field-qa-9) is closed on the evidence recorded under field-qa-7, and it says what that evidence is not: VoiceOver's spoken output was not re-heard after the Chrome-duplicate and popup fixes, so those items read *accepted on evidence (designer), not re-heard*. This pass builds the designer's two rulings: the browser's own validation popup never shows inside a Field and the Field goes into Error itself on a failed submit (field-qa-12), and the standalone-select naming finding is handled by stories, documentation and a warning (field-qa-10).
 
-## This run — component-qa, 2026-11-06, trigger change, fifth run, uncommitted working tree on fc4d876
+## This run — component-qa, 2026-11-06, trigger change, seventh run (re-run after the fail of run 6), uncommitted working tree on bce0195
+
+Triggered by field-log-18 (field-qa-29, -30, -31 and checkbox-qa-7 fixed). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed or pushed. Verdict: **pass-with-improvements**. I served the existing `storybook-static` on my own port 6101 (index.json 11:19, newer than ds-field.ts 11:18, ds-checkbox.ts 11:18 and the tests), did not rebuild it, did not run the root `bun run test` and did not touch port 6007 or another agent's server. VoiceOver was never started and nothing was spoken. One housekeeping note: re-running the run-6 scripts overwrote `group-flow-run6.txt`, `group-extra-run6.txt` and `group-ax-tree-run6.txt` (git-ignored) with the same-run output, and the scripts now write `-run7`; the run-6 results are quoted in the section below.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: `bun run typecheck` 14/14; `@ds/core` Field and Checkbox tests 192/192 (Field 120 as the builder says; the root test and the Storybook build were not run, as instructed). CHANGELOG.md: `git diff --numstat` 38 additions, 0 deletions before this entry. Spec and Figma recording unchanged since run 6 (no Figma read), no drift detectable. |
+| 2 Accessibility tree and behaviour | pass. Batteries on 6101: Field 61/61, Select 60/60, Input 56/56, Textarea 73/73, Checkbox 77/77 (includes the field-qa-29 check), Button 85/85, story runtime 116 entries 0 failures. Tree sweep every Field story x light and dark 28/28. `qa-scripts/run7.mjs` 42/42 (real keys): disabled first, disabled second, all disabled, disabled after mount, reset (group, select, input, counter), warning once, checkbox name, single-mode counter, over-limit, show-message off, error flow, `for`. `group-flow.mjs` 47/48: the one failure is the script's own "no console errors" check catching the new, intended field-qa-30 warning (three warnings, from the deliberately unnamed inputs in sections 5 and 11); every behavioural check passes. `group-extra.mjs` section D: first disabled gives the custom error on the second box (willValidate true), blocked, Error; second disabled blocked; all disabled submits. `group-tree.mjs` light and dark: one group named and described, three focusable checkboxes, no repeat, Tab path unchanged. over-hidden6 50/50, counter4 and edge: no failure. |
+| 3 Visual | pass. Two new captures (`visual-run7-disabled-first-light.png`, `-dark.png`), looked at: the error row, the enabled box focused, a single required checkbox with its own label "I accept" beside the browser's message. The disabled box wears the error border (field-qa-36, improvement). The matrix of run 6 was not repeated: no styling changed. |
+| 4 Screen reader | not run (parked: ruling A4). |
+| 5 Live site | not run (not deployed). |
+
+axe: `axe-all.mjs` 60 story-modes (every Field and Checkbox story, light and dark), 0 violations; group states (as shipped, failed submit, RTL, reverse Tab) at 320 px 0; over-limit 0.
+
+### The four fixes
+
+- **field-qa-29 resolved.** Evidence in the finding.
+- **field-qa-30 resolved.** Warns once per field for the first unnamed non-checkbox option; no false warning for an ariaLabel set in the same task; none for checkbox-only groups or single mode. The script failure above is the warning itself.
+- **field-qa-31 resolved.** Group, select, input and counter all clear on reset; the next empty submit blocks again; a form-set error survives reset by design.
+- **checkbox-qa-7 holds.** A single `ds-checkbox` in a field: tree `checkbox | I accept | Required to continue.`, no aria-label from the field on the host or the input, aria-required true, an author aria-label is kept, a single ds-input is still named by the field label, and a checkbox moved out of the field leaves no label, description or required behind.
+
+### New
+
+- field-qa-36 (improvement): a disabled option is drawn invalid in a group in Error.
+- Not a defect, noted: `ds-switch` and `ds-radio` do not exist yet, so the switch branch of checkbox-qa-7 was not run.
+
+### Not checked
+
+VoiceOver, NVDA, Safari and Firefox; the live site; a live Figma read; the Storybook build and the root test run (forbidden here); the React wrapper at runtime; a real browser zoom; the full visual matrix (not repeated).
+
+### Needs the designer
+
+Unchanged: the visual matrix of the Group story, a real 200 % zoom, field-qa-32 (required announced before submit) and the 08 block lines of field-qa-33; plus the call on field-qa-36.
+
+## Previous run — component-qa, 2026-11-06, trigger change, sixth run, uncommitted working tree on bce0195
+
+Triggered by field-log-16 (group mode, built with Checkbox: `group` or by itself for several controls or a radio set, a `<fieldset>` with the label as `<legend>`, `required` is at least one, `invalid` marks every option). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing was committed or pushed. I judged the Field side only; the Checkbox component is another agent's run. Verdict: **fail**: one major bug (field-qa-29: a required group whose first checkbox is disabled does not block the form), two minor bugs (field-qa-30 an Input in a group has no accessible name; field-qa-31 the field's own error survives a form reset), four improvements. Single mode did not regress. VoiceOver was never started and nothing was spoken. I served the existing `storybook-static` on my own port (6101; it is newer than every Field and Checkbox source: built 11:00, ds-field.ts 10:49, stories 10:59, ds-checkbox.ts 10:57), did not rebuild it, did not run the root `bun run test` and did not touch port 6007.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: `bun run typecheck --force` 14/14; packages `build --force` 6/6 (Storybook app not rebuilt); `turbo run test --force` without the Storybook app 10/10 (`@ds/core` 723 tests in 7 files, Field 116/116 on its own, `@ds/figma` 43, `@ds/theme` 55, docs-kit 24, motion 15; tokens 0 failures). `field.spec.json` (0.3.0), `field.ac.md` (57 criteria, counts match), the previous `field.qa.md` and all 16 mini-log entries validate against their schemas (ajv 2020). Spec to Figma: `figma.readAt` 2026-11-06T15:12:27Z is the same as run 5 and `figma-properties.json` recordedAt is 2026-11-06 (a date); the recording changed only by adding Checkbox, so no Field drift is detectable; the spec diff adds the Group and Over Limit stories and the three criteria hints, and `props[group]` / `behavior[8]` were already in the block. Code Connect maps Group to the bare attribute (`@ds/figma` 43/43, including the Code Connect drift tests). CHANGELOG.md: `git diff --numstat` showed 12 additions, 0 deletions before this run's entry. Finding field-qa-33 (the role statements). |
+| 2 Accessibility tree and behaviour | **fail** (field-qa-29, -30, -31). Batteries on 6101: Field 61/61, Select 60/60, Input 56/56, Textarea 73/73, Button 85/85, story runtime 116 entries 0 failures. Full tree, every story x light and dark (`artifacts/ax-tree-all-stories.json`): 28/28; Group exposes `group "Notify me about" "Pick the ones you want."` with three checkboxes (the description on the group, the box's own description on the box), no repeat of a name or description by an ancestor, no ARIA on any option host, nothing invalid before submit (`group-ax-tree-run6.txt`). My own script (`qa-scripts/group-flow.mjs`, 48/48, real keys, real Enter on a submit button, real Space and click): the blocked submit (handler never ran, the `invalid` event fired on the first box only and was cancelled: no popup), Error with 'Choose at least one' and the icon, every option invalid, the first option focused, Tab to the second, Space clears it (helper text back, nothing invalid, no custom error), the form then submits; unchecking brings the error back to the first box, a second failed submit repeats the flow, a click on the third clears it; the form's own message wins over 'Choose at least one' (also when the group is already in Error); `invalid` set by hand marks and unmarks every option; size sm/md follows to every option; one checkbox with `group` is a fieldset, without it a single control; a checkbox plus an Input is a group; adding a second control turns a single field into a group by itself and the first control's own aria-label and description come back, removing it restores the single wiring (aria-required, required, in-field); the field removed leaves no in-field, invalid or custom error on the boxes; reordering moves the custom error to the new first box; `for` keeps two inputs single and wires only the named one, removing `for` makes a group; the field inside a shadow root works (tree and failed submit); `required` toggled at run time sets and clears the custom error; counter on a group shows no counter and no live region; field moved in the page and re-attached, `group` toggled: no error. Keyboard: Tab walks the options in DOM order across groups, Shift+Tab the reverse; legend and message are never stops. axe 0 on the Group story in both modes at 320 px as shipped, after a failed submit, in RTL, and on every story by the battery. Single-mode regression, all unchanged: counter script 26/26, lifecycle script, over-limit script 50/50, edge (scrollWidth 320), axe 0. |
+| 3 Visual matrix, zoom and reflow | pass. `qa:visual field` 9/9 clear. Group story x {light, dark} x {desktop, tablet, mobile}, 320 px, 200 % equivalent (640 px at 2x), reduced motion, RTL, focused option, and a long-content case at 320 px (`visual-group-*.png`): 0 px horizontal overflow in all, no running animation, no clipped label. I looked at light mobile, dark desktop, dark 320, light 200 %, dark focus, light RTL and the long case: the legend sits above the stack, options 8 px apart, the message under them in helper or error colour with the alert icon, the asterisk after the legend text, error borders on every box in the error colour in both modes, the focus ring is whole and not cut by the fieldset, and in RTL the legend, asterisk, boxes and icon mirror correctly (full stop of the message sits on the left end: the story's own text, not a defect). A wrapped legend keeps its asterisk at the end of the last line, as in single mode. Anti-"AI look": 0 hits. The Overview has no group cell (known, field-log-16 lists it). |
+| 4 Screen reader (VoiceOver, Guidepup) | **not run (parked: ruling A4).** VoiceOver not started, `@guidepup/setup` not run, no macOS setting touched. field.sr.json has no group scenario; add one (Tab into the group: legend once, then the first option) before the run is un-parked. |
+| 5 Live site smoke (Claude in Chrome) | **not run (not deployed).** The change is uncommitted, so the live site has no Group story. The Chrome tools were not used. |
+
+### What I checked that you asked about
+
+- **The accessibility tree of a group**: one `group` named by the legend and described by the message, one focusable named checkbox per option, no repeated name or description; the asterisk is aria-hidden; no `aria-label`, `aria-description` or `aria-required` on any option (attributes and properties both read).
+- **Failed submit**: as above, 12 checks, all pass (blocked, no popup, Error, first focused, cleared by one, submits).
+- **Form message wins**, **invalid marks every option**, **size forwarding**: pass. Size `lg` is forwarded to Checkbox, which has md and sm only, and renders as md (field-qa-34).
+- **One checkbox with `group`, mixed checkbox + input, dynamic add and remove, `for`, shadow root, form reset**: pass except the three bugs: the Input has no name (field-qa-30), the reset leaves the error (field-qa-31), and a disabled first box defeats `required` (field-qa-29).
+- **Single mode**: Select, Input and Textarea fields, counter, over-limit error, `for`, the control wiring: unchanged (batteries and scripts above). The deliberate change (two or more controls and no `for` make a group) behaves as logged; `field-cmp-3`'s AC text was not updated to say so (field-qa-33).
+
+### Findings of this run
+
+- Bugs: field-qa-29 (major), field-qa-30 (minor), field-qa-31 (minor).
+- Improvements: field-qa-32 (the requirement is not exposed for AT before submit), field-qa-33 (role and name statements in the spec, AC and docs), field-qa-34 (the edges of group mode are unwritten), field-qa-35 (one real-browser check for the whole group behaviour).
+- Resolved: field-qa-26 (group mode built).
+
+### What to fix first
+
+1. field-qa-29: put the custom error on the first option that can validate (not a disabled one).
+2. field-qa-30 and field-qa-31, then re-run `qa-scripts/group-extra.mjs` and `group-flow.mjs`.
+3. The designer's call on field-qa-32 and the 08 block lines of field-qa-33.
+
+### Needs the designer
+
+The visual matrix of the Group story (the captures above), a real 200 % zoom, the call on field-qa-32 (is a required group announced as required before submit, and how), and the 08 block's a11y lines for the group.
+
+### Not checked
+
+VoiceOver, NVDA, Safari and Firefox (not run); the live site; a live Figma read; the Checkbox component itself and its battery (another agent); a real radio set (ds-radio is not built; an undefined `ds-radio` element made a group and was given a shared name, nothing more); the React wrapper at runtime; a control that is not a Lit element in a group; a real browser zoom; the browser's own popup in browsers other than Chromium.
+
+## Previous run — component-qa, 2026-11-06, trigger change, fifth run, uncommitted working tree on fc4d876
 
 Triggered by field-log-14 (field-qa-23 ruled and built, spec re-read at 0.3.0, the limit read with Math.trunc). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited and nothing was committed or pushed. Verdict: **pass-with-improvements**. VoiceOver was never started and nothing was spoken. I served the existing `storybook-static` on my own port (6101) and did not rebuild it (it is newer than every source file of Field: built 10:25, ds-field.ts 10:17, stories 10:14, spec 10:13); I did not run the root `bun run test` and did not touch port 6007.
 

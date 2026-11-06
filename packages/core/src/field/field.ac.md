@@ -4,7 +4,7 @@ spec: field.spec.json
 specVersion: 0.3.0
 generated: "2026-10-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 54, testable: 44, manual: 10 }
+counts: { total: 57, testable: 47, manual: 10 }
 criteria:
   - { id: field-bld-1, section: building, title: "label, marker, helper, error and icon colours come from tokens", given: "state ∈ {default, error}, mode ∈ {light, dark}, `required` is true", when: "the field is rendered", then: "the label text resolves to `field/label/foreground`, the asterisk to `field/required/foreground`, the message text to `field/helper/foreground` (default) or `field/error/foreground` (error) and the alert-circle icon to `field/error/icon`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: field-bld-2, section: building, title: "spacing and icon size come from tokens", given: "any size, the error state", when: "the field is rendered", then: "the label row and the message row are `spacing/stack/xs` apart, the label and its asterisk and the icon and the message text are `spacing/inline/xs` apart, and the icon is `size/icon/sm`", source: "tokens · 05 F3", testable: true, stories: ["Medium", "Error"] }
@@ -59,6 +59,9 @@ criteria:
   - { id: field-a11y-15, section: accessibility, title: "the count is part of the control's description", given: "`counter` is set", when: "the field wires the control", then: "the control's description is the message followed by \"n of max characters\", and the visible count is hidden from assistive technology so it is not read twice", source: "a11y.states · behavior[counter]", testable: true, stories: ["With Counter"], wcag: ["1.3.1"] }
   - { id: field-int-18, section: interaction, title: "the counter follows a value or limit set from code", given: "`counter` is set and the control is a Lit element", when: "the control's `value` or `maxlength` is set from code (a form reset, a controlled value, a new limit) with no input event", then: "the count, the over-limit error, the invalid control and the control's description follow it at once, and a control that is replaced is followed instead", source: "behavior[counter] · field-qa-18", testable: true, stories: ["With Counter"], wcag: ["4.1.2", "3.3.1"] }
   - { id: field-int-19, section: interaction, title: "over the limit the error line shows even with show-message off", given: "`counter` is set, `show-message` is false and the text is over the limit", when: "the field is rendered or the text grows past the limit", then: "the error line (\"Shorten by n characters\", or the form's own message) is shown with the alert-circle icon and is part of the control's description; back under the limit the row goes away again; with no counter `show-message` off shows no row", source: "stateModel.precedence[2] · field-qa-23 · SC 1.4.1", testable: true, stories: ["Over Limit, Message Hidden"], wcag: ["1.4.1", "3.3.1"] }
+  - { id: field-int-20, section: interaction, title: "group mode is a fieldset named by its legend", given: "a `ds-field` with `group` holding several controls", when: "it is rendered", then: "it renders a `<fieldset>` with the field label as its `<legend>`, the options stacked with `spacing/stack/xs` in one slot, and one message described on the fieldset; the fieldset has no border or padding of its own; the options get the size and `in-field` and are not named, described or marked required from the field; `required` puts the asterisk in the legend; there is no counter", source: "behavior[8] · props[group]", testable: true, stories: ["Group"], wcag: ["1.3.1", "3.3.2"] }
+  - { id: field-int-21, section: interaction, title: "a group is found by itself", given: "a field that holds more than one control, or a radio set, and no `for`", when: "it is rendered", then: "it is in group mode without the `group` attribute; one control is not a group; a radio set is, and its radios that have no `name` get one shared name; removing a control puts the field back to single mode and everything the field set on the options is put back", source: "props[group]", testable: true, stories: ["Group"], wcag: ["1.3.1"] }
+  - { id: field-int-22, section: interaction, title: "invalid and required in a group", given: "a group with `invalid`, or `required` with no option checked", when: "the form sets `invalid`, or a submit fails", then: "invalid marks every option and shows the message with its icon; `required` is at least one: while none is checked the first checkbox carries a custom error, the form blocks and the browser popup does not show, the group goes into Error with \"Choose at least one\", and checking any option clears it", source: "behavior[8] · stateModel.precedence", testable: true, stories: ["Group"], wcag: ["3.3.1", "3.3.3"] }
   - { id: field-rsp-2, section: responsive, title: "the live region never widens the page", given: "`counter` is set at a 320 px viewport and the field is not at the left edge", when: "an announcement is made", then: "the page does not scroll sideways: the live region is bounded to the field", source: "behavior[counter] · field-qa-19 · SC 1.4.10", testable: true, stories: ["With Counter"], wcag: ["1.4.10"] }
 ---
 
@@ -500,6 +503,33 @@ Then the error line ("Shorten by n characters", or the form's own message) is sh
 - testable: true
 - stories: [Over Limit, Message Hidden]
 - wcag: 1.4.1, 3.3.1
+
+### field-int-20 — group mode is a fieldset named by its legend
+Given a `ds-field` with `group` holding several controls
+When it is rendered
+Then it renders a `<fieldset>` with the field label as its `<legend>`, the options stacked with `spacing/stack/xs` in one slot, and one message described on the fieldset; the fieldset has no border or padding of its own; the options get the size and `in-field` and are not named, described or marked required from the field; `required` puts the asterisk in the legend; there is no counter
+- source: behavior[8] · props[group]
+- testable: true
+- stories: [Group]
+- wcag: 1.3.1, 3.3.2
+
+### field-int-21 — a group is found by itself
+Given a field that holds more than one control, or a radio set, and no `for`
+When it is rendered
+Then it is in group mode without the `group` attribute; one control is not a group; a radio set is, and its radios that have no `name` get one shared name; removing a control puts the field back to single mode and everything the field set on the options is put back
+- source: props[group]
+- testable: true
+- stories: [Group]
+- wcag: 1.3.1
+
+### field-int-22 — invalid and required in a group
+Given a group with `invalid`, or `required` with no option checked
+When the form sets `invalid`, or a submit fails
+Then invalid marks every option and shows the message with its icon; `required` is at least one: while none is checked the first checkbox carries a custom error, the form blocks and the browser popup does not show, the group goes into Error with "Choose at least one", and checking any option clears it
+- source: behavior[8] · stateModel.precedence
+- testable: true
+- stories: [Group]
+- wcag: 3.3.1, 3.3.3
 
 ### field-rsp-2 — the live region never widens the page
 Given `counter` is set at a 320 px viewport and the field is not at the left edge

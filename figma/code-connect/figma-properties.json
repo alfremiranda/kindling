@@ -65,6 +65,18 @@
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled", "Error", "Read-only"] },
         { "name": "Has value", "figmaKey": "Has value", "type": "VARIANT", "default": "false", "options": ["false", "true"] }
       ]
+    },
+    "Checkbox": {
+      "node": "320:3003",
+      "properties": [
+        { "name": "Label", "figmaKey": "Label#320:0", "type": "TEXT", "default": "Email me about orders" },
+        { "name": "Show label", "figmaKey": "Show label#320:31", "type": "BOOLEAN", "default": true },
+        { "name": "Description", "figmaKey": "Description#320:62", "type": "BOOLEAN", "default": false },
+        { "name": "Description text", "figmaKey": "Description text#320:93", "type": "TEXT", "default": "Shipping updates and receipts only." },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] },
+        { "name": "Checked", "figmaKey": "Checked", "type": "VARIANT", "default": "false", "options": ["false", "true", "mixed"] },
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled", "Error"] }
+      ]
     }
   }
 }

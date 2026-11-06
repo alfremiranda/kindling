@@ -1,0 +1,227 @@
+---
+component: checkbox
+specVersion: 0.2.0
+run: "2026-11-06T17:02:00Z"
+trigger: change
+verdict: pass-with-improvements
+automated:
+  tests: 72/72
+  axe: 0
+  contrast: pass
+  tokens: pass
+  modes: pass
+  devices: pass
+  reducedMotion: pass
+  codeConnect: pass
+manual: [screen-reader, visual-matrix, zoom-review]
+aiLook: { hits: 0, verdict: pass, codes: [] }
+dod: [C8, C9, C10, C11, C13, C14, C15, C16, C18, C20, C22, C23, C24, C25, C26, C27, C28, C31, C32, C33]
+artifacts:
+  - packages/core/src/checkbox/artifacts/visual-overview-light-desktop.png
+  - packages/core/src/checkbox/artifacts/visual-overview-light-tablet.png
+  - packages/core/src/checkbox/artifacts/visual-overview-light-mobile.png
+  - packages/core/src/checkbox/artifacts/visual-overview-dark-desktop.png
+  - packages/core/src/checkbox/artifacts/visual-overview-dark-tablet.png
+  - packages/core/src/checkbox/artifacts/visual-overview-dark-mobile.png
+  - packages/core/src/checkbox/artifacts/visual-playground-zoom200.png
+  - packages/core/src/checkbox/artifacts/visual-playground-320.png
+  - packages/core/src/checkbox/artifacts/visual-overview-reduced-motion.png
+  - packages/core/src/checkbox/artifacts/visual-summary.json
+  - packages/core/src/checkbox/artifacts/battery-chromium.txt
+  - packages/core/src/checkbox/artifacts/story-runtime.txt
+  - packages/core/src/checkbox/artifacts/ax-tree-and-focus-all-stories.json
+  - packages/core/src/checkbox/artifacts/edges-chromium.txt
+  - packages/core/src/checkbox/artifacts/edges2-chromium.txt
+  - packages/core/src/checkbox/artifacts/extra-probes-chromium.txt
+  - packages/core/src/checkbox/artifacts/error-hover-light.png
+  - packages/core/src/checkbox/artifacts/focus-ring-closeup-light.png
+  - packages/core/src/checkbox/artifacts/focus-ring-closeup-dark.png
+  - packages/core/src/checkbox/artifacts/focus-ring-closeup-sm-light.png
+  - packages/core/src/checkbox/artifacts/focus-ring-closeup-sm-dark.png
+  - packages/core/src/checkbox/artifacts/focus-ring-overflow-hidden-parent.png
+  - packages/core/src/checkbox/artifacts/forced-colors-light.png
+  - packages/core/src/checkbox/artifacts/forced-colors-dark.png
+  - packages/core/src/checkbox/artifacts/rtl-light.png
+  - packages/core/src/checkbox/artifacts/rtl-dark.png
+  - packages/core/src/checkbox/artifacts/story-in-a-group-light-desktop.png
+  - packages/core/src/checkbox/artifacts/story-in-a-group-dark-mobile.png
+  - packages/core/src/checkbox/artifacts/story-select-all-light-desktop.png
+  - packages/core/src/checkbox/artifacts/story-select-all-dark-mobile.png
+  - packages/core/src/checkbox/artifacts/story-long-label-dark-mobile.png
+  - packages/core/src/checkbox/artifacts/qa-scripts/tree-keys.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/edges.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/edges2.mjs
+  - packages/core/src/checkbox/artifacts/battery-chromium-run2.txt
+  - packages/core/src/checkbox/artifacts/story-runtime-run2.txt
+  - packages/core/src/checkbox/artifacts/ax-tree-and-focus-all-stories-run2.json
+  - packages/core/src/checkbox/artifacts/tree-run2.txt
+  - packages/core/src/checkbox/artifacts/hover-run2.txt
+  - packages/core/src/checkbox/artifacts/error-hover-run2-light.png
+  - packages/core/src/checkbox/artifacts/error-hover-run2-dark.png
+  - packages/core/src/checkbox/artifacts/group-run2.txt
+  - packages/core/src/checkbox/artifacts/reset-run2.txt
+  - packages/core/src/checkbox/artifacts/targets-run2.txt
+  - packages/core/src/checkbox/artifacts/qa-scripts/hover-run2.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/tree-keys-run2.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/reset-run2.mjs
+findings:
+  - id: checkbox-qa-1
+    type: bug
+    severity: minor
+    category: visual
+    source: "AC checkbox-bld-1 (rules follow the precedence in source order) · AC checkbox-int-10 · Input behavior[6] (error stays visible under hover)"
+    link: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+    where: { story: Error, mode: light, device: desktop, file: "packages/core/src/checkbox/ds-checkbox.ts" }
+    observed: "Hovering an invalid, unchecked checkbox replaces the red error border with the near-black hover border: computed border-top-color rgb(169, 19, 31) idle, rgb(14, 15, 17) with the pointer on the label (artifacts/extra-probes-chromium.txt, hovererr.mjs, and error-hover-light.png). The hover rule `.root:hover:not(.is-on):not(.is-disabled)` has specificity (0,4,0) and beats `.root.is-invalid:not(.is-on)` (0,3,0), so the order written in the stylesheet comment (default, on, hover, error, disabled) is not the order that applies."
+    expected: "Error stays drawn under hover, as Input does (ds-input.ts: 'error stays visible under hover') and as the file's own precedence comment says. The red border is the only visual cue a standalone invalid checkbox has; it should not vanish when the user points at it to fix it."
+    repro: "Storybook › Atoms/Checkbox › Error › move the pointer over the label text; the box border turns from red to near-black. Move away: red again."
+    fix: "RESOLVED in run 2 (2026-11-06): hovering a real pointer over the label of an invalid unchecked box keeps checkbox/border/error, light rgb(169, 19, 31) idle and hovered, dark rgb(254, 191, 185) idle and hovered; invalid checked and mixed show the checked fill and darken to the checked-hover tokens as specified; a valid unchecked box still darkens (control). Battery check added (77/77). Evidence: artifacts/hover-run2.txt, error-hover-run2-light.png, -dark.png. Original suggestion: Make the error rule at least as specific as the hover rule and put it after it, for example `.root.is-invalid:not(.is-on):not(.is-disabled)`, or exclude `.is-invalid` from the hover selector. Add a real-browser check (hover on Error) to verify-checkbox-browser.mjs."
+    ac: [checkbox-bld-1, checkbox-int-10]
+  - id: checkbox-qa-2
+    type: bug
+    severity: minor
+    category: responsive
+    source: "SC 2.5.8 Target Size (Minimum) · AC checkbox-a11y-4"
+    link: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+    where: { story: Small, mode: light, device: desktop, file: "packages/core/src/checkbox/ds-checkbox.ts" }
+    observed: "At 1280 px and wider a labelled size-sm checkbox is a 95 x 20 row (artifacts/extra-probes-chromium.txt, targets.mjs: `c: row 95x20 extender=none` at 1400); the extender only exists below 1280 px. The label-less case is 24 x 24 and the md rows are 24 tall. AC checkbox-a11y-4 says no interactive target is smaller than size/touch/min (24) for every size, with and without a label; there is no test or battery check for sm with a label (the battery measures the label-less md box; the unit test checks CSS strings)."
+    expected: "No target under 24 x 24 (checkbox-a11y-4, SC 2.5.8), or the spacing exception stated and tested. In a Field group (8 px apart, pitch 28) and alone the 24 px circles do not intersect, so the exception holds today, but only by the author's spacing."
+    repro: "Storybook › Atoms/Checkbox › Small at a 1440 px viewport, inspect the row: 20 px tall."
+    fix: "RESOLVED in run 2 (2026-11-06): the AC now says label-less 24 x 24, labelled sm row 20 tall on desktop, 44 below 1280 px; measured at 1400 / 834 / 390 px: label-less 24x24, sm labelled 95x20 (extender none at 1400, h=44 below), md labelled 52x24 (artifacts/targets-run2.txt). The wording matches what is built. Follow-up in checkbox-qa-9. Original suggestion: Either give the sm row min-block-size size/touch/min (the row grows 4 px, the box stays 16: a designer call, the Figma sm row is 20), or write the spacing exception into AC checkbox-a11y-4 and the spec's targetSize note, and add the sm-with-label measurement to the battery."
+    ac: [checkbox-a11y-4]
+  - id: checkbox-qa-3
+    type: bug
+    severity: minor
+    category: rule
+    source: "rule C19 / AC2 / K11 (every testable AC has a test with the same id)"
+    where: { file: "packages/core/src/checkbox/checkbox.test.ts" }
+    observed: "checkbox.test.ts has describe blocks for bld-1..5, int-1..11, trn-1, rsp-1..2, a11y-1, -2, -3, -5, -6. There is none keyed checkbox-a11y-4, checkbox-cmp-1 or checkbox-cmp-2 (grep over checkbox.test.ts and field.test.ts finds the ids nowhere). cmp-1 and cmp-2 are exercised by field-int-20..22 and the Checkbox battery under other names; a11y-4 only for the label-less md box in the battery and as a CSS string in the unit test."
+    expected: "Each `testable: true` criterion has a test with its own id (C19), so a failure names the criterion."
+    repro: "grep -n \"checkbox-a11y-4\\|checkbox-cmp\" packages/core/src/checkbox/checkbox.test.ts packages/core/src/field/field.test.ts returns nothing."
+    fix: "RESOLVED in run 2 (2026-11-06): describe blocks checkbox-a11y-4 (checkbox.test.ts:524), checkbox-cmp-1 (:564) and checkbox-cmp-2 (:582) exist; Checkbox tests 72/72. Original suggestion: Add describe('checkbox-cmp-1'), ('checkbox-cmp-2') and ('checkbox-a11y-4') blocks (they may import the Field fixtures), or mark the criteria testable: false with a manual line that points at the battery."
+    ac: [checkbox-a11y-4, checkbox-cmp-1, checkbox-cmp-2]
+  - id: checkbox-qa-4
+    type: improvement
+    category: ux
+    source: "judgement · 05 F28 · SC 2.5.8"
+    where: { story: In A Group, device: tablet }
+    observed: "The 44 px extender of each row overlaps its neighbour when rows are stacked less than 20 px apart. In In A Group and Select All (8 px apart) the last 2 px of every row but the last belong to the next option: elementFromPoint 1 px above the bottom edge of 'Orders' returns 'Offers'; 'Notify me about everything' returns 'Orders'. In a 4 px stack the overlap is 6 px: a click on the lower quarter of 'Orders' at y=73 toggled 'Offers' (artifacts/edges-chromium.txt, HIT block; extra-probes-chromium.txt, gap.mjs). Nothing overflows or toggles at the row's middle; the stolen strip is small at the group's 8 px."
+    expected: "A tap on an option's own row toggles that option. Where extenders must overlap, the split falls at the middle of the gap."
+    fix: "Clamp the extender to half the space to the neighbour (for example with the stack gap known by ds-field), or document that rows must be at least 20 px apart (size/touch/target minus the row), and say so in checkbox.mdx next to the stack spacing."
+  - id: checkbox-qa-5
+    type: improvement
+    category: a11y
+    source: "SC 1.4.1 Use of Color · SC 4.1.2 · judgement (forced-colors)"
+    link: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+    where: { story: Overview, mode: dark, device: desktop }
+    observed: "With forced-colors: active (Chromium emulation) every cell collapses to one black or white outline: disabled and enabled are identical (box border rgb(0,0,0) and label colour the same in both; artifacts/forced-colors-light.png, -dark.png), and error looks like default. Checked and mixed stay distinguishable because the mark is drawn. No component in the repo handles forced colours yet (grep forced-colors in packages/core finds only QA notes)."
+    expected: "Disabled reads as disabled in Windows High Contrast (GrayText), and the error border keeps a distinct system colour."
+    fix: "Add a `@media (forced-colors: active)` block: `GrayText` for the disabled box border and text, and a distinct system colour for the unchecked error border. It is a rule for the whole system, so a designer call, not only Checkbox's."
+  - id: checkbox-qa-6
+    type: improvement
+    category: visual
+    source: "judgement · 01 §4 · SC 2.4.11"
+    where: { story: Focus, mode: light, device: desktop }
+    observed: "The ring is 3 px wide with a 3 px gap, so it reaches 6 px from the box; the box sits 8 px from the label, so 2 px are left between the ring and the first letter (artifacts/focus-ring-closeup-light.png, -dark.png, and the Focus cells of the Overview): the ring nearly touches the text. In a parent with `overflow: hidden` and no padding the ring is cut on the left and top (artifacts/focus-ring-overflow-hidden-parent.png); the Focus story adds 12 px padding for this reason."
+    expected: "A focus ring that does not crowd the label and is not clipped by ordinary layouts."
+    fix: "Judgement for the designer: keep (it follows F13a), or note in checkbox.mdx that the ring is drawn 6 px outside the box and parents need that room. Whether Figma draws the same gap is unchecked (no Figma tools in this run)."
+  - id: checkbox-qa-7
+    type: improvement
+    category: a11y
+    source: "SC 2.5.3 Label in Name · AC checkbox-cmp-2"
+    link: https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
+    where: { file: "packages/core/src/field/ds-field.ts" }
+    observed: "A single checkbox inside a ds-field (field label 'Terms', message 'Required to continue.', checkbox label 'I agree', one control so no group): the tree is `checkbox|Terms|Required to continue.` The field's aria-label replaces the checkbox's own label as the name, so the visible words 'I agree' are not in the accessible name. Not a story and not documented either way; checkbox.mdx tells authors not to add aria-label on the field wrapper, but the field itself sets one."
+    expected: "The name contains the visible label (SC 2.5.3), or the composition is documented as unsupported and Field's own label is the only visible text."
+    repro: "Mount `<ds-field label=\"Terms\" message=\"Required to continue.\"><ds-checkbox name=\"t\" label=\"I agree\"></ds-checkbox></ds-field>` and read the accessibility tree (artifacts/qa-scripts/group.mjs, last block)."
+    fix: "RESOLVED in run 2 (2026-11-06): a single checkbox in a ds-field is now `checkbox|I agree|Required to continue.` in the real accessibility tree (name = its own visible label, the field message as description); with an explicit `group` attribute it is `group|Terms` around `checkbox|I agree`; two checkboxes added later switch to a group named by the field label and removing one switches back (artifacts/group-run2.txt, reset-run2.txt). Original suggestion: Decide the single-checkbox-in-a-field case: either ds-field leaves a control that has its own visible label unnamed (name stays 'I agree', the field label becomes a heading), or the docs say a lone checkbox does not go in a ds-field. Field's owner, with Checkbox's input."
+  - id: checkbox-qa-8
+    type: improvement
+    category: drift
+    source: "checkbox-log-1 decision (2 px gap) · Figma 08 block"
+    where: { story: With Description, figmaNode: "320:3003" }
+    observed: "The description sits directly under the label with no gap (artifacts/story-with-description-light-desktop.png; the label's 24 px line then the description's 20 px line). The block binds a 2 px gap to the primitive spacing/2, which code may not use (R1); no semantic token has 2 px. Logged by the builder as open."
+    expected: "The 2 px of the drawing, through a token (R1, R4)."
+    fix: "Needs a component token (for example checkbox/text/gap aliasing a 2 px semantic value) or a designer ruling that 0 is fine. Visually it reads as tight but not wrong."
+    drift: { kind: token, figma: "spacing/2 (label to description)", code: "0", proposed: "checkbox/text/gap component token, or accept 0", breaking: false }
+  - id: checkbox-qa-9
+    type: improvement
+    category: rule
+    source: "rule C19 · AC checkbox-a11y-4"
+    where: { file: "packages/core/src/checkbox/checkbox.test.ts" }
+    observed: "The reworded checkbox-a11y-4 states three heights (sm labelled 20, md labelled 24, 44 below 1280 px) and the SC 2.5.8 spacing exception for the sm desktop row. Its unit test (checkbox.test.ts:524) still compares CSS strings and the battery measures the label-less box and the md extender only (battery-chromium-run2.txt lines 46, 49, 50); nothing asserts the labelled sm row height or the spacing the exception depends on (24 px circles must not intersect: pitch 28 in a group today). My own measurement (targets-run2.txt) agrees with the AC."
+    expected: "The numbers an AC states are asserted, so a change to the row or to the group spacing fails by criterion id."
+    fix: "Add to the battery: labelled sm row is 20 tall at 1400 and 44 at 834; two stacked sm rows in a ds-field group keep a centre pitch of at least 24."
+    ac: [checkbox-a11y-4]
+---
+
+# Checkbox — QA run 2 (change)
+
+Run `2026-11-06T17:02:00Z`, trigger `change`, against the uncommitted tree on top of `bce0195` (checkbox-log-3). Independent of the builder; no component file was touched. Chromium headless. The existing `storybook-static` was served on QA's own port 6102 (stopped at the end). Neither the root `bun run test` nor a Storybook rebuild was run, by rule. **VoiceOver was not run; nothing spoke aloud.**
+
+**Verdict: pass-with-improvements.** `checkbox-qa-1`, `-2`, `-3` and `-7` are resolved. Open, as the builder said: `-4`, `-5`, `-6`, `-8`. One new improvement, `-9`. No bug, no blocker, no major.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass** for what ran. Checkbox unit tests 72/72 (vitest in `packages/core`, alone). Typecheck, root build and test were not re-run (rule). Figma drift not re-checked (no Figma tools in this run). |
+| 2 Tree and behaviour | **pass.** Battery 77/77; story runtime 116 entries, 0 failures; my tree sweep of the 16 Checkbox stories plus Field Group: every story identical to run 1 (0 differing), no ancestor repeats a name or description (the In A Form "4 focusable, expected 2" line is my count including its two buttons), console clean. axe 0 on 16 stories, light and dark (inside the battery). |
+| 3 Visual | **not re-run** (no visual change; run 1 matrix stands). Only the hover close-ups were retaken. |
+| 4 Screen reader | **not run (parked, ruling A4).** |
+| 5 Live site | **not run (not deployed).** |
+
+**Resolved, with evidence.**
+- `checkbox-qa-1`: real pointer on the label. Invalid unchecked: light rgb(169, 19, 31) idle and hovered, dark rgb(254, 191, 185) idle and hovered. Invalid checked and invalid mixed: checked fill, darker on hover as specified. Valid unchecked still darkens (light rgb(109,114,121) to rgb(14,15,17)). `hover-run2.txt`, `error-hover-run2-light.png`, `-dark.png`.
+- `checkbox-qa-2`: the AC now matches measurement: label-less 24x24; sm labelled 95x20 at 1400, extender 44 at 834 and 390; md labelled 52x24 (`targets-run2.txt`). Not a size change; the 20 px sm desktop row rests on the spacing exception.
+- `checkbox-qa-3`: describe blocks for `checkbox-a11y-4`, `-cmp-1`, `-cmp-2` exist (`checkbox.test.ts:524, 564, 582`). The a11y-4 test is still CSS strings: `checkbox-qa-9`.
+- `checkbox-qa-7`: single checkbox in a ds-field is `checkbox|I agree|Required to continue.` (field label stays visible, no longer renames the control). Explicit `group` with one box: `group|Terms` around `checkbox|I agree`.
+
+**Regressions from the Field changes: none found.** Group tree `group|Notify me about|Pick at least one.` with plain named checkboxes (Field Group story identical to run 1). Required group: empty submit blocks, "Choose at least one", every option invalid, focus on the first; Space clears it. Reset restores the written state and clears the error. Adding a second checkbox to a field with one turns it into a named group; removing it turns it back. All-disabled required group still submits (as in run 1).
+
+**Not checked.** Everything listed under run 1 "Not checked", plus the visual matrix retake.
+
+**For the designer.** Same as run 1: accept the visual matrix; rule on `-5` (forced colours), `-6` (ring gap), `-8` (2 px description gap), `-4` (extender overlap).
+
+
+# Checkbox — QA run 1 (build)
+
+Run `2026-11-06T16:13:04Z` against the uncommitted tree on top of `bce0195`. Independent of the builder; no component file was touched. Chromium headless (Playwright 1.63) and one real Chrome 157 smoke through Claude in Chrome. The existing `storybook-static` (not rebuilt) was served on QA's own port 6102. **VoiceOver was not run, so nothing spoke aloud and the screen was not taken.**
+
+**Verdict: pass-with-improvements.** No blocker, no major. Three minor bugs (`checkbox-qa-1`, `-2`, `-3`) and five improvements.
+
+## Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass.** `bun run typecheck` forced, 14/14 (it runs the `@ds/core` and `@ds/react` builds). Root `bun run build` and `bun run test` not run, by rule: they rebuild Storybook. Checkbox unit tests run on their own through vitest in `packages/core`: 65/65. Figma suite 43/43 (Code Connect drift). `checkbox.spec.json`, the `.ac.md` front-matter and the `checkbox-log-1` entry validate against their schemas (ajv, `qa-scripts/validate-schemas.mjs`). Figma drift: the recording in `figma-properties.json` is dated 2026-11-06 and `figma.readAt` is 2026-11-06T15:41:21Z, same day; the recording has no time, so a newer `readAt` cannot be ruled in or out. No Figma tools in this run: the spec was not re-read from the block. |
+| 2 Tree and behaviour | **pass.** Battery 75/75, story runtime 116 entries 0 failures. My own sweep of the full tree from the root down for the 16 stories and the Field Group story (`ax-tree-and-focus-all-stories.json`): one focusable named checkbox per control, no ancestor repeating a name or description, name = label only, description separate, nothing invalid before its state; mixed is `checked=mixed` (also when `checked` and `indeterminate` are both set); disabled is `disabled=true` and focusable. The group is `group|Notify me about|Pick at least one.` with the checkboxes as plain named children. The In A Form line "4 focusable, expected 2" in the sweep is my count not including its two buttons. Real keys: Tab, Shift+Tab (reverse order in the group), Space toggles, Enter does nothing; disabled takes focus and ignores Space and click. axe 0 on 16 stories in both modes. |
+| 3 Visual, zoom, reflow | **pass.** `verify-visual.mjs checkbox` 9/9 clear: 0 px sideways scroll at 1440, 834, 390, at 320 and at the 200 % equivalent, no running animation under reduced motion. I looked at every capture (below). |
+| 4 Screen reader | **not run (parked, ruling A4).** |
+| 5 Live site | **not run (not deployed).** Instead one smoke of the built Storybook in real Chrome 157 (localhost): Tab, Space (toggled the checked box off), Tab to the required box (ring 3 px solid rgb(17,90,169), `aria-required=true`, name from `label`), Tab to Save + Enter: the form blocked, focus went to the required box, `validationMessage` "Please check this box if you want to proceed.", `invalid` attribute stayed off; Space then checked it, FormData `terms=agreed`. The native bubble is not visible through the extension's screenshots. Tab closed. |
+
+## What I checked, and what I found
+
+**Name, description, state.** Name is the label alone (the `aria-labelledby` decision holds in Chromium); with a link in the slot the name is "I agree to the terms of service" and the link is its own node. A hidden label takes its name from `aria-label`. Host carries no ARIA. `aria-required` is on the inner input and never native `required`; Chromium does not print a `required` property for any checkbox in its tree, native or ARIA, so this is checked on the DOM, not in the tree.
+
+**Keys and hit area.** Space toggles, Enter does not. The whole label row toggles (box, text, description). A click on a link in the label slot did not toggle and fired no `ds-change`; keyboard path checkbox → link → next link; Enter on the link followed it. Below 1280 px the row is 44 tall around a 24 px row (`inset-block -10px`), on desktop no extender; a click 9 px above a row toggled it and one 25 px above did not. Overlap of neighbours: `checkbox-qa-4`. Label-less boxes are 24 x 24; sm with a label is 20 tall at desktop (`checkbox-qa-2`).
+
+**Focus ring.** Keyboard focus draws solid 3 px, offset 3 px, `rgb(17, 90, 169)` (6.6:1 on the light page) around the box only, and stays after Space; a mouse click draws none (`outline-style none`). Dark ring `rgb(179, 212, 255)` 10.8:1. Clearance to the label and clipping: `checkbox-qa-6`.
+
+**Forms.** `name` without `value` submits `a=on`; `value=""` submits `b=`; `name` absent submits nothing; checked+disabled submits nothing; indeterminate unchecked submits nothing; reset goes back to the written attributes (checked, mixed) and the inner input follows; required unchecked blocks `requestSubmit` and focuses the box; checking it makes the form valid. 500 boxes mount and toggle in about 10 ms. Group: Required group: an empty submit blocks, shows "Choose at least one", marks every option, focuses the first; Space on the first clears it; unchecking again is not an error until the next submit; an all-disabled required group does not block (disabled controls are barred from validation; arguably right).
+
+**Edge cases.** Both `checked` and `indeterminate` set: minus mark, `mixed`; first activation checks and clears mixed, second unchecks. Very long label and an unbroken word wrap at 320 px with the box on line one (`story-long-label-dark-mobile.png`). RTL: box on the right, text and description right-aligned, ring complete (`rtl-light.png`, `rtl-dark.png`); the extender and clicks work mirrored. Reduced motion: transition 0 s, no animations, no transforms. Normal motion: a toggle starts no CSS animation in the sampled instant (the 0.12 s transition is asserted by the battery).
+
+**Contrast.** Computed by hand from the computed colours against the page colours read off the screenshots (light rgb(249,250,251), dark rgb(30,31,34)). Light: border 4.6:1, error border 7.2:1, checked fill 4.7:1, mark on fill 4.7:1. Dark: border 7.7:1, error 10.5:1, fill 7.7:1, mark 7.7:1. Hover borders stronger than default. Disabled is exempt and carries `aria-disabled`.
+
+**Looking at the pictures.** Overview, light and dark, desktop, tablet, mobile: 30 cells (15 per size), captioned; unchecked, checked and mixed all read; hover darker; focus ring complete; disabled dim; error red only when unchecked; checked and mixed error show no red, as specified. Select All: mixed parent, children indented by box plus gap. In A Group: legend, three options 32 px apart, one message; the second group shows the red options with the icon and "Choose at least one." Nothing clipped or overlapping at 320 px or at 200 %. Anti-"AI look" (01 §4): 0 hits (flat, no gradient, glow or decoration).
+
+**Decisions judged.** (1) Motion over `duration/fast` + `easing/standard`: consistent with Input, Select and Button; fine, awaiting the designer's tick on the `needsHumanReview`. (2) The 2 px gap at 0: `checkbox-qa-8`. (3) Name by `aria-labelledby`: correct, and the battery's reason is real. (4) Checked+disabled stroke on `border/disabled`: same colour as the Figma binding; accepted. (5) Field group side: a fieldset named by the legend with the message as its description, options invalid together, required means at least one, listed in the artifacts; one open point for the Field owner in `checkbox-qa-7`.
+
+## Not checked
+
+VoiceOver (Safari and Chrome), NVDA, Firefox, Safari (parked or platform); the live site; the spec against a fresh read of the Figma block and the drawing against the Figma screenshot (no Figma tools); the React wrapper at runtime (types only); text-spacing override (SC 1.4.12) and 400 % zoom; a real touch device; `formStateRestoreCallback`; the full `@ds/core` suite and the other batteries (not requested).
+
+## For the designer
+
+- Accept or reopen the visual matrix (30 cells, light and dark, three devices): `artifacts/visual-overview-*.png`.
+- Rule on the ring-to-label gap (`checkbox-qa-6`), the 2 px description gap (`-8`), the sm desktop row height (`-2`) and the motion line.
+- Forced colours (`checkbox-qa-5`) is a system decision, not Checkbox's alone.

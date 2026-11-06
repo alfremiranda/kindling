@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import '../icon/ds-icon.js';
 
 export type DsFieldSize = 'sm' | 'md' | 'lg';
@@ -10,6 +11,17 @@ type AriaAttribute = keyof typeof ARIA_PROPERTY;
 
 /** How long a count stays unannounced after the last edit: a screen reader hears a threshold, never each keystroke. */
 const ANNOUNCE_DELAY = 1000;
+
+/** The elements a field wires (a group holds several of them). */
+const CONTROL_TAGS = new Set(['ds-checkbox', 'ds-radio', 'ds-switch', 'ds-input', 'ds-select', 'ds-textarea', 'input', 'select', 'textarea']);
+
+/** Controls that carry their own visible label: a field around one of them does not rename it (SC 2.5.3). */
+const SELF_LABELLED = new Set(['ds-checkbox', 'ds-radio', 'ds-switch']);
+
+/** What a required group of checkboxes says while none is checked: no browser has text for it (a radio set has its own). */
+const AT_LEAST_ONE = 'Choose at least one';
+
+let groupSeq = 0;
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -67,6 +79,9 @@ function afterTask(fn: () => void): void {
  * @attr {boolean} invalid - Error state: message colour, alert-circle icon, `invalid` on the control.
  * @attr {boolean} counter - Shows `n / max` at the end of the message row. `max` is the slotted control's `maxlength`; with
  *   none the field shows the length alone.
+ * @attr {boolean} group - Group mode (set by itself when the field holds more than one control, or a radio set): a `<fieldset>`
+ *   with the label as its `<legend>`, the options stacked, one message for the group, described on the fieldset. `required`
+ *   means at least one is checked; invalid marks every option; no counter.
  * @attr {string} for - Id of the slotted control when there is more than one candidate. Kept for parity with a native
  *   `<label for>`; the wiring does not depend on ids.
  *
@@ -93,6 +108,27 @@ export class DsField extends LitElement {
       display: flex;
       flex-direction: column;
       gap: var(--_gap-rows);
+    }
+
+    /* Group mode: a fieldset with the label as its legend. The browser's own fieldset box is reset; the options stack with
+       spacing/stack/xs and the message sits under them, as in single mode. */
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--_gap-rows);
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .group legend {
+      padding: 0;
+      margin-block-end: var(--_gap-rows);
+    }
+    .options {
+      display: grid;
+      gap: var(--_gap-rows);
+      min-width: 0;
     }
 
     .label-row {
@@ -207,6 +243,28 @@ export class DsField extends LitElement {
   @property({ type: Boolean, reflect: true })
   counter = false;
 
+  /**
+   * Group mode (props[group]): a fieldset with the label as its legend. Set by the field when it holds more than one
+   * control or a radio set; a form can also set it.
+   */
+  @property({ type: Boolean, reflect: true })
+  group = false;
+
+  /** Whether the field holds more than one control, or a radio set (and no `for` names one): group mode without the attribute. */
+  @state()
+  private autoGroup = false;
+
+  /** Group mode, set by the form or found by the field. */
+  private get inGroup(): boolean {
+    return this.group || this.autoGroup;
+  }
+
+  private computeAutoGroup(): boolean {
+    if (this.for) return false;
+    const controls = this.findControls();
+    return controls.length > 1 || controls.some((c) => c.localName === 'ds-radio');
+  }
+
   @property()
   for = '';
 
@@ -232,6 +290,19 @@ export class DsField extends LitElement {
   /** The element the field is wiring now, and what each attribute held before the field set it. */
   private control: Element | null = null;
   private readonly wasSet = new Map<string, string | null>();
+
+  /** Group mode: the controls the field wires, what it set on each, and the name it gave a radio set that had none. */
+  private groupControls: Element[] = [];
+  private readonly groupWasSet = new Map<Element, Map<string, string | null>>();
+  private readonly groupName = `ds-group-${++groupSeq}`;
+  private readonly groupWatcher = { hostConnected() {}, hostUpdated: () => this.applyGroupValidity() };
+  private groupWatching = new Set<Element>();
+
+  /** Every control in the default slot (group mode wires all of them). */
+  private findControls(): Element[] {
+    const slot = this.renderRoot?.querySelector('slot');
+    return (slot ? slot.assignedElements({ flatten: true }) : []).filter((element) => CONTROL_TAGS.has(element.localName));
+  }
 
   private findControl(): Element | null {
     const slot = this.renderRoot?.querySelector('slot');
@@ -321,7 +392,7 @@ export class DsField extends LitElement {
 
   /** Over the limit: the counter is on, the control has a limit and its text is longer. */
   private get over(): boolean {
-    return this.counter && this.limit !== null && this.length > this.limit;
+    return !this.inGroup && this.counter && this.limit !== null && this.length > this.limit;
   }
 
   /** The field is in Error: the form set it, or the text is over the limit. */
@@ -330,7 +401,7 @@ export class DsField extends LitElement {
   }
 
   private get bucket(): 'none' | 'near' | 'zero' | 'over' {
-    if (!this.counter || this.limit === null) return 'none';
+    if (this.inGroup || !this.counter || this.limit === null) return 'none';
     const left = this.limit - this.length;
     if (left < 0) return 'over';
     if (left === 0) return 'zero';
@@ -378,6 +449,17 @@ export class DsField extends LitElement {
 
   /** The one place the control is wired: its size, required, invalid, name and description. */
   private wire = (): void => {
+    // A field that has left the page puts everything back (disconnectedCallback) and wires nothing again.
+    if (!this.isConnected) return;
+    // More than one control, or a radio set, is a group (props[group]): decided here, applied on the next update.
+    // wire() runs inside updated(): a state change from here goes on a microtask.
+    if (this.computeAutoGroup() !== this.autoGroup) queueMicrotask(() => void (this.autoGroup = this.computeAutoGroup()));
+    if (this.inGroup) {
+      this.release();
+      this.wireGroup();
+      return;
+    }
+    this.releaseGroup();
     const next = this.findControl();
     if (next !== this.control) {
       this.release();
@@ -399,9 +481,82 @@ export class DsField extends LitElement {
     if (this.readCount()) queueMicrotask(() => this.requestUpdate());
     this.setFlag('invalid', this.showsInvalid);
     this.setAria('aria-required', this.required ? 'true' : null);
-    this.setAria('aria-label', this.label || null);
+    // A checkbox, radio or switch has its own visible label: the field's label would replace it in the name (SC 2.5.3).
+    if (!SELF_LABELLED.has(tag)) this.setAria('aria-label', this.label || null);
     this.setAria('aria-description', this.description);
   };
+
+  /** Sets an attribute on one control of the group, remembering what it held, so it can be put back. */
+  private groupSet(control: Element, name: string, value: string | null): void {
+    let held = this.groupWasSet.get(control);
+    if (!held) this.groupWasSet.set(control, (held = new Map()));
+    if (!held.has(name)) held.set(name, control.getAttribute(name));
+    if (value === null) control.removeAttribute(name);
+    else if (control.getAttribute(name) !== value) control.setAttribute(name, value);
+  }
+
+  /**
+   * Group mode: every option gets the size and `in-field`, and `invalid` while the group is in Error; a radio set with no
+   * `name` is given one, so the set is one set. The group's name and description live on the fieldset, so none of the
+   * single-control wiring (aria-label, aria-description, aria-required) is applied to an option.
+   */
+  private wireGroup(): void {
+    const controls = this.findControls();
+    for (const old of this.groupControls) if (!controls.includes(old)) this.releaseGroupControl(old);
+    this.groupControls = controls;
+    const error = this.showsInvalid;
+    for (const control of controls) {
+      this.groupSet(control, 'size', this.size);
+      this.groupSet(control, 'in-field', '');
+      if (error) this.groupSet(control, 'invalid', '');
+      else if (this.groupWasSet.get(control)?.has('invalid') || control.hasAttribute('invalid')) this.groupSet(control, 'invalid', null);
+      if (control.localName === 'ds-radio' && !control.getAttribute('name')) this.groupSet(control, 'name', this.groupName);
+      const host = control as unknown as { addController?: (c: unknown) => void };
+      if (host.addController && !this.groupWatching.has(control)) {
+        host.addController(this.groupWatcher);
+        this.groupWatching.add(control);
+      }
+    }
+    this.applyGroupValidity();
+    this.warnUnnamedOptions();
+  }
+
+  private warnedUnnamed = false;
+
+  /** A group names the fieldset, not an option: a text input, select or textarea in it needs its own name (field.mdx). Dev-only, once per field. */
+  private warnUnnamedOptions(): void {
+    if (this.warnedUnnamed || typeof console === 'undefined') return;
+    const unnamed = this.groupControls.find((c) => !SELF_LABELLED.has(c.localName) && !(c as Element & { ariaLabel?: string | null }).ariaLabel && !c.hasAttribute('aria-label') && !c.hasAttribute('aria-labelledby'));
+    if (!unnamed) return;
+    this.warnedUnnamed = true;
+    console.warn(`<ds-field group>: a <${unnamed.localName}> in a group has no accessible name. The group is named by the legend; give each option its own aria-label (or ariaLabel property) (field.mdx).`);
+  }
+
+  /** `required` on a group is at least one: the first checkbox carries the custom error while none is checked, so the form blocks and focuses it. */
+  private applyGroupValidity(): void {
+    const boxes = this.groupControls.filter((c) => c.localName === 'ds-checkbox') as Array<Element & { setCustomValidity?: (message: string) => void; checked?: boolean; indeterminate?: boolean }>;
+    if (!boxes.length) return;
+    const none = !boxes.some((c) => c.checked || c.indeterminate);
+    // On the first box that can be validated: a disabled one is barred from validation, so the error would never block (field-qa-29).
+    const carrier = boxes.find((c) => !(c as Element & { disabled?: boolean }).disabled);
+    boxes.forEach((box) => box.setCustomValidity?.(this.required && none && box === carrier ? AT_LEAST_ONE : ''));
+  }
+
+  private releaseGroupControl(control: Element): void {
+    for (const [name, value] of this.groupWasSet.get(control) ?? []) {
+      if (value === null) control.removeAttribute(name);
+      else control.setAttribute(name, value);
+    }
+    this.groupWasSet.delete(control);
+    if (this.groupWatching.delete(control)) (control as unknown as { removeController?: (c: unknown) => void }).removeController?.(this.groupWatcher);
+    (control as Element & { setCustomValidity?: (message: string) => void }).setCustomValidity?.('');
+  }
+
+  /** Leaving group mode (or the field leaving the page): everything the field set on the options is put back. */
+  private releaseGroup(): void {
+    for (const control of this.groupControls) this.releaseGroupControl(control);
+    this.groupControls = [];
+  }
 
   /** What the message row says: the form's `message`, or the control's own text while the field raised the error itself, or how far over the limit the text is. */
   private get shownMessage(): string {
@@ -437,6 +592,8 @@ export class DsField extends LitElement {
     // `invalid` does not bubble, so it is caught on the way down. The capture phase also puts a form's own capture
     // listener (the form is an ancestor) before this one, which is what lets the form's message win.
     this.addEventListener('invalid', this.handleInvalid, true);
+    this.form = this.closest('form');
+    this.form?.addEventListener('reset', this.handleReset);
     for (const type of ['change', 'ds-change', 'input']) this.addEventListener(type, this.handleChange);
     for (const type of ['input', 'ds-input', 'ds-clear']) this.addEventListener(type, this.handleEdit);
     if (this.hasUpdated) this.wire();
@@ -445,15 +602,18 @@ export class DsField extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.removeEventListener('invalid', this.handleInvalid, true);
+    this.form?.removeEventListener('reset', this.handleReset);
+    this.form = null;
     for (const type of ['change', 'ds-change', 'input']) this.removeEventListener(type, this.handleChange);
     for (const type of ['input', 'ds-input', 'ds-clear']) this.removeEventListener(type, this.handleEdit);
     clearTimeout(this.announceTimer);
     this.release();
+    this.releaseGroup();
   }
 
   /** The control failed validation: no browser popup, focus it if it is the first, and show the error. */
   private handleInvalid = (event: Event): void => {
-    const control = this.control as (Element & { validationMessage?: string }) | null;
+    const control = (this.inGroup ? this.groupControls.find((c) => c === event.target) ?? null : this.control) as (Element & { validationMessage?: string }) | null;
     if (!control || event.target !== control) return;
     event.preventDefault();
     const message = this.message;
@@ -474,8 +634,24 @@ export class DsField extends LitElement {
     if (first === control) (control as HTMLElement).focus?.();
   }
 
+  private form: HTMLFormElement | null = null;
+
+  /** A form reset puts the controls back, and with them an error the field raised itself (field-qa-31). */
+  private handleReset = (): void => {
+    if (this.autoMessage === null) return;
+    afterTask(() => {
+      this.autoMessage = null;
+      this.invalid = false;
+    });
+  };
+
   /** Choosing a value clears an error the field raised itself; an error the form set is the form's to clear. */
   private handleChange = (): void => {
+    if (this.inGroup) {
+      this.applyGroupValidity();
+      if (this.autoMessage !== null && this.groupControls.every((c) => (c as Element & { validity?: ValidityState }).validity?.valid !== false)) this.invalid = false;
+      return;
+    }
     const control = this.control as (Element & { validity?: ValidityState }) | null;
     if (this.autoMessage !== null && control?.validity?.valid) this.invalid = false;
   };
@@ -490,7 +666,7 @@ export class DsField extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
-    if (!changed.has('for') && !['size', 'label', 'required', 'message', 'showMessage', 'invalid', 'autoMessage', 'counter'].some((name) => changed.has(name))) return;
+    if (!changed.has('for') && !['size', 'label', 'required', 'message', 'showMessage', 'invalid', 'autoMessage', 'counter', 'group', 'autoGroup'].some((name) => changed.has(name))) return;
     this.wire();
   }
 
@@ -499,6 +675,25 @@ export class DsField extends LitElement {
     const showMessage = !!rowMessage;
     const status = showMessage || this.counter;
     const error = this.showsInvalid;
+    if (this.inGroup) {
+      // Group mode: a fieldset named by its legend (the field's label), the options stacked, one message described on the fieldset.
+      return html`<fieldset class="group" part="root" aria-describedby=${ifDefined(showMessage ? 'message' : undefined)}>
+        ${this.label
+          ? html`<legend part="label">
+              <span class="label-row"><span class="label">${this.label}</span>${this.required ? html`<span class="required" aria-hidden="true">*</span>` : nothing}</span>
+            </legend>`
+          : nothing}
+        <div class="options"><slot @slotchange=${this.wire}></slot></div>
+        ${showMessage
+          ? html`<div class="status">
+              <div class="message" id="message" part="message">
+                ${error ? html`<ds-icon class="icon" name="alert-circle" size="sm" aria-hidden="true"></ds-icon>` : nothing}
+                <span class="message-text">${rowMessage}</span>
+              </div>
+            </div>`
+          : nothing}
+      </fieldset>`;
+    }
     return html`<div class=${this.over ? 'root is-over' : 'root'} part="root">
       ${this.label
         ? html`<div class="label-row">

@@ -205,6 +205,29 @@ export const OverLimitMessageHidden: Story = {
   </div>`,
 };
 
+/**
+ * Group mode: a fieldset with the field's label as its legend, the options stacked, one message described on the fieldset.
+ * The field finds a group by itself (more than one control, or a radio set); `group` states it. `required` means at least
+ * one is checked, and a failed submit puts the group into Error with "Choose at least one".
+ */
+export const Group: Story = {
+  render: () => html`<div style="width: 320px; max-width: 100%; display: grid; gap: 32px;">
+    <ds-field group label="Notify me about" message="Pick the ones you want.">
+      <ds-checkbox name="topics" value="orders" label="Orders" checked></ds-checkbox>
+      <ds-checkbox name="topics" value="offers" label="Offers"></ds-checkbox>
+      <ds-checkbox name="topics" value="news" label="Product news" description="About once a month."></ds-checkbox>
+    </ds-field>
+    <ds-field group required invalid label="Notify me about" message="Choose at least one.">
+      <ds-checkbox name="topics2" value="orders" label="Orders"></ds-checkbox>
+      <ds-checkbox name="topics2" value="offers" label="Offers"></ds-checkbox>
+    </ds-field>
+    <ds-field group size="sm" label="Notify me about" message="Small options follow the field.">
+      <ds-checkbox name="topics3" value="orders" label="Orders"></ds-checkbox>
+      <ds-checkbox name="topics3" value="offers" label="Offers"></ds-checkbox>
+    </ds-field>
+  </div>`,
+};
+
 const STATES: ReadonlyArray<{ name: string; args: Partial<Args>; disabled?: boolean }> = [
   { name: 'default', args: {} },
   { name: 'required', args: { required: true } },

@@ -1,0 +1,1362 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Checkbox",
+  "tag": "ds-checkbox",
+  "className": "DsCheckbox",
+  "folder": "checkbox",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "320:3003",
+    "frame": "324:3103",
+    "version": "0.2.0",
+    "readAt": "2026-11-06T15:41:21Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Checkbox: a native <input type=checkbox> visually hidden under a drawn box, inside a <label> whose whole row is the hit area. Checked, mixed (indeterminate), disabled and error states bound to component tokens.",
+  "props": [
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md"
+    },
+    {
+      "name": "checked",
+      "figmaProperty": "Checked",
+      "type": "boolean",
+      "default": false,
+      "note": "Figma Checked=true"
+    },
+    {
+      "name": "indeterminate",
+      "figmaProperty": "Checked",
+      "type": "boolean",
+      "default": false,
+      "note": "Figma Checked=mixed; sets the input's indeterminate property, reported as aria-checked=mixed; cleared by the next activation, which checks"
+    },
+    {
+      "name": "label",
+      "figmaProperty": "Label",
+      "type": "string",
+      "default": "",
+      "note": "slot text; the visible label"
+    },
+    {
+      "name": "hide-label",
+      "figmaProperty": "Show label",
+      "type": "boolean",
+      "default": false,
+      "note": "inverse of Show label; requires aria-label (dev warning when missing)"
+    },
+    {
+      "name": "description",
+      "figmaProperty": "Description text",
+      "type": "string",
+      "default": "",
+      "note": "Figma Description toggles it; wired as aria-describedby"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "on",
+      "note": "code-only; submitted when checked"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "",
+      "note": "code-only"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; e.g. consent"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; aria-disabled, not the native attribute (R8)"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; red border, set by ds-field"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the <label> wrapping box and text: the whole row is the hit area"
+    },
+    {
+      "name": "box",
+      "public": true,
+      "reason": "the styled box over a visually hidden native input"
+    },
+    {
+      "name": "mark",
+      "public": false,
+      "reason": "check or minus; decorative, state is on the input"
+    },
+    {
+      "name": "label",
+      "public": true,
+      "reason": "the visible label"
+    },
+    {
+      "name": "description",
+      "public": true,
+      "reason": "secondary text; aria-describedby"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "disabled",
+        "error"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "show-label"
+      },
+      {
+        "name": "description"
+      },
+      {
+        "name": "checked",
+        "note": "Figma Checked=true (Checked is a three-valued documentation axis: false, true, mixed)"
+      },
+      {
+        "name": "indeterminate",
+        "note": "Figma Checked=mixed; maps to the indeterminate property in code"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled",
+        "renders": "disabled over every other state",
+        "note": "aria-disabled=true; keeps keyboard focus; activation ignored"
+      },
+      {
+        "when": "error AND checked",
+        "renders": "checked fill, red border only when unchecked",
+        "note": "error is about the requirement; the message carries it"
+      },
+      {
+        "when": "mixed AND activated",
+        "renders": "checked",
+        "note": "indeterminate clears; a parent then checks all its children"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "320:2890"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "320:2896"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "320:2902"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "320:2909"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "figmaNode": "320:2915"
+    },
+    {
+      "size": "sm",
+      "state": "default",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2921"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2929"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2937"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2946"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2954"
+    },
+    {
+      "size": "sm",
+      "state": "default",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2962"
+    },
+    {
+      "size": "sm",
+      "state": "hover",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2970"
+    },
+    {
+      "size": "sm",
+      "state": "focus",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2978"
+    },
+    {
+      "size": "sm",
+      "state": "disabled",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2987"
+    },
+    {
+      "size": "sm",
+      "state": "error",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2995"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "figmaNode": "320:2777"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "320:2783"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "320:2789"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "320:2796"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "figmaNode": "320:2802"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2808"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2816"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2824"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2833"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "320:2841"
+    },
+    {
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2849"
+    },
+    {
+      "size": "md",
+      "state": "hover",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2857"
+    },
+    {
+      "size": "md",
+      "state": "focus",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2865"
+    },
+    {
+      "size": "md",
+      "state": "disabled",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2874"
+    },
+    {
+      "size": "md",
+      "state": "error",
+      "booleans": [
+        "indeterminate"
+      ],
+      "figmaNode": "320:2882"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "box",
+      "role": "container"
+    },
+    {
+      "part": "mark",
+      "role": "icon"
+    },
+    {
+      "part": "label",
+      "role": "label",
+      "slot": "default"
+    },
+    {
+      "part": "description",
+      "role": "label",
+      "slot": "description",
+      "optional": true
+    },
+    {
+      "part": "focus-ring",
+      "role": "indicator",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "default",
+      "path": "checkbox/background/unchecked",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "default",
+      "path": "checkbox/border/default",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "hover",
+      "path": "checkbox/background/unchecked",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "hover",
+      "path": "checkbox/border/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "focus",
+      "path": "checkbox/background/unchecked",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "focus",
+      "path": "checkbox/border/default",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "disabled",
+      "path": "checkbox/background/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "disabled",
+      "path": "checkbox/border/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "unchecked",
+      "state": "error",
+      "path": "checkbox/background/unchecked",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "unchecked",
+      "state": "error",
+      "path": "checkbox/border/error",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "default",
+      "path": "checkbox/mark/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "checked",
+      "state": "default",
+      "path": "checkbox/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "checked",
+      "state": "default",
+      "path": "checkbox/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "hover",
+      "path": "checkbox/mark/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "checked",
+      "state": "hover",
+      "path": "checkbox/background/checked-hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "checked",
+      "state": "hover",
+      "path": "checkbox/border/checked-hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "focus",
+      "path": "checkbox/mark/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "checked",
+      "state": "focus",
+      "path": "checkbox/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "checked",
+      "state": "focus",
+      "path": "checkbox/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "disabled",
+      "path": "checkbox/mark/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "checked",
+      "state": "disabled",
+      "path": "checkbox/background/checked-disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "checked",
+      "state": "disabled",
+      "path": "checkbox/border/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "checked",
+      "state": "error",
+      "path": "checkbox/mark/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "checked",
+      "state": "error",
+      "path": "checkbox/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "checked",
+      "state": "error",
+      "path": "checkbox/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "mixed",
+      "state": "default",
+      "path": "checkbox/mark/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "mixed",
+      "state": "default",
+      "path": "checkbox/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "mixed",
+      "state": "default",
+      "path": "checkbox/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "mixed",
+      "state": "hover",
+      "path": "checkbox/mark/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "mixed",
+      "state": "hover",
+      "path": "checkbox/background/checked-hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "mixed",
+      "state": "hover",
+      "path": "checkbox/border/checked-hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "mixed",
+      "state": "focus",
+      "path": "checkbox/mark/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "mixed",
+      "state": "focus",
+      "path": "checkbox/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "mixed",
+      "state": "focus",
+      "path": "checkbox/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "mixed",
+      "state": "disabled",
+      "path": "checkbox/mark/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "mixed",
+      "state": "disabled",
+      "path": "checkbox/background/checked-disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "mixed",
+      "state": "disabled",
+      "path": "checkbox/border/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "foreground",
+      "variant": "mixed",
+      "state": "error",
+      "path": "checkbox/mark/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "background",
+      "variant": "mixed",
+      "state": "error",
+      "path": "checkbox/background/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "variant": "mixed",
+      "state": "error",
+      "path": "checkbox/border/checked",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "default",
+      "path": "checkbox/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "default",
+      "path": "checkbox/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "hover",
+      "path": "checkbox/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "hover",
+      "path": "checkbox/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "focus",
+      "path": "checkbox/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "focus",
+      "path": "checkbox/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "checkbox/label/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "checkbox/label/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "error",
+      "path": "checkbox/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "error",
+      "path": "checkbox/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "width",
+      "variant": "md",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "width",
+      "variant": "sm",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "radius",
+      "path": "radius/indicator",
+      "tier": "semantic",
+      "aliasOf": "radius/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "box",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "mark",
+      "property": "icon",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "md",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "sm",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "sm": "typography/body/sm",
+      "md": "typography/body/md",
+      "description": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
+    "role": "checkbox (native <input type=checkbox>, no role attribute)",
+    "accessibleName": "the label slot; aria-label when the label is hidden",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "focus the checkbox"
+      },
+      {
+        "keys": "Space",
+        "action": "toggle; on mixed, check"
+      }
+    ],
+    "focus": {
+      "model": "single",
+      "initial": "n/a",
+      "ring": "05 F13a ring around the box via :focus-visible on the input"
+    },
+    "targetSize": {
+      "min": 44,
+      "note": "the whole label row is clickable; below 1280px a transparent extender makes the row at least 44 tall (05 F28). A label-less checkbox keeps a 24x24 minimum (2.5.8)"
+    },
+    "states": "checked -> checked; mixed -> indeterminate (aria-checked=mixed); disabled -> aria-disabled=true; invalid -> aria-invalid=true and aria-describedby the ds-field message",
+    "reducedMotion": "the mark appears without animation"
+  },
+  "events": [
+    {
+      "name": "ds-change",
+      "detail": "{ checked: boolean, indeterminate: boolean, value: string }",
+      "when": "the user toggles it"
+    }
+  ],
+  "behavior": [
+    "renders a visually hidden native <input type=checkbox> inside a <label part=root>; the box is drawn over it, so form submission, autofill-free reset and validation are native",
+    "hover darkens the border (unchecked) or the fill (checked); focus shows the ring around the box only",
+    "Enter does not toggle (native behaviour); only Space does",
+    "a group is ds-field with group: fieldset + legend from the field's label, one message for the group, required means at least one",
+    "the box never changes size with the label; the label wraps beside it and the box stays on line one"
+  ],
+  "content": {
+    "note": "Label states what happens when checked, positively: \"Email me about orders\", not \"Don't email me\". Sentence case, no trailing punctuation. Description adds detail, not a second instruction. Consent labels name what is agreed to and link the terms."
+  },
+  "motion": [
+    {
+      "from": "default",
+      "to": "hover",
+      "preset": "state",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "background",
+        "border"
+      ]
+    }
+  ],
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "new-semantic",
+      "severity": "info",
+      "detail": "radius/indicator (= radius/4) added 2026-10-27; the theme engine maps Corners none -> 0, otherwise 2-4"
+    },
+    {
+      "code": "field-group",
+      "severity": "info",
+      "detail": "groups use ds-field group mode (Field Group=true); ds-field must render fieldset + legend when it holds several controls"
+    },
+    {
+      "code": "disabled-checked-stroke",
+      "severity": "info",
+      "detail": "in Figma the checked + disabled box stroke is bound to checkbox/background/checked-disabled, not checkbox/border/disabled; both alias color/foreground/disabled, so the colour is the same and code uses border/disabled"
+    },
+    {
+      "code": "disabled-description",
+      "severity": "info",
+      "detail": "the disabled description is bound to checkbox/label/disabled (there is no checkbox/description/disabled); both alias color/foreground/disabled"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "motion-undefined",
+      "where": "box background and border, mark",
+      "question": "The block says only that the mark appears without animation under reduced motion. Built: the box fill and border change over duration/fast with easing/standard (as Input, Select and Button do) and the mark appears with no animation of its own, at 0 ms under reduced motion. Right?",
+      "options": [
+        "as built",
+        "no transition at all",
+        "animate the mark too (name the preset)"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Small",
+      "kind": "size",
+      "args": {
+        "size": "sm",
+        "label": "Email me about orders"
+      }
+    },
+    {
+      "name": "Medium",
+      "kind": "size",
+      "args": {
+        "size": "md",
+        "label": "Email me about orders"
+      }
+    },
+    {
+      "name": "Checked",
+      "kind": "state",
+      "args": {
+        "checked": true
+      }
+    },
+    {
+      "name": "Indeterminate",
+      "kind": "state",
+      "args": {
+        "indeterminate": true
+      }
+    },
+    {
+      "name": "Hover",
+      "kind": "state",
+      "args": {
+        "forceState": "hover"
+      }
+    },
+    {
+      "name": "Focus",
+      "kind": "state",
+      "args": {
+        "forceState": "focus"
+      }
+    },
+    {
+      "name": "Disabled",
+      "kind": "state",
+      "args": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "Error",
+      "kind": "state",
+      "args": {
+        "invalid": true
+      }
+    },
+    {
+      "name": "With Description",
+      "kind": "variant",
+      "args": {
+        "description": "Shipping updates and receipts only."
+      }
+    },
+    {
+      "name": "Hidden Label",
+      "kind": "variant",
+      "args": {
+        "hideLabel": true
+      }
+    },
+    {
+      "name": "Long Label",
+      "kind": "responsive"
+    },
+    {
+      "name": "In A Form",
+      "kind": "composition"
+    },
+    {
+      "name": "In A Group",
+      "kind": "composition"
+    },
+    {
+      "name": "Select All",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "checkbox-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the box fill and border, the mark and the label and description colours equal `checkbox/<property>/<state>` for that state, and the rules follow the precedence in source order"
+    },
+    {
+      "section": "building",
+      "id": "checkbox-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "the box is `size/icon/md` (20) or `size/icon/sm` (16) square with `radius/indicator`, a `size/border/default` border and a `size/icon/sm` mark, and the gap to the text is `spacing/inline/sm`"
+    },
+    {
+      "section": "building",
+      "id": "checkbox-bld-3",
+      "source": "typography",
+      "hint": "the label is `typography/body/md` (`body/sm` at sm) and the description is `typography/body/sm`"
+    },
+    {
+      "section": "building",
+      "id": "checkbox-bld-4",
+      "source": "behavior[4]",
+      "hint": "the label wraps beside the box and the box keeps its size and stays on the first line"
+    },
+    {
+      "section": "building",
+      "id": "checkbox-bld-5",
+      "source": "props",
+      "hint": "`size` is `md`, it is not checked, indeterminate, required, disabled or invalid, `value` is \"on\", and the native control is a checkbox inside the label with no role or aria attribute on the host"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-1",
+      "source": "behavior[0] · a11y.keyboard",
+      "hint": "it toggles and `ds-change` fires once: the whole row is the hit area"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-2",
+      "source": "a11y.keyboard · behavior[2]",
+      "hint": "Space toggles it and Enter does nothing, as a native checkbox"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-3",
+      "source": "events[0]",
+      "hint": "`ds-change` carries `{ checked, indeterminate, value }`, bubbles and is composed, and the native `change` does not leave the shadow root"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-4",
+      "source": "stateModel.precedence[2]",
+      "hint": "it becomes checked and `indeterminate` is cleared"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-5",
+      "source": "props[disabled] · stateModel.precedence[0]",
+      "hint": "it keeps `aria-disabled=\"true\"` (not the native attribute), can still be focused, does not toggle and fires no event (R8)"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-6",
+      "source": "props[name,value] · behavior[0]",
+      "hint": "a checked box submits name=value, an unchecked or disabled one submits nothing, and a reset goes back to the attributes as written"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-7",
+      "source": "props[required]",
+      "hint": "it is value-missing with the browser's own message, the form blocks, and checking it makes it valid; the native input carries `aria-required` and never the native `required`"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-8",
+      "source": "props[hide-label]",
+      "hint": "the visible label is removed, and one console warning says an `aria-label` is needed when there is none"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-9",
+      "source": "props[description] · slots",
+      "hint": "it is wired as the native input's accessible description, and a `ds-field` message set as `aria-description` is mirrored too"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-10",
+      "source": "stateModel.precedence[1]",
+      "hint": "the native input has `aria-invalid`; only the unchecked box draws `checkbox/border/error`, and a checked box keeps its fill; the host is never invalid to assistive technology by itself"
+    },
+    {
+      "section": "interaction",
+      "id": "checkbox-int-11",
+      "source": "events[0] · props[checked]",
+      "hint": "the box and the mark (a check or a minus) follow, the form value follows, and no `ds-change` is fired"
+    },
+    {
+      "section": "transition",
+      "id": "checkbox-trn-1",
+      "source": "motion[0] · a11y.reducedMotion",
+      "hint": "the fill and the border change over `duration/fast` with `easing/standard`, the mark appears with no animation of its own, and nothing moves under reduced motion"
+    },
+    {
+      "section": "responsive",
+      "id": "checkbox-rsp-1",
+      "source": "a11y.targetSize",
+      "hint": "below 1280 px a transparent extender makes the row at least `size/touch/target` tall; a checkbox with no label keeps a 24 by 24 target"
+    },
+    {
+      "section": "responsive",
+      "id": "checkbox-rsp-2",
+      "source": "behavior[4] · SC 1.4.10",
+      "hint": "the label wraps, nothing overflows, and the page does not scroll sideways"
+    },
+    {
+      "section": "accessibility",
+      "id": "checkbox-a11y-1",
+      "source": "a11y.role · a11y.accessibleName",
+      "hint": "there is one focusable checkbox named by the label (or by `aria-label` when hidden), with no ARIA on the host"
+    },
+    {
+      "section": "accessibility",
+      "id": "checkbox-a11y-2",
+      "source": "a11y.states",
+      "hint": "the native input is indeterminate, which assistive technology reports as mixed"
+    },
+    {
+      "section": "accessibility",
+      "id": "checkbox-a11y-3",
+      "source": "a11y.focus",
+      "hint": "a double ring of `size/border/focus` in `color/action/primary/focus` is drawn around the box only, and not on a mouse click"
+    },
+    {
+      "section": "accessibility",
+      "id": "checkbox-a11y-4",
+      "source": "a11y.targetSize · SC 2.5.8",
+      "hint": "a checkbox with no label is at least `size/touch/min` (24) square; a labelled row is its whole label, so it is as tall as the text as drawn (20 at sm, 24 at md on desktop) and 44 below 1280 px through the extender (SC 2.5.8 spacing exception for the sm desktop row)"
+    },
+    {
+      "section": "accessibility",
+      "id": "checkbox-a11y-5",
+      "source": "a11y.states · SC 1.4.1",
+      "hint": "`aria-invalid` is set and the `ds-field` message describes it"
+    },
+    {
+      "section": "accessibility",
+      "id": "checkbox-a11y-6",
+      "source": "a11y",
+      "hint": "there are no violations"
+    },
+    {
+      "section": "content",
+      "id": "checkbox-cnt-1",
+      "source": "content.note",
+      "hint": "it states what happens when checked, positively, in sentence case with no trailing punctuation; consent labels name what is agreed to"
+    },
+    {
+      "section": "composition",
+      "id": "checkbox-cmp-1",
+      "source": "behavior[3] · flags[field-group]",
+      "hint": "they sit in a fieldset with the field label as its legend, one message for the group described on the fieldset, and `required` on the field means at least one is checked"
+    },
+    {
+      "section": "composition",
+      "id": "checkbox-cmp-2",
+      "source": "props[invalid]",
+      "hint": "the field sets `in-field` and the size, sets `invalid` when the form does, and puts them back when the checkbox leaves"
+    }
+  ]
+}

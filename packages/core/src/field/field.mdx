@@ -131,6 +131,23 @@ import { Field, Select } from '@ds/react';
 
 <Story of={FieldStories.OverLimitMessageHidden} />
 
+<ds-doc-section id="group" heading="Group mode">
+  A set of checkboxes or radios is one question, so the field renders a <code>&lt;fieldset&gt;</code> with its label as the
+  <code>&lt;legend&gt;</code>: a screen reader announces the legend once, then each option. The options stack with
+  <code>spacing/stack/xs</code>, there is one message for the whole group and it is the fieldset's description, and the field's
+  size reaches every option. The field enters group mode by itself when it holds more than one control, or a radio set (a
+  <code>for</code> that names one control keeps it a single field); <code>group</code> states it. The field names and describes the
+  fieldset, never an option: each option keeps its own label. <code>required</code> means <strong>at least one</strong>
+  is checked, so the form blocks while none is, the browser's popup does not show, and a failed submit puts the group into Error
+  with "Choose at least one" and focuses the first option; checking any clears it. <code>invalid</code> marks every option. A radio
+  set that has no <code>name</code> is given one shared name. There is no counter in a group. <strong>A group names the fieldset,
+  not an option</strong>: a checkbox, radio or switch carries its own visible label, but a text input, select or textarea in a group
+  needs its own <code>aria-label</code> (the field warns once in the console when it has none). A form reset clears an error the
+  field raised itself, and a single checkbox in a field keeps its own label as its name: the field's label does not replace it (SC 2.5.3).
+</ds-doc-section>
+
+<Story of={FieldStories.Group} />
+
 <ds-doc-section id="parts" heading="Parts">
   Public: <code>::part(root)</code>, <code>::part(label)</code> and <code>::part(message)</code> (the row holding the helper or
   the error). The asterisk and the alert-circle icon are internal: decorative, <code>aria-hidden</code>, not swappable.

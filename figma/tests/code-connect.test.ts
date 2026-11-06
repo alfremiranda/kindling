@@ -80,11 +80,20 @@ const expectations: Record<string, Expectation> = {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
     deliberatelyUnmapped: {
       Count: 'the sample text of the Counter drawing: code computes the count from the control\'s value length (field.spec.json props[count])',
-      Group: 'designed in Figma 2026-10-27 (fieldset and legend mode); ds-field has no group mode yet (built with Checkbox and Radio)',
     },
     swaps: {},
-    // State is a variant in Figma and the `invalid` boolean in code (field.spec.json props[invalid]).
-    booleanVariants: { State: 'Error' },
+    // State is a variant in Figma and the `invalid` boolean in code (field.spec.json props[invalid]); Group is a variant
+    // in Figma and the `group` boolean in code (props[group]).
+    booleanVariants: { State: 'Error', Group: 'true' },
+  },
+  Checkbox: {
+    variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover/focus are CSS states, disabled/invalid are booleans (checkbox.spec.json stateModel)',
+    },
+    swaps: {},
+    // Checked is three-valued in Figma and two booleans in code (checkbox.spec.json props[checked], props[indeterminate]).
+    booleanSets: { Checked: { false: '', true: 'checked', mixed: 'indeterminate' } },
   },
 };
 
@@ -184,7 +193,7 @@ function behaviour(reg: Registry): string[] {
     // Field: Label and Message are the label and message props, State=Error is the bare `invalid`, Show message is
     // written only when it is off, and no control is named (the slotted control is not a Figma property).
     const field = (values: Record<string, unknown>) =>
-      evaluate('Field', reg, { Label: 'Country', Message: 'Choose where we ship', Required: false, 'Show message': true, Counter: false, Size: 'Medium', State: 'Default', ...values } as never).example;
+      evaluate('Field', reg, { Label: 'Country', Message: 'Choose where we ship', Required: false, 'Show message': true, Counter: false, Size: 'Medium', State: 'Default', Group: 'false', ...values } as never).example;
     if (!field({}).includes('label="Country"') || !field({}).includes('message="Choose where we ship"')) failures.push(`Field's Label and Message are not passed through as props:\n${field({})}`);
     for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md', Large: 'lg' })) {
       if (!field({ Size: size }).includes(`size="${code}"`)) failures.push(`Field Size=${size} rendered:\n${field({ Size: size })}`);
@@ -196,11 +205,33 @@ function behaviour(reg: Registry): string[] {
     }
     if (!/\scounter[\s>]/.test(field({ Counter: true })) || /counter/.test(field({}))) failures.push(`Field's counter must be the bare attribute, written only when Counter is on:\n${field({})}\n${field({ Counter: true })}`);
     if (/count[=\s]/.test(field({ Counter: true }))) failures.push(`Field must not carry the Figma-only Count sample text:\n${field({ Counter: true })}`);
+    if (!/\sgroup[\s>]/.test(field({ Group: 'true' })) || /group/.test(field({}))) failures.push(`Field's group must be the bare attribute, written only when Group is true:\n${field({})}\n${field({ Group: 'true' })}`);
     if (/<(Select|Input|Checkbox)\b/.test(field({}))) failures.push(`Field must not name its control:\n${field({})}`);
     for (const out of [field({}), field({ State: 'Error', Required: true }), field({ 'Show message': false })]) {
       for (const [, tag, attributes] of out.matchAll(/<(Field)\s([^>]*?)>/g)) {
         for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
           if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
+    // Checkbox: Label is the `label` prop, Show label is the inverse `hideLabel` (and then the label names the control),
+    // Description is written only when on, and Checked turns on exactly `checked` or `indeterminate`.
+    const checkbox = (values: Record<string, unknown>) =>
+      evaluate('Checkbox', reg, { Label: 'Email me', 'Show label': true, Description: false, 'Description text': 'Receipts only', Size: 'Medium', Checked: 'false', State: 'Default', ...values } as never).example;
+    if (!checkbox({}).includes('label="Email me"') || /hideLabel|ariaLabel|description|checked|indeterminate/.test(checkbox({}))) failures.push(`Checkbox's default snippet is wrong:\n${checkbox({})}`);
+    for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md' })) {
+      if (!checkbox({ Size: size }).includes(`size="${code}"`)) failures.push(`Checkbox Size=${size} rendered:\n${checkbox({ Size: size })}`);
+    }
+    if (!/\schecked(\s|\/)/.test(checkbox({ Checked: 'true' })) || /indeterminate/.test(checkbox({ Checked: 'true' }))) failures.push(`Checkbox Checked=true must be the bare checked:\n${checkbox({ Checked: 'true' })}`);
+    if (!/\sindeterminate(\s|\/)/.test(checkbox({ Checked: 'mixed' })) || /\schecked(\s|\/)/.test(checkbox({ Checked: 'mixed' }))) failures.push(`Checkbox Checked=mixed must be the bare indeterminate:\n${checkbox({ Checked: 'mixed' })}`);
+    if (!checkbox({ 'Show label': false }).includes('hideLabel ariaLabel="Email me"') || checkbox({ 'Show label': false }).includes(' label=')) failures.push(`Checkbox with Show label off must write hideLabel and name the control, not the visible label:\n${checkbox({ 'Show label': false })}`);
+    if (!checkbox({ Description: true }).includes('description="Receipts only"') || /description/.test(checkbox({}))) failures.push(`Checkbox's description must be written only when Description is on:\n${checkbox({})}\n${checkbox({ Description: true })}`);
+    if (/\b(disabled|invalid|required|value|name)\b/.test(checkbox({ State: 'Error' }))) failures.push(`Checkbox must not carry State into the snippet:\n${checkbox({ State: 'Error' })}`);
+    for (const out of [checkbox({}), checkbox({ Checked: 'mixed', Description: true, 'Show label': false })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Checkbox)\s([^>]*?)\/?>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (attribute !== 'ariaLabel' && !wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
         }
       }
     }
@@ -303,7 +334,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -329,6 +360,13 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Field that always writes the message, even with Show message off', component: 'Field', change: (s) => s.replace("showMessage ? `message=\"${message}\"` : 'showMessage={false}'", '`message="${message}"`'), expect: /showMessage must be written only when/ },
     { name: 'Field that hard-codes its control, as the Button icon once was', component: 'Field', change: (s) => s.replace('{/* the slotted control */}', '<Select />'), expect: /must not name its control/ },
     { name: 'Field that ignores Required', component: 'Field', change: (s) => s.replace("if (required) attributes.push('required')", ''), expect: /required does not follow Required|"Required" is neither mapped|neither mapped/ },
+    { name: 'Field that never writes group', component: 'Field', change: (s) => s.replace("if (group) attributes.push('group')", ''), expect: /group must be the bare attribute|"Group" is neither mapped|neither mapped/ },
+    { name: 'Field that maps Group=false to true as well', component: 'Field', change: (s) => s.replace("'false': false,", "'false': true,"), expect: /only "true" means true/ },
+    { name: 'Checkbox that maps Checked=mixed to checked', component: 'Checkbox', change: (s) => s.replace("'mixed': 'indeterminate'", "'mixed': 'checked'"), expect: /"mixed" maps to "checked", the test says "indeterminate"/ },
+    { name: 'Checkbox that stopped mapping Checked=true', component: 'Checkbox', change: (s) => s.replace("  'true': 'checked',\n", ''), expect: /no entry for Figma value\(s\) "true"/ },
+    { name: 'Checkbox that writes the label even when Show label is off', component: 'Checkbox', change: (s) => s.replace("if (showLabel) attributes.push(`label=\"${label}\"`)\nelse attributes.push(`hideLabel ariaLabel=\"${label}\"`)", 'attributes.push(`label="${label}"`)'), expect: /Show label off must write hideLabel|"Show label" is neither mapped/ },
+    { name: 'Checkbox that always writes the description', component: 'Checkbox', change: (s) => s.replace('if (hasDescription) attributes.push(`description="${description}"`)', 'attributes.push(`description="${description}"`)'), expect: /description must be written only when Description is on/ },
+    { name: 'Checkbox with its size hard-coded', component: 'Checkbox', change: (s) => s.replace('const attributes = [`size="${size}"`]', 'const attributes = [`size="md"`]'), expect: /Size=Small rendered|"Size" is neither mapped|neither mapped/ },
     { name: 'Field that starts emitting a prop the wrapper does not have', component: 'Field', change: (s) => s.replace("const attributes = [`label=\"${label}\"`, `size=\"${size}\"`]", "const attributes = [`label=\"${label}\"`, `size=\"${size}\"`, 'busy']"), expect: /"busy", which is not a prop/ },
     { name: 'Button emitting a prop the wrapper does not have', component: 'Button', change: (s) => s.replace("`size=\"${size}\"`]", "`size=\"${size}\"`, 'busy']"), expect: /"busy", which is not a prop/ },
   ];

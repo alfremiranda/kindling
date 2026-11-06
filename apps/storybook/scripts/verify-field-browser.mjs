@@ -512,6 +512,12 @@ await page.emulateMedia({ reducedMotion: 'no-preference' });
 for (const id of FIELD_STORIES) {
   await open(`atoms-field--${id}`);
   const control = id === 'with-counter' ? 'ds-textarea, ds-field > ds-input' : id === 'over-limit-message-hidden' ? 'ds-textarea' : 'ds-field > ds-select';
+  if (id === 'group') {
+    // A group holds several controls: every field has at least one checkbox, and is a fieldset.
+    const groups = await page.evaluate(() => [...document.querySelectorAll('ds-field')].map((f) => ({ boxes: f.querySelectorAll(':scope > ds-checkbox').length, fieldset: !!f.shadowRoot.querySelector('fieldset') })));
+    if (groups.length === 0 || groups.some((g) => g.boxes < 2 || !g.fieldset)) check(`story ${id} holds several checkboxes in a fieldset in every ds-field`, false, JSON.stringify(groups));
+    continue;
+  }
   const present = await page.evaluate((control) => ({ field: document.querySelectorAll('ds-field').length, control: document.querySelectorAll(`ds-field > :is(${control.split(', ').map((c) => c.replace('ds-field > ', '')).join(', ')})`).length }), control);
   if (present.field === 0 || present.field !== present.control) check(`story ${id} slots a control in every ds-field`, false, JSON.stringify(present));
 }
