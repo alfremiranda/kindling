@@ -274,6 +274,13 @@ for (const [label, html, expectedName] of [
   check(`tree · ${label}: one checkbox named "${expectedName}", and nothing else named like it`, !!box && box.name === expectedName && pr.filter((p) => !/focusable named nodes/.test(p)).length === 0, `${box?.name} ${summarise(tree)}`);
 }
 
+// switch-qa-1: aria-label given as an attribute leaves no named host node.
+await fixture('<ds-checkbox hide-label aria-label="Select row 3" aria-description="Row 3 of 20"></ds-checkbox>');
+const attrTreeC = await readTree(cdp);
+const attrProblemsC = singleAnnouncementProblems(attrTreeC, 2);
+const attrBox = attrTreeC.find((n) => n.role === 'checkbox');
+check('aria-label and aria-description as attributes name the checkbox once: no named generic node above it', attrProblemsC.filter((p) => !/focusable named nodes/.test(p)).length === 0 && attrBox?.name === 'Select row 3' && attrBox?.desc === 'Row 3 of 20', `${attrProblemsC.join('; ')} ${summarise(attrTreeC)}`);
+
 // ---- 11. reduced motion ---------------------------------------------------------------------------------------------------------------
 await fixture('<ds-checkbox id="a" label="Email me"></ds-checkbox>');
 const dur = () => page.evaluate(() => getComputedStyle(document.getElementById('a').shadowRoot.querySelector('.box')).transitionDuration);

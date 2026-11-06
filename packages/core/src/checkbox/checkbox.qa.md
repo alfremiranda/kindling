@@ -1,11 +1,11 @@
 ---
 component: checkbox
 specVersion: 0.2.0
-run: "2026-11-06T17:20:00Z"
+run: "2026-11-06T18:05:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 73/73
+  tests: 75/75
   axe: 0
   contrast: pass
   tokens: pass
@@ -88,6 +88,16 @@ artifacts:
   - packages/core/src/checkbox/artifacts/qa-scripts/forced-probe-run3.mjs
   - packages/core/src/checkbox/artifacts/qa-scripts/regress-run3.mjs
   - packages/core/src/checkbox/artifacts/qa-scripts/tree-keys-run3.mjs
+  - packages/core/src/checkbox/artifacts/attr-run4.txt
+  - packages/core/src/checkbox/artifacts/history-back-run4.txt
+  - packages/core/src/checkbox/artifacts/battery-chromium-run4.txt
+  - packages/core/src/checkbox/artifacts/story-runtime-run4.txt
+  - packages/core/src/checkbox/artifacts/tree-run4.txt
+  - packages/core/src/checkbox/artifacts/ax-tree-and-focus-all-stories-run4.json
+  - packages/core/src/checkbox/artifacts/unit-run4.txt
+  - packages/core/src/checkbox/artifacts/qa-scripts/attr-run4.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/back-run4.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/tree-keys-run4.mjs
 findings:
   - id: checkbox-qa-1
     type: bug
@@ -187,7 +197,55 @@ findings:
     observed: "With forced-colors: active an unchecked invalid box is identical to a plain unchecked one (border rgb(0,0,0) light and rgb(255,255,255) dark in both; artifacts/forced-colors-run3.txt rows unchecked and error; forced-run3-light-forced.png, forced-run3-dark-forced.png). The label of a disabled checkbox keeps CanvasText (forced-run3-*-forced.png: the word 'disabled' is drawn like every other label); only the box says it is disabled."
     expected: "A standalone invalid checkbox keeps one non-colour cue in High Contrast (the colour cue is gone by design, checkbox-log-5); a disabled row reads as disabled in its label too (GrayText)."
     fix: "Optional. A shape cue for the invalid box that survives forced colours, for example a thicker or double border inside the forced-colors block (border-style: double, or 3 px), and `.root.is-disabled .label { color: GrayText }` there. A designer call; aria-invalid and the ds-field message already carry the error to assistive technology."
+  - id: checkbox-qa-11
+    type: bug
+    severity: minor
+    category: a11y
+    source: "SC 4.1.2 Name, Role, Value · HTML attribute semantics (removeAttribute clears) · checkbox-log-7 (attributes are taken off the host)"
+    link: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+    where: { story: Hidden Label, file: "packages/core/src/checkbox/ds-checkbox.ts:376-385" }
+    observed: "Since the strip, removing the attribute does nothing: the host no longer carries it, so removeAttribute fires no callback. Probe (artifacts/attr-run4.txt, section 5): setAttribute('aria-label','Third') then removeAttribute('aria-label') leaves property ariaLabel 'Third' and the native input aria-label 'Third' (accessible name still 'Third' in the tree). Only `el.ariaLabel = null` clears it. Same for aria-description. A React caller with a conditional prop (aria-label={cond ? 'x' : undefined}) is the case: React removes the attribute and the name stays stale. Before the change removeAttribute cleared the name. aria-required='false' then removeAttribute leaves the property at 'false' (harmless: the input shows no aria-required)."
+    expected: "Removing the attribute removes the name, description and required, as it did, and as every other attribute does (the attribute is the documented form, checkbox-log-7)."
+    fix: "Either watch the removal (the host cannot see it once stripped, so keep a flag per name and clear the property when the author calls removeAttribute through a MutationObserver on the three attributes), or accept the limit and state it: to clear a name set the property to null. Whichever is chosen, add a unit test for the removal and say it in checkbox.mdx."
+  - id: checkbox-qa-12
+    type: bug
+    severity: minor
+    category: a11y
+    source: "SC 4.1.2 Name, Role, Value · checkbox-log-7 (Back keeps the box as the user left it)"
+    link: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+    where: { story: Indeterminate, file: "packages/core/src/checkbox/ds-checkbox.ts:499-501" }
+    observed: "Real history Back (artifacts/history-back-run4.txt, qa-probe page, real clicks, navigation type back_forward): checked and unchecked are right (markup checked + user unchecked: comes back unchecked; markup unchecked + user checked: comes back checked; untouched and disabled ones unchanged; unnamed box too). But a box with `indeterminate` in the markup that the user clicked (indeterminate cleared, checked true) comes back with checked=true AND indeterminate=true, inner input checked and indeterminate, exposed as mixed (c3 and c6: 'checked=true indet=true' after Back, 'checked=true indet=false' before leaving). formStateRestoreCallback sets only `checked`; indeterminate stays as the markup parsed it."
+    expected: "Back returns the box as the user left it: checked, not mixed (SC 4.1.2 state is correct)."
+    fix: "Carry the third state in the state string ('mixed' | 'on' | 'off') and in formStateRestoreCallback set `this.indeterminate = restored === 'mixed'` as well as `checked`. Add a unit test and a battery check for an indeterminate-in-markup box that was clicked."
 ---
+
+# Checkbox — QA run 4 (change)
+
+Run `2026-11-06T18:05:00Z`, trigger `change`, against the uncommitted tree on top of `e1a0334` (checkbox-log-7: attributes taken off the host, Back state). Focused run, independent of the builder; no component file was touched. Chromium headless. `storybook-static` (built after the change: its bundle matches the source, confirmed by behaviour) was served on QA's own port 6101 and stopped at the end; no rebuild, no root `bun run test`. **VoiceOver was not run; nothing spoke aloud.**
+
+**Verdict: pass-with-improvements.** Both bugs from the Switch QA are resolved. Two new minor findings: `-11` (removing the attribute no longer clears the name) and `-12` (Back restores a clicked indeterminate box as mixed again). Still open from before: `-4`, `-6`, `-8`, `-9`, `-10`.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass** for what ran: Checkbox unit tests 75/75 and Field 120/120 (vitest in `packages/core`, `unit-run4.txt`). Typecheck, build, root test and Figma drift not re-run (rule / scope). |
+| 2 Tree and behaviour | **pass.** Battery 79/79 (`battery-chromium-run4.txt`); story runtime 145 entries, 0 failures; tree sweep of 17 Checkbox stories plus Field Group: identical to run 3, console clean; axe 0 on 16 stories, light and dark. |
+| 3 Visual | **not re-run** (nothing visual changed; the diff is attribute handling and form state). |
+| 4 Screen reader | **not run (parked, ruling A4).** |
+| 5 Live site | **not run (not deployed).** |
+
+**switch-qa-1 shape (aria attributes on the host): resolved.** `attr-run4.txt` reads the real Chromium accessibility tree. In every case the host carries no `aria-*` attribute, the property and the native input hold the value, and the tree has one node, `checkbox|name|description|focusable`, with no named generic or group above it:
+- parse time (`<ds-checkbox hide-label aria-label aria-description aria-required>`): `checkbox|Parse label|Parse desc`.
+- `setAttribute` after mount, React-style (attribute set before append), changed twice, same value twice: all clean, the input follows each change.
+- the property form is still clean.
+- in a `ds-field` (single, with label and description): `checkbox|I agree|Helper text`, no aria attribute on the field or the host. With an author `aria-label` attribute on it: `checkbox|Author name|Helper text`.
+- in a `ds-field group` with options named by attribute: `group|Pick|Helper text` (the legitimate group) over `checkbox|One`, `checkbox|Two|Second`, `checkbox|Three`; empty submit gives the group description `Choose at least one`; a real click on Two clears it. No attribute leaks on any host. The Field group flows are unchanged.
+- the hidden-label console warning does not fire when the name arrives as an attribute at parse time.
+
+**switch-qa-3 (Back): resolved for checked and unchecked.** `history-back-run4.txt` (real clicks, `goto` another page, `goBack`, navigation type `back_forward`): checked in markup then unchecked comes back unchecked; unchecked then checked comes back checked; untouched, disabled-checked and nameless boxes unchanged; the native checkboxes in the same page behave the same. Residue: `checkbox-qa-12` (indeterminate).
+
+**Not checked.** Real Windows/macOS screen readers; Safari and Firefox Back restoration; bfcache restores (Chromium headless with CDP does not use it); the visual matrix.
+
+**For the designer.** Nothing new to rule on; `-11` may be settled by documenting "clear a name with the property".
 
 # Checkbox — QA run 3 (change)
 

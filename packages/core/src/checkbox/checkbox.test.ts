@@ -530,6 +530,40 @@ describe('checkbox-a11y-3 (forced colours)', () => {
   });
 });
 
+// switch-qa-1 / -3 on Checkbox
+describe('checkbox-a11y-1 (host)', () => {
+  it('aria-label given as an attribute is mirrored onto the input and taken off the host, so the host is not a second named node', async () => {
+    const el = await mount({ 'hide-label': '', 'aria-label': 'Select row 3', 'aria-description': 'Row 3 of 20' });
+    expect(el.ariaLabel).toBe('Select row 3');
+    expect(inner(el).getAttribute('aria-label')).toBe('Select row 3');
+    expect(el.hasAttribute('aria-label')).toBe(false);
+    expect(el.hasAttribute('aria-description')).toBe(false);
+  });
+  it('removing the aria-label attribute clears the name again, as a framework dropping the prop means (checkbox-qa-11)', async () => {
+    const el = await mount({ 'hide-label': '', 'aria-label': 'Select row 3' });
+    el.removeAttribute('aria-label');
+    await el.updateComplete;
+    expect(el.ariaLabel).toBeNull();
+    expect(inner(el).hasAttribute('aria-label')).toBe(false);
+  });
+  it('checkbox-qa-12: a box that was mixed in the markup and then clicked comes back from Back as the user left it, and mixed comes back mixed', async () => {
+    const el = await mount({ indeterminate: '' }, { label: 'All' });
+    el.formStateRestoreCallback('on');
+    expect([el.checked, el.indeterminate]).toEqual([true, false]);
+    el.formStateRestoreCallback('mixed');
+    expect([el.checked, el.indeterminate]).toEqual([false, true]);
+    el.formStateRestoreCallback('off');
+    expect([el.checked, el.indeterminate]).toEqual([false, false]);
+  });
+  it('the form state is on or off, so a history Back keeps a box turned off off', async () => {
+    const el = await mount({ checked: '' }, { label: 'News' });
+    el.formStateRestoreCallback('off');
+    expect(el.checked).toBe(false);
+    el.formStateRestoreCallback('on');
+    expect(el.checked).toBe(true);
+  });
+});
+
 // checkbox-a11y-4 — target size
 describe('checkbox-a11y-4', () => {
   it('a checkbox with no label keeps a 24 by 24 target; a labelled row is its whole label, as drawn (sm is 20 tall on desktop)', () => {

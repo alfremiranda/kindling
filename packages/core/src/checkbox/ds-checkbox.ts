@@ -367,6 +367,34 @@ export class DsCheckbox extends LitElement {
     return this.renderRoot?.querySelector('input') ?? null;
   }
 
+  /**
+   * aria-label and aria-description given as attributes are mirrored onto the native input. Left on the host they make the
+   * browser expose the host as a second named node above the control, so the attribute is taken off once the property has it
+   * (the value stays in the property). The attribute is the documented form and the one the React wrapper uses.
+   */
+  private readonly strippedAria = new Set<string>();
+
+  override attributeChangedCallback(name: string, old: string | null, value: string | null): void {
+    // The removal below fires this callback again, later and with no value: that one is ours and must not clear the property.
+    if (value === null && this.strippedAria.delete(name)) return;
+    super.attributeChangedCallback(name, old, value);
+    if (value !== null && ['aria-label', 'aria-description', 'aria-required'].includes(name)) {
+      this.strippedAria.add(name);
+      super.removeAttribute(name);
+    }
+  }
+
+  /**
+   * The attribute was taken off the host once mirrored, so a framework that drops the prop (`aria-label={undefined}`) calls
+   * removeAttribute on an attribute that is not there and no callback fires: the name would stay. Removing it clears the
+   * property, which is what dropping it means (checkbox-qa-11, radio-qa-16).
+   */
+  override removeAttribute(name: string): void {
+    super.removeAttribute(name);
+    const property = ({ 'aria-label': 'ariaLabel', 'aria-description': 'ariaDescription', 'aria-required': 'ariaRequired' } as Record<string, 'ariaLabel' | 'ariaDescription' | 'ariaRequired'>)[name];
+    if (property && property in this) (this as unknown as Record<string, string | null>)[property] = null;
+  }
+
   override connectedCallback(): void {
     super.connectedCallback();
     // What a form reset goes back to: the attributes as written.
@@ -457,7 +485,9 @@ export class DsCheckbox extends LitElement {
   /** The form value and validity: a checked, enabled box submits name=value; a required unchecked one is value-missing. */
   private syncFormState(): void {
     const input = this.control;
-    this.internals.setFormValue(this.checked && !this.disabled ? this.value : null);
+    // The second argument is the state a history Back restores: an unchecked box stores no value, so without it a box that was
+    // checked in the markup would come back checked (switch-qa-3).
+    this.internals.setFormValue(this.checked && !this.disabled ? this.value : null, this.indeterminate ? 'mixed' : this.checked ? 'on' : 'off');
     const flags: ValidityStateFlags = {};
     let message = '';
     if (this.customMessage) {
@@ -478,7 +508,10 @@ export class DsCheckbox extends LitElement {
   }
 
   formStateRestoreCallback(restored: string | File | FormData | null): void {
-    if (typeof restored === 'string') this.checked = true;
+    if (typeof restored !== 'string') return;
+    // The state is on, off or mixed, so a box that was mixed in the markup and was then clicked comes back as the user left it.
+    this.indeterminate = restored === 'mixed';
+    this.checked = restored === 'on';
   }
 
   private warnHiddenLabel(): void {

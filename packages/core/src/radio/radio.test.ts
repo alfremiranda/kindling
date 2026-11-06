@@ -458,13 +458,13 @@ describe('radio-qa fixes', () => {
     const a = await mount({ name: 'speed', checked: '' }, { label: 'A', value: 'a' });
     const b = await mount({ name: 'speed' }, { label: 'B', value: 'b' });
     await settle([a, b]);
-    b.formStateRestoreCallback('b');
+    b.formStateRestoreCallback('on');
     await settle([a, b]);
     expect([a.checked, b.checked]).toEqual([false, true]);
   });
   it('radio-qa-3: a restored choice wins whichever radio connects first, including over a later radio checked in the markup', async () => {
     const a = await mount({ name: 'speed' }, { label: 'A', value: 'a' });
-    a.formStateRestoreCallback('a');
+    a.formStateRestoreCallback('on');
     const c = await mount({ name: 'speed', checked: '' }, { label: 'C', value: 'c' });
     await settle([a, c]);
     expect([a.checked, c.checked]).toEqual([true, false]);
@@ -476,6 +476,31 @@ describe('radio-qa fixes', () => {
     x.name = 'g';
     await settle([a!, b!, x]);
     expect([a!.checked, b!.checked, x.checked]).toEqual([false, false, true]);
+  });
+  it('switch-qa-1: aria-label given as an attribute is mirrored onto the input and taken off the host, so the host is not a second named node', async () => {
+    const el = await mount({ 'aria-label': 'Delivery speed: standard', 'aria-description': 'Free over $50' }, { label: 'Standard' });
+    expect(el.ariaLabel).toBe('Delivery speed: standard');
+    expect(inner(el).getAttribute('aria-label')).toBe('Delivery speed: standard');
+    expect(inner(el).getAttribute('aria-description')).toBe('Free over $50');
+    expect(el.hasAttribute('aria-label')).toBe(false);
+    expect(el.hasAttribute('aria-description')).toBe(false);
+  });
+  it('radio-qa-16: removing the aria-label attribute clears the name again, as a framework dropping the prop means', async () => {
+    const el = await mount({ 'aria-label': 'Delivery speed: standard' }, { label: 'Standard' });
+    el.removeAttribute('aria-label');
+    await el.updateComplete;
+    expect(el.ariaLabel).toBeNull();
+    expect(inner(el).hasAttribute('aria-label')).toBe(false);
+    expect(inner(el).getAttribute('aria-labelledby')).toBe('label');
+  });
+  it('switch-qa-3: the form state is on or off, so a history Back keeps an unchecked radio unchecked', async () => {
+    const a = await mount({ name: 'speed', checked: '' }, { label: 'A', value: 'a' });
+    const b = await mount({ name: 'speed' }, { label: 'B', value: 'b' });
+    await settle([a, b]);
+    b.formStateRestoreCallback('off');
+    expect(b.checked).toBe(false);
+    a.formStateRestoreCallback('off');
+    expect(a.checked).toBe(false);
   });
   it('radio-qa-5: a radio that is not visible is skipped by the arrow keys', async () => {
     const [a, b, c] = await mountSet(['Standard', 'Express', 'Pickup'], [{ checked: true }]);

@@ -86,6 +86,15 @@ const expectations: Record<string, Expectation> = {
     // in Figma and the `group` boolean in code (props[group]).
     booleanVariants: { State: 'Error', Group: 'true' },
   },
+  Switch: {
+    variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, 'Label position': (v) => v.toLowerCase() },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover/focus are CSS states, disabled is a boolean in code (switch.spec.json stateModel)',
+    },
+    swaps: {},
+    // Checked is a variant in Figma and the `checked` boolean in code (switch.spec.json props[checked]).
+    booleanVariants: { Checked: 'true' },
+  },
   Radio: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>` },
     deliberatelyUnmapped: {
@@ -245,6 +254,27 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
+    // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
+    const sw = (values: Record<string, unknown>) =>
+      evaluate('Switch', reg, { Label: 'Dark mode', 'Show label': true, Description: false, 'Description text': 'This device only', Size: 'Medium', Checked: 'false', State: 'Default', 'Label position': 'End', ...values } as never).example;
+    if (!sw({}).includes('label="Dark mode"') || /hideLabel|ariaLabel|description|checked|labelPosition/.test(sw({}))) failures.push(`Switch's default snippet is wrong:\n${sw({})}`);
+    for (const [size, code] of Object.entries({ Small: 'sm', Medium: 'md' })) {
+      if (!sw({ Size: size }).includes(`size="${code}"`)) failures.push(`Switch Size=${size} rendered:\n${sw({ Size: size })}`);
+    }
+    if (!/\schecked(\s|\/)/.test(sw({ Checked: 'true' }))) failures.push(`Switch Checked=true must be the bare checked:\n${sw({ Checked: 'true' })}`);
+    if (!sw({ 'Label position': 'Start' }).includes('labelPosition="start"') || /labelPosition/.test(sw({}))) failures.push(`Switch's labelPosition must be written only for Start:\n${sw({})}\n${sw({ 'Label position': 'Start' })}`);
+    if (!sw({ 'Show label': false }).includes('hideLabel ariaLabel="Dark mode"') || sw({ 'Show label': false }).includes(' label=')) failures.push(`Switch with Show label off must write hideLabel and name the control, not the visible label:\n${sw({ 'Show label': false })}`);
+    if (!sw({ Description: true }).includes('description="This device only"') || /description/.test(sw({}))) failures.push(`Switch's description must be written only when Description is on:\n${sw({})}\n${sw({ Description: true })}`);
+    if (/\b(disabled|name|value)\b/.test(sw({ State: 'Disabled' }))) failures.push(`Switch must not carry State into the snippet:\n${sw({ State: 'Disabled' })}`);
+    for (const out of [sw({}), sw({ Checked: 'true', Description: true, 'Label position': 'Start', 'Show label': false })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Switch)\s([^>]*?)\/?>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (attribute !== 'ariaLabel' && !wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Radio: Label is the `label` prop, Description is written only when on, Checked=true is the bare `checked`, and State
     // never reaches the snippet.
     const radio = (values: Record<string, unknown>) =>
@@ -362,7 +392,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -390,6 +420,11 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Field that ignores Required', component: 'Field', change: (s) => s.replace("if (required) attributes.push('required')", ''), expect: /required does not follow Required|"Required" is neither mapped|neither mapped/ },
     { name: 'Field that never writes group', component: 'Field', change: (s) => s.replace("if (group) attributes.push('group')", ''), expect: /group must be the bare attribute|"Group" is neither mapped|neither mapped/ },
     { name: 'Field that maps Group=false to true as well', component: 'Field', change: (s) => s.replace("'false': false,", "'false': true,"), expect: /only "true" means true/ },
+    { name: 'Switch that writes labelPosition even for End', component: 'Switch', change: (s) => s.replace("if (labelPosition === 'start') attributes.push('labelPosition=\"start\"')", "attributes.push(`labelPosition=\"${labelPosition}\"`)"), expect: /labelPosition must be written only for Start/ },
+    { name: 'Switch that maps Checked=false to true as well', component: 'Switch', change: (s) => s.replace("'false': false,", "'false': true,"), expect: /only "true" means true/ },
+    { name: 'Switch that never writes checked', component: 'Switch', change: (s) => s.replace("if (checked) attributes.push('checked')", ''), expect: /Checked=true must be the bare checked/ },
+    { name: 'Switch that stopped mapping Label position Start', component: 'Switch', change: (s) => s.replace("  'Start': 'start',\n", ''), expect: /no entry for Figma value\(s\) "Start"/ },
+    { name: 'Switch that writes the label even when Show label is off', component: 'Switch', change: (s) => s.replace("if (showLabel) attributes.push(`label=\"${label}\"`)\nelse attributes.push(`hideLabel ariaLabel=\"${label}\"`)", 'attributes.push(`label="${label}"`)'), expect: /Show label off must write hideLabel|neither mapped/ },
     { name: 'Radio that maps Checked=false to true as well', component: 'Radio', change: (s) => s.replace("'false': false,", "'false': true,"), expect: /only "true" means true/ },
     { name: 'Radio that never writes checked', component: 'Radio', change: (s) => s.replace("if (checked) attributes.push('checked')", ''), expect: /Checked=true must be the bare checked/ },
     { name: 'Radio that always writes the description', component: 'Radio', change: (s) => s.replace('if (hasDescription) attributes.push(`description="${description}"`)', 'attributes.push(`description="${description}"`)'), expect: /description must be written only when Description is on/ },

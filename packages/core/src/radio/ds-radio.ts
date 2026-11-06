@@ -366,6 +366,34 @@ export class DsRadio extends LitElement {
     return this.renderRoot?.querySelector('input') ?? null;
   }
 
+  /**
+   * aria-label and aria-description given as attributes are mirrored onto the native input. Left on the host they make the
+   * browser expose the host as a second named node above the control, so the attribute is taken off once the property has it
+   * (the value stays in the property). The attribute is the documented form and the one the React wrapper uses.
+   */
+  private readonly strippedAria = new Set<string>();
+
+  override attributeChangedCallback(name: string, old: string | null, value: string | null): void {
+    // The removal below fires this callback again, later and with no value: that one is ours and must not clear the property.
+    if (value === null && this.strippedAria.delete(name)) return;
+    super.attributeChangedCallback(name, old, value);
+    if (value !== null && ['aria-label', 'aria-description', 'aria-required'].includes(name)) {
+      this.strippedAria.add(name);
+      super.removeAttribute(name);
+    }
+  }
+
+  /**
+   * The attribute was taken off the host once mirrored, so a framework that drops the prop (`aria-label={undefined}`) calls
+   * removeAttribute on an attribute that is not there and no callback fires: the name would stay. Removing it clears the
+   * property, which is what dropping it means (checkbox-qa-11, radio-qa-16).
+   */
+  override removeAttribute(name: string): void {
+    super.removeAttribute(name);
+    const property = ({ 'aria-label': 'ariaLabel', 'aria-description': 'ariaDescription', 'aria-required': 'ariaRequired' } as Record<string, 'ariaLabel' | 'ariaDescription' | 'ariaRequired'>)[name];
+    if (property && property in this) (this as unknown as Record<string, string | null>)[property] = null;
+  }
+
   /** The radios of this one's set, in document order: same `name`, same root, same form. An unnamed radio is a set of one. */
   private get members(): DsRadio[] {
     if (!this.name) return [this];
@@ -505,7 +533,8 @@ export class DsRadio extends LitElement {
   /** The form value and validity: the checked, enabled radio submits name=value; a custom error from the field blocks. */
   private syncFormState(): void {
     const input = this.control;
-    this.internals.setFormValue(this.checked && !this.disabled ? this.value : null);
+    // The second argument is the state a history Back restores (switch-qa-3).
+    this.internals.setFormValue(this.checked && !this.disabled ? this.value : null, this.checked ? 'on' : 'off');
     if (this.customMessage) this.internals.setValidity({ customError: true }, this.customMessage, input ?? undefined);
     else this.internals.setValidity({});
   }
@@ -516,6 +545,10 @@ export class DsRadio extends LitElement {
 
   formStateRestoreCallback(restored: string | File | FormData | null): void {
     if (typeof restored !== 'string') return;
+    if (restored !== 'on') {
+      this.checked = false;
+      return;
+    }
     // What the user chose before leaving the page wins over a radio that is checked in the markup, whichever connects first (radio-qa-3).
     this.restored = true;
     this.checked = true;

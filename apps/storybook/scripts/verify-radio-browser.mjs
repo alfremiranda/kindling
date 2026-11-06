@@ -268,6 +268,13 @@ tree = await readTree(cdp);
 const one = tree.find((n) => n.role === 'radio');
 check('tree · one radio named by its label alone and described by its description', !!one && one.name === 'Standard · 5–7 days' && one.desc === 'Free on orders over $50.', `${one?.name} | ${one?.desc}`);
 
+// switch-qa-1: aria-label given as an attribute leaves no named host node.
+await fixture('<ds-radio aria-label="Delivery speed: standard" aria-description="Free over $50"></ds-radio>');
+const attrTreeR = await readTree(cdp);
+const attrProblemsR = singleAnnouncementProblems(attrTreeR, 2);
+const attrRadio = attrTreeR.find((n) => n.role === 'radio');
+check('aria-label and aria-description as attributes name the radio once: no named generic node above it', attrProblemsR.filter((p) => !/focusable named nodes/.test(p)).length === 0 && attrRadio?.name === 'Delivery speed: standard' && attrRadio?.desc === 'Free over $50', `${attrProblemsR.join('; ')} ${summarise(attrTreeR)}`);
+
 // ---- 9. reduced motion --------------------------------------------------------------------------------------------------------------------------
 await fixture('<ds-radio id="a" label="Standard"></ds-radio>');
 const dur = () => page.evaluate(() => getComputedStyle(document.getElementById('a').shadowRoot.querySelector('.circle')).transitionDuration);

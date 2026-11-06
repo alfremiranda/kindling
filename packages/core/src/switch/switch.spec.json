@@ -1,0 +1,1127 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Switch",
+  "tag": "ds-switch",
+  "className": "DsSwitch",
+  "folder": "switch",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "333:4257",
+    "frame": "335:5224",
+    "version": "0.2.0",
+    "readAt": "2026-11-06T17:50:41Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Switch: a setting that applies at once. A native <input type=checkbox role=switch> visually hidden under a drawn track and thumb, inside a <label> whose whole row is the hit area; the label sits at the end or the start of the row.",
+  "props": [
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md"
+    },
+    {
+      "name": "checked",
+      "figmaProperty": "Checked",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "label",
+      "figmaProperty": "Label",
+      "type": "string",
+      "default": ""
+    },
+    {
+      "name": "label-position",
+      "figmaProperty": "Label position",
+      "type": "enum",
+      "values": [
+        "end",
+        "start"
+      ],
+      "default": "end",
+      "note": "start = settings row: label first, switch at the far end, fills its container"
+    },
+    {
+      "name": "hide-label",
+      "figmaProperty": "Show label",
+      "type": "boolean",
+      "default": false,
+      "note": "inverse of Show label; requires aria-label"
+    },
+    {
+      "name": "description",
+      "figmaProperty": "Description text",
+      "type": "string",
+      "default": "",
+      "note": "Figma Description toggles it; aria-describedby"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "",
+      "note": "code-only"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "on",
+      "note": "code-only; submitted when on"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; aria-disabled (R8)"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the <label>: the whole row is the hit area"
+    },
+    {
+      "name": "track",
+      "public": true,
+      "reason": "drawn track over a visually hidden native input"
+    },
+    {
+      "name": "thumb",
+      "public": true,
+      "reason": "moves to show the state"
+    },
+    {
+      "name": "label",
+      "public": true,
+      "reason": "the visible label"
+    },
+    {
+      "name": "description",
+      "public": true,
+      "reason": "aria-describedby"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "disabled"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "show-label"
+      },
+      {
+        "name": "description"
+      },
+      {
+        "name": "checked",
+        "note": "Figma Checked=true (a documentation axis: false, true)"
+      },
+      {
+        "name": "label-position",
+        "note": "Figma Label position (end, start): a real prop, not a boolean"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled",
+        "renders": "disabled over every other state",
+        "note": "aria-disabled; keeps focus; activation ignored"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "variant": "end",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "333:4107"
+    },
+    {
+      "variant": "end",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "333:4113"
+    },
+    {
+      "variant": "end",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "333:4119"
+    },
+    {
+      "variant": "end",
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "333:4126"
+    },
+    {
+      "variant": "end",
+      "size": "sm",
+      "state": "default",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4132"
+    },
+    {
+      "variant": "end",
+      "size": "sm",
+      "state": "hover",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4138"
+    },
+    {
+      "variant": "end",
+      "size": "sm",
+      "state": "focus",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4144"
+    },
+    {
+      "variant": "end",
+      "size": "sm",
+      "state": "disabled",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4151"
+    },
+    {
+      "variant": "end",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "333:4057"
+    },
+    {
+      "variant": "end",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "333:4063"
+    },
+    {
+      "variant": "end",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "333:4069"
+    },
+    {
+      "variant": "end",
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "333:4076"
+    },
+    {
+      "variant": "end",
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4082"
+    },
+    {
+      "variant": "end",
+      "size": "md",
+      "state": "hover",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4088"
+    },
+    {
+      "variant": "end",
+      "size": "md",
+      "state": "focus",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4094"
+    },
+    {
+      "variant": "end",
+      "size": "md",
+      "state": "disabled",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4101"
+    },
+    {
+      "variant": "start",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "333:4207"
+    },
+    {
+      "variant": "start",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "333:4213"
+    },
+    {
+      "variant": "start",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "333:4219"
+    },
+    {
+      "variant": "start",
+      "size": "sm",
+      "state": "disabled",
+      "figmaNode": "333:4226"
+    },
+    {
+      "variant": "start",
+      "size": "sm",
+      "state": "default",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4232"
+    },
+    {
+      "variant": "start",
+      "size": "sm",
+      "state": "hover",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4238"
+    },
+    {
+      "variant": "start",
+      "size": "sm",
+      "state": "focus",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4244"
+    },
+    {
+      "variant": "start",
+      "size": "sm",
+      "state": "disabled",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4251"
+    },
+    {
+      "variant": "start",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "333:4157"
+    },
+    {
+      "variant": "start",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "333:4163"
+    },
+    {
+      "variant": "start",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "333:4169"
+    },
+    {
+      "variant": "start",
+      "size": "md",
+      "state": "disabled",
+      "figmaNode": "333:4176"
+    },
+    {
+      "variant": "start",
+      "size": "md",
+      "state": "default",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4182"
+    },
+    {
+      "variant": "start",
+      "size": "md",
+      "state": "hover",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4188"
+    },
+    {
+      "variant": "start",
+      "size": "md",
+      "state": "focus",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4194"
+    },
+    {
+      "variant": "start",
+      "size": "md",
+      "state": "disabled",
+      "booleans": [
+        "checked"
+      ],
+      "figmaNode": "333:4201"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "track",
+      "role": "container"
+    },
+    {
+      "part": "thumb",
+      "role": "indicator"
+    },
+    {
+      "part": "label",
+      "role": "label",
+      "slot": "default"
+    },
+    {
+      "part": "description",
+      "role": "label",
+      "slot": "description",
+      "optional": true
+    },
+    {
+      "part": "focus-ring",
+      "role": "indicator",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "track",
+      "property": "background",
+      "variant": "off",
+      "state": "default",
+      "path": "switch/track/off",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "thumb",
+      "property": "background",
+      "variant": "off",
+      "state": "default",
+      "path": "switch/thumb/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "track",
+      "property": "background",
+      "variant": "off",
+      "state": "hover",
+      "path": "switch/track/off-hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "thumb",
+      "property": "background",
+      "variant": "off",
+      "state": "hover",
+      "path": "switch/thumb/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "track",
+      "property": "background",
+      "variant": "off",
+      "state": "focus",
+      "path": "switch/track/off",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "thumb",
+      "property": "background",
+      "variant": "off",
+      "state": "focus",
+      "path": "switch/thumb/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "track",
+      "property": "background",
+      "variant": "off",
+      "state": "disabled",
+      "path": "switch/track/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "thumb",
+      "property": "background",
+      "variant": "off",
+      "state": "disabled",
+      "path": "switch/thumb/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "track",
+      "property": "background",
+      "variant": "on",
+      "state": "default",
+      "path": "switch/track/on",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "thumb",
+      "property": "background",
+      "variant": "on",
+      "state": "default",
+      "path": "switch/thumb/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "track",
+      "property": "background",
+      "variant": "on",
+      "state": "hover",
+      "path": "switch/track/on-hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "thumb",
+      "property": "background",
+      "variant": "on",
+      "state": "hover",
+      "path": "switch/thumb/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "track",
+      "property": "background",
+      "variant": "on",
+      "state": "focus",
+      "path": "switch/track/on",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "thumb",
+      "property": "background",
+      "variant": "on",
+      "state": "focus",
+      "path": "switch/thumb/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "track",
+      "property": "background",
+      "variant": "on",
+      "state": "disabled",
+      "path": "switch/track/on-disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "thumb",
+      "property": "background",
+      "variant": "on",
+      "state": "disabled",
+      "path": "switch/thumb/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "default",
+      "path": "switch/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "default",
+      "path": "switch/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "hover",
+      "path": "switch/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "hover",
+      "path": "switch/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "focus",
+      "path": "switch/label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "focus",
+      "path": "switch/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "switch/label/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "state": "disabled",
+      "path": "switch/label/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "focus-ring",
+      "property": "border",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "track",
+      "property": "width",
+      "variant": "md",
+      "path": "switch/track/width-md",
+      "tier": "component",
+      "aliasOf": "size/40",
+      "modeInvariant": true,
+      "justification": "primitive-justified: switch geometry has no semantic size; values chosen so the track height equals the label line height (24 md, 20 sm) and the thumb sits 2px inside."
+    },
+    {
+      "part": "track",
+      "property": "height",
+      "variant": "md",
+      "path": "switch/track/height-md",
+      "tier": "component",
+      "aliasOf": "size/24",
+      "modeInvariant": true,
+      "justification": "primitive-justified: switch geometry has no semantic size; values chosen so the track height equals the label line height (24 md, 20 sm) and the thumb sits 2px inside."
+    },
+    {
+      "part": "thumb",
+      "property": "width",
+      "variant": "md",
+      "path": "switch/thumb/size-md",
+      "tier": "component",
+      "aliasOf": "size/20",
+      "modeInvariant": true,
+      "justification": "primitive-justified: switch geometry has no semantic size; values chosen so the track height equals the label line height (24 md, 20 sm) and the thumb sits 2px inside."
+    },
+    {
+      "part": "track",
+      "property": "width",
+      "variant": "sm",
+      "path": "switch/track/width-sm",
+      "tier": "component",
+      "aliasOf": "size/32",
+      "modeInvariant": true,
+      "justification": "primitive-justified: switch geometry has no semantic size; values chosen so the track height equals the label line height (24 md, 20 sm) and the thumb sits 2px inside."
+    },
+    {
+      "part": "track",
+      "property": "height",
+      "variant": "sm",
+      "path": "switch/track/height-sm",
+      "tier": "component",
+      "aliasOf": "size/20",
+      "modeInvariant": true,
+      "justification": "primitive-justified: switch geometry has no semantic size; values chosen so the track height equals the label line height (24 md, 20 sm) and the thumb sits 2px inside."
+    },
+    {
+      "part": "thumb",
+      "property": "width",
+      "variant": "sm",
+      "path": "switch/thumb/size-sm",
+      "tier": "component",
+      "aliasOf": "size/16",
+      "modeInvariant": true,
+      "justification": "primitive-justified: switch geometry has no semantic size; values chosen so the track height equals the label line height (24 md, 20 sm) and the thumb sits 2px inside."
+    },
+    {
+      "part": "thumb",
+      "property": "padding",
+      "path": "switch/thumb/inset",
+      "tier": "component",
+      "aliasOf": "size/2",
+      "modeInvariant": true,
+      "justification": "primitive-justified: switch geometry has no semantic size; values chosen so the track height equals the label line height (24 md, 20 sm) and the thumb sits 2px inside."
+    },
+    {
+      "part": "track",
+      "property": "radius",
+      "path": "radius/full",
+      "tier": "semantic",
+      "aliasOf": "radius/full",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "md",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "label",
+      "property": "font",
+      "variant": "sm",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "sm": "typography/body/sm",
+      "md": "typography/body/md",
+      "description": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
+    "role": "switch (native <input type=checkbox role=switch>; aria-checked comes from checked)",
+    "accessibleName": "the label slot; aria-label when hidden. The label names the setting, never the state",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "focus the switch"
+      },
+      {
+        "keys": "Space",
+        "action": "toggle"
+      },
+      {
+        "keys": "Enter",
+        "action": "toggle (APG allows it; matches user expectation for switches)"
+      }
+    ],
+    "focus": {
+      "model": "single",
+      "initial": "n/a",
+      "ring": "05 F13a ring around the track"
+    },
+    "targetSize": {
+      "min": 44,
+      "note": "the label row is the hit area; extender to 44 below 1280px (05 F28). A label-less switch keeps the 40x24 / 32x20 track, above the 24x24 minimum (2.5.8)"
+    },
+    "states": "on -> checked (announced as on/off by role=switch); disabled -> aria-disabled=true",
+    "reducedMotion": "thumb slides and the track colour transitions over duration/fast with easing/standard; 0ms under reduced motion"
+  },
+  "events": [
+    {
+      "name": "ds-change",
+      "detail": "{ checked: boolean }",
+      "when": "the user toggles it; apply the setting immediately"
+    }
+  ],
+  "behavior": [
+    "renders a visually hidden native <input type=checkbox role=switch> inside <label part=root>; the track and thumb are drawn",
+    "applies immediately: no pending state, no Save. If the change can fail, revert the switch and say why",
+    "the thumb moves on toggle; in RTL off is right, on is left",
+    "label-position=start fills its container with the switch at the far end"
+  ],
+  "content": {
+    "note": "The label names the setting, not the action or the state: \"Dark mode\", not \"Turn on dark mode\" or \"Dark mode: off\". Don't add On/Off text inside or beside the track; role=switch already announces it."
+  },
+  "motion": [
+    {
+      "from": "default",
+      "to": "hover",
+      "preset": "state",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "background"
+      ]
+    },
+    {
+      "from": "off",
+      "to": "on",
+      "preset": "indicator",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "thumb position",
+        "background"
+      ]
+    }
+  ],
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "primitive-justified",
+      "severity": "info",
+      "detail": "seven geometry tokens alias size primitives; no semantic size describes a track"
+    },
+    {
+      "code": "no-error-state",
+      "severity": "info",
+      "detail": "switches apply immediately, so there is nothing to validate; forms that need validation use Checkbox"
+    },
+    {
+      "code": "disabled-description",
+      "severity": "info",
+      "detail": "the disabled description is bound to switch/label/disabled (there is no switch/description/disabled); both alias color/foreground/disabled"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "a11y-pattern-unclear",
+      "where": "a11y.keyboard",
+      "question": "The block says Enter toggles a switch (APG allows it). A native checkbox does not toggle on Enter, so ds-switch handles Enter itself and cancels it (no form submit from the switch). In a form, Enter on a native control submits. Built: Enter toggles and never submits from the switch. Right?",
+      "options": [
+        "as built",
+        "Enter does nothing, as a native checkbox",
+        "Enter toggles and the form also submits"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Small",
+      "kind": "size",
+      "args": {
+        "size": "sm",
+        "label": "Dark mode"
+      }
+    },
+    {
+      "name": "Medium",
+      "kind": "size",
+      "args": {
+        "size": "md",
+        "label": "Dark mode"
+      }
+    },
+    {
+      "name": "On",
+      "kind": "state",
+      "args": {
+        "checked": true
+      }
+    },
+    {
+      "name": "Hover",
+      "kind": "state",
+      "args": {
+        "forceState": "hover"
+      }
+    },
+    {
+      "name": "Focus",
+      "kind": "state",
+      "args": {
+        "forceState": "focus"
+      }
+    },
+    {
+      "name": "Disabled",
+      "kind": "state",
+      "args": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "With Description",
+      "kind": "variant",
+      "args": {
+        "description": "Applies to this device only."
+      }
+    },
+    {
+      "name": "Label Start",
+      "kind": "variant",
+      "args": {
+        "labelPosition": "start"
+      }
+    },
+    {
+      "name": "Hidden Label",
+      "kind": "variant",
+      "args": {
+        "hideLabel": true
+      }
+    },
+    {
+      "name": "Long Label",
+      "kind": "responsive"
+    },
+    {
+      "name": "Settings List",
+      "kind": "composition"
+    },
+    {
+      "name": "In A Form",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "switch-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the track fill, the thumb and the label and description colours equal `switch/<property>/<state>` for that state, and the rules follow the precedence in source order"
+    },
+    {
+      "section": "building",
+      "id": "switch-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "the track is `switch/track/width-md` by `switch/track/height-md` (40 by 24) or the `-sm` pair (32 by 20), round (`radius/full`), the thumb is `switch/thumb/size-md` (20) or `size-sm` (16) inset by `switch/thumb/inset` (2), and the gap to the text is `spacing/inline/md` (12)"
+    },
+    {
+      "section": "building",
+      "id": "switch-bld-3",
+      "source": "typography",
+      "hint": "the label is `typography/body/md` (`body/sm` at sm) and the description is `typography/body/sm`"
+    },
+    {
+      "section": "building",
+      "id": "switch-bld-4",
+      "source": "behavior · props",
+      "hint": "the label wraps beside the track, which keeps its size and stays on the first line"
+    },
+    {
+      "section": "building",
+      "id": "switch-bld-5",
+      "source": "props",
+      "hint": "`size` is `md`, it is off, not disabled, `label-position` is `end`, `value` is \"on\", and the native control is a checkbox with `role=\"switch\"` inside the label, with no role or aria attribute on the host"
+    },
+    {
+      "section": "building",
+      "id": "switch-bld-6",
+      "source": "behavior[3] · props[label-position]",
+      "hint": "the label comes first and the switch sits at the far end, and the row fills its container"
+    },
+    {
+      "section": "interaction",
+      "id": "switch-int-1",
+      "source": "behavior[0] · a11y.keyboard",
+      "hint": "it toggles and `ds-change` fires once with `{ checked }`; the whole row is the hit area"
+    },
+    {
+      "section": "interaction",
+      "id": "switch-int-2",
+      "source": "a11y.keyboard",
+      "hint": "each toggles it once and fires `ds-change`; Enter never submits a form from the switch"
+    },
+    {
+      "section": "interaction",
+      "id": "switch-int-3",
+      "source": "events[0]",
+      "hint": "`ds-change` carries `{ checked }`, bubbles and is composed, and the native `change` does not leave the shadow root"
+    },
+    {
+      "section": "interaction",
+      "id": "switch-int-4",
+      "source": "props[disabled] · stateModel.precedence[0]",
+      "hint": "it keeps `aria-disabled=\"true\"` (not the native attribute), can still be focused, does not toggle and fires no event (R8)"
+    },
+    {
+      "section": "interaction",
+      "id": "switch-int-5",
+      "source": "props[name,value]",
+      "hint": "an on switch submits name=value, an off or disabled one submits nothing, and a reset goes back to the attributes as written"
+    },
+    {
+      "section": "interaction",
+      "id": "switch-int-6",
+      "source": "props[hide-label]",
+      "hint": "the visible label is removed, and one console warning says an `aria-label` is needed when there is none"
+    },
+    {
+      "section": "interaction",
+      "id": "switch-int-7",
+      "source": "props[description] · slots",
+      "hint": "it is wired as the native input's accessible description, and the accessible name is the label alone"
+    },
+    {
+      "section": "interaction",
+      "id": "switch-int-8",
+      "source": "events[0] · props[checked]",
+      "hint": "the thumb and the track follow, the form value follows, and no `ds-change` is fired"
+    },
+    {
+      "section": "transition",
+      "id": "switch-trn-1",
+      "source": "motion · a11y.reducedMotion",
+      "hint": "the thumb moves and the track colour changes over `duration/fast` with `easing/standard`, and instantly under reduced motion; nothing else moves"
+    },
+    {
+      "section": "transition",
+      "id": "switch-trn-2",
+      "source": "behavior[2]",
+      "hint": "off is at the right end of the track and on at the left"
+    },
+    {
+      "section": "responsive",
+      "id": "switch-rsp-1",
+      "source": "a11y.targetSize",
+      "hint": "below 1280 px the row is at least `size/touch/target` tall through a transparent extender; at 1280 px and above there is none; a label-less switch keeps its 40 by 24 (32 by 20) track"
+    },
+    {
+      "section": "responsive",
+      "id": "switch-rsp-2",
+      "source": "behavior · SC 1.4.10",
+      "hint": "the label wraps, nothing overflows, and the page does not scroll sideways"
+    },
+    {
+      "section": "accessibility",
+      "id": "switch-a11y-1",
+      "source": "a11y.role · a11y.accessibleName",
+      "hint": "there is one focusable `switch` named by the label (or `aria-label` when hidden) with its on/off state, and no ARIA on the host"
+    },
+    {
+      "section": "accessibility",
+      "id": "switch-a11y-2",
+      "source": "a11y.focus",
+      "hint": "a double ring of `size/border/focus` in `color/action/primary/focus` is drawn around the track only, and not on a mouse click"
+    },
+    {
+      "section": "accessibility",
+      "id": "switch-a11y-3",
+      "source": "tokens · SC 1.4.11",
+      "hint": "the off track `switch/track/off` (an alias of `color/border/default`) is at least 3:1 against the page in both modes, and the thumb is at least 3:1 against the track"
+    },
+    {
+      "section": "accessibility",
+      "id": "switch-a11y-4",
+      "source": "a11y.targetSize · SC 2.5.8",
+      "hint": "the track is 40 by 24 (32 by 20), above the 24 by 24 minimum except the sm track's height (20), which keeps the spacing exception of SC 2.5.8"
+    },
+    {
+      "section": "accessibility",
+      "id": "switch-a11y-5",
+      "source": "a11y",
+      "hint": "there are no violations"
+    },
+    {
+      "section": "content",
+      "id": "switch-cnt-1",
+      "source": "content.note",
+      "hint": "it names the setting, not the action or the state (\"Dark mode\", not \"Turn on dark mode\" or \"Dark mode: off\"), with no On/Off text in or beside the track"
+    },
+    {
+      "section": "composition",
+      "id": "switch-cmp-1",
+      "source": "behavior[3]",
+      "hint": "each row fills the list width with the label first and the switch at the far end, and the switches line up on one vertical edge"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as SwitchStories from './switch.stories';
+import '@ds/docs-kit';
+
+<Meta of={SwitchStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Switch">
+  <p>
+    A setting that applies at once: a native <code>&lt;input type="checkbox" role="switch"&gt;</code> under a drawn track and thumb,
+    inside a <code>&lt;label&gt;</code> whose whole row is the hit area. Off and on, hover, focus and disabled, a label at the end
+    or the start of the row, and an optional description. There is no error state: a switch applies immediately, so there is
+    nothing to validate.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 333:4257</span>
+  <span slot="meta">2 sizes · 2 values · 4 states · 2 label positions</span>
+</ds-doc-hero>
+
+<Canvas of={SwitchStories.Playground} />
+<Controls of={SwitchStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-switch name="dark" label="Dark mode" description="Applies to this device only."></ds-switch>
+<ds-switch label-position="start" label="Email notifications"></ds-switch>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Switch } from '@ds/react';
+
+<Switch label="Dark mode" checked={dark} onDsChange={(e) => setDark(e.detail.checked)} />;
+```
+
+  </ds-doc-code>
+  The label is the <code>label</code> attribute, or the text you slot; the description is the <code>description</code> attribute or
+  the <code>description</code> slot. The track is drawn over a visually hidden native checkbox, so a click on the track <em>or</em>
+  the label toggles it, and the browser's own focus, form submission and reset apply. <strong>Space and Enter both toggle it</strong>
+  (APG allows Enter, and people expect it); Enter never submits a form from the switch. It emits <code>ds-change</code> (React:
+  <code>onDsChange</code>) when the user toggles it, with <code>{'{ checked }'}</code>; it bubbles and is composed. Setting
+  <code>checked</code> from code changes what is shown and submitted and fires no event. It is form-associated: an on switch submits
+  <code>name=value</code> (<code>value</code> defaults to <code>on</code>), an off or disabled one submits nothing, and a reset goes
+  back to the attributes as written.
+</ds-doc-section>
+
+<ds-doc-section id="applies-at-once" heading="It applies at once">
+  A switch has no pending state and no Save: apply the setting in the <code>ds-change</code> handler. If the change can fail, put the
+  switch back and say why. When a choice needs validating or is submitted with a form, use a <strong>Checkbox</strong> instead.
+</ds-doc-section>
+
+<ds-doc-section id="sizes" heading="Sizes">
+  <code>md</code> (default) draws a 40 by 24 track with a 20 thumb and <code>typography/body/md</code>; <code>sm</code> draws a 32 by 20
+  track with a 16 thumb and <code>typography/body/sm</code>. The thumb sits <code>switch/thumb/inset</code> (2) inside the track. The
+  track is as tall as the label line, so it sits on line one when the label wraps.
+</ds-doc-section>
+
+<Story of={SwitchStories.Small} />
+<Story of={SwitchStories.Medium} />
+
+<ds-doc-section id="states" heading="States and motion">
+  Off and on, each in default, hover, focus and disabled. <strong>Disabled</strong> renders <code>aria-disabled</code> and not the
+  native attribute, so the switch keeps keyboard focus and can be found by a screen reader (R8); activation is ignored and no event
+  fires. The thumb slides along the track's inline axis and the track colour changes over <code>duration/fast</code> with
+  <code>easing/standard</code>, and both are instant under <em>prefers-reduced-motion</em> (SC 2.3.3). In right-to-left the thumb is
+  mirrored: off is at the right end of the track and on at the left.
+</ds-doc-section>
+
+<Story of={SwitchStories.On} />
+<Story of={SwitchStories.Disabled} />
+
+<ds-doc-section id="labels" heading="Label position, description and hidden label">
+  <code>label-position="start"</code> makes a settings row: the label first, the switch at the far end, the row as wide as its
+  container, so a list of them lines up on one edge. A description adds detail under the label and is wired as the control's
+  accessible description. <code>hide-label</code> removes the visible label for a place where context names the control; it needs an
+  <code>aria-label</code> (the component warns once in the console when there is none), and the track alone is the target (40 by 24).
+  Below 1280 px a transparent extender makes the row at least 44 tall, like Checkbox and Button.
+</ds-doc-section>
+
+<Story of={SwitchStories.WithDescription} />
+<Story of={SwitchStories.LabelStart} />
+<Story of={SwitchStories.HiddenLabel} />
+<Story of={SwitchStories.LongLabel} />
+<Story of={SwitchStories.SettingsList} />
+<Story of={SwitchStories.InAForm} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  A native checkbox with <code>role="switch"</code> (APG <em>Switch</em>): named by its label (or by <code>aria-label</code> when the
+  label is hidden), described by its description, and announced as on or off. Tab focuses it; Space and Enter toggle it. Keyboard focus
+  draws a double ring around the track only (<code>size/border/focus</code> in <code>color/action/primary/focus</code>, offset by a
+  background gap; SC 2.4.7). The off track is <code>color/border/default</code> (≥ 3:1 against the page) so the off state stays visible
+  (SC 1.4.11), and the thumb is ≥ 3:1 against both tracks. In forced colours the track is outlined with a ButtonText thumb when off, and
+  Highlight with a HighlightText thumb when on. The host never carries a role or an ARIA attribute of its own.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  The label names the setting, not the action or the state: <em>Dark mode</em>, not <em>Turn on dark mode</em> or <em>Dark mode:
+  off</em>. Do not add On/Off text inside or beside the track; the role already announces it.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>use it for a setting that takes effect immediately, such as dark mode or notifications</li>
+      <li>use <code>label-position="start"</code> for a list of settings, so the switches line up</li>
+      <li>write the label as the name of the setting</li>
+    </ul>
+    <ul slot="dont">
+      <li>use it for a choice that is submitted with a form and validated — that is a Checkbox</li>
+      <li>use it for one choice among several — that is a Radio</li>
+      <li>add On/Off text, or put the state in the label</li>
+      <li>hide the label without giving the control an <code>aria-label</code></li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+<Story of={SwitchStories.Overview} />
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).

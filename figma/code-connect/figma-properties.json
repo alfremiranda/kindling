@@ -88,6 +88,19 @@
         { "name": "Checked", "figmaKey": "Checked", "type": "VARIANT", "default": "false", "options": ["false", "true"] },
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled", "Error"] }
       ]
+    },
+    "Switch": {
+      "node": "333:4257",
+      "properties": [
+        { "name": "Label", "figmaKey": "Label#333:0", "type": "TEXT", "default": "Dark mode" },
+        { "name": "Show label", "figmaKey": "Show label#333:33", "type": "BOOLEAN", "default": true },
+        { "name": "Description", "figmaKey": "Description#333:66", "type": "BOOLEAN", "default": false },
+        { "name": "Description text", "figmaKey": "Description text#333:99", "type": "TEXT", "default": "Applies to this device only." },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] },
+        { "name": "Checked", "figmaKey": "Checked", "type": "VARIANT", "default": "false", "options": ["false", "true"] },
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled"] },
+        { "name": "Label position", "figmaKey": "Label position", "type": "VARIANT", "default": "End", "options": ["End", "Start"] }
+      ]
     }
   }
 }

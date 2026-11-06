@@ -11,3 +11,4 @@ export { Input } from './Input/Input.js';
 export { Textarea } from './Textarea/Textarea.js';
 export { Checkbox } from './Checkbox/Checkbox.js';
 export { Radio } from './Radio/Radio.js';
+export { Switch } from './Switch/Switch.js';

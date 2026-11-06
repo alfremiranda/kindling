@@ -1,11 +1,11 @@
 ---
 component: radio
 specVersion: 0.2.0
-run: "2026-11-06T17:20:00Z"
+run: "2026-11-06T18:10:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 71/71
+  tests: 271/271
   axe: 0
   contrast: pass
   tokens: pass
@@ -97,30 +97,27 @@ artifacts:
   - packages/core/src/radio/artifacts/run2-targets.txt
   - packages/core/src/radio/artifacts/run2-setsize.txt
   - packages/core/src/radio/artifacts/ax-tree-and-focus-all-stories-run1.json
+  - packages/core/src/radio/artifacts/run3-battery-radio.txt
+  - packages/core/src/radio/artifacts/run3-battery-field.txt
+  - packages/core/src/radio/artifacts/run3-battery-checkbox.txt
+  - packages/core/src/radio/artifacts/run3-story-runtime.txt
+  - packages/core/src/radio/artifacts/run3-unit-tests.txt
+  - packages/core/src/radio/artifacts/run3-typecheck.txt
+  - packages/core/src/radio/artifacts/run3-restore-variants.txt
+  - packages/core/src/radio/artifacts/run3-restore-new-cases.txt
+  - packages/core/src/radio/artifacts/run3-aria-attributes.txt
+  - packages/core/src/radio/artifacts/run3-aria-attributes-remove.txt
+  - packages/core/src/radio/artifacts/run3-field-probe-and-role.txt
+  - packages/core/src/radio/artifacts/run3-field-radio8.txt
+  - packages/core/src/radio/artifacts/run3-native-compare-keys.txt
+  - packages/core/src/radio/artifacts/run3-native-compare-forms.txt
+  - packages/core/src/radio/artifacts/ax-tree-and-focus-all-stories-run2.json
+  - packages/core/src/radio/artifacts/ax-tree-and-focus-all-stories-run3.json
+  - packages/core/src/radio/artifacts/qa-scripts/restore-variants-run3.mjs
+  - packages/core/src/radio/artifacts/qa-scripts/aria-attributes.mjs
+  - packages/core/src/radio/artifacts/qa-scripts/aria-attributes-remove.mjs
+  - packages/core/src/radio/artifacts/qa-scripts/field-probe-and-role.mjs
 findings:
-  - id: radio-qa-3
-    type: bug
-    severity: minor
-    category: ux
-    source: "judgement · native baseline (form state restore on Back and reload) · AC radio-int-7 (a form control keeps what the user chose)"
-    where: { story: In A Form, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "Run 2: half fixed, the failure moved. Real Back navigation on a no-store page (artifacts/run2-restore-variants.txt): picking c now restores whichever radio the markup pre-checked (a, b or c: restored, as native). But picking a when b or c was pre-checked in the markup is lost: `ds pick=a middle pre-checked (b) initial=010 picked=100 afterBack=010 NOT RESTORED` and `ds pick=a last pre-checked (c) initial=001 picked=100 afterBack=001 NOT RESTORED`. Run 1 restored both of those, so this is a regression from the fix. Likely cause (not confirmed): the browser calls formStateRestoreCallback on a as soon as a is upgraded, before the later pre-checked radio has connected; that radio's new connectedCallback (`if (this.checked) for (const r of this.members) ...`, ds-radio.ts:395) then clears a, the restored one. native: all eight variants restore."
-    expected: "The restored choice wins over the markup default for every pre-checked variant, as native radios do."
-    repro: "node packages/core/src/radio/artifacts/qa-scripts/restore-variants.mjs"
-    fix: "Make the restore authoritative regardless of connection order: for example mark the set (or the radio) as restored in formStateRestoreCallback and have a later connecting radio skip the clearing when its set already has a restored radio, or apply the restore after all members are connected (await updateComplete / a microtask in formStateRestoreCallback). Add a vitest case that restores a, then connects a radio that is checked in the markup."
-    ac: []
-    proposedAc: "radio-int-11: after a history restore the radio the user chose is checked, whichever radio the markup pre-checked."
-  - id: radio-qa-4
-    type: bug
-    severity: minor
-    category: ac
-    source: "AC radio-int-3 (exactly one is checked per set) · native baseline"
-    where: { story: In A Group, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "Run 2: the markup-order half is fixed (F9: two checked attributes, native and ds both keep c, submit g=c). Still open: F13, a checked radio whose name changes at runtime into a set that already has a checked radio: native [001] g=c (the joining one wins); ds [101] g=a&g=c, two checked and two values submitted (artifacts/run2-native-compare-forms.txt F13). Also F9 after reset: native stays on c, ds returns to a (both a and c had `checked` in the markup; ds resets each to its own default)."
-    expected: "One checked per set at all times (AC radio-int-3), the radio that arrives last wins."
-    repro: "node packages/core/src/radio/artifacts/qa-scripts/native-compare-forms.mjs (F9, F13)."
-    fix: "In updated(), when `name` changed and the radio is checked, clear the others in its new set (willUpdate only reacts to `checked`). The F9 reset difference needs no action unless two defaults in one set are meant to be supported."
-    ac: [radio-int-3]
   - id: radio-qa-7
     type: improvement
     category: ux
@@ -187,7 +184,52 @@ findings:
     observed: "With forced-colors: active an invalid unchecked radio is drawn exactly like a valid unchecked one (border rgb(0, 0, 0) in both, artifacts/run2-forced-colors.txt and forced-colors-closeup-active.png). The error is then carried by aria-invalid and the ds-field message (icon plus text), not by the circle. The builder recorded this on purpose (radio-log-3)."
     expected: "judgement: acceptable while the message is present, since the message is text; a bare ds-radio with invalid and no field message has no visible error in High Contrast."
     fix: "Optional: a second visual step for invalid in forced colours (for example a dashed or 2px border in the system colour, which forced colours keeps), or note in radio.mdx that error text must accompany invalid."
+  - id: radio-qa-16
+    type: bug
+    severity: minor
+    category: a11y
+    source: "SC 4.1.2 Name, Role, Value · native baseline (removing aria-label removes the name) · radio-log-6 (aria-label, aria-description and aria-required are taken off the host once mirrored)"
+    where: { story: Playground, file: "packages/core/src/radio/ds-radio.ts" }
+    observed: "Removing an aria-label (or aria-description) that was given as an attribute no longer removes it. Once mirrored the attribute is stripped from the host, so a later removeAttribute('aria-label') finds nothing to remove and fires no callback: the stale name stays on the inner input. Real tree, artifacts/run3-aria-attributes.txt case 3 and run3-aria-attributes-remove.txt: setAttribute Spoken, then removeAttribute -> `hostAttr=null prop=Spoken inner=Spoken`, and the radio keeps announcing 'Spoken' instead of its visible label 'Visible'. removeAttribute called twice: same. What does clear it: setAttribute('aria-label','') (inner null) or the property `ariaLabel = null`. This is the path of React (aria-label={undefined} -> removeAttribute), Lit `ifDefined`, and plain code. The set (parse time, setAttribute after mount, a second setAttribute, inside a ds-field group) all pass: one focusable named radio, no named generic node above it."
+    expected: "A removed attribute removes the label, as on a native element; the accessible name falls back to the visible label."
+    repro: "node packages/core/src/radio/artifacts/qa-scripts/aria-attributes-remove.mjs"
+    fix: "Override removeAttribute(name) in ds-radio: for aria-label, aria-description and aria-required clear the matching property (this.ariaLabel = null) and still call super. Add a vitest case: set, remove, assert the inner input has no aria-label. Ask the Switch and Checkbox owners to check the same (same code)."
+    ac: []
 ---
+
+# Radio — QA run 3 (change)
+
+Run `2026-11-06T18:10:00Z`, trigger `change`, against the uncommitted tree on top of `e1a0334` (radio-log-5 and -6, field-log-22). Independent of the builder; no component, story, test, spec or token file was touched. Chromium headless (Playwright). The existing `storybook-static` (index.json 12:56, newer than ds-radio.ts 12:55 and ds-field.ts 12:21; the built chunk contains the strip and the `on`/`off` state) was served on QA's own port 6103 and stopped at the end. The root `bun run test`, `@ds/storybook test` and a Storybook rebuild were not run, by rule (unit tests: vitest in `packages/core` for radio, field and checkbox only). **VoiceOver was not run; nothing spoke aloud and the screen was not taken.**
+
+**Verdict: pass-with-improvements.** `radio-qa-3` and `radio-qa-4` are fixed and closed. Both Switch-found fixes work for the cases the builder tested. New: `radio-qa-16` (minor bug): removing an aria attribute that the strip has already taken off the host does not remove the label. Open as before: `-7` to `-9`, `-11` to `-15`.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass.** Typecheck 14/14 (turbo `--force`). Radio, Field, Checkbox unit tests 271/271 (3 files). Spec, AC front-matter, radio-log-1..6 and this file validate (`validate-schemas.mjs`). Figma drift: not re-read (no Figma change in this run). |
+| 2 Tree and behaviour | **pass.** Battery Radio 79/79, Field 61/61, Checkbox 79/79; story runtime 145 entries, 0 failures; axe 0 on the 13 Radio stories, both modes (in the battery). Tree sweep of 13 Radio stories plus Field Group from the root down: identical to run 2 line by line (`ax-tree-and-focus-all-stories-run3.json` against `-run2.json`); the same two flagged lines as in run 2 (the Checkbox group story and the form story count buttons and checkboxes, as in run 1). Keys against native: 20 SAME, 3 DIFF (S2, S7, S8, all `-8`), identical to run 2. |
+| 3 Visual | **not re-run.** No style or markup change; run 1 matrix and the run 2 forced-colours close-up stand. |
+| 4 Screen reader | **not run (parked, ruling A4).** |
+| 5 Live site | **not run (not deployed).** |
+
+**Fix 1: aria attributes not mirrored twice (switch-qa-1).** `run3-aria-attributes.txt`, real AX tree from the root, `ax-tree.mjs` problems list empty in every case:
+1. Parse time `aria-label="Spoken A" aria-description="Described A" aria-required="true"`: tree `radio|Spoken A|Described A|focusable=true` then `radio|Visible B`; host attributes all null; inner input has all three; the host property reads `Spoken A`.
+2. `setAttribute` after mount, and a second `setAttribute` with a new value: `Spoken late|Late description`, then `Spoken changed|Late description`. The order-independent strip catches the second set (the callback of the removal is ignored by name, not by count).
+3. Inside `<ds-field group required>`: `radiogroup|Delivery|Pick one`, `radio|Spoken A|Described A`, `radio|Visible B`; no extra named node.
+4. The `ariaLabel` property still names it once.
+5. **Removed: fails, see `radio-qa-16`.**
+
+**Fix 2: Back keeps an unchecked radio unchecked (switch-qa-3).** Real Back navigation, no-store page, native as the baseline.
+- `restore-variants.mjs` (all eight cases, picking c and picking a, each with none, first, middle or last pre-checked): native 8 restored, ds 8 restored (`run3-restore-variants.txt`). Run 2 failed two of them (pick a with b or c pre-checked); now `afterBack=100` in both. `radio-qa-3` is closed.
+- New cases (`restore-variants-run3.mjs`, `run3-restore-new-cases.txt`), all SAME as native: a set with none checked, nothing touched, stays `00000`; **pre-checked a, script unchecks it (none checked), Back: stays `00000`** (the case the 'off' state exists for); none pre-checked, user picks b, script unchecks b, Back: `00000`; two sets, user picks c and y, Back: `g=c&h=y`; pre-checked a, user picks b, reload: both return to a (native also, a reload does not keep the pick); pick b, Back, pick c, Back again: `g=c`.
+- `radio-qa-4`: native-compare F13 (rename a checked radio into a set that has one) is now SAME as native (`[001] g=c`). Forms: 19 SAME, 9 DIFF, all known (F1, F9 reset, F19, F21, F22, F23, F24, F25 and timing F28).
+
+**Field items (field-qa-37, -39), confirmed from the Radio side.**
+- `-37`: with a detached named probe, Chromium's text and the carried Error are the same string; to prove it is the browser's text and not the English fallback I replaced the engine's message for named required radios before the page ran, and the Error line read that text (`run3-field-probe-and-role.txt`: `Delivery* Seleccione una de estas opciones (stub)`). Fixed.
+- `-39`: a required group of two checkboxes starts `role=null`; appending a ds-radio gives `role=radiogroup aria-required=true` after 500 ms with no manual update; removing it returns to `role=null aria-required=null`. Fixed, both modes. Field's own `radio8.mjs` against my port: 124 pass, 2 fail; both failures are the script's check that a nameless Chromium probe returns text, which is exactly the behaviour field-log-22 stopped depending on (the check is stale, not the component).
+
+**Not checked.** VoiceOver, NVDA, Firefox, Safari, position in set (`-14`), the live site, a fresh Figma read, the React wrapper at runtime (`radio-qa-16` is expected there but not run), 400 % zoom, text spacing, touch. The visual matrix was not re-shot.
+
+**For the designer.** Nothing new to decide. Pending from before: `-7`, `-8`, `-12`, `-13`, accept the visual matrix, and whether `-15` needs a second step for invalid in High Contrast.
 
 # Radio — QA run 2 (change)
 
