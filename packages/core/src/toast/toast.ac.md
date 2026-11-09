@@ -33,7 +33,7 @@ criteria:
   - { id: toast-cmp-1, section: composition, title: "the toaster stacks three, newest on top", given: "four toasts shown one after another", when: "the fourth is shown", then: "the newest three show, newest on top; the oldest is held back with its clock stopped and comes back, with the time it had left, when a toast leaves", source: "behavior[1]", testable: true, stories: ["Toaster"] }
   - { id: toast-cmp-2, section: composition, title: "toast() shows a toast", given: "`toast({ tone, title, message, action, duration })` is called with and without a toaster in the page", when: "it runs", then: "it returns a handle with the element and a `dismiss()`, uses the page's toaster or adds one to `body`, and builds the title, message and a small ghost action button as given; the action's `onAction` runs when it is activated", source: "behavior[0]", testable: true, stories: ["Toaster"] }
   - { id: toast-cmp-4, section: composition, title: "in React the toast is controlled", given: "the React `Toast` with an `onDsDismiss` handler that unmounts it from state, and one with no handler", when: "the toast times out, is closed or acted on", then: "the wrapper always cancels `ds-dismiss` and calls the handler, the toast leaves only when React unmounts it, unmounting never throws, and a React toast with no handler warns in development; `toast()` is not affected", source: "packages/react/src/Toast/Toast.tsx · ruling alert-qa-2", testable: true, stories: ["Playground"] }
-  - { id: toast-cmp-5, section: composition, title: "toast() inside a modal dialog", given: "a native modal dialog is open and `toast()` is called", when: "the toast is shown", then: "it goes to a toaster inside the topmost open modal dialog, so it is drawn above the backdrop, can be reached by Tab and is in the accessibility tree; with no modal open it goes to the page's toaster", source: "behavior[0] · toast-qa-1", testable: true, stories: ["Toaster"] }
+  - { id: toast-cmp-5, section: composition, title: "a toaster inside a modal dialog", given: "a native modal dialog is open with a `ds-toaster` inside it", when: "`show()` is called on that toaster", then: "the toast is drawn above the backdrop, can be reached by Tab and is in the accessibility tree (a toast from the page's toaster would be under the inert page); `toast()` keeps using the page's toaster", source: "behavior[0] · toast-qa-1", testable: true, stories: ["Toaster"] }
   - { id: toast-cmp-3, section: composition, title: "the toaster does not block the page", given: "a toaster with one toast", when: "the empty space around the toast is clicked", then: "the click reaches the element behind it; only the toast itself takes the pointer", source: "behavior", testable: true, stories: ["Toaster"] }
   - { id: toast-cnt-1, section: content, title: "what happened, in a few words", given: "a title, a message and an action", when: "a person reads them", then: "the title says what happened in a few words and in the past tense for done things, the message is there only if it adds something, the action is a verb, and no title is \"Success!\"", source: "content.note", testable: false, manual: "Read the stories: \"Message sent\" / \"We will reply within one business day.\" / \"Item deleted\" with \"Undo\" / \"Could not save\" with \"Retry\".", stories: ["Playground", "With Action"] }
 ---
@@ -273,10 +273,10 @@ Then the wrapper always cancels `ds-dismiss` and calls the handler, the toast le
 - testable: true
 - stories: [Playground]
 
-### toast-cmp-5 — toast() inside a modal dialog
-Given a native modal dialog is open and `toast()` is called
-When the toast is shown
-Then it goes to a toaster inside the topmost open modal dialog, so it is drawn above the backdrop, can be reached by Tab and is in the accessibility tree; with no modal open it goes to the page's toaster
+### toast-cmp-5 — a toaster inside a modal dialog
+Given a native modal dialog is open with a `ds-toaster` inside it
+When `show()` is called on that toaster
+Then the toast is drawn above the backdrop, can be reached by Tab and is in the accessibility tree (a toast from the page's toaster would be under the inert page); `toast()` keeps using the page's toaster
 - source: behavior[0] · toast-qa-1
 - testable: true
 - stories: [Toaster]

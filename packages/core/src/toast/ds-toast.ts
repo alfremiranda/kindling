@@ -286,7 +286,8 @@ export class DsToast extends LitElement {
 
   /** The time this toast stays: `duration`, or 8 s instead of the default 5 s when there is an action. 0 or less never leaves. */
   get effectiveDuration(): number {
-    const d = Number.isNaN(this.duration) ? TOAST_DURATION : this.duration;
+    // undefined (React duration={undefined}) and NaN are "not given": the default (toast-qa-20)
+    const d = typeof this.duration !== 'number' || Number.isNaN(this.duration) ? TOAST_DURATION : this.duration;
     // setTimeout overflows above 2^31 - 1 ms and fires at once: a longer wait, or Infinity, is as good as never (toast-qa-5).
     const wanted = this.hasAction && d === TOAST_DURATION ? TOAST_DURATION_WITH_ACTION : d;
     return wanted > MAX_TIMER ? 0 : wanted;

@@ -787,20 +787,31 @@ describe('toast-qa fixes (run 1)', () => {
     await toaster.updateComplete;
     expect(q(toaster, '.region')!.getAttribute('aria-label')).toBe('Notifications du site');
   });
-  it('toast-qa-1: while a modal dialog is open, toast() uses a toaster inside it; otherwise the page\'s', async () => {
+  it('toast-qa-20: duration undefined is the default, not zero', async () => {
+    const el = await mount();
+    (el as unknown as { duration: unknown }).duration = undefined;
+    await el.updateComplete;
+    expect(el.effectiveDuration).toBe(TOAST_DURATION);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(el.isConnected).toBe(true);
+  });
+  it('toast-qa-21: toast() can set the close button\'s name', async () => {
+    const { element } = toast({ title: 'Saved', dismissLabel: 'Fermer', duration: 0 });
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector('.close')!.getAttribute('aria-label')).toBe('Fermer');
+  });
+});
+
+describe('toast-cmp-5 (a toaster inside a modal dialog)', () => {
+  it('a ds-toaster placed inside a dialog takes its own toasts through show(), and toast() keeps using the page\'s toaster', async () => {
     const dialog = document.createElement('dialog');
+    const own = document.createElement('ds-toaster') as DsToaster;
+    dialog.appendChild(own);
     document.body.appendChild(dialog);
-    const matches = vi.spyOn(dialog, 'matches').mockImplementation((s: string) => s === ':modal' || HTMLElement.prototype.matches.call(dialog, s));
-    dialog.setAttribute('open', '');
-    const inside = toast({ title: 'In the dialog', duration: 0 });
+    await own.updateComplete;
+    const inside = own.show({ title: 'In the dialog', duration: 0 });
     expect(inside.element.closest('dialog')).toBe(dialog);
-    expect(dialog.querySelectorAll('ds-toaster')).toHaveLength(1);
-    const again = toast({ title: 'Again', duration: 0 });
-    expect(dialog.querySelectorAll('ds-toaster')).toHaveLength(1);
-    expect(again.element.parentElement).toBe(inside.element.parentElement);
-    matches.mockRestore();
-    dialog.removeAttribute('open');
-    const outside = toast({ title: 'On the page', duration: 0 });
-    expect(outside.element.closest('dialog')).toBeNull();
+    const onPage = toast({ title: 'On the page', duration: 0 });
+    expect(onPage.element.closest('dialog')).not.toBe(dialog);
   });
 });

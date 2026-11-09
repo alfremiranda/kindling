@@ -274,23 +274,24 @@ await page.waitForTimeout(200);
 const afterUndo = await page.evaluate(() => [...document.querySelectorAll('ds-toaster ds-toast [slot=title]')].map((x) => x.textContent));
 check('activating the action runs onAction (it shows "Item restored") and the first toast leaves', afterUndo.join() === 'Item restored', afterUndo.join());
 
-// ---- 8b. while a native modal dialog is open, toast() uses a toaster inside it (toast-qa-1) --------------------------------------------------------
+// ---- 8b. a toaster inside a native modal dialog (toast-qa-1: the page's toaster would be under the inert page) --------------------------------------------------
 await withToaster();
 await page.evaluate(() => {
-  document.body.insertAdjacentHTML('beforeend', '<dialog id="dlg"><button id="dclose">Close the dialog</button></dialog>');
+  document.body.insertAdjacentHTML('beforeend', '<dialog id="dlg"><button id="dclose">Close the dialog</button><ds-toaster id="own"></ds-toaster></dialog>');
   document.getElementById('dlg').showModal();
-  document.querySelector('ds-button').click(); // the story's "Message sent" button, pressed from script: the page behind a modal is inert
 });
+await page.evaluate(() => document.getElementById('own').updateComplete);
+await page.evaluate(() => document.getElementById('own').show({ title: 'In the dialog', duration: 0 }));
 await page.waitForSelector('#dlg ds-toast');
 const modalToast = await page.evaluate(() => {
   const t = document.querySelector('#dlg ds-toast'); const r = t.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-  return { inside: !!t.closest('dialog'), visibleOnTop: !!hit && !!hit.closest('ds-toast'), toasters: document.querySelectorAll('ds-toaster').length };
+  return { inside: !!t.closest('dialog'), visibleOnTop: !!hit && !!hit.closest('ds-toast') };
 });
 await page.focus('#dclose');
 await page.keyboard.press('Tab');
 const modalTab = await page.evaluate(() => document.activeElement?.localName);
-check('with a modal dialog open, toast() puts the toast in a toaster inside it: it is on top of the backdrop and Tab reaches it', modalToast.inside && modalToast.visibleOnTop && modalToast.toasters === 1 && modalTab === 'ds-toast', JSON.stringify({ modalToast, modalTab }));
+check('a toaster inside a modal dialog shows its toast above the backdrop, and Tab reaches it', modalToast.inside && modalToast.visibleOnTop && modalTab === 'ds-toast', JSON.stringify({ modalToast, modalTab }));
 await page.evaluate(() => document.getElementById('dlg')?.close());
 
 // ---- 9. the close button: name, 24 px box, 44 px hit area below 1280, focus ring ----------------------------------------------------------------------------

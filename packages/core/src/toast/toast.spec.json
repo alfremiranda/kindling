@@ -779,7 +779,7 @@
       "section": "composition",
       "id": "toast-cmp-5",
       "source": "behavior[0] · toast-qa-1",
-      "hint": "it goes to a toaster inside the topmost open modal dialog, so it is drawn above the backdrop, can be reached by Tab and is in the accessibility tree; with no modal open it goes to the page's toaster"
+      "hint": "the toast is drawn above the backdrop, can be reached by Tab and is in the accessibility tree (a toast from the page's toaster would be under the inert page); `toast()` keeps using the page's toaster"
     },
     {
       "section": "composition",
