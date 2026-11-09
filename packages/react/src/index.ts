@@ -16,5 +16,6 @@ export { Badge } from './Badge/Badge.js';
 export { Alert } from './Alert/Alert.js';
 export { Card } from './Card/Card.js';
 export { Dialog } from './Dialog/Dialog.js';
+export { Tabs, Tab, TabPanel } from './Tabs/Tabs.js';
 export { Toast, Toaster, toast } from './Toast/Toast.js';
 export type { ToastOptions, ToastAction, ToastHandle } from './Toast/Toast.js';

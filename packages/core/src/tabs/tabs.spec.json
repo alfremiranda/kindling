@@ -1,0 +1,767 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Tabs",
+  "tag": "ds-tabs",
+  "className": "DsTabs",
+  "folder": "tabs",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "387:7586",
+    "frame": "391:7848",
+    "version": "0.2.0",
+    "readAt": "2026-11-09T21:59:21Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Tabs: a set of tabs that show one panel at a time, in three looks (line, pill, segmented) and two sizes. ds-tabs holds ds-tab and ds-tab-panel; it follows the WAI-ARIA tabs pattern with a roving tabindex, arrow, Home and End keys, automatic or manual activation, and a sliding underline for Line.",
+  "props": [
+    {
+      "name": "variant",
+      "figmaProperty": "Style",
+      "type": "enum",
+      "values": [
+        "line",
+        "pill",
+        "segmented"
+      ],
+      "default": "line",
+      "note": "not 'style' — that collides with the HTML attribute"
+    },
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "md"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "note": "code-only; reflects; the selected tab's value. Defaults to the first enabled tab"
+    },
+    {
+      "name": "activation",
+      "type": "enum",
+      "values": [
+        "automatic",
+        "manual"
+      ],
+      "default": "automatic",
+      "note": "manual when showing a panel is slow (fetch); then Enter/Space selects"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "note": "code-only; aria-label for the tablist when no visible heading names it"
+    },
+    {
+      "name": "full-width",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; Segmented only: the segments share the container's width equally (behavior[2] calls it full-width)"
+    }
+  ],
+  "parts": [
+    {
+      "name": "list",
+      "public": true
+    },
+    {
+      "name": "tab",
+      "public": true,
+      "reason": "on <prefix>-tab via ElementInternals.role, so aria-controls / aria-labelledby stay in the light DOM"
+    },
+    {
+      "name": "indicator",
+      "public": true,
+      "reason": "Line only"
+    },
+    {
+      "name": "panel",
+      "public": true
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "disabled"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "selected",
+        "note": "Figma Selected on the Tab set: exactly one tab is selected"
+      },
+      {
+        "name": "icon"
+      },
+      {
+        "name": "tab-4"
+      },
+      {
+        "name": "tab-5"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "line",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "387:7528"
+    },
+    {
+      "variant": "line",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "387:7557"
+    },
+    {
+      "variant": "pill",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "389:7675"
+    },
+    {
+      "variant": "pill",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "389:7710"
+    },
+    {
+      "variant": "segmented",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "389:7745"
+    },
+    {
+      "variant": "segmented",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "389:7778"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "list",
+      "role": "tablist"
+    },
+    {
+      "part": "tab",
+      "role": "tab",
+      "slot": "default"
+    },
+    {
+      "part": "indicator",
+      "role": "decoration",
+      "optional": true
+    },
+    {
+      "part": "panel",
+      "role": "tabpanel",
+      "slot": "default"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "tab",
+      "property": "foreground",
+      "path": "tabs/tab/foreground/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "foreground",
+      "path": "tabs/tab/foreground/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "foreground",
+      "path": "tabs/tab/foreground/selected",
+      "tier": "component",
+      "aliasOf": "color/foreground/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "foreground",
+      "path": "tabs/tab/foreground/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "indicator",
+      "property": "background",
+      "variant": "line",
+      "path": "tabs/indicator/selected",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "indicator",
+      "property": "background",
+      "variant": "line",
+      "path": "tabs/indicator/hover",
+      "tier": "component",
+      "aliasOf": "color/border/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "indicator",
+      "property": "background",
+      "variant": "line",
+      "path": "tabs/indicator/disabled",
+      "tier": "component",
+      "aliasOf": "color/action/primary/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "indicator",
+      "property": "height",
+      "variant": "line",
+      "path": "tabs/indicator/thickness",
+      "tier": "component",
+      "aliasOf": "size/border/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "list",
+      "property": "border",
+      "variant": "line",
+      "path": "tabs/list/border",
+      "tier": "component",
+      "aliasOf": "color/border/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "background",
+      "variant": "pill",
+      "path": "tabs/pill/background/selected",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "background",
+      "variant": "pill",
+      "path": "tabs/pill/background/hover",
+      "tier": "component",
+      "aliasOf": "color/overlay/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "background",
+      "variant": "pill",
+      "path": "tabs/pill/background/disabled",
+      "tier": "component",
+      "aliasOf": "color/action/primary/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "foreground",
+      "variant": "pill",
+      "path": "tabs/pill/foreground/selected",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "list",
+      "property": "background",
+      "variant": "segmented",
+      "path": "tabs/segmented/track",
+      "tier": "component",
+      "aliasOf": "color/background/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "background",
+      "variant": "segmented",
+      "path": "tabs/segmented/background/selected",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "background",
+      "variant": "segmented",
+      "path": "tabs/segmented/background/hover",
+      "tier": "component",
+      "aliasOf": "color/overlay/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "border",
+      "variant": "segmented",
+      "path": "tabs/segmented/border/selected",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "border",
+      "variant": "segmented",
+      "path": "color/border/muted",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "shadow",
+      "variant": "segmented",
+      "path": "elevation/1",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "padding",
+      "path": "spacing/inline/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "padding",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "gap",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "list",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "height",
+      "path": "size/component/md",
+      "tier": "semantic",
+      "aliasOf": "size/40",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "height",
+      "path": "size/component/sm",
+      "tier": "semantic",
+      "aliasOf": "size/32",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "height",
+      "path": "size/component/xs",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "icon",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "icon",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "radius",
+      "variant": "pill",
+      "path": "radius/full",
+      "tier": "semantic",
+      "aliasOf": "radius/9999",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "radius",
+      "variant": "segmented",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "list",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "border",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "border",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "font",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "tab",
+      "property": "font",
+      "path": "typography/label/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "md": "typography/label/md",
+      "sm": "typography/label/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+    "keyboard": [
+      {
+        "keys": "Left / Right Arrow",
+        "action": "previous / next enabled tab; wraps; selects it when activation=automatic. Mirrored in RTL"
+      },
+      {
+        "keys": "Home / End",
+        "action": "first / last enabled tab"
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "selects the focused tab (activation=manual)"
+      },
+      {
+        "keys": "Tab",
+        "action": "leaves the tablist for the selected panel"
+      }
+    ],
+    "focus": {
+      "model": "roving-tabindex",
+      "ring": "05 F13a inset inside the tab (3px), never clipped by the list",
+      "note": "Contrast: selected state 3:1 against neighbours in every style: Line indicator, Pill fill, Segmented border"
+    },
+    "reducedMotion": "Line indicator slides between tabs over duration/fast; reduced motion: no slide",
+    "role": "tablist > tab (aria-selected, aria-controls -> panel); tabpanel (aria-labelledby -> tab, tabindex=0 when it has no focusable content)",
+    "accessibleName": "the tab label; the tablist by `label` when no visible heading names it; a panel by its tab"
+  },
+  "events": [
+    {
+      "name": "ds-change",
+      "detail": "{ value: string }",
+      "when": "the selected tab changes by user action; not when value is set from code"
+    }
+  ],
+  "behavior": [
+    "only the selected panel is shown; others are hidden (hidden attribute)",
+    "Line / Pill overflow: horizontal scroll with scroll-snap; the selected tab scrolls into view",
+    "Segmented: 2–5 short options; never scrolls; may fill its container (equal-width segments) — code-only option full-width",
+    "never mix styles in one tablist"
+  ],
+  "content": {
+    "note": "One or two words, sentence case, nouns (\"Overview\", \"Members\"). No counts in the label — use a Badge (post-launch slot)."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "two-sets",
+      "severity": "info",
+      "detail": "Figma has Tab (atom) and Tabs (list); code has tabs, tab and tab-panel"
+    },
+    {
+      "code": "segmented-border-always",
+      "severity": "info",
+      "detail": "Figma draws the selected Segmented tab with a 1 px border (90 px against 88); code gives every Segmented tab a transparent 1 px border so the segments do not shift when the selection moves."
+    },
+    {
+      "code": "tab-atom-not-connected",
+      "severity": "info",
+      "detail": "Code Connect maps the Tabs set (387:7586). The Tab set (387:7526) is the atom ds-tab; its Selected and State variants are set by ds-tabs, not by props."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "part-visibility",
+      "where": "the sliding indicator",
+      "question": "The Figma Tab draws its own hidden indicator rectangle. Built: one indicator in the list that slides to the selected tab (the block says it slides), and a hovered tab draws a hairline of its own in tabs/indicator/hover. Right?",
+      "options": [
+        "as built",
+        "an indicator per tab, no slide"
+      ]
+    },
+    {
+      "code": "part-visibility",
+      "where": "the tab stop of a panel",
+      "question": "APG: a panel with no focusable content is a tab stop so keyboard users reach it. Built: ds-tabs sets tabindex=0 on the shown panel only when nothing inside it can take focus. Right?",
+      "options": [
+        "as built",
+        "never"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Line",
+      "kind": "variant",
+      "args": {
+        "variant": "line"
+      }
+    },
+    {
+      "name": "Pill",
+      "kind": "variant",
+      "args": {
+        "variant": "pill"
+      }
+    },
+    {
+      "name": "Segmented",
+      "kind": "variant",
+      "args": {
+        "variant": "segmented"
+      }
+    },
+    {
+      "name": "Sizes",
+      "kind": "variant"
+    },
+    {
+      "name": "With Icons",
+      "kind": "variant"
+    },
+    {
+      "name": "Disabled Tab",
+      "kind": "variant"
+    },
+    {
+      "name": "Manual Activation",
+      "kind": "composition"
+    },
+    {
+      "name": "Overflow",
+      "kind": "responsive"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "tabs-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the label colours are `tabs/tab/foreground/default`, `hover`, `selected` and `disabled`; the Line baseline is `tabs/list/border` and its indicator `tabs/indicator/selected` (`disabled` under a disabled tab, `hover` as a hairline under a hovered one); a selected Pill is `tabs/pill/background/selected` with `tabs/pill/foreground/selected` text (`disabled` fill when disabled) and a hovered one `tabs/pill/background/hover`; the Segmented track is `tabs/segmented/track`, a selected segment `tabs/segmented/background/selected` with a `tabs/segmented/border/selected` border (`color/border/muted` when disabled) and the `elevation/1` shadow, a hovered one `tabs/segmented/background/hover`"
+    },
+    {
+      "section": "building",
+      "id": "tabs-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "a tab is `size/component/md` (Line, Pill) or `size/component/sm` (Segmented) tall at md and `size/component/sm` or `size/component/xs` at sm; its padding and gap are `spacing/inline/md` and `spacing/inline/sm` at md and `spacing/inline/sm` and `spacing/inline/xs` at sm; the icon is `size/icon/md` or `size/icon/sm`; Pill tabs are `radius/full` and Segmented tabs and track `radius/control`; tabs are `spacing/inline/xs` apart, and the Segmented track pads its segments `spacing/inline/xs`; the indicator is `tabs/indicator/thickness` tall"
+    },
+    {
+      "section": "building",
+      "id": "tabs-bld-3",
+      "source": "typography",
+      "hint": "the label uses `typography/label/md` at md and `typography/label/sm` at sm"
+    },
+    {
+      "section": "building",
+      "id": "tabs-bld-4",
+      "source": "props",
+      "hint": "`variant` is `line`, `size` is `md`, `activation` is `automatic`; the first enabled tab is selected and `value` reflects its value; a value that names a disabled tab or no tab becomes the first enabled tab"
+    },
+    {
+      "section": "building",
+      "id": "tabs-bld-5",
+      "source": "slots[icon]",
+      "hint": "the icon shows before the label at `size/icon/md` (sm: `size/icon/sm`), takes the label colour and is hidden from assistive technology; a tab with no icon takes no room for one"
+    },
+    {
+      "section": "building",
+      "id": "tabs-bld-6",
+      "source": "behavior[2]",
+      "hint": "the track fills its container and the segments are equal in width"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-1",
+      "source": "events[ds-change]",
+      "hint": "it becomes the selected tab, its panel is shown and the others are hidden, `value` follows, and `ds-change` fires once with `detail.value` (bubbling and composed); clicking the selected tab fires nothing"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-2",
+      "source": "a11y.keyboard",
+      "hint": "focus moves to the previous or next enabled tab, wrapping at the ends and skipping disabled tabs, and with `activation=\"automatic\"` that tab is selected at once"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-3",
+      "source": "a11y.keyboard",
+      "hint": "focus moves to the previous tab and Left Arrow to the next"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-4",
+      "source": "a11y.keyboard",
+      "hint": "focus moves to the first or last enabled tab and, with automatic activation, selects it"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-5",
+      "source": "props[activation] · a11y.keyboard",
+      "hint": "arrows move focus only, and Enter or Space selects the focused tab and fires `ds-change`"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-6",
+      "source": "a11y.focus · stateModel.selection",
+      "hint": "the selected tab is the only tab stop (`tabindex` 0, the others -1), Tab leaves the tablist for the selected panel, and Shift+Tab from the panel returns to the selected tab"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-7",
+      "source": "props[disabled] · stateModel.precedence",
+      "hint": "it is never selected or focused by the keyboard, shows the disabled colours and no hover, and exposes `aria-disabled`"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-8",
+      "source": "events[ds-change]",
+      "hint": "the tab is selected and its panel shown, and `ds-change` does not fire"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-9",
+      "source": "behavior[0] · a11y.roles",
+      "hint": "only the selected panel is shown (`hidden` on the others); the tab has `aria-controls` the panel and the panel `aria-labelledby` the tab; a shown panel with nothing focusable in it is a tab stop (`tabindex=\"0\"`) and one with a control in it is not"
+    },
+    {
+      "section": "interaction",
+      "id": "tabs-int-10",
+      "source": "behavior",
+      "hint": "the selection, the roving tabindex and the panels are put right again, and the selected tab being removed selects the first enabled one"
+    },
+    {
+      "section": "transition",
+      "id": "tabs-trn-1",
+      "source": "motion · a11y.reducedMotion",
+      "hint": "the indicator slides to it over `duration/fast` with `easing/standard`; its first placement does not slide; under reduced motion (where every duration is 0) it jumps"
+    },
+    {
+      "section": "responsive",
+      "id": "tabs-rsp-1",
+      "source": "behavior[1] · behavior[2] · 1.4.10",
+      "hint": "Line and Pill scroll sideways without a visible scrollbar and the selected tab is scrolled into view; Segmented never scrolls and nothing makes the page scroll sideways"
+    },
+    {
+      "section": "accessibility",
+      "id": "tabs-a11y-1",
+      "source": "a11y.roles",
+      "hint": "the list is a `tablist` (named by `label` when given), each tab a `tab` with `aria-selected` and, when disabled, `aria-disabled`, and each panel a `tabpanel` named by its tab"
+    },
+    {
+      "section": "accessibility",
+      "id": "tabs-a11y-2",
+      "source": "a11y",
+      "hint": "there are no violations, including colour contrast of every tab label in every look and state that shows text"
+    },
+    {
+      "section": "accessibility",
+      "id": "tabs-a11y-3",
+      "source": "a11y.focus.ring",
+      "hint": "a 3 px `size/border/focus` ring in `color/action/primary/focus` is drawn inside the tab (a negative offset), so the list, which scrolls, never clips it; mouse focus draws none"
+    },
+    {
+      "section": "accessibility",
+      "id": "tabs-a11y-4",
+      "source": "a11y.contrast",
+      "hint": "the Line indicator, the Pill fill and the Segmented border and fill are each at least 3:1 against what is next to them, in light and dark"
+    },
+    {
+      "section": "accessibility",
+      "id": "tabs-a11y-5",
+      "source": "a11y",
+      "hint": "the selected tab, the indicator and the Segmented track keep system-colour marks, and a disabled tab uses GrayText"
+    },
+    {
+      "section": "content",
+      "id": "tabs-cnt-1",
+      "source": "content.note",
+      "hint": "one or two words, sentence case, nouns; no counts in the label"
+    }
+  ]
+}

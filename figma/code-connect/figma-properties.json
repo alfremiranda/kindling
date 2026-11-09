@@ -163,6 +163,15 @@
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small", "Large"] },
         { "name": "Intent", "figmaKey": "Intent", "type": "VARIANT", "default": "Default", "options": ["Default", "Destructive"] }
       ]
+    },
+    "Tabs": {
+      "node": "387:7586",
+      "properties": [
+        { "name": "Tab 4", "figmaKey": "Tab 4#387:51", "type": "BOOLEAN", "default": true },
+        { "name": "Tab 5", "figmaKey": "Tab 5#387:54", "type": "BOOLEAN", "default": false },
+        { "name": "Style", "figmaKey": "Style", "type": "VARIANT", "default": "Line", "options": ["Line", "Pill", "Segmented"] },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] }
+      ]
     }
   }
 }

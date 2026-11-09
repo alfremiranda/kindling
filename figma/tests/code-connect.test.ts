@@ -106,6 +106,11 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Tabs: {
+    variantValue: { Style: (v) => v.toLowerCase(), Size: (v) => ({ Medium: 'md', Small: 'sm' })[v] ?? `<no entry for ${v}>` },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
   Dialog: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, Intent: (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
@@ -382,6 +387,24 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Tabs: Style and Size are the lowercase props; Tab 4 and Tab 5 each write their Tab and TabPanel only when on.
+    const tabsSnippet = (values: Record<string, unknown>) => evaluate('Tabs', reg, { 'Tab 4': true, 'Tab 5': false, Style: 'Line', Size: 'Medium', ...values } as never).example;
+    if (!tabsSnippet({}).includes('<Tab value="overview">Overview</Tab>') || !tabsSnippet({}).includes('variant="line"') || !tabsSnippet({}).includes('size="md"')) failures.push(`Tabs' default snippet is wrong:\n${tabsSnippet({})}`);
+    for (const [style, variant] of [['Line', 'line'], ['Pill', 'pill'], ['Segmented', 'segmented']] as const) {
+      if (!tabsSnippet({ Style: style }).includes(`variant="${variant}"`)) failures.push(`Tabs Style=${style} rendered:\n${tabsSnippet({ Style: style })}`);
+    }
+    if (!tabsSnippet({ Size: 'Small' }).includes('size="sm"')) failures.push(`Tabs Size=Small rendered:\n${tabsSnippet({ Size: 'Small' })}`);
+    if (!tabsSnippet({}).includes('value="members"') || tabsSnippet({}).includes('value="billing"')) failures.push(`Tabs Tab 4 on and Tab 5 off must write the fourth tab only:\n${tabsSnippet({})}`);
+    if (tabsSnippet({ 'Tab 4': false }).includes('value="members"')) failures.push(`Tabs Tab 4=false must leave the fourth tab out:\n${tabsSnippet({ 'Tab 4': false })}`);
+    if (!tabsSnippet({ 'Tab 5': true }).includes('<TabPanel value="billing">')) failures.push(`Tabs Tab 5=true must write the fifth tab and its panel:\n${tabsSnippet({ 'Tab 5': true })}`);
+    for (const out of [tabsSnippet({}), tabsSnippet({ Style: 'Segmented', Size: 'Small', 'Tab 5': true })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Tabs)\s([^>]*?)>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
     // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
     const sw = (values: Record<string, unknown>) =>
@@ -520,7 +543,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog' | 'Tabs'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -566,6 +589,10 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Dialog that writes the description when Description is off', component: 'Dialog', change: (s) => s.replace('if (hasDescription) children.push', 'if (true) children.push'), expect: /Description=false must leave the description out|neither mapped/ },
     { name: 'Dialog whose primary is never danger', component: 'Dialog', change: (s) => s.replace("intent === 'destructive' ? 'danger' : 'primary'", "'primary'"), expect: /Intent=Destructive must write intent and a danger primary|neither mapped/ },
     { name: 'Dialog with its title hard-coded', component: 'Dialog', change: (s) => s.replace('${titleText}</span>', 'Title</span>'), expect: /default snippet is wrong|neither mapped/ },
+    { name: 'Tabs that stopped mapping Style Segmented', component: 'Tabs', change: (s) => s.replace("  'Segmented': 'segmented',\n", ''), expect: /no entry for Figma value\(s\) "Segmented"/ },
+    { name: 'Tabs that writes the fourth tab when Tab 4 is off', component: 'Tabs', change: (s) => s.replace('if (hasTab4) tabs.push', 'if (true) tabs.push'), expect: /Tab 4=false must leave the fourth tab out|neither mapped/ },
+    { name: 'Tabs that never writes the fifth tab', component: 'Tabs', change: (s) => s.replace('if (hasTab5) tabs.push', 'if (false) tabs.push'), expect: /Tab 5=true must write the fifth tab|neither mapped/ },
+    { name: 'Tabs with its size hard-coded', component: 'Tabs', change: (s) => s.replace('size="${size}"', 'size="md"'), expect: /Size=Small rendered|neither mapped/ },
     { name: 'Toast that never writes icon off', component: 'Toast', change: (s) => s.replace("if (!icon) attributes.push('icon={false}')", ''), expect: /Icon=false must write icon=\{false\}|neither mapped/ },
     { name: 'Toast that never writes closable off', component: 'Toast', change: (s) => s.replace("if (!closable) attributes.push('closable={false}')", ''), expect: /Close=false must write closable=\{false\}|neither mapped/ },
     { name: 'Toast that stopped mapping Tone Danger', component: 'Toast', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },

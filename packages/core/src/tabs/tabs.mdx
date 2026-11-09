@@ -1,0 +1,92 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as TabsStories from './tabs.stories';
+import '@ds/docs-kit';
+
+<Meta of={TabsStories} />
+
+<ds-doc-hero eyebrow="Molecules" heading="Tabs">
+  <p>
+    A set of tabs that show one panel at a time, in three looks (line, pill, segmented) and two sizes. It follows the WAI-ARIA tabs
+    pattern: a roving tabindex, arrow, Home and End keys, automatic or manual activation.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 387:7586</span>
+  <span slot="meta">3 looks · 2 sizes</span>
+</ds-doc-hero>
+
+<Canvas of={TabsStories.Playground} />
+<Controls of={TabsStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-tabs label="Project" value="overview">
+  <ds-tab value="overview">Overview</ds-tab>
+  <ds-tab value="activity">Activity</ds-tab>
+  <ds-tab value="settings" disabled>Settings</ds-tab>
+  <ds-tab-panel value="overview">…</ds-tab-panel>
+  <ds-tab-panel value="activity">…</ds-tab-panel>
+  <ds-tab-panel value="settings">…</ds-tab-panel>
+</ds-tabs>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Tabs, Tab, TabPanel } from '@ds/react';
+
+<Tabs label="Project" value={value} onDsChange={(e) => setValue(e.detail.value)}>
+  <Tab value="overview">Overview</Tab>
+  <Tab value="activity">Activity</Tab>
+  <TabPanel value="overview">…</TabPanel>
+  <TabPanel value="activity">…</TabPanel>
+</Tabs>;
+```
+
+  </ds-doc-code>
+  Put the <code>ds-tab</code> elements first (they put themselves in the tablist) and a <code>ds-tab-panel</code> with the same <code>value</code> for each. The selected tab is
+  <code>value</code> on the tabs, which defaults to the first enabled tab and always reflects the selected one. <code>ds-change</code> (<code>onDsChange</code>) carries
+  <code>{'{ value }'}</code> when the <em>person</em> selects a tab; it does not fire when you set <code>value</code> from code. Name the tablist with <code>label</code> when no visible heading does.
+</ds-doc-section>
+
+<ds-doc-section id="looks" heading="Looks and sizes">
+  <strong>Line</strong> has a baseline and an underline that slides to the selected tab over <code>duration/fast</code> (it jumps under reduced motion). <strong>Pill</strong> fills the selected tab.
+  <strong>Segmented</strong> sets 2 to 5 short options in a track, with the selected one raised; it never scrolls, and <code>full-width</code> makes the segments equal and as wide as the container.
+  <code>md</code> and <code>sm</code> change the tab's height, padding, gap and text style. Never mix looks in one tablist. A tab can hold a <code>ds-icon</code> in its <code>icon</code> slot.
+</ds-doc-section>
+
+<Story of={TabsStories.Line} />
+<Story of={TabsStories.Pill} />
+<Story of={TabsStories.Segmented} />
+<Story of={TabsStories.Sizes} />
+<Story of={TabsStories.WithIcons} />
+
+<ds-doc-section id="keyboard" heading="Keyboard">
+  The selected tab is the one tab stop of the tablist (roving <code>tabindex</code>); <kbd>Tab</kbd> goes on to the selected panel. <kbd>←</kbd> and <kbd>→</kbd> move to the previous and next
+  enabled tab and wrap (mirrored in right-to-left); <kbd>Home</kbd> and <kbd>End</kbd> go to the first and last. With <code>activation="automatic"</code> (the default) the tab is selected as soon as it has focus; with
+  <code>manual</code> (for panels that are slow to show) arrows only move focus and <kbd>Enter</kbd> or <kbd>Space</kbd> selects. A disabled tab (<code>aria-disabled</code>) is skipped and cannot be selected. A panel with nothing
+  focusable inside it is itself a tab stop, so keyboard users reach it.
+</ds-doc-section>
+
+<Story of={TabsStories.DisabledTab} />
+<Story of={TabsStories.ManualActivation} />
+
+<ds-doc-section id="overflow" heading="Overflow">
+  Line and Pill scroll sideways, without a scrollbar, when the tabs do not fit; the selected tab is scrolled into view when it changes. Keep labels to one or two words.
+</ds-doc-section>
+
+<Story of={TabsStories.Overflow} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  The list is a <code>tablist</code>; each <code>ds-tab</code> is a <code>tab</code> with <code>aria-selected</code> (and <code>aria-disabled</code>) set through ElementInternals, with <code>aria-controls</code> its panel; each panel is a
+  <code>tabpanel</code> named by its tab. The focus ring is a 3 px double ring drawn <strong>inside</strong> the tab, so the scrolling list never clips it. The selected state is at least 3:1 against its neighbours in every look
+  (the Line indicator, the Pill fill, the Segmented border), never colour alone. In forced colours the selected tab and the indicator take system colours.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  One or two words, sentence case, nouns (<em>Overview</em>, <em>Members</em>). No counts in the label.
+</ds-doc-section>
+
+<Story of={TabsStories.Overview} />

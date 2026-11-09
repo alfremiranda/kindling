@@ -1,0 +1,394 @@
+import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { DsTab, type DsTabSize, type DsTabVariant } from './ds-tab.js';
+import { DsTabPanel } from './ds-tab-panel.js';
+import './ds-tab.js';
+import './ds-tab-panel.js';
+
+export type DsTabsVariant = DsTabVariant;
+export type DsTabsSize = DsTabSize;
+export type DsTabsActivation = 'automatic' | 'manual';
+
+let tabIds = 0;
+
+/** What can take focus inside a panel: if none of it can, the panel is the tab stop itself. */
+const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex], ds-button, ds-input, ds-select, ds-textarea, ds-checkbox, ds-radio, ds-switch';
+
+/**
+ * `<ds-tabs>` — a set of tabs that show one panel at a time, in three looks: Line (an underline that slides), Pill and Segmented. Put
+ * `<ds-tab value>` and `<ds-tab-panel value>` elements inside it, tabs first. It follows the WAI-ARIA tabs pattern: a tablist with a
+ * roving tabindex (the selected tab is the one tab stop; Tab goes on to the selected panel), Left and Right Arrow (mirrored in
+ * right-to-left) move through the enabled tabs and wrap, Home and End go to the first and last, and with `activation="automatic"` (the
+ * default) a tab is selected as soon as it has focus; with `manual` Enter or Space selects it.
+ * Line and Pill scroll sideways when they do not fit, with the selected tab scrolled into view; Segmented never scrolls.
+ * Generated from tabs.spec.json (0.2.0) · Figma 387:7586.
+ *
+ * @element ds-tabs
+ *
+ * @attr {'line'|'pill'|'segmented'} variant - The look. Not `style`, which collides with the HTML attribute. Default `line`.
+ * @attr {'md'|'sm'} size - Default `md`.
+ * @attr {string} value - The selected tab's `value`. Reflects; defaults to the first enabled tab.
+ * @attr {'automatic'|'manual'} activation - `manual` when showing a panel is slow: arrows only move focus, Enter or Space selects. Default `automatic`.
+ * @attr {string} label - `aria-label` for the tablist when no visible heading names it.
+ * @attr {boolean} full-width - Segmented only: the segments share the container's width equally.
+ *
+ * @slot - `<ds-tab>` elements (they put themselves in the tablist) and `<ds-tab-panel>` elements.
+ *
+ * @fires {CustomEvent<{value: string}>} ds-change - The selected tab changed by user action; not when `value` is set from code.
+ *
+ * @csspart list - The tablist.
+ * @csspart indicator - The sliding underline (Line only).
+ */
+export class DsTabs extends LitElement {
+  static readonly tagName = 'ds-tabs';
+
+  static override styles = css`
+    :host {
+      /* Internal alias block (AGENTS.md R5, R10 · internal-alias-block.md). Tokens are unitless; the calc() wrapper is
+         the only place px appears. */
+      --_gap: calc(var(--ds-spacing-inline-xs, 4) * 1px);
+      --_bw: calc(var(--ds-size-border-default, 1) * 1px);
+      --_ind: calc(var(--ds-tabs-indicator-thickness, 2) * 1px);
+      --_rad: calc(var(--ds-radius-control, 6) * 1px);
+      --_ind-bg: var(--ds-tabs-indicator-selected);
+
+      display: block;
+      /* a grid or flex cell may shrink below the width of its tabs: the list scrolls instead of widening the cell */
+      min-inline-size: 0;
+    }
+
+    :host([hidden]) {
+      display: none;
+    }
+
+    .list {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: var(--_gap);
+      /* Line and Pill scroll sideways when the tabs do not fit; the selected one is scrolled into view (a script). */
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+    }
+    .list::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Line: a 1 px baseline under the tabs; the selected indicator slides over it */
+    :host([variant='line']) .list,
+    :host(:not([variant])) .list {
+      box-shadow: inset 0 calc(-1 * var(--_bw)) 0 var(--ds-tabs-list-border);
+    }
+
+    /* Segmented: a track with the segments inset in it; it never scrolls */
+    :host([variant='segmented']) .list {
+      display: inline-flex;
+      overflow: visible;
+      padding: var(--_gap);
+      border-radius: var(--_rad);
+      background: var(--ds-tabs-segmented-track);
+      max-inline-size: 100%;
+    }
+    :host([variant='segmented'][full-width]) {
+      display: block;
+    }
+    :host([variant='segmented'][full-width]) .list {
+      display: flex;
+    }
+    :host([variant='segmented'][full-width]) ::slotted(ds-tab) {
+      flex: 1 1 0;
+    }
+
+    .indicator {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: 0;
+      block-size: var(--_ind);
+      inline-size: 0;
+      background: var(--_ind-bg);
+      pointer-events: none;
+      /* slides between tabs over duration/fast; under reduced motion the duration is 0 and it jumps */
+      transition-property: transform, inline-size;
+      transition-duration: var(--ds-duration-fast, 120ms);
+      transition-timing-function: var(--ds-easing-standard, ease);
+    }
+    .indicator.disabled {
+      --_ind-bg: var(--ds-tabs-indicator-disabled);
+    }
+    :host(:not([variant='line'])) .indicator {
+      display: none;
+    }
+    .indicator.still {
+      transition: none;
+    }
+
+    @media (forced-colors: active) {
+      .indicator {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+      :host([variant='line']) .list {
+        box-shadow: inset 0 calc(-1 * var(--_bw)) 0 CanvasText;
+      }
+      :host([variant='segmented']) .list {
+        outline: var(--_bw) solid CanvasText;
+      }
+    }
+  `;
+
+  /** The look (props[variant]). */
+  @property({ reflect: true })
+  variant: DsTabsVariant = 'line';
+
+  /** The size (props[size]). */
+  @property({ reflect: true })
+  size: DsTabsSize = 'md';
+
+  /** The selected tab's value (props[value]). Defaults to the first enabled tab. */
+  @property({ reflect: true })
+  value = '';
+
+  /** Whether arrows select (`automatic`) or only move focus and Enter or Space selects (`manual`) (props[activation]). */
+  @property({ reflect: true })
+  activation: DsTabsActivation = 'automatic';
+
+  /** `aria-label` for the tablist (props[label]). */
+  @property()
+  label = '';
+
+  /** Segmented only: the segments share the container's width equally (code-only). */
+  @property({ type: Boolean, reflect: true, attribute: 'full-width' })
+  fullWidth = false;
+
+  private watcher: MutationObserver | undefined;
+  private resizer: ResizeObserver | undefined;
+  private indicatorEl: HTMLElement | null = null;
+  private placed = false;
+
+  get tabs(): DsTab[] {
+    return Array.from(this.children).filter((c): c is DsTab => c instanceof DsTab);
+  }
+  get panels(): DsTabPanel[] {
+    return Array.from(this.children).filter((c): c is DsTabPanel => c instanceof DsTabPanel);
+  }
+  private get enabledTabs(): DsTab[] {
+    return this.tabs.filter((t) => !t.disabled);
+  }
+
+  /** The selected tab: the one `value` names if it can be selected, otherwise the first enabled tab. */
+  private pick(): DsTab | undefined {
+    return this.enabledTabs.find((t) => t.value === this.value) ?? this.enabledTabs[0];
+  }
+
+  /** Brings the tabs and the panels in line with `value`: selection, roving tabindex, aria-controls and aria-labelledby, which panel is shown. */
+  private sync = (): void => {
+    const selected = this.pick();
+    // `value` is the selected tab's value (it reflects), so a missing or unusable one becomes the first enabled tab's
+    if (selected && this.value !== selected.value) this.value = selected.value;
+    for (const tab of this.tabs) {
+      tab.variant = this.variant;
+      tab.size = this.size;
+      tab.selected = tab === selected;
+      tab.setAttribute('tabindex', tab === selected ? '0' : '-1');
+      if (!tab.id) tab.id = `ds-tab-${++tabIds}`;
+    }
+    const panelOf = (value: string) => this.panels.find((p) => p.value === value);
+    for (const tab of this.tabs) {
+      const panel = panelOf(tab.value);
+      if (!panel) {
+        if (tab.getAttribute('aria-controls')?.startsWith('ds-tab-panel-')) tab.removeAttribute('aria-controls');
+        continue;
+      }
+      if (!panel.id) panel.id = `ds-tab-panel-${++tabIds}`;
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('aria-labelledby', tab.id);
+    }
+    for (const panel of this.panels) {
+      const shown = !!selected && panel.value === selected.value;
+      panel.hidden = !shown;
+      // a panel with nothing focusable inside is the tab stop after the tablist (APG); one with a control inside is not
+      if (shown && !panel.querySelector(FOCUSABLE)) panel.setAttribute('tabindex', '0');
+      else panel.removeAttribute('tabindex');
+    }
+    this.placeIndicator();
+  };
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.addEventListener('click', this.onClick);
+    this.addEventListener('keydown', this.onKeydown);
+    this.sync();
+    if (typeof MutationObserver !== 'undefined') {
+      // only the tabs and panels themselves, or tabs coming and going: not every `value` attribute of a control inside a panel
+      this.watcher = new MutationObserver((records) => {
+        if (records.some((r) => (r.type === 'childList' ? r.target === this : r.target instanceof DsTab || r.target instanceof DsTabPanel))) this.sync();
+      });
+      this.watcher.observe(this, { childList: true, attributes: true, attributeFilter: ['value', 'disabled'], subtree: true });
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizer = new ResizeObserver(() => this.placeIndicator());
+      this.resizer.observe(this);
+    }
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.removeEventListener('click', this.onClick);
+    this.removeEventListener('keydown', this.onKeydown);
+    this.watcher?.disconnect();
+    this.resizer?.disconnect();
+    this.watcher = undefined;
+    this.resizer = undefined;
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    if (changed.has('variant') || changed.has('size') || changed.has('value') || changed.has('activation')) this.sync();
+  }
+
+  protected override firstUpdated(): void {
+    this.indicatorEl = this.renderRoot.querySelector('.indicator');
+    this.placeIndicator();
+    // the tabs have their boxes by the next frame (fonts, the slot assignment): the selected one is brought into view then
+    requestAnimationFrame(() => {
+      this.placeIndicator();
+      this.revealSelected(false);
+    });
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    if (changed.has('value') || changed.has('variant') || changed.has('size')) {
+      this.placeIndicator();
+      this.revealSelected(true);
+    }
+  }
+
+  /** Where a tab sits inside the scrolling list, from the boxes themselves (a slotted element's offsetParent is not the list). */
+  private tabBox(tab: DsTab): { left: number; width: number } {
+    const list = this.renderRoot.querySelector<HTMLElement>('.list');
+    if (!list) return { left: 0, width: 0 };
+    const t = tab.getBoundingClientRect();
+    const l = list.getBoundingClientRect();
+    return { left: t.left - l.left + list.scrollLeft - list.clientLeft, width: t.width };
+  }
+
+  /** Puts the sliding underline under the selected tab (Line). The first placement does not slide. */
+  private placeIndicator(): void {
+    const indicator = this.indicatorEl ?? this.renderRoot?.querySelector<HTMLElement>('.indicator') ?? null;
+    if (!indicator) return;
+    this.indicatorEl = indicator;
+    const selected = this.tabs.find((t) => t.selected);
+    if (!selected) {
+      indicator.style.inlineSize = '0px';
+      return;
+    }
+    if (!this.placed) indicator.classList.add('still');
+    const { left, width } = this.tabBox(selected);
+    indicator.style.inlineSize = `${width}px`;
+    indicator.style.transform = `translateX(${left}px)`;
+    indicator.classList.toggle('disabled', selected.disabled);
+    if (!this.placed && width > 0) {
+      this.placed = true;
+      requestAnimationFrame(() => indicator.classList.remove('still'));
+    }
+  }
+
+  /** Scrolls the list so the selected tab is in view (Line and Pill scroll sideways). */
+  private revealSelected(smooth: boolean): void {
+    const list = this.renderRoot?.querySelector<HTMLElement>('.list');
+    const selected = this.tabs.find((t) => t.selected);
+    if (!list || !selected || list.scrollWidth <= list.clientWidth) return;
+    const { left, width } = this.tabBox(selected);
+    const right = left + width;
+    if (left < list.scrollLeft) list.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollTo({ left: right - list.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  /** Selects a tab. `ds-change` fires only for a change the user made. */
+  private select(tab: DsTab, byUser: boolean): void {
+    if (tab.disabled) return;
+    const changed = this.value !== tab.value;
+    this.value = tab.value;
+    this.sync();
+    this.revealSelected(true);
+    if (byUser && changed) this.dispatchEvent(new CustomEvent('ds-change', { detail: { value: tab.value }, bubbles: true, composed: true }));
+  }
+
+  private tabOf(event: Event): DsTab | null {
+    const el = (event.target as Element | null)?.closest('ds-tab');
+    return el instanceof DsTab && el.parentElement === this ? el : null;
+  }
+
+  private onClick = (event: MouseEvent): void => {
+    const tab = this.tabOf(event);
+    if (tab && !tab.disabled) this.select(tab, true);
+  };
+
+  private onKeydown = (event: KeyboardEvent): void => {
+    const tab = this.tabOf(event);
+    if (!tab || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const enabled = this.enabledTabs;
+    if (enabled.length === 0) return;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    let target: DsTab | undefined;
+    const at = enabled.indexOf(tab);
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowLeft': {
+        const forward = (event.key === 'ArrowRight') !== rtl;
+        const from = at === -1 ? (forward ? -1 : 0) : at;
+        target = enabled[(from + (forward ? 1 : -1) + enabled.length) % enabled.length];
+        break;
+      }
+      case 'Home':
+        target = enabled[0];
+        break;
+      case 'End':
+        target = enabled[enabled.length - 1];
+        break;
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        if (this.activation === 'manual') this.select(tab, true);
+        return;
+      default:
+        return;
+    }
+    if (!target) return;
+    event.preventDefault();
+    // the roving tabindex follows focus, so the tab that has it is the one Tab returns to
+    for (const t of this.tabs) t.setAttribute('tabindex', t === target ? '0' : '-1');
+    target.focus();
+    if (this.activation === 'automatic') this.select(target, true);
+    else this.revealTab(target);
+  };
+
+  private revealTab(tab: DsTab): void {
+    const list = this.renderRoot?.querySelector<HTMLElement>('.list');
+    if (!list || list.scrollWidth <= list.clientWidth) return;
+    const { left, width } = this.tabBox(tab);
+    const right = left + width;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
+  }
+
+  protected override render(): TemplateResult {
+    return html`<div class="list" part="list" role="tablist" aria-label=${ifDefined(this.label || undefined)}>
+        <span class="indicator" part="indicator" aria-hidden="true"></span>
+        <slot name="tab" @slotchange=${this.sync}></slot>
+      </div>
+      <slot @slotchange=${this.sync}></slot>`;
+  }
+}
+
+if (!customElements.get(DsTabs.tagName)) {
+  customElements.define(DsTabs.tagName, DsTabs);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'ds-tabs': DsTabs;
+  }
+}
