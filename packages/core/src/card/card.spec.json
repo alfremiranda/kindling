@@ -1,0 +1,450 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Card",
+  "tag": "ds-card",
+  "className": "DsCard",
+  "folder": "card",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "366:6223",
+    "frame": "368:6369",
+    "version": "0.2.0",
+    "readAt": "2026-11-09T20:34:56Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Card: a grouping surface for related content: optional 16:9 media, a title and a description, a body slot and one or two footer actions, outlined or elevated. Not interactive by itself; a clickable card is one link stretched over it.",
+  "props": [
+    {
+      "name": "variant",
+      "figmaProperty": "Variant",
+      "type": "enum",
+      "values": [
+        "outlined",
+        "elevated"
+      ],
+      "default": "outlined"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the surface consumers place; <article> when it stands alone, <div> inside a list item"
+    },
+    {
+      "name": "media",
+      "public": true,
+      "reason": "16:9 slot, clipped to the corners"
+    },
+    {
+      "name": "header",
+      "public": true,
+      "reason": "title + description"
+    },
+    {
+      "name": "body",
+      "public": true,
+      "reason": "any content"
+    },
+    {
+      "name": "footer",
+      "public": true,
+      "reason": "actions"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "media",
+        "note": "Figma Media: present when the media slot has content"
+      },
+      {
+        "name": "description"
+      },
+      {
+        "name": "body"
+      },
+      {
+        "name": "footer"
+      },
+      {
+        "name": "second-action",
+        "note": "Figma Second action: a second ds-button in the footer slot"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "outlined",
+      "state": "default",
+      "figmaNode": "366:6171"
+    },
+    {
+      "variant": "elevated",
+      "state": "default",
+      "figmaNode": "366:6198"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "media",
+      "role": "media",
+      "slot": "media",
+      "optional": true
+    },
+    {
+      "part": "header",
+      "role": "header",
+      "optional": true
+    },
+    {
+      "part": "body",
+      "role": "body",
+      "slot": "default",
+      "optional": true
+    },
+    {
+      "part": "footer",
+      "role": "footer",
+      "slot": "footer",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "path": "card/background",
+      "tier": "component",
+      "aliasOf": "color/background/raised",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "outlined",
+      "path": "card/border",
+      "tier": "component",
+      "aliasOf": "color/border/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "media",
+      "property": "background",
+      "path": "card/media/background",
+      "tier": "component",
+      "aliasOf": "color/background/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "title",
+      "property": "foreground",
+      "path": "card/title/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "foreground",
+      "path": "card/description/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "radius/surface",
+      "tier": "semantic",
+      "aliasOf": "radius/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "outlined",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "elevated",
+      "path": "elevation/2",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "content",
+      "property": "padding",
+      "path": "spacing/inset/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "content",
+      "property": "gap",
+      "path": "spacing/stack/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "header",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "footer",
+      "property": "gap",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "title",
+      "property": "font",
+      "path": "typography/heading/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "title": "typography/heading/sm",
+      "description": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/article",
+    "role": "article when standalone; none inside a list",
+    "accessibleName": "the title heading",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "reaches the card's links and buttons in order; the card itself is not focusable"
+      }
+    ],
+    "focus": {
+      "model": "none",
+      "initial": "n/a",
+      "ring": "on the card's controls only"
+    },
+    "states": "none",
+    "reducedMotion": "no motion"
+  },
+  "events": [],
+  "behavior": [
+    "fills its container; content defines its height; media keeps 16:9 (object-fit: cover)",
+    "whole-card link pattern: one <a> on the title with ::after inset 0; other controls position: relative so they stay clickable; focus ring drawn around the card via :focus-within on the link",
+    "never wraps itself in <a> or <button>",
+    "corners follow radius/surface; padding spacing/inset/md"
+  ],
+  "content": {
+    "note": "Title names the thing in a few words. Description adds one useful fact. One primary action; a second only if it is a real alternative (\"Compare plans\")."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "no-interactive-variant",
+      "severity": "info",
+      "detail": "clickable cards use the stretched-link pattern at launch"
+    },
+    {
+      "code": "padding-differs-by-layout-mode",
+      "severity": "info",
+      "detail": "spacing/inset/md is 24 in the Desktop Layout mode and 16 on Mobile; the component reads the token, so it follows the mode."
+    },
+    {
+      "code": "width-is-360-only-on-canvas",
+      "severity": "info",
+      "detail": "The variants are 360 wide on the canvas; the component fills its container (behavior[0])."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "part-visibility",
+      "where": "stretched-link CSS",
+      "question": "The block says one `a` on the title with `::after` inset 0. A shadow component cannot style an anchor inside a slotted heading, so the two lines of CSS (position: static on the link, ::after inset 0 against the card) are documented for the page to add. Built: the card is `position: relative`, the footer sits above the link, and the card draws the focus ring while a title link has keyboard focus. Right?",
+      "options": [
+        "as built (documented CSS)",
+        "a `href` prop that renders the link itself"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Outlined",
+      "kind": "variant",
+      "args": {
+        "variant": "outlined"
+      }
+    },
+    {
+      "name": "Elevated",
+      "kind": "variant",
+      "args": {
+        "variant": "elevated"
+      }
+    },
+    {
+      "name": "Without Media",
+      "kind": "variant"
+    },
+    {
+      "name": "One Action",
+      "kind": "variant"
+    },
+    {
+      "name": "Clickable",
+      "kind": "composition"
+    },
+    {
+      "name": "In A List",
+      "kind": "composition"
+    },
+    {
+      "name": "Long Content",
+      "kind": "responsive"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "card-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the background is `card/background`; outlined has a 1px `card/border` and no shadow; elevated has the `elevation/2` shadow and no border; the media box is `card/media/background`; the title is `card/title/foreground` and the description `card/description/foreground`"
+    },
+    {
+      "section": "building",
+      "id": "card-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "the corners are `radius/surface`, the content is padded `spacing/inset/md` on every side while the media runs edge to edge, the rows of the content are `spacing/stack/sm` apart, the title and description are `spacing/inline/xs` apart and the footer buttons are `spacing/inline/sm` apart"
+    },
+    {
+      "section": "building",
+      "id": "card-bld-3",
+      "source": "typography",
+      "hint": "the title uses `typography/heading/sm` and the description `typography/body/sm`, whatever the level of the slotted heading"
+    },
+    {
+      "section": "building",
+      "id": "card-bld-4",
+      "source": "props · slots · stateModel.booleans",
+      "hint": "`variant` is `outlined`, the card fills its container, and the media, the description and the footer take no room; a slot filled or emptied later updates the layout"
+    },
+    {
+      "section": "building",
+      "id": "card-bld-5",
+      "source": "behavior[0] · slots[media]",
+      "hint": "the media box is 16:9 whatever the size of the file, the media covers it (`object-fit: cover`) and the corners of the card clip it"
+    },
+    {
+      "section": "building",
+      "id": "card-bld-6",
+      "source": "props[variant]",
+      "hint": "outlined shows the hairline border and no shadow, elevated shows the shadow and no border, and the content is laid out the same"
+    },
+    {
+      "section": "interaction",
+      "id": "card-int-1",
+      "source": "a11y.keyboard · a11y.focus",
+      "hint": "the card itself takes no focus; Tab visits the link, then the buttons, in document order"
+    },
+    {
+      "section": "interaction",
+      "id": "card-int-2",
+      "source": "behavior[1] · behavior[2]",
+      "hint": "the link is followed; the footer buttons sit above it and stay clickable; the card is never wrapped in a link or a button and renders neither itself"
+    },
+    {
+      "section": "interaction",
+      "id": "card-int-3",
+      "source": "behavior[1] · a11y.focus",
+      "hint": "a double ring is drawn around the whole card while the link has keyboard focus; a footer button draws its own ring and the card draws none"
+    },
+    {
+      "section": "accessibility",
+      "id": "card-a11y-1",
+      "source": "a11y.role · a11y.accessibleName",
+      "hint": "the standing card is an `article` named by its title heading; the card inside a list item has no role of its own and does not name itself"
+    },
+    {
+      "section": "accessibility",
+      "id": "card-a11y-2",
+      "source": "a11y.accessibleName",
+      "hint": "the card keeps the name the page gave it and does not replace it with the title"
+    },
+    {
+      "section": "accessibility",
+      "id": "card-a11y-3",
+      "source": "a11y",
+      "hint": "there are no violations, including colour contrast of the title and the description against the card surface"
+    },
+    {
+      "section": "accessibility",
+      "id": "card-a11y-4",
+      "source": "a11y",
+      "hint": "both variants keep a border in a system colour, so the shape of the card survives the loss of fills and shadows"
+    },
+    {
+      "section": "responsive",
+      "id": "card-rsp-1",
+      "source": "behavior[0] · 1.4.10",
+      "hint": "it fills the container, the title wraps, the media keeps 16:9 and nothing makes the page scroll sideways"
+    },
+    {
+      "section": "composition",
+      "id": "card-cmp-1",
+      "source": "slots[footer]",
+      "hint": "they sit in a row `spacing/inline/sm` apart and wrap when the card is narrow"
+    },
+    {
+      "section": "content",
+      "id": "card-cnt-1",
+      "source": "content.note",
+      "hint": "the title names the thing in a few words; the description adds one useful fact; one primary action, and a second only if it is a real alternative"
+    }
+  ]
+}

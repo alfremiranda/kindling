@@ -1,0 +1,11 @@
+## 2026-11-09 · v0.1.0 · Card: outlined and elevated, media, title, description, body, footer
+
+<!-- {"id":"card-log-1","date":"2026-11-09","version":"0.1.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"366:6223","stories":["Playground","Outlined","Elevated","Without Media","One Action","Clickable","In A List","Long Content","Overview"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"The card is a plain surface: it renders no link or button and takes no focus. A clickable card is one link in the title stretched over the card; a shadow component cannot style an anchor inside a slotted heading, so the two lines of CSS (::after inset 0 against the card, which is position: relative) are documented for the page, and the footer sits above the link (position: relative, z-index 1). The card draws the F13a double ring around itself while a title link has keyboard focus"},{"kind":"rule","status":"unreviewed","summary":"Role: article named by the title (aria-labelledby set on the host unless the page gave aria-label or aria-labelledby); inside a li or role=listitem the role is none and no name is set. The slotted heading takes the card's title style whatever its level"},{"kind":"rule","status":"unreviewed","summary":"Elevated has the elevation/2 shadow and no border (and a 1 px system border in forced colours, as outlined does); the content padding is spacing/inset/md on every side while the media runs edge to edge; rows with nothing in them take no room"}],"open":["the Figma block says an `a` on the title with ::after; whether the card should render the link itself from an `href` prop is a design question (needsHumanReview)","a picture needs its own img sized by the page"]} -->
+
+**What changed.** The Card component from the Figma set 366:6223 (block 0.2.0): `ds-card` with the `variant` prop and the `media`, `title`, `description`, default and `footer` slots, the React `Card`, stories, docs, 16 criteria, a Code Connect template and a browser battery.
+
+**Why.** Batch C, first component.
+
+**Look at.** The Clickable story (press anywhere, then Tab to see the ring), and the Overview in both themes.
+
+**QA.** Not run yet.

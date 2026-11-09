@@ -101,6 +101,11 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Card: {
+    variantValue: { Variant: (v) => v.toLowerCase() },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
   Switch: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, 'Label position': (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
@@ -328,6 +333,26 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Card: Variant is the lowercase prop; Media, Description, Body and Footer each write their slot only when on, Second action only with Footer.
+    const cardSnippet = (values: Record<string, unknown>) =>
+      evaluate('Card', reg, { Media: true, 'Title text': 'Kindling Pro', Description: true, 'Description text': 'Every component.', Body: true, Footer: true, 'Second action': true, Variant: 'Outlined', ...values } as never).example;
+    if (!cardSnippet({}).includes('<h3 slot="title">Kindling Pro</h3>') || !cardSnippet({}).includes('Every component.') || !cardSnippet({}).includes('slot="media"')) failures.push(`Card's default snippet is wrong:\n${cardSnippet({})}`);
+    for (const variant of ['Outlined', 'Elevated']) {
+      if (!cardSnippet({ Variant: variant }).includes(`variant="${variant.toLowerCase()}"`)) failures.push(`Card Variant=${variant} rendered:\n${cardSnippet({ Variant: variant })}`);
+    }
+    if (cardSnippet({ Media: false }).includes('slot="media"')) failures.push(`Card Media=false must leave the media slot out:\n${cardSnippet({ Media: false })}`);
+    if (cardSnippet({ Description: false }).includes('slot="description"')) failures.push(`Card Description=false must leave the description out:\n${cardSnippet({ Description: false })}`);
+    if (cardSnippet({ Body: false }).includes('Body content')) failures.push(`Card Body=false must leave the body out:\n${cardSnippet({ Body: false })}`);
+    if ((cardSnippet({}).match(/<Button /g) ?? []).length !== 2 || (cardSnippet({ 'Second action': false }).match(/<Button /g) ?? []).length !== 1) failures.push(`Card Footer and Second action must write two and one buttons:\n${cardSnippet({})}`);
+    if (/<Button/.test(cardSnippet({ Footer: false, 'Second action': true }))) failures.push(`Card Second action without Footer must write no button:\n${cardSnippet({ Footer: false, 'Second action': true })}`);
+    for (const out of [cardSnippet({}), cardSnippet({ Variant: 'Elevated', Footer: false })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Card)\s([^>]*?)>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
     // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
     const sw = (values: Record<string, unknown>) =>
@@ -466,7 +491,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -503,6 +528,10 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Alert that writes the title when Title is off', component: 'Alert', change: (s) => s.replace('if (hasTitle) children.push', 'if (true) children.push'), expect: /Title=false must leave the title slot out|neither mapped/ },
     { name: 'Alert that writes the second action without Actions', component: 'Alert', change: (s) => s.replace("if (hasSecondAction) children.push", "if (true) children.push").replace("if (hasActions) {", "{"), expect: /Actions and Second action must write|Second action without Actions/ },
     { name: 'Alert with its body hard-coded', component: 'Alert', change: (s) => s.replace('children.push(`  ${bodyText}`)', "children.push('  Body')"), expect: /default snippet is wrong|neither mapped/ },
+    { name: 'Card that stopped mapping Variant Elevated', component: 'Card', change: (s) => s.replace("  'Elevated': 'elevated',\n", ''), expect: /no entry for Figma value\(s\) "Elevated"/ },
+    { name: 'Card that writes the media when Media is off', component: 'Card', change: (s) => s.replace('if (hasMedia) children.push', 'if (true) children.push'), expect: /Media=false must leave the media slot out|neither mapped/ },
+    { name: 'Card that writes the second action when Footer is off', component: 'Card', change: (s) => s.replace('if (hasFooter) {', 'if (true) {'), expect: /Second action without Footer must write no button|neither mapped/ },
+    { name: 'Card with its title hard-coded', component: 'Card', change: (s) => s.replace('${titleText}</h3>', 'Title</h3>'), expect: /default snippet is wrong|neither mapped/ },
     { name: 'Toast that never writes icon off', component: 'Toast', change: (s) => s.replace("if (!icon) attributes.push('icon={false}')", ''), expect: /Icon=false must write icon=\{false\}|neither mapped/ },
     { name: 'Toast that never writes closable off', component: 'Toast', change: (s) => s.replace("if (!closable) attributes.push('closable={false}')", ''), expect: /Close=false must write closable=\{false\}|neither mapped/ },
     { name: 'Toast that stopped mapping Tone Danger', component: 'Toast', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },

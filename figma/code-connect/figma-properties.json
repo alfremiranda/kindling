@@ -135,6 +135,19 @@
         { "name": "Icon", "figmaKey": "Icon#359:42", "type": "BOOLEAN", "default": true },
         { "name": "Tone", "figmaKey": "Tone", "type": "VARIANT", "default": "Neutral", "options": ["Neutral", "Info", "Success", "Warning", "Danger"] }
       ]
+    },
+    "Card": {
+      "node": "366:6223",
+      "properties": [
+        { "name": "Media", "figmaKey": "Media#366:0", "type": "BOOLEAN", "default": true },
+        { "name": "Title text", "figmaKey": "Title text#366:3", "type": "TEXT", "default": "Kindling Pro" },
+        { "name": "Description", "figmaKey": "Description#366:6", "type": "BOOLEAN", "default": true },
+        { "name": "Description text", "figmaKey": "Description text#366:9", "type": "TEXT", "default": "Every component, the theme engine and Figma sync for your team." },
+        { "name": "Body", "figmaKey": "Body#366:12", "type": "BOOLEAN", "default": true },
+        { "name": "Footer", "figmaKey": "Footer#366:15", "type": "BOOLEAN", "default": true },
+        { "name": "Second action", "figmaKey": "Second action#366:18", "type": "BOOLEAN", "default": true },
+        { "name": "Variant", "figmaKey": "Variant", "type": "VARIANT", "default": "Outlined", "options": ["Outlined", "Elevated"] }
+      ]
     }
   }
 }

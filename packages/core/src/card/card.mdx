@@ -1,0 +1,98 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as CardStories from './card.stories';
+import '@ds/docs-kit';
+
+<Meta of={CardStories} />
+
+<ds-doc-hero eyebrow="Molecules" heading="Card">
+  <p>
+    A grouping surface for related content: optional 16:9 media, a title and a description, a body and one or two footer actions, in
+    two looks, outlined and elevated. It is a plain surface: not focusable, not a link and not a button.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 366:6223</span>
+  <span slot="meta">2 variants</span>
+</ds-doc-hero>
+
+<Canvas of={CardStories.Playground} />
+<Controls of={CardStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-card variant="elevated">
+  <img slot="media" src="/plans/pro.jpg" alt="" />
+  <h3 slot="title">Kindling Pro</h3>
+  <p slot="description">Every component, the theme engine and Figma sync for your team.</p>
+  <ds-button slot="footer" size="sm">Upgrade</ds-button>
+  <ds-button slot="footer" size="sm" variant="ghost">Compare plans</ds-button>
+</ds-card>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Card, Button } from '@ds/react';
+
+<Card variant="elevated">
+  <img slot="media" src="/plans/pro.jpg" alt="" />
+  <h3 slot="title">Kindling Pro</h3>
+  <p slot="description">Every component, the theme engine and Figma sync for your team.</p>
+  <Button slot="footer" size="sm">Upgrade</Button>
+</Card>;
+```
+
+  </ds-doc-code>
+  The card fills its container and its content sets its height. The slots are <code>media</code> (one <code>img</code>, <code>picture</code> or
+  <code>video</code>, shown 16:9 and clipped to the corners), <code>title</code> (a heading at the page's level, <code>h2</code> to <code>h4</code>),
+  <code>description</code>, the default slot for the body, and <code>footer</code> (one or two <code>ds-button size="sm"</code>). A row with nothing in it takes no room. Whatever the
+  level of the heading, it takes the card's title style: the level is the page's business, not the look's. A <code>picture</code> keeps its own
+  <code>img</code> to size: give that <code>img</code> <code>width: 100%; height: 100%; object-fit: cover</code>.
+</ds-doc-section>
+
+<ds-doc-section id="variants" heading="Variants">
+  <code>outlined</code> (the default) has a 1 px <code>card/border</code> and no shadow; <code>elevated</code> has the <code>elevation/2</code> shadow and no border. Both sit
+  on <code>card/background</code> with <code>radius/surface</code> corners, and pad the content <code>spacing/inset/md</code> on every side while the media runs edge to edge.
+</ds-doc-section>
+
+<Story of={CardStories.Outlined} />
+<Story of={CardStories.Elevated} />
+
+<ds-doc-section id="clickable" heading="A clickable card">
+  There is no clickable variant. The card never wraps itself in a link or a button. A clickable card is <strong>one link in the title, stretched over the
+  card</strong>: put the <code>a</code> inside the heading and add two lines of CSS to your page.
+
+```css
+ds-card a::after { content: ''; position: absolute; inset: 0; }
+ds-card a { color: inherit; text-decoration: none; }
+```
+
+  The card is the positioning context, so the link covers all of it. The footer sits above the link, so its buttons stay clickable; put any other control in the body
+  above the link with <code>position: relative</code>. While the link has keyboard focus the card draws the double focus ring around itself; a footer button draws its own.
+</ds-doc-section>
+
+<Story of={CardStories.Clickable} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  Standing alone the card is an <code>article</code> named by its title heading (the card sets <code>aria-labelledby</code> to the title unless you gave it
+  <code>aria-label</code> or <code>aria-labelledby</code>). Inside a list item (<code>li</code>, or <code>role="listitem"</code>) it has no role of its own, so the list
+  keeps its structure. The card is not a tab stop; Tab reaches its links and buttons in order. Text is at least 4.5:1 against the surface in light and dark;
+  in forced colours both variants keep a border. The card has no motion.
+</ds-doc-section>
+
+<Story of={CardStories.InAList} />
+
+<ds-doc-section id="responsive" heading="Responsive">
+  The card fills its container: give it a width by sizing the container. The title wraps, the media keeps 16:9 and nothing scrolls sideways down to 320 px.
+</ds-doc-section>
+
+<Story of={CardStories.LongContent} />
+
+<ds-doc-section id="content" heading="Content">
+  The title names the thing in a few words. The description adds one useful fact. One primary action; a second only if it is a real alternative
+  (<em>Compare plans</em>).
+</ds-doc-section>
+
+<Story of={CardStories.Overview} />

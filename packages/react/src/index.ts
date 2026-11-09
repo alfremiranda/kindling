@@ -14,5 +14,6 @@ export { Radio } from './Radio/Radio.js';
 export { Switch } from './Switch/Switch.js';
 export { Badge } from './Badge/Badge.js';
 export { Alert } from './Alert/Alert.js';
+export { Card } from './Card/Card.js';
 export { Toast, Toaster, toast } from './Toast/Toast.js';
 export type { ToastOptions, ToastAction, ToastHandle } from './Toast/Toast.js';
