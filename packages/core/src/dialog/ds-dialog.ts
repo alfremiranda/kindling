@@ -539,6 +539,10 @@ export class DsDialog extends LitElement {
    */
   private onKeydown = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.defaultPrevented || !this.isOwn(event)) return;
+    // an Escape that ends an IME composition, or that a search field with text uses to clear itself, is not a request to close (dialog-qa-20, -21)
+    if (event.isComposing || event.keyCode === 229) return;
+    const origin = event.composedPath()[0];
+    if (origin instanceof HTMLInputElement && origin.type === 'search' && origin.value !== '') return;
     event.preventDefault();
     this.requestClose('escape');
   };
@@ -581,6 +585,7 @@ export class DsDialog extends LitElement {
     return html`<dialog
       class="root"
       part="root"
+      tabindex="-1"
       aria-labelledby=${ifDefined(this.hasTitle ? 'title' : undefined)}
       @keydown=${this.onKeydown}
       @cancel=${this.onCancel}

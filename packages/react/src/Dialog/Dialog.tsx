@@ -42,6 +42,8 @@ export const Dialog = React.forwardRef<DsDialog, DialogProps>(function Dialog(pr
   }, [open, onDsClose]);
   const handle = React.useCallback(
     (event: Event) => {
+      // A dialog nested in this one's markup bubbles its own ds-close: it is that dialog's, not this one's (dialog-qa-6).
+      if (event.target !== event.currentTarget) return;
       // Controlled: your state owns `open`, so the dialog never closes itself.
       event.preventDefault();
       onDsClose?.(event);

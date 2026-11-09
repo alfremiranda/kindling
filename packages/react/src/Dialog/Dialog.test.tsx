@@ -65,4 +65,19 @@ describe('dialog-cmp-3 · the React Dialog is controlled', () => {
     await render(<Dialog open><span slot="title">T</span><p>x</p></Dialog>);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('onDsClose'));
   });
+  it('dialog-qa-6: a nested dialog\'s ds-close is not the outer onDsClose\'s', async () => {
+    const calls = vi.fn();
+    const dialog = await render(
+      <Dialog open onDsClose={calls}>
+        <span slot="title">Outer</span>
+        <Dialog open onDsClose={() => {}}>
+          <span slot="title">Inner</span>
+        </Dialog>
+      </Dialog>,
+    );
+    const inner = dialog.querySelector('ds-dialog') as HTMLElement & { updateComplete: Promise<boolean> };
+    await inner.updateComplete;
+    await act(async () => closeButton(inner).click());
+    expect(calls).not.toHaveBeenCalled();
+  });
 });

@@ -596,3 +596,35 @@ describe('dialog-qa fixes (run 1)', () => {
     expect(spyC).not.toHaveBeenCalled();
   });
 });
+
+describe('dialog-qa fixes (run 2)', () => {
+  it('dialog-qa-19: the native dialog is not a tab stop when it scrolls as a whole', async () => {
+    const el = await mount();
+    expect(native(el).getAttribute('tabindex')).toBe('-1');
+  });
+  it('dialog-qa-20: a search field with text uses its own Escape; an empty one does not', async () => {
+    const el = await mount();
+    await open(el);
+    const search = document.createElement('input');
+    search.type = 'search';
+    el.appendChild(search);
+    const press = () => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true });
+      vi.spyOn(event, 'composedPath').mockReturnValue([search, native(el), el.shadowRoot!, el] as unknown as EventTarget[]);
+      native(el).dispatchEvent(event);
+    };
+    search.value = 'abc';
+    press();
+    expect(el.open).toBe(true);
+    search.value = '';
+    press();
+    await el.updateComplete;
+    expect(el.open).toBe(false);
+  });
+  it('dialog-qa-21: an Escape that ends an IME composition does not close the dialog', async () => {
+    const el = await mount();
+    await open(el);
+    native(el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, composed: true, cancelable: true }));
+    expect(el.open).toBe(true);
+  });
+});
