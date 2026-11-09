@@ -19,6 +19,7 @@ type Args = {
   message: string;
   showMessage: boolean;
   invalid: boolean;
+  requiredLabel: string;
 };
 
 const COUNTRIES = [
@@ -40,6 +41,7 @@ const field = (args: Partial<Args>, opts: { disabled?: boolean; value?: string }
     label=${args.label ?? 'Country'}
     message=${args.message ?? 'Choose where we ship your order.'}
     ?required=${args.required}
+    required-label=${args.requiredLabel || 'required'}
     ?invalid=${args.invalid}
     .showMessage=${args.showMessage ?? true}
   >
@@ -56,6 +58,7 @@ const meta: Meta<Args> = {
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'], description: 'Forwarded to the control; `sm` also switches the label style.' },
     required: { control: 'boolean', description: 'Shows the asterisk and sets `required` on the control.' },
     message: { control: 'text', description: 'Helper text, or the error message while invalid. One node.' },
+    requiredLabel: { control: 'text', description: "The hidden word a required checkbox group adds to its legend (`required-label`), for the page's language. Default `required`." },
     showMessage: { control: 'boolean', description: '`false` removes the message row; it reserves no space.' },
     invalid: { control: 'boolean', description: 'Error state: message colour, alert-circle icon, `invalid` on the control.' },
   },

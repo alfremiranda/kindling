@@ -130,9 +130,19 @@ export class DsToaster extends LitElement {
     queueMicrotask(() => this.reflow());
   };
 
-  /** The toasts in the order they sit: first is the newest and shows on top. */
+  /** When each toast was first seen here: a counter, so the age of a toast is when it arrived and not where it sits in the DOM. */
+  private arrival = new WeakMap<DsToast, number>();
+  private arrivals = 0;
+
+  /**
+   * The toasts, newest first. Age is the order they arrived in, not their order in the DOM: `show()` puts a toast first, but a framework
+   * that appends (a React list that grows) puts the newest last. Toasts that arrive together (markup) keep their DOM order, first = newest.
+   */
   get toasts(): DsToast[] {
-    return Array.from(this.children).filter((c): c is DsToast => c instanceof DsToast);
+    const all = Array.from(this.children).filter((c): c is DsToast => c instanceof DsToast);
+    const fresh = all.filter((t) => !this.arrival.has(t));
+    for (let i = fresh.length - 1; i >= 0; i--) this.arrival.set(fresh[i]!, ++this.arrivals);
+    return all.sort((a, b) => this.arrival.get(b)! - this.arrival.get(a)!);
   }
 
   /** Shows the newest three and holds the rest. */

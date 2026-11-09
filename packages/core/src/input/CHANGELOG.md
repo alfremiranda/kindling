@@ -1,3 +1,15 @@
+## 2026-11-09 · v0.4.6 · Double-click, triple-click and drag from the box select like a native input (input-qa-27)
+
+<!-- {"id":"input-log-18","date":"2026-11-09","version":"0.4.6","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"300:2009","stories":["Playground"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"input-qa-27 (ruled 2026-11-09): a single plain press on the box outside the native input still puts the caret at the end; a double-click selects the word, a triple-click all of it, a drag selects from the press to the pointer (measured with the input's own font), and shift+click is left to the browser. New criterion input-int-23 and a \"Pressing the box\" section in the docs"},{"kind":"rule","status":"unreviewed","summary":"the drag listeners live on the document only while the button is down, and are removed on pointerup, pointercancel, a new press or when the input leaves the page"}],"open":["input-qa-28 (the middle button) stays open as an improvement","a drag in a right-to-left input or in a type without a text selection (email, number) falls back to the end of the value"]} -->
+
+**What changed.** The press on the box keeps the single click's caret at the end, and now gives a double-click, a triple-click and a drag what a native input gives them. Shift+click was already native.
+
+**Why.** Cowork's ruling on input-qa-27.
+
+**Look at.** Double-click, triple-click and drag from the padding of a filled input, next to a native one.
+
+**QA.** Not re-run for this change (the battery compares the three gestures with a native input).
+
 ## 2026-11-09 · v0.4.5 · The press on the box scrolls to the caret and leaves shift+click alone (input-qa-26, -27)
 
 <!-- {"id":"input-log-17","date":"2026-11-09","version":"0.4.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"294:1822","stories":["Playground"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"input-qa-26: after placing the caret at the end the box scrolls to it (scrollLeft = scrollWidth), so a value wider than the box shows its end; a battery case presses the padding of a wide value"},{"kind":"rule","status":"unreviewed","summary":"input-qa-27: a shift+click is left to the browser (it extends a selection natively and had regressed); double-click, triple-click and press-and-drag from the padding still do not select as native does, because the press is taken over, which is the designer's call"}],"open":["input-qa-27 (the rest of the gestures) and -28 (middle button) are the designer's calls; -24 and -25 stay as ruled"]} -->

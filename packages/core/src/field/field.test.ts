@@ -1322,6 +1322,24 @@ describe('field-a11y group required (ruled 2026-11-09)', () => {
   });
 });
 
+describe('field-qa-42 (required-label)', () => {
+  it('required-label names the hidden word for the page\'s language; blank falls back to "required"', async () => {
+    const field = document.createElement('ds-field') as DsField;
+    field.label = 'Notifications';
+    field.required = true;
+    field.setAttribute('group', '');
+    field.setAttribute('required-label', 'obligatoire');
+    field.innerHTML = '<ds-checkbox label="Email"></ds-checkbox><ds-checkbox label="SMS"></ds-checkbox>';
+    document.body.appendChild(field);
+    await field.updateComplete;
+    const hidden = () => field.shadowRoot!.querySelector('legend .visually-hidden')!.textContent;
+    expect(hidden()).toBe(' obligatoire');
+    field.requiredLabel = '  ';
+    await field.updateComplete;
+    expect(hidden()).toBe(' required');
+  });
+});
+
 describe('field-a11y-16 (the hidden text takes no room)', () => {
   it('the visually hidden rule is 0 by 0, clipped, absolute, and has no width, padding, border or background of its own', () => {
     const rule = css.slice(css.indexOf('.visually-hidden {'), css.indexOf('}', css.indexOf('.visually-hidden {')));

@@ -10,7 +10,7 @@
     "node": "294:1822",
     "frame": "300:1854",
     "version": "0.3.0",
-    "readAt": "2026-11-09T15:04:22Z"
+    "readAt": "2026-11-09T18:15:28Z"
   },
   "specVersion": "0.3.0",
   "status": "in-review",
@@ -1089,7 +1089,8 @@
     "right padding drops to spacing/inline/sm (xs on Small) while the clear button shows, so the x aligns with the text inset",
     "disabled keeps keyboard focus (R8), blocks typing and shows foreground/disabled on a muted fill with a foreground/disabled border",
     "error is set by ds-field via invalid; colour is never the only channel (1.4.1)",
-    "the control fills its container and has no intrinsic width; the fixed 240 px in Figma is a drawing convenience"
+    "the control fills its container and has no intrinsic width; the fixed 240 px in Figma is a drawing convenience",
+    "a single plain press on the box outside the native input puts the caret at the end; double-click, triple-click, drag and Shift+click from there behave like the native input"
   ],
   "content": {
     "note": "Placeholder shows an example or format, never the label or an instruction: \"ana@company.com\", not \"Enter your email\". It disappears on typing, so anything the user must remember goes in ds-field's helper text."
@@ -1559,6 +1560,12 @@
       "id": "input-int-22",
       "source": "props[inputmode]",
       "hint": "`inputmode` reaches the native input and is absent when not set"
+    },
+    {
+      "section": "interaction",
+      "id": "input-int-23",
+      "source": "behavior · input-qa-23 · input-qa-27",
+      "hint": "a single press on the box puts the caret at the end; a double-click, a triple-click, a drag and a shift+click behave like the native input"
     }
   ]
 }

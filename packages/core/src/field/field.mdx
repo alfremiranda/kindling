@@ -167,7 +167,7 @@ import { Field, Select } from '@ds/react';
   <strong>Groups.</strong> In group mode the field is a <code>fieldset</code> named by its <code>legend</code>. A radio set is
   <code>role="radiogroup"</code> with <code>aria-required</code> while <code>required</code>. A checkbox set stays a plain group, where
   <code>aria-required</code> is not allowed, so its legend carries the word in text: a visually hidden <em>required</em> after the visible
-  asterisk, which assistive technology reads once ("Notifications required"). The hidden text takes no room and is English only for now.
+  asterisk, which assistive technology reads once ("Notifications required"). The hidden text takes no room. Its word is <code>required-label</code> (default <code>required</code>): set it to the page's language, as with Alert's <code>dismiss-label</code>.
 </ds-doc-section>
 
 <ds-doc-section id="content" heading="Content">

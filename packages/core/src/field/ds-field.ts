@@ -86,6 +86,7 @@ function afterTask(fn: () => void): void {
  *
  * @attr {'sm'|'md'|'lg'} size - Default `md`. Forwarded to the control; `sm` also switches the label style.
  * @attr {string} label - The visible label, and the control's accessible name.
+ * @attr {string} required-label - The visually hidden word a required checkbox group adds to its legend. Default `required`; set it to the page's language.
  * @attr {boolean} required - Shows the asterisk and sets `required` and `aria-required` on the control, which enforces it.
  * @attr {string} message - Helper text, or the error message while `invalid`. One node, one description.
  * @attr {boolean} show-message - `false` removes the message row entirely. Default true. Over the counter's limit the error
@@ -252,6 +253,10 @@ export class DsField extends LitElement {
 
   @property({ type: Boolean, reflect: true })
   required = false;
+
+  /** The word a required checkbox group adds to its legend for assistive technology (props[required-label]). Default "required"; set it to the page's language. */
+  @property({ attribute: 'required-label' })
+  requiredLabel = 'required';
 
   @property()
   message = 'Helper text';
@@ -702,7 +707,7 @@ export class DsField extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
-    if (!changed.has('for') && !['size', 'label', 'required', 'message', 'showMessage', 'invalid', 'autoMessage', 'counter', 'group', 'autoGroup'].some((name) => changed.has(name))) return;
+    if (!changed.has('for') && !['size', 'label', 'required', 'requiredLabel', 'message', 'showMessage', 'invalid', 'autoMessage', 'counter', 'group', 'autoGroup'].some((name) => changed.has(name))) return;
     this.wire();
   }
 
@@ -720,7 +725,7 @@ export class DsField extends LitElement {
       return html`<fieldset class="group" part="root" role=${ifDefined(radios ? 'radiogroup' : undefined)} aria-required=${ifDefined(radios && this.required ? 'true' : undefined)} aria-describedby=${ifDefined(showMessage ? 'message' : undefined)}>
         ${this.label
           ? html`<legend part="label">
-              <span class="label-row"><span class="label">${this.label}</span>${this.required ? html`<span class="required" aria-hidden="true">*</span>` : nothing}${this.required && !radios ? html`<span class="visually-hidden"> required</span>` : nothing}</span>
+              <span class="label-row"><span class="label">${this.label}</span>${this.required ? html`<span class="required" aria-hidden="true">*</span>` : nothing}${this.required && !radios ? html`<span class="visually-hidden"> ${this.requiredLabel?.trim() || 'required'}</span>` : nothing}</span>
             </legend>`
           : nothing}
         <div class="options"><slot @slotchange=${this.wire}></slot></div>

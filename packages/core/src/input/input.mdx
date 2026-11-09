@@ -61,6 +61,13 @@ import { Input } from '@ds/react';
   name twice (the input warns once in the console for the attribute; every story here uses the property).
 </ds-doc-section>
 
+<ds-doc-section id="press" heading="Pressing the box">
+  The box is a little larger than the native input inside it: its padding, its edges and the leading icon. A <strong>single plain press</strong> there focuses
+  the input with the <strong>caret at the end</strong> and selects nothing, so typing carries on from the end. A <strong>double-click</strong> selects the word,
+  a <strong>triple-click</strong> all of the value, a <strong>drag</strong> selects from where it began to the pointer, and a <strong>Shift+click</strong>
+  extends the selection, all as in a native input. Tab still selects the whole value, as it does in every browser.
+</ds-doc-section>
+
 <ds-doc-section id="sizes" heading="Sizes">
   <code>sm</code>, <code>md</code> (default) and <code>lg</code> are <code>size/component/&lt;size&gt;</code> tall. The text is
   <code>typography/body/sm</code> at <code>sm</code> and <code>typography/body/md</code> at <code>md</code> and <code>lg</code>. The

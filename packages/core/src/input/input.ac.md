@@ -62,6 +62,7 @@ criteria:
   - { id: input-int-20, section: interaction, title: "typing past maxlength is allowed and the field becomes invalid", given: "`maxlength` = 10 and a value of 14 characters", when: "the user types past the limit", then: "the text is kept, the form value is the whole text, the validity reports `tooLong`, and a ds-field around it shows the error", source: "props[maxlength]", testable: true, stories: ["Playground"], wcag: ["3.3.1"] }
   - { id: input-int-21, section: interaction, title: "native constraints reach the input and its validity", given: "`minlength`, `pattern`, and `min`, `max` and `step` on a `type=number` input", when: "the input is rendered and a value breaks each in turn", then: "the constraints reach the native input (`min`, `max` and `step` only for `type=number`) and the validity reports `tooShort`, `patternMismatch`, `rangeUnderflow`, `rangeOverflow` and `stepMismatch`", source: "props[minlength] · props[pattern] · props[min] · props[max] · props[step]", testable: true, stories: ["Playground"] }
   - { id: input-int-22, section: interaction, title: "inputmode reaches the native input", given: "`inputmode=\"numeric\"`, and none", when: "the input is rendered", then: "the native input carries `inputmode=\"numeric\"`, and no `inputmode` attribute when it is not set", source: "props[inputmode]", testable: true, stories: ["Playground"] }
+  - { id: input-int-23, section: interaction, title: "a press on the box outside the native input", given: "a filled input", when: "the box outside the native input (its padding, its edge or the leading icon) is pressed once, double-clicked, triple-clicked or dragged across the text, or shift+clicked", then: "a single plain press focuses the input with the caret at the end and selects nothing; a double-click selects the word, a triple-click all of it, a drag selects from the press to the pointer and a shift+click extends the selection, as a native input does", source: "behavior · input-qa-23 · input-qa-27", testable: true, stories: ["Playground"] }
 ---
 
 ### input-bld-1 — renders every matrix cell from tokens
@@ -542,5 +543,13 @@ Given `inputmode="numeric"`, and none
 When the input is rendered
 Then the native input carries `inputmode="numeric"`, and no `inputmode` attribute when it is not set
 - source: props[inputmode]
+- testable: true
+- stories: [Playground]
+
+### input-int-23 — a press on the box outside the native input
+Given a filled input
+When the box outside the native input (its padding, its edge or the leading icon) is pressed once, double-clicked, triple-clicked or dragged across the text, or shift+clicked
+Then a single plain press focuses the input with the caret at the end and selects nothing; a double-click selects the word, a triple-click all of it, a drag selects from the press to the pointer and a shift+click extends the selection, as a native input does
+- source: behavior · input-qa-23 · input-qa-27
 - testable: true
 - stories: [Playground]

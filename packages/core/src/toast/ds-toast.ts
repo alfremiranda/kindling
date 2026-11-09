@@ -71,10 +71,13 @@ export class DsToast extends LitElement {
       --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
       --_line: calc(var(--ds-typography-line-height-body-sm, 20) * 1px);
       --_slide: calc(var(--ds-spacing-inline-sm, 8) * 1px);
+      --_gap-r: calc(var(--ds-spacing-stack-xs, 8) * 1px);
 
       --_ic: var(--ds-toast-icon-neutral);
 
       display: block;
+      /* the card's own width decides the narrow layout below (a 320 px viewport gives it 288 px) */
+      container-type: inline-size;
     }
 
     :host([hidden]) {
@@ -221,6 +224,39 @@ export class DsToast extends LitElement {
     @media (min-width: 1280px) {
       .close::after {
         content: none;
+      }
+    }
+
+    /* Narrow (the card is under 360 px wide, e.g. a 320 px viewport): the action moves under the text, start-aligned with it, and the
+       close button stays top-right. The width is the toast/width token (360); CSS cannot read a custom property in a container query. */
+    @container (width < 360px) {
+      .root {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        row-gap: var(--_gap-r);
+      }
+      /* the text takes what the icon and the close button leave (basis 0), so only the action's full row wraps */
+      .content {
+        flex: 1 1 0;
+      }
+      .close {
+        order: 2;
+      }
+      .action {
+        order: 3;
+        flex: 0 0 auto;
+        margin-inline-start: 0;
+      }
+      .root.has-icon .action {
+        margin-inline-start: calc(var(--_ico) + var(--_gap));
+      }
+      /* the action takes the row below the text: the content may not leave room for it beside it */
+      .action {
+        inline-size: 100%;
+        box-sizing: border-box;
+      }
+      .root.has-icon .action {
+        inline-size: calc(100% - var(--_ico) - var(--_gap));
       }
     }
 
@@ -414,7 +450,7 @@ export class DsToast extends LitElement {
     // Inside the toaster's polite region a toast is announced once with no role of its own; an error that stays until it is
     // dismissed (its fix is the action) is role="alert".
     const role = this.tone === 'danger' && this.duration <= 0 ? 'alert' : undefined;
-    return html`<div class="root" part="root" role=${ifDefined(role)}>
+    return html`<div class=${this.icon ? 'root has-icon' : 'root'} part="root" role=${ifDefined(role)}>
       ${this.icon ? html`<span class="icon" part="icon" aria-hidden="true"><ds-icon name=${glyph} size="md"></ds-icon></span>` : nothing}
       <div class="content">
         <div class="title" part="title" ?hidden=${!this.hasTitle}><slot name="title" @slotchange=${this.syncSlots}></slot></div>

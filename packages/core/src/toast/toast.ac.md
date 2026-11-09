@@ -4,7 +4,7 @@ spec: toast.spec.json
 specVersion: 0.2.0
 generated: "2026-11-09"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 30, testable: 28, manual: 2 }
+counts: { total: 31, testable: 29, manual: 2 }
 criteria:
   - { id: toast-bld-1, section: building, title: "every tone and the card are drawn from component tokens", given: "a toast in each of the five tones, in light and dark", when: "it is rendered", then: "the card background and border equal `toast/background` and `toast/border`, the icon colour equals `toast/icon/<tone>`, and the title, message and close button use `toast/title/foreground`, `toast/message/foreground` and `toast/close/foreground`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: toast-bld-2, section: building, title: "the size and spacing come from tokens", given: "any toast with a title, a message, an action and a close button", when: "it is rendered", then: "the padding is `spacing/inline/lg` inline and `spacing/inset/sm` block, the gap between the icon, the text, the action and the close button is `spacing/inline/md`, the gap between the title and the message is 2, the corners are `radius/container`, the border is `size/border/default`, the card has the `elevation/3` shadow, the tone icon is `size/icon/md` and the close button is `size/component/xs` (24) with a `size/icon/sm` icon, and everything is centred on the card's cross axis", source: "tokens · 05 F3", testable: true, stories: ["Playground"] }
@@ -21,6 +21,7 @@ criteria:
   - { id: toast-int-6, section: interaction, title: "a toast never takes focus", given: "a toast is shown while focus is on a button on the page", when: "the toast appears", then: "focus stays where it was, the toast is not a tab stop, and Tab inside it visits the action, then the close button", source: "behavior[3] · a11y.focus", testable: true, stories: ["Toaster"], wcag: ["2.4.3", "3.2.1"] }
   - { id: toast-trn-1, section: transition, title: "it enters with a slide and a fade", given: "a toast is added to the page", when: "it appears", then: "it slides up and fades in over `duration/fast` with `easing/standard`, and under reduced motion (where every duration is 0) it appears at once", source: "motion · a11y.reducedMotion", testable: true, stories: ["Toaster"], wcag: ["2.3.3"] }
   - { id: toast-rsp-1, section: responsive, title: "long content wraps", given: "a long title and a long message with an unbroken string, in a narrow toaster", when: "it is rendered", then: "the text wraps inside the text column, the icon, the action and the close button keep their size, and nothing makes the page scroll sideways", source: "behavior · 1.4.10", testable: true, stories: ["Long Content"], wcag: ["1.4.10"] }
+  - { id: toast-rsp-3, section: responsive, title: "narrow: the action under the text", given: "a toast with an action in a column under 360 px wide (a 320 px viewport gives it 288)", when: "it is rendered", then: "the action sits on its own row under the text, start-aligned with it (past the icon when there is one), and the close button stays top-right; at 360 px and wider the action stays beside the text", source: "behavior[2] · toast-qa-6", testable: true, stories: ["Long Content"], wcag: ["1.4.10"] }
   - { id: toast-rsp-2, section: responsive, title: "placement follows the viewport", given: "the toaster at 1024 px and at 375 px wide", when: "it holds a toast", then: "from 768 px it is at the bottom-end corner, `spacing/inset/md` from the edges and `toast/width` (360) wide; below 768 px it is at the bottom-centre, as wide as the viewport less `spacing/inset/md` each side, up to 360", source: "behavior[1] · responsive", testable: true, stories: ["Toaster"], wcag: ["1.4.10"] }
   - { id: toast-a11y-1, section: accessibility, title: "the toaster is a polite live region", given: "a toaster", when: "the accessibility tree is read", then: "it is a region named \"Notifications\" with `aria-live=\"polite\"`, it exists before the first toast, and a toast added to it is announced once and takes no role of its own", source: "a11y.role · a11y.accessibleName", testable: true, stories: ["Toaster"], wcag: ["4.1.3"] }
   - { id: toast-a11y-2, section: accessibility, title: "an error that stays is an alert", given: "a danger toast with `duration` 0, and any other toast", when: "the accessibility tree is read", then: "the danger toast that never leaves has `role=\"alert\"`; every other toast has no role", source: "a11y.role", testable: true, stories: ["Error With Retry"], wcag: ["4.1.3"] }
@@ -163,6 +164,15 @@ Given a long title and a long message with an unbroken string, in a narrow toast
 When it is rendered
 Then the text wraps inside the text column, the icon, the action and the close button keep their size, and nothing makes the page scroll sideways
 - source: behavior · 1.4.10
+- testable: true
+- stories: [Long Content]
+- wcag: 1.4.10
+
+### toast-rsp-3 — narrow: the action under the text
+Given a toast with an action in a column under 360 px wide (a 320 px viewport gives it 288)
+When it is rendered
+Then the action sits on its own row under the text, start-aligned with it (past the icon when there is one), and the close button stays top-right; at 360 px and wider the action stays beside the text
+- source: behavior[2] · toast-qa-6
 - testable: true
 - stories: [Long Content]
 - wcag: 1.4.10

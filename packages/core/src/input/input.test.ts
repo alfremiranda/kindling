@@ -1079,6 +1079,34 @@ describe('input-qa-23 (a press on the box)', () => {
     expect(el.shadowRoot!.activeElement).toBe(input);
     expect([input.selectionStart, input.selectionEnd]).toEqual([5, 5]);
   });
+  it('a double-click on the box selects a word, a triple-click all of it; both take the press (input-qa-27)', async () => {
+    const el = await mount({}, { value: 'hello world' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    const click = (detail: number) => {
+      const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true, button: 0, detail, clientX: -50 });
+      root(el).dispatchEvent(down);
+      return down;
+    };
+    click(2);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 5]);
+    click(3);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 11]);
+  });
+  it('a drag that starts on the box selects from the press to the pointer, and stops when the button goes up', async () => {
+    const el = await mount({}, { value: 'hello world' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    root(el).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true, button: 0, detail: 1, clientX: -50 }));
+    expect([input.selectionStart, input.selectionEnd]).toEqual([11, 11]);
+    const move = (x: number) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, buttons: 1 }));
+    move(-50); // under the threshold: nothing yet
+    expect([input.selectionStart, input.selectionEnd]).toEqual([11, 11]);
+    move(100000); // far right: to the end
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 11]);
+    document.dispatchEvent(new PointerEvent('pointerup'));
+    input.setSelectionRange(2, 2);
+    move(100000);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([2, 2]);
+  });
   it('the box scrolls to the caret when the value is wider than it, and a shift+click is left to the browser', async () => {
     const el = await mount({}, { value: 'a very long value that does not fit in the box at all' });
     const input = el.shadowRoot!.querySelector('input')!;

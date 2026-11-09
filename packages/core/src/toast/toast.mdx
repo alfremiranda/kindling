@@ -78,6 +78,12 @@ toast({ tone: 'danger', title: 'Could not save', message: 'Check your connection
   (<code>closable="false"</code>) only for brief, action-free confirmations such as <em>Link copied</em>.
 </ds-doc-section>
 
+<ds-doc-section id="narrow" heading="Narrow cards">
+  When the card is under <strong>360 px</strong> wide (a 320 px viewport gives it 288), the action moves <strong>under the text</strong>, start-aligned with it
+  (past the icon when there is one), and the close button stays top-right. At 360 px and wider the action stays beside the text. The card decides, not the viewport:
+  the rule is a container query on the toast itself.
+</ds-doc-section>
+
 <ds-doc-section id="toaster" heading="The toaster">
   The toaster is a <code>role="region"</code> named <strong>Notifications</strong> with <code>aria-live="polite"</code>. A toast added to it is
   announced once; the toast has no role of its own. It sits at the <strong>bottom-end corner from 768 px wide and at the bottom-centre
@@ -87,6 +93,8 @@ toast({ tone: 'danger', title: 'Could not save', message: 'Check your connection
   readers miss a toast that arrives with a brand-new region. While a modal <code>dialog</code> is open the rest of the page is inert under its
   backdrop, so a toast from the page's toaster is drawn under it, dimmed and out of reach: <strong>place a <code>&lt;ds-toaster&gt;</code> inside the dialog</strong>
   and call its <code>show()</code> (the Dialog component will host one). Name the region and the close button for the page's language with <code>label</code> on the toaster and <code>dismiss-label</code> on the toast.
+  The toaster ranks toasts by when they arrived, not by their place in the DOM, so a list that appends the newest last (a React state array) still shows the
+  newest three and holds the oldest back; toasts that arrive together in markup keep the DOM order, first = newest.
 </ds-doc-section>
 
 <Story of={ToastStories.Toaster} />

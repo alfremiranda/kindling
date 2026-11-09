@@ -120,8 +120,8 @@ describe('toast-bld-1', () => {
       expect(source).not.toMatch(/\brgba?\(|\bhsla?\(/i);
       expect(source).not.toContain('--ds-color-primitive');
       expect(source).not.toContain('--ds-primitive');
-      // the 768 and 1280 breakpoints in @media cannot read a token (the Layout-mode boundaries)
-      const withoutAllowed = source.replace(/\*\s*1px/g, '').replace(/\(min-width:\s*(768|1280)px\)/g, '');
+      // the 768 and 1280 breakpoints in @media, and the 360 of toast/width in @container, cannot read a token
+      const withoutAllowed = source.replace(/\*\s*1px/g, '').replace(/\(min-width:\s*(768|1280)px\)/g, '').replace(/\(width < 360px\)/g, '');
       expect(withoutAllowed).not.toMatch(/\d+(\.\d+)?px/);
     }
   });
@@ -813,5 +813,50 @@ describe('toast-cmp-5 (a toaster inside a modal dialog)', () => {
     expect(inside.element.closest('dialog')).toBe(dialog);
     const onPage = toast({ title: 'On the page', duration: 0 });
     expect(onPage.element.closest('dialog')).not.toBe(dialog);
+  });
+});
+
+describe('toast-qa-4 (age is when a toast arrived)', () => {
+  it('a toaster whose toasts are appended (a React list) holds back the oldest, not the first in the DOM', async () => {
+    const toaster = document.createElement('ds-toaster') as DsToaster;
+    document.body.appendChild(toaster);
+    await toaster.updateComplete;
+    for (const n of [1, 2, 3, 4, 5]) {
+      const el = document.createElement('ds-toast') as DsToast;
+      el.setAttribute('duration', '0');
+      el.textContent = `Toast ${n}`;
+      toaster.appendChild(el);
+      await Promise.resolve();
+      await toaster.updateComplete;
+    }
+    const byText = Array.from(toaster.children).map((c) => [c.textContent, (c as DsToast).hidden]);
+    expect(byText).toEqual([['Toast 1', true], ['Toast 2', true], ['Toast 3', false], ['Toast 4', false], ['Toast 5', false]]);
+    expect(toaster.toasts.map((t) => t.textContent)).toEqual(['Toast 5', 'Toast 4', 'Toast 3', 'Toast 2', 'Toast 1']);
+  });
+  it('toasts that arrive together in markup keep their DOM order: the first is the newest', async () => {
+    const toaster = document.createElement('ds-toaster') as DsToaster;
+    toaster.innerHTML = [1, 2, 3, 4].map((n) => `<ds-toast duration="0">T${n}</ds-toast>`).join('');
+    document.body.appendChild(toaster);
+    await toaster.updateComplete;
+    toaster.reflow(); // the browser's first slotchange does this; the test DOM has none for the first assignment
+    expect(Array.from(toaster.children).map((c) => (c as DsToast).hidden)).toEqual([false, false, false, true]);
+  });
+});
+
+describe('toast-rsp-2 (narrow: the action under the text)', () => {
+  it('under 360 px the card wraps: the action takes its own row, indented past the icon, and the close button stays on the first row', () => {
+    const narrow = css.slice(css.indexOf('@container (width < 360px)'));
+    expect(narrow).toContain('flex-wrap: wrap');
+    expect(narrow).toMatch(/\.close\s*\{[^}]*order: 2/);
+    expect(narrow).toMatch(/\.action\s*\{[^}]*order: 3/);
+    expect(narrow).toContain('calc(100% - var(--_ico) - var(--_gap))');
+    expect(css).toContain('container-type: inline-size');
+  });
+  it('the root carries has-icon only while the icon shows', async () => {
+    const el = await mount();
+    expect(q(el, '.root')!.classList.contains('has-icon')).toBe(true);
+    el.icon = false;
+    await el.updateComplete;
+    expect(q(el, '.root')!.classList.contains('has-icon')).toBe(false);
   });
 });

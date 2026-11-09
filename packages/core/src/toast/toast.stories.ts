@@ -47,6 +47,12 @@ const meta: Meta<Args> = {
     action: { control: 'text', description: 'The `action` slot: one `ds-button size="sm" variant="ghost"`, a verb.' },
   },
   args: { tone: 'neutral', icon: true, closable: true, duration: 0, title: 'Message sent', message: 'We will reply within one business day.', action: '' },
+  // A card fades in over duration/fast, and its colours are blended until that ends: the accessibility smoke test reads contrast, so it waits.
+  play: async ({ canvasElement }) => {
+    const cards = Array.from(canvasElement.querySelectorAll('ds-toast')) as Array<HTMLElement & { updateComplete: Promise<unknown> }>;
+    await Promise.all(cards.map((c) => c.updateComplete));
+    await Promise.all(cards.flatMap((c) => (c.shadowRoot?.getAnimations() ?? []).map((a) => a.finished.catch(() => undefined))));
+  },
   parameters: {
     docs: {
       description: {

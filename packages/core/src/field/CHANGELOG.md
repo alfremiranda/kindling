@@ -1,3 +1,15 @@
+## 2026-11-09 · v0.3.6 · required-label: the hidden word of a required checkbox group is translatable (field-qa-42)
+
+<!-- {"id":"field-log-26","date":"2026-11-09","version":"0.3.6","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"253:2041","stories":["Group"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"field-qa-42 (ruled 2026-11-09): a required-label prop (default \"required\") names the visually hidden word a required checkbox group adds to its legend, as Alert's dismiss-label does; a blank value falls back to \"required\". Code-only, as the block says; the story has a control"}],"open":[]} -->
+
+**What changed.** The hidden word in a required checkbox group's legend is `required-label` (default `required`).
+
+**Why.** The word was English only.
+
+**Look at.** The Group story with the control set to another language.
+
+**QA.** Not re-run.
+
 ## 2026-11-09 · v0.3.5 · The group role and the hidden required are in the spec, the criteria and a test (field-qa-40, -41)
 
 <!-- {"id":"field-log-25","date":"2026-11-09","version":"0.3.5","type":"spec","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"246:1628","stories":["Group"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"field-qa-41: the spec states the group role the block says (a radio set is a radiogroup with aria-required; a checkbox set stays a group whose legend carries a visually hidden required), the docs have a paragraph on it, and criterion field-a11y-16 covers it"},{"kind":"rule","status":"unreviewed","summary":"field-qa-40: a test pins the hidden text's declarations (position absolute, 0 by 0, clipped, no width, padding, border or background)"}],"open":["field-qa-42: the hidden word is English only, with no way to localise it; asked of Cowork"]} -->

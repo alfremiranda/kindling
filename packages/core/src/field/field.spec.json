@@ -10,7 +10,7 @@
     "node": "246:1628",
     "frame": "253:1564",
     "version": "0.3.0",
-    "readAt": "2026-11-09T15:04:22Z"
+    "readAt": "2026-11-09T18:15:28Z"
   },
   "specVersion": "0.3.0",
   "status": "in-review",
@@ -41,6 +41,12 @@
       "default": false,
       "note": "reveals the aria-hidden asterisk and sets required on the control, which enforces it: value-missing is reported through ElementInternals, so an empty field blocks submit and takes focus; inside a Field nothing is shown or exposed as invalid until the form sets invalid after a failed submit",
       "figmaProperty": "Required"
+    },
+    {
+      "name": "required-label",
+      "type": "string",
+      "default": "required",
+      "note": "code-only; the visually hidden word a required checkbox group adds to its legend; localise it like Alert's dismiss-label"
     },
     {
       "name": "message",

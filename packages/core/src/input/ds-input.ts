@@ -32,6 +32,22 @@ const lengthAttribute = {
   },
 };
 
+/** One canvas shared by every input, for measuring text. */
+let measureCanvas: CanvasRenderingContext2D | null | undefined;
+
+/** The word, the white space or the run of punctuation around an index: what a double-click selects. */
+function wordAt(value: string, index: number): [number, number] {
+  if (value === '') return [0, 0];
+  const at = Math.min(index, value.length - 1);
+  const kind = (c: string): number => (/[\p{L}\p{N}_]/u.test(c) ? 0 : /\s/.test(c) ? 1 : 2);
+  const k = kind(value[at]!);
+  let from = at;
+  let to = at + 1;
+  while (from > 0 && kind(value[from - 1]!) === k) from--;
+  while (to < value.length && kind(value[to]!) === k) to++;
+  return [from, to];
+}
+
 /**
  * `<ds-input>` — the styled native text input. Renders the control only: the visible label, helper text, error
  * message and required marker belong to `ds-field` (input.spec.json flags[field-dependency]).
@@ -589,16 +605,85 @@ export class DsInput extends LitElement {
     const input = this.control;
     // A shift+click extends a selection natively, so it is left to the browser (input-qa-27).
     if (event.button !== 0 || event.shiftKey || !input || target.closest('.clear') || target === input) return;
+    // Left to itself the browser would focus the input through delegatesFocus and select all of it, which is not what a native input
+    // does either. The press is taken over and each gesture is given the result a native input gives it (ruled 2026-11-09, input-qa-27):
+    // a single press puts the caret at the end; a double-click selects the word, a triple-click all of it, and a drag selects from the
+    // press to the pointer.
     event.preventDefault();
     input.focus();
     try {
       const end = input.value.length;
-      input.setSelectionRange(end, end);
-      input.scrollLeft = input.scrollWidth; // a value wider than the box scrolls to the caret (input-qa-26)
+      const at = this.indexAt(input, event.clientX);
+      if (event.detail === 2) {
+        const [from, to] = wordAt(input.value, at);
+        input.setSelectionRange(from, to);
+      } else if (event.detail >= 3) {
+        input.setSelectionRange(0, end);
+      } else {
+        input.setSelectionRange(end, end);
+        input.scrollLeft = input.scrollWidth; // a value wider than the box scrolls to the caret (input-qa-26)
+        this.dragFrom(input, at, event.clientX);
+      }
     } catch {
       /* types without a text selection (email, number) keep the browser's caret */
     }
   };
+
+  /** The index in the value nearest to a pointer's x, measured with the input's own font (a press outside the text is 0 or the end). */
+  private indexAt(input: HTMLInputElement, clientX: number): number {
+    const value = input.value;
+    const style = getComputedStyle(input);
+    if (value === '' || style.direction === 'rtl') return value.length;
+    const rect = input.getBoundingClientRect();
+    const x = clientX - rect.left - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.borderLeftWidth) || 0) + input.scrollLeft;
+    if (x <= 0) return 0;
+    const ctx = (measureCanvas ??= document.createElement('canvas').getContext('2d'));
+    if (!ctx) return value.length;
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    if ('letterSpacing' in ctx && style.letterSpacing !== 'normal') (ctx as unknown as { letterSpacing: string }).letterSpacing = style.letterSpacing;
+    const shown = input.type === 'password' ? '\u2022'.repeat(value.length) : value;
+    let lo = 0;
+    let hi = shown.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (ctx.measureText(shown.slice(0, mid)).width < x) lo = mid + 1;
+      else hi = mid;
+    }
+    // lo is the first index whose width reaches x: the nearer of lo - 1 and lo wins
+    if (lo === 0) return 0;
+    const before = ctx.measureText(shown.slice(0, lo - 1)).width;
+    const after = ctx.measureText(shown.slice(0, lo)).width;
+    return x - before < after - x ? lo - 1 : lo;
+  }
+
+  private stopDrag?: () => void;
+
+  /** While the button stays down after a press on the box, the selection runs from where it began to the pointer, as in a native input. */
+  private dragFrom(input: HTMLInputElement, anchor: number, startX: number): void {
+    this.stopDrag?.();
+    let moved = false;
+    const move = (e: PointerEvent): void => {
+      if ((e.buttons & 1) === 0 || !input.isConnected) return stop();
+      if (!moved && Math.abs(e.clientX - startX) < 3) return;
+      moved = true;
+      const to = this.indexAt(input, e.clientX);
+      try {
+        input.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), to < anchor ? 'backward' : 'forward');
+      } catch {
+        stop();
+      }
+    };
+    const stop = (): void => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', stop);
+      document.removeEventListener('pointercancel', stop);
+      if (this.stopDrag === stop) this.stopDrag = undefined;
+    };
+    this.stopDrag = stop;
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', stop);
+    document.addEventListener('pointercancel', stop);
+  }
 
   /** A click on the box, the leading icon or the F28 extender (outside the input's own box) focuses the input. */
   private handleRootClick = (event: MouseEvent): void => {
