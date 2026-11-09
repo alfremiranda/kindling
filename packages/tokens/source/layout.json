@@ -557,6 +557,20 @@
             }
           }
         }
+      },
+      "2xs": {
+        "$type": "number",
+        "$value": "{primitive.spacing.2}",
+        "$description": "2px between a label and its description, or a title and its message.",
+        "$extensions": {
+          "kindling": {
+            "modes": {
+              "desktop": "{primitive.spacing.2}",
+              "tablet": "{primitive.spacing.2}",
+              "mobile": "{primitive.spacing.2}"
+            }
+          }
+        }
       }
     },
     "inset": {

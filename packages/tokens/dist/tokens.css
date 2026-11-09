@@ -134,6 +134,7 @@
   --ds-primitive-size-44: 44;
   --ds-primitive-size-48: 48;
   --ds-primitive-size-240: 240;
+  --ds-primitive-size-360: 360;
   --ds-primitive-size-400: 400;
   --ds-primitive-size-560: 560;
   --ds-primitive-size-720: 720;
@@ -474,7 +475,7 @@
   --ds-radio-label-disabled: #adb1b8;
   --ds-radio-description-foreground: #575b61;
   --ds-switch-track-off: #6d7279;
-  --ds-switch-track-off-hover: #0e0f11;
+  --ds-switch-track-off-hover: #575b61;
   --ds-switch-track-on: #2171cc;
   --ds-switch-track-on-hover: #115aa9;
   --ds-switch-track-disabled: #c9ccd1;
@@ -544,6 +545,7 @@
   --ds-toast-icon-success: #016e30;
   --ds-toast-icon-warning: #7b5100;
   --ds-toast-icon-danger: #a9131f;
+  --ds-toast-width: 360;
   --ds-card-background: #f9fafb;
   --ds-card-border: #e2e5e8;
   --ds-card-title-foreground: #2e3134;
@@ -561,6 +563,7 @@
   --ds-dialog-width-lg: 720;
   --ds-tooltip-background: #1e1f22;
   --ds-tooltip-foreground: #f9fafb;
+  --ds-tooltip-max-width: 240;
   --ds-tooltip-offset: 8;
   --ds-tabs-tab-foreground-default: #575b61;
   --ds-tabs-tab-foreground-hover: #2e3134;
@@ -587,6 +590,14 @@
   --ds-avatar-status-busy: #a9131f;
   --ds-avatar-status-offline: #575b61;
   --ds-avatar-status-ring: #f9fafb;
+  --ds-avatar-status-size-xs: 6;
+  --ds-avatar-status-size-sm: 8;
+  --ds-avatar-status-size-md: 10;
+  --ds-avatar-status-size-lg: 12;
+  --ds-avatar-group-overlap-xs: 4;
+  --ds-avatar-group-overlap-sm: 6;
+  --ds-avatar-group-overlap-md: 8;
+  --ds-avatar-group-overlap-lg: 10;
   --ds-avatar-group-ring: #f9fafb;
   --ds-link-foreground-default: #2171cc;
   --ds-link-foreground-hover: #115aa9;
@@ -596,6 +607,7 @@
   --ds-spacing-stack-md: 16;
   --ds-spacing-stack-lg: 24;
   --ds-spacing-stack-xl: 32;
+  --ds-spacing-stack-2xs: 2;
   --ds-spacing-inset-sm: 12;
   --ds-spacing-inset-md: 16;
   --ds-spacing-inset-lg: 20;
@@ -903,7 +915,7 @@
   --ds-radio-label-disabled: #62666c;
   --ds-radio-description-foreground: #c9ccd1;
   --ds-switch-track-off: #adb1b8;
-  --ds-switch-track-off-hover: #f9fafb;
+  --ds-switch-track-off-hover: #c9ccd1;
   --ds-switch-track-on: #7ab4fe;
   --ds-switch-track-on-hover: #b3d4ff;
   --ds-switch-track-disabled: #575b61;
@@ -1249,7 +1261,7 @@
   --ds-radio-label-disabled: #adb1b8;
   --ds-radio-description-foreground: #575b61;
   --ds-switch-track-off: #6d7279;
-  --ds-switch-track-off-hover: #0e0f11;
+  --ds-switch-track-off-hover: #575b61;
   --ds-switch-track-on: #2171cc;
   --ds-switch-track-on-hover: #115aa9;
   --ds-switch-track-disabled: #c9ccd1;

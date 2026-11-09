@@ -833,6 +833,10 @@
         "$type": "number",
         "$value": 240
       },
+      "360": {
+        "$type": "number",
+        "$value": 360
+      },
       "400": {
         "$type": "number",
         "$value": 400

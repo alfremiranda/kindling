@@ -477,6 +477,10 @@ export const tokens = {
             "xl": {
                 "css": "--ds-spacing-stack-xl",
                 "value": 48
+            },
+            "_2xs": {
+                "css": "--ds-spacing-stack-2xs",
+                "value": 2
             }
         },
         "inset": {
@@ -1606,7 +1610,7 @@ export const tokens = {
             },
             "offHover": {
                 "css": "--ds-switch-track-off-hover",
-                "value": "#0e0f11"
+                "value": "#575b61"
             },
             "on": {
                 "css": "--ds-switch-track-on",
@@ -1952,6 +1956,10 @@ export const tokens = {
                 "css": "--ds-toast-icon-danger",
                 "value": "#a9131f"
             }
+        },
+        "width": {
+            "css": "--ds-toast-width",
+            "value": 360
         }
     },
     "card": {
@@ -2040,6 +2048,10 @@ export const tokens = {
         "foreground": {
             "css": "--ds-tooltip-foreground",
             "value": "#f9fafb"
+        },
+        "maxWidth": {
+            "css": "--ds-tooltip-max-width",
+            "value": 240
         },
         "offset": {
             "css": "--ds-tooltip-offset",
@@ -2169,9 +2181,41 @@ export const tokens = {
             "ring": {
                 "css": "--ds-avatar-status-ring",
                 "value": "#f9fafb"
+            },
+            "sizeXs": {
+                "css": "--ds-avatar-status-size-xs",
+                "value": 6
+            },
+            "sizeSm": {
+                "css": "--ds-avatar-status-size-sm",
+                "value": 8
+            },
+            "sizeMd": {
+                "css": "--ds-avatar-status-size-md",
+                "value": 10
+            },
+            "sizeLg": {
+                "css": "--ds-avatar-status-size-lg",
+                "value": 12
             }
         },
         "group": {
+            "overlapXs": {
+                "css": "--ds-avatar-group-overlap-xs",
+                "value": 4
+            },
+            "overlapSm": {
+                "css": "--ds-avatar-group-overlap-sm",
+                "value": 6
+            },
+            "overlapMd": {
+                "css": "--ds-avatar-group-overlap-md",
+                "value": 8
+            },
+            "overlapLg": {
+                "css": "--ds-avatar-group-overlap-lg",
+                "value": 10
+            },
             "ring": {
                 "css": "--ds-avatar-group-ring",
                 "value": "#f9fafb"

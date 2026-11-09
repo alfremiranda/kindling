@@ -855,7 +855,7 @@
       },
       "off-hover": {
         "$type": "color",
-        "$value": "{color.foreground.strong}",
+        "$value": "{color.border.strong}",
         "$description": "Hover. Aliases color/foreground/strong (gray/1000 light, gray/50 dark) so hover still reads on a control that holds a value: ~2:1 against border/emphasis in light, ~1.5:1 in dark (was 1.37 / 1.13 with foreground/default)."
       },
       "on": {
@@ -1212,6 +1212,11 @@
         "$type": "color",
         "$value": "{color.status.danger.border-strong}"
       }
+    },
+    "width": {
+      "$type": "number",
+      "$value": "{primitive.size.360}",
+      "$description": "primitive-justified: no semantic size names a toast width; 360 fits a title, a short message and one action. Code clamps it to the viewport minus 32px."
     }
   },
   "card": {
@@ -1308,6 +1313,11 @@
     "foreground": {
       "$type": "color",
       "$value": "{color.foreground.inverse}"
+    },
+    "max-width": {
+      "$type": "number",
+      "$value": "{primitive.size.240}",
+      "$description": "primitive-justified: no semantic size names a label width; 240 keeps a tooltip to a short line or two."
     },
     "offset": {
       "$type": "number",
@@ -1437,9 +1447,49 @@
       "ring": {
         "$type": "color",
         "$value": "{color.background.default}"
+      },
+      "size-xs": {
+        "$type": "number",
+        "$value": "{primitive.size.6}",
+        "$description": "primitive-justified: the status dot is a quarter of the avatar (6 on 24); no semantic size names a dot."
+      },
+      "size-sm": {
+        "$type": "number",
+        "$value": "{primitive.spacing.8}",
+        "$description": "primitive-justified: the status dot is a quarter of the avatar (8 on 32); no semantic size names a dot."
+      },
+      "size-md": {
+        "$type": "number",
+        "$value": "{primitive.size.10}",
+        "$description": "primitive-justified: the status dot is a quarter of the avatar (10 on 40); no semantic size names a dot."
+      },
+      "size-lg": {
+        "$type": "number",
+        "$value": "{primitive.spacing.12}",
+        "$description": "primitive-justified: the status dot is a quarter of the avatar (12 on 48); no semantic size names a dot."
       }
     },
     "group": {
+      "overlap-xs": {
+        "$type": "number",
+        "$value": "{primitive.spacing.4}",
+        "$description": "primitive-justified: group overlap is about 20% of the avatar (4 on 24); applied as a negative inline-start margin."
+      },
+      "overlap-sm": {
+        "$type": "number",
+        "$value": "{primitive.size.6}",
+        "$description": "primitive-justified: group overlap is about 20% of the avatar (6 on 32); applied as a negative inline-start margin."
+      },
+      "overlap-md": {
+        "$type": "number",
+        "$value": "{primitive.spacing.8}",
+        "$description": "primitive-justified: group overlap is about 20% of the avatar (8 on 40); applied as a negative inline-start margin."
+      },
+      "overlap-lg": {
+        "$type": "number",
+        "$value": "{primitive.size.10}",
+        "$description": "primitive-justified: group overlap is about 20% of the avatar (10 on 48); applied as a negative inline-start margin."
+      },
       "ring": {
         "$type": "color",
         "$value": "{color.background.default}"

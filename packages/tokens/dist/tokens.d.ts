@@ -479,6 +479,10 @@ export declare const tokens: {
                 readonly css: "--ds-spacing-stack-xl";
                 readonly value: 48;
             };
+            readonly _2xs: {
+                readonly css: "--ds-spacing-stack-2xs";
+                readonly value: 2;
+            };
         };
         readonly inset: {
             readonly sm: {
@@ -1607,7 +1611,7 @@ export declare const tokens: {
             };
             readonly offHover: {
                 readonly css: "--ds-switch-track-off-hover";
-                readonly value: "#0e0f11";
+                readonly value: "#575b61";
             };
             readonly on: {
                 readonly css: "--ds-switch-track-on";
@@ -1954,6 +1958,10 @@ export declare const tokens: {
                 readonly value: "#a9131f";
             };
         };
+        readonly width: {
+            readonly css: "--ds-toast-width";
+            readonly value: 360;
+        };
     };
     readonly card: {
         readonly background: {
@@ -2041,6 +2049,10 @@ export declare const tokens: {
         readonly foreground: {
             readonly css: "--ds-tooltip-foreground";
             readonly value: "#f9fafb";
+        };
+        readonly maxWidth: {
+            readonly css: "--ds-tooltip-max-width";
+            readonly value: 240;
         };
         readonly offset: {
             readonly css: "--ds-tooltip-offset";
@@ -2171,8 +2183,40 @@ export declare const tokens: {
                 readonly css: "--ds-avatar-status-ring";
                 readonly value: "#f9fafb";
             };
+            readonly sizeXs: {
+                readonly css: "--ds-avatar-status-size-xs";
+                readonly value: 6;
+            };
+            readonly sizeSm: {
+                readonly css: "--ds-avatar-status-size-sm";
+                readonly value: 8;
+            };
+            readonly sizeMd: {
+                readonly css: "--ds-avatar-status-size-md";
+                readonly value: 10;
+            };
+            readonly sizeLg: {
+                readonly css: "--ds-avatar-status-size-lg";
+                readonly value: 12;
+            };
         };
         readonly group: {
+            readonly overlapXs: {
+                readonly css: "--ds-avatar-group-overlap-xs";
+                readonly value: 4;
+            };
+            readonly overlapSm: {
+                readonly css: "--ds-avatar-group-overlap-sm";
+                readonly value: 6;
+            };
+            readonly overlapMd: {
+                readonly css: "--ds-avatar-group-overlap-md";
+                readonly value: 8;
+            };
+            readonly overlapLg: {
+                readonly css: "--ds-avatar-group-overlap-lg";
+                readonly value: 10;
+            };
             readonly ring: {
                 readonly css: "--ds-avatar-group-ring";
                 readonly value: "#f9fafb";
