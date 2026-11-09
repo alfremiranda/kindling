@@ -96,6 +96,11 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Toast: {
+    variantValue: { Tone: (v) => v.toLowerCase() },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
   Switch: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, 'Label position': (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
@@ -302,6 +307,27 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Toast: Tone is the lowercase prop, Icon and Close are written only when off (`icon={false}`, `closable={false}`), Title, Message and Action
+    // each write their slot only when on, and Action is a small ghost Button.
+    const toastSnippet = (values: Record<string, unknown>) =>
+      evaluate('Toast', reg, { Title: true, 'Title text': 'Message sent', Message: true, 'Message text': 'We will reply.', Action: false, Close: true, Icon: true, Tone: 'Neutral', ...values } as never).example;
+    if (!toastSnippet({}).includes('<span slot="title">Message sent</span>') || !toastSnippet({}).includes('We will reply.') || /icon=\{false\}|closable=\{false\}|<Button/.test(toastSnippet({}))) failures.push(`Toast's default snippet is wrong:\n${toastSnippet({})}`);
+    for (const tone of ['Neutral', 'Info', 'Success', 'Warning', 'Danger']) {
+      if (!toastSnippet({ Tone: tone }).includes(`tone="${tone.toLowerCase()}"`)) failures.push(`Toast Tone=${tone} rendered:\n${toastSnippet({ Tone: tone })}`);
+    }
+    if (!toastSnippet({ Icon: false }).includes('icon={false}')) failures.push(`Toast Icon=false must write icon={false}:\n${toastSnippet({ Icon: false })}`);
+    if (!toastSnippet({ Close: false }).includes('closable={false}')) failures.push(`Toast Close=false must write closable={false}:\n${toastSnippet({ Close: false })}`);
+    if (toastSnippet({ Title: false }).includes('slot="title"')) failures.push(`Toast Title=false must leave the title slot out:\n${toastSnippet({ Title: false })}`);
+    if (toastSnippet({ Message: false }).includes('We will reply.')) failures.push(`Toast Message=false must leave the message out:\n${toastSnippet({ Message: false })}`);
+    if (!/<Button slot="action" size="sm" variant="ghost">/.test(toastSnippet({ Action: true }))) failures.push(`Toast Action=true must write a small ghost Button in the action slot:\n${toastSnippet({ Action: true })}`);
+    for (const out of [toastSnippet({}), toastSnippet({ Icon: false, Close: false, Action: true, Tone: 'Danger' })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Toast)\s([^>]*?)>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
     // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
     const sw = (values: Record<string, unknown>) =>
@@ -440,7 +466,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -477,6 +503,12 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Alert that writes the title when Title is off', component: 'Alert', change: (s) => s.replace('if (hasTitle) children.push', 'if (true) children.push'), expect: /Title=false must leave the title slot out|neither mapped/ },
     { name: 'Alert that writes the second action without Actions', component: 'Alert', change: (s) => s.replace("if (hasSecondAction) children.push", "if (true) children.push").replace("if (hasActions) {", "{"), expect: /Actions and Second action must write|Second action without Actions/ },
     { name: 'Alert with its body hard-coded', component: 'Alert', change: (s) => s.replace('children.push(`  ${bodyText}`)', "children.push('  Body')"), expect: /default snippet is wrong|neither mapped/ },
+    { name: 'Toast that never writes icon off', component: 'Toast', change: (s) => s.replace("if (!icon) attributes.push('icon={false}')", ''), expect: /Icon=false must write icon=\{false\}|neither mapped/ },
+    { name: 'Toast that never writes closable off', component: 'Toast', change: (s) => s.replace("if (!closable) attributes.push('closable={false}')", ''), expect: /Close=false must write closable=\{false\}|neither mapped/ },
+    { name: 'Toast that stopped mapping Tone Danger', component: 'Toast', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },
+    { name: 'Toast that writes the title when Title is off', component: 'Toast', change: (s) => s.replace('if (hasTitle) children.push', 'if (true) children.push'), expect: /Title=false must leave the title slot out|neither mapped/ },
+    { name: 'Toast that writes the action when Action is off', component: 'Toast', change: (s) => s.replace('if (hasAction) children.push', 'if (true) children.push'), expect: /default snippet is wrong|neither mapped/ },
+    { name: 'Toast with its message hard-coded', component: 'Toast', change: (s) => s.replace('children.push(`  ${messageText}`)', "children.push('  Message')"), expect: /default snippet is wrong|Message=false must leave the message out|neither mapped/ },
     { name: 'Switch that writes labelPosition even for End', component: 'Switch', change: (s) => s.replace("if (labelPosition === 'start') attributes.push('labelPosition=\"start\"')", "attributes.push(`labelPosition=\"${labelPosition}\"`)"), expect: /labelPosition must be written only for Start/ },
     { name: 'Switch that maps Checked=false to true as well', component: 'Switch', change: (s) => s.replace("'false': false,", "'false': true,"), expect: /only "true" means true/ },
     { name: 'Switch that never writes checked', component: 'Switch', change: (s) => s.replace("if (checked) attributes.push('checked')", ''), expect: /Checked=true must be the bare checked/ },

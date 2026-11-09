@@ -122,6 +122,19 @@
         { "name": "Dismissible", "figmaKey": "Dismissible#348:30", "type": "BOOLEAN", "default": false },
         { "name": "Tone", "figmaKey": "Tone", "type": "VARIANT", "default": "Neutral", "options": ["Neutral", "Info", "Success", "Warning", "Danger"] }
       ]
+    },
+    "Toast": {
+      "node": "359:5719",
+      "properties": [
+        { "name": "Title", "figmaKey": "Title#359:0", "type": "BOOLEAN", "default": true },
+        { "name": "Title text", "figmaKey": "Title text#359:6", "type": "TEXT", "default": "Message sent" },
+        { "name": "Message", "figmaKey": "Message#359:12", "type": "BOOLEAN", "default": true },
+        { "name": "Message text", "figmaKey": "Message text#359:18", "type": "TEXT", "default": "We will reply within one business day." },
+        { "name": "Action", "figmaKey": "Action#359:24", "type": "BOOLEAN", "default": false },
+        { "name": "Close", "figmaKey": "Close#359:36", "type": "BOOLEAN", "default": true },
+        { "name": "Icon", "figmaKey": "Icon#359:42", "type": "BOOLEAN", "default": true },
+        { "name": "Tone", "figmaKey": "Tone", "type": "VARIANT", "default": "Neutral", "options": ["Neutral", "Info", "Success", "Warning", "Danger"] }
+      ]
     }
   }
 }

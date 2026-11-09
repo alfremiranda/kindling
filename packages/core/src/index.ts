@@ -12,6 +12,7 @@
  *   export * from './switch/index.js';
  *   export * from './badge/index.js';
  *   export * from './alert/index.js';
+ *   export * from './toast/index.js';
  * Nothing is hand-written before its Figma spec exists (AGENTS.md R13a).
  */
 export * from './icon/index.js';
@@ -25,5 +26,6 @@ export * from './radio/index.js';
 export * from './switch/index.js';
 export * from './badge/index.js';
 export * from './alert/index.js';
+export * from './toast/index.js';
 export { prefix, tokens, cssVar, px } from '@ds/tokens';
 export const KINDLING_CORE_VERSION = '0.1.0';

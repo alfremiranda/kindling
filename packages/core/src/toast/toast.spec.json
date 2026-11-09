@@ -1,0 +1,785 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Toast",
+  "tag": "ds-toast",
+  "className": "DsToast",
+  "folder": "toast",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "359:5719",
+    "frame": "361:5700",
+    "version": "0.2.0",
+    "readAt": "2026-11-09T15:16:46Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Toast: a brief message that confirms something the person just did, in five tones, with an optional action and a close button. It leaves by itself, never takes focus and is announced once by the toaster, the polite live region that owns its placement and stacking.",
+  "props": [
+    {
+      "name": "tone",
+      "figmaProperty": "Tone",
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral"
+    },
+    {
+      "name": "icon",
+      "figmaProperty": "Icon",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "closable",
+      "figmaProperty": "Close",
+      "type": "boolean",
+      "default": true,
+      "note": "false only for brief, action-free confirmations"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": 5000,
+      "note": "code-only; 8000 when an action is slotted; 0 = stays until dismissed (errors whose fix is the action)"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the card"
+    },
+    {
+      "name": "icon",
+      "public": false,
+      "reason": "decorative, per tone"
+    },
+    {
+      "name": "title",
+      "public": true,
+      "reason": "what happened"
+    },
+    {
+      "name": "message",
+      "public": true,
+      "reason": "optional detail"
+    },
+    {
+      "name": "action",
+      "public": true,
+      "reason": "slot for one <prefix>-button size=sm variant=ghost"
+    },
+    {
+      "name": "close",
+      "public": true,
+      "reason": "<button aria-label=Dismiss>"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "icon"
+      },
+      {
+        "name": "title",
+        "note": "Figma Title: present when the title slot has content"
+      },
+      {
+        "name": "message",
+        "note": "Figma Message: present when the default slot has content"
+      },
+      {
+        "name": "action",
+        "note": "Figma Action: present when the action slot has content"
+      },
+      {
+        "name": "close",
+        "note": "Figma Close: the closable prop"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "neutral",
+      "state": "default",
+      "figmaNode": "359:5622"
+    },
+    {
+      "variant": "info",
+      "state": "default",
+      "figmaNode": "359:5643"
+    },
+    {
+      "variant": "success",
+      "state": "default",
+      "figmaNode": "359:5662"
+    },
+    {
+      "variant": "warning",
+      "state": "default",
+      "figmaNode": "359:5681"
+    },
+    {
+      "variant": "danger",
+      "state": "default",
+      "figmaNode": "359:5700"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "icon",
+      "role": "icon",
+      "optional": true
+    },
+    {
+      "part": "title",
+      "role": "title",
+      "slot": "title",
+      "optional": true
+    },
+    {
+      "part": "message",
+      "role": "body",
+      "slot": "default",
+      "optional": true
+    },
+    {
+      "part": "action",
+      "role": "action",
+      "slot": "action",
+      "optional": true
+    },
+    {
+      "part": "close",
+      "role": "button",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "path": "toast/background",
+      "tier": "component",
+      "aliasOf": "color/background/raised",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "path": "toast/width",
+      "tier": "component",
+      "aliasOf": "size/360",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "toast/border",
+      "tier": "component",
+      "aliasOf": "color/border/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "title",
+      "property": "foreground",
+      "path": "toast/title/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "message",
+      "property": "foreground",
+      "path": "toast/message/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "foreground",
+      "path": "toast/close/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "neutral",
+      "path": "toast/icon/neutral",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "info",
+      "path": "toast/icon/info",
+      "tier": "component",
+      "aliasOf": "color/status/info/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "success",
+      "path": "toast/icon/success",
+      "tier": "component",
+      "aliasOf": "color/status/success/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "warning",
+      "path": "toast/icon/warning",
+      "tier": "component",
+      "aliasOf": "color/status/warning/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "danger",
+      "path": "toast/icon/danger",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/lg",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inset/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "content",
+      "property": "gap",
+      "path": "spacing/stack/2xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/2",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inset/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/stack/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "radius/container",
+      "tier": "semantic",
+      "aliasOf": "radius/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "radius",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "path": "elevation/3",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "icon",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "icon",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "height",
+      "path": "size/component/xs",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "title",
+      "property": "font",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "message",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "duration",
+      "path": "duration/fast",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "easing",
+      "path": "easing/standard",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "title": "typography/label/md",
+      "message": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
+    "role": "the toaster region is role=region aria-label=Notifications with aria-live=polite; toasts are announced once, never steal focus. danger + duration 0 uses role=alert",
+    "accessibleName": "region: Notifications",
+    "keyboard": [
+      {
+        "keys": "F6 / landmark navigation",
+        "action": "reach the Notifications region"
+      },
+      {
+        "keys": "Tab",
+        "action": "inside a toast: action, then close"
+      },
+      {
+        "keys": "Escape",
+        "action": "with focus inside, dismiss the toast and return focus to where it was"
+      }
+    ],
+    "focus": {
+      "model": "none",
+      "initial": "n/a",
+      "ring": "on the action and close buttons (05 F13a)"
+    },
+    "targetSize": {
+      "min": 24,
+      "note": "close 24x24 (2.5.8); action Button carries its own 44px extender"
+    },
+    "states": "dismissed -> removed; the timer pauses on hover, focus-within and document.hidden (2.2.1)",
+    "reducedMotion": "slides and fades in over duration/fast; under reduced motion it only fades"
+  },
+  "events": [
+    {
+      "name": "ds-dismiss",
+      "detail": "{ reason: 'timeout' | 'close' | 'escape' | 'action' }",
+      "when": "the toast leaves"
+    }
+  ],
+  "motion": [
+    {
+      "from": "hidden",
+      "to": "visible",
+      "preset": "enter",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "opacity",
+        "transform"
+      ]
+    },
+    {
+      "from": "default",
+      "to": "hover",
+      "preset": "state",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "close background"
+      ]
+    }
+  ],
+  "responsive": [
+    {
+      "device": "mobile",
+      "change": "The toaster sits at the bottom-centre of the viewport, as wide as the viewport less the offsets, up to the toast width."
+    },
+    {
+      "device": "tablet",
+      "change": "From 768 px wide the toaster moves to the bottom-end corner (bottom-right in left-to-right text)."
+    }
+  ],
+  "behavior": [
+    "shown through a toaster API (toast({ tone, title, message, action, duration })); the toaster owns placement and stacking",
+    "width toast/width (360, size/360, primitive-justified), clamped to the viewport minus 32px; toaster edge offset spacing/inset/md (16); gap between toasts spacing/stack/xs (8); title-to-message gap spacing/stack/2xs (2)",
+    "max 3 visible, newest on top; a fourth pushes the oldest visible one back (hidden, timer paused) until there is room",
+    "bottom-right at >= 768px, bottom-centre below; max 3 visible, newest on top; older ones queue",
+    "auto-dismiss 5 s, 8 s with an action, paused on hover / focus-within / hidden tab; duration 0 never auto-dismisses",
+    "never moves focus; every action must also be available elsewhere"
+  ],
+  "content": {
+    "note": "Title in a few words, past tense for done things: \"Message sent\", \"Item deleted\". Message only if it adds something. One action, a verb: \"Undo\", \"Retry\", \"View\". No \"Success!\"."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "new-semantic",
+      "severity": "info",
+      "detail": "color/background/raised added 2026-10-29 (gray/50 light, gray/900 dark); reuse for Dialog, Tooltip, popovers"
+    },
+    {
+      "code": "needs-toaster",
+      "severity": "info",
+      "detail": "build a <prefix>-toaster region + toast() helper with the component"
+    },
+    {
+      "code": "reduced-motion-appears",
+      "severity": "info",
+      "detail": "Ruled 2026-11-09: under reduced motion the toast appears without animation (every duration token is 0); no new token. The block says \"fades or appears\"."
+    },
+    {
+      "code": "react-controlled",
+      "severity": "info",
+      "detail": "Ruled A (2026-11-09): the React Toast (not toast()) always cancels ds-dismiss, calls onDsDismiss and leaves when state unmounts it; a behaviour exception to R6. ds-dismiss is cancellable for that reason."
+    },
+    {
+      "code": "action-hidden-in-variants",
+      "severity": "info",
+      "detail": "The Action instance exists in every variant but is hidden (Action=false by default); it sits between the content and the close button, so the action is a root-level sibling, not part of the text column."
+    },
+    {
+      "code": "toast-width-primitive",
+      "severity": "info",
+      "detail": "toast/width aliases the primitive size/360 (primitive-justified: no semantic size names a toast width); code clamps it to the viewport minus 32 px."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Neutral",
+      "kind": "variant",
+      "args": {
+        "tone": "neutral"
+      }
+    },
+    {
+      "name": "Info",
+      "kind": "variant",
+      "args": {
+        "tone": "info"
+      }
+    },
+    {
+      "name": "Success",
+      "kind": "variant",
+      "args": {
+        "tone": "success"
+      }
+    },
+    {
+      "name": "Warning",
+      "kind": "variant",
+      "args": {
+        "tone": "warning"
+      }
+    },
+    {
+      "name": "Danger",
+      "kind": "variant",
+      "args": {
+        "tone": "danger"
+      }
+    },
+    {
+      "name": "Title Only",
+      "kind": "variant"
+    },
+    {
+      "name": "With Action",
+      "kind": "variant"
+    },
+    {
+      "name": "Error With Retry",
+      "kind": "variant",
+      "args": {
+        "tone": "danger"
+      }
+    },
+    {
+      "name": "No Icon",
+      "kind": "variant",
+      "args": {
+        "icon": false
+      }
+    },
+    {
+      "name": "Not Closable",
+      "kind": "variant",
+      "args": {
+        "closable": false
+      }
+    },
+    {
+      "name": "Toaster",
+      "kind": "composition"
+    },
+    {
+      "name": "Long Content",
+      "kind": "responsive"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "toast-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the card background and border equal `toast/background` and `toast/border`, the icon colour equals `toast/icon/<tone>`, and the title, message and close button use `toast/title/foreground`, `toast/message/foreground` and `toast/close/foreground`"
+    },
+    {
+      "section": "building",
+      "id": "toast-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "the padding is `spacing/inline/lg` inline and `spacing/inset/sm` block, the gap between the icon, the text, the action and the close button is `spacing/inline/md`, the gap between the title and the message is 2, the corners are `radius/container`, the border is `size/border/default`, the card has the `elevation/3` shadow, the tone icon is `size/icon/md` and the close button is `size/component/xs` (24) with a `size/icon/sm` icon, and everything is centred on the card's cross axis"
+    },
+    {
+      "section": "building",
+      "id": "toast-bld-3",
+      "source": "typography",
+      "hint": "the title uses `typography/label/md` and the message uses `typography/body/sm`"
+    },
+    {
+      "section": "building",
+      "id": "toast-bld-4",
+      "source": "props",
+      "hint": "`tone` is `neutral`, the icon and the close button show, `duration` is 5000, the root has no role and neither the title nor the action takes any room"
+    },
+    {
+      "section": "building",
+      "id": "toast-bld-5",
+      "source": "props[icon] · anatomy[icon]",
+      "hint": "the icon is info, info, check-circle, alert-triangle and alert-circle for neutral, info, success, warning and danger, `aria-hidden`; `icon=\"false\"` removes it; the tone colours the icon only"
+    },
+    {
+      "section": "building",
+      "id": "toast-bld-6",
+      "source": "slots · stateModel.booleans",
+      "hint": "each row shows only when its slot has content, and a slot filled or emptied later updates the layout"
+    },
+    {
+      "section": "building",
+      "id": "toast-bld-7",
+      "source": "props[closable]",
+      "hint": "there is no close button; the toast leaves only by its timer, its action or Escape"
+    },
+    {
+      "section": "interaction",
+      "id": "toast-int-1",
+      "source": "events[ds-dismiss]",
+      "hint": "`ds-dismiss` fires once with `detail.reason` `close`, bubbling, composed and cancellable, and then the toast is removed; if a listener cancels it the toast stays and does not leave again by itself"
+    },
+    {
+      "section": "interaction",
+      "id": "toast-int-2",
+      "source": "events[ds-dismiss] · slots[action]",
+      "hint": "the action's own handler runs, then `ds-dismiss` fires with reason `action` and the toast is removed"
+    },
+    {
+      "section": "interaction",
+      "id": "toast-int-3",
+      "source": "props[duration] · behavior[2]",
+      "hint": "it leaves after 5000, 8000 and 3000 ms with `ds-dismiss` reason `timeout`, and a duration of 0 or less never leaves by itself"
+    },
+    {
+      "section": "interaction",
+      "id": "toast-int-4",
+      "source": "a11y.states · behavior[2]",
+      "hint": "the clock stops while any of them holds, keeps the time that is left and runs on when the last one lets go"
+    },
+    {
+      "section": "interaction",
+      "id": "toast-int-5",
+      "source": "a11y.keyboard",
+      "hint": "the toast leaves with reason `escape`, the key is consumed, and focus returns to where it was before it entered the toaster"
+    },
+    {
+      "section": "interaction",
+      "id": "toast-int-6",
+      "source": "behavior[3] · a11y.focus",
+      "hint": "focus stays where it was, the toast is not a tab stop, and Tab inside it visits the action, then the close button"
+    },
+    {
+      "section": "transition",
+      "id": "toast-trn-1",
+      "source": "motion · a11y.reducedMotion",
+      "hint": "it slides up and fades in over `duration/fast` with `easing/standard`, and under reduced motion (where every duration is 0) it appears at once"
+    },
+    {
+      "section": "responsive",
+      "id": "toast-rsp-1",
+      "source": "behavior · 1.4.10",
+      "hint": "the text wraps inside the text column, the icon, the action and the close button keep their size, and nothing makes the page scroll sideways"
+    },
+    {
+      "section": "responsive",
+      "id": "toast-rsp-2",
+      "source": "behavior[1] · responsive",
+      "hint": "from 768 px it is at the bottom-end corner, `spacing/inset/md` from the edges and `toast/width` (360) wide; below 768 px it is at the bottom-centre, as wide as the viewport less `spacing/inset/md` each side, up to 360"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-1",
+      "source": "a11y.role · a11y.accessibleName",
+      "hint": "it is a region named \"Notifications\" with `aria-live=\"polite\"`, it exists before the first toast, and a toast added to it is announced once and takes no role of its own"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-2",
+      "source": "a11y.role",
+      "hint": "the danger toast that never leaves has `role=\"alert\"`; every other toast has no role"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-3",
+      "source": "a11y.keyboard · a11y.targetSize",
+      "hint": "there is one button named \"Dismiss\", its icon is hidden from assistive technology, it is at least 24 × 24 px (2.5.8), and below 1280 px it has a transparent extender that makes its hit area 44 × 44 px"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-4",
+      "source": "behavior · SC 1.4.1",
+      "hint": "the title or the message states what happened in words; the icon is only reinforcement"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-5",
+      "source": "tokens · SC 1.4.3 · SC 1.4.11",
+      "hint": "the title and message are at least 4.5:1 and the icons and the close icon at least 3:1"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-6",
+      "source": "a11y.focus.ring · 05 F13a",
+      "hint": "it has the double focus ring and the ring is clear of the toast's edge"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-7",
+      "source": "a11y",
+      "hint": "the toast keeps a visible border (its shadow and fill are replaced), the text is in system colours and the close button keeps a border"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-8",
+      "source": "a11y",
+      "hint": "there are no violations"
+    },
+    {
+      "section": "composition",
+      "id": "toast-cmp-1",
+      "source": "behavior[1]",
+      "hint": "the newest three show, newest on top; the oldest is held back with its clock stopped and comes back, with the time it had left, when a toast leaves"
+    },
+    {
+      "section": "composition",
+      "id": "toast-cmp-2",
+      "source": "behavior[0]",
+      "hint": "it returns a handle with the element and a `dismiss()`, uses the page's toaster or adds one to `body`, and builds the title, message and a small ghost action button as given; the action's `onAction` runs when it is activated"
+    },
+    {
+      "section": "composition",
+      "id": "toast-cmp-4",
+      "source": "packages/react/src/Toast/Toast.tsx · ruling alert-qa-2",
+      "hint": "the wrapper always cancels `ds-dismiss` and calls the handler, the toast leaves only when React unmounts it, unmounting never throws, and a React toast with no handler warns in development; `toast()` is not affected"
+    },
+    {
+      "section": "composition",
+      "id": "toast-cmp-3",
+      "source": "behavior",
+      "hint": "the click reaches the element behind it; only the toast itself takes the pointer"
+    },
+    {
+      "section": "content",
+      "id": "toast-cnt-1",
+      "source": "content.note",
+      "hint": "the title says what happened in a few words and in the past tense for done things, the message is there only if it adds something, the action is a verb, and no title is \"Success!\""
+    }
+  ]
+}

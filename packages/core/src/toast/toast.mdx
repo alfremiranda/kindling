@@ -1,0 +1,135 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as ToastStories from './toast.stories';
+import '@ds/docs-kit';
+
+<Meta of={ToastStories} />
+
+<ds-doc-hero eyebrow="Molecules" heading="Toast">
+  <p>
+    A brief message that confirms something the person just did. It comes in five tones, has an optional action and a close button, leaves
+    by itself, never takes focus and is announced once by the <strong>toaster</strong>, the live region that places and stacks it.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 359:5719</span>
+  <span slot="meta">5 tones · toaster + toast()</span>
+</ds-doc-hero>
+
+<Canvas of={ToastStories.Playground} />
+<Controls of={ToastStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<!-- once, near the root of the page -->
+<ds-toaster></ds-toaster>
+
+<script type="module">
+  import { toast } from '@ds/core';
+
+  toast({ tone: 'success', title: 'Message sent', message: 'We will reply within one business day.' });
+  toast({ title: 'Item deleted', action: { label: 'Undo', onAction: () => restore() } });
+</script>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Toaster, toast } from '@ds/react';
+
+<Toaster />;
+
+toast({ tone: 'danger', title: 'Could not save', message: 'Check your connection and try again.', action: { label: 'Retry', onAction: save }, duration: 0 });
+```
+
+  </ds-doc-code>
+  <code>toast()</code> returns <code>{'{ element, dismiss() }'}</code>. You can also place a <code>ds-toast</code> yourself inside a
+  <code>ds-toaster</code>: the title goes in the <code>title</code> slot (a short text element), the message in the default slot and one
+  <code>ds-button size="sm" variant="ghost"</code> in the <code>action</code> slot. The static stories on this page set
+  <code>duration</code> to 0 so they stay on the page.
+</ds-doc-section>
+
+<ds-doc-section id="tones" heading="Tones">
+  The tone colours <strong>the icon only</strong>: <code>toast/icon/&lt;tone&gt;</code>. The card is <code>toast/background</code>
+  (<code>color/background/raised</code>) with a <code>toast/border</code> and the <code>elevation/3</code> shadow; in dark mode the shadow barely
+  shows, so the raised surface does the lifting. The icons are info, info, check-circle, alert-triangle and alert-circle, hidden from
+  assistive technology: <strong>colour and icon are never the only cue</strong>, the title says what happened (SC 1.4.1).
+</ds-doc-section>
+
+<Story of={ToastStories.Neutral} />
+<Story of={ToastStories.Info} />
+<Story of={ToastStories.Success} />
+<Story of={ToastStories.Warning} />
+<Story of={ToastStories.Danger} />
+<Story of={ToastStories.TitleOnly} />
+<Story of={ToastStories.WithAction} />
+<Story of={ToastStories.ErrorWithRetry} />
+<Story of={ToastStories.NoIcon} />
+<Story of={ToastStories.NotClosable} />
+
+<ds-doc-section id="timing" heading="Timing">
+  A toast leaves after <code>duration</code>: <strong>5 s</strong>, or <strong>8 s when it has an action</strong>. The clock waits while the
+  pointer is over the toast, while focus is inside it and while the tab is hidden, keeps the time that was left and runs on when the last
+  one lets go (SC 2.2.1). <code>duration="0"</code> never leaves by itself: use it for an error whose only fix is its action (a danger
+  toast that stays is <code>role="alert"</code>). <code>ds-dismiss</code> fires when the toast leaves, with <code>detail.reason</code>:
+  <code>timeout</code>, <code>close</code>, <code>escape</code> or <code>action</code>. It is cancellable: <strong>the React <code>Toast</code> is controlled</strong>, so it always
+  cancels it, calls your <code>onDsDismiss</code> and leaves when your state unmounts it (with no handler it warns in development). <code>toast()</code> is not affected. The close button can be turned off
+  (<code>closable="false"</code>) only for brief, action-free confirmations such as <em>Link copied</em>.
+</ds-doc-section>
+
+<ds-doc-section id="toaster" heading="The toaster">
+  The toaster is a <code>role="region"</code> named <strong>Notifications</strong> with <code>aria-live="polite"</code>. A toast added to it is
+  announced once; the toast has no role of its own. It sits at the <strong>bottom-end corner from 768 px wide and at the bottom-centre
+  below</strong>, above everything else (<code>z/toast</code>), and lets the pointer through its empty space. It shows the <strong>newest
+  three, newest on top</strong>; older ones wait with their clocks stopped and come back as room appears. Mount your own <code>ds-toaster</code>
+  early so its live region exists before the first toast: <code>toast()</code> adds one to <code>body</code> if there is none, and some screen
+  readers miss a toast that arrives with a brand-new region.
+</ds-doc-section>
+
+<Story of={ToastStories.Toaster} />
+
+<ds-doc-section id="focus" heading="Focus and keyboard">
+  A toast <strong>never takes focus</strong> when it appears; F6 or the Notifications landmark reaches it. Inside a toast, Tab goes to the action,
+  then the close button, and <kbd>Escape</kbd> dismisses it. When a toast that held focus leaves, the toaster gives focus back to the element that
+  had it before it entered the toaster. Because a toast can be gone before a keyboard or screen-reader user reaches it, <strong>every action
+  must also exist elsewhere in the interface</strong>.
+</ds-doc-section>
+
+<Story of={ToastStories.LongContent} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  Text is 4.5:1 or better on the toast surface in light and dark, the icons and the close icon 3:1 or better (SC 1.4.3, 1.4.11). The close
+  button is a native button named "Dismiss", 24 × 24 with a 44 px hit area below 1280 px, and shows the double focus ring for keyboard focus. In
+  forced colours the toast keeps a border and system text colours. It slides up and fades in over <code>duration/fast</code>; under reduced motion
+  every duration is 0 and it simply appears. Pattern: WAI-ARIA APG Alert (live region).
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  The title says what happened in a few words, in the past tense for finished actions: <em>Message sent</em>, <em>Item deleted</em>, <em>Could not
+  save</em>. Add a message only if it says something new. One action, a verb that undoes or follows up: <em>Undo</em>, <em>Retry</em>, <em>View</em>.
+  Never <em>Success!</em> or <em>Error!</em>: say what succeeded or failed.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>confirm an action the person just took</li>
+      <li>offer Undo for a destructive action instead of a confirm dialog</li>
+      <li>keep it to one line where you can</li>
+      <li>mount one <code>ds-toaster</code> early in the page</li>
+    </ul>
+    <ul slot="dont">
+      <li>put information the person needs later in a toast — use an Alert</li>
+      <li>put the only way to do something in a toast action</li>
+      <li>show more than three at once</li>
+      <li>use toasts for form validation errors — they belong next to the field</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+<Story of={ToastStories.Overview} />
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).
