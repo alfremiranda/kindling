@@ -69,7 +69,7 @@ describe('link-bld-1', () => {
 describe('link-bld-2', () => {
   it('inline inherits the font; standalone is label/md and, at sm, label/sm', () => {
     expect(rule('a,\n    .text')).toContain('font: inherit');
-    expect(rule('a,\n    .text')).toContain('overflow-wrap: anywhere');
+    expect(rule('a,\n    .text')).toContain('overflow-wrap: break-word');
     const standalone = rule(":host([variant='standalone']) a");
     expect(standalone).toContain('--ds-typography-size-label-md');
     expect(standalone).toContain('--ds-typography-line-height-label-md');
@@ -127,7 +127,8 @@ describe('link-bld-5', () => {
     expect(el.shadowRoot!.querySelector('.icon ds-icon')!.getAttribute('name')).toBe('external-link');
     expect(el.shadowRoot!.querySelector('.icon')!.getAttribute('aria-hidden')).toBe('true');
     expect(el.shadowRoot!.querySelector('.visually-hidden')!.textContent).toBe(' (opens in a new tab)');
-    expect(el.shadowRoot!.querySelector('a > span[aria-hidden="true"]')!.textContent).toBe('\u2060'); // a word joiner, hidden from the name, keeps the icon with the last word (link-qa-4)
+    expect(el.shadowRoot!.querySelector('a > .joiner[aria-hidden="true"]')!.textContent).toBe('\u2060');
+    expect(rule('.joiner')).toContain('white-space: nowrap'); // Chromium breaks between a joiner and an atomic inline unless it cannot wrap (link-qa-4) // a word joiner, hidden from the name, keeps the icon with the last word (link-qa-4)
   });
   it('the words are translatable and a blank value falls back', async () => {
     const el = await mount({ href: 'https://example.com', external: '', 'external-label': '(abre em novo separador)' });
@@ -209,6 +210,7 @@ describe('link-a11y-3', () => {
   it('forced colours use LinkText and the Highlight ring', () => {
     const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
     expect(forced).toContain('LinkText');
+    expect(forced).not.toContain('.text'); // no-href text stays in the surrounding colour (link-qa-5)
     expect(forced).toContain('Highlight');
   });
 });

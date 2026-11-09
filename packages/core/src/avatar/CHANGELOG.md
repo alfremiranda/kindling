@@ -1,3 +1,27 @@
+## 2026-11-09 · v0.1.2 · Avatar: QA run 2 fixes
+
+<!-- {"id":"avatar-log-5","date":"2026-11-09","version":"0.1.2","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"fail","breaking":false,"figma":"396:8344","stories":["Playground","Types","Sizes"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"avatar-qa-16: an avatar the consumer has hidden is not counted by max or the +N tile; avatar-qa-17: undelivered observer records are handled before the group's observer is disconnected; avatar-qa-18: the +N count reads +N in a right-to-left page"}],"open":["avatar-qa-3 (initials at large text) and -7, -9 to -15 stay open or asked of Cowork"]} -->
+
+**What changed.** The three small findings of QA run 2.
+
+**Why.** avatar-qa-16, -17, -18.
+
+**Look at.** The stories in the report.
+
+**QA.** Not re-run for these small fixes.
+
+## 2026-11-09 · v0.1.1 · QA run 2 of the Avatar fixes (commit 256d422)
+
+<!-- {"id":"avatar-log-4","date":"2026-11-09","version":"0.1.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"fail","breaking":false,"figma":"396:8344","stories":["Playground","Types","Sizes","Shapes","Status","Decorative","Group","Overview"],"answers":[{"entry":"avatar-log-3","answer":"QA run 2 done: verdict fail, because avatar-qa-3 (initials clipped at 200 % root font, the only major left, open on purpose) is unchanged. Verified fixed in plain DOM and in real React 19: avatar-qa-1 (undefined or null name and initials), -2 (status validated, dot colour follows data-status), -4 (grouped and folded are properties; an avatar moved between groups or out is reset, one same-task edge), -5 (isolated group, --ds-avatar-z, a consumer's hidden and styles kept), -6 (the +N tile readable for 9 to 1234 at every size), -8 (max below 1 shows one avatar); -11 partly (whole graphemes). No regression in the group overlap, ring, RTL, status dots, React 19 conditional children, moving between groups, folded lazy images or the tile at xs."}],"decisions":[],"open":["avatar-qa-3 (major, designer ruling), -7, -9, -10, -12 to -15 as before","new: avatar-qa-16 (max and the +N count include consumer-hidden avatars), -17 (an avatar moved out in the same task as its group's removal stays grouped), -18 (the tile reads N+ in right-to-left)","VoiceOver (Safari and Chrome), NVDA and the live site did not run"]} -->
+
+**What changed.** Nothing in the component: independent QA run 2 (trigger change, commit 256d422, nothing pushed). The built Storybook was served, not rebuilt; Avatar tests 28/28, battery 39/39, story runtime 232 entries, axe 0, visual matrix 9/9 clear.
+
+**Why.** Re-verify every finding of run 1 on the fixed build and look for regressions in the group.
+
+**Look at.** `avatar.qa.md` (the table of run 1 findings against run 2), `artifacts/run2-qa-story-group-dark-rtl.png` (the tile reads "2+"), `artifacts/qa-textzoom-rootfont200.png` (avatar-qa-3, still cut), `artifacts/qa-scripts/run2/` to re-run the probes.
+
+**QA.** Verdict fail (one major, avatar-qa-3). VoiceOver and the live site did not run.
+
 ## 2026-11-09 · v0.1.1 · Avatar: QA run 1 fixes
 
 <!-- {"id":"avatar-log-3","date":"2026-11-09","version":"0.1.1","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"fail","breaking":false,"figma":"396:8344","stories":["Playground","Types","Sizes"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"avatar-qa-1: an undefined or null name or initials is empty, not a crash (React name={user?.name}); avatar-qa-2: a missing or unknown status is none, never a green dot, and the dot colour follows the validated status"},{"kind":"rule","status":"unreviewed","summary":"avatar-qa-4, -5: grouped and folded are properties, so an avatar moved into or out of a group is put right; the group is its own stacking context, gives each avatar its stack place as --ds-avatar-z instead of inline z-index/position/hidden, and a consumer's hidden stays hidden"},{"kind":"rule","status":"unreviewed","summary":"avatar-qa-6, -8, -11: the +N tile pads its text past the overlap and widens for a long count; max below 1 or odd shows at least one avatar; the initials are whole graphemes (Intl.Segmenter)"}],"open":["avatar-qa-3 (initials clipped by px boxes at 200% root font: scale the text with the box, grow the box, or fall back to the icon: a designer call), -7 (avatars wrapped in a link inside a group), -9 (status by colour only for sighted users), -12, -13, -14, -15 are open or asked of Cowork"]} -->

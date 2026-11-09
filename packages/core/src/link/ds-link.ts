@@ -63,8 +63,8 @@ export class DsLink extends LitElement {
     .text {
       /* inline: the surrounding font; the standalone rules below set the text style */
       font: inherit;
-      /* an unbroken string breaks rather than overflowing its column (link-qa-1) */
-      overflow-wrap: anywhere;
+      /* an unbroken string breaks rather than overflowing its column (link-qa-1); break-word, not anywhere, so a link in a table cell or a flex row keeps its whole word as plain text does (link-qa-13) */
+      overflow-wrap: break-word;
       -webkit-tap-highlight-color: transparent;
     }
     /* with no href it is plain text in the surrounding colour, not something that looks like a link (link-qa-5) */
@@ -74,6 +74,7 @@ export class DsLink extends LitElement {
 
     a {
       color: var(--_fg);
+      max-inline-size: 100%;
       /* a link that wraps gets its decoration and its ring on every line */
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
@@ -141,6 +142,12 @@ export class DsLink extends LitElement {
       /* the underline stops at the text: the icon is not underlined */
       text-decoration-line: none;
     }
+    .label {
+      min-inline-size: 0;
+    }
+    .joiner {
+      white-space: nowrap;
+    }
     .icon ::slotted(*) {
       inline-size: var(--_ico);
       block-size: var(--_ico);
@@ -160,8 +167,7 @@ export class DsLink extends LitElement {
 
     /* Forced colours (High Contrast): links take the system link colour, and the underline stays. */
     @media (forced-colors: active) {
-      a,
-      .text {
+      a {
         color: LinkText;
         --ds-icon-foreground-default: LinkText;
       }
@@ -211,7 +217,7 @@ export class DsLink extends LitElement {
       download=${ifDefined(this.download === undefined ? undefined : this.download)}
       ><span class="label"><slot></slot></span
       >${external
-        ? html`<span aria-hidden="true">&#8288;</span><span class="icon has-icon" part="icon" aria-hidden="true"><ds-icon name="external-link" size="sm"></ds-icon></span
+        ? html`<span class="joiner" aria-hidden="true">&#8288;</span><span class="icon has-icon" part="icon" aria-hidden="true"><ds-icon name="external-link" size="sm"></ds-icon></span
             ><span class="visually-hidden"> ${this.externalLabel?.trim() || '(opens in a new tab)'}</span>`
         : html`<span class="icon" part="icon" aria-hidden="true"><slot name="icon" @slotchange=${this.syncIcon}></slot></span>`}</a
     >`;

@@ -2,11 +2,11 @@
 {
   "component": "avatar",
   "specVersion": "0.2.0",
-  "run": "2026-11-09T22:55:00Z",
-  "trigger": "build",
+  "run": "2026-11-09T23:08:00Z",
+  "trigger": "change",
   "verdict": "fail",
   "automated": {
-    "tests": "22/22",
+    "tests": "28/28",
     "axe": 0,
     "contrast": "pass",
     "tokens": "pass",
@@ -63,6 +63,7 @@
     "packages/core/src/avatar/artifacts/qa-print-dark-theme.png",
     "packages/core/src/avatar/artifacts/qa-print-no-background-graphics.png",
     "packages/core/src/avatar/artifacts/qa-scripts",
+    "packages/core/src/avatar/artifacts/qa-scripts/README.txt",
     "packages/core/src/avatar/artifacts/qa-selected.png",
     "packages/core/src/avatar/artifacts/qa-status-dark.png",
     "packages/core/src/avatar/artifacts/qa-status-light.png",
@@ -86,6 +87,41 @@
     "packages/core/src/avatar/artifacts/run1-react19.txt",
     "packages/core/src/avatar/artifacts/run1-story-runtime.txt",
     "packages/core/src/avatar/artifacts/run1-visual.txt",
+    "packages/core/src/avatar/artifacts/run2-avatar-battery.txt",
+    "packages/core/src/avatar/artifacts/run2-q1-derived.txt",
+    "packages/core/src/avatar/artifacts/run2-q10-extra.txt",
+    "packages/core/src/avatar/artifacts/run2-q2-a11y-group.txt",
+    "packages/core/src/avatar/artifacts/run2-q3-visual.txt",
+    "packages/core/src/avatar/artifacts/run2-q4-stories.txt",
+    "packages/core/src/avatar/artifacts/run2-q5-undefined.txt",
+    "packages/core/src/avatar/artifacts/run2-q6-misc.txt",
+    "packages/core/src/avatar/artifacts/run2-q6b-zindex.txt",
+    "packages/core/src/avatar/artifacts/run2-q7-motion.txt",
+    "packages/core/src/avatar/artifacts/run2-q8-tile.txt",
+    "packages/core/src/avatar/artifacts/run2-q8b-tile12.txt",
+    "packages/core/src/avatar/artifacts/run2-q9-regress.txt",
+    "packages/core/src/avatar/artifacts/run2-qa-forced-colors.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-max0.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-nonavatar-child.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-on-raised-and-muted-dark.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-rtl-tile12-xs.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-status-lg-light.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-status-regress.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-tile-large-counts.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-tile-plus12-clipped-plus.png",
+    "packages/core/src/avatar/artifacts/run2-qa-group-zindex-over-sticky-header.png",
+    "packages/core/src/avatar/artifacts/run2-qa-link-focus-avatar-status.png",
+    "packages/core/src/avatar/artifacts/run2-qa-link-overflow-hidden-clips-dot.png",
+    "packages/core/src/avatar/artifacts/run2-qa-print-dark-theme.png",
+    "packages/core/src/avatar/artifacts/run2-qa-selected.png",
+    "packages/core/src/avatar/artifacts/run2-qa-story-group-dark-ltr.png",
+    "packages/core/src/avatar/artifacts/run2-qa-story-group-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run2-qa-story-group-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run2-qa-story-group-light-rtl.png",
+    "packages/core/src/avatar/artifacts/run2-qa-transparent-png.png",
+    "packages/core/src/avatar/artifacts/run2-react19.txt",
+    "packages/core/src/avatar/artifacts/run2-story-runtime.txt",
+    "packages/core/src/avatar/artifacts/run2-visual.txt",
     "packages/core/src/avatar/artifacts/visual-overview-dark-desktop.png",
     "packages/core/src/avatar/artifacts/visual-overview-dark-mobile.png",
     "packages/core/src/avatar/artifacts/visual-overview-dark-tablet.png",
@@ -95,8 +131,7 @@
     "packages/core/src/avatar/artifacts/visual-overview-reduced-motion.png",
     "packages/core/src/avatar/artifacts/visual-playground-320.png",
     "packages/core/src/avatar/artifacts/visual-playground-zoom200.png",
-    "packages/core/src/avatar/artifacts/visual-summary.json",
-    "packages/core/src/avatar/artifacts/qa-scripts/README.txt"
+    "packages/core/src/avatar/artifacts/visual-summary.json"
   ],
   "findings": [
     {
@@ -112,7 +147,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar.ts:150"
       },
-      "observed": "Setting `name` or `initials` to undefined or null throws inside the update: \"Cannot read properties of undefined (reading 'trim')\" (ds-avatar.ts: `accessibleName` uses `this.name.trim()`, `shownInitials` uses `this.initials.trim()`; a number throws \"r.trim is not a function\"). The element is left with an empty shadow root, no role and no name. With the real React 19 bundle (development and production), `<Avatar name={user?.name} />` for a user without a name gives pageerror \"Cannot read properties of undefined (reading 'trim')\", the avatar renders nothing and has role null / label null (artifacts/run1-react19.txt UNDEF, run1-q5-undefined.txt). `name={null}` the same. The wrapper's types allow undefined.",
+      "observed": "RESOLVED in run 2 (commit 256d422). Run 1: Setting `name` or `initials` to undefined or null throws inside the update: \"Cannot read properties of undefined (reading 'trim')\" (ds-avatar.ts: `accessibleName` uses `this.name.trim()`, `shownInitials` uses `this.initials.trim()`; a number throws \"r.trim is not a function\"). The element is left with an empty shadow root, no role and no name. With the real React 19 bundle (development and production), `<Avatar name={user?.name} />` for a user without a name gives pageerror \"Cannot read properties of undefined (reading 'trim')\", the avatar renders nothing and has role null / label null (artifacts/run1-react19.txt UNDEF, run1-q5-undefined.txt). `name={null}` the same. The wrapper's types allow undefined.",
       "expected": "A missing name is the documented way to get the user icon and the name \"Avatar\" (AC avatar-bld-4, avatar-a11y-1: 'with nothing'). `name={user?.name}` is the normal React way to say it; it must not throw or blank the avatar.",
       "repro": "node artifacts/qa-scripts/q5-undefined.mjs, or in a React page render <Avatar name={undefined} /> / <Avatar initials={undefined} />.",
       "fix": "Normalise in the accessors (`(this.name ?? '').toString().trim()`, same for initials) or give the properties a converter that maps undefined / null to ''. Add undefined and null cases for name and initials (and status, size, shape) to avatar.test.ts and the battery, plus a React test.",
@@ -135,7 +170,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar.ts:229"
       },
-      "observed": "`status` is not validated. `status` undefined or null (React `<Avatar status={undefined}>`, a user with no presence yet) draws the dot in the default colour, `avatar/status/online` green, because render only tests `this.status !== 'none'`, while the accessible name has no status word: React run: `[\"st\",\"undefined\",\"md\",\"Status Undef\",true]` = dot drawn, label \"Status Undef\". An unknown value (status=\"bogus\", or 42) draws the same green dot and puts the raw string in the name: \"Bogus status, bogus\" (run1-q2-a11y-group.txt TREE), \"Ana Souza, 42\". So the picture says online while assistive technology hears nothing, or hears a word that is not a status.",
+      "observed": "RESOLVED in run 2. Run 1: `status` is not validated. `status` undefined or null (React `<Avatar status={undefined}>`, a user with no presence yet) draws the dot in the default colour, `avatar/status/online` green, because render only tests `this.status !== 'none'`, while the accessible name has no status word: React run: `[\"st\",\"undefined\",\"md\",\"Status Undef\",true]` = dot drawn, label \"Status Undef\". An unknown value (status=\"bogus\", or 42) draws the same green dot and puts the raw string in the name: \"Bogus status, bogus\" (run1-q2-a11y-group.txt TREE), \"Ana Souza, 42\". So the picture says online while assistive technology hears nothing, or hears a word that is not a status.",
       "expected": "A dot only for online, away, busy or offline, with the same word in the name; anything else behaves as `none` (AC avatar-bld-6) so the dot is never a colour with no matching name (AC avatar-a11y-1, SC 1.4.1).",
       "repro": "node artifacts/qa-scripts/react.mjs (UNDEF-status/size), q5-undefined.mjs, or <ds-avatar status=\"bogus\" name=\"Ana\"> in any story.",
       "fix": "Compute a normalised status once (`['online','away','busy','offline'].includes(s) ? s : 'none'`) and use it for the dot, the colour and the name. Add the undefined / null / unknown cases to the tests.",
@@ -158,7 +193,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar.ts:96"
       },
-      "observed": "The box is px (24 to 48) and the initials are rem, so a text-only size increase clips them. Root font 200 %: derived two-letter initials are cut at sm (scrollWidth 39 in a 32 box), md (46 in 40) and lg (60 in 48); with the xs override \"MW\" 46 in 24; at 400 % even the single xs letter (48 in 24) and every size. `.initials` is `overflow: hidden`, so the letters are cut in half (artifacts/qa-textzoom-rootfont200.png: \"WZ\" with the Z sliced, \"WV\", \"MV\"). At 100 % the derived initials fit at every size (xs 12 in 24, sm 20 in 32, md 23 in 40, lg 30 in 48); text spacing (1.4.12) is fine for derived initials; browser page zoom (viewport 640 at 2x, 320 at 4x) is fine (qa-overview-zoom200.png, -zoom400.png, no horizontal scroll). The icon and the dot do not scale, only the text does. The accessible name still carries the name, so this is a loss for sighted low-vision users who raise the default font size.",
+      "observed": "OPEN in run 2, major, on purpose (designer ruling asked of Cowork); numbers unchanged on the fixed build: root font 200 %: xs \"MW\" 73 px of text in a 24 px box, sm/md/lg two-letter initials clipped, at 400 % every size (run2-q3 ZOOM lines; qa-textzoom-rootfont200.png re-shot on the fixed build still shows \"WZ\" with the Z sliced). Run 1 text follows. The box is px (24 to 48) and the initials are rem, so a text-only size increase clips them. Root font 200 %: derived two-letter initials are cut at sm (scrollWidth 39 in a 32 box), md (46 in 40) and lg (60 in 48); with the xs override \"MW\" 46 in 24; at 400 % even the single xs letter (48 in 24) and every size. `.initials` is `overflow: hidden`, so the letters are cut in half (artifacts/qa-textzoom-rootfont200.png: \"WZ\" with the Z sliced, \"WV\", \"MV\"). At 100 % the derived initials fit at every size (xs 12 in 24, sm 20 in 32, md 23 in 40, lg 30 in 48); text spacing (1.4.12) is fine for derived initials; browser page zoom (viewport 640 at 2x, 320 at 4x) is fine (qa-overview-zoom200.png, -zoom400.png, no horizontal scroll). The icon and the dot do not scale, only the text does. The accessible name still carries the name, so this is a loss for sighted low-vision users who raise the default font size.",
       "expected": "At 200 % text size nothing is clipped (08 §2, SC 1.4.4). The initials are a visible cue for the person; half a letter is worse than none.",
       "repro": "node artifacts/qa-scripts/q3-visual.mjs (ZOOM rootfont200 / rootfont400), or Chrome Settings > Appearance > Font size 'Very large' / `html{font-size:200%}` on the Sizes story.",
       "fix": "Designer decision (the boxes are token sizes): either cap the initials so they scale with the box (font-size in `em` of the box, or `min(rem size, 0.5 * box)`), or let the box grow with the text (`min-inline-size` = the token, `padding-inline`, circle becomes a pill at large text), or fall back to the icon when the text no longer fits. Add a root-font 200 % case to the battery.",
@@ -181,7 +216,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar.ts:178; ds-avatar-group.ts:152"
       },
-      "observed": "The `grouped` attribute is not observed by the avatar, and the role is only recomputed in `updated()`. (a) An avatar that is already rendered and is then moved into a group (same size as the group's) stays `img`: after the move `internals.role` is \"img\" while `grouped` is set (run1-q2-a11y-group.txt MOVED). A fresh avatar appended later gets `listitem` only because the group's MutationObserver happens to run before the avatar's first update. (b) An avatar taken out of its group keeps everything the group wrote: role \"listitem\" (a list item outside a list), `grouped`, the ring (box-shadow 2px), `position: relative; z-index: 1`, and `hidden` if it was folded into the +N tile (REMOVED). Plain DOM or any non-React move; React re-creates the node, so the React run was clean.",
+      "observed": "RESOLVED in run 2, with one same-tick edge (avatar-qa-17). Run 1: The `grouped` attribute is not observed by the avatar, and the role is only recomputed in `updated()`. (a) An avatar that is already rendered and is then moved into a group (same size as the group's) stays `img`: after the move `internals.role` is \"img\" while `grouped` is set (run1-q2-a11y-group.txt MOVED). A fresh avatar appended later gets `listitem` only because the group's MutationObserver happens to run before the avatar's first update. (b) An avatar taken out of its group keeps everything the group wrote: role \"listitem\" (a list item outside a list), `grouped`, the ring (box-shadow 2px), `position: relative; z-index: 1`, and `hidden` if it was folded into the +N tile (REMOVED). Plain DOM or any non-React move; React re-creates the node, so the React run was clean.",
       "expected": "In a group the avatar is a listitem; out of it, an img again, with no group styling left (AC avatar-cmp-2; the group's side effects are the group's to undo).",
       "repro": "node artifacts/qa-scripts/q2-a11y-group.mjs (MOVED in, REMOVED from group).",
       "fix": "Make `grouped` a reflected property so the avatar re-renders its role when it changes, and in the group's disconnect / slotchange clean up avatars that are no longer children (remove `grouped`, `hidden`, the inline `position` and `z-index`).",
@@ -201,7 +236,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar-group.ts:129"
       },
-      "observed": "`sync()` writes on every child: `avatar.hidden = i >= shown` (so a `hidden` the consumer set is turned off: `<ds-avatar hidden>` in a group of three is shown, CONSUMER-HIDDEN `[\"B Two\",false,\"flex\"]`), and `style.position = 'relative'`, `style.zIndex = <n>` inline (a consumer's `style=\"position:sticky;top:0;z-index:99\"` becomes `position: relative; top: 0px; z-index: 2;`, CONSUMER-STYLE). `hiddenCount` also counts consumer-hidden avatars. Separately, the z-index is not contained: the group host has no stacking context, so a group of N avatars puts avatars at z-index N down to 1 into the page's stacking context. A group of 8 scrolled under a `position: sticky; z-index: 5` header paints over it (elementFromPoint returns ds-avatar; artifacts/qa-group-zindex-over-sticky-header.png, run1-q6b-zindex.txt: header z-index 2 and 5 lose, 10 wins).",
+      "observed": "RESOLVED in run 2 for the stacking, the inline styles and a consumer's hidden; the count of consumer-hidden avatars is the open part (avatar-qa-16). Run 1: `sync()` writes on every child: `avatar.hidden = i >= shown` (so a `hidden` the consumer set is turned off: `<ds-avatar hidden>` in a group of three is shown, CONSUMER-HIDDEN `[\"B Two\",false,\"flex\"]`), and `style.position = 'relative'`, `style.zIndex = <n>` inline (a consumer's `style=\"position:sticky;top:0;z-index:99\"` becomes `position: relative; top: 0px; z-index: 2;`, CONSUMER-STYLE). `hiddenCount` also counts consumer-hidden avatars. Separately, the z-index is not contained: the group host has no stacking context, so a group of N avatars puts avatars at z-index N down to 1 into the page's stacking context. A group of 8 scrolled under a `position: sticky; z-index: 5` header paints over it (elementFromPoint returns ds-avatar; artifacts/qa-group-zindex-over-sticky-header.png, run1-q6b-zindex.txt: header z-index 2 and 5 lose, 10 wins).",
       "expected": "The behaviour spec says the first is on top (z-index descending), not that the group takes over the children's `hidden`, `position` and inline z-index, nor that a group can reach above page layers. Inline styles from a parent on slotted children are acceptable only if they cannot leak or clobber.",
       "repro": "node artifacts/qa-scripts/q6b-z.mjs; node artifacts/qa-scripts/q2-a11y-group.mjs (CONSUMER-HIDDEN, CONSUMER-STYLE).",
       "fix": "Put `isolation: isolate` on `:host` so the z-index values stay inside the group. Order the stack without inline styles where possible (`::slotted(ds-avatar:nth-child(n))` cannot count, so keep a custom property `--_z` on the child instead of `style.zIndex`, and read it from `::slotted(ds-avatar) { position: relative; z-index: var(--_z) }`). Do not touch `hidden`; hide the folded ones with a `data-` or internal attribute the stylesheet reads, and skip consumer-hidden avatars when counting.",
@@ -222,7 +257,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar-group.ts:77"
       },
-      "observed": "The tile is a fixed circle with the count centred, and the avatar before it overlaps its start edge (overlap 4, 6, 8, 10 plus a 2 px ring) while the tile has no z-index. Any count of 10 or more loses the start of the text: \"+12\" starts 4.2 px under the previous avatar at xs (the plus is cut, artifacts/qa-group-tile-plus12-clipped-plus.png), 2.2 at sm, 1.9 at md, 3.5 at lg; \"+99\" and \"+100\" look like \"-99\" / \"·100\" at md and lg (qa-group-tile-large-counts.png). The text is also wider than the circle: \"+99\" at xs, \"+999\" at sm and lg, \"+1234\" at md spill past the circle (run1-q8-tile.txt). \"+1\" to \"+9\" are fine. The name \"12 more\" is right; this is the visible label.",
+      "observed": "RESOLVED in run 2 (the whole \"+N\" is readable at every size for 9, 12, 99, 100, 999, 1234); in a right-to-left page the label reads \"N+\" (avatar-qa-18). Run 1: The tile is a fixed circle with the count centred, and the avatar before it overlaps its start edge (overlap 4, 6, 8, 10 plus a 2 px ring) while the tile has no z-index. Any count of 10 or more loses the start of the text: \"+12\" starts 4.2 px under the previous avatar at xs (the plus is cut, artifacts/qa-group-tile-plus12-clipped-plus.png), 2.2 at sm, 1.9 at md, 3.5 at lg; \"+99\" and \"+100\" look like \"-99\" / \"·100\" at md and lg (qa-group-tile-large-counts.png). The text is also wider than the circle: \"+99\" at xs, \"+999\" at sm and lg, \"+1234\" at md spill past the circle (run1-q8-tile.txt). \"+1\" to \"+9\" are fine. The name \"12 more\" is right; this is the visible label.",
       "expected": "The visible \"+N\" is fully readable for the counts a group really has (tens of extra people).",
       "repro": "node artifacts/qa-scripts/q8b-tile12.mjs; Group story with max=1 and 13 avatars.",
       "fix": "Centre the text in the visible part of the tile (`padding-inline-start: var(--_overlap)` plus the ring), and let the tile grow for long counts (`min-inline-size`, `padding-inline`) or cap the text at \"99+\"; give the tile `z-index: 0` under the avatars deliberately.",
@@ -244,7 +279,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar-group.ts:117"
       },
-      "observed": "Only direct `<ds-avatar>` children count (`this.children` filtered by instanceof). The natural way to make avatars in a group clickable, `<a href><ds-avatar></ds-avatar></a>`, is silently not a group: `avatars` is 0, no overlap, no +N tile, no `max`, the avatars stay `img` (not `listitem`) inside the group's `role=list`, i.e. a list whose children are not list items (WRAPPED: roles [\"img\",\"img\"], tile null; same with React, run1-react19.txt WRAP). A non-avatar first child (a span) makes the next avatar take the negative margin and overlap the span's text (artifacts/qa-group-nonavatar-child.png). axe did not flag the wrapped case (0 violations), so nothing warns the consumer. The docs say to wrap an avatar in a link or a button when it does something, but not that a group cannot hold the wrapped ones.",
+      "observed": "OPEN in run 2 (not claimed): wrapped avatars still give avatars 0, tile null, roles [\"img\",\"img\",\"img\"], margins 0 (run2-react19.txt WRAP). Run 1: Only direct `<ds-avatar>` children count (`this.children` filtered by instanceof). The natural way to make avatars in a group clickable, `<a href><ds-avatar></ds-avatar></a>`, is silently not a group: `avatars` is 0, no overlap, no +N tile, no `max`, the avatars stay `img` (not `listitem`) inside the group's `role=list`, i.e. a list whose children are not list items (WRAPPED: roles [\"img\",\"img\"], tile null; same with React, run1-react19.txt WRAP). A non-avatar first child (a span) makes the next avatar take the negative margin and overlap the span's text (artifacts/qa-group-nonavatar-child.png). axe did not flag the wrapped case (0 violations), so nothing warns the consumer. The docs say to wrap an avatar in a link or a button when it does something, but not that a group cannot hold the wrapped ones.",
       "expected": "Either a clickable avatar inside a group works, or the docs and the component say clearly that children must be bare `ds-avatar` elements.",
       "repro": "node artifacts/qa-scripts/q2-a11y-group.mjs (WRAPPED, NONAVATAR); react.mjs (WRAP).",
       "fix": "Designer/Cowork decision. Cheapest: document it, and warn in development when the group has children that are not `ds-avatar`. Better: count `a, button, ds-avatar` children (apply the margin and the listitem role to the wrapper), or give `ds-avatar` an `href`-less `interactive` slot.",
@@ -264,7 +299,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar-group.ts:92"
       },
-      "observed": "`max` of 0, negative or `\"\"` (Lit's Number converter turns an empty attribute into 0) shows no avatar and a lone \"+5\" tile that carries the negative overlap margin, so it sticks 8 px out of the group's own box (tile left 48, group left 56; artifacts/qa-group-max0.png, run1-q2-a11y-group.txt MAX \"0\" / \"-1\" / \"\"). The rule `.overflow:first-child { margin-inline-start: 0 }` never matches, because the slot is the first child in the shadow tree. `max=\"NaN\"`, `\"abc\"`, `Infinity` fall back to 4, 0.5 and 2.7 floor (fine). `max=\"\"` hiding everyone is surprising.",
+      "observed": "RESOLVED in run 2: max 0, -1, \"\" and 0.5 show one avatar and a \"+4\" tile that sits inside the group (tileOutside false; run2-q2 MAX lines); the dead :first-child rule is gone. Run 1: `max` of 0, negative or `\"\"` (Lit's Number converter turns an empty attribute into 0) shows no avatar and a lone \"+5\" tile that carries the negative overlap margin, so it sticks 8 px out of the group's own box (tile left 48, group left 56; artifacts/qa-group-max0.png, run1-q2-a11y-group.txt MAX \"0\" / \"-1\" / \"\"). The rule `.overflow:first-child { margin-inline-start: 0 }` never matches, because the slot is the first child in the shadow tree. `max=\"NaN\"`, `\"abc\"`, `Infinity` fall back to 4, 0.5 and 2.7 floor (fine). `max=\"\"` hiding everyone is surprising.",
       "expected": "A defined result for max below 1 (a tile that sits inside its box, or max clamped to at least 1) and no dead CSS.",
       "repro": "<ds-avatar-group max=\"0\"> (or max=\"\") with three avatars.",
       "fix": "Clamp to a minimum (1) or reset the tile's margin when no avatar is shown (`:host(:not(:has(::slotted(*)))` is not possible: toggle a class in render when `shown === 0`); treat an empty attribute as the default.",
@@ -283,7 +318,7 @@
         "mode": "light",
         "device": "desktop"
       },
-      "observed": "The four statuses differ only by dot colour (same size, same shape, same place): online green, away amber, busy red, offline grey. The word is in the accessible name only, so a colour-blind sighted user cannot tell busy from online (artifacts/qa-status-light.png, -dark.png). In forced colours all four are the same CanvasText dot (qa-forced-colors.png, run1-q3-visual.txt FC). A `decorative` avatar with a status keeps the dot but hides the name, so the status is then only a colour to everyone (the name next to it does not carry it). No `title` on the host.",
+      "observed": "OPEN in run 2 (designer): unchanged, the four dots still differ by colour only. Run 1: The four statuses differ only by dot colour (same size, same shape, same place): online green, away amber, busy red, offline grey. The word is in the accessible name only, so a colour-blind sighted user cannot tell busy from online (artifacts/qa-status-light.png, -dark.png). In forced colours all four are the same CanvasText dot (qa-forced-colors.png, run1-q3-visual.txt FC). A `decorative` avatar with a status keeps the dot but hides the name, so the status is then only a colour to everyone (the name next to it does not carry it). No `title` on the host.",
       "expected": "A second cue for the status that sighted users can see (shape or mark per status, or a visible label / tooltip), and decorative + status either allowed with the status still in the name or flagged. Contrast itself is fine: every dot is at least 6.1:1 against the page and 5.0:1 against the avatar in light, 10.2:1 and 6.0:1 in dark.",
       "fix": "Designer decision on the dot design (Figma 396:8223): e.g. offline as an open ring, busy with a bar, away with a clock cut, or a native `title` with the status; and make `decorative` keep the status in a visually hidden name when `status` is set."
     },
@@ -292,7 +327,7 @@
       "type": "improvement",
       "category": "ux",
       "source": "judgement",
-      "observed": "A cached image still shows the initials for one frame: a 1x1 image already in the cache, avatar appended, frame 0 `type: initials` with `img.complete` true, frame 1 `image` (run1-q1-derived.txt FLASH). A page with a list of avatars flickers initials then pictures on every navigation. The `load` listener runs after the first paint because `loaded` starts false.",
+      "observed": "OPEN in run 2 (not claimed): q1 FLASH still fails, frame 0 shows the initials with a complete cached image. Run 1: A cached image still shows the initials for one frame: a 1x1 image already in the cache, avatar appended, frame 0 `type: initials` with `img.complete` true, frame 1 `image` (run1-q1-derived.txt FLASH). A page with a list of avatars flickers initials then pictures on every navigation. The `load` listener runs after the first paint because `loaded` starts false.",
       "expected": "No frame of initials when the image is already complete.",
       "fix": "After the first render check `img.complete && img.naturalWidth > 0` (in `updated` or `firstUpdated`) and set `loaded` without waiting for the event."
     },
@@ -301,7 +336,7 @@
       "type": "improvement",
       "category": "content",
       "source": "judgement",
-      "observed": "`deriveInitials` takes the first UTF-16 code point of the first and last word, not the first grapheme, and `toLocaleUpperCase` can lengthen it. \"ßtrasse Müller\" gives \"SSM\" (three letters, the xs one letter is \"SS\"); \"👨‍👩‍👧 Family\" gives \"👨F\" (the family emoji is cut to one person), \"🇧🇷 Brasil\" gives a half flag; a decomposed \"José Álvarez\" drops the accent (\"JA\"); \"(Acme) Team\" gives \"(T\" and \"@alfredo\" gives \"@\"; a one-word CJK name \"山田太郎\" gives \"山\". Surrogate pairs (𝒜), leading spaces and mixed whitespace work (run1-q1-derived.txt INIT). `initials` has no length limit: \"ABCDEFG\" is clipped by overflow hidden.",
+      "observed": "PARTLY RESOLVED in run 2: whole graphemes now (family emoji, flag, decomposed accent \"JÁ\", \"😀 Smile\"); still open: \"ßtrasse Müller\" gives \"SSM\" (xs \"SS\"), \"(Acme) Team\" gives \"(T\", \"@alfredo\" gives \"@\", a one-word CJK name gives one character, and `initials` is not capped (\"ABCDEFG\" shows as given, clipped). Run 1: `deriveInitials` takes the first UTF-16 code point of the first and last word, not the first grapheme, and `toLocaleUpperCase` can lengthen it. \"ßtrasse Müller\" gives \"SSM\" (three letters, the xs one letter is \"SS\"); \"👨‍👩‍👧 Family\" gives \"👨F\" (the family emoji is cut to one person), \"🇧🇷 Brasil\" gives a half flag; a decomposed \"José Álvarez\" drops the accent (\"JA\"); \"(Acme) Team\" gives \"(T\" and \"@alfredo\" gives \"@\"; a one-word CJK name \"山田太郎\" gives \"山\". Surrogate pairs (𝒜), leading spaces and mixed whitespace work (run1-q1-derived.txt INIT). `initials` has no length limit: \"ABCDEFG\" is clipped by overflow hidden.",
       "expected": "Initials that are whole letters, at most two, skipping punctuation.",
       "fix": "Use `Intl.Segmenter('grapheme')` for the first segment, take the first letter/number segment of each word (skip leading punctuation), and cap the result at two segments (one at xs). Optionally cap `initials` the same way."
     },
@@ -315,7 +350,7 @@
         "mode": "forced-colors",
         "device": "desktop"
       },
-      "observed": "Forced colours: the root gets a CanvasText border and `.root::after` draws the 1 px hairline as well, so the outline is 2 px thick, double on squares (artifacts/qa-forced-colors.png). The group ring is a box-shadow, which forced colours remove, so the overlap is separated only by the outlines. Print without background graphics: the status dot is a background, so it disappears and only its ring remains (artifacts/qa-print-no-background-graphics.png); in a dark-theme page the near-white initials print white on white (global to the theme, not only the avatar).",
+      "observed": "OPEN in run 2 (not claimed): forced colours still a 1 px root border plus a 1 px ::after border (run2-q3 FC), print-color-adjust still economy. Run 1: Forced colours: the root gets a CanvasText border and `.root::after` draws the 1 px hairline as well, so the outline is 2 px thick, double on squares (artifacts/qa-forced-colors.png). The group ring is a box-shadow, which forced colours remove, so the overlap is separated only by the outlines. Print without background graphics: the status dot is a background, so it disappears and only its ring remains (artifacts/qa-print-no-background-graphics.png); in a dark-theme page the near-white initials print white on white (global to the theme, not only the avatar).",
       "expected": "One crisp outline in forced colours, and the dot still printed.",
       "fix": "In the forced-colors block set `.root::after { border-color: transparent }` (or drop the extra border), and add `print-color-adjust: exact` to `.status`."
     },
@@ -329,7 +364,7 @@
         "mode": "dark",
         "device": "desktop"
       },
-      "observed": "The group ring is `avatar/group/ring`, the page colour. On a raised or muted surface (Card, Dialog) the rings read as a dark gap that does not match the surface (artifacts/qa-group-on-raised-and-muted-dark.png). The component allows overriding the token on the group, but nothing says so. Also: the avatars lose their `img` role in a group (open designer question, needsHumanReview); the tree is a list of named list items (run1-q4 ax-tree-all-stories.txt) but I could not check what VoiceOver says for a list item with a name and no text content.",
+      "observed": "OPEN in run 2 (not claimed). Run 1: The group ring is `avatar/group/ring`, the page colour. On a raised or muted surface (Card, Dialog) the rings read as a dark gap that does not match the surface (artifacts/qa-group-on-raised-and-muted-dark.png). The component allows overriding the token on the group, but nothing says so. Also: the avatars lose their `img` role in a group (open designer question, needsHumanReview); the tree is a list of named list items (run1-q4 ax-tree-all-stories.txt) but I could not check what VoiceOver says for a list item with a name and no text content.",
       "expected": "The ring matches the surface the group sits on, and the docs say how to set it.",
       "fix": "Document `--ds-avatar-group-ring` (or a `ring` custom property) for non-page surfaces; get the VoiceOver reading of a list item whose only content is its aria-label from the designer's Guidepup run before ruling on the role question."
     },
@@ -341,7 +376,7 @@
       "where": {
         "file": "packages/core/src/avatar/avatar.spec.json"
       },
-      "observed": "avatar.spec.json against the Figma block copy (blocks/avatar.yaml): `stateModel.variant` is {name: state, values: [default]} and `precedence` is [], where the block has the derived `type` (image, initials, icon) and two precedence rules; AC avatar-bld-4 cites `stateModel.precedence`, which is empty. `a11y.contrast` (initials 4.5:1, dot 3:1) is in the block and not in the spec, and AC avatar-a11y-4 cites `a11y.contrast`. The group's props (size, max), roles and overlap are in the block under `group` but not in the spec at all (the schema has no `group`), although the flag `group-in-this-spec` says they are documented \"under `group`\". Part roles (img) are dropped too. figma.readAt (2026-11-09T22:07:08Z) is not older than the recording in figma-properties.json (2026-11-09, date only), so no timestamp drift; the Figma connection was not available to re-read the block.",
+      "observed": "OPEN in run 2 (not claimed): avatar.spec.json is untouched since a8c19af. Run 1: avatar.spec.json against the Figma block copy (blocks/avatar.yaml): `stateModel.variant` is {name: state, values: [default]} and `precedence` is [], where the block has the derived `type` (image, initials, icon) and two precedence rules; AC avatar-bld-4 cites `stateModel.precedence`, which is empty. `a11y.contrast` (initials 4.5:1, dot 3:1) is in the block and not in the spec, and AC avatar-a11y-4 cites `a11y.contrast`. The group's props (size, max), roles and overlap are in the block under `group` but not in the spec at all (the schema has no `group`), although the flag `group-in-this-spec` says they are documented \"under `group`\". Part roles (img) are dropped too. figma.readAt (2026-11-09T22:07:08Z) is not older than the recording in figma-properties.json (2026-11-09, date only), so no timestamp drift; the Figma connection was not available to re-read the block.",
       "expected": "AC sources point at fields that exist; the group's API is in the spec.",
       "fix": "Record the derived type as a note and the precedence in the spec (or point the AC at `behavior[0]`), keep contrast in `a11y.states` or `content`, and fix the flag text; ask for a `group` section in the spec schema if the group should be machine-readable.",
       "drift": {
@@ -360,7 +395,7 @@
       "where": {
         "file": "figma/code-connect/avatar.figma.ts"
       },
-      "observed": "The Code Connect template writes `initials=\"${Initials}\"` and a fixed `name=\"Alfredo Miranda\"`. Figma's default Initials is \"AM\", so an XS instance produces `<Avatar name=\"Alfredo Miranda\" initials=\"AM\" size=\"xs\" />`, which draws two letters at xs, against the ruled one letter at xs (the override defeats the derived rule). Status always becomes \"online\". Tier 1 passes (figma tests 88/88); Type is correctly unmapped (derived).",
+      "observed": "OPEN in run 2 (not claimed): avatar.figma.ts is untouched since a8c19af. Run 1: The Code Connect template writes `initials=\"${Initials}\"` and a fixed `name=\"Alfredo Miranda\"`. Figma's default Initials is \"AM\", so an XS instance produces `<Avatar name=\"Alfredo Miranda\" initials=\"AM\" size=\"xs\" />`, which draws two letters at xs, against the ruled one letter at xs (the override defeats the derived rule). Status always becomes \"online\". Tier 1 passes (figma tests 88/88); Type is correctly unmapped (derived).",
       "expected": "The snippet shows the derived behaviour: name only, `initials` only when the design really overrides it.",
       "fix": "Drop `initials` from the snippet unless it differs from the first letters of the name (or write the one letter at XS); keep the name placeholder.",
       "drift": {
@@ -370,12 +405,136 @@
         "proposed": "omit initials, or one letter at xs",
         "breaking": false
       }
+    },
+    {
+      "id": "avatar-qa-16",
+      "type": "bug",
+      "severity": "minor",
+      "category": "ac",
+      "source": "AC avatar-cmp-1 (a +N tile counts the avatars folded into it); remainder of avatar-qa-5 (\"skip consumer-hidden avatars when counting\")",
+      "where": {
+        "story": "Group",
+        "mode": "light",
+        "device": "desktop",
+        "file": "packages/core/src/avatar/ds-avatar-group.ts:133"
+      },
+      "observed": "An avatar the consumer hid (`hidden`) is kept out of sight now, but the group still counts it as one of the `max` slots and as one of the folded people. `<ds-avatar-group max=\"1\">` with h1, h2 (hidden), h3: only h1 is shown, only h3 is folded, yet the tile reads \"+2\" and is named \"2 more\" (run2-q10-extra.txt CH-MAX1: vis h1 flex, h2 none, h3 none). With max=\"2\" and the same three, the group shows one avatar (h1) and the hidden h2 takes the second slot (CH-MAX2). Total people are right in neither case.",
+      "expected": "The tile counts the people who are folded, and `max` is the number of visible avatars (AC avatar-cmp-1); a consumer-hidden avatar is neither.",
+      "repro": "node artifacts/qa-scripts/run2/q10.mjs; or three avatars, the middle one `hidden`, `max=\"1\"`.",
+      "fix": "In `sync()` and `hiddenCount`, take the avatars that are not consumer-hidden (`!a.hidden`) as the list to number and to fold; leave the hidden ones alone.",
+      "ac": [
+        "avatar-cmp-1"
+      ]
+    },
+    {
+      "id": "avatar-qa-17",
+      "type": "improvement",
+      "category": "a11y",
+      "source": "AC avatar-cmp-2 (out of a group an avatar is an img again); SC 1.3.1 Info and Relationships",
+      "link": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html",
+      "where": {
+        "story": "Group",
+        "mode": "light",
+        "device": "desktop",
+        "file": "packages/core/src/avatar/ds-avatar-group.ts:156"
+      },
+      "observed": "An avatar moved out of a group and the group removed in the same task (e.g. `host.appendChild(avatar); group.remove()` in one handler) stays `grouped`: role listitem, ring, `--ds-avatar-z: 2`, margin (run2-q10-extra.txt UNWRAP wait=0 {\"grouped\":true,\"role\":\"listitem\",\"z\":\"2\"}). The group's `disconnectedCallback` disconnects the MutationObserver, which throws away the records it has not delivered, so the clean-up never runs. The same move with the group removed 100 ms later is clean (UNWRAP wait=100), as are moves A to B in either observer order (run2-q9-regress.txt MOVE-AB), out of a group, folded or not (MOVE-OUT folded), and into a group (MOVE-IN).",
+      "expected": "An avatar that has left the group is an img with no group styling, whatever the order of the DOM operations.",
+      "fix": "In `disconnectedCallback`, call `this.watcher.takeRecords()` and run the same clean-up over them before `disconnect()`; or in the avatar's own `disconnectedCallback`/`connectedCallback` check `this.closest('ds-avatar-group')` and reset `grouped` and `folded` when it has none."
+    },
+    {
+      "id": "avatar-qa-18",
+      "type": "improvement",
+      "category": "visual",
+      "source": "judgement (right-to-left); SC 1.3.2 Meaningful Sequence is not at stake, the reading is still \"12 more\"",
+      "where": {
+        "story": "Group",
+        "mode": "dark",
+        "device": "desktop"
+      },
+      "observed": "In a right-to-left page the tile's \"+2\" renders as \"2+\" (the bidi algorithm moves the plus to the other end of the number), at every size and in the story (artifacts/run2-qa-story-group-dark-rtl.png, run2-qa-story-group-light-rtl.png; run2-qa-group-rtl-tile12-xs.png shows \"12+\"). The plus now sits on the overlap side, where the neighbour's ring covers 2 px of the text box (run2-q9-regress.txt RTL-TILE: text right 1120, previous avatar edge 1118), still readable. The accessible name \"12 more\" is unaffected.",
+      "expected": "One reading of the count in both directions, or a deliberate choice by the designer for Arabic and Hebrew (\"+12\" mirrored is how some products set it).",
+      "fix": "Designer call. To keep \"+N\": `unicode-bidi: isolate; direction: ltr` on the count span. To keep the mirror: nothing, and say it in the docs."
     }
   ]
 }
 ---
 
-## Avatar QA run 1 (build)
+# Avatar: QA report
+
+## Run 2 · 2026-11-09T23:08:00Z · trigger change (QA of avatar-log-3, commit 256d422, the fixes for run 1; nothing pushed) · verdict fail
+
+**Run line.** Commit 256d422 on main. The `storybook-static` already built from that commit (assets built 17:55, after the commit at 17:54; the built chunk `ds-link-DanKvXQc.js` contains `--ds-avatar-z`) was served by QA on port 6115 with `npx http-server storybook-static -p 6115 -s` and was not rebuilt; no root `bun run test` or `bun run build` was run. Component code was not edited. VoiceOver did not run, so nothing was spoken aloud and the screen was not taken. The real React 19 bundles (development and production) were rebuilt from the current sources with esbuild into the session scratchpad.
+
+**Verdict: fail.** Of the three majors of run 1, avatar-qa-1 and avatar-qa-2 are resolved and verified in plain DOM and in real React 19; **avatar-qa-3 (initials clipped at 200 % root font) is the only major left**, open on purpose, and it is unchanged. Every other run 1 finding the builder claimed is resolved (-4, -5, -6, -8) or partly (-11); -7, -9, -10, -12 to -15 are open as stated. The regression pass found no regression in the group (overlap, ring, RTL, status dots, React conditional children, moving between groups, the folded avatars' lazy images, the tile at xs). It did find three small new things: avatar-qa-16 (minor bug: a consumer-hidden avatar is still counted by `max` and by the "+N" tile), avatar-qa-17 (improvement: an avatar moved out in the same task as its group's removal stays grouped), avatar-qa-18 (improvement: in a right-to-left page the tile reads "2+").
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `bun run typecheck` 14/14 tasks (11 cached; the sources did not change since they were last typechecked). `vitest run src/avatar --no-cache` 28/28 (run 1: 22; six new cases). The root `bun run test` and `bun run build` were not run, by instruction. `node kindling-wip/tools/validate.mjs avatar`: spec, ac, mini logs (4 with the new one) and this report ok. Spec against Figma: spec.json and avatar.figma.ts are untouched by 256d422 (avatar-qa-14, -15 still apply); Figma was not read (no connection used); the figma tests were not re-run (88/88 in run 1, nothing in `figma/` changed). |
+| 2 AX tree and behaviour | **pass** for everything claimed as fixed; open items unchanged. `verify-avatar-browser.mjs` 39/39 and `verify-story-runtime.mjs` 232 entries, 0 failures (both with STORYBOOK_URL=http://127.0.0.1:6115). axe: 0 violations on every Avatar story, both modes, with real contrast (battery); scoped to the story root the same (q4: only Storybook's own landmark, h1 and region rules outside it). Full tree from the root for every story re-read (q4, q9 AXTREE): one `list` > `listitem` per avatar, "N more" tile, folded avatars absent from the tree, no avatar focusable, Tab path never stops on an avatar, no ancestor repeats a name. Status in a group: "s1 Person, online", "s2 Person, busy"; an unknown status "bogus" gives name only and no dot. |
+| 3 Visual, zoom, reflow | **fail only through avatar-qa-3**. `verify-visual.mjs avatar` 9/9 clear (no horizontal overflow, no running animation); I looked at light desktop, dark mobile and the 320 px Playground, the Group story in light LTR and dark RTL, the tile close-ups and the status group: nothing clipped except the 200 % text-size case. Group in 4 sizes, LTR and RTL, light and dark: overlap 4, 6, 8, 10, ring 2 px, first on top, tile after (q4 GROUPGEO, unchanged from run 1). Reduced motion: 0 running animations, 0 transitions on 92 nodes. |
+| 4 Screen reader (VoiceOver, Safari + Chrome) | **not run (the caller asked for it to be left out; there is also no avatar.sr.json scenario file)**. NVDA and Firefox: not run (platform). |
+| 5 Live site smoke | **not run (commit 256d422 is not pushed, so storybook-deploy has not run for it)** |
+
+### Every finding of run 1, re-checked on the fixed build
+
+| Finding | Run 1 | Run 2 | Evidence |
+|---|---|---|---|
+| avatar-qa-1 name / initials undefined or null throws | major | **resolved** | `run2-q5-undefined.txt`: name undefined and null give the icon and the name "Avatar", initials undefined / null / 42 give the derived initials; every prop undefined / null / 42 renders. React 19, dev and production: `name={undefined}`, `name={null}` give role img, label "Avatar", shadow root rendered, no page error (`run2-react19.txt` UNDEF) |
+| avatar-qa-2 status undefined or unknown draws an online dot | major | **resolved** | q5 status undefined / null / 42: no dot, label "Ana Souza"; React `status={undefined}`: dot false, label "Status Undef"; a group avatar with status="bogus": no dot, name only (`run2-q9-regress.txt` STATUS-G); the four real statuses keep four distinct dot colours and their word (online rgb(1,110,48), busy (169,19,31), away (123,81,0), offline (87,91,97)) |
+| avatar-qa-3 initials clipped at 200 % root font | major | **open (on purpose, designer ruling asked)** | `run2-q3-visual.txt` ZOOM rootfont200: xs two letters 73 px in 24, i-xs 24 in 24, sm, md, lg two-letter initials clipped; rootfont400 every size; `qa-textzoom-rootfont200.png` (re-shot on the fixed build) shows "WZ", "WV", "MV" with the second letter sliced. Browser page zoom 200 and 400 %: overflowX 0 |
+| avatar-qa-4 grouped not reflected, nothing cleaned when an avatar leaves | minor | **resolved, one edge (avatar-qa-17)** | `grouped` and `folded` are reflected properties. Moved in already rendered: listitem, ring (q9 MOVE-IN, q2 MOVED). Moved out, also when folded: img, no ring, no z, shown (MOVE-OUT folded, q2 REMOVED). A to B in both observer orders: listitem, ring, z 1, the other group's z numbers correct (MOVE-AB A-first, B-first). Reorder in the same group and moving the whole group keep grouped and z (REORDER, GROUP-MOVED, REATTACH). Same-task removal of the group: not reset (avatar-qa-17) |
+| avatar-qa-5 group overwrites hidden / inline style, z-index leaks | minor | **resolved; the count is avatar-qa-16** | `getComputedStyle(group).isolation` isolate; under a sticky header of z-index 2, 5 and 10 the header now wins (`run2-q6b-zindex.txt`: `at: div#hdr` three times; run 1 had the avatar on top); a consumer's `style="position:sticky;top:0;z-index:99"` is kept and the group only adds `--ds-avatar-z` (q2 CONSUMER-STYLE, q10 CONSUMER-Z); a consumer's `hidden` stays hidden (q2 CONSUMER-HIDDEN). The count of consumer-hidden avatars: avatar-qa-16 |
+| avatar-qa-6 "+12" and larger counts clipped by the overlap | minor | **resolved** | `run2-q8-tile.txt`: tiles for 9, 99, 100, 999, 1234 at xs, sm, md, lg all "ok", tile width grows (xs +1234 42 px, lg 69); `run2-q8b-tile12.txt`: the text of "+12" starts 2 px (xs), 0.7, 0, 1 px under the neighbour's ring by box measure, and the glyphs are fully visible in `run2-qa-group-tile-plus12-clipped-plus.png` and `run2-qa-group-tile-large-counts.png` (the file names keep run 1's). In RTL the label reads "2+" (avatar-qa-18) |
+| avatar-qa-7 wrapped avatars are not part of the group | minor | **open (not claimed)** | `run2-react19.txt` WRAP: tile null, roles img x3, margins 0 |
+| avatar-qa-8 max below 1 | minor | **resolved** | `run2-q2-a11y-group.txt` MAX "0", "-1", "", "0.5": one avatar shown and a "+4" tile at tileLeft 88 inside the group (groupLeft 56), tileOutside false; "1e3" shows all; NaN, abc, Infinity give 4 |
+| avatar-qa-9 status by colour only | improvement | **open (designer)** | unchanged |
+| avatar-qa-10 one frame of initials with a cached image | improvement | **open (not claimed)** | `run2-q1-derived.txt` FLASH: frame 0 initials, frame 1 image |
+| avatar-qa-11 initials by grapheme | improvement | **partly resolved** | now whole: "👨‍👩‍👧 Family" md "👨‍👩‍👧F", "🇧🇷 Brasil" "🇧🇷B", decomposed "José Álvarez" "JÁ", surrogate pairs; still: "ßtrasse Müller" "SSM", "(Acme) Team" "(T", "@alfredo" "@", 山田太郎 "山", `initials` uncapped |
+| avatar-qa-12 forced colours double outline, print | improvement | **open (not claimed)** | q3 FC: border 1 px and ::after border 1 px; PRINT printColorAdjust economy |
+| avatar-qa-13 ring on a raised surface | improvement | **open** | unchanged |
+| avatar-qa-14, -15 spec and Code Connect drift | improvement | **open** | the files are not in 256d422 |
+
+### The regression pass, as asked
+
+| Area | Result |
+|---|---|
+| Group overlap, ring, RTL | overlaps 4, 6, 8, 10 px, ring `0 0 0 2px` page colour, first avatar on top (elementFromPoint at each overlap), tile after, in LTR and RTL, light and dark (`run2-q4-stories.txt` GROUPGEO, same numbers as run 1). `isolation: isolate` on the group host changes nothing visible. The ring still reads as the page colour on a raised surface (avatar-qa-13). |
+| Avatars with a status in a group | list of listitems "X, online", "X, busy" ...; the dot of the first avatar is in front of its neighbour (elementFromPoint at the dot returns it: DOT-HIT s1); dots keep their size and colour at lg (`run2-qa-group-status-regress.png`: four distinct dots, none covered). Status words in the tile's neighbours unchanged. |
+| React 19 conditional children | development and production, StrictMode: conditional first child removed and added back, `max` 4 to 2, `size` to lg, append, remove first, reverse, keyed reorder: the z numbers descend along the new order (z6 to z1), the folded ones are the right ones, the tile is right (+2, +1, +4, +5), every avatar a listitem, no console error (`run2-react19.txt`). Moving out (React re-creates the node): img, no ring. The wrapper does not fight the reflected `grouped` / `folded` attributes. |
+| Moving avatars between groups | A to B and B to A, in either observer creation order: grouped, listitem, ring, z 1 and the target's z numbers correct; into a group when already rendered; out of a group into a plain parent, also when folded (shown again, "+1" updated); inside the same group (reorder); the whole group moved to another parent and an avatar appended afterwards. The one miss is avatar-qa-17. |
+| The folded avatars' lazy images | max 2 of 4 with pictures: only the first two requested (`run2-q9-regress.txt` LAZY-FOLDED hits {l1, l2}); `max` raised to 4: the other two load and show the image (LAZY after max 4, types all image). Display none and details cases unchanged (q1 LAZY lines). |
+| The tile at xs with +12, +99, +100, +999 | readable in every case (images above); `run2-q8-tile.txt` all ok; the tile widens (xs: +99 29 px, +100 34, +999 37) and the next element is not pushed over. At xs "+12" the plus sits 0 to 2 px under the neighbour's ring by box measure, glyph clear. |
+| Size undefined or null | an avatar with `size = undefined` is 40 px (md) with no `size` attribute; the same in a group whose own `size` is undefined (`run2-q9-regress.txt` SIZE-UNDEF). The group's `max = undefined / null` and `size = undefined / null` still show every avatar at md (q5 UNDEF-G). |
+| Consumer hidden, consumer styles | stays hidden and keeps its own `position`, `z-index` (q2, q10); count: avatar-qa-16. |
+| Reduced motion, forced colours | unchanged from run 1. |
+
+### What I looked at in the screenshots
+
+- `visual-overview-light-desktop.png`, `visual-overview-dark-mobile.png` (and the other four of the matrix, by the 9/9 clear check): circle and square, three types, four sizes, dot on the bottom end, tokens in both modes; no clipping, no overlap, nothing cut by an overflow. `visual-playground-320.png`, `-zoom200.png`: fine. Anti-AI-look hits: 0.
+- `run2-qa-story-group-light-ltr.png`: five groups; xs "+2" fits; the second avatar overlaps the first with a clean ring; the lg tile "+2" is centred in its visible part.
+- `run2-qa-story-group-dark-rtl.png`, `-light-rtl.png`: the stack grows to the left, the first avatar is on the right and on top; the tile reads "2+" and "1+" (avatar-qa-18).
+- `run2-qa-group-rtl-tile12-xs.png`: "12+" at xs, the dot at the bottom start of the first avatar.
+- `qa-textzoom-rootfont200.png`: still cut (avatar-qa-3).
+
+### Findings
+
+- **avatar-qa-1 to -15**: as in run 1, each `observed` now starts with RESOLVED, PARTLY RESOLVED or OPEN and the run 2 evidence.
+- **avatar-qa-3** (bug, major, responsive): initials clipped at 200 % root font. The only major left.
+- **avatar-qa-16** (bug, minor, ac): `max` and the "+N" count include consumer-hidden avatars.
+- **avatar-qa-17** (improvement, a11y): an avatar moved out in the same task as its group's removal stays grouped.
+- **avatar-qa-18** (improvement, visual): right-to-left tile reads "N+".
+
+### For the designer
+
+1. avatar-qa-3 (unchanged): how initials should behave at large text: scale with the box, grow the box, or fall back to the icon. Until then the verdict stays fail.
+2. avatar-qa-18: "+N" or the mirrored "N+" in right-to-left pages.
+3. Still open from run 1: avatar-qa-7 (clickable avatars in a group), -9 (a second cue for the status), -13 (ring on raised surfaces), -14 and -15 (Figma block against spec, Code Connect).
+4. VoiceOver pass on Playground, Status, Decorative, Group (what a listitem that has only an aria-label sounds like), and visual acceptance of the matrix (`artifacts/visual-overview-*.png`).
+
+## Run 1 (trigger build, commit a8c19af plus d9f08d4), kept for the record
 
 Commit `a8c19af` (Avatar and AvatarGroup) plus the later fix `d9f08d4` (Avatar story without a 404), nothing pushed. Storybook was not rebuilt: the existing `storybook-static` was served on port 6115. No VoiceOver, no live site. Component code was not edited. This run used no VoiceOver, so nothing was spoken aloud and the screen was not taken.
 

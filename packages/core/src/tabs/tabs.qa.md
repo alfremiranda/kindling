@@ -1,13 +1,13 @@
 ---
 component: tabs
 specVersion: 0.2.0
-run: 2026-11-09T22:49:00Z
+run: 2026-11-09T23:30:00Z
 trigger: change
 verdict: fail
 automated:
-  tests: 1219/1219
+  tests: 1226/1226
   axe: 0
-  contrast: fail
+  contrast: pass
   tokens: pass
   modes: pass
   devices: fail
@@ -151,6 +151,85 @@ artifacts:
   - packages/core/src/tabs/artifacts/run2/run2-react19.txt
   - packages/core/src/tabs/artifacts/run2/run2-story-runtime.txt
   - packages/core/src/tabs/artifacts/run2/run2-tabs-battery.txt
+  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-dark-desktop.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-dark-mobile.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-dark-tablet.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-light-desktop.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-light-mobile.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-light-tablet.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-reduced-motion.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-playground-320.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-playground-zoom200.png
+  - packages/core/src/tabs/artifacts/run2/visual/visual-summary.json
+  - packages/core/src/tabs/artifacts/run3/ax-tree-all-stories.txt
+  - packages/core/src/tabs/artifacts/run3/keyboard-focus-paths.txt
+  - packages/core/src/tabs/artifacts/run3/qa-focus-dark-line-md.png
+  - packages/core/src/tabs/artifacts/run3/qa-focus-dark-pill-md.png
+  - packages/core/src/tabs/artifacts/run3/qa-focus-dark-segmented-md.png
+  - packages/core/src/tabs/artifacts/run3/qa-focus-light-line-md.png
+  - packages/core/src/tabs/artifacts/run3/qa-focus-light-pill-md.png
+  - packages/core/src/tabs/artifacts/run3/qa-focus-light-segmented-md.png
+  - packages/core/src/tabs/artifacts/run3/qa-forced-colors-line.png
+  - packages/core/src/tabs/artifacts/run3/qa-forced-colors-pill.png
+  - packages/core/src/tabs/artifacts/run3/qa-forced-colors-segmented.png
+  - packages/core/src/tabs/artifacts/run3/qa-ltr-line-reference.png
+  - packages/core/src/tabs/artifacts/run3/qa-overflow-dark-320.png
+  - packages/core/src/tabs/artifacts/run3/qa-overflow-light-390.png
+  - packages/core/src/tabs/artifacts/run3/qa-panel-focus.png
+  - packages/core/src/tabs/artifacts/run3/qa-pill-selected-focus-dark.png
+  - packages/core/src/tabs/artifacts/run3/qa-pill-selected-focus-light.png
+  - packages/core/src/tabs/artifacts/run3/qa-pill-selected-nofocus-dark.png
+  - packages/core/src/tabs/artifacts/run3/qa-pill-selected-nofocus-light.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-3-options-md-320px-root-font-200-.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-3-options-md-320px.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-4-options-md-390px-mobile-.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-5-options-sm-320px-viewport.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-full-width-3-options-320px.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-full-width-5-options-320px.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-in-a-240px-card.png
+  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-long-label-30-chars-in-320px.png
+  - packages/core/src/tabs/artifacts/run3/qa-rtl-line-scrolled.png
+  - packages/core/src/tabs/artifacts/run3/qa-rtl-line.png
+  - packages/core/src/tabs/artifacts/run3/qa-text-spacing-line.png
+  - packages/core/src/tabs/artifacts/run3/qa-text-spacing-pill.png
+  - packages/core/src/tabs/artifacts/run3/qa-text-spacing-segmented.png
+  - packages/core/src/tabs/artifacts/run3/qa-touch-sticky-hover.png
+  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-dark-line.png
+  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-dark-pill.png
+  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-dark-segmented.png
+  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-light-line.png
+  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-light-pill.png
+  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-light-segmented.png
+  - packages/core/src/tabs/artifacts/run3/qa3-pill-double-ring-dark-md.png
+  - packages/core/src/tabs/artifacts/run3/qa3-pill-double-ring-light-md.png
+  - packages/core/src/tabs/artifacts/run3/qa3-pill-icon-focus.png
+  - packages/core/src/tabs/artifacts/run3/qa3-pill-icons-focus-dark.png
+  - packages/core/src/tabs/artifacts/run3/qa3-pill-icons-focus-light.png
+  - packages/core/src/tabs/artifacts/run3/qa3-pill-unselected-focus-dark.png
+  - packages/core/src/tabs/artifacts/run3/qa3-pill-unselected-focus-light.png
+  - packages/core/src/tabs/artifacts/run3/run3-p1.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p12.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p13.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p17.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p18.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p19.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p1b.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p2.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p2b.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p3.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p4.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p4b.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p4c.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p5.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p5b.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p6.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p7.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p8.txt
+  - packages/core/src/tabs/artifacts/run3/run3-p9.txt
+  - packages/core/src/tabs/artifacts/run3/run3-story-runtime.txt
+  - packages/core/src/tabs/artifacts/run3/run3-tabs-battery.txt
+  - packages/core/src/tabs/artifacts/run3/run3-visual.txt
 findings:
   - id: tabs-qa-1
     type: bug
@@ -163,7 +242,7 @@ findings:
       mode: light and dark
       device: desktop
       file: packages/core/src/tabs/ds-tab.ts:156
-    observed: "RESOLVED as filed (run 2, tabs-log-3): the ring on a selected Pill tab is now the label colour, 4.67:1 against the fill in light and 7.68:1 in dark (run2-p7.txt, battery 58/58). The ring is the page colour, though, so what a keyboard user sees is a smaller pill, not a ring: filed as tabs-qa-22. Run 1 text: Pill, keyboard focus on the selected tab (the roving tab stop, so the tab a keyboard user lands on): outline 3px solid rgb(17, 90, 169), drawn inside the tab with offset -3px, on a fill of rgb(33, 113, 204): 1.41:1 in light. Dark: ring rgb(179, 212, 255) on fill rgb(122, 180, 254): 1.41:1. Same at md and sm (p7.mjs). Line and Segmented rings are 6.57:1 (light) and 10.81:1 (dark) against what is under them. artifacts/qa-pill-selected-focus-light.png and -dark.png: a slightly darker (light) or lighter (dark) edge band, not a ring that reads as focus. The ring is action/primary/focus on a fill of action/primary/default: the same family, with no background gap. The browser battery checks the ring width and offset, not its contrast on the fill."
+    observed: "RESOLVED (run 3, commit 256d422): the selected Pill now draws a double ring from two inset box-shadows (3 px focus colour at the edge, then a 2 px gap in the label colour, then the fill). Contrast of each layer against what it touches, light then dark, md and sm, by Tab, by element.focus() with no prior input and by element.focus() after a key: edge ring against the page 6.57:1 and 10.81:1; edge ring against the gap 6.57 and 10.81; gap against the fill 4.67 and 7.68 (run3-p17.txt, 12 FV lines; battery 58/58 with the new check). Pixel rows at 4x confirm the bands page | 3 px ring | 2 px gap | fill, identical in every focus route (run3-p17.txt PIX lines, qa3-pill-double-ring-light-md.png and -dark-md.png). Run 2 text: RESOLVED as filed (run 2, tabs-log-3): the ring on a selected Pill tab is now the label colour, 4.67:1 against the fill in light and 7.68:1 in dark (run2-p7.txt, battery 58/58). The ring is the page colour, though, so what a keyboard user sees is a smaller pill, not a ring: filed as tabs-qa-22. Run 1 text: Pill, keyboard focus on the selected tab (the roving tab stop, so the tab a keyboard user lands on): outline 3px solid rgb(17, 90, 169), drawn inside the tab with offset -3px, on a fill of rgb(33, 113, 204): 1.41:1 in light. Dark: ring rgb(179, 212, 255) on fill rgb(122, 180, 254): 1.41:1. Same at md and sm (p7.mjs). Line and Segmented rings are 6.57:1 (light) and 10.81:1 (dark) against what is under them. artifacts/qa-pill-selected-focus-light.png and -dark.png: a slightly darker (light) or lighter (dark) edge band, not a ring that reads as focus. The ring is action/primary/focus on a fill of action/primary/default: the same family, with no background gap. The browser battery checks the ring width and offset, not its contrast on the fill."
     expected: "AC tabs-a11y-3 (the F13a ring: size/border/focus in color/action/primary/focus with a background gap) and tabs-a11y-4; DoD C25 (ring at least 3:1 against what it is drawn on, both modes); SC 1.4.11 and 2.4.7. By the letter of Q7 (contrast under 3:1) this could be a blocker; rated major because the label stays readable and the edge is perceptible."
     repro: Storybook > Molecules/Tabs > Pill > Tab from the page into the tablist (focus lands on the selected tab). Or node artifacts/qa-scripts/p7.mjs.
     fix: "Separate the ring from the fill: a gap in the surface colour then the ring, or the ring in pill/foreground/selected (inverse) inside the fill, or an outset ring that the scrolling list does not clip. Check 3:1 against the fill and, outside, against the page, in both modes; add a contrast check on the focused selected tab to the battery."
@@ -181,7 +260,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tab.ts:187
-    observed: 'RESOLVED for Line and Segmented (run 2): the ring on the selected tab is HighlightText (rgb(255, 255, 255)) on the Highlight fill, run2-p7.txt FC lines. The Pill is not covered by the new rule (a more specific Pill rule wins): see tabs-qa-23. Run 1 text: forcedColors: active (Chromium emulation), Tab to the selected tab, all three looks: computed outline "3px solid rgba(5, 0, 73, 0.8)" and background-color "rgba(5, 0, 73, 0.8)" on the same element. The forced-colours block gives the selected tab `background: Highlight` and `:host(:focus-visible) { outline-color: Highlight }`, so the ring is Highlight on Highlight (p7.mjs, artifacts/qa-forced-colors-line.png, -pill.png, -segmented.png). In the emulation the ring shows only because the translucent colour is painted twice; on Windows, where Highlight is opaque, it would vanish. Not run on Windows.'
+    observed: 'RESOLVED (run 3) as filed for all three looks: the Pill now computes outline 3px solid HighlightText (rgb(255, 255, 255) in the light emulation, rgb(0, 0, 0) in the dark) with box-shadow none, the same as Line and Segmented, md and sm (run3-p17.txt FC lines, 12 PASS). NEW caveat, filed as tabs-qa-26: HighlightText is the Canvas colour in both emulated palettes, so the ring is invisible against the page. Run 2 text: RESOLVED for Line and Segmented (run 2): the ring on the selected tab is HighlightText (rgb(255, 255, 255)) on the Highlight fill, run2-p7.txt FC lines. The Pill is not covered by the new rule (a more specific Pill rule wins): see tabs-qa-23. Run 1 text: forcedColors: active (Chromium emulation), Tab to the selected tab, all three looks: computed outline "3px solid rgba(5, 0, 73, 0.8)" and background-color "rgba(5, 0, 73, 0.8)" on the same element. The forced-colours block gives the selected tab `background: Highlight` and `:host(:focus-visible) { outline-color: Highlight }`, so the ring is Highlight on Highlight (p7.mjs, artifacts/qa-forced-colors-line.png, -pill.png, -segmented.png). In the emulation the ring shows only because the translucent colour is painted twice; on Windows, where Highlight is opaque, it would vanish. Not run on Windows.'
     expected: AC tabs-a11y-3 (a ring on keyboard focus in every look) and tabs-a11y-5 (forced colours keep system-colour marks); SC 2.4.7. In forced colours the ring must differ from the selected fill.
     repro: "node artifacts/qa-scripts/p7.mjs (the FC lines), or Chromium DevTools > Rendering > Emulate forced-colors: active, Tab to the selected tab."
     fix: "In the forced-colors block add `:host([selected]:focus-visible) { outline-color: HighlightText; }` (or CanvasText) and keep Highlight for focused tabs that are not selected; add a battery assertion that outline-color differs from background-color under forced-colors (the current one passed on mid-transition values, alpha 0.792)."
@@ -473,7 +552,7 @@ findings:
     where:
       story: Overflow
       file: apps/storybook/scripts/verify-tabs-browser.mjs
-    observed: "PARTLY ADDRESSED (run 2): the battery now has an RTL indicator case, the ring on a filled Pill against its fill, a middle tab of a scrolling list clicked into view, and waits for the label transition (58/58); it still has no nested-tabs case, no forced-colours assertion per look, no check of the ring against the page behind it (which is how tabs-qa-22 passed), no Segmented 5-option case at 320 px, and every Overview tablist is still named Project. Run 1 text: Coverage gaps that let the bugs above through: the Overflow story shows Segmented with 3 sm options, which fit, so the spec's \"2 to 5\" case is never drawn at 320 px (tabs-qa-6); every tablist in the Overview and Playground has `label=\"Project\"` (six tablists with the same name on one page); the battery has no RTL indicator case, no contrast of the focus ring on a filled tab, no nested tabs, no case that selects a middle tab of a scrolling list, and its forced-colours check passed on mid-transition colours (selectedBg alpha 0.792); AC tabs-a11y-4 has no test carrying its id in tabs.test.ts (the battery covers it by name)."
+    observed: "PARTLY ADDRESSED (run 3 update): the battery now also checks the ring of a focused selected Pill against the page behind it (edge 6.57:1) and the gap against the fill (4.67:1), which is the check whose absence let tabs-qa-22 through; still missing: a forced-colours assertion per look that the ring differs from the page (tabs-qa-26), a nested-tabs case, a Segmented 5-option case at 320 px, and distinct names for the Overview tablists. Run 2 text: PARTLY ADDRESSED (run 2): the battery now has an RTL indicator case, the ring on a filled Pill against its fill, a middle tab of a scrolling list clicked into view, and waits for the label transition (58/58); it still has no nested-tabs case, no forced-colours assertion per look, no check of the ring against the page behind it (which is how tabs-qa-22 passed), no Segmented 5-option case at 320 px, and every Overview tablist is still named Project. Run 1 text: Coverage gaps that let the bugs above through: the Overflow story shows Segmented with 3 sm options, which fit, so the spec's \"2 to 5\" case is never drawn at 320 px (tabs-qa-6); every tablist in the Overview and Playground has `label=\"Project\"` (six tablists with the same name on one page); the battery has no RTL indicator case, no contrast of the focus ring on a filled tab, no nested tabs, no case that selects a middle tab of a scrolling list, and its forced-colours check passed on mid-transition colours (selectedBg alpha 0.792); AC tabs-a11y-4 has no test carrying its id in tabs.test.ts (the battery covers it by name)."
     expected: A story and a check for each AC the component can fail.
     fix: Add the cases listed; label each Overview tablist by its look.
   - id: tabs-qa-22
@@ -487,7 +566,7 @@ findings:
       mode: light and dark
       device: desktop
       file: packages/core/src/tabs/ds-tab.ts:161
-    observed: "Pill, keyboard focus on the selected tab, the fix of tabs-qa-1: the ring is now `--ds-tabs-pill-foreground-selected`, which is the page colour in the default surfaces, so the 3 px ring is a gap: ring rgb(249, 250, 251) on a page of rgb(249, 250, 251) in light (1.00:1) and rgb(30, 31, 34) on rgb(30, 31, 34) in dark (1.00:1). Pixel rows of the focused and the unfocused selected Pill (run2-p14.txt, qa-pill-selected-focus-light.png against -nofocus-light.png, 3x): the band between the page and the fill is exactly the page colour, with a single antialiased pixel (244, 247, 250 in light, 31, 34, 38 in dark, about 1.05:1 and 1.02:1) where the outline's rounded edge meets the page; the only change a keyboard user sees is that the fill shrinks by 3 px on every side. Line and Segmented draw a 3 px primary/focus ring that is 6.57:1 (light) and 10.81:1 (dark) against the page (qa-focus-light-line-md.png), so the Pill is the one look whose focus cue is not a ring. The battery added for tabs-qa-1 measures the ring against the fill (4.67:1, passes) and not against the page behind it."
+    observed: "RESOLVED (run 3, commit 256d422): the selected Pill draws rgb(17, 90, 169) 3 px inset then rgb(249, 250, 251) 5 px inset (dark: rgb(179, 212, 255) then rgb(30, 31, 34)). Against the page the edge ring is 6.57:1 light and 10.81:1 dark, the same as the Line and Segmented rings; pixel rows show page | ring | gap | fill, and qa3-pill-double-ring-light-md.png and -dark-md.png read as a clear double ring. Outline is none; the ring appears for keyboard focus and for element.focus() when the last input was a key or none, not for a mouse click (matches :focus-visible); it survives hover; no tab or label moves on focus (run3-p18.txt: layout identical before and after, 4 PASS); a tab with an icon keeps the icon 12 px from the edge. An unselected Pill tab with focus keeps the normal 3 px outline, 6.57:1 and 10.81:1 against the page. The unfocused Pill is byte-identical to run 2 (md5 of qa-pill-selected-nofocus-light.png and -dark.png). Run 2 text: Pill, keyboard focus on the selected tab, the fix of tabs-qa-1: the ring is now `--ds-tabs-pill-foreground-selected`, which is the page colour in the default surfaces, so the 3 px ring is a gap: ring rgb(249, 250, 251) on a page of rgb(249, 250, 251) in light (1.00:1) and rgb(30, 31, 34) on rgb(30, 31, 34) in dark (1.00:1). Pixel rows of the focused and the unfocused selected Pill (run2-p14.txt, qa-pill-selected-focus-light.png against -nofocus-light.png, 3x): the band between the page and the fill is exactly the page colour, with a single antialiased pixel (244, 247, 250 in light, 31, 34, 38 in dark, about 1.05:1 and 1.02:1) where the outline's rounded edge meets the page; the only change a keyboard user sees is that the fill shrinks by 3 px on every side. Line and Segmented draw a 3 px primary/focus ring that is 6.57:1 (light) and 10.81:1 (dark) against the page (qa-focus-light-line-md.png), so the Pill is the one look whose focus cue is not a ring. The battery added for tabs-qa-1 measures the ring against the fill (4.67:1, passes) and not against the page behind it."
     expected: "A focus indicator that is clearly visible in every look (SC 2.4.7), 3:1 or more against the colours next to it (SC 1.4.11), the F13a ring (colour/action/primary/focus) with a background gap, as Line and Segmented have. By the letter of Q7 a ring that is invisible against the page could be a blocker; rated major like tabs-qa-1 (the pill does change size and has a hairline, and the label stays readable). Designer to re-rate."
     repro: node artifacts/qa-scripts/p14.mjs (pixel rows), or Storybook > Molecules/Tabs > Pill, Tab into the tablist and compare with the unfocused tab; qa-pill-selected-focus-light.png and -dark.png.
     fix: "Draw the ring so that both sides of it contrast: an outer ring in color/action/primary/focus at the edge of the tab with a surface-coloured gap between it and the fill (for example inset box-shadows: the focus colour ring on the outside, the surface colour band inside it, then the fill), or an outset ring (outline-offset 2px) with enough padding in the list that overflow does not clip it. Check 3:1 against the page and against the fill in both modes, and add the ring-against-page contrast of a focused selected Pill to the battery."
@@ -505,7 +584,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tab.ts:161
-    observed: "Forced colours (Chromium emulation), Pill, Tab to the selected tab: computed outline \"3px solid rgb(249, 250, 251)\", not HighlightText; Line and Segmented read \"3px solid rgb(255, 255, 255)\" (run2-p7.txt FC lines, qa-forced-colors-pill.png). The new `:host([selected]:focus-visible)` rule in the forced-colors block has specificity (0,3,0); the Pill rule `:host([variant='pill'][selected]:focus-visible)` (0,4,0) is outside the media query and wins. The selected tab sets `forced-color-adjust: none`, so the browser does not replace that literal colour (a plain element in the same emulation has its outline forced to rgb(0, 0, 0), run2-p15.txt). In the emulation Highlight is dark, so the ring shows; on Windows the pair depends on the theme (a near-white ring on a light Highlight, such as the cyan of High Contrast Black, would be close to invisible). Not run on Windows."
+    observed: "RESOLVED (run 3, commit 256d422): in forced colours the Pill now computes outline 3px solid HighlightText (rgb(255, 255, 255) light, rgb(0, 0, 0) dark), outline-offset -3px and box-shadow none, identical to Line and Segmented, at md and sm (run3-p17.txt FC lines). Whether that ring can be seen against the page is the separate tabs-qa-26. Not run on Windows. Run 2 text: Forced colours (Chromium emulation), Pill, Tab to the selected tab: computed outline \"3px solid rgb(249, 250, 251)\", not HighlightText; Line and Segmented read \"3px solid rgb(255, 255, 255)\" (run2-p7.txt FC lines, qa-forced-colors-pill.png). The new `:host([selected]:focus-visible)` rule in the forced-colors block has specificity (0,3,0); the Pill rule `:host([variant='pill'][selected]:focus-visible)` (0,4,0) is outside the media query and wins. The selected tab sets `forced-color-adjust: none`, so the browser does not replace that literal colour (a plain element in the same emulation has its outline forced to rgb(0, 0, 0), run2-p15.txt). In the emulation Highlight is dark, so the ring shows; on Windows the pair depends on the theme (a near-white ring on a light Highlight, such as the cyan of High Contrast Black, would be close to invisible). Not run on Windows."
     expected: "In forced colours the ring on the selected tab is HighlightText on the Highlight fill in every look (AC tabs-a11y-5), a system-colour pair that the theme guarantees."
     repro: "node artifacts/qa-scripts/p7.mjs (the FC lines), or Chromium DevTools > Rendering > Emulate forced-colors: active, Pill, Tab to the selected tab."
     fix: "Inside the forced-colors block use a selector at least as specific as the Pill one (`:host([variant='pill'][selected]:focus-visible)`, or `:host([selected]:focus-visible)` repeated) so HighlightText wins; add a per-look assertion that the ring is not the fill and is a system colour. Re-rate after a check on Windows."
@@ -539,9 +618,98 @@ findings:
       proposed: remove the words from the block or restore a snap that keeps the selected tab fully in view
       breaking: false
 
+  - id: tabs-qa-26
+    type: bug
+    severity: minor
+    category: a11y
+    source: SC 2.4.7 Focus Visible; SC 1.4.11 Non-text Contrast (the focus indicator against the colours next to it); AC tabs-a11y-3 and tabs-a11y-5; same class as tabs-qa-22
+    link: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+    where:
+      story: Playground
+      mode: light and dark (forced colours emulation)
+      device: desktop
+      file: packages/core/src/tabs/ds-tab.ts:201
+    observed: "Forced colours (Chromium emulation, both colour schemes), Tab to the selected tab, Line and Pill: the ring is HighlightText, which is the Canvas colour in both emulated palettes, so it is the page colour. Pixel rows at 4x (run3-p18.txt FCPIX): light Line and Pill, outside the tab rgb(255, 255, 255), ring band rgb(255, 255, 255), fill rgb(55, 51, 109): ring against the page 1.00:1, ring against the fill 11.31:1; dark: outside rgb(0, 0, 0), ring rgb(0, 0, 0), fill rgb(0, 184, 204): 1.00:1 and 8.73:1. What a keyboard user sees is the Highlight fill shrinking by 3 px on every side, not a ring (qa3-forced-colors-light-pill.png, -dark-pill.png, -light-line.png; compare run2/qa-forced-colors-pill.png, which looked the same). Segmented is not affected: its selected segment keeps a border, so the ring meets rgb(0, 0, 0) (light) or rgb(255, 255, 255) (dark), 21:1. This is the tabs-qa-22 symptom in forced colours, where box-shadow is dropped so the double ring cannot be drawn. Run 2 passed tabs-qa-2 for Line and Segmented without measuring the ring against the page; that was a gap in run 2. In the Windows High Contrast Black and White themes HighlightText is also the Canvas colour (from memory, not run on Windows)."
+    expected: "A focus indicator that differs from the colours around it in forced colours too (SC 2.4.7, 1.4.11), as the ring does in the default modes. Rated minor against tabs-qa-22 (major): forced colours only, the fill change is perceptible (11.31:1 and 8.73:1 between the focused and unfocused pixels), the palette is the user's, and only Chromium emulation was run; re-rate after a Windows check."
+    repro: "node artifacts/qa-scripts/p18.mjs (the FCPIX lines), or Chromium DevTools > Rendering > Emulate forced-colors: active, Tab to the selected tab in Line, Pill or Segmented."
+    fix: "In the forced-colors block draw a second layer that meets the page: for example an outline in CanvasText or Highlight on the outside edge (outline-offset 0 or a small positive offset, with padding in the scrolling list so it is not clipped) in addition to the HighlightText ring inside, or give the focused selected tab a CanvasText border. Add a forced-colours assertion per look that a ring colour exists that differs from both the fill and the page."
+    ac:
+      - tabs-a11y-3
+      - tabs-a11y-5
+  - id: tabs-qa-27
+    type: improvement
+    category: ac
+    source: 06 S3 (the spec and ACs describe what the component does); AC tabs-a11y-3; spec a11y.focus.ring
+    where:
+      story: Pill
+      file: packages/core/src/tabs/tabs.ac.md:29
+    observed: "AC tabs-a11y-3 says a 3 px ring in color/action/primary/focus is drawn inside the tab with a negative offset. The selected Pill now has no outline: it draws two inset box-shadows (3 px focus colour, then a 2 px gap in pill/foreground/selected using size/border/strong). The behaviour is covered by tabs.test.ts:443 and the battery, but the AC and the spec do not say that the gap exists or which token colours it, and the 2 px gap reads size/border/strong, which the spec lists only as the alias of the Line indicator thickness (tabs.spec.json:240), not as a focus gap."
+    expected: The AC and spec name the double ring on the filled Pill (a testable then clause), so the test carries an AC id.
+    fix: "Add a clause or an AC (for example tabs-a11y-6: on a selected Pill the focus ring is the focus colour at the edge and a gap in the label colour inside it, each at 3:1 or more against what it touches) and list the gap in the spec; confirm with Cowork that Figma draws the same."
+    proposedAc: "tabs-a11y-6: given a selected Pill tab with keyboard focus, when it is drawn, then a 3 px ring in color/action/primary/focus is at its edge and a gap in pill/foreground/selected inside it, the ring at 3:1 or more against the page and the gap at 3:1 or more against the fill."
+  - id: tabs-qa-28
+    type: improvement
+    category: rule
+    source: AGENTS.md R23 (a mini-log entry for every change)
+    where:
+      file: packages/core/src/tabs/CHANGELOG.md
+    observed: "Commit 256d422 changes ds-tab.ts, tabs.test.ts and the battery for the Pill ring, but CHANGELOG.md at that commit holds only tabs-log-4 (the QA run 2 entry) and no builder entry for the fix; the commit message names it. QA adds its own run 3 entry as tabs-log-5 and does not write the builder entry."
+    expected: One mini-log entry for the fix, with answers pointing at tabs-qa-22, -23 and -1.
+    fix: Add the builder entry (type fix, requestedBy qa, answers to tabs-log-4) and a Changeset line if the fix is user-visible.
+
 ---
 
 # Tabs: QA report
+
+## Run 3 · 2026-11-09T23:30:00Z · trigger change (QA of commit 256d422, the Pill double ring; nothing pushed) · verdict fail
+
+**Run line.** Commit 256d422 on main. The `storybook-static` already built from that code (built chunk `ds-link-DanKvXQc.js` newer than `ds-tab.ts`, with the two inset box-shadows, `--_bw-gap` and the `HighlightText` Pill rule in it) was served by QA on port 6114 with `npx http-server storybook-static -p 6114 -s` and was not rebuilt; no root `bun run test` or `bun run build` was run. Core vitest forced with `--no-cache` (17 files, 1226/1226), React vitest (4 files, 14/14), figma tests (88/88) and `tsc --noEmit` for core and react were run directly in their packages. Headless Chromium (Playwright) only: **Safari and Firefox were not run**. **VoiceOver was not started** (the caller asked for `not run`), so nothing spoke aloud and the screen was not taken. Figma was not read (the figma-desktop server refused the connection at session start). Nothing under `packages/*` but the QA artefacts, nothing under `apps/*`, `figma/` or `kickoff/` was edited. The probes were re-run unchanged into `artifacts/run3/` (`qa-scripts/lib.mjs` now takes `QA_RUN`) plus three new ones: `p17` (the Pill ring layers, from computed style and from 4x pixel rows, three focus routes, both modes and sizes, forced colours), `p18` (forced-colours pixel rows, other surfaces, layout invariants) and `p19` (the With Icons story as a Pill).
+
+**Verdict: fail, and tabs-qa-6 is the only major left.** The Pill double ring is fixed and verified: tabs-qa-22 and tabs-qa-23 are resolved, tabs-qa-1 is resolved on both measures (against the fill and against the page) and tabs-qa-2 is resolved for all three looks. The unfocused Pill is unchanged (byte-identical pictures) and the regression pass is identical to run 2. Two things are new and neither is major: tabs-qa-26 (minor: in forced colours the ring is HighlightText, which is the Canvas colour in both emulated palettes, so it is invisible against the page and focus reads as the fill shrinking; it hits Line and Pill; Segmented keeps its border colour next to the ring, 21:1, so it is not affected; run 2 should have measured it), and two improvements (tabs-qa-27: the AC and spec do not describe the double ring; tabs-qa-28: no builder mini-log entry for the fix). 28 findings in all. Open on purpose and unchanged: tabs-qa-6 (major, a designer ruling), -10, -13b to d, -14 to -21, -24, -25.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass** with drift noted. `tsc --noEmit` clean for core and react. Core vitest forced 1226/1226 (run 2: 1219), React 14/14, figma 88/88. `node kindling-wip/tools/validate.mjs tabs`: spec, ac, 4 mini-logs ok; this report validated after writing. Spec against the Figma block: unchanged (tabs-qa-19, -20, -25); `figma.readAt` 2026-11-09T21:59:21Z against `recordedAt` 2026-11-09 (a date only), Figma not read. |
+| 2 AX tree and behaviour | **pass** for what was filed as fixed; open items unchanged. `verify-tabs-browser.mjs` 58/58 (the Pill ring case now asserts a double ring: edge 6.57:1 against the page, gap 4.67:1 against the fill) and `verify-story-runtime.mjs` 232 entries 0 failures, both with STORYBOOK_URL=http://127.0.0.1:6114; axe 0 on all 10 stories in both modes. Full AX tree from the root for every story and the Tab and Shift+Tab path of every key: byte-identical to run 2 (`ax-tree-all-stories.txt`, `keyboard-focus-paths.txt` in `run3/`): one `tablist` per list, one `tab` node per ds-tab, one `tabpanel` named by its tab, no ancestor repeats a name. All other probe logs diff-identical to run 2 apart from timing noise in `run3-p5.txt` (a swipe landed at scrollLeft 297 against 305). Known probe lines that still print FAIL are the ones explained in run 2 (K3, K8), tabs-qa-13 (D5c), tabs-qa-24 (R3) and tabs-qa-6 (the nine Segmented lines in p8). |
+| 3 Visual, zoom, reflow | **fail** (tabs-qa-6 and tabs-qa-14 open; tabs-qa-26 minor). Overview x {light, dark} x {desktop, tablet, mobile}, Playground at 200 % and 320 px, reduced motion: `visual-*.png`, 9/9 clear, no horizontal overflow, no running animation; every image looked at. Pill focus pictures and contrast numbers: below. |
+| 4 Screen reader (VoiceOver, Safari + Chrome) | **not run (the caller asked for it; no tabs.sr.json scenarios exist)**. NVDA and Firefox: not run (platform). |
+| 5 Live site | **not run (commit 256d422 is not pushed, so storybook-deploy has not run for it)** |
+
+### The focus ring on a selected Pill, re-verified
+
+Computed styles and 4x pixel rows, `artifacts/run3/run3-p17.txt` and `run3-p18.txt`. The ring is `box-shadow: inset 0 0 0 3px <focus>, inset 0 0 0 5px <label colour>` with `outline: none`.
+
+| Mode | Size | Edge ring against the page | Edge ring against the gap | Gap against the fill | Label against the fill |
+|---|---|---|---|---|---|
+| light | md and sm | 6.57:1 (rgb(17, 90, 169) on rgb(249, 250, 251)) | 6.57:1 | 4.67:1 (rgb(249, 250, 251) on rgb(33, 113, 204)) | 4.67:1 |
+| dark | md and sm | 10.81:1 (rgb(179, 212, 255) on rgb(30, 31, 34)) | 10.81:1 | 7.68:1 (rgb(30, 31, 34) on rgb(122, 180, 254)) | 7.68:1 |
+
+- Same result by Tab, by `element.focus()` with no prior input, and by `element.focus()` after a key (all match :focus-visible); a mouse click draws no ring (shadow none, outline none), and the ring survives hover. After a click elsewhere or Tab away every tab computes box-shadow none.
+- Pixel rows (light md): page rgb(249, 250, 251) up to 0 px, ring rgb(17, 90, 169) from 0.5 to 3 px, gap rgb(249, 250, 251) from 3.5 to 5 px, fill rgb(33, 113, 204) from 5.5 px; sm the same, shifted by 0.5 px (the tab starts on a half pixel). Dark: rgb(30, 31, 34), rgb(179, 212, 255), rgb(30, 31, 34), rgb(122, 180, 254).
+- No layout shift: every tab's box and its label position are identical before and after focus (md and sm, both modes); the label sits 12 px (md) or 8 px (sm) from the edge against 5 px of ring and gap, so nothing overlaps; in With Icons the 20 px icon sits 12 px from the edge.
+- An unselected Pill tab with focus (manual activation) keeps the normal 3 px outline: 6.57:1 light, 10.81:1 dark against the page.
+- Other surfaces the Pill might sit on (token backgrounds under the tablist): the edge ring is 4.26:1 to 6.57:1 on default, subtle, muted, strong and raised in light and 4.48:1 to 10.81:1 in dark; on `background-inverse` it is 2.40:1 (light mode) and 1.46:1 (dark mode). Not filed: no story or spec puts a Tabs on the inverse surface, and the Line and Segmented rings share the property; for the designer if tabs are meant to sit on it.
+- Forced colours (Chromium emulation, both schemes, three looks, md and sm): outline 3px solid HighlightText, offset -3px, box-shadow none, for Pill as for Line and Segmented: tabs-qa-23 resolved. HighlightText is rgb(255, 255, 255) on Highlight rgba(5, 0, 73, 0.8) in light and rgb(0, 0, 0) on rgba(0, 230, 255, 0.8) in dark. Measured from pixels, the ring is the same colour as the Canvas around the tab (1.00:1) and 11.31:1 / 8.73:1 against the fill: tabs-qa-26.
+
+### What I looked at in the screenshots
+
+- `run3/qa3-pill-double-ring-light-md.png`, `-dark-md.png`, `qa3-pill-icons-focus-light.png`, `-dark.png`, `qa-pill-selected-focus-dark.png`: a clear double ring, a dark blue (light) or pale blue (dark) band at the edge, a gap in the page colour, then the fill with the label; the pill keeps its size; with icons the ring clears the icon.
+- `run3/qa3-pill-unselected-focus-light.png`: the unselected focused tab has a single 3 px primary ring on the page, the selected tab beside it keeps its fill.
+- `run3/qa3-forced-colors-light-pill.png`, `-dark-pill.png`, `-light-line.png`: the filled tab is drawn 3 px smaller than the tab with a faint hairline where the ring meets the page; there is no visible ring (tabs-qa-26).
+- `visual-overview-{light,dark}-{desktop,tablet,mobile}.png`: unchanged from run 2 (byte-identical for the files compared: light desktop, light tablet, dark mobile, Playground 320 and 200 %); looks match the block; no clipping, no horizontal scroll. Anti-AI-look hits: 0.
+
+### What was not checked
+
+Safari and Firefox; VoiceOver, NVDA and JAWS; the live deployed site; Figma itself (no read); Windows forced colours with real system colours (tabs-qa-26 is a measurement in Chromium emulation plus the Windows palettes from memory); the React 19 probes were not re-run (the React Tabs is unchanged since run 2; its 14 vitest tests pass); real touch hardware; the run 2 visual matrix was copied to `artifacts/run2/visual/` before the matrix was regenerated. `bun run build` and the root test run were not run by instruction.
+
+### For the designer
+
+1. tabs-qa-6 (unchanged, the one major left): how Segmented gives way when its options do not fit (scroll, shrink and wrap, or Line).
+2. tabs-qa-26: in forced colours the ring cannot be a double ring (box-shadow is dropped) and HighlightText is the page colour; how should focus read there? Re-rate after a Windows check.
+3. Visual acceptance of the Pill double ring and the matrix (`artifacts/run3/qa3-pill-double-ring-*.png`, `artifacts/visual-overview-*.png`) stays with you (DoD C36).
+4. Still open from earlier: tabs-qa-25 (scroll-snap in the block), -14 (44 px touch target), -15 (selected and disabled), -17 (React controlled or thin), -18 (R8 against the spec); and whether Tabs may sit on the inverse surface (note above).
 
 ## Run 2 · 2026-11-09T22:49:00Z · trigger change (QA of tabs-log-3, commit d9f08d4, the fixes for run 1; nothing pushed) · verdict fail
 

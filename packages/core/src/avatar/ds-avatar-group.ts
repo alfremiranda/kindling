@@ -78,6 +78,11 @@ export class DsAvatarGroup extends LitElement {
       line-height: calc(var(--ds-typography-line-height-label-md) / 16 * 1rem);
       user-select: none;
     }
+    /* the count reads +N in a right-to-left page too (avatar-qa-18) */
+    .overflow span {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
     :host([size='xs']) .overflow,
     :host([size='sm']) .overflow {
       font-weight: var(--ds-typography-weight-label-sm);
@@ -134,17 +139,19 @@ export class DsAvatarGroup extends LitElement {
   get hiddenCount(): number {
     // at least one avatar shows; a missing or odd max is 4 (avatar-qa-8)
     const shown = Number.isFinite(this.max) ? Math.max(1, Math.floor(this.max)) : 4;
-    return Math.max(0, this.avatars.length - shown);
+    // an avatar the consumer has hidden is not counted (avatar-qa-16)
+    return Math.max(0, this.avatars.filter((a) => !a.hidden).length - shown);
   }
 
   /** Puts the avatars right: size, ring, which are shown, and who is on top. */
   private sync = (): void => {
     const avatars = this.avatars;
-    const shown = avatars.length - this.hiddenCount;
+    let seen = 0;
+    const shown = avatars.filter((a) => !a.hidden).length - this.hiddenCount;
     avatars.forEach((avatar, i) => {
       avatar.size = this.size;
       avatar.grouped = true;
-      avatar.folded = i >= shown;
+      avatar.folded = !avatar.hidden && seen++ >= shown;
       // the first is on top: the stack position descends along the group, and the avatar's own CSS uses it
       avatar.style.setProperty('--ds-avatar-z', String(avatars.length - i));
     });
@@ -174,6 +181,17 @@ export class DsAvatarGroup extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    // records not yet delivered (an avatar moved out in the same task as the group's removal) are handled before the observer goes (avatar-qa-17)
+    const pending = this.watcher?.takeRecords() ?? [];
+    for (const record of pending) {
+      record.removedNodes.forEach((node) => {
+        if (node instanceof DsAvatar && node.parentElement !== this) {
+          node.grouped = false;
+          node.folded = false;
+          node.style.removeProperty('--ds-avatar-z');
+        }
+      });
+    }
     this.watcher?.disconnect();
     this.watcher = undefined;
   }

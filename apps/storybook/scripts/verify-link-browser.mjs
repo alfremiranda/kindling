@@ -128,6 +128,18 @@ const mixed = await page.evaluate(() => { const a = document.getElementById('m')
 const plain = await page.evaluate(() => { const s = document.createElement('span'); s.style.cssText = 'font: 500 14px system-ui; white-space: pre; position:absolute'; s.innerHTML = 'View <strong>all</strong> invoices'; document.body.appendChild(s); return s.getBoundingClientRect().width; });
 check('mixed content in a standalone link keeps the spaces around the inline element (link-qa-3)', await page.evaluate(() => { const l = document.getElementById('m'); return l.shadowRoot.querySelector('a').textContent === '' && l.textContent.replace(/\s+/g, ' ') === 'View all invoices'; }) && mixed > 60, JSON.stringify({ mixed, plain }));
 
+// an external icon never wraps onto a line of its own (link-qa-4), and a link keeps its whole word in a table cell (link-qa-13)
+const orphan = [];
+for (const w of [238, 244, 250, 257]) {
+  await fixture(`<p style="margin:0;width:${w}px;font:400 17px/26px Georgia,serif"><ds-link id="o" href="#o" external>complete release notes</ds-link></p>`);
+  const r = await page.evaluate(() => { const h = document.getElementById('o'); const icon = h.shadowRoot.querySelector('.icon').getBoundingClientRect(); const label = h.shadowRoot.querySelector('.label').getBoundingClientRect(); const lines = [...h.shadowRoot.querySelector('.label').getClientRects()]; const last = lines[lines.length - 1]; return { alone: icon.top > last.bottom - 2 || icon.bottom < last.top + 2 }; });
+  if (r.alone) orphan.push(w);
+}
+check('an external icon never sits alone on its own line, from 238 to 257 px wide', orphan.length === 0, JSON.stringify(orphan));
+await fixture(`<table id="t" style="width:300px;border-collapse:collapse"><tr><td><ds-link id="tl" href="#t">Invoices</ds-link></td><td>A long description that wraps over several lines in the other cell of the row</td></tr></table>`, 'light', 320);
+const cell = await page.evaluate(() => { const l = document.getElementById('tl').shadowRoot.querySelector('a').getBoundingClientRect(); return { w: Math.round(l.width), h: Math.round(l.height) }; });
+check('a link in a table cell next to a long cell keeps its whole word on one line', cell.w >= 50 && cell.h <= 30, JSON.stringify(cell));
+
 // ---- 6. target size ---------------------------------------------------------------------------------------------------------------------------------------------
 await fixture(['md', 'sm'].map((s) => `<div><ds-link id="t-${s}" variant="standalone" size="${s}" href="#t">View all invoices</ds-link></div>`).join(''));
 const heights = await page.evaluate(() => ['md', 'sm'].map((s) => Math.round(document.getElementById(`t-${s}`).shadowRoot.querySelector('a').getBoundingClientRect().height)));
