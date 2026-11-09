@@ -130,7 +130,10 @@ const geo = await page.evaluate(() => {
   const n = document.getElementById('n').shadowRoot.querySelector('.root').getBoundingClientRect();
   return { md: read('md'), sm: read('sm'), noLabel: [Math.round(n.width), Math.round(n.height)] };
 });
-check('md: a 20 round circle with a 10 centred dot, a 1 px border, 8 from the text, label 16/24', geo.md.w === 20 && geo.md.h === 20 && geo.md.round && geo.md.dot === 10 && geo.md.dotCentred && geo.md.border === '1px' && geo.md.gap === 8 && geo.md.labelPx === '16px' && geo.md.labelLh === '24px', JSON.stringify(geo.md));
+check('md: a 20 round circle with a 10 centred dot, a 1 px border, 12 from the text, label 16/24', geo.md.w === 20 && geo.md.h === 20 && geo.md.round && geo.md.dot === 10 && geo.md.dotCentred && geo.md.border === '1px' && geo.md.gap === 12 && geo.md.labelPx === '16px' && geo.md.labelLh === '24px', JSON.stringify(geo.md));
+await fixture('<ds-radio id="gx" label="Label" description="Note"></ds-radio>');
+const textGap = await page.evaluate(() => { const sr = document.getElementById('gx').shadowRoot; const l = sr.querySelector('.label').getBoundingClientRect(); const d = sr.querySelector('.description').getBoundingClientRect(); return Math.round((d.top - l.bottom) * 10) / 10; });
+check('radio: the label and its description are 2 px apart (spacing/stack/2xs)', textGap === 2, String(textGap));
 check('sm: a 16 round circle with an 8 centred dot, label 14/20, description 14', geo.sm.w === 16 && geo.sm.round && geo.sm.dot === 8 && geo.sm.dotCentred && geo.sm.labelPx === '14px' && geo.sm.labelLh === '20px' && geo.sm.descPx === '14px', JSON.stringify(geo.sm));
 check('a label-less radio keeps a 24 by 24 target (SC 2.5.8)', geo.noLabel[0] >= 24 && geo.noLabel[1] >= 24, geo.noLabel.join('x'));
 
@@ -324,6 +327,15 @@ for (const theme of ['light', 'dark']) {
   check(`axe: zero violations on every Radio story (${STORIES.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
 }
 
+// Shift+Tab into an unchecked set lands on its last enabled radio, as a native set does (ruled 2026-11-09); Tab lands on the first.
+await fixture('<ds-radio id="s1" name="sp" label="One" value="1"></ds-radio><ds-radio id="s2" name="sp" label="Two" value="2"></ds-radio><ds-radio id="s3" name="sp" label="Three" value="3"></ds-radio><ds-radio id="s4" name="sp" label="Four" value="4" disabled></ds-radio><button id="after">after</button>');
+await page.focus('#after');
+await page.keyboard.press('Shift+Tab');
+const backwards = await focusedId();
+await page.focus('#before');
+await page.keyboard.press('Tab');
+const forwards = await focusedId();
+check('Shift+Tab into an unchecked set from after it lands on the last enabled radio, and Tab from before it on the first', backwards === 's3' && forwards === 's1', `${backwards} ${forwards}`);
 check('no console or page errors during the whole run', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
 await browser.close();

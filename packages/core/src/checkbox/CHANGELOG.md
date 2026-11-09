@@ -1,3 +1,15 @@
+## 2026-11-09 · v0.1.5 · Control-to-label gap 12; label-to-description gap
+
+<!-- {"id":"checkbox-log-10","date":"2026-11-09","version":"0.1.5","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"320:3003","stories":["Overview","Playground"],"decisions":[{"kind":"rule","status":"accepted","summary":"Chrome review 2026-11-09: the control-to-label gap is spacing/inline/md (12), because at 8 the 6 px focus ring nearly touched the label; the 2 px label-to-description gap is spacing/stack/2xs (it was missing)"}],"open":["QA has not been re-run for this token change (the box, the label and the description are the same elements)"]} -->
+
+**What changed.** The gap between the box and the label is `spacing/inline/md` (12), was 8. The label and its description are 2 px apart (`spacing/stack/2xs`), where they had no gap. The spec rows, the criteria, the unit tests and the battery say so; the battery measures 12 and 2 in Chromium.
+
+**Why.** Cowork's Chrome review of the deployed Storybook (2026-11-09) and the new token.
+
+**Look at.** The Overview and Playground stories; the ring against the label.
+
+**QA.** Not re-run.
+
 ## 2026-11-06 · v0.1.4 · A restored mixed box; removing the aria-label attribute clears the name
 
 <!-- {"id":"checkbox-log-9","date":"2026-11-06","version":"0.1.4","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"320:3003","stories":["Indeterminate"],"answers":[{"entry":"checkbox-log-8","answer":"checkbox-qa-11 and -12 are fixed"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"removing the aria-label, aria-description or aria-required attribute clears the matching property: the attribute is taken off the host once it is mirrored, so a framework that drops the prop (aria-label undefined in React) calls removeAttribute on an attribute that is not there and no callback fires; removeAttribute is overridden to clear the property, and the component's own strip uses the base method so it does not clear what it just mirrored"},{"kind":"rule","status":"unreviewed","summary":"checkbox-qa-12: the form state a history Back restores is on, off or mixed, so a box that was mixed in the markup and then clicked comes back as the user left it, and a mixed box comes back mixed"}],"open":["QA re-run for these two fixes has not been done; unit tests cover them","checkbox-qa-4, -6, -8, -9, -10 as recorded in checkbox.qa.md"]} -->

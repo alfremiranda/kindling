@@ -7,7 +7,7 @@ sections: [building, interaction, transition, responsive, accessibility, content
 counts: { total: 28, testable: 25, manual: 3 }
 criteria:
   - { id: checkbox-bld-1, section: building, title: "every state is drawn from component tokens", given: "a checkbox in every state (default, hover, focus, disabled, error) and as unchecked, checked and mixed, in light and dark", when: "it is rendered", then: "the box fill and border, the mark and the label and description colours equal `checkbox/<property>/<state>` for that state, and the rules follow the precedence in source order", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
-  - { id: checkbox-bld-2, section: building, title: "the box is a square of the icon size", given: "every size", when: "the checkbox is rendered", then: "the box is `size/icon/md` (20) or `size/icon/sm` (16) square with `radius/indicator`, a `size/border/default` border and a `size/icon/sm` mark, and the gap to the text is `spacing/inline/sm`", source: "tokens · 05 F3", testable: true, stories: ["Small", "Medium"] }
+  - { id: checkbox-bld-2, section: building, title: "the box is a square of the icon size", given: "every size", when: "the checkbox is rendered", then: "the box is `size/icon/md` (20) or `size/icon/sm` (16) square with `radius/indicator`, a `size/border/default` border and a `size/icon/sm` mark, and the gap to the text is `spacing/inline/md` (12) and the label-to-description gap is `spacing/stack/2xs` (2)", source: "tokens · 05 F3", testable: true, stories: ["Small", "Medium"] }
   - { id: checkbox-bld-3, section: building, title: "the text uses the body styles", given: "every size, with a label and a description", when: "the checkbox is rendered", then: "the label is `typography/body/md` (`body/sm` at sm) and the description is `typography/body/sm`", source: "typography", testable: true, stories: ["With Description"] }
   - { id: checkbox-bld-4, section: building, title: "the box stays on line one", given: "a label long enough to wrap", when: "the checkbox is rendered", then: "the label wraps beside the box and the box keeps its size and stays on the first line", source: "behavior[4]", testable: true, stories: ["Long Label"] }
   - { id: checkbox-bld-5, section: building, title: "defaults and structure", given: "no props given", when: "the checkbox is rendered", then: "`size` is `md`, it is not checked, indeterminate, required, disabled or invalid, `value` is \"on\", and the native control is a checkbox inside the label with no role or aria attribute on the host", source: "props", testable: true, stories: ["Playground"] }
@@ -47,7 +47,7 @@ Then the box fill and border, the mark and the label and description colours equ
 ### checkbox-bld-2 — the box is a square of the icon size
 Given every size
 When the checkbox is rendered
-Then the box is `size/icon/md` (20) or `size/icon/sm` (16) square with `radius/indicator`, a `size/border/default` border and a `size/icon/sm` mark, and the gap to the text is `spacing/inline/sm`
+Then the box is `size/icon/md` (20) or `size/icon/sm` (16) square with `radius/indicator`, a `size/border/default` border and a `size/icon/sm` mark, and the gap to the text is `spacing/inline/md` (12) and the label-to-description gap is `spacing/stack/2xs` (2)
 - source: tokens · 05 F3
 - testable: true
 - stories: [Small, Medium]

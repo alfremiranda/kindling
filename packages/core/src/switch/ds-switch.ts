@@ -62,6 +62,7 @@ export class DsSwitch extends LitElement {
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
       --_rad: calc(var(--ds-radius-full, 9999) * 1px);
       --_gap: calc(var(--ds-spacing-inline-md, 12) * 1px);
+      --_gap-t: calc(var(--ds-spacing-stack-2xs, 2) * 1px);
       --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
 
       /* Per-size values, defaulting to md; :host([size='sm']) below swaps them. typography/body/md */
@@ -176,6 +177,7 @@ export class DsSwitch extends LitElement {
     .text {
       display: flex;
       flex-direction: column;
+      gap: var(--_gap-t);
       min-width: 0;
     }
 

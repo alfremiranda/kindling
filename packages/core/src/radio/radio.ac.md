@@ -1,13 +1,13 @@
 ---
 component: radio
 spec: radio.spec.json
-specVersion: 0.2.0
+specVersion: 0.3.0
 generated: "2026-11-06"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 25, testable: 21, manual: 4 }
 criteria:
   - { id: radio-bld-1, section: building, title: "every state is drawn from component tokens", given: "a radio in every state (default, hover, focus, disabled, error), unchecked and checked, in light and dark", when: "it is rendered", then: "the circle fill and border, the dot and the label and description colours equal `radio/<property>/<state>` for that state, and the rules follow the precedence in source order", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
-  - { id: radio-bld-2, section: building, title: "the circle and the dot come from tokens", given: "every size", when: "the radio is rendered", then: "the circle is `size/icon/md` (20) or `size/icon/sm` (16) round (`radius/full`) with a `size/border/default` border, the dot is `radio/dot/size-md` (10) or `radio/dot/size-sm` (8), half the circle, centred, and the gap to the text is `spacing/inline/sm`", source: "tokens · 05 F3", testable: true, stories: ["Small", "Medium"] }
+  - { id: radio-bld-2, section: building, title: "the circle and the dot come from tokens", given: "every size", when: "the radio is rendered", then: "the circle is `size/icon/md` (20) or `size/icon/sm` (16) round (`radius/full`) with a `size/border/default` border, the dot is `radio/dot/size-md` (10) or `radio/dot/size-sm` (8), half the circle, centred, and the gap to the text is `spacing/inline/md` (12) and the label-to-description gap is `spacing/stack/2xs` (2)", source: "tokens · 05 F3", testable: true, stories: ["Small", "Medium"] }
   - { id: radio-bld-3, section: building, title: "the text uses the body styles", given: "every size, with a label and a description", when: "the radio is rendered", then: "the label is `typography/body/md` (`body/sm` at sm) and the description is `typography/body/sm`", source: "typography", testable: true, stories: ["With Description"] }
   - { id: radio-bld-4, section: building, title: "the circle stays on line one", given: "a label long enough to wrap", when: "the radio is rendered", then: "the label wraps beside the circle, which keeps its size and stays on the first line", source: "behavior[3]", testable: true, stories: ["Long Label"] }
   - { id: radio-bld-5, section: building, title: "defaults and structure", given: "no props given", when: "the radio is rendered", then: "`size` is `md`, it is not checked, disabled or invalid, `value` and `name` are empty, and the native control is a radio inside the label with no role or aria attribute on the host", source: "props", testable: true, stories: ["Playground"] }
@@ -15,7 +15,7 @@ criteria:
   - { id: radio-int-2, section: interaction, title: "a radio cannot be unchecked by clicking it", given: "a checked radio", when: "it is clicked or Space is pressed", then: "it stays checked and no event fires", source: "behavior[1]", testable: true, stories: ["In A Group"] }
   - { id: radio-int-3, section: interaction, title: "one selected per set", given: "several radios with one name in the same form (or the same root without a form)", when: "one is selected, then another", then: "exactly one is checked, and the previous one is cleared with no event of its own; radios with another name, or in another form, are not touched", source: "behavior[0] · props[name]", testable: true, stories: ["In A Group"], wcag: ["1.3.1"] }
   - { id: radio-int-4, section: interaction, title: "arrow keys move and select", given: "a set with a checked radio, focus on it", when: "ArrowDown or ArrowRight, then ArrowUp or ArrowLeft, is pressed", then: "focus and selection move to the next (previous) enabled radio, wrap at the ends, skip disabled radios, and the keys are mirrored in right-to-left; `ds-change` fires on the radio that is selected", source: "a11y.keyboard", testable: false, manual: "Tab to the checked radio in the In A Group story and press the arrow keys: selection follows focus and wraps. apps/storybook/scripts/verify-radio-browser.mjs presses every key in Chromium, in left-to-right and right-to-left, and checks focus, selection and the event count.", stories: ["In A Group"], wcag: ["2.1.1"] }
-  - { id: radio-int-5, section: interaction, title: "one tab stop", given: "a set of radios", when: "Tab and Shift+Tab are pressed", then: "the set is one tab stop: it lands on the checked radio, or on the first enabled one when none is checked, and the other radios are not reached by Tab", source: "a11y.focus", testable: false, manual: "Tab through the In A Group story: one stop for each set, on the checked radio. apps/storybook/scripts/verify-radio-browser.mjs counts the tab stops in Chromium.", stories: ["In A Group"], wcag: ["2.1.1"] }
+  - { id: radio-int-5, section: interaction, title: "one tab stop", given: "a set of radios", when: "Tab and Shift+Tab are pressed", then: "the set is one tab stop: it lands on the checked radio; with none checked, Tab lands on the first enabled radio and Shift+Tab (entering from after the set) on the last enabled one, as a native set does; the other radios are not reached by Tab", source: "a11y.focus", testable: false, manual: "Tab through the In A Group story: one stop for each set, on the checked radio. apps/storybook/scripts/verify-radio-browser.mjs counts the tab stops in Chromium.", stories: ["In A Group"], wcag: ["2.1.1"] }
   - { id: radio-int-6, section: interaction, title: "disabled keeps focus where it can and is skipped by arrows", given: "`disabled` is set on one radio of a set", when: "it is clicked, or the arrow keys pass it", then: "it keeps `aria-disabled=\"true\"` (not the native attribute), does not select and fires no event, is skipped by the arrow keys, and is a tab stop only when it is the checked one (R8)", source: "props[disabled] · stateModel.precedence[0]", testable: true, stories: ["Disabled"], wcag: ["4.1.2"] }
   - { id: radio-int-7, section: interaction, title: "it takes part in a form", given: "a set in a form with a `name` and a `value` on each radio", when: "the form is submitted or reset", then: "the checked radio submits name=value, an unchecked or disabled one submits nothing, and a reset goes back to the attributes as written", source: "props[name,value]", testable: true, stories: ["In A Form"] }
   - { id: radio-int-8, section: interaction, title: "a description is the control's description", given: "a description given as the attribute or the slot", when: "it is rendered", then: "it is wired as the native input's accessible description, and the accessible name is the label alone", source: "props[description] · slots", testable: true, stories: ["With Description"], wcag: ["1.3.1"] }
@@ -44,7 +44,7 @@ Then the circle fill and border, the dot and the label and description colours e
 ### radio-bld-2 — the circle and the dot come from tokens
 Given every size
 When the radio is rendered
-Then the circle is `size/icon/md` (20) or `size/icon/sm` (16) round (`radius/full`) with a `size/border/default` border, the dot is `radio/dot/size-md` (10) or `radio/dot/size-sm` (8), half the circle, centred, and the gap to the text is `spacing/inline/sm`
+Then the circle is `size/icon/md` (20) or `size/icon/sm` (16) round (`radius/full`) with a `size/border/default` border, the dot is `radio/dot/size-md` (10) or `radio/dot/size-sm` (8), half the circle, centred, and the gap to the text is `spacing/inline/md` (12) and the label-to-description gap is `spacing/stack/2xs` (2)
 - source: tokens · 05 F3
 - testable: true
 - stories: [Small, Medium]
@@ -112,7 +112,7 @@ Then focus and selection move to the next (previous) enabled radio, wrap at the 
 ### radio-int-5 — one tab stop
 Given a set of radios
 When Tab and Shift+Tab are pressed
-Then the set is one tab stop: it lands on the checked radio, or on the first enabled one when none is checked, and the other radios are not reached by Tab
+Then the set is one tab stop: it lands on the checked radio; with none checked, Tab lands on the first enabled radio and Shift+Tab (entering from after the set) on the last enabled one, as a native set does; the other radios are not reached by Tab
 - source: a11y.focus
 - testable: false
 - manual: Tab through the In A Group story: one stop for each set, on the checked radio. apps/storybook/scripts/verify-radio-browser.mjs counts the tab stops in Chromium.

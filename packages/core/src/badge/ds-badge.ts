@@ -170,6 +170,18 @@ export class DsBadge extends LitElement {
   @property({ type: Boolean, reflect: true })
   icon = false;
 
+  private warnedEmpty = false;
+
+  /** Dev only, once (badge-qa-5): a badge with no text is a blank chip that assistive technology cannot read. */
+  protected override updated(): void {
+    if (this.warnedEmpty || typeof console === 'undefined') return;
+    const hasText = this.label.trim() !== '' || Array.from(this.childNodes).some((n) => (n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '').trim() !== '' : n instanceof Element && n.getAttribute('slot') !== 'icon'));
+    if (!hasText) {
+      this.warnedEmpty = true;
+      console.warn('<ds-badge>: no text. A badge says its status in words: set `label` or slot text (badge.spec.json content.note).');
+    }
+  }
+
   protected override render(): TemplateResult {
     const glyph = BADGE_GLYPH[this.tone] ?? BADGE_GLYPH.neutral;
     return html`<span class="root" part="root">

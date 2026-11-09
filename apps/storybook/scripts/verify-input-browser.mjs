@@ -479,6 +479,15 @@ await page.evaluate(() => document.getElementById('nat').blur());
 await page.evaluate(() => document.getElementById('nat').focus());
 const caretNative = await page.evaluate(() => { const i = document.getElementById('nat'); return [i.selectionStart, i.selectionEnd]; });
 check('script focus() and a label click leave the caret where it was (no select-all), exactly as a native input does', caretHost.join() === '2,2' && caretLabel.join() === '2,2,true' && caretNative.join() === '2,2', JSON.stringify({ caretHost, caretLabel, caretNative }));
+// input-qa-23 (ruled 2026-11-09): a real press on the box outside the input (its left padding, its top edge) puts the caret at the end, never select-all.
+await fixture('<ds-input id="a" ariaLabel="a" value="hello" style="width: 260px"></ds-input>');
+const boxRect = await page.evaluate(() => { const r = document.getElementById('a').shadowRoot.querySelector('.root').getBoundingClientRect(); const i = document.getElementById('a').shadowRoot.querySelector('input').getBoundingClientRect(); return { left: r.left, top: r.top, h: r.height, inputLeft: i.left, inputTop: i.top }; });
+await page.mouse.click(boxRect.left + 4, boxRect.top + boxRect.h / 2);
+const caretPadding = await page.evaluate(() => { const i = document.getElementById('a').shadowRoot.querySelector('input'); return [i.selectionStart, i.selectionEnd, document.getElementById('a').shadowRoot.activeElement === i]; });
+await page.evaluate(() => document.getElementById('a').blur());
+await page.mouse.click(boxRect.left + boxRect.h, boxRect.top + 1);
+const caretEdge = await page.evaluate(() => { const i = document.getElementById('a').shadowRoot.querySelector('input'); return [i.selectionStart, i.selectionEnd, document.getElementById('a').shadowRoot.activeElement === i]; });
+check('a press on the box\'s left padding or its top edge focuses the input with the caret at the end, not a select-all (input-qa-23)', caretPadding.join() === '5,5,true' && caretEdge.join() === '5,5,true', JSON.stringify({ caretPadding, caretEdge, boxRect }));
 await fixture('<ds-input id="a" ariaLabel="a" maxlength="5abc"></ds-input><ds-input id="b" ariaLabel="b" maxlength="3.7"></ds-input><input id="na" maxlength="5abc"><input id="nb" maxlength="3.7">');
 for (const id of ['a', 'b']) {
   await page.evaluate((id) => document.getElementById(id).shadowRoot.querySelector('input').focus(), id);

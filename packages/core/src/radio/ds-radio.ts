@@ -21,6 +21,12 @@ export function radioMissingMessage(): string {
 /** Every connected radio. A native radio group does not span shadow roots, so the set is worked out here (see `members`). */
 const registry = new Set<DsRadio>();
 
+/** When Shift+Tab last went down: a radio set entered backwards with none checked lands on its last radio, as a native set does. */
+let shiftTabAt = -Infinity;
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (event) => { shiftTabAt = event.key === 'Tab' && event.shiftKey ? performance.now() : -Infinity; }, true);
+}
+
 const inDocumentOrder = (a: Node, b: Node): number => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
 
 /**
@@ -77,7 +83,8 @@ export class DsRadio extends LitElement {
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
       --_rad: calc(var(--ds-radius-full, 9999) * 1px);
-      --_gap: calc(var(--ds-spacing-inline-sm, 8) * 1px);
+      --_gap: calc(var(--ds-spacing-inline-md, 12) * 1px);
+      --_gap-t: calc(var(--ds-spacing-stack-2xs, 2) * 1px);
       --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
       --_touch-min: calc(var(--ds-size-touch-min, 24) * 1px);
 
@@ -182,6 +189,7 @@ export class DsRadio extends LitElement {
     .text {
       display: flex;
       flex-direction: column;
+      gap: var(--_gap-t);
       min-width: 0;
     }
 
@@ -313,9 +321,9 @@ export class DsRadio extends LitElement {
   @property()
   description = '';
 
-  /** What a checked radio submits (props[value]). */
+  /** What a checked radio submits (props[value]). Defaults to "on", as the platform's does. */
   @property()
-  value = '';
+  value = 'on';
 
   /** Shared by the set (props[name]). */
   @property()
@@ -410,7 +418,7 @@ export class DsRadio extends LitElement {
   /** The root this radio was last connected in: once it is removed, `getRootNode()` is the radio itself. */
   private connectedRoot: Node | null = null;
 
-  /** Whether Tab lands here: the checked radio of the set, else the first one that is not disabled. */
+  /** Whether Tab lands here: the checked radio of the set, else the first one that is not disabled (Shift+Tab then moves on to the last, onFocusIn). */
   private get tabbable(): boolean {
     const set = this.members;
     const checked = set.find((r) => r.checked);
@@ -418,8 +426,22 @@ export class DsRadio extends LitElement {
     return set.find((r) => !r.disabled) === this;
   }
 
+  /** Entering the set backwards (Shift+Tab from after it) with none checked lands on the last enabled radio, not the first. */
+  private onFocusIn = (event: FocusEvent): void => {
+    if (performance.now() - shiftTabAt > 200) return;
+    const from = event.relatedTarget;
+    if (!(from instanceof Node)) return;
+    const set = this.members;
+    if (set.some((r) => r.checked || r === from || r.contains(from))) return;
+    const enabled = set.filter((r) => !r.disabled);
+    if (enabled.length < 2 || enabled[0] !== this) return;
+    if (!(this.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    enabled[enabled.length - 1]!.focus();
+  };
+
   override connectedCallback(): void {
     super.connectedCallback();
+    this.addEventListener('focusin', this.onFocusIn);
     if (!this.hasUpdated) this.defaultChecked = this.hasAttribute('checked');
     registry.add(this);
     this.connectedRoot = this.getRootNode();
@@ -434,6 +456,7 @@ export class DsRadio extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.removeEventListener('focusin', this.onFocusIn);
     registry.delete(this);
     this.refreshSets(this.connectedRoot ?? undefined);
   }

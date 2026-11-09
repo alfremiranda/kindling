@@ -579,6 +579,25 @@ export class DsInput extends LitElement {
     if (blocking.length <= 1) form.requestSubmit();
   }
 
+  /**
+   * A press on the box, the leading icon or the F28 extender (outside the input's own box) focuses the input with the caret at the
+   * end, as a native input's padding does (input-qa-23, ruled 2026-11-09). Left to itself the browser focuses the input through
+   * the shadow host's delegatesFocus, which selects all the text like Tab; the press is taken over so it never does.
+   */
+  private handleRootMouseDown = (event: MouseEvent): void => {
+    const target = event.target as Element;
+    const input = this.control;
+    if (event.button !== 0 || !input || target.closest('.clear') || target === input) return;
+    event.preventDefault();
+    input.focus();
+    try {
+      const end = input.value.length;
+      input.setSelectionRange(end, end);
+    } catch {
+      /* types without a text selection (email, number) keep the browser's caret */
+    }
+  };
+
   /** A click on the box, the leading icon or the F28 extender (outside the input's own box) focuses the input. */
   private handleRootClick = (event: MouseEvent): void => {
     const target = event.target as Element;
@@ -687,7 +706,7 @@ export class DsInput extends LitElement {
     const classes = ['root', this.value !== '' ? 'is-filled' : '', this.readonly ? 'is-readonly' : '', invalid ? 'is-invalid' : '', this.disabled ? 'is-disabled' : '', this.showClear ? 'has-clear' : '']
       .filter(Boolean)
       .join(' ');
-    return html`<div class=${classes} part="root" @click=${this.handleRootClick}>
+    return html`<div class=${classes} part="root" @mousedown=${this.handleRootMouseDown} @click=${this.handleRootClick}>
       ${this.leadingIcon
         ? html`<span class="leading" part="leading" aria-hidden="true"><slot name="leading" @slotchange=${this.syncLeading}></slot></span>`
         : nothing}

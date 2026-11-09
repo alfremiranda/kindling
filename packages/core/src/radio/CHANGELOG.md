@@ -1,3 +1,15 @@
+## 2026-11-09 · v0.1.5 · Gaps, value defaults to on, Shift+Tab lands on the last radio (spec 0.3.0)
+
+<!-- {"id":"radio-log-9","date":"2026-11-09","version":"0.1.5","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"327:3663","stories":["Overview","Playground"],"decisions":[{"kind":"rule","status":"accepted","summary":"Chrome review 2026-11-09: the control-to-label gap is spacing/inline/md (12), because at 8 the 6 px focus ring nearly touched the label; the 2 px label-to-description gap is spacing/stack/2xs (it was missing)"},{"kind":"rule","status":"accepted","summary":"value defaults to \"on\", as the platform and ds-checkbox and ds-switch do (the block now says so; it said an empty string)"},{"kind":"rule","status":"accepted","summary":"Shift+Tab into an unchecked set lands on the last enabled radio, as a native set does (the block now says so): the first enabled radio stays the one tab stop, and a Shift+Tab that enters it from after the set moves focus on to the last enabled one; only a keyboard Shift+Tab does this, a script focus() does not"},{"kind":"rule","status":"accepted","summary":"Cowork confirmed the earlier ruling: native name grouping does not work across shadow roots, so ds-radio keeps its own grouping; the block is fixed"}],"open":["QA has not been re-run for these changes"]} -->
+
+**What changed.** The gaps as for Checkbox (12 and 2). `value` defaults to `on`. Entering an unchecked set backwards puts focus on its last enabled radio. The spec is stamped 0.3.0 from the patched Figma block, and `figma.readAt` is today's.
+
+**Why.** Cowork's rulings and Chrome review of 2026-11-09.
+
+**Look at.** Shift+Tab into a radio set with nothing checked.
+
+**QA.** Not re-run.
+
 ## 2026-11-06 · v0.1.4 · Removing the aria-label attribute clears the name (radio-qa-16)
 
 <!-- {"id":"radio-log-8","date":"2026-11-06","version":"0.1.4","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"327:3663","stories":["Playground"],"answers":[{"entry":"radio-log-7","answer":"radio-qa-16 is fixed"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"removing the aria-label, aria-description or aria-required attribute clears the matching property: the attribute is taken off the host once it is mirrored, so a framework that drops the prop (aria-label undefined in React) calls removeAttribute on an attribute that is not there and no callback fires; removeAttribute is overridden to clear the property, and the component's own strip uses the base method so it does not clear what it just mirrored"}],"open":["QA re-run for this fix has not been done; a unit test covers it","radio-qa-7 to -9 and -11 to -15 as recorded in radio.qa.md"]} -->

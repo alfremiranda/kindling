@@ -152,9 +152,14 @@ describe('radio-bld-2', () => {
     expect(tokensCss).toMatch(/--ds-size-icon-md:\s*20\s*;/);
     expect(tokensCss).toMatch(/--ds-size-icon-sm:\s*16\s*;/);
   });
-  it('the gap to the text is spacing/inline/sm', () => {
-    expect(css).toContain('--_gap: calc(var(--ds-spacing-inline-sm, 8) * 1px)');
+  it('the gap to the text is spacing/inline/md (12), so the focus ring keeps clear of the label', () => {
+    expect(css).toContain('--_gap: calc(var(--ds-spacing-inline-md, 12) * 1px)');
     expect(rule('.root')).toContain('gap: var(--_gap)');
+  });
+  it('the label-to-description gap is spacing/stack/2xs (2)', () => {
+    expect(css).toContain('--_gap-t: calc(var(--ds-spacing-stack-2xs, 2) * 1px)');
+    expect(rule('.text')).toContain('gap: var(--_gap-t)');
+    expect(tokensCss).toMatch(/--ds-spacing-stack-2xs:\s*2\s*;/);
   });
 });
 
@@ -176,11 +181,11 @@ describe('radio-bld-4', () => {
 });
 
 describe('radio-bld-5', () => {
-  it('defaults: md, not checked, disabled or invalid, empty value and name', async () => {
+  it('defaults: md, not checked, disabled or invalid, value on and no name', async () => {
     const el = await mount({}, { label: 'Standard' });
     expect(el.size).toBe('md');
     expect([el.checked, el.disabled, el.invalid]).toEqual([false, false, false]);
-    expect([el.value, el.name, el.description]).toEqual(['', '', '']);
+    expect([el.value, el.name, el.description]).toEqual(['on', '', '']);
   });
   it('the native control is a radio inside the label, and the host carries no role or aria attribute', async () => {
     const el = await mount({}, { label: 'Standard' });
@@ -666,5 +671,46 @@ describe('radio-cmp-1', () => {
     const radios = Array.from(field.querySelectorAll<DsRadio>('ds-radio'));
     expect(radios.every((r) => r.hasAttribute('invalid') && r.hasAttribute('in-field'))).toBe(true);
     expect(radios.every((r) => r.ariaLabel === null && r.ariaDescription === null)).toBe(true);
+  });
+});
+
+describe('radio-int-5 (Shift+Tab, ruled 2026-11-09)', () => {
+  const shiftTab = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
+  const enter = (to: Element, from: Element | null) => to.dispatchEvent(new FocusEvent('focusin', { relatedTarget: from, bubbles: true, composed: true }));
+
+  it('entering an unchecked set backwards (Shift+Tab from after it) lands on the last enabled radio', async () => {
+    const [a, b, c] = await mountSet(['Alpha', 'Beta', 'Gamma'], [{}, {}, { disabled: true }]);
+    const after = document.createElement('button');
+    document.body.appendChild(after);
+    const spyB = vi.spyOn(b!, 'focus');
+    const spyA = vi.spyOn(a!, 'focus');
+    shiftTab();
+    enter(a!, after);
+    expect(spyB).toHaveBeenCalledTimes(1);
+    expect(spyA).not.toHaveBeenCalled();
+    expect(c!.disabled).toBe(true);
+  });
+  it('entering forwards (from before the set), or with a radio checked, or without Shift+Tab, leaves focus on the first', async () => {
+    const [a, b] = await mountSet(['Alpha', 'Beta']);
+    const before = document.createElement('button');
+    document.body.prepend(before);
+    const after = document.createElement('button');
+    document.body.appendChild(after);
+    const spyB = vi.spyOn(b!, 'focus');
+    shiftTab();
+    enter(a!, before);
+    expect(spyB).not.toHaveBeenCalled();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    enter(a!, after); // no Shift+Tab: a programmatic focus from after the set is left alone
+    expect(spyB).not.toHaveBeenCalled();
+    b!.checked = true;
+    await b!.updateComplete;
+    shiftTab();
+    enter(a!, after);
+    expect(spyB).not.toHaveBeenCalled();
+  });
+  it('the first enabled radio stays the one tab stop of an unchecked set', async () => {
+    const [a, b] = await mountSet(['Alpha', 'Beta']);
+    expect([a!.shadowRoot!.querySelector('input')!.tabIndex, b!.shadowRoot!.querySelector('input')!.tabIndex]).toEqual([0, -1]);
   });
 });

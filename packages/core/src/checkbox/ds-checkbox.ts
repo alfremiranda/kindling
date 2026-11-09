@@ -70,7 +70,8 @@ export class DsCheckbox extends LitElement {
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
       --_rad: calc(var(--ds-radius-indicator, 4) * 1px);
-      --_gap: calc(var(--ds-spacing-inline-sm, 8) * 1px);
+      --_gap: calc(var(--ds-spacing-inline-md, 12) * 1px);
+      --_gap-t: calc(var(--ds-spacing-stack-2xs, 2) * 1px);
       --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
       --_touch-min: calc(var(--ds-size-touch-min, 24) * 1px);
 
@@ -173,6 +174,7 @@ export class DsCheckbox extends LitElement {
     .text {
       display: flex;
       flex-direction: column;
+      gap: var(--_gap-t);
       min-width: 0;
     }
 

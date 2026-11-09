@@ -167,6 +167,17 @@ export class DsField extends LitElement {
       overflow-wrap: anywhere;
       color: var(--ds-field-label-foreground);
     }
+    /* In a checkbox group (a plain group, where aria-required is not allowed) the legend says "required" in words for assistive
+       technology, after the visible asterisk; a radio group carries aria-required instead. */
+    .visually-hidden {
+      position: absolute;
+      max-inline-size: 0;
+      max-block-size: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     .required {
       flex: none;
       color: var(--ds-field-required-foreground);
@@ -709,7 +720,7 @@ export class DsField extends LitElement {
       return html`<fieldset class="group" part="root" role=${ifDefined(radios ? 'radiogroup' : undefined)} aria-required=${ifDefined(radios && this.required ? 'true' : undefined)} aria-describedby=${ifDefined(showMessage ? 'message' : undefined)}>
         ${this.label
           ? html`<legend part="label">
-              <span class="label-row"><span class="label">${this.label}</span>${this.required ? html`<span class="required" aria-hidden="true">*</span>` : nothing}</span>
+              <span class="label-row"><span class="label">${this.label}</span>${this.required ? html`<span class="required" aria-hidden="true">*</span>` : nothing}${this.required && !radios ? html`<span class="visually-hidden"> required</span>` : nothing}</span>
             </legend>`
           : nothing}
         <div class="options"><slot @slotchange=${this.wire}></slot></div>

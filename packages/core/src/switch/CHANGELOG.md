@@ -1,3 +1,15 @@
+## 2026-11-09 · v0.1.3 · Label-to-description gap
+
+<!-- {"id":"switch-log-6","date":"2026-11-09","version":"0.1.3","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"333:4257","stories":["Overview"],"decisions":[{"kind":"rule","status":"accepted","summary":"the 2 px label-to-description gap is spacing/stack/2xs; it was missing"},{"kind":"rule","status":"accepted","summary":"switch/track/off-hover now aliases color/border/strong (token-only, from the token re-sync), so the hover track no longer turns black in light mode or white in dark"}],"open":["QA has not been re-run"]} -->
+
+**What changed.** The label and its description are 2 px apart. The off-hover track takes `color/border/strong` from the re-sync, with no code change.
+
+**Why.** Cowork's rulings and Chrome review of 2026-11-09.
+
+**Look at.** A Switch hovered off, in both modes.
+
+**QA.** Not re-run.
+
 ## 2026-11-06 · v0.1.2 · Removing the aria-label attribute clears the name (switch-qa-11)
 
 <!-- {"id":"switch-log-5","date":"2026-11-06","version":"0.1.2","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"333:4257","stories":["Hidden Label"],"answers":[{"entry":"switch-log-4","answer":"switch-qa-11 is fixed in code; documenting the property form is left to the docs sentence below"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"removing the aria-label, aria-description or aria-required attribute clears the matching property: the attribute is taken off the host once it is mirrored, so a framework that drops the prop (aria-label undefined in React) calls removeAttribute on an attribute that is not there and no callback fires; removeAttribute is overridden to clear the property, and the component's own strip uses the base method so it does not clear what it just mirrored"}],"open":["QA re-run for this last change has not been done; a unit test covers it","switch-qa-6 to -10 as recorded in switch.qa.md","the Enter decision is for Cowork to confirm"]} -->

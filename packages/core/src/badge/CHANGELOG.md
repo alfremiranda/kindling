@@ -1,3 +1,15 @@
+## 2026-11-09 · v0.1.1 · Overview rows by icon; an empty label warns
+
+<!-- {"id":"badge-log-4","date":"2026-11-09","version":"0.1.1","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"342:4568","stories":["Overview"],"decisions":[{"kind":"rule","status":"accepted","summary":"badge-qa-4: the Overview has one row per icon variant with five tones across, so plain and icon badges line up"},{"kind":"rule","status":"accepted","summary":"badge-qa-5: a badge with no text warns once in development; the height decision stands (min-block-size size/component/xs, 24) and the badge grows with its label and never truncates, as ruled"}],"open":["badge-qa-6 (the faint edge of a subtle badge) is left, as ruled"]} -->
+
+**What changed.** The Overview story is laid out in rows by icon variant; an empty badge warns once. The 24 px minimum height, the grow-never-truncate rule and the visual matrix are accepted by Cowork.
+
+**Why.** Cowork's rulings of 2026-11-09.
+
+**Look at.** The Overview.
+
+**QA.** Not re-run.
+
 ## 2026-11-06 · v0.1.0 · Fixes from QA run 1
 
 <!-- {"id":"badge-log-3","date":"2026-11-06","version":"0.1.0","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"stories":["Custom Icon","Long Label","In Context"],"answers":[{"entry":"badge-log-2","answer":"badge-qa-1, -2 and -3 fixed in code and docs; -4, -5 and -6 stay open as improvements"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"badge-qa-1: max-inline-size: 100% is removed from the host, so the host box and the painted pill agree; the badge grows with an unbreakable label and the containing element decides what happens when it is wider than the room (the criterion already said so). If the designer prefers truncation instead, that is a new label rule"},{"kind":"rule","status":"unreviewed","summary":"badge-qa-2: ::slotted(*) in the icon slot is held to size/icon/sm (16), so a slotted ds-icon no longer stays 20 px"},{"kind":"rule","status":"unreviewed","summary":"badge-qa-3: badge-cmp-1 and badge.mdx now say the badge does not make a line of 28 px or more taller, and that on a shorter line (body text at 16/24) the badge sets the line height; no negative margin was added"}],"open":["badge-qa-4 (Overview grid rows), badge-qa-5 (an empty label has no warning), badge-qa-6 (the faint edge of a subtle badge) stay open as improvements","the height decision, the visual matrix and the truncate-or-grow ruling for badge-qa-1 are the designer's"]} -->

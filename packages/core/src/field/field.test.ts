@@ -1295,3 +1295,29 @@ describe('field-rsp-2', () => {
     expect(rule('.root')).toContain('position: relative');
   });
 });
+
+describe('field-a11y group required (ruled 2026-11-09)', () => {
+  it('a required checkbox group says required in words in its legend, after the visible asterisk, and a radio group does not', async () => {
+    const make = async (control: string) => {
+      const field = document.createElement('ds-field') as DsField;
+      field.label = 'Notifications';
+      field.required = true;
+      field.setAttribute('group', '');
+      field.innerHTML = `${control}${control}`;
+      document.body.appendChild(field);
+      await field.updateComplete;
+      return field;
+    };
+    const boxes = await make('<ds-checkbox label="Email"></ds-checkbox>');
+    const legend = boxes.shadowRoot!.querySelector('legend')!;
+    expect(legend.textContent!.replace(/\s+/g, ' ').trim()).toBe('Notifications* required');
+    expect(legend.querySelector('.required')!.getAttribute('aria-hidden')).toBe('true');
+    expect(legend.querySelector('.visually-hidden')!.textContent).toBe(' required');
+    boxes.required = false;
+    await boxes.updateComplete;
+    expect(boxes.shadowRoot!.querySelector('legend .visually-hidden')).toBeNull();
+    const radios = await make('<ds-radio name="a" label="Email"></ds-radio>');
+    expect(radios.shadowRoot!.querySelector('legend .visually-hidden')).toBeNull();
+    expect(radios.shadowRoot!.querySelector('fieldset')!.getAttribute('aria-required')).toBe('true');
+  });
+});

@@ -145,7 +145,10 @@ const geo = await page.evaluate(() => {
   const n = document.getElementById('n').shadowRoot.querySelector('.root').getBoundingClientRect();
   return { md: read('md'), sm: read('sm'), radius: rootStyle.getPropertyValue('--ds-radius-indicator').trim(), noLabel: [Math.round(n.width), Math.round(n.height)] };
 });
-check('md: a 20 square box with radius/indicator, a 1 px border, 8 from the text, label 16/24', geo.md.w === 20 && geo.md.h === 20 && geo.md.radius === `${geo.radius}px` && geo.md.border === '1px' && geo.md.gap === 8 && geo.md.labelPx === '16px' && geo.md.labelLh === '24px', JSON.stringify(geo.md));
+check('md: a 20 square box with radius/indicator, a 1 px border, 12 from the text, label 16/24', geo.md.w === 20 && geo.md.h === 20 && geo.md.radius === `${geo.radius}px` && geo.md.border === '1px' && geo.md.gap === 12 && geo.md.labelPx === '16px' && geo.md.labelLh === '24px', JSON.stringify(geo.md));
+await fixture('<ds-checkbox id="gx" label="Label" description="Note"></ds-checkbox>');
+const textGap = await page.evaluate(() => { const sr = document.getElementById('gx').shadowRoot; const l = sr.querySelector('.label').getBoundingClientRect(); const d = sr.querySelector('.description').getBoundingClientRect(); return Math.round((d.top - l.bottom) * 10) / 10; });
+check('checkbox: the label and its description are 2 px apart (spacing/stack/2xs)', textGap === 2, String(textGap));
 check('sm: a 16 square box, label 14/20, and the description is 14/20 at both sizes', geo.sm.w === 16 && geo.sm.h === 16 && geo.sm.labelPx === '14px' && geo.sm.labelLh === '20px' && geo.sm.descPx === '14px' && geo.md.descPx === '14px', JSON.stringify(geo.sm));
 check('a label-less checkbox keeps a 24 by 24 target (SC 2.5.8)', geo.noLabel[0] >= 24 && geo.noLabel[1] >= 24, geo.noLabel.join('x'));
 

@@ -10,7 +10,7 @@
     "node": "320:3003",
     "frame": "324:3103",
     "version": "0.2.0",
-    "readAt": "2026-11-06T15:41:21Z"
+    "readAt": "2026-11-09T15:04:22Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -959,9 +959,17 @@
     {
       "part": "root",
       "property": "gap",
-      "path": "spacing/inline/sm",
+      "path": "spacing/inline/md",
       "tier": "semantic",
-      "aliasOf": "spacing/8",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "description",
+      "property": "gap",
+      "path": "spacing/stack/2xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/2",
       "modeInvariant": false
     },
     {
@@ -1200,7 +1208,7 @@
       "section": "building",
       "id": "checkbox-bld-2",
       "source": "tokens · 05 F3",
-      "hint": "the box is `size/icon/md` (20) or `size/icon/sm` (16) square with `radius/indicator`, a `size/border/default` border and a `size/icon/sm` mark, and the gap to the text is `spacing/inline/sm`"
+      "hint": "the box is `size/icon/md` (20) or `size/icon/sm` (16) square with `radius/indicator`, a `size/border/default` border and a `size/icon/sm` mark, and the gap to the text is `spacing/inline/md` (12) and the label-to-description gap is `spacing/stack/2xs` (2)"
     },
     {
       "section": "building",

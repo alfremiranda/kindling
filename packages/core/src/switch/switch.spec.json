@@ -10,7 +10,7 @@
     "node": "333:4257",
     "frame": "335:5224",
     "version": "0.2.0",
-    "readAt": "2026-11-06T17:50:41Z"
+    "readAt": "2026-11-09T15:04:22Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -751,6 +751,14 @@
       "modeInvariant": false
     },
     {
+      "part": "description",
+      "property": "gap",
+      "path": "spacing/stack/2xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/2",
+      "modeInvariant": false
+    },
+    {
       "part": "label",
       "property": "font",
       "variant": "md",
@@ -983,7 +991,7 @@
       "section": "building",
       "id": "switch-bld-2",
       "source": "tokens · 05 F3",
-      "hint": "the track is `switch/track/width-md` by `switch/track/height-md` (40 by 24) or the `-sm` pair (32 by 20), round (`radius/full`), the thumb is `switch/thumb/size-md` (20) or `size-sm` (16) inset by `switch/thumb/inset` (2), and the gap to the text is `spacing/inline/md` (12)"
+      "hint": "the track is `switch/track/width-md` by `switch/track/height-md` (40 by 24) or the `-sm` pair (32 by 20), round (`radius/full`), the thumb is `switch/thumb/size-md` (20) or `size-sm` (16) inset by `switch/thumb/inset` (2), and the gap to the text is `spacing/inline/md` (12) and the label-to-description gap is `spacing/stack/2xs` (2)"
     },
     {
       "section": "building",

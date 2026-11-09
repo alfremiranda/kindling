@@ -7,7 +7,7 @@
  * 24 px height, the one-line label and the accessibility tree are the browser's job:
  * apps/storybook/scripts/verify-badge-browser.mjs checks them in Chromium.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CSSResult } from 'lit';
@@ -266,5 +266,20 @@ describe('badge-a11y-6', () => {
     expect(css).not.toContain('transition');
     expect(css).not.toContain('animation');
     expect(css).not.toContain('transform');
+  });
+});
+
+describe('badge-cnt-1 (empty label)', () => {
+  it('a badge with no text warns once in development; one with a label or slotted text does not', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await mount({}, {}, '');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain('no text');
+    warn.mockClear();
+    await mount({}, { label: 'In stock' });
+    await mount({}, {}, 'Low stock');
+    await mount({}, { icon: true }, '<ds-icon slot="icon" name="check"></ds-icon>').then((el) => el.updateComplete);
+    expect(warn).toHaveBeenCalledTimes(1); // only the icon-only one, which has no text
+    warn.mockRestore();
   });
 });

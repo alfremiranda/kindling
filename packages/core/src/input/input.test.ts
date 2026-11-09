@@ -1064,3 +1064,29 @@ describe('input-constraints-hardening', () => {
     expect(internals(el).validity?.flags.tooLong).toBe(true);
   });
 });
+
+describe('input-qa-23 (a press on the box)', () => {
+  const press = (target: Element) => {
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true, button: 0 });
+    target.dispatchEvent(down);
+    return down;
+  };
+  it('a press on the box outside the input focuses it with the caret at the end and takes the browser\'s own focus away', async () => {
+    const el = await mount({}, { value: 'hello' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    const down = press(root(el));
+    expect(down.defaultPrevented).toBe(true);
+    expect(el.shadowRoot!.activeElement).toBe(input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([5, 5]);
+  });
+  it('a press on the input itself, on the clear button, or with another mouse button is left alone', async () => {
+    const el = await mount({ clearable: '' }, { value: 'hello' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    expect(press(input).defaultPrevented).toBe(false);
+    const clear = el.shadowRoot!.querySelector('.clear');
+    if (clear) expect(press(clear).defaultPrevented).toBe(false);
+    const right = new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true, button: 2 });
+    root(el).dispatchEvent(right);
+    expect(right.defaultPrevented).toBe(false);
+  });
+});

@@ -1,3 +1,15 @@
+## 2026-11-09 · v0.3.4 · A required checkbox group says required in its legend
+
+<!-- {"id":"field-log-23","date":"2026-11-09","version":"0.3.4","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"246:1628","stories":["Group"],"decisions":[{"kind":"rule","status":"accepted","summary":"a required checkbox group's legend gets a visually hidden \" required\" after the visible asterisk, because aria-required is not allowed on a plain group; a radio group carries aria-required instead (the block says so)"}],"open":["QA has not been re-run"]} -->
+
+**What changed.** In group mode with `required` and checkbox options, the legend reads "Label required" to assistive technology (the asterisk stays hidden from it).
+
+**Why.** Cowork's ruling on field-qa-33 of 2026-11-09.
+
+**Look at.** A required checkbox group with a screen reader or the accessibility tree.
+
+**QA.** Not re-run.
+
 ## 2026-11-06 · v0.3.3 · The radio probe has a name; the fieldset role follows its options
 
 <!-- {"id":"field-log-22","date":"2026-11-06","version":"0.3.3","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"246:1628","stories":["Group"],"answers":[{"entry":"field-log-21","answer":"field-qa-37 and field-qa-39 are fixed; field-qa-38 (the message of a mixed checkbox and radio group) is left as recorded"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"the probe that reads the browser's own text for a required radio set now has a name, without which Chromium gives an empty message and the English fallback was always used (field-qa-37)"},{"kind":"rule","status":"unreviewed","summary":"adding or removing a radio in a populated group renders the fieldset again, so its radiogroup role and aria-required follow the options (field-qa-39)"}],"open":["QA re-run for these two fixes has not been done; two unit tests cover them","field-qa-38 (a mixed group says Choose at least one while a radio is what is missing)","field-qa-32, -33, -36 as recorded"]} -->

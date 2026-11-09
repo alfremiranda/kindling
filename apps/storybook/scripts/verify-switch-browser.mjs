@@ -293,6 +293,10 @@ for (const theme of ['light', 'dark']) {
   check(`axe: zero violations on every Switch story (${STORIES.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
 }
 
+await fixture('<ds-switch id="gx" label="Label" description="Note"></ds-switch>');
+const textGap = await page.evaluate(() => { const sr = document.getElementById('gx').shadowRoot; const l = sr.querySelector('.label').getBoundingClientRect(); const d = sr.querySelector('.description').getBoundingClientRect(); return Math.round((d.top - l.bottom) * 10) / 10; });
+check('switch: the label and its description are 2 px apart (spacing/stack/2xs)', textGap === 2, String(textGap));
+
 check('no console or page errors during the whole run', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
 await browser.close();

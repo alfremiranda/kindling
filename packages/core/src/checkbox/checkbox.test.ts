@@ -134,9 +134,14 @@ describe('checkbox-bld-2', () => {
     expect(rule('.box')).toContain('border: var(--_bw) solid var(--_bd)');
     expect(rule('.box')).toContain('border-radius: var(--_rad)');
   });
-  it('the gap to the text is spacing/inline/sm', () => {
-    expect(css).toContain('--_gap: calc(var(--ds-spacing-inline-sm, 8) * 1px)');
+  it('the gap to the text is spacing/inline/md (12), so the focus ring keeps clear of the label', () => {
+    expect(css).toContain('--_gap: calc(var(--ds-spacing-inline-md, 12) * 1px)');
     expect(rule('.root')).toContain('gap: var(--_gap)');
+  });
+  it('the label-to-description gap is spacing/stack/2xs (2)', () => {
+    expect(css).toContain('--_gap-t: calc(var(--ds-spacing-stack-2xs, 2) * 1px)');
+    expect(rule('.text')).toContain('gap: var(--_gap-t)');
+    expect(tokensCss).toMatch(/--ds-spacing-stack-2xs:\s*2\s*;/);
   });
   it('the tokens the styles read exist in tokens.css', () => {
     for (const name of ['size-icon-md', 'size-icon-sm', 'size-border-default', 'size-border-focus', 'radius-indicator', 'spacing-inline-sm', 'size-touch-target', 'size-touch-min']) expect(tokensCss, name).toContain(`--ds-${name}:`);

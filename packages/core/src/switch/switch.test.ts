@@ -171,6 +171,11 @@ describe('switch-bld-2', () => {
     expect(css).toContain('--_gap: calc(var(--ds-spacing-inline-md, 12) * 1px)');
     expect(rule('.root')).toContain('gap: var(--_gap)');
   });
+  it('the label-to-description gap is spacing/stack/2xs (2)', () => {
+    expect(css).toContain('--_gap-t: calc(var(--ds-spacing-stack-2xs, 2) * 1px)');
+    expect(css).toMatch(/\n    \.text \{[^}]*gap: var\(--_gap-t\);/);
+    expect(tokensCss).toMatch(/--ds-spacing-stack-2xs:\s*2\s*;/);
+  });
 });
 
 describe('switch-bld-3', () => {
@@ -428,7 +433,7 @@ describe('switch-rsp-2', () => {
     expect(rule(':host')).toContain('inline-size: fit-content');
     expect(rule(':host')).toContain('max-inline-size: 100%');
     expect(rule('.label,\n    .description')).toContain('overflow-wrap: anywhere');
-    expect(css).toMatch(/\n    \.text \{\s*display: flex;\s*flex-direction: column;\s*min-width: 0;/);
+    expect(css).toMatch(/\n    \.text \{\s*display: flex;\s*flex-direction: column;\s*gap: var\(--_gap-t\);\s*min-width: 0;/);
   });
 });
 
