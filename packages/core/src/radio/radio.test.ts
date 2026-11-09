@@ -732,6 +732,29 @@ describe('radio-int-5 (the set\'s one tab stop, ruled 2026-11-09 and radio-qa-17
     await settleAll(radios);
   });
 
+  it('a checked radio that is not rendered, or an inert one, does not take the set out of the Tab order (radio-qa-25, -26)', async () => {
+    const radios = await mountSet(['Alpha', 'Beta', 'Gamma'], [{}, { checked: true }, {}]);
+    (radios[1] as unknown as { checkVisibility: () => boolean }).checkVisibility = () => false;
+    radios.forEach((r) => r.requestUpdate());
+    await settleAll(radios);
+    expect(stops(radios)).toEqual([0, -1, -1]); // Beta is checked but hidden: the first usable radio is the stop
+    const inert = await mountSet(['One', 'Two'], [], 'other');
+    inert[0]!.setAttribute('inert', '');
+    inert.forEach((r) => r.requestUpdate());
+    await settleAll(inert);
+    expect(stops(inert)).toEqual([-1, 0]);
+  });
+
+  it('two focus visits in one task still order: the later one is the stop (radio-qa-28)', async () => {
+    const radios = await mountSet(['Alpha', 'Beta', 'Gamma']);
+    const visit = (r: DsRadio) => r.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+    visit(radios[0]!);
+    visit(radios[2]!);
+    visit(radios[1]!);
+    await settleAll(radios);
+    expect(stops(radios)).toEqual([-1, 0, -1]);
+  });
+
   it('<ds-radio hidden> is not displayed', () => {
     expect(css).toContain(':host([hidden]) {');
   });

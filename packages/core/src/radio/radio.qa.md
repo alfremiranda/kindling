@@ -1,11 +1,11 @@
 ---
 component: radio
 specVersion: 0.3.0
-run: "2026-11-09T15:45:00Z"
+run: "2026-11-09T16:30:00Z"
 trigger: change
-verdict: fail
+verdict: pass-with-improvements
 automated:
-  tests: 280/280
+  tests: 339/339
   axe: 0
   contrast: pass
   tokens: pass
@@ -16,6 +16,52 @@ manual: [screen-reader, visual-matrix]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C8, C9, C10, C11, C13, C14, C15, C16, C18, C19, C20, C22, C26, C27, C28, C31, C32, C33]
 artifacts:
+  - packages/core/src/radio/artifacts/run5-aria-attributes-remove.txt
+  - packages/core/src/radio/artifacts/run5-aria-attributes.txt
+  - packages/core/src/radio/artifacts/run5-battery-checkbox.txt
+  - packages/core/src/radio/artifacts/run5-battery-field.txt
+  - packages/core/src/radio/artifacts/run5-battery-radio.txt
+  - packages/core/src/radio/artifacts/run5-battery-switch.txt
+  - packages/core/src/radio/artifacts/run5-cross-tree-order.txt
+  - packages/core/src/radio/artifacts/run5-extender-over-neighbour.txt
+  - packages/core/src/radio/artifacts/run5-field-probe-and-role.txt
+  - packages/core/src/radio/artifacts/run5-field-reset.txt
+  - packages/core/src/radio/artifacts/run5-field-side.txt
+  - packages/core/src/radio/artifacts/run5-forced-colors.txt
+  - packages/core/src/radio/artifacts/run5-fuzz-keys-long.txt
+  - packages/core/src/radio/artifacts/run5-fuzz-keys-nocd.txt
+  - packages/core/src/radio/artifacts/run5-fuzz-keys.txt
+  - packages/core/src/radio/artifacts/run5-fuzz-mutations-nocd.txt
+  - packages/core/src/radio/artifacts/run5-gaps-zoom.txt
+  - packages/core/src/radio/artifacts/run5-hidden-attr.txt
+  - packages/core/src/radio/artifacts/run5-hidden-family.txt
+  - packages/core/src/radio/artifacts/run5-hidden-first.txt
+  - packages/core/src/radio/artifacts/run5-host-click.txt
+  - packages/core/src/radio/artifacts/run5-native-compare-forms.txt
+  - packages/core/src/radio/artifacts/run5-native-compare-keys.txt
+  - packages/core/src/radio/artifacts/run5-required-aria.txt
+  - packages/core/src/radio/artifacts/run5-restore-variants-run3.txt
+  - packages/core/src/radio/artifacts/run5-restore-variants.txt
+  - packages/core/src/radio/artifacts/run5-setsize.txt
+  - packages/core/src/radio/artifacts/run5-shadow-and-restore.txt
+  - packages/core/src/radio/artifacts/run5-shift-tab-edges.txt
+  - packages/core/src/radio/artifacts/run5-shift-tab-focus.txt
+  - packages/core/src/radio/artifacts/run5-story-runtime.txt
+  - packages/core/src/radio/artifacts/run5-story-walk.txt
+  - packages/core/src/radio/artifacts/run5-tab-perf.txt
+  - packages/core/src/radio/artifacts/run5-tab-stop-model.txt
+  - packages/core/src/radio/artifacts/run5-tab-stop-timing.txt
+  - packages/core/src/radio/artifacts/run5-targets.txt
+  - packages/core/src/radio/artifacts/run5-tree-keys.txt
+  - packages/core/src/radio/artifacts/run5-typecheck.txt
+  - packages/core/src/radio/artifacts/run5-unit-tests.txt
+  - packages/core/src/radio/artifacts/run5-validate-before.txt
+  - packages/core/src/radio/artifacts/run5-visual.txt
+  - packages/core/src/radio/artifacts/qa-scripts/fuzz-vs-native.mjs
+  - packages/core/src/radio/artifacts/qa-scripts/tab-stop-model.mjs
+  - packages/core/src/radio/artifacts/qa-scripts/tab-stop-timing.mjs
+  - packages/core/src/radio/artifacts/qa-scripts/tab-perf.mjs
+  - packages/core/src/radio/artifacts/qa-scripts/hidden-family.mjs
   - packages/core/src/radio/artifacts/ax-tree-and-focus-all-stories-run4.json
   - packages/core/src/radio/artifacts/run4-aria-attributes-remove.txt
   - packages/core/src/radio/artifacts/run4-aria-attributes.txt
@@ -163,85 +209,76 @@ artifacts:
   - packages/core/src/radio/artifacts/qa-scripts/aria-attributes-remove.mjs
   - packages/core/src/radio/artifacts/qa-scripts/field-probe-and-role.mjs
 findings:
-  - id: radio-qa-17
-    type: bug
-    severity: major
-    category: a11y
-    source: "AC radio-int-5 (one tab stop; the other radios are not reached by Tab) · SC 2.4.3 Focus Order · native baseline (Chromium)"
-    where: { story: In A Group, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "Backwards travel through an unchecked set now has an extra stop on its FIRST radio. The redirect puts focus on the last enabled radio (tabindex -1, correct), but the set's one tab stop is still the first radio, so the next Shift+Tab goes to it instead of leaving. Set a..d, none checked, from the button after: native r3 > before > (page edge); ds r3 > r0 > before (artifacts/run4-shift-tab-focus.txt P1, P2, P4-P7, P10, G1, G3, F1, F2, T1-T3, M1; native-compare-keys S2, S7 second step). Real stories (artifacts/run4-story-walk.txt): In A Group, second set unchecked: 'None(checked) > Express · 2 days > Standard · 5–7 days > Standard(checked, set 1)'; In A Form: 'Reset > Save > Express > Standard'. The landing itself (first Shift+Tab) matches native in every plain case: after-button, submit button, a form, two forms, ds-field group, RTL, two or three radios, a disabled last or last two, one enabled of three. The first-step difference is only in the cases of -18, -19, -21 and the known checked-and-disabled radio (-22)."
-    expected: "Crossing the set takes one stop going backwards, as natively: Shift+Tab from the radio the redirect chose leaves the set. AC radio-int-5, as revised: lands on the last enabled radio 'as a native set does; the other radios are not reached by Tab'."
-    repro: "STORYBOOK_URL=http://127.0.0.1:6105 node packages/core/src/radio/artifacts/qa-scripts/shift-tab-focus.mjs   (scenario P1), and story-walk.mjs"
-    fix: "Make the radio that received focus the set's tab stop while none is checked (Chromium does this: the group's stop is the last radio focused). A per-set lastFocused that tabbable reads: checked, else lastFocused if enabled and visible, else the first enabled; set on focusin and refresh the set. Shift+Tab from the redirected radio then leaves, and Tab from before returns to it (closes -22). Add a battery check: from the button after, Shift+Tab twice reaches the control before the set; the 81 checks only assert the landing."
-    ac: [radio-int-5]
-  - id: radio-qa-18
-    type: bug
-    severity: minor
-    category: a11y
-    source: "AC radio-int-5 · native baseline · same grouping rule as the rest of the component (per root)"
-    where: { story: In A Group, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "A set whose radios live inside a shadow root (what any Lit or web-component app that renders its own radios produces) gets no redirect when the previous focus is in the light DOM outside that root: Shift+Tab lands on the first radio, as before this change. X1 (one root, button after the host): native r3 > before, ds r0 > before. X2 (two components, one set each): native r5 > r2, ds r3 > r0. X3 (a ds-field group inside a shadow root): ds r0 > before (artifacts/run4-shift-tab-edges.txt). S3 of shift-tab-focus.mjs: two roots, ds lands r2 where native lands r3. Cause: onFocusIn orders `this` and `from` with compareDocumentPosition; across trees Chromium answers DISCONNECTED|PRECEDING whatever the order (artifacts/run4-cross-tree-order.txt: `35`), so the FOLLOWING test fails. With `from` inside the same root the redirect works (S1 step 2, S2: r3)."
-    expected: "The landing is the same wherever the set lives."
-    repro: "node packages/core/src/radio/artifacts/qa-scripts/shift-tab-edges.mjs   (X1-X3) and cross-tree-order.mjs"
-    fix: "Do not order across trees: climb `from` and `this` to a common root through getRootNode().host before comparing, or drop the order test and rely on the keydown (Shift held, focus entering the set from outside it). The make-the-last-radio-the-stop approach in -20 removes the need for the order test entirely."
-    ac: [radio-int-5]
-  - id: radio-qa-19
-    type: bug
-    severity: minor
-    category: a11y
-    source: "AC radio-int-5 · native baseline"
-    where: { story: In A Group, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "The redirect needs a known previous focus (a Node relatedTarget), a Shift+Tab keydown that this document saw, and a focusin within 200 ms of it. Otherwise it is silently off and focus lands on the first radio (native: the last). Click on page text after the set, then Shift+Tab: native r3, ds r0 (shift-tab-focus.mjs M3); nothing focused at page start, set the last focusable: native r3, ds r0 (M5); focus leaving an iframe that follows the set: native r3, ds r0 (shift-tab-edges.mjs D1); a set inside an iframe, Shift+Tab from the parent's button: native r3, ds r0 (D2: the keydown goes to the parent document, the iframe's tracker never sees it); a keydown handler that blocks the thread 250 ms or 600 ms (a busy page, a slow phone): native r3, ds r0 (L1; 0 and 120 ms pass). The old landing, so nothing worse than before this change, but the heuristic gives different answers on identical keystrokes."
-    expected: "The same landing as native, or the limits written in radio.mdx."
-    repro: "node packages/core/src/radio/artifacts/qa-scripts/shift-tab-edges.mjs   (D1, D2, L1) and shift-tab-focus.mjs (M3, M5)"
-    fix: "Replace the timer with state: set the flag on the Shift+Tab keydown and clear it on the first focusin after it (wherever it lands) or on keyup, so slowness cannot lose it. The iframe and the no-origin cases need the other design: on the Shift+Tab keydown make the last enabled radio the tab stop (inner input tabindex 0, the first's -1, set synchronously) and restore on focusin/keyup, so the browser itself lands there with no relatedTarget at all. Or accept and document."
-    ac: [radio-int-5]
-  - id: radio-qa-20
-    type: bug
-    severity: minor
-    category: a11y
-    source: "WCAG 3.2.1 On Focus (focus does not move on its own) · native baseline · judgement"
-    where: { story: In A Group, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "The redirect also fires for a focus that was not the Shift+Tab's. A Shift+Tab that landed elsewhere followed within 200 ms by a script focus() of the first radio, or a pointer press on it, moves focus on to the last radio. W1: the app handles Shift+Tab on the button after the set and focuses the first radio after 0, 60, 150 ms: native r0, ds r3 (260 ms: r0, correct). W2: Shift+Tab lands on a button after the set whose focus handler focuses the first radio after 0, 60, 150 ms: ds r3. W3: Shift+Tab, then a pointer press on radio 0 at 0 and 100 ms: native `focus=r0 checked=1000`, ds `focus=r3 checked=1000` (radio 0 selected, focus on radio 3). A person cannot click in 200 ms; test automation and focus-management code (wizard Back buttons, focus traps) can. The redirect is also visible to listeners: one Shift+Tab into a ds-field set gives `focus:r0 focusin:r0 blur:r0 focusout:r0 focus:r3 focusin:r3` (E1), a visit to a radio the user never reached. What VoiceOver and NVDA say for that pair was not run (layer 4 parked)."
-    expected: "A script focus() lands where it was told; focus events describe where focus is."
-    repro: "node packages/core/src/radio/artifacts/qa-scripts/shift-tab-edges.mjs   (W1, W2, W3, E1)"
-    fix: "As in -19: clear the flag at the first focusin after the keydown, and ignore a focus that is not that one; better, avoid the second focus by making the last radio the stop on the keydown. Closes -18 to -20 together."
-    ac: [radio-int-5]
-  - id: radio-qa-21
-    type: bug
-    severity: major
-    category: a11y
-    source: "SC 2.1.1 Keyboard · AC radio-int-5 · native baseline · precedent radio-qa-5 (the arrow loop already skips a radio that cannot be seen)"
-    where: { story: In A Group, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "Found while probing the tab stop; it predates this commit (`tabbable` is unchanged) and no earlier run hid the FIRST radio. With the first radio of an unchecked set not rendered (display:none, visibility:hidden, or inside a display:none parent) the first enabled radio is still the tab stop, so it has tabindex 0 and the visible ones -1: Tab from before skips the whole set (artifacts/run4-hidden-first.txt: native `r1 > after`, ds `after > body > before`, all three ways of hiding). The set cannot be reached by keyboard. The redirect shares it: with the LAST radio hidden, Shift+Tab chooses it, focus() does nothing there, and focus stays on the first (shift-tab-focus.mjs P12: native r2, ds r0)."
-    expected: "Every set with a visible, enabled radio can be entered by Tab and Shift+Tab (SC 2.1.1); an unseen radio is neither the tab stop nor the redirect target, as the arrow keys already treat it."
-    repro: "node packages/core/src/radio/artifacts/qa-scripts/hidden-first.mjs"
-    fix: "Choose the tab stop and the redirect target among radios that are enabled AND visible (checkVisibility(), as in the arrow loop). `tabbable` is computed at render and nothing re-renders when a radio is hidden, so compute it when it matters (on the Tab keydown, or when the radio receives focus) rather than only at render."
-    ac: [radio-int-5]
-  - id: radio-qa-22
-    type: improvement
-    category: a11y
-    source: "native baseline · radio.spec.json a11y.keyboard · radio-qa-8 (what remains of it)"
-    where: { story: In A Group, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "What the ruling did not cover, kept so it is not lost. Native Chromium remembers the last radio focused in an unchecked set and makes it the tab stop: after Shift+Tab to the last radio and out, Tab from before lands on the LAST (shift-tab-focus.mjs P1, P2 native), a script focus() on the third radio then Shift+Tab leaves the set (I4), and a set whose checked radio was unchecked from code returns to where the user was (native-compare-keys S18: native 0, ds 2). ds always returns to the first with Tab (the spec says so) and to the last with Shift+Tab. A checked and disabled radio is still a tab stop in ds and skipped natively (S8, R8, by design)."
-    expected: "judgement: all of it is keyboard-operable; the spec text matches the build. Parity with native is the lower-surprise choice."
-    fix: "Falls out of the lastFocused fix in -17; otherwise leave."
-  - id: radio-qa-23
-    type: improvement
-    category: ac
-    source: "AC radio-bld-5 and radio-int-5 · radio.spec.json · radio-log-9 (spec 0.3.0 stamped from the patched block)"
-    where: { story: Playground, file: "packages/core/src/radio/radio.ac.md" }
-    observed: "Text the change left behind. (a) radio-bld-5 (radio.ac.md:13 and :68, radio.spec.json:976) still reads '`value` and `name` are empty'; the code and the unit test say value is 'on' (radio.test.ts:184, ds-radio.ts:326). (b) radio.spec.json:763, a11y.keyboard Tab, Shift+Tab: 'lands on the checked radio, or the first when none is', where AC radio-int-5 now says Shift+Tab lands on the last. (c) radio.mdx:55-57 'the first enabled one' with no word of Shift+Tab. (d) The Playground story's default arg is `value: ''` (radio.stories.ts:96, rendered as value=${args.value ?? ''} at :74), so the Playground radio submits an empty value and hides the new default."
-    expected: "The AC, the spec and the docs say what the build does; the Playground shows the default."
-    fix: "Update (a)-(d) from the Figma block (the spec is a parse, so check whether the block carries the old keyboard row too). Drop the value arg default in the story or set it to 'on'."
-  - id: radio-qa-24
-    type: improvement
-    category: ux
+  - id: "radio-qa-25"
+    type: "bug"
+    severity: "minor"
+    category: "a11y"
+    source: "SC 2.1.1 Keyboard · AC radio-int-5 · radio.spec.json a11y.keyboard ('a hidden or disabled radio is never the stop') · precedent radio-qa-21"
+    where: {"story": "In A Group", "file": "packages/core/src/radio/ds-radio.ts"}
+    observed: "When the CHECKED radio of a set is not rendered (display:none, visibility:hidden, a hidden parent) it is still the set's tab stop: its inner input has tabindex 0 and the visible radios -1, so Tab skips the whole set in both directions. tab-stop-model.mjs B1 (four radios, r1 checked, then display:none): native `r0 > after || r0 > before`, ds `after > body || before > body`. Fuzz seed 8 (artifacts/run5-fuzz-keys.txt, set `g0[0 1 2ch 3h]`): native Tab lands r0, ds jumps to the next button. Cause: `tabbable` returns `checked === this` before it asks `usable`. Arrow keys still work once focus is inside, so only the entry is lost. Native Chromium does the same when the checked radio is hidden AFTER a visit (B3, SAME as native), so the native baseline is not consistent here; in the plain case (hidden at load) native enters at the first radio. The spec keyboard row now says a hidden radio is never the stop, which this contradicts. Rated minor because it needs a selected option to be hidden (a state the user cannot see); it is the same class as the closed -21 and the designer may raise it."
+    expected: "Every set with a rendered, enabled radio can be entered by Tab and Shift+Tab (SC 2.1.1); the spec row as written."
+    repro: "STORYBOOK_URL=http://127.0.0.1:6105 node packages/core/src/radio/artifacts/qa-scripts/tab-stop-model.mjs   (B1, B3)"
+    fix: "Split `usable` into `rendered` and enabled. The checked radio is the stop when it is rendered (enabled or not, which keeps the by-design checked-and-disabled stop of -22); a checked radio that cannot be seen falls through to the visited, then the first usable radio."
+    ac: ["radio-int-5"]
+  - id: "radio-qa-26"
+    type: "bug"
+    severity: "minor"
+    category: "a11y"
+    source: "SC 2.1.1 Keyboard · AC radio-int-5 · native baseline"
+    where: {"story": "In A Group", "file": "packages/core/src/radio/ds-radio.ts"}
+    observed: "A radio that is `inert` (itself, or inside an inert subtree that does not hold the whole set) cannot take focus, but `usable` only asks `checkVisibility`. An inert FIRST radio is therefore still the stop (tabindex 0, nothing to focus) and the set is skipped: tab-stop-model.mjs A12 (first radio inert, Tab from before): native `r1 > after`, ds `after > body`; A13 (last radio inert, Shift+Tab from after): native `r2 > before`, ds `before > body`. Rare: a partly inert set. A whole set inside an inert subtree is unreachable in both, as it should be."
+    expected: "An unfocusable radio is neither the tab stop nor skipped over silently (SC 2.1.1); the same rule as the hidden radio of the closed -21."
+    repro: "node packages/core/src/radio/artifacts/qa-scripts/tab-stop-model.mjs   (A12, A13)"
+    fix: "Treat a radio as unusable when it or an ancestor (climbing through shadow hosts with getRootNode().host) has the `inert` attribute. The arrow loop in handleKeydown has the same blind spot (it only asks `disabled` and `checkVisibility()`); add the same test there."
+    ac: ["radio-int-5"]
+  - id: "radio-qa-19"
+    type: "improvement"
+    category: "a11y"
+    source: "AC radio-int-5 · native baseline (narrowed in run 5; was a minor bug)"
+    where: {"story": "In A Group", "file": "packages/core/src/radio/ds-radio.ts"}
+    observed: "What is left of the heuristic's limits after radio-log-11. (1) Backwards entry across a document boundary still lands on the FIRST radio, native on the last: Shift+Tab from a button inside an iframe that follows the set (run5-shift-tab-edges.txt D1: native r3, ds r0) and Shift+Tab from the parent's button into a set inside an iframe (D2: native `fr / r3`, ds `fr / r0`). `backward` is set by a keydown listener on `document`, and the keydown goes to the other document. One more Shift+Tab then leaves the set, so there is no extra stop; it is the landing from before the redirect existed. (2) Not reproducible headless: a move of focus with no Tab keydown (focus entering the page from the browser UI in headed Chrome, a VoiceOver or TalkBack swipe, the iOS keyboard Next button, caret browsing) cannot know the direction and enters an unvisited set at its first radio. (3) tab-stop-model.mjs D1: a handler later in the SAME Tab keydown that hides a radio with a style change is not seen (the stop was decided by the capture listener before it): native lands r1, ds skips the set; a change of `disabled` or `checked` from the same handler is seen (D2 SAME), because it re-renders by itself. Closed by the new model and SAME as native: no known origin (M3, M5), a thread blocked 0 to 600 ms (L1), script focus() and pointer presses right after a Shift+Tab (W1 to W3), a set in a shadow root (X1 to X3)."
+    expected: "Same landing as native, or the limits written in radio.mdx."
+    fix: "Accept and write one sentence in radio.mdx: Shift+Tab from another document, or a move of focus without a Tab key, enters an unvisited set at its first radio. No cheap fix for (1) (an iframe cannot see the parent's key); for (3) a handler that hides a radio should do it before the keydown reaches the document or use the `hidden` attribute path."
+  - id: "radio-qa-22"
+    type: "improvement"
+    category: "a11y"
+    source: "native baseline · radio.spec.json a11y.keyboard · radio-qa-8 (narrowed in run 5)"
+    where: {"story": "In A Group", "file": "packages/core/src/radio/ds-radio.ts"}
+    observed: "Only one case of the original item remains: a checked and disabled radio is a tab stop in ds and skipped natively (native-compare-keys S8, shift-tab-focus P11, tab-stop-model B2: native r0, ds r1), by design because R8 keeps a disabled radio focusable. The rest of -22 is closed and SAME as native: Tab returns to the radio focus last visited (P1, P2), a script focus() then Shift+Tab leaves the set (I4), the code-unchecked set returns to where the user was (S18)."
+    expected: "judgement: all of it is keyboard-operable; parity with native is the lower-surprise choice, R8 is the rule."
+    fix: "Leave, and keep the sentence in radio.mdx that a checked and disabled radio stays the stop."
+  - id: "radio-qa-27"
+    type: "improvement"
+    category: "ux"
+    source: "judgement · performance of the Tab keydown re-render"
+    where: {"story": "Playground", "file": "packages/core/src/radio/ds-radio.ts"}
+    observed: "Every radio re-renders on every Tab keydown, and each radio's `tabbable` filters and sorts its whole set and asks `checkVisibility` of every member, so the cost grows with the square of the SET size. tab-perf.mjs (artifacts/run5-tab-perf.txt), median from the real keydown to the end of all renders: 24 radios 0.4 ms; 300 in sets of 4 2.5 ms; 1000 in sets of 4 12.5 ms; 100 in one set 4 ms; 300 in one set 45 ms (max 56); 1000 in one set 1020 ms (max 1341). The focusin that follows pays it again (54 ms and 1.2 s). Mounting 1000 radios in one set takes 2153 ms (native 25). Every Tab press on the page pays it, wherever focus is, even in a text field. Sets of 100 or more are not a realistic UI; ordinary pages (hundreds of radios in small sets) cost 2 to 15 ms per Tab."
+    expected: "judgement: a Tab press costs a frame at worst for any realistic page."
+    fix: "Decide the stop once per set per keydown (the first radio of a set to render computes it into a Map keyed by set, cleared in the existing 0 ms timer) instead of once per radio; or have the keydown listener request an update only for radios of sets with no checked radio. Optional."
+  - id: "radio-qa-28"
+    type: "improvement"
+    category: "a11y"
     source: "native baseline · judgement"
-    where: { story: Playground, file: "packages/core/src/radio/ds-radio.ts" }
-    observed: "`<ds-radio hidden>` is rendered: `:host { display: block }` overrides the user-agent `[hidden]` rule. Native `input[hidden]` is display:none; the ds one is display:block, 40.7 x 24 px (artifacts/run4-hidden-attr.txt), and takes the tab stop. Probably true of every ds component that sets :host display (not checked beyond Radio)."
-    expected: "The `hidden` attribute hides a component, as it does an element."
-    fix: "Add `:host([hidden]) { display: none }` to the shared host styles; check the other components."
+    where: {"story": "Playground", "file": "packages/core/src/radio/ds-radio.ts"}
+    observed: "`lastFocusedAt` is `performance.now()`, which Chromium coarsens to 100 microseconds, so focus() calls made in one task can tie and `tabbable` then keeps the EARLIEST radio of the set (reduce takes the first on a tie). tab-stop-timing.mjs section 1: `focus(r1); focus(r3); focus(r2)` in one task, then Tab from a button before the set: native r2 (the last focused), ds r1. The two-call variant gave r2 in that run only because the calls were more than 100 microseconds apart, so the result depends on speed. Real keys and single focus() calls are unaffected."
+    expected: "The remembered stop is the radio focus last visited, as native."
+    fix: "Use a module-level counter incremented on every focusin instead of the time."
+  - id: "radio-qa-29"
+    type: "improvement"
+    category: "ux"
+    source: "judgement · follow-up to radio-qa-24 (the fix covers three components)"
+    where: {"story": "Playground", "file": "packages/core/src/"}
+    observed: "[hidden] now hides ds-radio, ds-checkbox and ds-switch (and ds-alert and ds-toast already did); a hidden one takes no Tab stop and removing the attribute shows it again (artifacts/run5-hidden-family.txt). The other components that set :host display still ignore the attribute: ds-button and ds-badge stay inline-flex, ds-input, ds-textarea, ds-select and ds-field stay block, with `hidden` set."
+    expected: "The hidden attribute hides a component, as it hides an element (radio-qa-24, which asked for the family)."
+    fix: "Add `:host([hidden]) { display: none }` to Button, Badge, Input, Textarea, Select and Field (or one shared host rule), and to every new component. Not Radio's to fix; for the owners of those files."
+  - id: "radio-qa-30"
+    type: "improvement"
+    category: "ac"
+    source: "judgement · AC radio-int-5 · AGENTS.md (the spec is a parse of the Figma 08 block)"
+    where: {"story": "In A Group", "file": "packages/core/src/radio/radio.spec.json"}
+    observed: "(a) radio.spec.json:763 says \"a hidden or disabled radio is never the stop\"; that is not true for a CHECKED radio (hidden: -25; disabled: -22, by design). (b) AC radio-int-5 (radio.ac.md:18 and :115) does not say that the visited radio is the stop once focus has been in the set, which radio-log-11 and the battery rely on; it still reads as a first-or-last rule. (c) The commit edited the spec keyboard row and the radio-bld-5 hint by hand (spec stays 0.3.0, figma.readAt 2026-11-09T15:04:22Z unchanged). This run had no Figma tools, so whether the 08 block carries the new keyboard wording is unchecked; the recording in figma/code-connect/figma-properties.json is dated 2026-11-09 with no time and cannot be ordered against readAt."
+    expected: "AC, spec and docs say what the build does; the spec is a parse of the Figma block."
+    fix: "After -25 is decided, reword the keyboard row; add one sentence on the visited radio to radio-int-5; re-read the 08 block (read-figma-component) and, if it does not carry the new row, push it back with push-to-figma or restore the old wording, then re-stamp readAt."
   - id: radio-qa-9
     type: improvement
     category: ux
@@ -275,6 +312,62 @@ findings:
     expected: "judgement: acceptable while the message is present, since the message is text; a bare ds-radio with invalid and no field message has no visible error in High Contrast."
     fix: "Optional: a second visual step for invalid in forced colours (for example a dashed or 2px border in the system colour, which forced colours keeps), or note in radio.mdx that error text must accompany invalid."
 ---
+
+# Radio — QA run 5 (change)
+
+Run `2026-11-09T16:30:00Z`, trigger `change`, against commit `f5a5c11` (radio-log-11; the Radio, Checkbox, Switch and Field sources are identical at HEAD `1c825f6`, which only touches Toast). Independent of the builder; no component, story, test, spec or token file was touched. Chromium headless (Playwright) only. The `storybook-static` built from exactly this tree (index.json 10:51, newer than ds-radio.ts 10:49 and ds-checkbox.ts / ds-switch.ts 10:48; the built chunk contains `lastFocusedAt` and `visibilityProperty`) was served on QA's own port 6105 and stopped at the end. The root `bun run test`, `bun run build` and a Storybook rebuild were not run, by instruction. **VoiceOver was not run (parked); nothing spoke aloud and the screen was not taken.**
+
+**Verdict: pass-with-improvements.** `radio-qa-17` and `radio-qa-21` (the two majors) are fixed and closed, together with `-18`, `-20`, `-23` and `-24`; `-19` and `-22` are narrowed to what is left. The Shift+Tab redirect is gone and the new model matches a native set in every ordinary case: 37 of 38 scenarios of `shift-tab-focus.mjs` SAME (the one DIFF is the known checked-and-disabled radio, R8), the iframe-free half of `shift-tab-edges.mjs` SAME, and 700 random walks of Tab, Shift+Tab, arrows, Space, `focus()` and pointer presses against a native set (12 to 20 steps each, seeded) with no divergence. New and open: two minor bugs (`-25` a hidden CHECKED radio makes the set unreachable by Tab; `-26` an `inert` radio is treated as usable) and improvements (`-27` to `-30`, plus `-19`, `-22` narrowed). The `-25` call (minor, not major) is a judgement the designer can overrule.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass.** Typecheck 14/14 (`bun run typecheck --force`). Radio, Field, Checkbox and Switch unit tests 339/339 (vitest in `packages/core`, 4 files). Spec, AC front-matter, radio-log-1..11 and the previous qa.md validate (`validate-schemas.mjs`); this file is re-validated below. Figma drift: **not re-read** (no Figma tools in this run); the commit hand-edited the spec keyboard row, see `-30`. |
+| 2 Tree and behaviour | **pass.** Battery Radio 82/82, Field 61/61, Checkbox 80/80, Switch 58/58; story runtime 187 entries, 0 failures; axe 0 on every story, both modes (in the batteries). Real-key walk of the stories (`run5-story-walk.txt`): In A Group Tab path `Standard(checked) > Standard > None(checked)`, Shift+Tab path `None(checked) > Standard > Standard(checked)`: one stop per set both ways; In A Form: `Standard > Save > Reset` and back. Keys against native (`native-compare-keys.mjs`): 22 SAME, 1 DIFF (S8, checked and disabled, R8); run 4 had 4 DIFF. Forms against native: 22 SAME, 6 DIFF, all the known ones (F9, F19, F21, F22, F24, F28 timing), identical to run 4. Restore, shadow roots, required, field side and reset, host click, targets, setsize, aria attributes, tree keys: line for line the same as run 4 (`diff` of the run4 and run5 outputs: 0 lines, except one timing number). |
+| 3 Visual, zoom, reflow | **pass.** `verify-visual.mjs radio` 9/9 clear (0 px sideways scroll, no running animation under reduced motion); gaps 12 and 2 px with 6 px of ring clearance at 100, 200 and 400 % in both modes unchanged (`run5-gaps-zoom.txt`); forced colours unchanged (`run5-forced-colors.txt`). The six matrix PNGs were re-shot; I looked at the overview in light desktop and dark mobile and the 200 % playground: nothing clipped, ring complete, no overlap; the only CSS change in this commit is `:host([hidden])`. Anti-'AI look': 0 hits. |
+| 4 Screen reader | **not run (parked, ruling A4).** The redirect, whose focus/blur pair was the open question in run 4, no longer exists: one Shift+Tab now gives exactly `blur:after focusout:after focus:r3 focusin:r3` (`run5-shift-tab-edges.txt`, E1). What VoiceOver and NVDA say is still unverified. |
+| 5 Live site | **not run (nothing pushed; no Chrome extension in this run).** |
+
+## Challenging the new model against a native set
+
+Method. Every scenario builds the same markup natively and as ds-radio, drives both with the same real keys, and compares which element has focus and which radios are checked after each step. Output files are in `artifacts/run5-*.txt`; scripts in `artifacts/qa-scripts/`.
+
+1. **The probes from run 4, re-run** (`shift-tab-focus.mjs`, `shift-tab-edges.mjs`, `cross-tree-order.mjs`, `hidden-first.mjs`, `hidden-attr.mjs`, `story-walk.mjs`).
+   - `shift-tab-focus.mjs`: **37 SAME, 0 with an extra first-radio focusin, 1 DIFF** (P11, a checked and disabled radio, R8). Every scenario that failed in run 4 passes: P1 to P3 and I3 (walk out in one press, Tab back to the visited radio), T1 to T3 (two unchecked sets in a row, both directions), F1, F2 (forms), G1 to G3 (ds-field group), S1 to S3 (shadow roots, previous focus in the light DOM, which was `-18`), M3 and M5 (no known origin, `-19`), P12, P13 (hidden last / first radio, `-21`).
+   - `shift-tab-edges.mjs`: W1 to W3 (script `focus()` and pointer press 0 to 260 ms after a Shift+Tab, `-20`) all SAME; X1 to X3 (set in a shadow root, two components, a ds-field group in a shadow root) SAME; L1 (keydown handler blocking 0, 120, 250 and 600 ms) all four SAME. Remaining: D1 and D2 (an iframe on either side of the set), see `-19`. D2 needed its chunk file name updated (`ds-toaster-BIG6jbvq.js`, QA script only).
+   - `hidden-first.mjs`: the first radio hidden by `display:none`, `visibility:hidden`, `[hidden]` or a hidden parent: `r1 > after > body` in both native and ds (run 4: ds skipped the set). `hidden-attr.mjs`: `ds-radio[hidden]` is `display: none`, 0 x 0 (run 4: block, 40.7 x 24).
+   - `cross-tree-order.mjs` still prints `35` (DISCONNECTED) across trees, but nothing in the component asks it any more.
+2. **Random walks** (`fuzz-vs-native.mjs`, seeded, reproducible by seed). Configurations of one to three sets of one to five radios, some in forms, some separated by a button, with random checked, disabled and hidden members; random keys Tab (24 %), Shift+Tab (24 %), arrows, Space, script `focus()`, pointer click; and in the second family runtime changes (hide, disable, remove, check from code, form reset).
+   - Keys only, no checked-and-disabled or checked-and-hidden radio: **300 runs of 12 steps and 400 runs of 20 steps, 0 divergences** (`run5-fuzz-keys-nocd.txt`, `run5-fuzz-keys-long.txt`).
+   - Same without the exclusion (150 runs): 11 divergences, ten of them a checked and disabled radio (R8, known) and one a checked and HIDDEN radio (`-25`, new) (`run5-fuzz-keys.txt`).
+   - With runtime changes (300 runs of 16 steps): 7 divergences, **all the same shape**: a radio that was visited and is then hidden, disabled or removed. Native Chromium then skips the whole set with Tab (it keeps the dead radio as the set's stop); ds keeps the set reachable and goes to the next usable radio. These are native quirks and ds is better, not a defect (`run5-fuzz-mutations-nocd.txt`; same in `tab-stop-model.mjs` A1; A4 to A6 where native and ds agree).
+3. **Targeted cases** (`tab-stop-model.mjs`): a radio shown or hidden between keys (A2, A3: SAME); visited radio then disabled, hidden or removed (A4 to A6: SAME; A1 native skips the set, ds does not); a checked radio unchecked from code (A7); `form.reset()` after a visit, with and without a pre-checked radio (A8, A9: SAME); a set in a container hidden at load and shown later, and in a closed `<details>` opened later (A10, A11: SAME, the Tab keydown re-evaluates); one usable radio of four (C1), RTL (C2), two sets in a row (C3), key repeat with Shift held and not (C4, C5): all SAME. Arrow keys still wrap and select (native-compare-keys S3 to S6, fuzz arrows, tab-stop-model C2). The DIFFs are the findings: `-25` (B1), `-26` (A12, A13), the same-keydown limit in `-19` (D1).
+4. **Is the re-render done before the browser moves focus?** (`tab-stop-timing.mjs`, section 2.) A later keydown listener on the previous control reads the inner inputs' `tabindex` during the same Tab keydown: with no load and with an earlier handler that blocks the thread 150 ms, forward and backward, the values already are `0,-1,-1,-1` (Tab) and `-1,-1,-1,0` (Shift+Tab), and focus lands there. Twenty keydowns 2 ms apart with Shift held for ten (section 3, and tab-stop-model C4, C5) are identical to native. A key that is not Tab causes no re-render (section 4: 0 updates after `a` and ArrowDown; 2 after one Tab). So the microtask always ran first in every case I could produce; its limit is a change made by a later handler of the same keydown without a property that re-renders (`-19` (3)).
+5. **Performance** (`tab-perf.mjs`): see `-27`. 24 radios 0.4 ms per Tab; 1000 radios in sets of 4 12.5 ms; 300 in one set 45 ms; 1000 in one set 1 s.
+6. **Same-task focus ties** (`tab-stop-timing.mjs`, section 1): `-28`.
+7. **[hidden] on the family** (`hidden-family.mjs`, `run5-hidden-family.txt`): ds-radio, ds-checkbox and ds-switch are `display: none` with the attribute, take no Tab stop, and come back when it is removed; `el.hidden = true` the same. Also hidden: Alert and Toast. Not hidden: Button, Badge, Input, Textarea, Select, Field (`-29`).
+
+## What was verified from radio-log-11
+
+- **radio-qa-17 (major): closed.** One Shift+Tab from the element after an unchecked set lands on the last enabled radio and the next one leaves; Tab from before returns to the visited radio. In the real stories 3 presses cross the three sets of In A Group, not 4.
+- **radio-qa-21 (major): closed.** A hidden first or last radio (all three ways of hiding it) no longer takes the stop or the landing.
+- **radio-qa-18, -20: closed.** **radio-qa-19** narrowed to the iframe boundary, keyless focus moves and a same-keydown style change (improvement). **radio-qa-22** narrowed to the checked and disabled radio (R8). **radio-qa-23 closed**: AC radio-bld-5, the spec keyboard row, the mdx and the Playground arg now say `on` and describe Shift+Tab (the one text that is wrong is in `-30`). **radio-qa-24 closed for Radio, Checkbox and Switch** (`-29` for the rest).
+- Nothing regressed: value `on`, gaps 12 and 2, grouping, forms, restore, required and the field group, aria attributes, forced colours, axe, targets and the extender (see the table).
+
+## Looking at the pictures
+
+`visual-overview-light-desktop.png`: two sizes by ten cells, circle to label 12 px, label to description 2 px, hover darker, a complete double ring in focus (unchecked and checked), disabled dim, error red when unchecked and normal when checked; nothing clipped. `visual-overview-dark-mobile.png`: one column, ring and text clear on the dark surface, the ring is not cut. `visual-playground-zoom200.png`: the circle and label at 200 %, whole. Paths: `artifacts/visual-overview-*.png`, `visual-playground-*.png`.
+
+## Not checked
+
+VoiceOver, NVDA, Firefox, Safari, the live site, a fresh Figma read (so the spec drift in `-30`), the native validation bubble, the React wrapper at runtime, text spacing (SC 1.4.12), a real touch device, a real headed Chrome (the first Shift+Tab from the browser UI into the page sends the page no key; headless wraps within the page), focus moves with no Tab keydown (screen reader swipe, iOS Next), `prefers-contrast`, contrast ratios recomputed, and the full tree sweep of the 13 Radio stories from the root down (the battery's 82 checks and the story walks stand in; the tree outputs the earlier sweep used are unchanged in the re-run `tree-keys.mjs` and `field-probe-and-role.mjs`).
+
+## For the designer
+
+- No blocker or major remains; the push can go ahead from Radio's side. Please accept the re-shot visual matrix (`artifacts/visual-overview-*.png`).
+- `-25` (a selected radio that is hidden makes the set unreachable by Tab): I rated it minor because it needs a hidden selected option; say if you want it major. It is a four-line fix.
+- `-29` is not Radio's: Button, Badge, Input, Textarea, Select and Field still ignore `[hidden]`.
+- `-30`: the 08 block in Figma should be re-read to see whether it carries the new keyboard row; I had no Figma tools.
+- Still pending as before: `-9`, `-11` (accepted), `-14` (needs VoiceOver), `-15` (accepted for launch).
 
 # Radio — QA run 4 (change)
 

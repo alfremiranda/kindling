@@ -21,6 +21,9 @@ export function radioMissingMessage(): string {
 /** Every connected radio. A native radio group does not span shadow roots, so the set is worked out here (see `members`). */
 const registry = new Set<DsRadio>();
 
+/** Counts focus visits, so the last visited radio of a set is known even when two visits share a millisecond. */
+let visits = 0;
+
 /**
  * True from a Shift+Tab keydown until the next task: the browser is about to move focus backwards, so an unchecked set that has not
  * been visited presents its LAST usable radio as its one tab stop, as a native set does. Every radio re-renders on any Tab keydown
@@ -444,10 +447,15 @@ export class DsRadio extends LitElement {
   /** When focus last entered this radio, for the set's remembered tab stop (a native set returns to the last visited radio). */
   private lastFocusedAt = 0;
 
-  /** Enabled and rendered: a radio that is disabled or hidden (display:none, visibility:hidden, a hidden parent) cannot take focus. */
-  private get usable(): boolean {
-    if (this.disabled) return false;
+  /** Drawn and not inert: a radio that is hidden (display:none, visibility:hidden, a hidden parent) or inert cannot take focus (radio-qa-25, -26). */
+  private get rendered(): boolean {
+    if (this.closest('[inert]')) return false;
     return typeof this.checkVisibility === 'function' ? this.checkVisibility({ visibilityProperty: true } as CheckVisibilityOptions) : true;
+  }
+
+  /** Enabled and rendered. */
+  private get usable(): boolean {
+    return !this.disabled && this.rendered;
   }
 
   /**
@@ -456,7 +464,8 @@ export class DsRadio extends LitElement {
    */
   private get tabbable(): boolean {
     const set = this.members;
-    const checked = set.find((r) => r.checked);
+    // The checked radio is the stop unless it is not drawn (a hidden selected option must not take the whole set out of the Tab order).
+    const checked = set.find((r) => r.checked && r.rendered);
     if (checked) return checked === this;
     const usable = set.filter((r) => r.usable);
     if (usable.length === 0) return false;
@@ -466,7 +475,7 @@ export class DsRadio extends LitElement {
 
   /** Remembers the visit, and renders the set again so the radio focus is on is its one tab stop. */
   private onFocusIn = (): void => {
-    this.lastFocusedAt = performance.now();
+    this.lastFocusedAt = ++visits; // a counter: two focus() calls in one task still order (radio-qa-28)
     this.requestUpdate();
     this.refreshSets();
   };

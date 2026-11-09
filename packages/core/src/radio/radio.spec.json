@@ -760,7 +760,7 @@
     "keyboard": [
       {
         "keys": "Tab, Shift+Tab",
-        "action": "enter or leave the set; lands on the checked radio; with none checked, Tab lands on the first usable radio, Shift+Tab on the last, and once focus has visited a radio that one is the stop (one Shift+Tab leaves the set); a hidden or disabled radio is never the stop"
+        "action": "enter or leave the set; lands on the checked radio; with none checked, Tab lands on the first usable radio, Shift+Tab on the last, and once focus has visited a radio that one is the stop (one Shift+Tab leaves the set); a radio that is hidden, inert or (unless checked) disabled is never the stop"
       },
       {
         "keys": "ArrowDown, ArrowRight",
@@ -1003,7 +1003,7 @@
       "section": "interaction",
       "id": "radio-int-5",
       "source": "a11y.focus",
-      "hint": "the set is one tab stop: it lands on the checked radio; with none checked, Tab lands on the first enabled radio and Shift+Tab (entering from after the set) on the last enabled one, as a native set does; the other radios are not reached by Tab"
+      "hint": "the set is one tab stop: it lands on the checked radio; with none checked, Tab lands on the first enabled radio and Shift+Tab (entering from after the set) on the last enabled one, and once focus has visited a radio that one is the stop, so one Shift+Tab leaves the set and Tab from before returns to it, as a native set does; a radio that is hidden or inert is never the stop; the other radios are not reached by Tab"
     },
     {
       "section": "interaction",
