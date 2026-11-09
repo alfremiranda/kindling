@@ -214,13 +214,13 @@ export const OverLimitMessageHidden: Story = {
  * one is checked, and a failed submit puts the group into Error with "Choose at least one".
  */
 export const Group: Story = {
-  render: () => html`<div style="width: 320px; max-width: 100%; display: grid; gap: 32px;">
+  render: (args) => html`<div style="width: 320px; max-width: 100%; display: grid; gap: 32px;">
     <ds-field group label="Notify me about" message="Pick the ones you want.">
       <ds-checkbox name="topics" value="orders" label="Orders" checked></ds-checkbox>
       <ds-checkbox name="topics" value="offers" label="Offers"></ds-checkbox>
       <ds-checkbox name="topics" value="news" label="Product news" description="About once a month."></ds-checkbox>
     </ds-field>
-    <ds-field group required invalid label="Notify me about" message="Choose at least one.">
+    <ds-field group required required-label=${args.requiredLabel || 'required'} invalid label="Notify me about" message="Choose at least one.">
       <ds-checkbox name="topics2" value="orders" label="Orders"></ds-checkbox>
       <ds-checkbox name="topics2" value="offers" label="Offers"></ds-checkbox>
     </ds-field>

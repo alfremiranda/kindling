@@ -35,10 +35,16 @@ const lengthAttribute = {
 /** One canvas shared by every input, for measuring text. */
 let measureCanvas: CanvasRenderingContext2D | null | undefined;
 
-/** The word, the white space or the run of punctuation around an index: what a double-click selects. */
+/** The word (or the white space, or the run of punctuation) around an index: what a double-click selects. Uses the browser's own word rules where it has them. */
 function wordAt(value: string, index: number): [number, number] {
   if (value === '') return [0, 0];
   const at = Math.min(index, value.length - 1);
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const segments = new (Intl as unknown as { Segmenter: new (l?: string, o?: object) => { segment(s: string): Iterable<{ index: number; segment: string }> } }).Segmenter(undefined, { granularity: 'word' });
+    for (const part of segments.segment(value)) {
+      if (at >= part.index && at < part.index + part.segment.length) return [part.index, part.index + part.segment.length];
+    }
+  }
   const kind = (c: string): number => (/[\p{L}\p{N}_]/u.test(c) ? 0 : /\s/.test(c) ? 1 : 2);
   const k = kind(value[at]!);
   let from = at;
@@ -615,14 +621,21 @@ export class DsInput extends LitElement {
       const end = input.value.length;
       const at = this.indexAt(input, event.clientX);
       if (event.detail === 2) {
-        const [from, to] = wordAt(input.value, at);
+        // a password shows no words: a native one selects all of it
+        const [from, to] = input.type === 'password' ? [0, end] : wordAt(input.value, at);
         input.setSelectionRange(from, to);
+        if (from === 0) input.scrollLeft = 0;
       } else if (event.detail >= 3) {
         input.setSelectionRange(0, end);
       } else {
         input.setSelectionRange(end, end);
-        input.scrollLeft = input.scrollWidth; // a value wider than the box scrolls to the caret (input-qa-26)
-        this.dragFrom(input, at, event.clientX);
+        // The box scrolls to the caret (input-qa-26) once the press is over: a drag measures the pointer against the text where it
+        // stood when it began, so the scroll waits (input-qa-30). A tap has no drag at all (input-qa-29).
+        const scrollToCaret = (): void => {
+          if (input.selectionStart === end && input.selectionEnd === end) input.scrollLeft = input.scrollWidth;
+        };
+        if (this.pointerKind === 'touch') scrollToCaret();
+        else this.dragFrom(input, at, event.clientX, scrollToCaret);
       }
     } catch {
       /* types without a text selection (email, number) keep the browser's caret */
@@ -635,8 +648,11 @@ export class DsInput extends LitElement {
     const style = getComputedStyle(input);
     if (value === '' || style.direction === 'rtl') return value.length;
     const rect = input.getBoundingClientRect();
-    const x = clientX - rect.left - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.borderLeftWidth) || 0) + input.scrollLeft;
-    if (x <= 0) return 0;
+    const left = rect.left + (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.paddingLeft) || 0);
+    const right = rect.right - (parseFloat(style.borderRightWidth) || 0) - (parseFloat(style.paddingRight) || 0);
+    if (clientX <= left) return 0;
+    if (clientX >= right) return value.length;
+    const x = clientX - left + input.scrollLeft;
     const ctx = (measureCanvas ??= document.createElement('canvas').getContext('2d'));
     if (!ctx) return value.length;
     ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
@@ -657,9 +673,14 @@ export class DsInput extends LitElement {
   }
 
   private stopDrag?: () => void;
+  /** The kind of pointer that last went down on the box: a tap (touch) never starts a drag, its mousedown comes after its pointerup. */
+  private pointerKind = 'mouse';
+  private handleRootPointerDown = (event: PointerEvent): void => {
+    this.pointerKind = event.pointerType;
+  };
 
   /** While the button stays down after a press on the box, the selection runs from where it began to the pointer, as in a native input. */
-  private dragFrom(input: HTMLInputElement, anchor: number, startX: number): void {
+  private dragFrom(input: HTMLInputElement, anchor: number, startX: number, done: () => void): void {
     this.stopDrag?.();
     let moved = false;
     const move = (e: PointerEvent): void => {
@@ -674,6 +695,7 @@ export class DsInput extends LitElement {
       }
     };
     const stop = (): void => {
+      if (!moved) done();
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', stop);
       document.removeEventListener('pointercancel', stop);
@@ -793,7 +815,7 @@ export class DsInput extends LitElement {
     const classes = ['root', this.value !== '' ? 'is-filled' : '', this.readonly ? 'is-readonly' : '', invalid ? 'is-invalid' : '', this.disabled ? 'is-disabled' : '', this.showClear ? 'has-clear' : '']
       .filter(Boolean)
       .join(' ');
-    return html`<div class=${classes} part="root" @mousedown=${this.handleRootMouseDown} @click=${this.handleRootClick}>
+    return html`<div class=${classes} part="root" @pointerdown=${this.handleRootPointerDown} @mousedown=${this.handleRootMouseDown} @click=${this.handleRootClick}>
       ${this.leadingIcon
         ? html`<span class="leading" part="leading" aria-hidden="true"><slot name="leading" @slotchange=${this.syncLeading}></slot></span>`
         : nothing}

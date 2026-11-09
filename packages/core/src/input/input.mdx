@@ -65,7 +65,7 @@ import { Input } from '@ds/react';
   The box is a little larger than the native input inside it: its padding, its edges and the leading icon. A <strong>single plain press</strong> there focuses
   the input with the <strong>caret at the end</strong> and selects nothing, so typing carries on from the end. A <strong>double-click</strong> selects the word,
   a <strong>triple-click</strong> all of the value, a <strong>drag</strong> selects from where it began to the pointer, and a <strong>Shift+click</strong>
-  extends the selection, all as in a native input. Tab still selects the whole value, as it does in every browser.
+  extends the selection, all as in a native input. Tab still selects the whole value, as it does in every browser. Two limits: <code>email</code> and <code>number</code> inputs do not support a text selection, so those gestures only place the caret; and in a right-to-left input a press on the box puts the caret at the end.
 </ds-doc-section>
 
 <ds-doc-section id="sizes" heading="Sizes">

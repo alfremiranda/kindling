@@ -1,11 +1,11 @@
 ---
 component: input
 specVersion: 0.3.0
-run: "2026-11-09T15:45:00Z"
+run: "2026-11-09T18:40:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 157/157
+  tests: 160/160
   axe: 0
   contrast: pass
   tokens: pass
@@ -74,6 +74,22 @@ artifacts:
   - artifacts/visual-press-padding-focus-forced-colors-dark-run8.png
   - artifacts/visual-caret-end-not-scrolled-run8.png
   - artifacts/visual-caret-end-scrolled-fresh-run8.png
+  - artifacts/browser-battery-input-run9.txt
+  - artifacts/story-runtime-run9.txt
+  - artifacts/gestures-vs-native-run9.txt
+  - artifacts/drag-listeners-run9.txt
+  - artifacts/extra-run9.txt
+  - artifacts/text-zoom-and-scale-run9.txt
+  - artifacts/measure-text-zoom-run9.txt
+  - artifacts/ax-tree-all-stories-run9.json
+  - artifacts/visual-wide-drag-ds-run9.png
+  - artifacts/visual-wide-drag-native-run9.png
+  - artifacts/qa-scripts/run9-gestures.mjs
+  - artifacts/qa-scripts/run9-leaks.mjs
+  - artifacts/qa-scripts/run9-extra.mjs
+  - artifacts/qa-scripts/run9-textzoom.mjs
+  - artifacts/qa-scripts/run9-measure.mjs
+  - artifacts/qa-scripts/run9-sweep.mjs
 findings:
   - id: input-qa-1
     type: bug
@@ -303,7 +319,7 @@ findings:
     observed: "With a value wider than the box, a press on the padding moves the caret to the end but does not scroll the text to show it. Chromium 153, real keys and mouse (artifacts/press-on-box-vs-native-run8.txt, p9 and p10): focus the input, press Home, Tab away, then press the left padding: selectionStart 115 (the end), scrollLeft 0 (scrollWidth 897, clientWidth 242), so the box shows the start of the text with the focus ring and no caret; typing then scrolls (scrollLeft 675 after 'ZZ'). The same press on a never-focused input does scroll (655), because the browser reveals the caret when it focuses it; it is the setSelectionRange(end, end) on an input that has a caret already that Chromium does not scroll to. Screenshot artifacts/visual-caret-end-not-scrolled-run8.png against artifacts/visual-caret-end-scrolled-fresh-run8.png."
     expected: "The caret placed at the end is visible (a native input scrolls to the caret it places); ruling 2026-11-09: 'places the caret at the end'. No AC covers where a press on the box puts the caret (input-int-* has none); it is typed improvement for that reason, though it is a defect against the ruling. Suggested AC: input-int-23, a press on the box outside the input focuses it with the caret at the end, visible."
     repro: "Storybook > Atoms/Input > Playground, value longer than the box; click in the text, press Home, Tab out, click the left edge of the box."
-    fix: "After setSelectionRange(end, end) set input.scrollLeft = input.scrollWidth (a text field only; the catch branch stays). Add the case to the battery: long value, Home, blur, press padding, assert scrollLeft + clientWidth >= scrollWidth."
+    fix: "After setSelectionRange(end, end) set input.scrollLeft = input.scrollWidth (a text field only; the catch branch stays). Add the case to the battery: long value, Home, blur, press padding, assert scrollLeft + clientWidth >= scrollWidth. Run 9, 9042149: RESOLVED. A single press on the left padding of a 126-character value focused in a 242 px input ends at [126,126] with scrollLeft 744 (the end); the battery has the check (59/59). Its side effect on a double-click and a drag is input-qa-30."
   - id: input-qa-27
     type: improvement
     severity: minor
@@ -312,7 +328,7 @@ findings:
     where: { story: Filled, file: "packages/core/src/input/ds-input.ts" }
     observed: "Because the mousedown is cancelled, every gesture that starts on the box outside the input collapses to a caret at the end (artifacts/press-on-box-vs-native-run8.txt, p2 and p3, native input beside it in the same page). Double-click on the left padding: native selects the first word [0,5], ds-input [19,19]; triple-click: native [0,19], ds-input [19,19]; press in the left padding and drag across the text: native [0,10] and [0,19], ds-input [19,19], no selection; the same from the top edge; shift+click on the padding with a caret at 3: native [0,3] (left) and [3,19] (right), ds-input [19,19]. Before the change (handler switched off in the loaded page) none of these was native either (double-click and drag gave select-all [0,19], triple-click [0,0]) except shift+click, which gave [0,3] and is now a regression. A drag that starts inside the text and ends in the padding works as native, and so do double and triple clicks inside the text."
     expected: "A press-and-drag, a double or triple click and a shift+click that start in the padding select as they do in a native input, or the AC says the padding only places the caret (the ruling named the single click)."
-    fix: "Leave as is if the single click is all that is wanted. To keep the rest: only cancel the mousedown when event.detail is 1 and shift is not held, and for a drag track pointermove until pointerup and call setSelectionRange(end, index nearest the pointer) on the input, or hand the drag to the browser after focusing. Designer's call; none of this is a regression against the select-all it replaced except shift+click."
+    fix: "Run 9, 9042149: RESOLVED for a value that fits the box, on text, search, tel, url and password for single, triple-click and drag (artifacts/gestures-vs-native-run9.txt, a native input with the same font and inset beside it: double-click left and right padding SAME for 14 of 20 values, triple-click SAME, drag from the left and right padding to 11 positions SAME, a drag that ends in the padding SAME); shift+click is left to the browser, which is not the native answer on the left padding (input-qa-31). Residue: input-qa-29 (touch), -30 (a wide value), -31, -32 (email, number, RTL), -33 (word boundaries), -34 (password), -35 (drag details). Original suggestion: Leave as is if the single click is all that is wanted. To keep the rest: only cancel the mousedown when event.detail is 1 and shift is not held, and for a drag track pointermove until pointerup and call setSelectionRange(end, index nearest the pointer) on the input, or hand the drag to the browser after focusing. Designer's call; none of this is a regression against the select-all it replaced except shift+click."
   - id: input-qa-28
     type: improvement
     severity: minor
@@ -322,11 +338,134 @@ findings:
     observed: "A middle-button press on the box's left padding still selects all the text (Chromium 153: [0,19] and the selection is visible), the delegated-focus behaviour the ruling removes for the primary button; a native input's gives [0,0] and no selection. The right button gives [0,0] on ds-input and the word under the pointer on the native one (macOS), which is harmless. Reach: middle-click on the box edge of a filled input (autoscroll on Windows, paste of the primary selection on Linux)."
     expected: "No press on the box selects all the text (ruling 2026-11-09: never select-all)."
     fix: "Handle button 1 as well (focus the input, caret at the end) or accept it; the unit test 'another mouse button is left alone' would need to change for button 1."
+  - id: input-qa-29
+    type: bug
+    severity: minor
+    category: ux
+    source: "input-int-23 (a drag selects from the press to the pointer) · input-log-18 decision 2 (listeners live only while the button is down) · ds-input.ts dragFrom"
+    where: { story: Playground, file: "packages/core/src/input/ds-input.ts" }
+    observed: "After a touch tap on the box's padding the three document listeners (pointermove, pointerup, pointercancel) stay on the document, and a later touch gesture elsewhere changes the input's selection. Chromium 153 with touch (artifacts/drag-listeners-run9.txt, 5a, 5b, 5d): a tap on the left padding adds three listeners and removes none (a touch tap's mousedown arrives after its pointerup, so nothing is left to remove them); the next touch swipe on a blank part of the page, which never touched the input, moves the selection from [19,19] to [0,19]; on a page that scrolls, a vertical pan with 3 px of sideways drift selects [0,18] and then [0,19] on the first moves before the page starts to scroll (selection after each move: [0,18],[0,19],[0,19],...). The listeners go at the next pointerup, pointercancel or mouse move. A mouse and a pen are clean: press, drag, release and ten cycles in a row leave 0 listeners; a release outside the page (x = -60) and a lost release (next move with no button) clean up; a second press while a drag is live replaces the set (3, not 6); two inputs pressed without a release between are both removed by one release; right and middle button and shift add none; removing or re-attaching the input mid-drag throws nothing and leaves 0."
+    expected: "input-log-18 decision 2: the listeners live only while the button is down. A tap is not a drag; the page's selection must not change when the user touches somewhere else."
+    repro: "Chromium device emulation, a filled Playground input: tap its left padding, then swipe or scroll the page with a finger somewhere else; the input's text becomes selected."
+    fix: "Start the drag only when the press began as a mouse or pen pointerdown (remember the last pointerdown pointerType in a capture listener on .root and skip dragFrom for touch), or check inside move that a pointerdown has been seen since dragFrom started. Add a touch tap then swipe case to the battery."
+    ac: [input-int-23]
+  - id: input-qa-30
+    type: bug
+    severity: minor
+    category: ux
+    source: "input-int-23 · input-qa-26 side effect · ds-input.ts handleRootMouseDown (scrollLeft = scrollWidth before dragFrom) and indexAt (adds scrollLeft)"
+    where: { story: Playground, file: "packages/core/src/input/ds-input.ts" }
+    observed: "With a value wider than the box, the gestures that start on the padding are measured in two different scroll positions. The first press moves the text to the end (the input-qa-26 fix); the anchor of a drag is the index computed before that jump, the pointer's index after it. Chromium 153, 126-character value in a 242 px input, native input of the same box beside it (artifacts/gestures-vs-native-run9.txt, section 5; artifacts/visual-wide-drag-ds-run9.png against visual-wide-drag-native-run9.png): drag from the left padding 100 px to the right: ds-input [0,105], native [0,10] (the ds screenshot shows the start of the text gone and a highlight on the last words); drag from the right padding 100 px to the left: ds [36,117], native [36,42]; a drag past the right edge: ds [0,126] at once with scrollLeft 744, native [0,54] with the text scrolling along (scrollLeft 206); a double-click on the left padding: ds [92,95] (the second click sees the already scrolled text and takes the word at the left edge of the view), native [0,3]; the right padding: ds [121,126], native [35,39]. A triple-click and a single press are right. A value that fits the box is not affected."
+    expected: "input-int-23: a drag selects from the press to the pointer and a double-click selects the word, as a native input does."
+    repro: "Storybook › Atoms/Input › Playground, a value of about 120 characters; blur it, press the left padding and drag 100 px to the right."
+    fix: "Do not scroll to the end at mousedown when a drag or a second click can follow: set scrollLeft on pointerup (or on click) if the selection is still collapsed; or compute the anchor and every pointer index with the scrollLeft the press started with, and keep the text where it is while dragging. A drag past the edge should scroll the text (set input.scrollLeft by the overshoot on pointermove)."
+    ac: [input-int-23]
+  - id: input-qa-31
+    type: improvement
+    severity: minor
+    category: ux
+    source: "input-int-23 (a shift+click extends the selection, as a native input does) · input.mdx 'Pressing the box'"
+    where: { story: Filled, file: "packages/core/src/input/ds-input.ts" }
+    observed: "A shift+click on the left padding extends the selection to the end of the text, where a native input extends it to the start. Chromium 153, 19-character value, caret at 3, shift held, click at 2, 8 and 14 px inside the box's left edge: ds-input [3,19] each time, native [0,3] (artifacts/gestures-vs-native-run9.txt, section 4; artifacts/drag-listeners-run9.txt, last block). From caret 10: ds [10,19]. The right padding is the same on both ([3,19]). I switched the handler off in the loaded page (a capture listener that stops the mousedown): the same [3,19], so this is the browser's own answer for a press that lands on the shadow host's root, which is what 'left to the browser' gives. (Run 8 recorded [0,3] with the handler off; the geometry I used this time gives [3,19] for all six cases, with and without the handler.)"
+    expected: "input-int-23 and the docs: a shift+click extends the selection as in a native input; the left padding is the start of the text."
+    fix: "Handle shift+click as well: preventDefault, focus, and extend from the selection's anchor (selectionStart when the direction is forward, selectionEnd when backward) to indexAt(clientX), with the direction set; or reword the AC and the docs to say shift+click is the browser's."
+    ac: [input-int-23]
+  - id: input-qa-32
+    type: improvement
+    severity: minor
+    category: content
+    source: "input-int-23 'as a native input does' · input.mdx 'Pressing the box' · input-log-18 open[] (the two fallbacks are only listed in the mini log)"
+    where: { story: Types, file: "packages/core/src/input/ds-input.ts" }
+    observed: "Two documented-only fallbacks, now measured (artifacts/gestures-vs-native-run9.txt sections 6 and 9; artifacts/drag-listeners-run9.txt, email and number block). (1) type=email and type=number: setSelectionRange throws, the catch leaves the gesture without a selection, and the mousedown was already cancelled, so nothing is selected: after a double-click, a triple-click or a drag from the left padding, typing a character gives 'ana@company.comX' on ds-input (the caret is at the end) against 'X@company.com', 'X' and 'Xcompany.com' on a native email input; for number, typing 9 after any of the three gives 123459 on ds-input and 9 on a native one. (2) Right-to-left (dir=rtl, Latin and Arabic text): indexAt returns the end, so a double-click on the right padding (the logical start) selects the last word, [12,15], where a native input selects the first, [0,5]; a drag from the right padding selects nothing ([15,15] against [4,15] and [0,15]); a single press on the right padding ends at the end, as ruled. Neither is in input.mdx or input.ac.md; both are in the mini log's open list only."
+    expected: "The criterion says 'as a native input does'; either the behaviour or the docs say where it does not."
+    fix: "Say it in input.mdx 'Pressing the box' (email and number: a press puts the caret at the end, there is no double-click, triple-click or drag selection; right-to-left: the end), and qualify input-int-23. Or build it: for email and number, switch the input to type=text for the call to setSelectionRange and back (check the value and the caret survive); for RTL, map x to an index with the direction reversed."
+    ac: [input-int-23]
+  - id: input-qa-33
+    type: improvement
+    severity: minor
+    category: ux
+    source: "input-int-23 (a double-click selects the word) · ds-input.ts wordAt"
+    where: { story: Filled, file: "packages/core/src/input/ds-input.ts" }
+    observed: "wordAt splits on a regular expression (letters, digits and underscore; white space; any other run), the browser on its word-break rules. Double-click on the left padding, first word, ds-input against a native input (artifacts/gestures-vs-native-run9.txt, section 2): '12.5 kg' [0,2] against [0,4]; 'don't stop' [0,3] against [0,5]; '3,000 items' [0,1] against [0,5]; a Chinese '你好世界' [0,4] against [0,2] (right padding [0,4] against [2,4]); a Thai 'สวัสดีชาวโลก' [0,2] against [0,6]; a Japanese 'こんにちは世界' [0,7] against [0,5]. The other 14 values (Latin words, accents, emoji, trailing and leading spaces, e-mail, dotted and hyphenated words, underscores, URLs) match. Intl.Segmenter with word granularity returned the native first word for all nine samples I tried (artifacts/extra-run9.txt)."
+    expected: "A double-click selects what a native input's double-click selects."
+    fix: "Replace the regular expression with new Intl.Segmenter(undefined, { granularity: 'word' }) and take the segment that contains the index (Chromium, Safari 17 and Firefox 125 have it); keep the regular expression as the fallback."
+    ac: [input-int-23]
+  - id: input-qa-34
+    type: improvement
+    severity: minor
+    category: ux
+    source: "input-int-23 · native parity (password fields) · ds-input.ts handleRootMouseDown"
+    where: { story: Types, file: "packages/core/src/input/ds-input.ts" }
+    observed: "A double-click on the padding of a type=password input selects a word of the secret ([0,6] on the left padding and [12,16] on the right for 'secret word here', 16 characters), where a native password input selects the whole value ([0,16]) on every double-click, so as not to show where the word breaks are in a masked value (artifacts/gestures-vs-native-run9.txt, section 6). The highlighted span in the masked field shows the position of a space or punctuation in the password to anyone looking at the screen. Triple-click and drag match."
+    expected: "A password input's double-click selects all of the value, as a native one does (and the same as the browser's own double-click inside the text, which still does)."
+    fix: "In handleRootMouseDown, for input.type === 'password' treat detail 2 like detail 3: setSelectionRange(0, end)."
+    ac: [input-int-23]
+  - id: input-qa-35
+    type: improvement
+    severity: minor
+    category: ux
+    source: "input-int-23 (a drag selects from the press to the pointer) · ds-input.ts dragFrom and indexAt"
+    where: { story: Playground, file: "packages/core/src/input/ds-input.ts" }
+    observed: "Three small differences in a drag that started on the padding, against a native input (artifacts/gestures-vs-native-run9.txt, section 3; artifacts/text-zoom-and-scale-run9.txt). (1) The pointer's y is ignored: leaving the box above, the native selection goes to the start ([0,0]) and leaving below to the end ([0,19]); ds-input keeps following x ([0,11] in both). (2) A drag that goes right to left ends backward in ds-input (selectionDirection 'backward') and forward in a native input, which changes what Shift+Arrow does next. (3) indexAt reads the input's rectangle in screen pixels and the padding and the font in CSS pixels, so under an ancestor with transform: scale(1.5) a drag to 30 % of the width selects [0,22] against the native [0,15], and under scale(0.75) [0,11] against [0,15]; the double-click and the triple-click are unaffected, and ordinary page and text zoom are not (the canvas measure equals the drawn width at root font sizes 100, 125, 200, 300 and 400 %: artifacts/measure-text-zoom-run9.txt). A drag of less than 3 px keeps the caret at the end, where a native press in the text would place it where pressed; that is the ruling."
+    expected: "A drag follows the pointer as a native input's does, wherever the pointer goes."
+    fix: "(1) Map y above the box to 0 and below to the end. (2) Set the direction to 'forward' for a drag that started on the padding or leave it as the browser would. (3) Divide the pointer offset by input.getBoundingClientRect().width / input.offsetWidth. All three optional."
+    ac: [input-int-23]
 ---
 
 # Input — QA report
 
-## This run — component-qa, 2026-11-09, trigger change, committed tree 7b37fae (input-log-15)
+## This run — component-qa, 2026-11-09, trigger change, committed tree 9042149 (input-log-18), ninth run
+
+Ninth run, a focused re-check after Cowork's ruling on input-qa-27 (the gestures from the padding: double-click, triple-click, drag; shift+click left to the browser) and the new criterion input-int-23. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against the existing `storybook-static` (index.json 13:24, newer than `ds-input.ts` 13:12; the served chunks contain `measureText` and `pointercancel`) on port 6111, which I served and stopped. I did not rebuild Storybook, did not run the root `bun run build` (it rebuilds Storybook) and did not run the root `bun run test`. No speech, no VoiceOver, no macOS setting touched.
+
+**Verdict: pass-with-improvements.** input-qa-27 is **resolved** for what the ruling named, on a value that fits the box: double-click and triple-click on the left and right padding, and a drag from either padding, give the native input's selection (a native input with the same font and text inset beside it, 150 pairs, artifacts/gestures-vs-native-run9.txt), with no document listener left after pointerup, a release outside the page, a lost release, a second press, a right or middle press, or removal mid-drag. input-qa-26 is resolved. No blocker or major. Seven new minor findings, none a regression of the single-press ruling: input-qa-29 (a touch tap leaves the drag listeners on the document and the next swipe selects the input's text), -30 (on a wide value the press scrolls the text away under a double-click or a drag: [0,105] against [0,10]), -31 (shift+click on the left padding extends to the end, native to the start), -32 (email, number and RTL: no gesture selection, documented only in the mini log), -33 (word boundaries by regular expression: decimals, apostrophes, CJK, Thai), -34 (a password double-click selects a word, native selects all), -35 (a drag ignores y, ends backward, and is off under a scaled ancestor). input-qa-28 (middle button) is unchanged and was not re-measured. Open and unchanged: input-qa-7 (no `input.sr.json`, ruling A4), -14 (accepted, ruling C9), -15 (spec `figma.readAt` provenance; no Figma tools), -16, -24 and -25 (ruled leave).
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: typecheck 14/14 forced; input.test.ts 160/160 (input, field and textarea files 376/376, run from packages/core); Code Connect tests 67/67; spec, AC, qa front matter and all 18 mini-log entries valid (`validate.mjs input field`); build not run (it rebuilds Storybook, which I was told not to do) |
+| 2 Accessibility tree and behaviour (Chromium) | pass with findings: battery 59/59 (the 57 earlier and the new gesture check; axe on 14 stories in both modes in it), story runtime 187 entries 0 failures, tree sweep from the story root 28/28 (artifacts/ax-tree-all-stories-run9.json); the gesture probes found input-qa-29 to -35 |
+| 3 Visual matrix, zoom and reflow | pass (looked at the light desktop, dark mobile and the new wide-drag PNGs; nothing changed visually); verify-visual 9/9 |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (parked: ruling A4); no `input.sr.json` (input-qa-7) |
+| 5 Live site smoke | not run (nothing pushed; 9042149 is not deployed) |
+
+### 1 Static
+
+- `bun run typecheck -- --force` 14/14. `npx vitest run src/input` 160/160 (the three tests that cover the press: caret at the end, double-click and triple-click on the box, a drag that stops when the button goes up). Diff read: `handleRootMouseDown` returns for a non-primary button, a shift key, a missing input, the clear button and the input itself; otherwise `preventDefault()`, `focus()`, and by `event.detail` a word (`wordAt`), all, or the end plus a scroll to the caret plus `dragFrom`. `indexAt` measures with a canvas 2d context in the input's font; `dragFrom` puts `pointermove`, `pointerup` and `pointercancel` on the document and `stop()` removes them; a second press calls the previous `stopDrag`. `disconnectedCallback` does not call `stopDrag`; the next move or release does (probed, input-qa-29 section 7).
+- `input.spec.json` `figma.readAt` is 2026-11-09T18:15:28Z; no Figma tools in this session, so input-qa-15 stays open. input-int-23 is in the ACs, the spec acOutline, the docs ('Pressing the box') and the mini log.
+
+### 2 Behaviour: the gestures, against a native input in the same page
+
+`artifacts/qa-scripts/run9-gestures.mjs` mounts a ds-input and a native input of the same box, font, letter spacing and left and right text inset, a fresh mount per row, real `page.mouse`. 150 pairs; the single-press and padding-drag rows that differ are the ruling (the caret goes to the end).
+
+- **Single press** (left padding 2 and 10 px, right padding, top and bottom edge, corner): end on ds-input, [0,0] on the native input for the left side only; right padding and bottom edge are the same. Leading icon: the press, the double-click and the triple-click all as native (the press at the end by the ruling).
+- **Double-click, left and right padding, 20 values:** same on 14 (Latin, accents, emoji, leading and trailing spaces, e-mail, dotted, hyphenated, underscored, URL); different on 6, see input-qa-33. Triple-click, quadruple click and the top edge: same.
+- **Drag from the left or the right padding to 6 and 4 positions, back and forth, past the end, onto the other padding:** same (start, end and, apart from the direction, the selection); precision against a kerning-heavy string and an e-mail address within one character. sm, md and lg: within one character at 0.25 and exact at 0.4 and 0.55 of the width. A drag under 3 px keeps the caret at the end.
+- **Wide value** (126 characters, 242 px input): input-qa-30. **Email and number:** input-qa-32. **Password:** input-qa-34. **RTL:** input-qa-32. **Shift+click:** input-qa-31. **Disabled (aria-disabled) and read-only:** double-click and triple-click same as native, a single press at the end, typing changes nothing (R8). **Vertical exit, direction, scaled ancestor:** input-qa-35.
+- **Listeners** (`run9-leaks.mjs`, a counter on `document.addEventListener` and `removeEventListener` for the three pointer events): 20 checks pass, 3 fail, all three one cause (input-qa-29). During a drag: one of each. After release: none; ten cycles in a row: none. Released at x = -60: none and the selection stops following. A lost release (a pointermove with no button): removed, selection unchanged. A second press with the drag live: still one set. Two inputs pressed without a release: one release removes both. Pen (`pointerType` pen): works, removed. Right and middle button and shift: none added. The input removed or moved in the DOM during the drag: no error, none left. A double-click on the clear button still clears and keeps focus on the input.
+- **Regression areas:** battery 59/59, story runtime 187/0, tree sweep 28/28 (one focusable named node per control from the root, no ancestor repeating a name or description, nothing invalid before its state). The press does not change the accessibility tree.
+- **Can the new battery check fail?** Not proved this run (no mutation made). It compares a 17-character value, left padding, with a native input and one drag to 100 px, so it cannot see input-qa-29, -30, -31, -33 or -34.
+
+### 3 Visual matrix, zoom and reflow: pass
+
+`verify-visual.mjs input` 9/9, 0 px horizontal overflow, no running animation under reduced motion. I looked at the light desktop and dark mobile Overview: 33 cells in three sizes of 11, captioned, the clear x on filled cells, the ring complete, hover stronger than default, error red, disabled dimmed, read-only filled, nothing clipped or overlapping; no pixel changed with this commit. The two new PNGs show input-qa-30. Anti-"AI look" (01 §4): 0 hits.
+
+### 4 Screen reader: not run (parked, ruling A4). 5 Live site: not run (nothing pushed).
+
+## Manual: left for the designer
+
+- **screen-reader**: parked until after launch (ruling A4).
+- **visual-matrix**: nothing changed visually; the accepted matrix (A3) stands.
+- Decide whether input-qa-29 (touch) and -30 (wide values) are fixed before launch; both are small code changes. -31 to -35 are improvements the designer can leave, or settle by saying in input.mdx where the padding differs from a native input.
+
+## Not checked
+
+Firefox and Safari (Chromium only; Chromium's delegated-focus select-all and ICU word rules are the reference); a real touch device and a real pen (CDP touch and pen events only); a system IME; the React wrapper at runtime; a mutation proof of the new battery check; VoiceOver.
+
+---
+
+## Eighth run — component-qa, 2026-11-09, trigger change, committed tree 7b37fae (input-log-15)
+
+Kept as recorded.
 
 Eighth run, after Cowork's ruling on input-qa-23 ("fix for launch": a press on the box outside the native input puts the caret at the end, never select-all; input-qa-24 and -25 "leave"). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against `storybook-static` (built after `ds-input.ts` was last saved; I confirmed the bundle contains the new mousedown handler) served on a port of my own (6109) and stopped at the end. I did not run the root `bun run test` or `bun run build`, did not rebuild Storybook, and ran no package build (so no `dist` was touched). No speech, no VoiceOver, no macOS setting touched.
 

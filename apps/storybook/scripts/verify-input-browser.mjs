@@ -548,6 +548,36 @@ const gestures = async () => {
 const g = await gestures();
 const near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;
 check('a double-click, a triple-click and a drag that start on the box\'s padding select as a native input\'s do', g.dbl.ds.join() === g.dbl.native.join() && g.tri.ds.join() === g.tri.native.join() && near(g.drag.ds, g.drag.native) && g.drag.ds[1] > 0, JSON.stringify(g));
+// a value wider than the box (input-qa-30): the first press scrolls to the caret only once it is released, so a drag and a second click measure the text where it stood
+await fixture('<ds-input id="a" ariaLabel="a" style="width: 220px"></ds-input><br><input id="n" aria-label="n" style="box-sizing: border-box; width: 220px; height: 40px; padding: 0 12px; margin-top: 12px; border: 1px solid #888">');
+await page.evaluate(() => {
+  const v = 'a value much wider than the box that holds it, so it has to scroll sideways to show its end';
+  document.getElementById('a').value = v; document.getElementById('n').value = v;
+  const inner = document.getElementById('a').shadowRoot.querySelector('input'); const cs = getComputedStyle(inner); const root = getComputedStyle(document.getElementById('a').shadowRoot.querySelector('.root'));
+  const n = document.getElementById('n');
+  n.style.fontFamily = cs.fontFamily; n.style.fontSize = cs.fontSize; n.style.fontWeight = cs.fontWeight; n.style.letterSpacing = cs.letterSpacing;
+  n.style.paddingLeft = (parseFloat(root.paddingLeft) + parseFloat(root.borderLeftWidth) - 1) + 'px'; n.style.paddingRight = n.style.paddingLeft;
+});
+await upd();
+const wide = await (async () => {
+  const geo = await page.evaluate(() => { const r = document.getElementById('a').shadowRoot.querySelector('.root').getBoundingClientRect(); const n = document.getElementById('n').getBoundingClientRect(); return { r: { l: r.left, t: r.top, h: r.height }, n: { l: n.left, t: n.top, h: n.height } }; });
+  const sel = () => page.evaluate(() => { const a = document.getElementById('a').shadowRoot.querySelector('input'); const n = document.getElementById('n'); return { ds: [a.selectionStart, a.selectionEnd], native: [n.selectionStart, n.selectionEnd] }; });
+  const blurAll = () => page.evaluate(() => { document.getElementById('a').blur(); document.getElementById('n').blur(); });
+  const out = {};
+  await blurAll();
+  await page.mouse.move(geo.r.l + 4, geo.r.t + geo.r.h / 2); await page.mouse.down();
+  await page.mouse.move(geo.r.l + 60, geo.r.t + geo.r.h / 2, { steps: 5 }); await page.mouse.move(geo.r.l + 100, geo.r.t + geo.r.h / 2, { steps: 5 }); await page.mouse.up();
+  const dsDrag = (await sel()).ds; await blurAll();
+  await page.mouse.move(geo.n.l + 4, geo.n.t + geo.n.h / 2); await page.mouse.down();
+  await page.mouse.move(geo.n.l + 60, geo.n.t + geo.n.h / 2, { steps: 5 }); await page.mouse.move(geo.n.l + 100, geo.n.t + geo.n.h / 2, { steps: 5 }); await page.mouse.up();
+  out.drag = { ds: dsDrag, native: (await sel()).native };
+  await blurAll();
+  await page.mouse.dblclick(geo.r.l + 4, geo.r.t + geo.r.h / 2); const dsDbl = (await sel()).ds; await blurAll();
+  await page.mouse.dblclick(geo.n.l + 4, geo.n.t + geo.n.h / 2);
+  out.dbl = { ds: dsDbl, native: (await sel()).native };
+  return out;
+})();
+check('on a value wider than the box, a drag and a double-click from the left padding select as a native input\'s do', Math.abs(wide.drag.ds[1] - wide.drag.native[1]) <= 1 && wide.drag.ds[0] === 0 && wide.dbl.ds.join() === wide.dbl.native.join(), JSON.stringify(wide));
 await fixture('<ds-input id="a" ariaLabel="a" maxlength="5abc"></ds-input><ds-input id="b" ariaLabel="b" maxlength="3.7"></ds-input><input id="na" maxlength="5abc"><input id="nb" maxlength="3.7">');
 for (const id of ['a', 'b']) {
   await page.evaluate((id) => document.getElementById(id).shadowRoot.querySelector('input').focus(), id);

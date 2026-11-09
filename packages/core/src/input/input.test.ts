@@ -1092,6 +1092,23 @@ describe('input-qa-23 (a press on the box)', () => {
     click(3);
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, 11]);
   });
+  it('a tap (touch) leaves no listener on the document and scrolls at once (input-qa-29)', async () => {
+    const el = await mount({}, { value: 'a very long value that does not fit in the box at all' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    Object.defineProperty(input, 'scrollWidth', { configurable: true, value: 900 });
+    root(el).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, pointerType: 'touch' }));
+    press(root(el));
+    expect(input.scrollLeft).toBe(900);
+    input.setSelectionRange(3, 3);
+    document.dispatchEvent(new PointerEvent('pointermove', { clientX: 100000, buttons: 1 }));
+    expect([input.selectionStart, input.selectionEnd]).toEqual([3, 3]);
+  });
+  it('a double-click in a password input selects all of it (input-qa-34)', async () => {
+    const el = await mount({ type: 'password' }, { value: 'hunter two' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    root(el).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true, button: 0, detail: 2, clientX: -50 }));
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 10]);
+  });
   it('a drag that starts on the box selects from the press to the pointer, and stops when the button goes up', async () => {
     const el = await mount({}, { value: 'hello world' });
     const input = el.shadowRoot!.querySelector('input')!;
@@ -1112,6 +1129,8 @@ describe('input-qa-23 (a press on the box)', () => {
     const input = el.shadowRoot!.querySelector('input')!;
     Object.defineProperty(input, 'scrollWidth', { configurable: true, value: 900 });
     press(root(el));
+    expect(input.scrollLeft).toBe(0); // a drag could follow: the scroll waits for the release (input-qa-30)
+    document.dispatchEvent(new PointerEvent('pointerup'));
     expect(input.scrollLeft).toBe(900);
     const shift = new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true, button: 0, shiftKey: true });
     root(el).dispatchEvent(shift);

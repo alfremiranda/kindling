@@ -1,3 +1,31 @@
+## 2026-11-09 · v0.3.7 · The Group story carries the required-label control (field-qa-43)
+
+<!-- {"id":"field-log-28","date":"2026-11-09","version":"0.3.7","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"253:2041","stories":["Group"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"field-qa-43: the Group story takes the requiredLabel arg, so the control changes the hidden word of its required field"}],"open":["field-qa-44: no AC or battery check names required-label (the spec, the docs and a unit test do)"]} -->
+
+**What changed.** The Group story's required field reads the requiredLabel control.
+
+**Why.** field-qa-43: the control was inert.
+
+**Look at.** The Group story with the control set to another word.
+
+**QA.** Run 10 passed with improvements.
+
+## 2026-11-09 · v0.3.6 · Tenth component-qa run (trigger change): pass-with-improvements, field-qa-42 resolved
+
+<!-- {"id":"field-log-27","date":"2026-11-09","version":"0.3.6","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"stories":["Group"],"answers":[{"entry":"field-log-26","answer":"field-qa-42 is resolved for the property: required-label (attribute) and requiredLabel (property) name the hidden word of a required checkbox group's legend in Chromium's full accessibility tree ('Notifications obligatoire' once, no 'required'), also after a failed submit and when set at runtime; empty, blank, null and undefined fall back to 'required'; a markup value stays text; a radio group, an optional group and single mode render no hidden word; but the story control reaches nothing (field-qa-43)"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no blocker or major; two new minor findings (field-qa-43: the requiredLabel control is inert, the Group story ignores args and the Playground is single mode, so the changelog's 'Look at the Group story with the control set to another language' cannot be done; field-qa-44: no acceptance criterion names required-label)"},{"kind":"tradeoff","status":"unreviewed","summary":"Chromium only; Storybook served from the existing storybook-static on a port of my own and not rebuilt; root build and test not run (instructed); VoiceOver not run (parked, ruling A4), live site not run (nothing pushed)"}],"open":["field-qa-43: the requiredLabel story control is inert","field-qa-44: no AC for required-label","field-qa-40: the Group checks are not in the battery and field.sr.json has no Group scenario","field-qa-41 and field-qa-33: field-a11y-1 and -12 still say 'no role' without 'in single mode'","field-qa-34, -35, -36, -38 as before"]} -->
+
+**What changed.** Nothing in the component. `field.qa.md` has a new run on top (the earlier ones are kept below it); field-qa-42 is resolved, field-qa-43 and -44 are new, and field-qa-40 and -41 carry a run-10 note. Artefacts added: `run10-required-label.txt` (18 checks, real Chromium, full tree from the page root), `run10-battery-field.txt` (61/61), `run10-story-runtime.txt` (187 entries, 0 failures), `ax-tree-all-stories-run10.json` (28 of 28), `qa-scripts/run10.mjs`; the nine matrix PNGs were re-captured.
+
+**Why.** Every change is checked by an agent that did not write it (08 Q14); this one follows field-log-26.
+
+**Look at.** The last block of `artifacts/run10-required-label.txt` (the story control: the Group story and the Playground with `requiredLabel` set).
+
+**Decisions I made.** See the `decisions` array. All unreviewed.
+
+**Open.** The five in the `open` array. None blocks.
+
+---
+
 ## 2026-11-09 · v0.3.6 · required-label: the hidden word of a required checkbox group is translatable (field-qa-42)
 
 <!-- {"id":"field-log-26","date":"2026-11-09","version":"0.3.6","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"253:2041","stories":["Group"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"field-qa-42 (ruled 2026-11-09): a required-label prop (default \"required\") names the visually hidden word a required checkbox group adds to its legend, as Alert's dismiss-label does; a blank value falls back to \"required\". Code-only, as the block says; the story has a control"}],"open":[]} -->
