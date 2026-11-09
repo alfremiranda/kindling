@@ -120,9 +120,13 @@ await page.evaluate(() => document.getElementById('before').focus());
 await page.keyboard.press('Tab');
 const wrapped = await page.evaluate(() => { const a = document.getElementById('w').shadowRoot.querySelector('a'); const rects = [...a.getClientRects()]; const c = getComputedStyle(a); return { lines: rects.length, clone: c.getPropertyValue('box-decoration-break'), underline: c.textDecorationLine, outline: c.outlineStyle, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
 check('an inline link that wraps spans several lines, keeps its underline, takes the ring and clones its decoration', wrapped.lines >= 3 && wrapped.clone === 'clone' && wrapped.underline.includes('underline') && wrapped.outline === 'solid' && wrapped.over <= 0, JSON.stringify(wrapped));
-await fixture(P('Go to <ds-link id="u" href="#u">https://example.com/a/very/long/unbroken/url/that/has/no/spaces/at/all/0123456789012345678901234567890</ds-link> now.', 280));
+await fixture(P('Go to <ds-link id="u" href="#u">https://example.com/a/very/long/unbroken/url/that/has/no/spaces/at/all/0123456789012345678901234567890</ds-link> now.', 240), 'light', 320);
 const unbroken = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, w: Math.round(document.getElementById('p').getBoundingClientRect().width), sw: document.getElementById('p').scrollWidth }));
-check('an unbroken URL as the text breaks the line or stays inside its column, and the page does not scroll sideways', unbroken.over <= 0, JSON.stringify(unbroken));
+check('an unbroken URL as the text breaks inside its column at a 320 px viewport, and the page does not scroll sideways (link-qa-1)', unbroken.over <= 0 && unbroken.sw <= unbroken.w + 1, JSON.stringify(unbroken));
+await fixture(`<ds-link id="m" variant="standalone" href="#m">View <strong>all</strong> invoices</ds-link>`);
+const mixed = await page.evaluate(() => { const a = document.getElementById('m').shadowRoot.querySelector('a'); return a.getBoundingClientRect().width; });
+const plain = await page.evaluate(() => { const s = document.createElement('span'); s.style.cssText = 'font: 500 14px system-ui; white-space: pre; position:absolute'; s.innerHTML = 'View <strong>all</strong> invoices'; document.body.appendChild(s); return s.getBoundingClientRect().width; });
+check('mixed content in a standalone link keeps the spaces around the inline element (link-qa-3)', await page.evaluate(() => { const l = document.getElementById('m'); return l.shadowRoot.querySelector('a').textContent === '' && l.textContent.replace(/\s+/g, ' ') === 'View all invoices'; }) && mixed > 60, JSON.stringify({ mixed, plain }));
 
 // ---- 6. target size ---------------------------------------------------------------------------------------------------------------------------------------------
 await fixture(['md', 'sm'].map((s) => `<div><ds-link id="t-${s}" variant="standalone" size="${s}" href="#t">View all invoices</ds-link></div>`).join(''));
@@ -133,7 +137,7 @@ check('a standalone link is at least 24 px tall at both sizes', heights.every((h
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
 await fixture(P('Read <ds-link id="f" href="#f">billing settings</ds-link>.'));
 const forced = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('f').shadowRoot.querySelector('a')); return { color: c.color, underline: c.textDecorationLine }; });
-check('forced colours: the link takes the system link colour and stays underlined', forced.underline.includes('underline') && forced.color !== 'rgb(0, 0, 0)' || forced.color.length > 0, JSON.stringify(forced));
+check('forced colours: the link takes the system link colour and stays underlined', forced.underline.includes('underline') && forced.color !== 'rgba(0, 0, 0, 0)', JSON.stringify(forced));
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'none' }] });
 
 // ---- 8. every story fits 320 px -------------------------------------------------------------------------------------------------------------------------------

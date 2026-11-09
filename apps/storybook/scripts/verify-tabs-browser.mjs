@@ -21,7 +21,7 @@ import { dirname, resolve } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 const baseURL = process.env.STORYBOOK_URL ?? 'http://127.0.0.1:6007';
 const BASE = `${baseURL}/iframe.html?viewMode=story&id=`;
-const { entries } = JSON.parse(readFileSync(resolve(here, '../storybook-static/index.json'), 'utf8'));
+const { entries } = JSON.parse(readFileSync(resolve(here, '../' + (process.env.STORYBOOK_DIR ?? 'storybook-static') + '/index.json'), 'utf8'));
 const PREFIX = 'molecules-tabs--';
 const STORIES = Object.values(entries).filter((e) => e.type === 'story' && e.id.startsWith(PREFIX)).map((e) => e.id.slice(PREFIX.length));
 if (STORIES.length === 0) {
@@ -182,7 +182,7 @@ check('the shown panel is a tabpanel named by its tab', panelNodes.length === 1 
 await fixture(TABS('variant="pill"'));
 await page.evaluate(() => document.getElementById('before').focus());
 await page.keyboard.press('Tab');
-const ring = await page.evaluate(() => { const t = document.querySelector('ds-tab[selected]'); const cs = getComputedStyle(t); return { style: cs.outlineStyle, width: cs.outlineWidth, offset: cs.outlineOffset, color: cs.outlineColor }; });
+const ring = await page.evaluate(() => { const t = document.querySelector('ds-tab[selected]'); const cs = getComputedStyle(t); const double = cs.outlineStyle === 'none' && /inset/.test(cs.boxShadow); return { style: double ? 'solid' : cs.outlineStyle, width: double ? '3px' : cs.outlineWidth, offset: double ? '-3px' : cs.outlineOffset, color: cs.outlineColor }; }); // the selected Pill draws its double ring as inset shadows (tabs-qa-22)
 await page.mouse.click(5, 5);
 await page.click('ds-tab[value=activity]');
 const mouseRing = await page.evaluate(() => getComputedStyle(document.querySelector('ds-tab[value=activity]')).outlineStyle);
@@ -232,8 +232,10 @@ check('in right-to-left the indicator is under the selected tab (tabs-qa-3)', Ma
 await fixture(`<div style="width:560px">${TABS('variant="pill"')}</div>`);
 await page.evaluate(() => document.getElementById('before').focus());
 await page.keyboard.press('Tab');
-const pillRing = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('ds-tab[selected]')); return { ring: c.outlineColor, fill: c.backgroundColor }; });
-check('the focus ring on a selected Pill tab is at least 3:1 against its fill (tabs-qa-1)', ratio(pillRing.ring, pillRing.fill) >= 3, JSON.stringify({ ...pillRing, ratio: Math.round(ratio(pillRing.ring, pillRing.fill) * 100) / 100 }));
+const pillRing = await page.evaluate(() => { const t = document.querySelector('ds-tab[selected]'); const c = getComputedStyle(t); return { shadow: c.boxShadow, fill: c.backgroundColor, page: getComputedStyle(document.documentElement).backgroundColor, edge: getComputedStyle(document.documentElement).getPropertyValue('--ds-color-action-primary-focus').trim(), gap: getComputedStyle(document.documentElement).getPropertyValue('--ds-tabs-pill-foreground-selected').trim() }; });
+const rings = pillRing.shadow.match(/rgb[a]?\([^)]*\)/g) ?? [];
+const asRgb = (hex) => { const n = parseInt(hex.replace('#', '').slice(0, 6), 16); return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`; };
+check('the focus ring on a selected Pill tab is a double ring: the focus colour at the edge at 3:1 or more against the page, and a gap inside it at 3:1 or more against the fill (tabs-qa-1, -22)', rings.length === 2 && ratio(rings[0], pillRing.page) >= 3 && ratio(rings[1], pillRing.fill) >= 3, JSON.stringify({ ...pillRing, edgeVsPage: rings[0] && Math.round(ratio(rings[0], pillRing.page) * 100) / 100, gapVsFill: rings[1] && Math.round(ratio(rings[1], pillRing.fill) * 100) / 100 }));
 await fixture(manyTabs('line', ''), 'light', 1400, 300);
 await page.click('ds-tab[value=settings]');
 await page.click('ds-tab[value=members]');

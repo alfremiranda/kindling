@@ -13,13 +13,24 @@ const ICON_SIZE: Record<DsAvatarSize, 'sm' | 'md' | 'lg'> = { xs: 'sm', sm: 'sm'
  * The initials of a name: the first letters of its first and last word, in capitals (one letter when it is a single word); one letter only
  * at `xs`, which has room for one.
  */
-export function deriveInitials(name: string, size: DsAvatarSize = 'md'): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
+export function deriveInitials(name: string | null | undefined, size: DsAvatarSize = 'md'): string {
+  const words = String(name ?? '').trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '';
-  const first = Array.from(words[0]!)[0] ?? '';
-  const last = words.length > 1 ? (Array.from(words[words.length - 1]!)[0] ?? '') : '';
+  const first = firstGrapheme(words[0]!);
+  const last = words.length > 1 ? firstGrapheme(words[words.length - 1]!) : '';
   return (size === 'xs' ? first : first + last).toLocaleUpperCase();
 }
+
+/** The first user-perceived character: a letter with its accent, an emoji with its modifiers, not half of either (avatar-qa-11). */
+function firstGrapheme(word: string): string {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const segmenter = new (Intl as unknown as { Segmenter: new (l?: string, o?: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter(undefined, { granularity: 'grapheme' });
+    for (const part of segmenter.segment(word)) return part.segment;
+  }
+  return Array.from(word)[0] ?? '';
+}
+
+const STATUSES: readonly DsAvatarStatus[] = ['none', 'online', 'away', 'busy', 'offline'];
 
 /**
  * `<ds-avatar>` — a picture, the initials or an icon that stands for a person or a team, in four sizes, as a circle or a square, with an
@@ -65,8 +76,15 @@ export class DsAvatar extends LitElement {
       vertical-align: middle;
     }
 
-    :host([hidden]) {
+    :host([hidden]),
+    :host([folded]) {
       display: none;
+    }
+
+    /* In a group the first avatar is on top: the group gives each its place in the stack as --ds-avatar-z, and the host is its own stacking context */
+    :host([grouped]) {
+      position: relative;
+      z-index: var(--ds-avatar-z, auto);
     }
 
     :host([size='xs']) {
@@ -87,13 +105,13 @@ export class DsAvatar extends LitElement {
     :host([shape='square']) {
       --_rad: calc(var(--ds-radius-control, 6) * 1px);
     }
-    :host([status='away']) {
+    .status[data-status='away'] {
       --_dot-c: var(--ds-avatar-status-away);
     }
-    :host([status='busy']) {
+    .status[data-status='busy'] {
       --_dot-c: var(--ds-avatar-status-busy);
     }
-    :host([status='offline']) {
+    .status[data-status='offline'] {
       --_dot-c: var(--ds-avatar-status-offline);
     }
 
@@ -227,6 +245,14 @@ export class DsAvatar extends LitElement {
   @property({ type: Boolean, reflect: true })
   decorative = false;
 
+  /** Set by `<ds-avatar-group>`: this avatar is in a stack (a ring, a list item). A property, so an avatar moved in or out is put right. */
+  @property({ type: Boolean, reflect: true })
+  grouped = false;
+
+  /** Set by `<ds-avatar-group>`: past `max`, folded into the +N tile. */
+  @property({ type: Boolean, reflect: true })
+  folded = false;
+
   @state() private loaded = false;
 
   private internals: ElementInternals | undefined;
@@ -247,13 +273,19 @@ export class DsAvatar extends LitElement {
   }
 
   private get shownInitials(): string {
-    return this.initials.trim() !== '' ? this.initials.trim() : deriveInitials(this.name, this.size);
+    const own = String(this.initials ?? '').trim();
+    return own !== '' ? own : deriveInitials(this.name, this.size);
+  }
+
+  /** The status the avatar shows: one of the four, or none. A missing or unknown value (React `status={undefined}`) is none, never a green dot (avatar-qa-2). */
+  get shownStatus(): DsAvatarStatus {
+    return STATUSES.includes(this.status) ? this.status : 'none';
   }
 
   /** The accessible name: the name, then the status after a comma ("Alfredo Miranda, online"). */
   get accessibleName(): string {
-    const status = this.status === 'none' ? '' : this.status;
-    return [this.name.trim() || (status ? '' : 'Avatar'), status].filter(Boolean).join(', ');
+    const status = this.shownStatus === 'none' ? '' : this.shownStatus;
+    return [String(this.name ?? '').trim() || (status ? '' : 'Avatar'), status].filter(Boolean).join(', ');
   }
 
   protected override willUpdate(changed: PropertyValues): void {
@@ -263,7 +295,7 @@ export class DsAvatar extends LitElement {
   protected override updated(): void {
     const i = this.internals;
     if (!i) return;
-    const inGroup = this.hasAttribute('grouped');
+    const inGroup = this.grouped;
     if (this.decorative) {
       i.role = 'none';
       i.ariaHidden = 'true';
@@ -293,7 +325,7 @@ export class DsAvatar extends LitElement {
       ${type === 'icon'
         ? html`<span class="icon" part="icon" aria-hidden="true"><ds-icon name="user" size=${ICON_SIZE[this.size] ?? 'md'}></ds-icon></span>`
         : nothing}
-      ${this.status !== 'none' ? html`<span class="status" part="status" aria-hidden="true"></span>` : nothing}
+      ${this.shownStatus !== 'none' ? html`<span class="status" part="status" aria-hidden="true" data-status=${this.shownStatus}></span>` : nothing}
     </span>`;
   }
 }

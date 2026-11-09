@@ -34,6 +34,7 @@ export class DsTab extends LitElement {
       --_ico: calc(var(--ds-size-icon-md, 20) * 1px);
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
+      --_bw-gap: calc(var(--ds-size-border-strong, 2) * 1px);
       --_ind: calc(var(--ds-tabs-indicator-thickness, 2) * 1px);
       --_rad: 0px;
 
@@ -157,9 +158,12 @@ export class DsTab extends LitElement {
       outline: var(--_bw-focus) solid var(--ds-color-action-primary-focus);
       outline-offset: calc(-1 * var(--_bw-focus));
     }
-    /* On the filled Pill the focus colour is the fill's own colour: the ring on the selected tab takes the text colour instead (tabs-qa-1) */
+    /* On the filled Pill the focus colour is close to the fill's own (1.4:1), so the selected tab gets a double ring drawn inside it: the
+       focus colour at the edge, where it meets the page at full contrast, and a gap in the text colour inside it, which meets the fill at
+       4.5:1 or more (tabs-qa-1, -22). */
     :host([variant='pill'][selected]:focus-visible) {
-      outline-color: var(--ds-tabs-pill-foreground-selected);
+      outline: none;
+      box-shadow: inset 0 0 0 var(--_bw-focus) var(--ds-color-action-primary-focus), inset 0 0 0 calc(var(--_bw-focus) + var(--_bw-gap)) var(--ds-tabs-pill-foreground-selected);
     }
 
     .icon {
@@ -197,9 +201,13 @@ export class DsTab extends LitElement {
       :host(:focus-visible) {
         outline-color: Highlight;
       }
-      /* the selected tab is a Highlight fill: its ring is the text colour on it (tabs-qa-2) */
-      :host([selected]:focus-visible) {
-        outline-color: HighlightText;
+      /* the selected tab is a Highlight fill: its ring is the text colour on it (tabs-qa-2); box-shadow is dropped in forced colours, so the Pill
+         gets an outline too (tabs-qa-23) */
+      :host([selected]:focus-visible),
+      :host([variant='pill'][selected]:focus-visible) {
+        outline: var(--_bw-focus) solid HighlightText;
+        outline-offset: calc(-1 * var(--_bw-focus));
+        box-shadow: none;
       }
     }
   `;

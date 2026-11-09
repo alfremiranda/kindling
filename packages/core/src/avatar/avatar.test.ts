@@ -55,9 +55,9 @@ describe('avatar-bld-1', () => {
     expect(rule(css, '.root')).toContain('color: var(--ds-avatar-foreground)');
     expect(rule(css, '.root::after')).toContain('var(--ds-avatar-border)');
     expect(css).toContain('--_dot-c: var(--ds-avatar-status-online)');
-    expect(rule(css, ":host([status='away'])")).toContain('--ds-avatar-status-away');
-    expect(rule(css, ":host([status='busy'])")).toContain('--ds-avatar-status-busy');
-    expect(rule(css, ":host([status='offline'])")).toContain('--ds-avatar-status-offline');
+    expect(rule(css, ".status[data-status='away']")).toContain('--ds-avatar-status-away');
+    expect(rule(css, ".status[data-status='busy']")).toContain('--ds-avatar-status-busy');
+    expect(rule(css, ".status[data-status='offline']")).toContain('--ds-avatar-status-offline');
     expect(rule(css, '.status')).toContain('var(--ds-avatar-status-ring)');
     expect(rule(css, ":host([grouped]) .root")).toContain('var(--ds-avatar-group-ring)');
   });
@@ -253,10 +253,10 @@ describe('avatar-cmp-1 (group)', () => {
   };
   it('the first four show, the rest fold into a +N tile; the group sets the size and rings each avatar; the first is on top', async () => {
     const el = await group(6, { size: 'sm' });
-    expect(el.avatars.map((a) => a.hidden)).toEqual([false, false, false, false, true, true]);
+    expect(el.avatars.map((a) => a.folded)).toEqual([false, false, false, false, true, true]);
     expect(q(el, '.overflow')!.textContent!.trim()).toBe('+2');
     expect(el.avatars.every((a) => a.size === 'sm' && a.hasAttribute('grouped'))).toBe(true);
-    expect(el.avatars.map((a) => Number(a.style.zIndex))).toEqual([6, 5, 4, 3, 2, 1]);
+    expect(el.avatars.map((a) => Number(a.style.getPropertyValue('--ds-avatar-z')))).toEqual([6, 5, 4, 3, 2, 1]);
   });
   it('max changes how many show, and no tile appears when everyone fits', async () => {
     const el = await group(3, { max: '2' });
@@ -264,7 +264,7 @@ describe('avatar-cmp-1 (group)', () => {
     el.max = 5;
     await el.updateComplete;
     expect(q(el, '.overflow')).toBeNull();
-    expect(el.avatars.every((a) => !a.hidden)).toBe(true);
+    expect(el.avatars.every((a) => !a.folded)).toBe(true);
   });
   it('the overlap is avatar/group/overlap-<size> as a negative inline-start margin, and the ring is avatar/group/ring', () => {
     expect(groupCss).toContain('--_overlap: calc(var(--ds-avatar-group-overlap-md, 8) * 1px)');
@@ -298,5 +298,70 @@ describe('avatar-cmp-3 (right-to-left)', () => {
     expect(groupCss).toContain('margin-inline-start');
     expect(groupCss).not.toMatch(/margin-left|margin-right/);
     expect(css).not.toMatch(/\bleft:|\bright:/);
+  });
+});
+
+describe('avatar-qa fixes (run 1)', () => {
+  it('avatar-qa-1: an undefined or null name or initials is empty, not a crash', async () => {
+    const el = await mount({ name: 'Ana Souza' });
+    (el as unknown as { name: unknown }).name = undefined;
+    (el as unknown as { initials: unknown }).initials = null;
+    await el.updateComplete;
+    expect(el.type).toBe('icon');
+    expect(info(el).ariaLabel).toBe('Avatar');
+    expect(deriveInitials(undefined)).toBe('');
+    expect(deriveInitials(null)).toBe('');
+  });
+  it('avatar-qa-2: an unknown or missing status is none: no dot, nothing in the name', async () => {
+    const el = await mount({ name: 'Ana Souza' });
+    for (const bogus of [undefined, null, 'bogus', '42']) {
+      (el as unknown as { status: unknown }).status = bogus;
+      await el.updateComplete;
+      expect(q(el, '.status')).toBeNull();
+      expect(info(el).ariaLabel).toBe('Ana Souza');
+    }
+    el.status = 'busy';
+    await el.updateComplete;
+    expect(q(el, '.status')!.getAttribute('data-status')).toBe('busy');
+  });
+  it('avatar-qa-4: an avatar moved into a group becomes a list item; taken out it stands alone again', async () => {
+    const lone = await mount({ name: 'Ana Souza' });
+    expect(info(lone).role).toBe('img');
+    const el = document.createElement('ds-avatar-group') as DsAvatarGroup;
+    document.body.appendChild(el);
+    el.appendChild(lone);
+    await el.updateComplete;
+    await lone.updateComplete;
+    expect(info(lone).role).toBe('listitem');
+    document.body.appendChild(lone);
+    await new Promise((r) => setTimeout(r, 0));
+    await lone.updateComplete;
+    expect(lone.grouped).toBe(false);
+    expect(info(lone).role).toBe('img');
+    expect(lone.style.getPropertyValue('--ds-avatar-z')).toBe('');
+  });
+  it('avatar-qa-5: the group is its own stacking context and a hidden avatar stays hidden', async () => {
+    expect(rule(groupCss, ':host')).toContain('isolation: isolate');
+    const el = document.createElement('ds-avatar-group') as DsAvatarGroup;
+    el.innerHTML = '<ds-avatar name="A B" hidden></ds-avatar><ds-avatar name="C D"></ds-avatar>';
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(el.avatars[0]!.hidden).toBe(true);
+    expect(rule(css, ':host([hidden]),\n    :host([folded])')).toContain('display: none');
+  });
+  it('avatar-qa-8: max of 0, a negative number or nothing shows at least one avatar', async () => {
+    const el = document.createElement('ds-avatar-group') as DsAvatarGroup;
+    el.innerHTML = '<ds-avatar name="A B"></ds-avatar><ds-avatar name="C D"></ds-avatar><ds-avatar name="E F"></ds-avatar>';
+    document.body.appendChild(el);
+    for (const max of [0, -3, Number.NaN]) {
+      el.max = max;
+      await el.updateComplete;
+      expect(el.avatars.filter((a) => !a.folded).length, String(max)).toBe(max === 0 || max === -3 ? 1 : 3);
+    }
+  });
+  it('avatar-qa-11: the initials are whole characters: an accent, a family emoji, a flag', () => {
+    expect(deriveInitials('Émile Zola')).toBe('ÉZ');
+    expect(deriveInitials('👨‍👩‍👧 Smith')).toBe('👨‍👩‍👧S');
+    expect(deriveInitials('🇵🇹 Equipa')).toBe('🇵🇹E');
   });
 });

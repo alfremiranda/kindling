@@ -440,8 +440,12 @@ describe('tabs-a11y-5', () => {
 
 describe('tabs-qa fixes (run 1)', () => {
   it('tabs-qa-1, -2: the ring on a selected Pill tab is the text colour, and in forced colours HighlightText', () => {
-    expect(tabRule(":host([variant='pill'][selected]:focus-visible)")).toContain('outline-color: var(--ds-tabs-pill-foreground-selected)');
-    expect(tabCss.slice(tabCss.indexOf('@media (forced-colors: active)'))).toContain('outline-color: HighlightText');
+    const pillRing = tabRule(":host([variant='pill'][selected]:focus-visible)");
+    expect(pillRing).toContain('inset 0 0 0 var(--_bw-focus) var(--ds-color-action-primary-focus)'); // the edge: the focus colour against the page (tabs-qa-22)
+    expect(pillRing).toContain('var(--ds-tabs-pill-foreground-selected)'); // the gap inside it, against the fill
+    const forced = tabCss.slice(tabCss.indexOf('@media (forced-colors: active)'));
+    expect(forced).toContain('outline: var(--_bw-focus) solid HighlightText');
+    expect(forced).toContain(":host([variant='pill'][selected]:focus-visible)");
   });
   it('tabs-qa-3: the indicator is anchored on the physical left, so right-to-left measures the same', () => {
     expect(tabsRule('.indicator')).toContain('left: 0');

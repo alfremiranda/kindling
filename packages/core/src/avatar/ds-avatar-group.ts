@@ -31,6 +31,8 @@ export class DsAvatarGroup extends LitElement {
       display: inline-flex;
       align-items: center;
       vertical-align: middle;
+      /* its own stacking context: the avatars' z-index does not leak over a sticky header (avatar-qa-5) */
+      isolation: isolate;
     }
     :host([hidden]) {
       display: none;
@@ -53,12 +55,6 @@ export class DsAvatarGroup extends LitElement {
     .overflow {
       margin-inline-start: calc(-1 * var(--_overlap));
     }
-    ::slotted(ds-avatar[hidden]) {
-      display: none;
-    }
-    .overflow:first-child {
-      margin-inline-start: 0;
-    }
 
     .overflow {
       position: relative;
@@ -67,8 +63,10 @@ export class DsAvatarGroup extends LitElement {
       align-items: center;
       justify-content: center;
       flex: none;
-      inline-size: var(--_s);
+      min-inline-size: var(--_s);
       block-size: var(--_s);
+      /* the previous avatar's overlap covers the start of the tile: the text starts after it, and a long count widens the tile */
+      padding-inline: var(--_overlap) calc(var(--_overlap) / 2);
       border-radius: calc(var(--ds-radius-full, 9999) * 1px);
       background: var(--ds-avatar-background);
       color: var(--ds-avatar-foreground);
@@ -134,7 +132,8 @@ export class DsAvatarGroup extends LitElement {
 
   /** How many avatars are folded into the tile. */
   get hiddenCount(): number {
-    const shown = Number.isFinite(this.max) ? Math.max(0, Math.floor(this.max)) : 4;
+    // at least one avatar shows; a missing or odd max is 4 (avatar-qa-8)
+    const shown = Number.isFinite(this.max) ? Math.max(1, Math.floor(this.max)) : 4;
     return Math.max(0, this.avatars.length - shown);
   }
 
@@ -144,11 +143,10 @@ export class DsAvatarGroup extends LitElement {
     const shown = avatars.length - this.hiddenCount;
     avatars.forEach((avatar, i) => {
       avatar.size = this.size;
-      avatar.setAttribute('grouped', '');
-      avatar.hidden = i >= shown;
-      // the first is on top: z-index descends along the stack
-      avatar.style.position = 'relative';
-      avatar.style.zIndex = String(avatars.length - i);
+      avatar.grouped = true;
+      avatar.folded = i >= shown;
+      // the first is on top: the stack position descends along the group, and the avatar's own CSS uses it
+      avatar.style.setProperty('--ds-avatar-z', String(avatars.length - i));
     });
     this.requestUpdate();
   };
@@ -157,7 +155,19 @@ export class DsAvatarGroup extends LitElement {
     super.connectedCallback();
     this.sync();
     if (typeof MutationObserver !== 'undefined') {
-      this.watcher = new MutationObserver(() => this.sync());
+      this.watcher = new MutationObserver((records) => {
+        // an avatar taken out of the group is put back to standing alone
+        for (const record of records) {
+          record.removedNodes.forEach((node) => {
+            if (node instanceof DsAvatar && node.parentElement !== this) {
+              node.grouped = false;
+              node.folded = false;
+              node.style.removeProperty('--ds-avatar-z');
+            }
+          });
+        }
+        this.sync();
+      });
       this.watcher.observe(this, { childList: true });
     }
   }

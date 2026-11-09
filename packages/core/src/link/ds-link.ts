@@ -63,11 +63,17 @@ export class DsLink extends LitElement {
     .text {
       /* inline: the surrounding font; the standalone rules below set the text style */
       font: inherit;
-      color: var(--_fg);
+      /* an unbroken string breaks rather than overflowing its column (link-qa-1) */
+      overflow-wrap: anywhere;
       -webkit-tap-highlight-color: transparent;
+    }
+    /* with no href it is plain text in the surrounding colour, not something that looks like a link (link-qa-5) */
+    .text {
+      color: inherit;
     }
 
     a {
+      color: var(--_fg);
       /* a link that wraps gets its decoration and its ring on every line */
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
@@ -81,9 +87,12 @@ export class DsLink extends LitElement {
       transition-timing-function: var(--ds-easing-standard, ease);
       --ds-icon-foreground-default: currentColor;
     }
-    a:hover {
-      --_fg: var(--ds-link-foreground-hover);
-      text-decoration-thickness: var(--_ul-hover);
+    /* only where there is a pointer that can hover: after a tap a link must not stay in its hover look (link-qa-7) */
+    @media (hover: hover) {
+      a:hover {
+        --_fg: var(--ds-link-foreground-hover);
+        text-decoration-thickness: var(--_ul-hover);
+      }
     }
 
     /* Standalone: the label text style, underlined only on hover and focus */
@@ -105,9 +114,13 @@ export class DsLink extends LitElement {
       font-size: calc(var(--ds-typography-size-label-sm) / 16 * 1rem);
       line-height: calc(var(--ds-typography-line-height-label-sm) / 16 * 1rem);
     }
-    :host([variant='standalone']) a:hover,
     :host([variant='standalone']) a:focus-visible {
       text-decoration-line: underline;
+    }
+    @media (hover: hover) {
+      :host([variant='standalone']) a:hover {
+        text-decoration-line: underline;
+      }
     }
 
     /* F13a double ring on keyboard focus only */
@@ -196,9 +209,9 @@ export class DsLink extends LitElement {
       target=${ifDefined(external ? '_blank' : undefined)}
       rel=${ifDefined(external ? 'noopener' : undefined)}
       download=${ifDefined(this.download === undefined ? undefined : this.download)}
-      ><slot></slot
+      ><span class="label"><slot></slot></span
       >${external
-        ? html`<span class="icon has-icon" part="icon" aria-hidden="true"><ds-icon name="external-link" size="sm"></ds-icon></span
+        ? html`<span aria-hidden="true">&#8288;</span><span class="icon has-icon" part="icon" aria-hidden="true"><ds-icon name="external-link" size="sm"></ds-icon></span
             ><span class="visually-hidden"> ${this.externalLabel?.trim() || '(opens in a new tab)'}</span>`
         : html`<span class="icon" part="icon" aria-hidden="true"><slot name="icon" @slotchange=${this.syncIcon}></slot></span>`}</a
     >`;

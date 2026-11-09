@@ -40,8 +40,10 @@ afterEach(() => {
 describe('link-bld-1', () => {
   it('the text is link/foreground/<state>, the ring is color/action/primary/focus', () => {
     expect(css).toContain('--_fg: var(--ds-link-foreground-default)');
-    expect(rule('a:hover')).toContain('--_fg: var(--ds-link-foreground-hover)');
-    expect(rule('a,\n    .text')).toContain('color: var(--_fg)');
+    expect(css).toContain('@media (hover: hover)');
+    expect(css).toContain('--_fg: var(--ds-link-foreground-hover)');
+    expect(rule('a')).toContain('color: var(--_fg)');
+    expect(css.slice(css.indexOf('plain text in the surrounding colour'))).toContain('color: inherit'); // no href: plain text, not link-coloured (link-qa-5)
     expect(rule('\n    a:focus-visible')).toContain('var(--ds-color-action-primary-focus)');
     expect(css).not.toContain(':visited');
     expect(css).not.toContain(':active');
@@ -67,6 +69,7 @@ describe('link-bld-1', () => {
 describe('link-bld-2', () => {
   it('inline inherits the font; standalone is label/md and, at sm, label/sm', () => {
     expect(rule('a,\n    .text')).toContain('font: inherit');
+    expect(rule('a,\n    .text')).toContain('overflow-wrap: anywhere');
     const standalone = rule(":host([variant='standalone']) a");
     expect(standalone).toContain('--ds-typography-size-label-md');
     expect(standalone).toContain('--ds-typography-line-height-label-md');
@@ -84,11 +87,12 @@ describe('link-bld-3', () => {
     expect(css).toContain('--_ul: calc(var(--ds-size-border-default, 1) * 1px)');
     expect(css).toContain('--_ul-hover: calc(var(--ds-size-border-strong, 2) * 1px)');
     expect(css).toContain('--_offset: calc(3 * 1px)');
-    expect(rule('a:hover')).toContain('text-decoration-thickness: var(--_ul-hover)');
+    expect(css).toContain('text-decoration-thickness: var(--_ul-hover)');
   });
   it('standalone has no underline at rest and one on hover and keyboard focus', () => {
     expect(rule(":host([variant='standalone']) a")).toContain('text-decoration-line: none');
-    expect(rule(":host([variant='standalone']) a:hover,\n    :host([variant='standalone']) a:focus-visible")).toContain('text-decoration-line: underline');
+    expect(rule(":host([variant='standalone']) a:focus-visible")).toContain('text-decoration-line: underline');
+    expect(rule(":host([variant='standalone']) a:hover")).toContain('text-decoration-line: underline');
   });
 });
 
@@ -123,6 +127,7 @@ describe('link-bld-5', () => {
     expect(el.shadowRoot!.querySelector('.icon ds-icon')!.getAttribute('name')).toBe('external-link');
     expect(el.shadowRoot!.querySelector('.icon')!.getAttribute('aria-hidden')).toBe('true');
     expect(el.shadowRoot!.querySelector('.visually-hidden')!.textContent).toBe(' (opens in a new tab)');
+    expect(el.shadowRoot!.querySelector('a > span[aria-hidden="true"]')!.textContent).toBe('\u2060'); // a word joiner, hidden from the name, keeps the icon with the last word (link-qa-4)
   });
   it('the words are translatable and a blank value falls back', async () => {
     const el = await mount({ href: 'https://example.com', external: '', 'external-label': '(abre em novo separador)' });
@@ -135,6 +140,13 @@ describe('link-bld-5', () => {
     expect(rule('.icon')).toContain('text-decoration-line: none');
     expect(rule('.visually-hidden')).toContain('position: absolute');
     expect(rule('.visually-hidden')).toContain('clip-path: inset(50%)');
+  });
+});
+
+describe('link-qa fixes (run 1)', () => {
+  it('link-qa-3: the slot sits in one span, so mixed content keeps its spaces in an inline-flex anchor', async () => {
+    const el = await mount({ href: '/x', variant: 'standalone' }, 'View <strong>all</strong> invoices');
+    expect(a(el)!.querySelector('.label > slot')).not.toBeNull();
   });
 });
 
