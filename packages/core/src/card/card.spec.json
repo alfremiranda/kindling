@@ -10,7 +10,7 @@
     "node": "366:6223",
     "frame": "368:6369",
     "version": "0.2.0",
-    "readAt": "2026-11-09T20:34:56Z"
+    "readAt": "2026-11-09T20:51:13Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -163,6 +163,21 @@
       "path": "card/description/foreground",
       "tier": "component",
       "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
       "modeInvariant": false
     },
     {
@@ -378,7 +393,7 @@
       "section": "building",
       "id": "card-bld-5",
       "source": "behavior[0] · slots[media]",
-      "hint": "the media box is 16:9 whatever the size of the file, the media covers it (`object-fit: cover`) and the corners of the card clip it"
+      "hint": "the media box is 16:9 whatever the size of the file, the media covers it (`object-fit: cover`) and the corners of the card clip it; a bare `picture` is the page's to size"
     },
     {
       "section": "building",
@@ -396,7 +411,7 @@
       "section": "interaction",
       "id": "card-int-2",
       "source": "behavior[1] · behavior[2]",
-      "hint": "the link is followed; the footer buttons sit above it and stay clickable; the card is never wrapped in a link or a button and renders neither itself"
+      "hint": "the link is followed, including from the empty part of the footer row; the footer buttons sit above it and stay clickable; the card is never wrapped in a link or a button and renders neither itself"
     },
     {
       "section": "interaction",
@@ -432,7 +447,7 @@
       "section": "responsive",
       "id": "card-rsp-1",
       "source": "behavior[0] · 1.4.10",
-      "hint": "it fills the container, the title wraps, the media keeps 16:9 and nothing makes the page scroll sideways"
+      "hint": "it fills the container, the title, the description and the body wrap an unbroken string, the media keeps 16:9, a narrow grid cell shrinks below its content and nothing makes the page scroll sideways"
     },
     {
       "section": "composition",

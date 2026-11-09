@@ -46,6 +46,8 @@ export class DsCard extends LitElement {
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
 
       display: block;
+      /* a grid or flex cell may shrink below its content, so a long word cannot push its neighbour away (card-qa-2) */
+      min-inline-size: 0;
       /* the stretched link's ::after is placed against the card */
       position: relative;
     }
@@ -138,16 +140,22 @@ export class DsCard extends LitElement {
 
     .body {
       min-inline-size: 0;
+      overflow-wrap: anywhere;
       color: var(--ds-card-title-foreground);
     }
 
-    /* The footer sits above a stretched link's ::after, so its buttons stay clickable. */
+    /* The footer's controls sit above a stretched link's ::after, so they stay clickable; the empty part of the row does not, so a press
+       beside a button still follows the link (card-qa-1). */
     .footer {
-      position: relative;
-      z-index: 1;
       display: flex;
       flex-wrap: wrap;
       gap: var(--_gap-f);
+      pointer-events: none;
+    }
+    .footer ::slotted(*) {
+      position: relative;
+      z-index: 1;
+      pointer-events: auto;
     }
 
     /* Forced colours (High Contrast): fills and shadows are replaced, so a border keeps the card's shape in both variants. */
@@ -183,6 +191,7 @@ export class DsCard extends LitElement {
   @state() private linkFocus = false;
 
   private internals: ElementInternals | undefined;
+  private watcher: MutationObserver | undefined;
   /** The `aria-labelledby` this card set itself, so it is only ever removed by the card that wrote it. */
   private ownLabelledBy: string | null = null;
 
@@ -212,7 +221,7 @@ export class DsCard extends LitElement {
 
   /** Article named by its title when it stands alone; no role inside a list item. */
   private syncSemantics = (): void => {
-    const inList = !!this.parentElement && (this.parentElement.localName === 'li' || this.parentElement.getAttribute('role') === 'listitem');
+    const inList = !!this.parentElement?.closest('li, [role="listitem"]');
     if (this.internals) this.internals.role = inList ? 'none' : 'article';
     const title = this.slotted('title')[0];
     const own = this.getAttribute('aria-label') !== null || (this.getAttribute('aria-labelledby') !== null && this.getAttribute('aria-labelledby') !== this.ownLabelledBy);
@@ -232,18 +241,27 @@ export class DsCard extends LitElement {
     this.syncSlots();
     this.addEventListener('focusin', this.onFocusChange);
     this.addEventListener('focusout', this.onFocusChange);
+    // slotchange does not fire when the text of a slotted element is cleared or filled (a framework updating a string): watch for it (card-qa-4)
+    if (typeof MutationObserver !== 'undefined') {
+      this.watcher = new MutationObserver(this.syncSlots);
+      this.watcher.observe(this, { childList: true, characterData: true, subtree: true });
+    }
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.removeEventListener('focusin', this.onFocusChange);
     this.removeEventListener('focusout', this.onFocusChange);
+    this.watcher?.disconnect();
+    this.watcher = undefined;
   }
 
   /** The ring shows around the card while a link in the title has keyboard focus (the stretched-link pattern). */
   private onFocusChange = (): void => {
     const active = this.querySelector(':focus-visible');
-    this.linkFocus = !!active && active.localName === 'a' && !!active.closest('[slot="title"]');
+    // the link must be this card's own: an inner card's title link rings the inner card only (card-qa-3)
+    const title = active?.closest('[slot="title"]');
+    this.linkFocus = !!active && active.localName === 'a' && !!title && title.parentElement === this;
   };
 
   protected override render(): TemplateResult {

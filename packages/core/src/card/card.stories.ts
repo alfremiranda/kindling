@@ -20,10 +20,11 @@ const picture = (a: string, b: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="470" cy="110" r="46" fill="#ffffff" fill-opacity=".55"/><path d="M0 360 L190 190 L320 290 L430 210 L640 360Z" fill="#ffffff" fill-opacity=".4"/></svg>`)}`;
 const PICTURE = picture('#d97706', '#7c3aed');
 
-/** The two lines of CSS a clickable card needs: the link in the title is stretched over the card (the card is the positioning context). */
+/** The CSS a clickable card needs: the link in the title is stretched over the card (the card is the positioning context). */
 const STRETCH = html`<style>
-  .stretch a::after { content: ''; position: absolute; inset: 0; }
-  .stretch a { color: inherit; text-decoration: none; }
+  .stretch [slot='title'] a::after { content: ''; position: absolute; inset: 0; }
+  .stretch [slot='title'] a { color: inherit; text-decoration: none; }
+  .stretch [slot='title'] a:focus-visible { outline: none; }
 </style>`;
 
 const card = (args: Partial<Args>): TemplateResult => html`<ds-card variant=${args.variant ?? 'outlined'}>

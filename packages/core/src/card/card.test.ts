@@ -171,11 +171,57 @@ describe('card-int-1', () => {
 });
 
 describe('card-int-2', () => {
-  it('the card is the positioning context and the footer sits above a stretched link', () => {
+  it('the card is the positioning context; the footer\'s controls sit above a stretched link and its empty part does not (card-qa-1)', () => {
     expect(rule(':host')).toContain('position: relative');
-    const footer = rule('.footer');
-    expect(footer).toContain('position: relative');
-    expect(footer).toContain('z-index: 1');
+    expect(rule('.footer')).toContain('pointer-events: none');
+    const controls = rule('.footer ::slotted(*)');
+    expect(controls).toContain('position: relative');
+    expect(controls).toContain('z-index: 1');
+    expect(controls).toContain('pointer-events: auto');
+  });
+});
+
+describe('card-qa fixes (run 1)', () => {
+  it('card-qa-2: the body wraps an unbroken string and a card may shrink in a grid or flex cell', () => {
+    expect(rule('.body')).toContain('overflow-wrap: anywhere');
+    expect(rule(':host')).toContain('min-inline-size: 0');
+  });
+  it('card-qa-3: an inner card\'s title link rings the inner card only', async () => {
+    const outer = await mount({}, '<h3 slot="title"><a href="#o">Outer</a></h3>');
+    const inner = document.createElement('ds-card') as DsCard;
+    inner.innerHTML = '<h3 slot="title"><a href="#i">Inner</a></h3>';
+    outer.appendChild(inner);
+    await inner.updateComplete;
+    const link = inner.querySelector('a')!;
+    const spy = vi.spyOn(outer, 'querySelector').mockReturnValue(link);
+    const spyInner = vi.spyOn(inner, 'querySelector').mockReturnValue(link);
+    inner.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+    await outer.updateComplete;
+    await inner.updateComplete;
+    expect(q(inner, '.root')!.classList.contains('link-focus')).toBe(true);
+    expect(q(outer, '.root')!.classList.contains('link-focus')).toBe(false);
+    spy.mockRestore();
+    spyInner.mockRestore();
+  });
+  it('card-qa-4: clearing or filling the text of a slotted element updates the rows', async () => {
+    const el = await mount({}, '<h3 slot="title">Plan</h3><p slot="description">Text</p>');
+    expect(q(el, '.description')!.hidden).toBe(false);
+    el.querySelector('p')!.textContent = '';
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(q(el, '.description')!.hidden).toBe(true);
+    el.querySelector('p')!.textContent = 'Back';
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(q(el, '.description')!.hidden).toBe(false);
+  });
+  it('card-qa-11: a card anywhere inside a list item has no role of its own', async () => {
+    const li = document.createElement('li');
+    const div = document.createElement('div');
+    li.appendChild(div);
+    document.body.appendChild(li);
+    const el = await mount({}, FULL, div);
+    expect(internalsOf.get(el)!.role).toBe('none');
   });
 });
 
