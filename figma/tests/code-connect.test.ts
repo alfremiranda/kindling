@@ -91,6 +91,11 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Alert: {
+    variantValue: { Tone: (v) => v.toLowerCase() },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
   Switch: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, 'Label position': (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
@@ -277,6 +282,26 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Alert: Tone is the lowercase prop, Dismissible the bare `dismissible`, Title writes the title slot only when on, Body text is
+    // the children, the first action only when Actions is on and the second only when Actions and Second action are on.
+    const alert = (values: Record<string, unknown>) =>
+      evaluate('Alert', reg, { Title: true, 'Title text': 'Payment failed', 'Body text': 'Your bank declined the card.', Actions: false, 'Second action': true, Dismissible: false, Tone: 'Neutral', ...values } as never).example;
+    if (!alert({}).includes('<span slot="title">Payment failed</span>') || !alert({}).includes('Your bank declined the card.') || /dismissible|<Button/.test(alert({}))) failures.push(`Alert's default snippet is wrong:\n${alert({})}`);
+    for (const tone of ['Neutral', 'Info', 'Success', 'Warning', 'Danger']) {
+      if (!alert({ Tone: tone }).includes(`tone="${tone.toLowerCase()}"`)) failures.push(`Alert Tone=${tone} rendered:\n${alert({ Tone: tone })}`);
+    }
+    if (alert({ Title: false }).includes('slot="title"')) failures.push(`Alert Title=false must leave the title slot out:\n${alert({ Title: false })}`);
+    if (!/\sdismissible[\s>]/.test(alert({ Dismissible: true }))) failures.push(`Alert Dismissible=true must be the bare dismissible:\n${alert({ Dismissible: true })}`);
+    if ((alert({ Actions: true }).match(/<Button /g) ?? []).length !== 2 || (alert({ Actions: true, 'Second action': false }).match(/<Button /g) ?? []).length !== 1) failures.push(`Alert Actions and Second action must write two and one buttons:\n${alert({ Actions: true })}`);
+    if (/<Button/.test(alert({ Actions: false, 'Second action': true }))) failures.push(`Alert Second action without Actions must write no button:\n${alert({ Actions: false, 'Second action': true })}`);
+    for (const out of [alert({}), alert({ Actions: true, Dismissible: true, Tone: 'Danger' })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Alert)\s([^>]*?)>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
     // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
     const sw = (values: Record<string, unknown>) =>
@@ -415,7 +440,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -447,6 +472,11 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Badge that stopped mapping Tone Danger', component: 'Badge', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },
     { name: 'Badge with its emphasis hard-coded', component: 'Badge', change: (s) => s.replace('`emphasis="${emphasis}"`', '`emphasis="subtle"`'), expect: /Emphasis=Solid rendered|neither mapped/ },
     { name: 'Badge with its label hard-coded', component: 'Badge', change: (s) => s.replace('>${label}</Badge>', '>Label</Badge>'), expect: /Label must be the children|neither mapped/ },
+    { name: 'Alert that never writes dismissible', component: 'Alert', change: (s) => s.replace("if (dismissible) attributes.push('dismissible')", ''), expect: /Dismissible=true must be the bare dismissible|neither mapped/ },
+    { name: 'Alert that stopped mapping Tone Danger', component: 'Alert', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },
+    { name: 'Alert that writes the title when Title is off', component: 'Alert', change: (s) => s.replace('if (hasTitle) children.push', 'if (true) children.push'), expect: /Title=false must leave the title slot out|neither mapped/ },
+    { name: 'Alert that writes the second action without Actions', component: 'Alert', change: (s) => s.replace("if (hasSecondAction) children.push", "if (true) children.push").replace("if (hasActions) {", "{"), expect: /Actions and Second action must write|Second action without Actions/ },
+    { name: 'Alert with its body hard-coded', component: 'Alert', change: (s) => s.replace('children.push(`  ${bodyText}`)', "children.push('  Body')"), expect: /default snippet is wrong|neither mapped/ },
     { name: 'Switch that writes labelPosition even for End', component: 'Switch', change: (s) => s.replace("if (labelPosition === 'start') attributes.push('labelPosition=\"start\"')", "attributes.push(`labelPosition=\"${labelPosition}\"`)"), expect: /labelPosition must be written only for Start/ },
     { name: 'Switch that maps Checked=false to true as well', component: 'Switch', change: (s) => s.replace("'false': false,", "'false': true,"), expect: /only "true" means true/ },
     { name: 'Switch that never writes checked', component: 'Switch', change: (s) => s.replace("if (checked) attributes.push('checked')", ''), expect: /Checked=true must be the bare checked/ },

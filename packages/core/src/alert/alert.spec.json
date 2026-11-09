@@ -1,0 +1,814 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Alert",
+  "tag": "ds-alert",
+  "className": "DsAlert",
+  "folder": "alert",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "348:5185",
+    "frame": "350:5103",
+    "version": "0.2.0",
+    "readAt": "2026-11-09T14:56:20Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Alert: an inline message in five tones (neutral, info, success, warning, danger) with an optional title, one or two actions and a dismiss button. Read in order with the page; announced only when inserted after load; never auto-dismisses and never takes focus.",
+  "props": [
+    {
+      "name": "tone",
+      "figmaProperty": "Tone",
+      "type": "enum",
+      "values": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral"
+    },
+    {
+      "name": "dismissible",
+      "figmaProperty": "Dismissible",
+      "type": "boolean",
+      "default": false,
+      "note": "renders the close button; fires <prefix>-dismiss and removes itself unless the event is cancelled"
+    },
+    {
+      "name": "live",
+      "type": "enum",
+      "values": [
+        "none",
+        "polite",
+        "assertive"
+      ],
+      "default": "none",
+      "note": "code-only; none for alerts present at load; polite (role=status) when inserted after an action; assertive (role=alert) only for a Danger that blocks the task"
+    },
+    {
+      "name": "dismiss-label",
+      "type": "string",
+      "default": "Dismiss",
+      "note": "code-only; the close button's accessible name, to translate for the page's language (ruled 2026-11-09, a fixed English name is a launch bug)"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the box consumers place"
+    },
+    {
+      "name": "icon",
+      "public": false,
+      "reason": "decorative, per tone"
+    },
+    {
+      "name": "title",
+      "public": true,
+      "reason": "optional; plain text, not a heading element by default"
+    },
+    {
+      "name": "body",
+      "public": true,
+      "reason": "the message"
+    },
+    {
+      "name": "actions",
+      "public": true,
+      "reason": "slot for up to two <prefix>-button size=sm"
+    },
+    {
+      "name": "close",
+      "public": true,
+      "reason": "<button aria-label=Dismiss>"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "dismissible"
+      },
+      {
+        "name": "title",
+        "note": "Figma Title: present when the title slot has content"
+      },
+      {
+        "name": "actions",
+        "note": "Figma Actions: present when the actions slot has content"
+      },
+      {
+        "name": "second-action",
+        "note": "Figma Second action: a second ds-button in the actions slot"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "neutral",
+      "state": "default",
+      "figmaNode": "348:5036"
+    },
+    {
+      "variant": "info",
+      "state": "default",
+      "figmaNode": "348:5069"
+    },
+    {
+      "variant": "success",
+      "state": "default",
+      "figmaNode": "348:5098"
+    },
+    {
+      "variant": "warning",
+      "state": "default",
+      "figmaNode": "348:5127"
+    },
+    {
+      "variant": "danger",
+      "state": "default",
+      "figmaNode": "348:5156"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "icon",
+      "role": "icon"
+    },
+    {
+      "part": "title",
+      "role": "heading",
+      "slot": "title",
+      "optional": true
+    },
+    {
+      "part": "body",
+      "role": "body",
+      "slot": "default"
+    },
+    {
+      "part": "actions",
+      "role": "actions",
+      "slot": "actions",
+      "optional": true
+    },
+    {
+      "part": "close",
+      "role": "button",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "neutral",
+      "path": "alert/background/neutral",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/surface",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "neutral",
+      "path": "alert/border/neutral",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "neutral",
+      "path": "alert/icon/neutral",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "info",
+      "path": "alert/background/info",
+      "tier": "component",
+      "aliasOf": "color/status/info/surface",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "info",
+      "path": "alert/border/info",
+      "tier": "component",
+      "aliasOf": "color/status/info/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "info",
+      "path": "alert/icon/info",
+      "tier": "component",
+      "aliasOf": "color/status/info/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "success",
+      "path": "alert/background/success",
+      "tier": "component",
+      "aliasOf": "color/status/success/surface",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "success",
+      "path": "alert/border/success",
+      "tier": "component",
+      "aliasOf": "color/status/success/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "success",
+      "path": "alert/icon/success",
+      "tier": "component",
+      "aliasOf": "color/status/success/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "warning",
+      "path": "alert/background/warning",
+      "tier": "component",
+      "aliasOf": "color/status/warning/surface",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "warning",
+      "path": "alert/border/warning",
+      "tier": "component",
+      "aliasOf": "color/status/warning/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "warning",
+      "path": "alert/icon/warning",
+      "tier": "component",
+      "aliasOf": "color/status/warning/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "danger",
+      "path": "alert/background/danger",
+      "tier": "component",
+      "aliasOf": "color/status/danger/surface",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "variant": "danger",
+      "path": "alert/border/danger",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "foreground",
+      "variant": "danger",
+      "path": "alert/icon/danger",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "title",
+      "property": "foreground",
+      "path": "alert/title/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "body",
+      "property": "foreground",
+      "path": "alert/body/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "foreground",
+      "path": "alert/close/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/lg",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inset/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "spacing/inline/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "content",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "actions",
+      "property": "gap",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "actions",
+      "property": "padding",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "radius/container",
+      "tier": "semantic",
+      "aliasOf": "radius/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "radius",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "icon",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "icon",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "height",
+      "path": "size/component/xs",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "title",
+      "property": "font",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "body",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "height",
+      "path": "typography/line-height/label-md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "height",
+      "path": "typography/line-height/body-sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "title": "typography/label/md",
+      "body": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
+    "role": "none at load; status (polite) or alert (assertive) when inserted, set by live",
+    "accessibleName": "n/a — content is read in order",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "reaches the actions, then the close button, in reading order"
+      },
+      {
+        "keys": "Enter / Space on close",
+        "action": "dismiss; focus moves to the next sensible element, never <body>"
+      }
+    ],
+    "focus": {
+      "model": "none",
+      "initial": "n/a",
+      "ring": "on the buttons only (05 F13a)"
+    },
+    "targetSize": {
+      "min": 24,
+      "note": "close is 24x24 (2.5.8); action Buttons carry their own 44px extender below 1280px"
+    },
+    "states": "dismissed -> removed from the DOM",
+    "reducedMotion": "appears and disappears without motion; no auto-dismiss — that is Toast"
+  },
+  "events": [
+    {
+      "name": "ds-dismiss",
+      "detail": "{}",
+      "when": "the close button is activated; cancellable"
+    }
+  ],
+  "behavior": [
+    "fills its container; text wraps; the icon box is one line tall of the FIRST line (title: typography/line-height/label-md, 17; no title: body/sm, 20) and centred in it, so the icon centres on the first line either way",
+    "never auto-dismisses and never steals focus on appearing",
+    "Danger and Warning bodies say what happened and what to do; the primary action does it",
+    "corners follow radius/container"
+  ],
+  "content": {
+    "note": "Title: what happened, in a few words (\"Payment failed\"). Body: why or what it means, then what to do (\"Your bank declined the card. Try another payment method.\"). Actions are verbs (\"Try again\", \"View details\"). Don't repeat the title in the body."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "new-semantic",
+      "severity": "info",
+      "detail": "color/status/<tone>/surface added 2026-10-28 (light tint, dark <tone>/950)"
+    },
+    {
+      "code": "composes-button",
+      "severity": "info",
+      "detail": "actions are ds-button size=sm; build after Button stays stable"
+    },
+    {
+      "code": "close-icon-binding",
+      "severity": "info",
+      "detail": "The Close icon's stroke is bound to a variable in the Success variant only (four of five are unbound). Code uses alert/close/foreground for all five, which is what the token is for."
+    },
+    {
+      "code": "no-close-states",
+      "severity": "info",
+      "detail": "Figma draws no hover, pressed or focus state for the close button. Built with the library defaults: color/overlay/hover for hover and the F13a focus double ring."
+    },
+    {
+      "code": "width-is-480-only-on-canvas",
+      "severity": "info",
+      "detail": "The variants are 480 wide on the canvas; the component fills its container (behavior[0])."
+    },
+    {
+      "code": "react-controlled",
+      "severity": "info",
+      "detail": "Ruled A (2026-11-09, alert-qa-2): the React Alert always cancels ds-dismiss, calls onDsDismiss and leaves when state unmounts it; a behaviour exception to R6. Core and plain HTML are unchanged: the alert removes itself unless the event is cancelled."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "part-visibility",
+      "where": "close button states",
+      "question": "Figma draws the close button in one state only. Built: hover is color/overlay/hover (the same tint the ghost Button uses) and keyboard focus is the library double ring (F13a). Right?",
+      "options": [
+        "as built",
+        "a dedicated alert/close/background/hover token (name it)"
+      ]
+    },
+    {
+      "code": "part-visibility",
+      "where": "focus after dismiss",
+      "question": "The block says focus moves to \"the next sensible element, never <body>\". Built: the next focusable element after the alert in document order; if there is none, the previous one; if there is none, the alert's parent region (made focusable with tabindex=-1). Focus is only moved when it was inside the alert. Right?",
+      "options": [
+        "as built",
+        "always the previous element",
+        "a consumer-supplied target"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Neutral",
+      "kind": "variant",
+      "args": {
+        "tone": "neutral"
+      }
+    },
+    {
+      "name": "Info",
+      "kind": "variant",
+      "args": {
+        "tone": "info"
+      }
+    },
+    {
+      "name": "Success",
+      "kind": "variant",
+      "args": {
+        "tone": "success"
+      }
+    },
+    {
+      "name": "Warning",
+      "kind": "variant",
+      "args": {
+        "tone": "warning"
+      }
+    },
+    {
+      "name": "Danger",
+      "kind": "variant",
+      "args": {
+        "tone": "danger"
+      }
+    },
+    {
+      "name": "Body Only",
+      "kind": "variant"
+    },
+    {
+      "name": "With Actions",
+      "kind": "variant"
+    },
+    {
+      "name": "One Action",
+      "kind": "variant"
+    },
+    {
+      "name": "Dismissible",
+      "kind": "variant",
+      "args": {
+        "dismissible": true
+      }
+    },
+    {
+      "name": "Announced",
+      "kind": "composition"
+    },
+    {
+      "name": "Long Content",
+      "kind": "responsive"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "alert-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the background, border and icon colours equal `alert/background/<tone>`, `alert/border/<tone>` and `alert/icon/<tone>`, the title and message use `alert/title/foreground` and `alert/body/foreground`, and the close button uses `alert/close/foreground`"
+    },
+    {
+      "section": "building",
+      "id": "alert-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "the padding is `spacing/inline/lg` inline and `spacing/inset/sm` block, the gap between the icon, the content and the close button is `spacing/inline/md`, the gap inside the content is `spacing/inline/xs`, the actions have a gap and a top padding of `spacing/inline/sm`, the corners are `radius/container`, the border is `size/border/default`, the tone icon is `size/icon/md` and the close button is `size/component/xs` (24) with a `size/icon/sm` icon"
+    },
+    {
+      "section": "building",
+      "id": "alert-bld-3",
+      "source": "typography",
+      "hint": "the title uses `typography/label/md` and the message uses `typography/body/sm`, and a title given as a heading or a paragraph looks the same as one given as a span (no browser margins, size or weight)"
+    },
+    {
+      "section": "building",
+      "id": "alert-bld-4",
+      "source": "props",
+      "hint": "`tone` is `neutral`, `dismissible` is off, `live` is `none`, the root has no role, there is no close button and neither the title nor the actions take any room"
+    },
+    {
+      "section": "building",
+      "id": "alert-bld-5",
+      "source": "anatomy[icon] · Figma Icon instances",
+      "hint": "the icon is info, info, check-circle, alert-triangle and alert-circle for neutral, info, success, warning and danger; it is `aria-hidden`, 20 px, and centred in a box one line tall at the top of the content: the title line (`typography/label/md`, 17) when there is a title, the message line (`typography/body/sm`, 20) when there is not, so it is centred on the first line either way"
+    },
+    {
+      "section": "building",
+      "id": "alert-bld-6",
+      "source": "slots · stateModel.booleans",
+      "hint": "the title row shows only when an element is slotted as `title` (and is not empty), the actions row shows only when at least one element is slotted as `actions`, and a slot filled later or emptied later updates the layout"
+    },
+    {
+      "section": "interaction",
+      "id": "alert-int-1",
+      "source": "events[ds-dismiss]",
+      "hint": "`ds-dismiss` fires once, with an empty `detail`, bubbling and composed; then the alert removes itself from the DOM"
+    },
+    {
+      "section": "interaction",
+      "id": "alert-int-2",
+      "source": "events[ds-dismiss] · cancellable",
+      "hint": "the alert stays where it is, focus stays on the close button and nothing is removed; the consumer decides when to remove it"
+    },
+    {
+      "section": "interaction",
+      "id": "alert-int-3",
+      "source": "a11y.keyboard",
+      "hint": "focus visits the first action, the second action and the close button, in that order, and the alert itself is never a tab stop"
+    },
+    {
+      "section": "interaction",
+      "id": "alert-int-4",
+      "source": "a11y.keyboard · a11y.states",
+      "hint": "focus moves to the next focusable element after the alert (another alert's Dismiss button, a control inside a custom element and a contenteditable count), else the previous one, else the region the alert was in (made focusable for the moment); an element that does not take the focus (inert, hidden, outside an open modal dialog) is skipped for the next, and focus is never left on `<body>`"
+    },
+    {
+      "section": "interaction",
+      "id": "alert-int-7",
+      "source": "events[ds-dismiss] · a11y.states",
+      "hint": "focus still goes to the same place as above and not to `<body>`; if the alert is not removed within a second, focus is not touched"
+    },
+    {
+      "section": "interaction",
+      "id": "alert-int-5",
+      "source": "a11y.keyboard",
+      "hint": "focus does not move"
+    },
+    {
+      "section": "interaction",
+      "id": "alert-int-6",
+      "source": "behavior[1] · a11y.focus",
+      "hint": "focus does not move, the alert is not focusable and it is not removed"
+    },
+    {
+      "section": "responsive",
+      "id": "alert-rsp-1",
+      "source": "behavior[0]",
+      "hint": "the alert is as wide as its container, the text wraps inside the content column, the icon stays on the first line and nothing makes the page scroll sideways"
+    },
+    {
+      "section": "responsive",
+      "id": "alert-rsp-2",
+      "source": "behavior[0]",
+      "hint": "the second action wraps to a new line with the `spacing/inline/sm` gap and stays inside the alert"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-1",
+      "source": "a11y.role · props[live]",
+      "hint": "`none` has no role, `polite` is `status` and `assertive` is `alert`; the message is read in order with the page either way"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-2",
+      "source": "a11y.keyboard · parts[close]",
+      "hint": "there is one button named \"Dismiss\" (or the `dismiss-label`, for the page's language), its icon is hidden from assistive technology, and nothing else in the alert is a button except the slotted actions"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-3",
+      "source": "a11y.targetSize",
+      "hint": "the button is at least 24 × 24 px (2.5.8), and below 1280 px wide it has a transparent extender that makes its hit area 44 × 44 px"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-4",
+      "source": "behavior · SC 1.4.1",
+      "hint": "the title or the message states what happened in words; the icon and tint are only reinforcement"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-5",
+      "source": "tokens · SC 1.4.3 · SC 1.4.11",
+      "hint": "the title and message are at least 4.5:1 against the alert background, the icon at least 3:1, and the close icon at least 3:1"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-6",
+      "source": "a11y.focus.ring · 05 F13a",
+      "hint": "it has the double focus ring (`size/border/focus` in `color/action/primary/focus`, with a gap of the same width) and the ring is clear of the alert's edge"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-7",
+      "source": "a11y",
+      "hint": "the alert keeps a visible border, the text is in system colours and the close button keeps a border"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-8",
+      "source": "a11y",
+      "hint": "there are no violations"
+    },
+    {
+      "section": "accessibility",
+      "id": "alert-a11y-9",
+      "source": "a11y.reducedMotion",
+      "hint": "nothing slides, fades or resizes; only the close button's hover tint changes colour, and not at all under reduced motion"
+    },
+    {
+      "section": "content",
+      "id": "alert-cnt-1",
+      "source": "content.note",
+      "hint": "the title says what happened in a few words, the message says why or what it means and then what to do, the actions are verbs, and the message does not repeat the title"
+    },
+    {
+      "section": "composition",
+      "id": "alert-cmp-2",
+      "source": "packages/react/src/Alert/Alert.tsx · ruling alert-qa-2",
+      "hint": "the wrapper always cancels `ds-dismiss` and calls the handler, the alert leaves only when React unmounts it, unmounting never throws, and a dismissible alert with no handler warns in development"
+    },
+    {
+      "section": "composition",
+      "id": "alert-cmp-1",
+      "source": "slots[actions] · flags[composes-button]",
+      "hint": "the buttons are 32 px tall, keep their own focus ring and 44 px extender below 1280 px, and the alert's border and padding do not clip the ring"
+    }
+  ],
+  "motion": [
+    {
+      "from": "default",
+      "to": "hover",
+      "preset": "state",
+      "duration": "duration/fast",
+      "easing": "easing/standard",
+      "properties": [
+        "close background"
+      ]
+    }
+  ]
+}

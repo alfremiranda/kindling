@@ -57,6 +57,7 @@ These are checkable. CI enforces the ones it can; you enforce the rest. **MUST**
 
 ### Components
 - R6. The core component is a Lit Web Component (`<prefix>-*`). The React export is a thin wrapper; it MUST NOT add visual behaviour of its own.
+  - Exception (ruled 2026-11-09, alert-qa-2): the React `Alert` and `Toast` are controlled. They always cancel `ds-dismiss`, call the consumer's `onDsDismiss`, and leave when React unmounts them, because the web component removes itself from the DOM, which React does not know (its next unmount of the node throws). This is behaviour, not visual; `@ds/core` and plain HTML are unchanged, and `toast()` is not affected. A dismissible React `Alert` (or any React `Toast`) with no handler warns in development.
 - R7. Components MUST use `static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true }`. `createRenderRoot()` MUST NOT be overridden.
 - R8. Disabled state MUST use `aria-disabled="true"` and keep keyboard focusability. The HTML `disabled` attribute MUST NOT be used on interactive elements.
 - R9. Styles live in `static styles`. Inline styles in `render()` and separate `.css` files for components are MUST NOT.

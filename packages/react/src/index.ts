@@ -13,3 +13,4 @@ export { Checkbox } from './Checkbox/Checkbox.js';
 export { Radio } from './Radio/Radio.js';
 export { Switch } from './Switch/Switch.js';
 export { Badge } from './Badge/Badge.js';
+export { Alert } from './Alert/Alert.js';

@@ -110,6 +110,18 @@
         { "name": "Tone", "figmaKey": "Tone", "type": "VARIANT", "default": "Neutral", "options": ["Neutral", "Info", "Success", "Warning", "Danger"] },
         { "name": "Emphasis", "figmaKey": "Emphasis", "type": "VARIANT", "default": "Subtle", "options": ["Subtle", "Solid"] }
       ]
+    },
+    "Alert": {
+      "node": "348:5185",
+      "properties": [
+        { "name": "Title", "figmaKey": "Title#348:0", "type": "BOOLEAN", "default": true },
+        { "name": "Title text", "figmaKey": "Title text#348:6", "type": "TEXT", "default": "Payment failed" },
+        { "name": "Body text", "figmaKey": "Body text#348:12", "type": "TEXT", "default": "Your bank declined the card. Try another payment method." },
+        { "name": "Actions", "figmaKey": "Actions#348:18", "type": "BOOLEAN", "default": false },
+        { "name": "Second action", "figmaKey": "Second action#348:24", "type": "BOOLEAN", "default": true },
+        { "name": "Dismissible", "figmaKey": "Dismissible#348:30", "type": "BOOLEAN", "default": false },
+        { "name": "Tone", "figmaKey": "Tone", "type": "VARIANT", "default": "Neutral", "options": ["Neutral", "Info", "Success", "Warning", "Danger"] }
+      ]
     }
   }
 }
