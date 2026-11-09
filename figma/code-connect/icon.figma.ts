@@ -41,6 +41,7 @@ const name = instance.getEnum('Name', {
   'External link': 'external-link',
   'Copy': 'copy',
   'More horizontal': 'more-horizontal',
+  'User': 'user',
 })
 
 export default {

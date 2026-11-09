@@ -1,3 +1,15 @@
+## 2026-11-09 · v0.2.0 · The user glyph
+
+<!-- {"id":"icon-log-5","date":"2026-11-09","version":"0.2.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"not-run","breaking":false,"figma":"63:560","stories":[],"decisions":[{"kind":"rule","status":"unreviewed","summary":"the 23rd glyph is Lucide user, verbatim (a circle and a shoulder path): Avatar's fallback glyph, Figma Icon 395:2. Added before Avatar in its own commit, as ordered"}],"open":["the Icon QA report predates this glyph; the added entry is one path in glyphs.ts and one Figma variant"]} -->
+
+**What changed.** The `user` glyph (Lucide `user`, ISC) joins the set, 23 of ~1500: `ds-icon name="user"`, a Figma Icon variant (395:2) and an Icon Code Connect entry (`User` to `user`). The drift test's recording of Icon's variants now has 23 names.
+
+**Why.** Avatar's fallback is a person glyph, and the queue asks for it first, in its own commit.
+
+**Look at.** The Icon Overview story.
+
+**QA.** Not run for this one-glyph addition.
+
 ## 2026-09-20 · v0.1.1 · Spec gains `figma.readAt` (backfilled)
 
 <!-- {"id":"icon-log-4","date":"2026-09-20","version":"0.1.1","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"pass-with-improvements","breaking":false,"figma":"63:560","stories":[],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"icon.spec.json gains figma.readAt = 2026-09-11T01:38:49Z, backfilled from the commit that last touched icon.spec.json (2026-09-10 local), because no Figma read time was ever captured for it; the Code Connect drift test now compares it with figma-properties.json's recordedAt (kickoff-log-14)"}],"open":[]} -->
