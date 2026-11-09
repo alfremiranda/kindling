@@ -760,7 +760,7 @@
     "keyboard": [
       {
         "keys": "Tab, Shift+Tab",
-        "action": "enter or leave the set; lands on the checked radio, or the first when none is"
+        "action": "enter or leave the set; lands on the checked radio; with none checked, Tab lands on the first usable radio, Shift+Tab on the last, and once focus has visited a radio that one is the stop (one Shift+Tab leaves the set); a hidden or disabled radio is never the stop"
       },
       {
         "keys": "ArrowDown, ArrowRight",
@@ -973,7 +973,7 @@
       "section": "building",
       "id": "radio-bld-5",
       "source": "props",
-      "hint": "`size` is `md`, it is not checked, disabled or invalid, `value` and `name` are empty, and the native control is a radio inside the label with no role or aria attribute on the host"
+      "hint": "`size` is `md`, it is not checked, disabled or invalid, `value` is `on` and `name` is empty, and the native control is a radio inside the label with no role or aria attribute on the host"
     },
     {
       "section": "interaction",

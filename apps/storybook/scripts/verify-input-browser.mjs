@@ -488,6 +488,14 @@ await page.evaluate(() => document.getElementById('a').blur());
 await page.mouse.click(boxRect.left + boxRect.h, boxRect.top + 1);
 const caretEdge = await page.evaluate(() => { const i = document.getElementById('a').shadowRoot.querySelector('input'); return [i.selectionStart, i.selectionEnd, document.getElementById('a').shadowRoot.activeElement === i]; });
 check('a press on the box\'s left padding or its top edge focuses the input with the caret at the end, not a select-all (input-qa-23)', caretPadding.join() === '5,5,true' && caretEdge.join() === '5,5,true', JSON.stringify({ caretPadding, caretEdge, boxRect }));
+// a value wider than the box: a press on the padding puts the caret at the end AND scrolls to it (input-qa-26); shift+click is left to the browser (input-qa-27)
+await fixture('<ds-input id="a" ariaLabel="a" style="width: 200px"></ds-input>');
+await page.evaluate(() => { const el = document.getElementById('a'); el.value = 'a value much wider than the box that holds it, so it has to scroll sideways to show its end'; });
+await upd();
+const longRect = await page.evaluate(() => { const r = document.getElementById('a').shadowRoot.querySelector('.root').getBoundingClientRect(); return { left: r.left, top: r.top, h: r.height }; });
+await page.mouse.click(longRect.left + 4, longRect.top + longRect.h / 2);
+const longCaret = await page.evaluate(() => { const i = document.getElementById('a').shadowRoot.querySelector('input'); return { end: i.selectionStart === i.value.length && i.selectionEnd === i.value.length, scrolled: i.scrollLeft > 0 && i.scrollLeft >= i.scrollWidth - i.clientWidth - 1 }; });
+check('a press on the padding of a wide value puts the caret at the end and scrolls the box to it', longCaret.end && longCaret.scrolled, JSON.stringify(longCaret));
 await fixture('<ds-input id="a" ariaLabel="a" maxlength="5abc"></ds-input><ds-input id="b" ariaLabel="b" maxlength="3.7"></ds-input><input id="na" maxlength="5abc"><input id="nb" maxlength="3.7">');
 for (const id of ['a', 'b']) {
   await page.evaluate((id) => document.getElementById(id).shadowRoot.querySelector('input').focus(), id);

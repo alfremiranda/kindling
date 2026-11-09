@@ -16,6 +16,9 @@ export const TOAST_GLYPH: Record<DsToastTone, string> = {
   danger: 'alert-circle',
 };
 
+/** The longest wait setTimeout supports (2^31 - 1 ms); a longer duration never leaves by itself. */
+const MAX_TIMER = 2147483647;
+
 /** Auto-dismiss after 5 s; after 8 s when there is an action (toast.spec.json props[duration]). */
 export const TOAST_DURATION = 5000;
 export const TOAST_DURATION_WITH_ACTION = 8000;
@@ -36,6 +39,7 @@ export const TOAST_DURATION_WITH_ACTION = 8000;
  * @attr {'neutral'|'info'|'success'|'warning'|'danger'} tone - Default `neutral`. The tone colours the icon only.
  * @attr {boolean} icon - `icon="false"` removes the tone icon. Default true.
  * @attr {boolean} closable - `closable="false"` removes the close button; only for brief, action-free confirmations. Default true.
+ * @attr {string} dismiss-label - The close button's accessible name. Default `Dismiss`; set it to the page's language.
  * @attr {number} duration - Milliseconds before it leaves. Default 5000, or 8000 with an action; 0 stays until dismissed.
  *
  * @fires ds-dismiss - The toast leaves. `detail.reason` is `timeout`, `close`, `escape` or `action`. Cancellable: if you cancel it the toast stays and you remove it yourself (the React `Toast` always does, and leaves when state unmounts it).
@@ -265,6 +269,10 @@ export class DsToast extends LitElement {
   @property({ type: Number })
   duration = TOAST_DURATION;
 
+  /** The close button's accessible name, for the page's language (props[dismiss-label]). Default "Dismiss". */
+  @property({ attribute: 'dismiss-label' })
+  dismissLabel = 'Dismiss';
+
   @state() private hasTitle = false;
   @state() private hasMessage = false;
   @state() private hasAction = false;
@@ -278,7 +286,10 @@ export class DsToast extends LitElement {
 
   /** The time this toast stays: `duration`, or 8 s instead of the default 5 s when there is an action. 0 or less never leaves. */
   get effectiveDuration(): number {
-    return this.hasAction && this.duration === TOAST_DURATION ? TOAST_DURATION_WITH_ACTION : this.duration;
+    const d = Number.isNaN(this.duration) ? TOAST_DURATION : this.duration;
+    // setTimeout overflows above 2^31 - 1 ms and fires at once: a longer wait, or Infinity, is as good as never (toast-qa-5).
+    const wanted = this.hasAction && d === TOAST_DURATION ? TOAST_DURATION_WITH_ACTION : d;
+    return wanted > MAX_TIMER ? 0 : wanted;
   }
 
   private slotted = (name: string): Element[] => Array.from(this.children).filter((c) => (c.getAttribute('slot') ?? '') === name);
@@ -410,7 +421,7 @@ export class DsToast extends LitElement {
       </div>
       <div class="action" part="action" ?hidden=${!this.hasAction}><slot name="action" @slotchange=${this.syncSlots}></slot></div>
       ${this.closable
-        ? html`<button class="close" part="close" type="button" aria-label="Dismiss" @click=${() => this.leave('close')}>
+        ? html`<button class="close" part="close" type="button" aria-label=${this.dismissLabel?.trim() || 'Dismiss'} @click=${() => this.leave('close')}>
             <ds-icon name="x" size="sm" aria-hidden="true"></ds-icon>
           </button>`
         : nothing}

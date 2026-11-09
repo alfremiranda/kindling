@@ -1,11 +1,11 @@
 ---
 component: checkbox
 specVersion: 0.2.0
-run: "2026-11-06T18:05:00Z"
+run: "2026-11-09T15:34:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 75/75
+  tests: 78/78
   axe: 0
   contrast: pass
   tokens: pass
@@ -13,7 +13,7 @@ automated:
   devices: pass
   reducedMotion: pass
   codeConnect: pass
-manual: [screen-reader, visual-matrix, zoom-review]
+manual: [screen-reader, visual-matrix]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C8, C9, C10, C11, C13, C14, C15, C16, C18, C20, C22, C23, C24, C25, C26, C27, C28, C31, C32, C33]
 artifacts:
@@ -98,6 +98,27 @@ artifacts:
   - packages/core/src/checkbox/artifacts/qa-scripts/attr-run4.mjs
   - packages/core/src/checkbox/artifacts/qa-scripts/back-run4.mjs
   - packages/core/src/checkbox/artifacts/qa-scripts/tree-keys-run4.mjs
+  - packages/core/src/checkbox/artifacts/battery-chromium-run5.txt
+  - packages/core/src/checkbox/artifacts/story-runtime-run5.txt
+  - packages/core/src/checkbox/artifacts/tree-run5.txt
+  - packages/core/src/checkbox/artifacts/ax-tree-and-focus-all-stories-run5.json
+  - packages/core/src/checkbox/artifacts/attr-run5.txt
+  - packages/core/src/checkbox/artifacts/history-back-run5.txt
+  - packages/core/src/checkbox/artifacts/unit-run5.txt
+  - packages/core/src/checkbox/artifacts/gap-run5.txt
+  - packages/core/src/checkbox/artifacts/gap-run5-focus-100.png
+  - packages/core/src/checkbox/artifacts/gap-run5-focus-rtl.png
+  - packages/core/src/checkbox/artifacts/gap-run5-focus-dark.png
+  - packages/core/src/checkbox/artifacts/gap-run5-field-group-light.png
+  - packages/core/src/checkbox/artifacts/gap-run5-long-320.png
+  - packages/core/src/checkbox/artifacts/gap-run5-long-320-text200.png
+  - packages/core/src/checkbox/artifacts/gap-run5-textzoom400.png
+  - packages/core/src/checkbox/artifacts/gap-run5-forced-light.png
+  - packages/core/src/checkbox/artifacts/gap-run5-forced-dark.png
+  - packages/core/src/checkbox/artifacts/qa-scripts/gap-run5.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/tree-keys-run5.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/attr-run5.mjs
+  - packages/core/src/checkbox/artifacts/qa-scripts/back-run5.mjs
 findings:
   - id: checkbox-qa-1
     type: bug
@@ -158,7 +179,7 @@ findings:
     where: { story: Focus, mode: light, device: desktop }
     observed: "The ring is 3 px wide with a 3 px gap, so it reaches 6 px from the box; the box sits 8 px from the label, so 2 px are left between the ring and the first letter (artifacts/focus-ring-closeup-light.png, -dark.png, and the Focus cells of the Overview): the ring nearly touches the text. In a parent with `overflow: hidden` and no padding the ring is cut on the left and top (artifacts/focus-ring-overflow-hidden-parent.png); the Focus story adds 12 px padding for this reason."
     expected: "A focus ring that does not crowd the label and is not clipped by ordinary layouts."
-    fix: "Judgement for the designer: keep (it follows F13a), or note in checkbox.mdx that the ring is drawn 6 px outside the box and parents need that room. Whether Figma draws the same gap is unchecked (no Figma tools in this run)."
+    fix: "RESOLVED in run 5 (2026-11-09, checkbox-log-10): the control-to-label gap is spacing/inline/md (12), so the ring (3 px + 3 px offset) ends 6 px before the label; measured in Chromium at 100 %, 200 %, 400 % zoom, text-only 200 % and 400 %, RTL and dark, both sizes: 6 CSS px everywhere (artifacts/gap-run5.txt section C, gap-run5-focus-100.png, -rtl.png, -dark.png). The overflow-hidden clipping part is unchanged (the Focus story keeps its 12 px padding). Original suggestion: Judgement for the designer: keep (it follows F13a), or note in checkbox.mdx that the ring is drawn 6 px outside the box and parents need that room. Whether Figma draws the same gap is unchecked (no Figma tools in this run)."
   - id: checkbox-qa-7
     type: improvement
     category: a11y
@@ -176,7 +197,7 @@ findings:
     where: { story: With Description, figmaNode: "320:3003" }
     observed: "The description sits directly under the label with no gap (artifacts/story-with-description-light-desktop.png; the label's 24 px line then the description's 20 px line). The block binds a 2 px gap to the primitive spacing/2, which code may not use (R1); no semantic token has 2 px. Logged by the builder as open."
     expected: "The 2 px of the drawing, through a token (R1, R4)."
-    fix: "Needs a component token (for example checkbox/text/gap aliasing a 2 px semantic value) or a designer ruling that 0 is fine. Visually it reads as tight but not wrong."
+    fix: "RESOLVED in run 5 (2026-11-09, checkbox-log-10): the gap is spacing/stack/2xs (2), measured label bottom to description top 2 px at md and sm, alone and in a ds-field group (artifacts/gap-run5.txt sections A and B). Original suggestion: Needs a component token (for example checkbox/text/gap aliasing a 2 px semantic value) or a designer ruling that 0 is fine. Visually it reads as tight but not wrong."
     drift: { kind: token, figma: "spacing/2 (label to description)", code: "0", proposed: "checkbox/text/gap component token, or accept 0", breaking: false }
   - id: checkbox-qa-9
     type: improvement
@@ -189,7 +210,6 @@ findings:
     ac: [checkbox-a11y-4]
   - id: checkbox-qa-10
     type: improvement
-    severity: minor
     category: a11y
     source: "SC 1.4.1 Use of Color · SC 1.4.11 Non-text Contrast · judgement (forced-colors, residual of checkbox-qa-5)"
     link: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
@@ -206,7 +226,10 @@ findings:
     where: { story: Hidden Label, file: "packages/core/src/checkbox/ds-checkbox.ts:376-385" }
     observed: "Since the strip, removing the attribute does nothing: the host no longer carries it, so removeAttribute fires no callback. Probe (artifacts/attr-run4.txt, section 5): setAttribute('aria-label','Third') then removeAttribute('aria-label') leaves property ariaLabel 'Third' and the native input aria-label 'Third' (accessible name still 'Third' in the tree). Only `el.ariaLabel = null` clears it. Same for aria-description. A React caller with a conditional prop (aria-label={cond ? 'x' : undefined}) is the case: React removes the attribute and the name stays stale. Before the change removeAttribute cleared the name. aria-required='false' then removeAttribute leaves the property at 'false' (harmless: the input shows no aria-required)."
     expected: "Removing the attribute removes the name, description and required, as it did, and as every other attribute does (the attribute is the documented form, checkbox-log-7)."
-    fix: "Either watch the removal (the host cannot see it once stripped, so keep a flag per name and clear the property when the author calls removeAttribute through a MutationObserver on the three attributes), or accept the limit and state it: to clear a name set the property to null. Whichever is chosen, add a unit test for the removal and say it in checkbox.mdx."
+    repro: "Storybook › Atoms/Checkbox › Hidden Label (or any story): in the console, `const c = document.querySelector('ds-checkbox'); c.setAttribute('aria-label', 'Third'); c.removeAttribute('aria-label'); c.shadowRoot.querySelector('input').getAttribute('aria-label')` returned 'Third' before checkbox-log-9 (artifacts/attr-run4.txt, section 5). A React caller with `aria-label={cond ? 'x' : undefined}` hits it."
+    ac: [checkbox-a11y-1, checkbox-int-8]
+    proposedAc: "Removing the aria-label, aria-description or aria-required attribute from a ds-checkbox clears the name, the description and the required state on the native input, as setting the property to null does (no AC states the removal path today; checkbox-a11y-1 and checkbox-int-8 cover the name only while it is set)."
+    fix: "RESOLVED in run 5 (2026-11-09, checkbox-log-9): after setAttribute('aria-label','Third') then removeAttribute, the property ariaLabel is null and the native input has no aria-label; aria-description and aria-required clear the same way (artifacts/attr-run5.txt, section 5, against attr-run4.txt). Original suggestion: Either watch the removal (the host cannot see it once stripped, so keep a flag per name and clear the property when the author calls removeAttribute through a MutationObserver on the three attributes), or accept the limit and state it: to clear a name set the property to null. Whichever is chosen, add a unit test for the removal and say it in checkbox.mdx."
   - id: checkbox-qa-12
     type: bug
     severity: minor
@@ -216,8 +239,65 @@ findings:
     where: { story: Indeterminate, file: "packages/core/src/checkbox/ds-checkbox.ts:499-501" }
     observed: "Real history Back (artifacts/history-back-run4.txt, qa-probe page, real clicks, navigation type back_forward): checked and unchecked are right (markup checked + user unchecked: comes back unchecked; markup unchecked + user checked: comes back checked; untouched and disabled ones unchanged; unnamed box too). But a box with `indeterminate` in the markup that the user clicked (indeterminate cleared, checked true) comes back with checked=true AND indeterminate=true, inner input checked and indeterminate, exposed as mixed (c3 and c6: 'checked=true indet=true' after Back, 'checked=true indet=false' before leaving). formStateRestoreCallback sets only `checked`; indeterminate stays as the markup parsed it."
     expected: "Back returns the box as the user left it: checked, not mixed (SC 4.1.2 state is correct)."
-    fix: "Carry the third state in the state string ('mixed' | 'on' | 'off') and in formStateRestoreCallback set `this.indeterminate = restored === 'mixed'` as well as `checked`. Add a unit test and a battery check for an indeterminate-in-markup box that was clicked."
+    repro: "Real browser: a page with `<ds-checkbox name=\"c3\" indeterminate>` in a form; click it (checked, mixed cleared); navigate to another page; history Back. Before checkbox-log-9 it came back checked=true and indeterminate=true (artifacts/history-back-run4.txt, c3 and c6)."
+    ac: [checkbox-int-6, checkbox-a11y-2]
+    proposedAc: "A history Back restores a checkbox as the user left it: checked, unchecked or mixed (checkbox-int-6 covers submit and reset only; checkbox-a11y-2 covers the mixed state while it is set)."
+    fix: "RESOLVED in run 5 (2026-11-09, checkbox-log-9): c3 (indeterminate in the markup, clicked) and c6 (checked + indeterminate, clicked) come back checked=true indeterminate=false, inner input checked and not indeterminate, submitting name=on; c1, c2, c4, c5, c7, c8 and the native checkboxes unchanged (artifacts/history-back-run5.txt). Original suggestion: Carry the third state in the state string ('mixed' | 'on' | 'off') and in formStateRestoreCallback set `this.indeterminate = restored === 'mixed'` as well as `checked`. Add a unit test and a battery check for an indeterminate-in-markup box that was clicked."
+  - id: checkbox-qa-13
+    type: improvement
+    category: rule
+    source: "rule C19 · AC checkbox-bld-2 · checkbox-log-10"
+    where: { file: "apps/storybook/scripts/verify-checkbox-browser.mjs:148" }
+    observed: "The battery asserts the 12 px control-to-label gap at md only (line 148: `geo.md.gap === 12`); `geo.sm` carries a gap field but no check reads it, and the 2 px label-to-description gap is measured on one md fixture (the new check after it). The reason for the 12 px, the clearance between the focus ring and the label, is not asserted at all: nothing fails if the ring grows or the gap is changed at sm only. AC checkbox-bld-2 says every size. My own measurement (artifacts/gap-run5.txt sections A and C) found 12 at sm and md, 2 under a label at both, and 6 CSS px of clearance at 100 %, 200 %, 400 %, RTL and dark."
+    expected: "The numbers an AC states are asserted at every size it names, and the ring clearance that motivated the change is a check of its own."
+    fix: "In verify-checkbox-browser.mjs: assert geo.sm.gap === 12 next to the md line, measure the label-to-description gap at sm too, and add one check that, with the box focused by Tab, the label's left edge is at least 6 px beyond the ring's outer edge (outline-width + outline-offset), in LTR and RTL."
 ---
+
+# Checkbox — QA run 5 (change)
+
+Run `2026-11-09T15:34:00Z`, trigger `change`, against the committed tree at `7b37fae` (checkbox-log-10: control-to-label gap 12, label-to-description gap 2). Independent of the builder; no component file was touched. Chromium headless only. `storybook-static` (built from exactly this tree) was served on QA's own port 6110 and stopped at the end; no rebuild, no root `bun run build` or `bun run test`. No Figma tools. **VoiceOver was not run; nothing spoke aloud.**
+
+**Verdict: pass-with-improvements.** The change does what Cowork asked, at both sizes, in both modes, in LTR and RTL, at every zoom I tried. No bug, no regression. `checkbox-qa-6` (ring crowds the label) and `-8` (2 px description gap) are resolved by this change; `-11` and `-12` (the two minor bugs of run 4, fixed in checkbox-log-9) are verified resolved. One new improvement, `-13` (the battery checks the new numbers at md only). Still open: `-4`, `-9`, `-10`, `-13`.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass** for what ran: Checkbox unit tests 78/78 and Field 121 more (199/199 together; vitest in `packages/core`), `tsc --noEmit` clean in `packages/core` and `packages/react`, Figma/Code Connect suite 67/67. Spec, AC front-matter and all 11 mini-log entries validate (ajv, `qa-scripts/validate-schemas.mjs`); `checkbox.qa.md` did not (see below) and now does. Tokens: `--ds-spacing-inline-md: 12` and `--ds-spacing-stack-2xs: 2` exist in `packages/tokens/dist/tokens.css`; the spec rows are `spacing/inline/md` (aliasOf spacing/12) and `spacing/stack/2xs` (aliasOf spacing/2), `figma.readAt` 2026-11-09T15:04:22Z. Figma drift: `figma-properties.json` is recorded 2026-11-09 with no time, so a newer `readAt` cannot be ruled in or out; the spec was not re-read from the block (no Figma tools). Root `bun run typecheck`/`build`/`test` not run (instruction: they rebuild). |
+| 2 Tree and behaviour | **pass.** Battery 80/80 (`battery-chromium-run5.txt`: includes the 12 px md gap and the 2 px description gap, axe 0 on 16 stories in light and dark, console clean). Story runtime 187 entries, 0 failures. Tree sweep of the 17 Checkbox stories plus Field Group: one focusable named checkbox per control, no ancestor repeats a name or description, nothing invalid early; identical to run 4 apart from the required Field group, whose name is now `group|Notify me about required|...` (Field's own ruling of 2026-11-09, "required" for assistive technology; not Checkbox's change). Real keys (Space toggles, Enter does not, disabled keeps focus), form value, reset, `ds-change`, mixed to checked: in the battery, all green. |
+| 3 Visual, zoom, reflow | **pass.** `verify-visual.mjs checkbox` 9/9 clear (0 px sideways scroll at 1440, 834, 390, 320 and the 200 % equivalent; no running animation under reduced motion). Retaken matrix; I looked at every Overview capture and the Playground ones. |
+| 4 Screen reader | **not run (parked, ruling A4).** |
+| 5 Live site | **not run (nothing pushed; no Chrome extension in this run).** |
+
+## The new gaps, measured (artifacts/gap-run5.txt, `qa-scripts/gap-run5.mjs`, 0 failures)
+
+- **Gaps.** Box right edge to label left edge is 12 at md and sm, with and without a description, at 1400, 834 (tablet) and 320 px (mobile): the token is the same in every Layout mode. Label bottom to description top is 2 at both sizes (`.text` row-gap 2px). A label-only row is still 24 tall at md and 20 at sm (the gap adds width, not height); a row with a description is 46 (md) tall.
+- **Hide-label.** Root 24 x 24, text not displayed, so the 12 px gap adds no width (SC 2.5.8 target intact). (`hide-label` with a description still shows the description, as before; unchanged.)
+- **Inside a ds-field group and a lone checkbox in a ds-field.** 12 and 2 hold; the three rows sit 8 px apart (pitch 54, 32 with a description above, `gap-run5-field-group-light.png`); no overflow.
+- **Focus ring clearance** (outer edge of the ring, outline 3 px + offset 3 px = 6, to the label's left edge in LTR or right edge in RTL): **6 CSS px at 100 %, 200 % (700 px @2x), 400 % (350 px @4x), text-only 200 % and 400 % (root font-size), RTL and dark, md and sm.** It was about 2 before. The box stays 20 or 16 square and the ring stays inside the row vertically when the text grows to 96 or 288 px tall; at 400 % text-only the box is small beside the huge text, as before (the box is a px token, SC 1.4.4 does not ask it to scale).
+- **F28 extender (834 px).** A click on the label, the 12 px gap, the box and 10 px above the row all toggle; 25 px above does not; a row with a description (46 tall) needs no extender and a click 9 px above does not toggle it. The extender is `inset-inline: 0`, so the wider gap adds no horizontal reach: a point between two side-by-side checkboxes 8 px apart hits neither. Vertical overlap with a neighbour is exactly what `checkbox-qa-4` records (stacked 8 px apart: 1 px above the bottom edge of the row returns the next row) and is unchanged. In a group a click in the middle of the second row toggles only the second.
+- **Long labels at 320 px.** A long sentence label with a long description, a 76-character unbroken word and a short label: the 12 px gap holds on every wrapped line's box, the box stays on line one at its size, the right edge is 276 or less, 0 px sideways scroll; also at 320 css px with 200 % text. (`gap-run5-long-320.png`, `-long-320-text200.png`; I looked at both: wraps cleanly, no clipping.)
+- **Forced colours.** Gap 12 and 2 and the 6 px ring clearance unchanged; the ring is drawn (`gap-run5-forced-light.png`, `-dark.png`).
+- **Dark mode.** Same geometry (clearance 6 in `gap-run5.txt` section C, dark rows); the dark ring is clear of the label in `gap-run5-focus-dark.png` and the dark Overview captures. Ring colour not re-measured (unchanged since run 1).
+- **What I saw.** In every Overview capture the focus ring now has clear space before "Email me about orders", at both sizes and all three devices; the description sits just under the label with a small gap, not glued to it. Nothing clipped, nothing overlapping, nothing anti-"AI look" (0 hits, 01 section 4). Checked, mixed, disabled, error and hover cells are as before.
+
+## Nothing else regressed
+
+- Attribute removal (`checkbox-qa-11`): resolved. `removeAttribute('aria-label')` after `setAttribute` now leaves the property null and the native input with no aria-label; `aria-description` and `aria-required` clear the same way (`attr-run5.txt` against `attr-run4.txt`: only those two lines differ, plus the Field group name above).
+- Back (`checkbox-qa-12`): resolved. A box that was indeterminate in the markup and clicked comes back checked and not mixed (c3, c6); c1, c2, c4, c5, c7, c8 and the native checkboxes unchanged (`history-back-run5.txt`).
+- Hover/error border (`-1`), forced colours (`-5`), single checkbox in a field (`-7`): their battery checks pass.
+
+## The qa-report schema repair
+
+`checkbox.qa.md` failed `kickoff/schemas/qa-report.schema.json` on two findings only: `checkbox-qa-11` and `checkbox-qa-12` are `type: bug`, which requires `repro` and `ac`, and had neither (all other bugs, -1, -2, -3, had both; improvements need neither). Changes, front-matter only, no finding re-judged:
+- `checkbox-qa-11`: added `repro` (the console steps and the attr-run4 evidence), `ac: [checkbox-a11y-1, checkbox-int-8]` and a `proposedAc` (Q9: no AC states the attribute-removal path).
+- `checkbox-qa-12`: added `repro` (the history-Back path), `ac: [checkbox-int-6, checkbox-a11y-2]` and a `proposedAc`.
+- `checkbox-qa-10` is an improvement and carried `severity: minor`, which the schema allows but its description reserves for bugs (Q7): removed.
+- Both bugs, plus `-6` and `-8`, got a "RESOLVED in run 5" line in `fix` with the evidence; `-13` is new.
+- Header: `run`, `tests` 78/78, `manual` now `[screen-reader, visual-matrix]` (see below), run-5 artifacts added.
+Validated with ajv (draft 2020-12, formats off, as in `validate-schemas.mjs`): spec, ACs, all mini-log entries and `checkbox.qa.md` OK. The run-1 to run-4 body text is untouched.
+
+**Not checked.** A real VoiceOver, NVDA, Safari or Firefox; the live site; the spec against a fresh read of the Figma block; a real Windows High Contrast theme; a real touch device; real browser zoom (I used viewport plus device scale factor, which is the same CSS width and pixel density, and root font-size for text-only zoom).
+
+**For the designer.** Nothing to rule. Cowork's 2026-11-09 relay accepts the visual matrix "with the two fixes"; the fixes are what is built, so `visual-matrix` is left in `manual` only as a glance at the retaken captures (`artifacts/visual-overview-*.png`); drop it if the relay already covers that. `-4` (extender overlap) and `-10` (forced-colours shape cue) stay open as improvements.
 
 # Checkbox — QA run 4 (change)
 

@@ -53,7 +53,8 @@ import { Field, Radio } from '@ds/react';
   Radios that share a <code>name</code>, a root and a form are one set. A browser groups native radios by name, but not across
   shadow roots, and every <code>ds-radio</code> keeps its native input in its own, so the component does what the platform does:
   <strong>one is checked at a time</strong>; <strong>the set is one tab stop</strong>, on the checked radio or, when none is
-  checked, the first enabled one; <strong>the arrow keys</strong> (down and right, up and left, mirrored in right-to-left) move to
+  checked, the first enabled one (the last, entering with Shift+Tab; and once focus has visited a radio, that one, so a single Shift+Tab
+  walks back out); a hidden radio is never the stop; <strong>the arrow keys</strong> (down and right, up and left, mirrored in right-to-left) move to
   the next or previous enabled radio, select it and wrap around; a disabled radio is skipped; and <strong>a checked radio cannot
   be unchecked by clicking it</strong>, so a set needs a default or a "choose one" message. A <code>ds-field</code> gives a set
   that has no <code>name</code> one shared name.

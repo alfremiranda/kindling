@@ -1,7 +1,7 @@
 ---
 component: textarea
 spec: textarea.spec.json
-specVersion: 0.2.0
+specVersion: 0.3.0
 generated: "2026-10-28"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 45, testable: 37, manual: 8 }

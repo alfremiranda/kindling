@@ -10,7 +10,7 @@
     "node": "359:5719",
     "frame": "361:5700",
     "version": "0.2.0",
-    "readAt": "2026-11-09T15:16:46Z"
+    "readAt": "2026-11-09T15:50:27Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -47,6 +47,12 @@
       "type": "number",
       "default": 5000,
       "note": "code-only; 8000 when an action is slotted; 0 = stays until dismissed (errors whose fix is the action)"
+    },
+    {
+      "name": "dismiss-label",
+      "type": "string",
+      "default": "Dismiss",
+      "note": "code-only; the close button's accessible name, to translate for the page's language (the toaster has a matching label, default Notifications)"
     }
   ],
   "parts": [
@@ -719,7 +725,7 @@
       "section": "accessibility",
       "id": "toast-a11y-3",
       "source": "a11y.keyboard · a11y.targetSize",
-      "hint": "there is one button named \"Dismiss\", its icon is hidden from assistive technology, it is at least 24 × 24 px (2.5.8), and below 1280 px it has a transparent extender that makes its hit area 44 × 44 px"
+      "hint": "there is one button named \"Dismiss\" (or the `dismiss-label`), its icon is hidden from assistive technology, it is at least 24 × 24 px (2.5.8), and below 1280 px it has a transparent extender that makes its hit area 44 × 44 px"
     },
     {
       "section": "accessibility",
@@ -768,6 +774,12 @@
       "id": "toast-cmp-4",
       "source": "packages/react/src/Toast/Toast.tsx · ruling alert-qa-2",
       "hint": "the wrapper always cancels `ds-dismiss` and calls the handler, the toast leaves only when React unmounts it, unmounting never throws, and a React toast with no handler warns in development; `toast()` is not affected"
+    },
+    {
+      "section": "composition",
+      "id": "toast-cmp-5",
+      "source": "behavior[0] · toast-qa-1",
+      "hint": "it goes to a toaster inside the topmost open modal dialog, so it is drawn above the backdrop, can be reached by Tab and is in the accessibility tree; with no modal open it goes to the page's toaster"
     },
     {
       "section": "composition",

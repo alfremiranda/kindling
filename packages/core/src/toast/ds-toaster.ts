@@ -1,4 +1,6 @@
 import { LitElement, css, html, type TemplateResult } from 'lit';
+import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import './ds-toast.js';
 import '../button/ds-button.js';
 import { DsToast, type DsToastTone } from './ds-toast.js';
@@ -35,10 +37,13 @@ export interface ToastHandle {
  * bottom-right of the viewport from 768 px wide and the bottom-centre below it. It shows at most three toasts, newest on top;
  * older ones wait with their clocks stopped and come back as room appears. It never moves focus; when a toast that held focus
  * leaves, focus goes back to where it was before it entered the toaster.
- * Put one near the root of the page and call `toast()`; `toast()` adds one to `<body>` if there is none.
+ * Put one near the root of the page and call `toast()`; `toast()` adds one to `<body>` if there is none, and while a modal `<dialog>` is open it
+ * uses (or adds) one inside that dialog, because the rest of the page is inert under the dialog's backdrop.
  * Generated from toast.spec.json (0.2.0) · Figma 359:5719.
  *
  * @element ds-toaster
+ *
+ * @attr {string} label - The region's accessible name. Default `Notifications`; set it to the page's language.
  *
  * @slot - `<ds-toast>` elements, newest first.
  *
@@ -86,6 +91,10 @@ export class DsToaster extends LitElement {
       pointer-events: auto;
     }
   `;
+
+  /** The region's accessible name, for the page's language (default "Notifications"). */
+  @property()
+  label = 'Notifications';
 
   /** Where focus was before it entered the toaster: what a toast that held focus hands back when it leaves. */
   private returnTo: Element | null = null;
@@ -160,7 +169,7 @@ export class DsToaster extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    return html`<div class="region" part="region" role="region" aria-label="Notifications" aria-live="polite">
+    return html`<div class="region" part="region" role="region" aria-label=${ifDefined(this.label?.trim() || 'Notifications')} aria-live="polite">
       <slot @slotchange=${this.reflow}></slot>
     </div>`;
   }
@@ -175,10 +184,15 @@ if (!customElements.get(DsToaster.tagName)) {
  * the first time (mount your own early so its live region exists before the first toast, or some screen readers miss it).
  */
 export function toast(options: ToastOptions = {}): ToastHandle {
-  let toaster = document.querySelector('ds-toaster') as DsToaster | null;
+  // While a native modal dialog is open the rest of the page is inert and sits under its backdrop, so a toast placed there could
+  // not be seen, reached or announced (toast-qa-1). The toast goes to a toaster inside the topmost open modal instead; it then
+  // lives and leaves with that dialog.
+  const modal = Array.from(document.querySelectorAll('dialog[open]')).filter((d) => d.matches(':modal')).pop() ?? null;
+  const scope: ParentNode = modal ?? document;
+  let toaster = (modal ? Array.from(modal.children).find((c) => c.localName === 'ds-toaster') : Array.from(scope.querySelectorAll('ds-toaster')).find((t) => !t.closest('dialog'))) as DsToaster | undefined | null;
   if (!toaster) {
     toaster = document.createElement('ds-toaster') as DsToaster;
-    document.body.appendChild(toaster);
+    (modal ?? document.body).appendChild(toaster);
   }
   return toaster.show(options);
 }

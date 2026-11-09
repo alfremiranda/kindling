@@ -84,13 +84,15 @@ toast({ tone: 'danger', title: 'Could not save', message: 'Check your connection
   below</strong>, above everything else (<code>z/toast</code>), and lets the pointer through its empty space. It shows the <strong>newest
   three, newest on top</strong>; older ones wait with their clocks stopped and come back as room appears. Mount your own <code>ds-toaster</code>
   early so its live region exists before the first toast: <code>toast()</code> adds one to <code>body</code> if there is none, and some screen
-  readers miss a toast that arrives with a brand-new region.
+  readers miss a toast that arrives with a brand-new region. While a modal <code>dialog</code> is open the rest of the page is inert under its
+  backdrop, so <code>toast()</code> puts its toast in a toaster <strong>inside that dialog</strong>, where it can be seen, reached and announced, and it leaves with the
+  dialog. Name the region and the close button for the page's language with <code>label</code> on the toaster and <code>dismiss-label</code> on the toast.
 </ds-doc-section>
 
 <Story of={ToastStories.Toaster} />
 
 <ds-doc-section id="focus" heading="Focus and keyboard">
-  A toast <strong>never takes focus</strong> when it appears; F6 or the Notifications landmark reaches it. Inside a toast, Tab goes to the action,
+  A toast <strong>never takes focus</strong> when it appears; a screen reader's landmark navigation (the Notifications region) reaches it. Inside a toast, Tab goes to the action,
   then the close button, and <kbd>Escape</kbd> dismisses it. When a toast that held focus leaves, the toaster gives focus back to the element that
   had it before it entered the toaster. Because a toast can be gone before a keyboard or screen-reader user reaches it, <strong>every action
   must also exist elsewhere in the interface</strong>.

@@ -758,3 +758,49 @@ describe('toast-int-3 (a duration set after connecting)', () => {
     expect(el.isConnected).toBe(false);
   });
 });
+
+describe('toast-qa fixes (run 1)', () => {
+  it('toast-qa-5: Infinity, NaN, and a duration beyond what setTimeout supports never fire at once', async () => {
+    const run = async (duration: number) => {
+      const el = await mount();
+      el.duration = duration;
+      await el.updateComplete;
+      return el;
+    };
+    expect((await run(Number.POSITIVE_INFINITY)).effectiveDuration).toBe(0);
+    expect((await run(2 ** 31)).effectiveDuration).toBe(0);
+    expect((await run(2 ** 31 - 1)).effectiveDuration).toBe(2 ** 31 - 1);
+    expect((await run(Number.NaN)).effectiveDuration).toBe(TOAST_DURATION);
+    const stays = await run(2 ** 31);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(stays.isConnected).toBe(true);
+  });
+  it('toast-qa-9: dismiss-label and the toaster label name the close button and the region for the page\'s language', async () => {
+    const el = await mount({ 'dismiss-label': 'Fermer' });
+    expect(close(el)!.getAttribute('aria-label')).toBe('Fermer');
+    el.dismissLabel = '  ';
+    await el.updateComplete;
+    expect(close(el)!.getAttribute('aria-label')).toBe('Dismiss');
+    const toaster = document.createElement('ds-toaster') as DsToaster;
+    toaster.setAttribute('label', 'Notifications du site');
+    document.body.appendChild(toaster);
+    await toaster.updateComplete;
+    expect(q(toaster, '.region')!.getAttribute('aria-label')).toBe('Notifications du site');
+  });
+  it('toast-qa-1: while a modal dialog is open, toast() uses a toaster inside it; otherwise the page\'s', async () => {
+    const dialog = document.createElement('dialog');
+    document.body.appendChild(dialog);
+    const matches = vi.spyOn(dialog, 'matches').mockImplementation((s: string) => s === ':modal' || HTMLElement.prototype.matches.call(dialog, s));
+    dialog.setAttribute('open', '');
+    const inside = toast({ title: 'In the dialog', duration: 0 });
+    expect(inside.element.closest('dialog')).toBe(dialog);
+    expect(dialog.querySelectorAll('ds-toaster')).toHaveLength(1);
+    const again = toast({ title: 'Again', duration: 0 });
+    expect(dialog.querySelectorAll('ds-toaster')).toHaveLength(1);
+    expect(again.element.parentElement).toBe(inside.element.parentElement);
+    matches.mockRestore();
+    dialog.removeAttribute('open');
+    const outside = toast({ title: 'On the page', duration: 0 });
+    expect(outside.element.closest('dialog')).toBeNull();
+  });
+});

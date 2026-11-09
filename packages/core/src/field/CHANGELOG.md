@@ -1,3 +1,29 @@
+## 2026-11-09 · v0.3.5 · The group role and the hidden required are in the spec, the criteria and a test (field-qa-40, -41)
+
+<!-- {"id":"field-log-25","date":"2026-11-09","version":"0.3.5","type":"spec","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"246:1628","stories":["Group"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"field-qa-41: the spec states the group role the block says (a radio set is a radiogroup with aria-required; a checkbox set stays a group whose legend carries a visually hidden required), the docs have a paragraph on it, and criterion field-a11y-16 covers it"},{"kind":"rule","status":"unreviewed","summary":"field-qa-40: a test pins the hidden text's declarations (position absolute, 0 by 0, clipped, no width, padding, border or background)"}],"open":["field-qa-42: the hidden word is English only, with no way to localise it; asked of Cowork"]} -->
+
+**What changed.** The a11y role line, a docs paragraph, criterion field-a11y-16 (58 criteria) and a CSS test. No component code changed.
+
+**Why.** QA run 9 found the spec had not caught up with the block and the new behaviour had no test on its CSS.
+
+**Look at.** Nothing visual.
+
+**QA.** Not re-run.
+
+## 2026-11-09 · v0.3.4 · Ninth component-qa run: a required checkbox group reads "Label required" once, verdict pass-with-improvements
+
+<!-- {"id": "field-log-24", "date": "2026-11-09", "version": "0.3.4", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "stories": ["Group", "Over Limit, Message Hidden"], "answers": [{"entry": "field-log-23", "answer": "the legend of a required checkbox group is named 'Label required' once in Chromium's full accessibility tree (asterisk stays aria-hidden, nothing repeated by an ancestor, also in Error, toggled at runtime, in a nested form, in RTL), the radio group is unchanged, the hidden node adds nothing to layout at 320 px, 200 % and 400 % zoom, text-only zoom and text spacing, axe 0 on 60 story-modes and 32 constructed states in both modes; three minor improvements (field-qa-40, -41, -42)"}, {"entry": "field-log-22", "answer": "field-qa-37 and field-qa-39 confirmed resolved in real Chromium (the probe has a name; the fieldset role and the legend follow radios added or removed)"}], "decisions": [{"kind": "tradeoff", "status": "unreviewed", "summary": "Chromium only; neither the root `bun run test` nor `bun run build` nor a Storybook rebuild was run (instructed): the existing storybook-static (index.json 10:20, newer than ds-field.ts 10:05) was served on QA's own port 6108 and the server stopped afterwards; typecheck 14/14 forced, Field alone 121/121 and Field with Checkbox, Radio and Switch 335/335 were run on their own"}, {"kind": "rule", "status": "unreviewed", "summary": "the request's premise that Field's CSS tests constrain the declarations of .visually-hidden is not what field.test.ts does (the new test is DOM only), so the declarations were measured in the browser and recorded as field-qa-40; selection and copy were measured too: in Chromium ' required' is not copied and shows no highlight"}], "open": ["field-qa-40 (improvement): an AC and a CSS test for the legend's ' required', the checks folded into the Field battery, a Group scenario in field.sr.json", "field-qa-41 (improvement, drift): the spec, field.ac.md and field.mdx still do not state the group role, name or ' required'; the designer checks the 08 block's a11y part; field-qa-33 stays open", "field-qa-42 (improvement): ' required' is hard-coded English, no way to localise it", "VoiceOver, NVDA, Safari and Firefox have not heard 'Notify me about required' (the run is parked, ruling A4)", "the live site for this change once it is pushed and deployed", "field-qa-34, -35, -36, -38 as recorded"]} -->
+
+**What changed.** QA artefacts only: `field.qa.md` has a new run entry on top (earlier runs kept below it), three new findings (field-qa-40 to -42), field-qa-32 marked resolved for checkbox sets and field-qa-37 and -39 confirmed; new logs, captures and scripts in `artifacts/` (`run9-main.txt`, `run9-selection.txt`, `run9-*.txt` re-runs, `axe-run9-states.txt`, `axe-all-run9.txt`, `visual-run9-*.png`, scripts `run9.mjs`, `run9-select.mjs`, `axe-run9.mjs`, `shots-run9.mjs`) and the nine matrix captures regenerated in place. No component, story, test, spec or token was touched.
+
+**Why.** field-log-23 added a visually hidden " required" to the legend of a required checkbox group (Cowork's ruling on field-qa-33), in the same commit as the Checkbox and Radio gap changes; a QA run after the change is required.
+
+**Look at.** `artifacts/run9-main.txt` (62 checks, real keys, full tree from the page root), `artifacts/run9-selection.txt`, `artifacts/visual-run9-group-focus-light.png` and `-dark.png`, `artifacts/visual-run9-group-required-rtl.png`.
+
+**QA.** Pass with improvements: typecheck 14/14, Field tests 121/121 (with Checkbox, Radio and Switch 335/335), Field battery 61/61, Checkbox 80/80, Radio 81/81, Select 60/60, story runtime 187/0, the tree sweep 28/28, run9 62/62, axe 0 on 60 story-modes and 32 constructed states. Layer 4 not run (parked, ruling A4); layer 5 not run (not deployed). Single mode and the radio group did not regress.
+
+---
+
 ## 2026-11-09 · v0.3.4 · A required checkbox group says required in its legend
 
 <!-- {"id":"field-log-23","date":"2026-11-09","version":"0.3.4","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"246:1628","stories":["Group"],"decisions":[{"kind":"rule","status":"accepted","summary":"a required checkbox group's legend gets a visually hidden \" required\" after the visible asterisk, because aria-required is not allowed on a plain group; a radio group carries aria-required instead (the block says so)"}],"open":["QA has not been re-run"]} -->

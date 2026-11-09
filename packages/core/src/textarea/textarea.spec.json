@@ -10,9 +10,9 @@
     "node": "303:2284",
     "frame": "316:2348",
     "version": "0.1.0",
-    "readAt": "2026-10-28T23:13:43Z"
+    "readAt": "2026-11-09T15:45:43Z"
   },
-  "specVersion": "0.2.0",
+  "specVersion": "0.3.0",
   "status": "in-review",
   "description": "Multi-line text input: a native <textarea> with a vertical resize grip and a state matrix bound to component tokens. Label, helper text, error message, required marker and character counter belong to ds-field.",
   "props": [
@@ -787,7 +787,9 @@
     "height at rest = rows x line-height + vertical padding; it does not auto-grow",
     "value text uses textarea/foreground/placeholder while empty, then textarea/foreground/value; the Default border moves to textarea/border/filled once there is a value",
     "disabled keeps keyboard focus (R8), blocks typing and shows foreground/disabled on a muted fill with a foreground/disabled border",
-    "error is set by ds-field via invalid; over ds-field's counter limit is an error with a message, never colour alone (1.4.1)"
+    "error is set by ds-field via invalid; over ds-field's counter limit is an error with a message, never colour alone (1.4.1)",
+    "focus() and a label click keep the caret where it was (input-qa-21, shared with Input)",
+    "maxlength is read like the browser: '5abc' is 5, '3.7' is 3 (input-qa-22, shared with Input)"
   ],
   "content": {
     "note": "Placeholder shows an example or the expected shape, never the label or an instruction. Limits and guidance go in ds-field's helper text, and the counter states the limit."

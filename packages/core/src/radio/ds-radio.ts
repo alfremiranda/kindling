@@ -21,10 +21,29 @@ export function radioMissingMessage(): string {
 /** Every connected radio. A native radio group does not span shadow roots, so the set is worked out here (see `members`). */
 const registry = new Set<DsRadio>();
 
-/** When Shift+Tab last went down: a radio set entered backwards with none checked lands on its last radio, as a native set does. */
-let shiftTabAt = -Infinity;
+/**
+ * True from a Shift+Tab keydown until the next task: the browser is about to move focus backwards, so an unchecked set that has not
+ * been visited presents its LAST usable radio as its one tab stop, as a native set does. Every radio re-renders on any Tab keydown
+ * (a microtask, which runs before the browser acts on the key), so the stop also reflects what is visible right now.
+ */
+let backward = false;
+let backwardTimer: ReturnType<typeof setTimeout> | undefined;
 if (typeof document !== 'undefined') {
-  document.addEventListener('keydown', (event) => { shiftTabAt = event.key === 'Tab' && event.shiftKey ? performance.now() : -Infinity; }, true);
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Tab') return;
+      backward = event.shiftKey;
+      for (const radio of registry) radio.requestUpdate();
+      clearTimeout(backwardTimer);
+      backwardTimer = setTimeout(() => {
+        if (!backward) return;
+        backward = false;
+        for (const radio of registry) radio.requestUpdate();
+      }, 0);
+    },
+    true,
+  );
 }
 
 const inDocumentOrder = (a: Node, b: Node): number => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
@@ -100,6 +119,10 @@ export class DsRadio extends LitElement {
       inline-size: fit-content;
       max-inline-size: 100%;
       min-width: 0;
+    }
+
+    :host([hidden]) {
+      display: none;
     }
 
     :host([size='sm']) {
@@ -418,25 +441,34 @@ export class DsRadio extends LitElement {
   /** The root this radio was last connected in: once it is removed, `getRootNode()` is the radio itself. */
   private connectedRoot: Node | null = null;
 
-  /** Whether Tab lands here: the checked radio of the set, else the first one that is not disabled (Shift+Tab then moves on to the last, onFocusIn). */
+  /** When focus last entered this radio, for the set's remembered tab stop (a native set returns to the last visited radio). */
+  private lastFocusedAt = 0;
+
+  /** Enabled and rendered: a radio that is disabled or hidden (display:none, visibility:hidden, a hidden parent) cannot take focus. */
+  private get usable(): boolean {
+    if (this.disabled) return false;
+    return typeof this.checkVisibility === 'function' ? this.checkVisibility({ visibilityProperty: true } as CheckVisibilityOptions) : true;
+  }
+
+  /**
+   * Whether Tab lands here. One radio of the set is the stop: the checked one; else the one focus last visited; else the first
+   * usable radio (the last, while Shift+Tab is going down). Walking back out of the set then takes one Shift+Tab, as natively.
+   */
   private get tabbable(): boolean {
     const set = this.members;
     const checked = set.find((r) => r.checked);
     if (checked) return checked === this;
-    return set.find((r) => !r.disabled) === this;
+    const usable = set.filter((r) => r.usable);
+    if (usable.length === 0) return false;
+    const visited = usable.reduce<DsRadio | undefined>((best, r) => (r.lastFocusedAt > (best?.lastFocusedAt ?? 0) ? r : best), undefined);
+    return (visited ?? (backward ? usable[usable.length - 1]! : usable[0]!)) === this;
   }
 
-  /** Entering the set backwards (Shift+Tab from after it) with none checked lands on the last enabled radio, not the first. */
-  private onFocusIn = (event: FocusEvent): void => {
-    if (performance.now() - shiftTabAt > 200) return;
-    const from = event.relatedTarget;
-    if (!(from instanceof Node)) return;
-    const set = this.members;
-    if (set.some((r) => r.checked || r === from || r.contains(from))) return;
-    const enabled = set.filter((r) => !r.disabled);
-    if (enabled.length < 2 || enabled[0] !== this) return;
-    if (!(this.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-    enabled[enabled.length - 1]!.focus();
+  /** Remembers the visit, and renders the set again so the radio focus is on is its one tab stop. */
+  private onFocusIn = (): void => {
+    this.lastFocusedAt = performance.now();
+    this.requestUpdate();
+    this.refreshSets();
   };
 
   override connectedCallback(): void {

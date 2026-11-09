@@ -1,3 +1,31 @@
+## 2026-11-09 · v0.4.5 · The press on the box scrolls to the caret and leaves shift+click alone (input-qa-26, -27)
+
+<!-- {"id":"input-log-17","date":"2026-11-09","version":"0.4.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"294:1822","stories":["Playground"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"input-qa-26: after placing the caret at the end the box scrolls to it (scrollLeft = scrollWidth), so a value wider than the box shows its end; a battery case presses the padding of a wide value"},{"kind":"rule","status":"unreviewed","summary":"input-qa-27: a shift+click is left to the browser (it extends a selection natively and had regressed); double-click, triple-click and press-and-drag from the padding still do not select as native does, because the press is taken over, which is the designer's call"}],"open":["input-qa-27 (the rest of the gestures) and -28 (middle button) are the designer's calls; -24 and -25 stay as ruled"]} -->
+
+**What changed.** The box scrolls to the caret after a press on its padding, and shift+click is left to the browser.
+
+**Why.** QA run 8.
+
+**Look at.** Click the padding of a long value.
+
+**QA.** Not re-run for these two small fixes.
+
+## 2026-11-09 · v0.4.4 · Eighth component-qa run (trigger change): pass-with-improvements, input-qa-23 resolved
+
+<!-- {"id":"input-log-16","date":"2026-11-09","version":"0.4.4","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"294:1822","stories":["Playground","Filled"],"answers":[{"entry":"input-log-15","answer":"input-qa-23 is resolved as ruled: a press on the box outside the input (left and right padding, top and bottom edge, corners, the leading icon, the F28 extender at 800 px) focuses the input with the caret at the end and selects nothing, in Chromium 153 with mouse, touch and pen events, compared with a native input in the same page; the new battery check fails without the handler"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no blocker or major; three new minor improvements (input-qa-26: on a long value a press on the padding puts the caret at the end without scrolling to it, a defect against the ruling that no AC covers), input-qa-27: double-click, triple-click, drag and shift+click that start in the padding collapse to a caret at the end, shift+click regressed from native-like; input-qa-28: a middle-button press still selects all)"},{"kind":"tradeoff","status":"unreviewed","summary":"left padding presses end at the end where a native input's go to the start, and the right padding in RTL likewise; I recorded these as the ruling, not as findings"},{"kind":"tradeoff","status":"unreviewed","summary":"the pre-change comparison was made by switching the handler off in the loaded page with a capture listener, not by rebuilding Storybook; live VoiceOver not run (parked, ruling A4), live site not run (nothing pushed); the root test, root build, a Storybook rebuild and a package build were not run, as instructed"}],"open":["input-qa-26: a press on the padding of a long value places the caret at the end but leaves the text scrolled to the start, so the caret is off screen (fix: scrollLeft = scrollWidth after setSelectionRange)","input-qa-27: drag-select, double and triple click and shift+click that start in the padding do not select as native (the designer decides if wanted for launch)","input-qa-28: a middle-button press on the padding still selects all","input-qa-24 and -25 stay as ruled (leave)","input-qa-7: no input.sr.json (parked, ruling A4)","input-qa-14: accepted by ruling C9","input-qa-15: spec figma.readAt provenance needs a Figma session","input-qa-16: the AC says hover, the transition covers every border change"]} -->
+
+**What changed.** Nothing in the component. `input.qa.md` has a new run on top (the earlier ones are kept below it); input-qa-23 is resolved and input-qa-26, -27 and -28 are new. Artefacts added: `browser-battery-input-run8.txt` (57/57), `story-runtime-run8.txt` (187 entries, 0 failures), `press-on-box-vs-native-run8.txt` (every path against a native input, plus the handler-off comparison), `ax-tree-all-stories-run8.json` (28 of 28), five focus and caret PNGs; the nine matrix PNGs were re-captured.
+
+**Why.** Every change is checked by an agent that did not write it (08 Q14); this one follows input-log-15.
+
+**Look at.** `artifacts/press-on-box-vs-native-run8.txt` (the p2 and p3 sections for the gestures that differ) and `artifacts/visual-caret-end-not-scrolled-run8.png` (the focused box showing the start of a long value with the caret at its end, off screen).
+
+**Decisions I made.** See the `decisions` array. All unreviewed.
+
+**Open.** The eight in the `open` array. None blocks; input-qa-26 is a small code fix, input-qa-27 is the designer's call.
+
+---
+
 ## 2026-11-09 · v0.4.4 · A press on the box puts the caret at the end (input-qa-23)
 
 <!-- {"id":"input-log-15","date":"2026-11-09","version":"0.4.4","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"294:1822","stories":["Playground"],"decisions":[{"kind":"rule","status":"accepted","summary":"input-qa-23, ruled: a press on the box outside the native input (its padding, its edge, the leading icon) focuses the input with the caret at the end and never selects all: the mousedown is taken over so the browser's delegatesFocus does not focus the input as if by Tab; input-qa-24 and -25 are left"}],"open":["input-qa-24 and -25 stay as ruled (leave)"]} -->

@@ -4,7 +4,7 @@ spec: field.spec.json
 specVersion: 0.3.0
 generated: "2026-10-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 57, testable: 47, manual: 10 }
+counts: { total: 58, testable: 48, manual: 10 }
 criteria:
   - { id: field-bld-1, section: building, title: "label, marker, helper, error and icon colours come from tokens", given: "state ∈ {default, error}, mode ∈ {light, dark}, `required` is true", when: "the field is rendered", then: "the label text resolves to `field/label/foreground`, the asterisk to `field/required/foreground`, the message text to `field/helper/foreground` (default) or `field/error/foreground` (error) and the alert-circle icon to `field/error/icon`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: field-bld-2, section: building, title: "spacing and icon size come from tokens", given: "any size, the error state", when: "the field is rendered", then: "the label row and the message row are `spacing/stack/xs` apart, the label and its asterisk and the icon and the message text are `spacing/inline/xs` apart, and the icon is `size/icon/sm`", source: "tokens · 05 F3", testable: true, stories: ["Medium", "Error"] }
@@ -63,6 +63,7 @@ criteria:
   - { id: field-int-21, section: interaction, title: "a group is found by itself", given: "a field that holds more than one control, or a radio set, and no `for`", when: "it is rendered", then: "it is in group mode without the `group` attribute; one control is not a group; a radio set is, and its radios that have no `name` get one shared name; removing a control puts the field back to single mode and everything the field set on the options is put back", source: "props[group]", testable: true, stories: ["Group"], wcag: ["1.3.1"] }
   - { id: field-int-22, section: interaction, title: "invalid and required in a group", given: "a group with `invalid`, or `required` with no option checked", when: "the form sets `invalid`, or a submit fails", then: "invalid marks every option and shows the message with its icon; `required` is at least one: while none is checked the first checkbox carries a custom error, the form blocks and the browser popup does not show, the group goes into Error with \"Choose at least one\", and checking any option clears it", source: "behavior[8] · stateModel.precedence", testable: true, stories: ["Group"], wcag: ["3.3.1", "3.3.3"] }
   - { id: field-rsp-2, section: responsive, title: "the live region never widens the page", given: "`counter` is set at a 320 px viewport and the field is not at the left edge", when: "an announcement is made", then: "the page does not scroll sideways: the live region is bounded to the field", source: "behavior[counter] · field-qa-19 · SC 1.4.10", testable: true, stories: ["With Counter"], wcag: ["1.4.10"] }
+  - { id: field-a11y-16, section: accessibility, title: "a required checkbox group says required in words", given: "a field in group mode with checkbox options and `required`, and one with radio options", when: "the accessibility tree is read", then: "the checkbox group's legend reads its label and then \" required\" once (the visible asterisk stays hidden from assistive technology), because `aria-required` is not allowed on a group; the radio group is a `radiogroup` with `aria-required` and no extra text; the hidden text takes no room: it is 0 by 0, clipped and absolute, with no width, padding, border or background of its own", source: "a11y.role · field-qa-33", testable: true, stories: ["Group"], wcag: ["1.3.1", "3.3.2"] }
 ---
 
 ### field-bld-1 — label, marker, helper, error and icon colours come from tokens
@@ -539,3 +540,12 @@ Then the page does not scroll sideways: the live region is bounded to the field
 - testable: true
 - stories: [With Counter]
 - wcag: 1.4.10
+
+### field-a11y-16 — a required checkbox group says required in words
+Given a field in group mode with checkbox options and `required`, and one with radio options
+When the accessibility tree is read
+Then the checkbox group's legend reads its label and then " required" once (the visible asterisk stays hidden from assistive technology), because `aria-required` is not allowed on a group; the radio group is a `radiogroup` with `aria-required` and no extra text; the hidden text takes no room: it is 0 by 0, clipped and absolute, with no width, padding, border or background of its own
+- source: a11y.role · field-qa-33
+- testable: true
+- stories: [Group]
+- wcag: 1.3.1, 3.3.2

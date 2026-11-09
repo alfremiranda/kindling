@@ -1,11 +1,11 @@
 ---
 component: input
 specVersion: 0.3.0
-run: "2026-11-06T15:40:00Z"
+run: "2026-11-09T15:45:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 155/155
+  tests: 157/157
   axe: 0
   contrast: pass
   tokens: pass
@@ -64,6 +64,16 @@ artifacts:
   - artifacts/focus-paths-run7.txt
   - artifacts/focus-click-paths-run7.txt
   - artifacts/ax-tree-all-stories-run7.json
+  - artifacts/browser-battery-input-run8.txt
+  - artifacts/story-runtime-run8.txt
+  - artifacts/press-on-box-vs-native-run8.txt
+  - artifacts/ax-tree-all-stories-run8.json
+  - artifacts/visual-press-padding-focus-light-run8.png
+  - artifacts/visual-press-padding-focus-dark-run8.png
+  - artifacts/visual-press-padding-focus-forced-colors-run8.png
+  - artifacts/visual-press-padding-focus-forced-colors-dark-run8.png
+  - artifacts/visual-caret-end-not-scrolled-run8.png
+  - artifacts/visual-caret-end-scrolled-fresh-run8.png
 findings:
   - id: input-qa-1
     type: bug
@@ -264,10 +274,10 @@ findings:
     category: ux
     source: "judgement · native parity (click placement) · same root cause as input-qa-21 · ds-input.ts handleRootClick, delegatesFocus"
     where: { story: In A Field, file: "packages/core/src/input/ds-input.ts" }
-    observed: "A click on the box outside the native input's own rectangle (the left padding, the top and bottom edge, which is also where the F28 touch extender sits) selects all the text. Chromium 153, ds-input holding 'hello', fresh page per click (artifacts/focus-click-paths-run7.txt): click 1 px and 6 px inside the box's left edge, and 1 px inside its top and bottom edge, each give selection [0,5] and focus on the inner input; the same click on a native input with a 17 px left padding gives [0,0]. Clicks inside the native rectangle are right (start [0,0], end [5,5]). The result is identical with the focus() override removed, so this path was not changed by input-log-13: the click lands on the shadow host's root div, Chromium delegates focus and selects all, and handleRootClick then calls control.focus() on an input that already has focus. Reach: a person clicking just left of the text, or just above or below it, puts the whole value under the selection and the next keystroke replaces it; the label click path (input-qa-21) is fixed, this one is not."
-    expected: "A click in the box behaves as a click in a native input's own padding: the caret goes to the nearest position and the text is not selected (native parity as in input-qa-21, ruling 'match native')."
+    observed: "A click on the box outside the native input's own rectangle (the left padding, the top and bottom edge, which is also where the F28 touch extender sits) selects all the text. Chromium 153, ds-input holding 'hello', fresh page per click (artifacts/focus-click-paths-run7.txt): click 1 px and 6 px inside the box's left edge, and 1 px inside its top and bottom edge, each give selection [0,5] and focus on the inner input; the same click on a native input with a 17 px left padding gives [0,0]. Clicks inside the native rectangle are right (start [0,0], end [5,5]). The result is identical with the focus() override removed, so this path was not changed by input-log-13: the click lands on the shadow host's root div, Chromium delegates focus and selects all, and handleRootClick then calls control.focus() on an input that already has focus. Reach: a person clicking just left of the text, or just above or below it, puts the whole value under the selection and the next keystroke replaces it; the label click path (input-qa-21) is fixed, this one is not. Run 8, 7b37fae: RESOLVED as ruled (Cowork 2026-11-09: caret at the end, never select-all). Chromium 153 with real mouse, touch and pen events (artifacts/press-on-box-vs-native-run8.txt): a press on the left padding (2, 8 px), the right padding, the top and bottom edge, the corners, the leading icon and the gap beside it, and the F28 extender at 800 px (sm, md; 44 px tall) focus the inner input with the caret at the end ([11,11] for 'hello world') and no text selected; typing then appends. Email and number, where setSelectionRange throws, also end up with the caret at the end (typing '1' gives ana@company.com1 and 123451) and date, time, datetime-local, month and week behave as a native one (first segment). The clear button is untouched (clears, ds-clear, ds-input, ds-change, focus returns to the input). Disabled stays focusable with the caret at the end and typing changes nothing (R8); read-only likewise; empty value gives [0,0] and typing works. Inside a ds-field the label click keeps the caret ([2,2], unchanged) and the form Enter submit is unchanged (ds-change, then submit with the button as submitter). Focus ring: the 3 px ring and focus border appear after a press in light, dark and forced colours (the ring is not cut). Hit areas hold at 200 % and 400 % browser zoom (640 and 320 px wide, extender present) and at 200 % and 400 % text zoom. The new battery check passes (57/57) and fails without the handler: with the handler switched off in the loaded page the same press gives [0,19], not [5,5]. Three differences from native remain, see input-qa-26, -27 and -28; the left-padding press ends at the end where a native input's goes to the start, which is the ruling."
+    expected: "A click in the box behaves as a click in a native input's own padding: the caret goes to the nearest position and the text is not selected (native parity as in input-qa-21, ruling 'match native'). Ruling 2026-11-09 (Cowork): fix for launch, the caret goes to the end, never select-all."
     repro: "Storybook › Atoms/Input › Filled, click 4 px inside the left border of the box (or the very top edge); every character of the value is highlighted. Native input in the same page: caret at the start."
-    fix: "Handle mousedown on .root (target not the input or the clear button): preventDefault, focus the native input and put the caret where the pointer is (or at the end for the extender), or give the native input the box's padding so its own rectangle covers the box. Designer's call whether this is wanted for launch."
+    fix: "Handle mousedown on .root (target not the input or the clear button): preventDefault, focus the native input and put the caret where the pointer is (or at the end for the extender), or give the native input the box's padding so its own rectangle covers the box. Designer's call whether this is wanted for launch. Run 8: resolved, see observed."
   - id: input-qa-24
     type: improvement
     category: ux
@@ -284,11 +294,98 @@ findings:
     observed: "focus() called in the same task as the element is connected, before its first render, does nothing: Chromium 153, document.createElement('ds-input'), append, focus(): document.activeElement is not the element, and it is still not focused after updateComplete (a native input created the same way is focused at once). The override falls back to super.focus() when the native input does not exist yet, and there is nothing to delegate to. Identical before the override (artifacts/focus-paths-run7.txt, last two lines), so this is not a regression; the autofocus attribute works (the input is focused after render). Reach: a consumer that calls focus() from a layout effect or straight after appending."
     expected: "focus() right after insertion focuses the input, as a native input does, or the limit is documented."
     fix: "When the native input is missing, wait for the first update and then focus it (void this.updateComplete.then(() => this.control?.focus(options))), or note in input.mdx that focus() needs the first render."
+  - id: input-qa-26
+    type: improvement
+    severity: minor
+    category: ux
+    source: "judgement · native parity (caret scrolled into view) · input-qa-23 ruling · ds-input.ts handleRootMouseDown"
+    where: { story: Playground, mode: light, device: desktop, file: "packages/core/src/input/ds-input.ts" }
+    observed: "With a value wider than the box, a press on the padding moves the caret to the end but does not scroll the text to show it. Chromium 153, real keys and mouse (artifacts/press-on-box-vs-native-run8.txt, p9 and p10): focus the input, press Home, Tab away, then press the left padding: selectionStart 115 (the end), scrollLeft 0 (scrollWidth 897, clientWidth 242), so the box shows the start of the text with the focus ring and no caret; typing then scrolls (scrollLeft 675 after 'ZZ'). The same press on a never-focused input does scroll (655), because the browser reveals the caret when it focuses it; it is the setSelectionRange(end, end) on an input that has a caret already that Chromium does not scroll to. Screenshot artifacts/visual-caret-end-not-scrolled-run8.png against artifacts/visual-caret-end-scrolled-fresh-run8.png."
+    expected: "The caret placed at the end is visible (a native input scrolls to the caret it places); ruling 2026-11-09: 'places the caret at the end'. No AC covers where a press on the box puts the caret (input-int-* has none); it is typed improvement for that reason, though it is a defect against the ruling. Suggested AC: input-int-23, a press on the box outside the input focuses it with the caret at the end, visible."
+    repro: "Storybook > Atoms/Input > Playground, value longer than the box; click in the text, press Home, Tab out, click the left edge of the box."
+    fix: "After setSelectionRange(end, end) set input.scrollLeft = input.scrollWidth (a text field only; the catch branch stays). Add the case to the battery: long value, Home, blur, press padding, assert scrollLeft + clientWidth >= scrollWidth."
+  - id: input-qa-27
+    type: improvement
+    severity: minor
+    category: ux
+    source: "judgement · native parity (selection gestures that start in the padding) · ds-input.ts handleRootMouseDown preventDefault"
+    where: { story: Filled, file: "packages/core/src/input/ds-input.ts" }
+    observed: "Because the mousedown is cancelled, every gesture that starts on the box outside the input collapses to a caret at the end (artifacts/press-on-box-vs-native-run8.txt, p2 and p3, native input beside it in the same page). Double-click on the left padding: native selects the first word [0,5], ds-input [19,19]; triple-click: native [0,19], ds-input [19,19]; press in the left padding and drag across the text: native [0,10] and [0,19], ds-input [19,19], no selection; the same from the top edge; shift+click on the padding with a caret at 3: native [0,3] (left) and [3,19] (right), ds-input [19,19]. Before the change (handler switched off in the loaded page) none of these was native either (double-click and drag gave select-all [0,19], triple-click [0,0]) except shift+click, which gave [0,3] and is now a regression. A drag that starts inside the text and ends in the padding works as native, and so do double and triple clicks inside the text."
+    expected: "A press-and-drag, a double or triple click and a shift+click that start in the padding select as they do in a native input, or the AC says the padding only places the caret (the ruling named the single click)."
+    fix: "Leave as is if the single click is all that is wanted. To keep the rest: only cancel the mousedown when event.detail is 1 and shift is not held, and for a drag track pointermove until pointerup and call setSelectionRange(end, index nearest the pointer) on the input, or hand the drag to the browser after focusing. Designer's call; none of this is a regression against the select-all it replaced except shift+click."
+  - id: input-qa-28
+    type: improvement
+    severity: minor
+    category: ux
+    source: "judgement · native parity (non-primary press) · ds-input.ts handleRootMouseDown (event.button !== 0 returns)"
+    where: { file: "packages/core/src/input/ds-input.ts" }
+    observed: "A middle-button press on the box's left padding still selects all the text (Chromium 153: [0,19] and the selection is visible), the delegated-focus behaviour the ruling removes for the primary button; a native input's gives [0,0] and no selection. The right button gives [0,0] on ds-input and the word under the pointer on the native one (macOS), which is harmless. Reach: middle-click on the box edge of a filled input (autoscroll on Windows, paste of the primary selection on Linux)."
+    expected: "No press on the box selects all the text (ruling 2026-11-09: never select-all)."
+    fix: "Handle button 1 as well (focus the input, caret at the end) or accept it; the unit test 'another mouse button is left alone' would need to change for button 1."
 ---
 
 # Input — QA report
 
-## This run — component-qa, 2026-11-06, trigger change, uncommitted tree on fc4d876 (input-log-13)
+## This run — component-qa, 2026-11-09, trigger change, committed tree 7b37fae (input-log-15)
+
+Eighth run, after Cowork's ruling on input-qa-23 ("fix for launch": a press on the box outside the native input puts the caret at the end, never select-all; input-qa-24 and -25 "leave"). Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against `storybook-static` (built after `ds-input.ts` was last saved; I confirmed the bundle contains the new mousedown handler) served on a port of my own (6109) and stopped at the end. I did not run the root `bun run test` or `bun run build`, did not rebuild Storybook, and ran no package build (so no `dist` was touched). No speech, no VoiceOver, no macOS setting touched.
+
+**Verdict: pass-with-improvements.** input-qa-23 is **resolved** as ruled, on every path asked for. Three new minor improvements, all at the edges of the new handler: input-qa-26 (a defect against the ruling, typed improvement because no AC covers press placement: a press on the padding of a long value puts the caret at the end but does not scroll to it, so the box shows the start with no caret), input-qa-27 (double-click, triple-click, drag-select and shift+click that start in the padding collapse to a caret at the end; shift+click was native-like before and regressed), input-qa-28 (middle-button press still selects all). input-qa-24 and -25 stay open as ruled "leave". Open and unchanged: input-qa-7 (no `input.sr.json`, ruling A4), input-qa-14 (accepted, ruling C9), input-qa-15 (spec `figma.readAt` provenance; no Figma tools), input-qa-16.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: typecheck 14/14 forced; input.test.ts 157/157 (input, field and textarea files 369/369); build not run (instructed); spec, AC, qa front matter and mini-log entries validated (below) |
+| 2 Accessibility tree and behaviour (Chromium) | pass: battery 57/57 (the 14 earlier areas and the new press check), story runtime 187 entries 0 failures, tree sweep 28/28, axe 0 (in the battery); one new bug (input-qa-26) |
+| 3 Visual matrix, zoom and reflow | pass (looked at the PNGs; nothing changed visually) |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (parked: ruling A4); no `input.sr.json` (input-qa-7) |
+| 5 Live site smoke | not run (nothing pushed) |
+
+### 1 Static
+
+- `bun run typecheck -- --force` 14/14. `input.test.ts` 157/157 (the two new tests: a press on the box is cancelled, focuses the input with the caret at the end; a press on the input, the clear button or with button 2 is left alone). Diff read: `handleRootMouseDown` on `.root` returns for a non-primary button, a missing input, the clear button and the input itself; otherwise `preventDefault()`, `input.focus()`, `setSelectionRange(end, end)` in a try that swallows the throw for email and number. `handleRootClick` stays and now focuses an already focused input (no-op). `input.spec.json` `figma.readAt` moved to 2026-11-09T15:04:22Z (spec 0.3.0); no Figma tools here, so input-qa-15 stays open.
+- Not run, as instructed: root `bun run test`, root `bun run build`, a Storybook rebuild.
+
+### 2 Behaviour: the press, against a native input in the same page
+
+Every row is in `artifacts/press-on-box-vs-native-run8.txt` (ds-input and a native input with 12 px side padding, same value, fresh page per press, real `page.mouse`). ds-input holds 'hello world' (11) unless stated; the native one is the reference.
+
+- **Single press, left padding (2, 8, 11 px), top edge, corners:** ds-input caret [11,11], focused, nothing selected; native [0,0]. This is the ruling (end), and the one place a native input differs by design. **Right padding, bottom edge, inside the input past the text:** [11,11] on both. **Inside the input on the text:** the browser's own (unchanged; the handler returns for `target === input`).
+- **Leading icon, and the gap between icon and input:** [11,11], focused. **F28 extender at 800 px** (sm: 6 px above and below the border box; md: 2 px; lg none, as the CSS says): [11,11], focused; outside it nothing; at 1400 px no extender, a press 3 px above the box does nothing. **Clear button:** clears, `ds-clear`, `ds-input`, `ds-change` in that order, focus on the input, caret [0,0].
+- **Touch and pen:** `touchscreen.tap` on the left padding gives [15,15] on 'hello world foo' (end); a tap on the extender is retargeted by Chromium's touch adjustment to the input and puts the caret where tapped ([11,11] at x=100), which is what a native input's tap does; a tap 4 px from the right edge snaps to the clear x and clears the value (touch adjustment, not the handler; the clear is 5 px away). Event order for a tap is pointerdown, touchstart, pointerup, touchend, mousedown, focusin, mouseup, click, identical to native. Pen press (`pointerType: pen`): [15,15], focused. Nothing is thrown.
+- **Already focused with selection [2,7]:** a press on the left or right padding collapses to [19,19] (native: left [0,0], right [19,19]); a press inside the text is native.
+- **Types** (ds-input against native, press on the left padding then type one key, `p7`): text, tel, url, search, password: caret at the end where native is at the start; email and number: `setSelectionRange` throws InvalidStateError (caught, no console error), the caret is at the end anyway ('ana@company.com1', '123451'; native '1ana@company.com', '112345'); date, time, datetime-local, month, week: identical to native (first segment, '2026-11-01'). The `type` prop only lists text, email, tel, url, search, password and number; the date-like ones were set through the attribute.
+- **Disabled** (aria-disabled, R8): the press focuses the inner input, caret at the end, typing changes nothing; a native disabled input is not focusable (by design, R8). **Read-only:** focused, caret at the end, typing changes nothing. **Empty value:** caret [0,0], typing 'Q' gives 'Q', as native.
+- **Very long value** (897 px of text in a 242 px input): from a fresh page the press puts the caret at 115 and scrolls to it (scrollLeft 655). After a real focus, Home and Tab away, the press leaves the caret at 115 and scrollLeft 0: the caret is off screen. **input-qa-26.**
+- **RTL** (`dir=rtl`, Latin and Arabic text): a press on the left edge (the logical end) gives the end on both, typing appends; a press on the right edge (the logical start) gives the end on ds-input and [0,0] on native, consistent with the ruling.
+- **IME:** with a composition running ('にほ' set through `Input.imeSetComposition`) a press on the padding does not end it, no `compositionend` is fired early and the composition text is kept, the caret at the end where native leaves it at the start; committing '日本' afterwards fires `compositionupdate` and `compositionend` normally and the value is 'hello日本'. Headless Chromium has no real IME; not tested with a system IME.
+- **Double-click, triple-click, drag, shift+click, middle button:** differ from native, see input-qa-27 and -28, with the pre-change behaviour measured by switching the handler off in the loaded page (a capture listener on `.root` that stops it).
+- **Inside a ds-field:** label click keeps the caret ([2,2], as in run 7; native label click on an unfocused input is [0,0], the run-7 ruling is "keep"), a padding press focuses the inner input, inner `aria-label` is the label, no aria on the host. **Inside a form:** padding press, typing and Enter: `ds-change`, then submit with the button as submitter and `q=hello X&z=x&go=1`; the mousedown itself submits nothing.
+- **Zoom:** 200 % (640 px wide), 400 % (320 px wide) and tablet 800 px: the 44 px extender is present and the left padding, top edge, bottom edge and a press 1.5 px above the border all focus with the caret at the end. Text-only zoom (root font size 200 % and 400 %, desktop width, no extender): left padding at the end; the top and bottom edges land inside the grown native input and place the caret where pressed, as native.
+- **Focus ring, dark mode, forced colours:** after a padding press the root shows the focus border and the 3 px ring, complete and not cut (light rgb(17, 90, 169), dark rgb(179, 212, 255), forced colours white), the caret is visible (`visual-press-padding-focus-*-run8.png`; I looked at light, dark and forced colours). The press does not change the accessibility tree.
+- **Regression areas:** battery 57/57 (keyboard, tab order, clear, Enter and submit order, disabled and read-only, validity, maxlength and minlength, motion, reduced motion, F28 extender, focus() and label click, the new press check, axe on all 14 Input stories in both modes, no console error), story runtime 187 entries 0 failures, tree sweep from the root 28 of 28 (14 stories x light and dark: one focusable named node per control, no ancestor repeats a name or description; `artifacts/ax-tree-all-stories-run8.json`).
+- **Can the new battery check fail?** Yes: with the handler switched off in the page, the same press gives [0,19] (select-all), so the check's `5,5,true` fails. It does not cover input-qa-26 (the fixture's value fits the box).
+
+### 3 Visual matrix, zoom and reflow: pass
+
+`verify-visual.mjs input` 9/9 clear, 0 px horizontal overflow, no running animation under reduced motion. I looked at the light desktop and dark mobile Overview and the 320 px Playground: 33 cells in three sizes of 11, captioned, the clear x on cells with a value, the ring complete, hover stronger than default, error red, disabled dimmed, read-only filled, nothing clipped or overlapping. No pixel changed with this commit. Anti-"AI look" (01 §4): 0 hits.
+
+### 4 Screen reader: not run (parked, ruling A4). 5 Live site: not run (nothing pushed).
+
+## Manual: left for the designer
+
+- **screen-reader**: parked until after launch (ruling A4).
+- **visual-matrix**: nothing changed visually; the accepted matrix (A3) stands.
+- Decide whether input-qa-27 (drag, double-click and shift+click that start in the padding) is wanted for launch; input-qa-26 is a small code fix.
+
+## Not checked
+
+Firefox and Safari (Chromium only; the select-all on delegated focus is Chromium's behaviour); a real touch keyboard and a system IME; a real tap on the F28 extender on a device (emulated touch only); the React wrapper at runtime; text spacing; VoiceOver.
+
+---
+
+## Seventh run — component-qa, 2026-11-06, trigger change, uncommitted tree on fc4d876 (input-log-13)
+
+Kept as recorded.
 
 Seventh run, after `focus()` forwarding (input-qa-21), the browser's reading of `maxlength` and `minlength` (input-qa-22), the spec re-read at 0.3.0 and one new sentence in `input.mdx`. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against `storybook-static` (newer than `ds-input.ts`, and it contains the change: the battery's new checks pass) served on a port of my own (6102), stopped at the end. I did not run the root `bun run test` or the Storybook `test` script and did not rebuild Storybook; the Input unit file ran on its own. No speech, no VoiceOver, no macOS setting touched.
 

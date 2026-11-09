@@ -80,6 +80,10 @@ export class DsSwitch extends LitElement {
       min-width: 0;
     }
 
+    :host([hidden]) {
+      display: none;
+    }
+
     :host([size='sm']) {
       --_track-w: var(--_track-w-sm);
       --_track-h: var(--_track-h-sm);

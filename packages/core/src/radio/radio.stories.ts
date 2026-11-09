@@ -93,7 +93,7 @@ const meta: Meta<Args> = {
     value: { control: 'text', description: 'What a checked radio submits under `name`.' },
     forceState: { table: { disable: true } },
   },
-  args: { size: 'md', label: LABEL, description: '', checked: false, disabled: false, invalid: false, name: '', value: '' },
+  args: { size: 'md', label: LABEL, description: '', checked: false, disabled: false, invalid: false, name: '', value: 'on' },
   parameters: {
     docs: {
       description: {

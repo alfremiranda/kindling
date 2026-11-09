@@ -472,7 +472,7 @@
   },
   "a11y": {
     "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label",
-    "role": "none (a grouping wrapper; the control keeps its own role)",
+    "role": "single: none (a wrapper; the control keeps its own role). group mode: <fieldset> + <legend>; a radio set is role=radiogroup with aria-required while required; a checkbox set stays a group and carries required in the legend text (visually hidden ' required' after the visible asterisk), since aria-required is not allowed on group",
     "accessibleName": "the label text, passed to the control as a property and applied to its inner native control; the placeholder is never a name",
     "keyboard": [
       {
@@ -954,6 +954,12 @@
       "id": "field-rsp-2",
       "source": "behavior[counter] · field-qa-19 · SC 1.4.10",
       "hint": "the page does not scroll sideways: the live region is bounded to the field"
+    },
+    {
+      "section": "accessibility",
+      "id": "field-a11y-16",
+      "source": "a11y.role · field-qa-33",
+      "hint": "the checkbox group's legend reads its label and then \" required\" once (the visible asterisk stays hidden from assistive technology), because `aria-required` is not allowed on a group; the radio group is a `radiogroup` with `aria-required` and no extra text; the hidden text takes no room: it is 0 by 0, clipped and absolute, with no width, padding, border or background of its own"
     }
   ]
 }

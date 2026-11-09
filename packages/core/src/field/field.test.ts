@@ -1321,3 +1321,16 @@ describe('field-a11y group required (ruled 2026-11-09)', () => {
     expect(radios.shadowRoot!.querySelector('fieldset')!.getAttribute('aria-required')).toBe('true');
   });
 });
+
+describe('field-a11y-16 (the hidden text takes no room)', () => {
+  it('the visually hidden rule is 0 by 0, clipped, absolute, and has no width, padding, border or background of its own', () => {
+    const rule = css.slice(css.indexOf('.visually-hidden {'), css.indexOf('}', css.indexOf('.visually-hidden {')));
+    expect(rule).toContain('position: absolute');
+    expect(rule).toContain('max-inline-size: 0');
+    expect(rule).toContain('max-block-size: 0');
+    expect(rule).toContain('overflow: hidden');
+    expect(rule).toContain('clip-path: inset(50%)');
+    expect(rule).toContain('white-space: nowrap');
+    expect(rule).not.toMatch(/(?<![-\w])(inline-size|width):|padding|border|background|display: none|visibility: hidden/);
+  });
+});

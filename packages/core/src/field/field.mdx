@@ -164,6 +164,10 @@ import { Field, Select } from '@ds/react';
   label and the message are not focus stops — and a click on the label moves focus to it. The text is ≥ 4.5:1 and the error
   icon ≥ 3:1 against <code>background/default</code> and <code>background/subtle</code> in light and dark (SC 1.4.3, 1.4.11). The
   field draws no focus ring and adds no hit area: the control owns both.
+  <strong>Groups.</strong> In group mode the field is a <code>fieldset</code> named by its <code>legend</code>. A radio set is
+  <code>role="radiogroup"</code> with <code>aria-required</code> while <code>required</code>. A checkbox set stays a plain group, where
+  <code>aria-required</code> is not allowed, so its legend carries the word in text: a visually hidden <em>required</em> after the visible
+  asterisk, which assistive technology reads once ("Notifications required"). The hidden text takes no room and is English only for now.
 </ds-doc-section>
 
 <ds-doc-section id="content" heading="Content">

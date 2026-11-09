@@ -674,43 +674,65 @@ describe('radio-cmp-1', () => {
   });
 });
 
-describe('radio-int-5 (Shift+Tab, ruled 2026-11-09)', () => {
-  const shiftTab = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
-  const enter = (to: Element, from: Element | null) => to.dispatchEvent(new FocusEvent('focusin', { relatedTarget: from, bubbles: true, composed: true }));
+describe('radio-int-5 (the set\'s one tab stop, ruled 2026-11-09 and radio-qa-17, -21)', () => {
+  const stops = (radios: DsRadio[]) => radios.map((r) => r.shadowRoot!.querySelector('input')!.tabIndex);
+  const key = (shiftKey: boolean) => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true }));
+  const settleAll = async (radios: DsRadio[]) => {
+    await new Promise((r) => setTimeout(r, 5)); // the tracker lets go of Shift+Tab on the next task
+    await settle(radios);
+  };
 
-  it('entering an unchecked set backwards (Shift+Tab from after it) lands on the last enabled radio', async () => {
-    const [a, b, c] = await mountSet(['Alpha', 'Beta', 'Gamma'], [{}, {}, { disabled: true }]);
-    const after = document.createElement('button');
-    document.body.appendChild(after);
-    const spyB = vi.spyOn(b!, 'focus');
-    const spyA = vi.spyOn(a!, 'focus');
-    shiftTab();
-    enter(a!, after);
-    expect(spyB).toHaveBeenCalledTimes(1);
-    expect(spyA).not.toHaveBeenCalled();
-    expect(c!.disabled).toBe(true);
+  it('an unchecked set has its first enabled radio as the stop; going backwards the last enabled one is', async () => {
+    const radios = await mountSet(['Alpha', 'Beta', 'Gamma'], [{}, {}, { disabled: true }]);
+    await settleAll(radios);
+    expect(stops(radios)).toEqual([0, -1, -1]);
+    key(true);
+    await settle(radios);
+    expect(stops(radios)).toEqual([-1, 0, -1]); // the last ENABLED radio: Gamma is disabled
+    await settleAll(radios);
+    expect(stops(radios)).toEqual([0, -1, -1]);
   });
-  it('entering forwards (from before the set), or with a radio checked, or without Shift+Tab, leaves focus on the first', async () => {
-    const [a, b] = await mountSet(['Alpha', 'Beta']);
-    const before = document.createElement('button');
-    document.body.prepend(before);
-    const after = document.createElement('button');
-    document.body.appendChild(after);
-    const spyB = vi.spyOn(b!, 'focus');
-    shiftTab();
-    enter(a!, before);
-    expect(spyB).not.toHaveBeenCalled();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
-    enter(a!, after); // no Shift+Tab: a programmatic focus from after the set is left alone
-    expect(spyB).not.toHaveBeenCalled();
-    b!.checked = true;
-    await b!.updateComplete;
-    shiftTab();
-    enter(a!, after);
-    expect(spyB).not.toHaveBeenCalled();
+
+  it('a plain Tab keeps the first radio as the stop', async () => {
+    const radios = await mountSet(['Alpha', 'Beta']);
+    key(false);
+    await settleAll(radios);
+    expect(stops(radios)).toEqual([0, -1]);
   });
-  it('the first enabled radio stays the one tab stop of an unchecked set', async () => {
-    const [a, b] = await mountSet(['Alpha', 'Beta']);
-    expect([a!.shadowRoot!.querySelector('input')!.tabIndex, b!.shadowRoot!.querySelector('input')!.tabIndex]).toEqual([0, -1]);
+
+  it('once focus has visited a radio of an unchecked set it is the set\'s stop, so one Shift+Tab walks back out and Tab returns to it', async () => {
+    const radios = await mountSet(['Alpha', 'Beta', 'Gamma']);
+    radios[2]!.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+    await settleAll(radios);
+    expect(stops(radios)).toEqual([-1, -1, 0]);
+    key(true);
+    await settle(radios);
+    expect(stops(radios)).toEqual([-1, -1, 0]);
+    await settleAll(radios);
+    expect(stops(radios)).toEqual([-1, -1, 0]);
+  });
+
+  it('a radio that is not rendered is never the stop: the first rendered one is (radio-qa-21)', async () => {
+    const radios = await mountSet(['Alpha', 'Beta', 'Gamma']);
+    (radios[0] as unknown as { checkVisibility: () => boolean }).checkVisibility = () => false;
+    radios.forEach((r) => r.requestUpdate());
+    await settleAll(radios);
+    expect(stops(radios)).toEqual([-1, 0, -1]);
+    key(true);
+    await settle(radios);
+    expect(stops(radios)).toEqual([-1, -1, 0]);
+    await settleAll(radios);
+  });
+
+  it('a checked radio stays the stop whatever the direction', async () => {
+    const radios = await mountSet(['Alpha', 'Beta', 'Gamma'], [{}, { checked: true }, {}]);
+    key(true);
+    await settle(radios);
+    expect(stops(radios)).toEqual([-1, 0, -1]);
+    await settleAll(radios);
+  });
+
+  it('<ds-radio hidden> is not displayed', () => {
+    expect(css).toContain(':host([hidden]) {');
   });
 });

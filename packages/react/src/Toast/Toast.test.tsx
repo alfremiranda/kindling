@@ -32,7 +32,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-describe('React Toast', () => {
+describe('toast-cmp-4 · the React Toast is controlled', () => {
   it('cancels ds-dismiss and calls onDsDismiss with the reason, so the toast stays until React unmounts it', async () => {
     const seen: Array<[boolean, string]> = [];
     const el = await render(<Toast duration={0} onDsDismiss={(e) => seen.push([e.defaultPrevented, (e as CustomEvent).detail.reason])}>Saved</Toast>);

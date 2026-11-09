@@ -327,15 +327,34 @@ for (const theme of ['light', 'dark']) {
   check(`axe: zero violations on every Radio story (${STORIES.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
 }
 
-// Shift+Tab into an unchecked set lands on its last enabled radio, as a native set does (ruled 2026-11-09); Tab lands on the first.
+// The one tab stop of an unchecked set (ruled 2026-11-09, radio-qa-17 and -21), walked with real keys: Shift+Tab into it lands on the last
+// enabled radio, ONE more Shift+Tab leaves it, and Tab from before returns to the radio that was visited, as a native set does.
 await fixture('<ds-radio id="s1" name="sp" label="One" value="1"></ds-radio><ds-radio id="s2" name="sp" label="Two" value="2"></ds-radio><ds-radio id="s3" name="sp" label="Three" value="3"></ds-radio><ds-radio id="s4" name="sp" label="Four" value="4" disabled></ds-radio><button id="after">after</button>');
-await page.focus('#after');
-await page.keyboard.press('Shift+Tab');
-const backwards = await focusedId();
 await page.focus('#before');
 await page.keyboard.press('Tab');
 const forwards = await focusedId();
-check('Shift+Tab into an unchecked set from after it lands on the last enabled radio, and Tab from before it on the first', backwards === 's3' && forwards === 's1', `${backwards} ${forwards}`);
+await fixture('<ds-radio id="s1" name="sp" label="One" value="1"></ds-radio><ds-radio id="s2" name="sp" label="Two" value="2"></ds-radio><ds-radio id="s3" name="sp" label="Three" value="3"></ds-radio><ds-radio id="s4" name="sp" label="Four" value="4" disabled></ds-radio><button id="after">after</button>');
+await page.focus('#after');
+await page.keyboard.press('Shift+Tab');
+const backwardsIn = await focusedId();
+await page.keyboard.press('Shift+Tab');
+const backwardsOut = await focusedId();
+await page.keyboard.press('Tab');
+const tabBack = await focusedId();
+check('Tab into an unchecked set lands on the first; Shift+Tab from after it on the last enabled, one more Shift+Tab leaves it, and Tab returns to the visited one', forwards === 's1' && backwardsIn === 's3' && backwardsOut === 'before' && tabBack === 's3', `${forwards} ${backwardsIn} ${backwardsOut} ${tabBack}`);
+// a set whose first radio is not rendered is entered at the first rendered one (and at the last rendered one going backwards)
+await fixture('<ds-radio id="h1" name="hp" label="One" value="1" style="display: none"></ds-radio><ds-radio id="h2" name="hp" label="Two" value="2"></ds-radio><ds-radio id="h3" name="hp" label="Three" value="3"></ds-radio><button id="after">after</button>');
+await page.focus('#before');
+await page.keyboard.press('Tab');
+const hiddenFirst = await focusedId();
+await fixture('<ds-radio id="h1" name="hp" label="One" value="1" style="display: none"></ds-radio><ds-radio id="h2" name="hp" label="Two" value="2"></ds-radio><ds-radio id="h3" name="hp" label="Three" value="3"></ds-radio><button id="after">after</button>');
+await page.focus('#after');
+await page.keyboard.press('Shift+Tab');
+const hiddenBack = await focusedId();
+// and a [hidden] radio is not displayed
+const hiddenAttr = await page.evaluate(() => { const r = document.getElementById('h3'); r.hidden = true; const d = getComputedStyle(r).display; r.hidden = false; return d; });
+check('a set whose first radio is not rendered is entered at the first rendered one, and a hidden attribute hides a radio (radio-qa-21, -24)', hiddenFirst === 'h2' && hiddenBack === 'h3' && hiddenAttr === 'none', `${hiddenFirst} ${hiddenBack} ${hiddenAttr}`);
+
 check('no console or page errors during the whole run', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
 await browser.close();

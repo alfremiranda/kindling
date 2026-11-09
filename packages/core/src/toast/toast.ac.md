@@ -4,7 +4,7 @@ spec: toast.spec.json
 specVersion: 0.2.0
 generated: "2026-11-09"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 29, testable: 27, manual: 2 }
+counts: { total: 30, testable: 28, manual: 2 }
 criteria:
   - { id: toast-bld-1, section: building, title: "every tone and the card are drawn from component tokens", given: "a toast in each of the five tones, in light and dark", when: "it is rendered", then: "the card background and border equal `toast/background` and `toast/border`, the icon colour equals `toast/icon/<tone>`, and the title, message and close button use `toast/title/foreground`, `toast/message/foreground` and `toast/close/foreground`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: toast-bld-2, section: building, title: "the size and spacing come from tokens", given: "any toast with a title, a message, an action and a close button", when: "it is rendered", then: "the padding is `spacing/inline/lg` inline and `spacing/inset/sm` block, the gap between the icon, the text, the action and the close button is `spacing/inline/md`, the gap between the title and the message is 2, the corners are `radius/container`, the border is `size/border/default`, the card has the `elevation/3` shadow, the tone icon is `size/icon/md` and the close button is `size/component/xs` (24) with a `size/icon/sm` icon, and everything is centred on the card's cross axis", source: "tokens · 05 F3", testable: true, stories: ["Playground"] }
@@ -24,7 +24,7 @@ criteria:
   - { id: toast-rsp-2, section: responsive, title: "placement follows the viewport", given: "the toaster at 1024 px and at 375 px wide", when: "it holds a toast", then: "from 768 px it is at the bottom-end corner, `spacing/inset/md` from the edges and `toast/width` (360) wide; below 768 px it is at the bottom-centre, as wide as the viewport less `spacing/inset/md` each side, up to 360", source: "behavior[1] · responsive", testable: true, stories: ["Toaster"], wcag: ["1.4.10"] }
   - { id: toast-a11y-1, section: accessibility, title: "the toaster is a polite live region", given: "a toaster", when: "the accessibility tree is read", then: "it is a region named \"Notifications\" with `aria-live=\"polite\"`, it exists before the first toast, and a toast added to it is announced once and takes no role of its own", source: "a11y.role · a11y.accessibleName", testable: true, stories: ["Toaster"], wcag: ["4.1.3"] }
   - { id: toast-a11y-2, section: accessibility, title: "an error that stays is an alert", given: "a danger toast with `duration` 0, and any other toast", when: "the accessibility tree is read", then: "the danger toast that never leaves has `role=\"alert\"`; every other toast has no role", source: "a11y.role", testable: true, stories: ["Error With Retry"], wcag: ["4.1.3"] }
-  - { id: toast-a11y-3, section: accessibility, title: "the close button has a name and a size", given: "`closable` is on", when: "the accessibility tree is read and the box measured", then: "there is one button named \"Dismiss\", its icon is hidden from assistive technology, it is at least 24 × 24 px (2.5.8), and below 1280 px it has a transparent extender that makes its hit area 44 × 44 px", source: "a11y.keyboard · a11y.targetSize", testable: true, stories: ["Playground"], wcag: ["4.1.2", "2.5.8"] }
+  - { id: toast-a11y-3, section: accessibility, title: "the close button has a name and a size", given: "`closable` is on", when: "the accessibility tree is read and the box measured", then: "there is one button named \"Dismiss\" (or the `dismiss-label`), its icon is hidden from assistive technology, it is at least 24 × 24 px (2.5.8), and below 1280 px it has a transparent extender that makes its hit area 44 × 44 px", source: "a11y.keyboard · a11y.targetSize", testable: true, stories: ["Playground"], wcag: ["4.1.2", "2.5.8"] }
   - { id: toast-a11y-4, section: accessibility, title: "colour is never the only cue", given: "every tone", when: "the toast is read without its colour", then: "the title or the message states what happened in words; the icon is only reinforcement", source: "behavior · SC 1.4.1", testable: false, manual: "Read the Overview with colour removed (the browser's grayscale emulation): each toast still says what happened in words.", stories: ["Overview"], wcag: ["1.4.1"] }
   - { id: toast-a11y-5, section: accessibility, title: "contrast holds in both modes", given: "every tone in light and dark", when: "contrast is measured against the toast background", then: "the title and message are at least 4.5:1 and the icons and the close icon at least 3:1", source: "tokens · SC 1.4.3 · SC 1.4.11", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
   - { id: toast-a11y-6, section: accessibility, title: "the buttons show keyboard focus", given: "the close button or the action is focused with the keyboard", when: "it is rendered", then: "it has the double focus ring and the ring is clear of the toast's edge", source: "a11y.focus.ring · 05 F13a", testable: true, stories: ["With Action"], wcag: ["2.4.7", "2.4.11"] }
@@ -33,6 +33,7 @@ criteria:
   - { id: toast-cmp-1, section: composition, title: "the toaster stacks three, newest on top", given: "four toasts shown one after another", when: "the fourth is shown", then: "the newest three show, newest on top; the oldest is held back with its clock stopped and comes back, with the time it had left, when a toast leaves", source: "behavior[1]", testable: true, stories: ["Toaster"] }
   - { id: toast-cmp-2, section: composition, title: "toast() shows a toast", given: "`toast({ tone, title, message, action, duration })` is called with and without a toaster in the page", when: "it runs", then: "it returns a handle with the element and a `dismiss()`, uses the page's toaster or adds one to `body`, and builds the title, message and a small ghost action button as given; the action's `onAction` runs when it is activated", source: "behavior[0]", testable: true, stories: ["Toaster"] }
   - { id: toast-cmp-4, section: composition, title: "in React the toast is controlled", given: "the React `Toast` with an `onDsDismiss` handler that unmounts it from state, and one with no handler", when: "the toast times out, is closed or acted on", then: "the wrapper always cancels `ds-dismiss` and calls the handler, the toast leaves only when React unmounts it, unmounting never throws, and a React toast with no handler warns in development; `toast()` is not affected", source: "packages/react/src/Toast/Toast.tsx · ruling alert-qa-2", testable: true, stories: ["Playground"] }
+  - { id: toast-cmp-5, section: composition, title: "toast() inside a modal dialog", given: "a native modal dialog is open and `toast()` is called", when: "the toast is shown", then: "it goes to a toaster inside the topmost open modal dialog, so it is drawn above the backdrop, can be reached by Tab and is in the accessibility tree; with no modal open it goes to the page's toaster", source: "behavior[0] · toast-qa-1", testable: true, stories: ["Toaster"] }
   - { id: toast-cmp-3, section: composition, title: "the toaster does not block the page", given: "a toaster with one toast", when: "the empty space around the toast is clicked", then: "the click reaches the element behind it; only the toast itself takes the pointer", source: "behavior", testable: true, stories: ["Toaster"] }
   - { id: toast-cnt-1, section: content, title: "what happened, in a few words", given: "a title, a message and an action", when: "a person reads them", then: "the title says what happened in a few words and in the past tense for done things, the message is there only if it adds something, the action is a verb, and no title is \"Success!\"", source: "content.note", testable: false, manual: "Read the stories: \"Message sent\" / \"We will reply within one business day.\" / \"Item deleted\" with \"Undo\" / \"Could not save\" with \"Retry\".", stories: ["Playground", "With Action"] }
 ---
@@ -196,7 +197,7 @@ Then the danger toast that never leaves has `role="alert"`; every other toast ha
 ### toast-a11y-3 — the close button has a name and a size
 Given `closable` is on
 When the accessibility tree is read and the box measured
-Then there is one button named "Dismiss", its icon is hidden from assistive technology, it is at least 24 × 24 px (2.5.8), and below 1280 px it has a transparent extender that makes its hit area 44 × 44 px
+Then there is one button named "Dismiss" (or the `dismiss-label`), its icon is hidden from assistive technology, it is at least 24 × 24 px (2.5.8), and below 1280 px it has a transparent extender that makes its hit area 44 × 44 px
 - source: a11y.keyboard · a11y.targetSize
 - testable: true
 - stories: [Playground]
@@ -271,6 +272,14 @@ Then the wrapper always cancels `ds-dismiss` and calls the handler, the toast le
 - source: packages/react/src/Toast/Toast.tsx · ruling alert-qa-2
 - testable: true
 - stories: [Playground]
+
+### toast-cmp-5 — toast() inside a modal dialog
+Given a native modal dialog is open and `toast()` is called
+When the toast is shown
+Then it goes to a toaster inside the topmost open modal dialog, so it is drawn above the backdrop, can be reached by Tab and is in the accessibility tree; with no modal open it goes to the page's toaster
+- source: behavior[0] · toast-qa-1
+- testable: true
+- stories: [Toaster]
 
 ### toast-cmp-3 — the toaster does not block the page
 Given a toaster with one toast

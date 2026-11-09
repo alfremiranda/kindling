@@ -1079,6 +1079,16 @@ describe('input-qa-23 (a press on the box)', () => {
     expect(el.shadowRoot!.activeElement).toBe(input);
     expect([input.selectionStart, input.selectionEnd]).toEqual([5, 5]);
   });
+  it('the box scrolls to the caret when the value is wider than it, and a shift+click is left to the browser', async () => {
+    const el = await mount({}, { value: 'a very long value that does not fit in the box at all' });
+    const input = el.shadowRoot!.querySelector('input')!;
+    Object.defineProperty(input, 'scrollWidth', { configurable: true, value: 900 });
+    press(root(el));
+    expect(input.scrollLeft).toBe(900);
+    const shift = new MouseEvent('mousedown', { bubbles: true, cancelable: true, composed: true, button: 0, shiftKey: true });
+    root(el).dispatchEvent(shift);
+    expect(shift.defaultPrevented).toBe(false);
+  });
   it('a press on the input itself, on the clear button, or with another mouse button is left alone', async () => {
     const el = await mount({ clearable: '' }, { value: 'hello' });
     const input = el.shadowRoot!.querySelector('input')!;

@@ -88,6 +88,10 @@ export class DsCheckbox extends LitElement {
       min-width: 0;
     }
 
+    :host([hidden]) {
+      display: none;
+    }
+
     :host([size='sm']) {
       --_box: var(--_box-sm);
       /* typography/body/sm */

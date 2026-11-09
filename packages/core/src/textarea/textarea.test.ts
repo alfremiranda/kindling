@@ -661,3 +661,25 @@ describe('textarea-constraints-hardening', () => {
     expect(internals(el).validity?.flags.tooLong).toBe(true);
   });
 });
+
+describe('textarea-int (focus keeps the caret, maxlength is read like the browser; spec 0.3.0)', () => {
+  it('focus() focuses the native textarea itself with the options it was given, so the caret and selection are kept', async () => {
+    const el = await mount({}, { value: 'hello' });
+    const native = inner(el);
+    const focus = vi.spyOn(native, 'focus');
+    el.focus({ preventScroll: true });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    native.setSelectionRange(2, 2);
+    el.focus();
+    expect([native.selectionStart, native.selectionEnd]).toEqual([2, 2]);
+  });
+  it("maxlength and minlength are read like the browser: '5abc' is 5, '3.7' is 3, '1e1' is 1, '' and '-1' are no limit", async () => {
+    const read = async (value: string) => (await mount({ maxlength: value })).maxlength;
+    expect(await read('5abc')).toBe(5);
+    expect(await read('3.7')).toBe(3);
+    expect(await read('1e1')).toBe(1);
+    expect(await read('')).toBeNull();
+    expect(await read('-1')).toBeNull();
+    expect(await read('0')).toBe(0);
+  });
+});

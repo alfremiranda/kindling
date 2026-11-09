@@ -587,12 +587,14 @@ export class DsInput extends LitElement {
   private handleRootMouseDown = (event: MouseEvent): void => {
     const target = event.target as Element;
     const input = this.control;
-    if (event.button !== 0 || !input || target.closest('.clear') || target === input) return;
+    // A shift+click extends a selection natively, so it is left to the browser (input-qa-27).
+    if (event.button !== 0 || event.shiftKey || !input || target.closest('.clear') || target === input) return;
     event.preventDefault();
     input.focus();
     try {
       const end = input.value.length;
       input.setSelectionRange(end, end);
+      input.scrollLeft = input.scrollWidth; // a value wider than the box scrolls to the caret (input-qa-26)
     } catch {
       /* types without a text selection (email, number) keep the browser's caret */
     }

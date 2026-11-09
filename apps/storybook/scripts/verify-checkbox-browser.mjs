@@ -149,7 +149,7 @@ check('md: a 20 square box with radius/indicator, a 1 px border, 12 from the tex
 await fixture('<ds-checkbox id="gx" label="Label" description="Note"></ds-checkbox>');
 const textGap = await page.evaluate(() => { const sr = document.getElementById('gx').shadowRoot; const l = sr.querySelector('.label').getBoundingClientRect(); const d = sr.querySelector('.description').getBoundingClientRect(); return Math.round((d.top - l.bottom) * 10) / 10; });
 check('checkbox: the label and its description are 2 px apart (spacing/stack/2xs)', textGap === 2, String(textGap));
-check('sm: a 16 square box, label 14/20, and the description is 14/20 at both sizes', geo.sm.w === 16 && geo.sm.h === 16 && geo.sm.labelPx === '14px' && geo.sm.labelLh === '20px' && geo.sm.descPx === '14px' && geo.md.descPx === '14px', JSON.stringify(geo.sm));
+check('sm: a 16 square box, 12 from the text, label 14/20, and the description is 14/20 at both sizes', geo.sm.w === 16 && geo.sm.h === 16 && geo.sm.gap === 12 && geo.sm.labelPx === '14px' && geo.sm.labelLh === '20px' && geo.sm.descPx === '14px' && geo.md.descPx === '14px', JSON.stringify(geo.sm));
 check('a label-less checkbox keeps a 24 by 24 target (SC 2.5.8)', geo.noLabel[0] >= 24 && geo.noLabel[1] >= 24, geo.noLabel.join('x'));
 
 // ---- 4. the hit area: a click on the label toggles, the 44 extender below 1280 px ------------------------------------------
