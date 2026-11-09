@@ -7,11 +7,25 @@ import { createComponent } from '@lit/react';
 import * as React from 'react';
 import { DsTabs, DsTab, DsTabPanel } from '@ds/core';
 
-export const Tabs = createComponent({
+const TabsElement = createComponent({
   tagName: 'ds-tabs',
   elementClass: DsTabs,
   react: React,
   events: { onDsChange: 'ds-change' },
+});
+
+export type TabsProps = React.ComponentProps<typeof TabsElement>;
+
+/** A tablist nested in a panel bubbles its own `ds-change`: it is that tablist's, not this one's (tabs-qa-7), so only this element's own are passed on. */
+export const Tabs = React.forwardRef<DsTabs, TabsProps>(function Tabs(props, ref) {
+  const { onDsChange, ...rest } = props;
+  const handle = React.useCallback(
+    (event: Event) => {
+      if (event.target === event.currentTarget) onDsChange?.(event as never);
+    },
+    [onDsChange],
+  );
+  return <TabsElement {...rest} ref={ref} onDsChange={handle} />;
 });
 
 export const Tab = createComponent({

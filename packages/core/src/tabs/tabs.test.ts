@@ -78,7 +78,7 @@ afterEach(() => {
 describe('tabs-bld-1', () => {
   it('the label colours come from tabs/tab/foreground/<state>', () => {
     expect(tabCss).toContain('--_fg: var(--ds-tabs-tab-foreground-default)');
-    expect(tabRule(':host(:hover:not([disabled]))')).toContain('--ds-tabs-tab-foreground-hover');
+    expect(tabRule(':host(:hover:not([disabled]):not([selected]))')).toContain('--ds-tabs-tab-foreground-hover');
     expect(tabRule(':host([selected])')).toContain('--ds-tabs-tab-foreground-selected');
     expect(tabRule(':host([disabled])')).toContain('--ds-tabs-tab-foreground-disabled');
   });
@@ -379,13 +379,13 @@ describe('tabs-trn-1', () => {
 });
 
 describe('tabs-rsp-1', () => {
-  it('Line and Pill scroll sideways without a scrollbar and snap; Segmented does not scroll', () => {
+  it('Line and Pill scroll sideways without a scrollbar; there is no scroll-snap (it pulled programmatic scrolls back, tabs-qa-5); Segmented does not scroll', () => {
     const list = tabsRule('.list');
     expect(list).toContain('overflow-x: auto');
     expect(list).toContain('scrollbar-width: none');
-    expect(list).toContain('scroll-snap-type: x proximity');
+    expect(tabsCss).not.toContain('scroll-snap');
+    expect(tabCss).not.toContain('scroll-snap');
     expect(tabsRule(":host([variant='segmented']) .list")).toContain('overflow: visible');
-    expect(tabCss).toContain('scroll-snap-align: start');
   });
 });
 
@@ -435,5 +435,43 @@ describe('tabs-a11y-5', () => {
     const listForced = tabsCss.slice(tabsCss.indexOf('@media (forced-colors: active)'));
     expect(listForced).toContain('Highlight');
     expect(listForced).toContain('CanvasText');
+  });
+});
+
+describe('tabs-qa fixes (run 1)', () => {
+  it('tabs-qa-1, -2: the ring on a selected Pill tab is the text colour, and in forced colours HighlightText', () => {
+    expect(tabRule(":host([variant='pill'][selected]:focus-visible)")).toContain('outline-color: var(--ds-tabs-pill-foreground-selected)');
+    expect(tabCss.slice(tabCss.indexOf('@media (forced-colors: active)'))).toContain('outline-color: HighlightText');
+  });
+  it('tabs-qa-3: the indicator is anchored on the physical left, so right-to-left measures the same', () => {
+    expect(tabsRule('.indicator')).toContain('left: 0');
+    expect(tabsRule('.indicator')).not.toContain('inset-inline-start');
+  });
+  it('tabs-qa-12: a hidden panel stays hidden whatever the page sets', () => {
+    expect(ruleIn(panelCss, ':host([hidden])')).toContain('display: none !important');
+  });
+  it('tabs-qa-8: when focus leaves the tablist the tab stop goes back to the selected tab (manual activation)', async () => {
+    const el = await mount({ activation: 'manual' });
+    key(tab(el, 'overview'), 'ArrowRight');
+    expect(tab(el, 'activity').getAttribute('tabindex')).toBe('0');
+    el.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body, bubbles: true }));
+    expect(el.tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1']);
+  });
+  it('tabs-qa-9: arrows from a disabled tab that a mouse focused go to its document neighbours', async () => {
+    const el = await mount({}, { disabled: ['settings'] });
+    key(tab(el, 'settings'), 'ArrowRight');
+    await settle(el);
+    expect(selected(el)).toEqual(['members']);
+    key(tab(el, 'settings'), 'ArrowLeft');
+    await settle(el);
+    expect(selected(el)).toEqual(['activity']);
+  });
+  it('tabs-qa-13: a panel whose tab is gone loses its aria-labelledby', async () => {
+    const el = await mount();
+    const orphan = panel(el, 'activity');
+    expect(orphan.getAttribute('aria-labelledby')).not.toBeNull();
+    tab(el, 'activity').remove();
+    await settle(el);
+    expect(orphan.hasAttribute('aria-labelledby')).toBe(false);
   });
 });

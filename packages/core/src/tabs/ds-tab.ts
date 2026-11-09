@@ -56,7 +56,6 @@ export class DsTab extends LitElement {
       color: var(--_fg);
       cursor: pointer;
       user-select: none;
-      scroll-snap-align: start;
       -webkit-tap-highlight-color: transparent;
       /* typography/label/md — mirrors .ds-type-label-md in typography.css */
       font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
@@ -113,7 +112,8 @@ export class DsTab extends LitElement {
     }
 
     /* Hover (not selected, not disabled) */
-    :host(:hover:not([disabled])) {
+    /* a selected tab keeps its own colour under the pointer (tabs-qa-11) */
+    :host(:hover:not([disabled]):not([selected])) {
       --_fg: var(--ds-tabs-tab-foreground-hover);
     }
     :host([variant='pill']:hover:not([selected]):not([disabled])) {
@@ -157,6 +157,10 @@ export class DsTab extends LitElement {
       outline: var(--_bw-focus) solid var(--ds-color-action-primary-focus);
       outline-offset: calc(-1 * var(--_bw-focus));
     }
+    /* On the filled Pill the focus colour is the fill's own colour: the ring on the selected tab takes the text colour instead (tabs-qa-1) */
+    :host([variant='pill'][selected]:focus-visible) {
+      outline-color: var(--ds-tabs-pill-foreground-selected);
+    }
 
     .icon {
       display: none;
@@ -192,6 +196,10 @@ export class DsTab extends LitElement {
       }
       :host(:focus-visible) {
         outline-color: Highlight;
+      }
+      /* the selected tab is a Highlight fill: its ring is the text colour on it (tabs-qa-2) */
+      :host([selected]:focus-visible) {
+        outline-color: HighlightText;
       }
     }
   `;

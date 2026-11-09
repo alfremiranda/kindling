@@ -65,6 +65,7 @@ const selectedValue = () => page.evaluate(() => document.getElementById('t').val
 // ---- 1. computed colours = tokens, every look and state, both modes ---------------------------------------------------------------------------
 for (const theme of ['light', 'dark']) {
   await fixture(['line', 'pill', 'segmented'].map((v) => TABS(`variant="${v}" value="activity"`).replace('id="t"', `id="${v}"`)).join('<div style="height:24px"></div>').replace(/<ds-tab value="members" >/g, '<ds-tab value="members" disabled>'), theme);
+  await page.waitForTimeout(500); // the labels and fills transition to the selected state when the tabs first sync
   const out = await page.evaluate(() => {
     const probe = document.createElement('div'); document.body.appendChild(probe);
     const toRgb = (c) => { probe.style.color = c; return getComputedStyle(probe).color; };
@@ -222,6 +223,23 @@ await page.keyboard.press('Home');
 await page.waitForTimeout(400);
 const homeView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.list'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { inView: sel.left >= lr.left - 1 && sel.right <= lr.right + 1 }; });
 check('arrowing to the ends of a scrolling list keeps the selected tab in view', endView.inView && homeView.inView, JSON.stringify({ endView, homeView }));
+
+// ---- 8b. right-to-left indicator, the ring on a filled Pill, a middle tab scrolled fully into view ----------------------------------------------------------------
+await fixture(`<div dir="rtl" style="width:560px">${TABS('value="settings"')}</div>`);
+await page.waitForTimeout(200);
+const rtlInd = await page.evaluate(() => { const el = document.getElementById('t'); const i = el.shadowRoot.querySelector('.indicator').getBoundingClientRect(); const t = el.querySelector('ds-tab[selected]').getBoundingClientRect(); return { dx: Math.round(i.left - t.left), dw: Math.round(i.width - t.width) }; });
+check('in right-to-left the indicator is under the selected tab (tabs-qa-3)', Math.abs(rtlInd.dx) <= 1 && Math.abs(rtlInd.dw) <= 1, JSON.stringify(rtlInd));
+await fixture(`<div style="width:560px">${TABS('variant="pill"')}</div>`);
+await page.evaluate(() => document.getElementById('before').focus());
+await page.keyboard.press('Tab');
+const pillRing = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('ds-tab[selected]')); return { ring: c.outlineColor, fill: c.backgroundColor }; });
+check('the focus ring on a selected Pill tab is at least 3:1 against its fill (tabs-qa-1)', ratio(pillRing.ring, pillRing.fill) >= 3, JSON.stringify({ ...pillRing, ratio: Math.round(ratio(pillRing.ring, pillRing.fill) * 100) / 100 }));
+await fixture(manyTabs('line', ''), 'light', 1400, 300);
+await page.click('ds-tab[value=settings]');
+await page.click('ds-tab[value=members]');
+await page.waitForTimeout(500);
+const inView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.list'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { value: el.value, left: Math.round(sel.left - lr.left), right: Math.round(lr.right - sel.right) }; });
+check('a tab selected by a click in a scrolling list ends fully in view (tabs-qa-5)', inView.left >= -1 && inView.right >= -1, JSON.stringify(inView));
 
 // ---- 9. forced colours ------------------------------------------------------------------------------------------------------------------------------------
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });

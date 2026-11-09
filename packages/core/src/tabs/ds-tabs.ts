@@ -71,7 +71,6 @@ export class DsTabs extends LitElement {
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
-      scroll-snap-type: x proximity;
     }
     .list::-webkit-scrollbar {
       display: none;
@@ -105,7 +104,8 @@ export class DsTabs extends LitElement {
     .indicator {
       position: absolute;
       inset-block-end: 0;
-      inset-inline-start: 0;
+      /* physical on purpose: the script places it with a translateX measured from the list's left edge, in either direction (tabs-qa-3) */
+      left: 0;
       block-size: var(--_ind);
       inline-size: 0;
       background: var(--_ind-bg);
@@ -196,6 +196,7 @@ export class DsTabs extends LitElement {
       if (!tab.id) tab.id = `ds-tab-${++tabIds}`;
     }
     const panelOf = (value: string) => this.panels.find((p) => p.value === value);
+    const tabValues = new Set(this.tabs.map((t) => t.value));
     for (const tab of this.tabs) {
       const panel = panelOf(tab.value);
       if (!panel) {
@@ -207,19 +208,33 @@ export class DsTabs extends LitElement {
       panel.setAttribute('aria-labelledby', tab.id);
     }
     for (const panel of this.panels) {
+      if (!tabValues.has(panel.value)) panel.removeAttribute('aria-labelledby');
       const shown = !!selected && panel.value === selected.value;
       panel.hidden = !shown;
       // a panel with nothing focusable inside is the tab stop after the tablist (APG); one with a control inside is not
       if (shown && !panel.querySelector(FOCUSABLE)) panel.setAttribute('tabindex', '0');
       else panel.removeAttribute('tabindex');
     }
+    this.observeTabs();
     this.placeIndicator();
   };
+
+  /** The indicator follows a tab whose own width changes: a longer label, an icon, a web font arriving (tabs-qa-4). */
+  private observed = new WeakSet<Element>();
+  private observeTabs(): void {
+    if (!this.resizer) return;
+    for (const tab of this.tabs) {
+      if (this.observed.has(tab)) continue;
+      this.observed.add(tab);
+      this.resizer.observe(tab);
+    }
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('click', this.onClick);
     this.addEventListener('keydown', this.onKeydown);
+    this.addEventListener('focusout', this.onFocusOut);
     this.sync();
     if (typeof MutationObserver !== 'undefined') {
       // only the tabs and panels themselves, or tabs coming and going: not every `value` attribute of a control inside a panel
@@ -231,6 +246,8 @@ export class DsTabs extends LitElement {
     if (typeof ResizeObserver !== 'undefined') {
       this.resizer = new ResizeObserver(() => this.placeIndicator());
       this.resizer.observe(this);
+      this.observeTabs();
+      void document.fonts?.ready.then(() => this.placeIndicator());
     }
   }
 
@@ -238,10 +255,12 @@ export class DsTabs extends LitElement {
     super.disconnectedCallback();
     this.removeEventListener('click', this.onClick);
     this.removeEventListener('keydown', this.onKeydown);
+    this.removeEventListener('focusout', this.onFocusOut);
     this.watcher?.disconnect();
     this.resizer?.disconnect();
     this.watcher = undefined;
     this.resizer = undefined;
+    this.observed = new WeakSet();
   }
 
   protected override willUpdate(changed: PropertyValues): void {
@@ -316,6 +335,14 @@ export class DsTabs extends LitElement {
     if (byUser && changed) this.dispatchEvent(new CustomEvent('ds-change', { detail: { value: tab.value }, bubbles: true, composed: true }));
   }
 
+  /** When focus leaves the tablist the one tab stop goes back to the selected tab, so Tab always returns to it (tabs-qa-8, manual activation). */
+  private onFocusOut = (event: FocusEvent): void => {
+    const to = event.relatedTarget;
+    if (to instanceof Node && this.tabs.some((t) => t === to || t.contains(to))) return;
+    const selected = this.tabs.find((t) => t.selected);
+    for (const t of this.tabs) t.setAttribute('tabindex', t === selected ? '0' : '-1');
+  };
+
   private tabOf(event: Event): DsTab | null {
     const el = (event.target as Element | null)?.closest('ds-tab');
     return el instanceof DsTab && el.parentElement === this ? el : null;
@@ -333,13 +360,20 @@ export class DsTabs extends LitElement {
     if (enabled.length === 0) return;
     const rtl = getComputedStyle(this).direction === 'rtl';
     let target: DsTab | undefined;
-    const at = enabled.indexOf(tab);
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowLeft': {
+        // the neighbour is found in document order from the tab that has focus, even if that tab is disabled (a mouse can focus one)
         const forward = (event.key === 'ArrowRight') !== rtl;
-        const from = at === -1 ? (forward ? -1 : 0) : at;
-        target = enabled[(from + (forward ? 1 : -1) + enabled.length) % enabled.length];
+        const all = this.tabs;
+        const from = all.indexOf(tab);
+        for (let step = 1; step <= all.length; step++) {
+          const candidate = all[(from + (forward ? step : -step) + all.length * step) % all.length]!;
+          if (!candidate.disabled) {
+            target = candidate;
+            break;
+          }
+        }
         break;
       }
       case 'Home':

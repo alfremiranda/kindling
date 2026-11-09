@@ -21,8 +21,9 @@ export class DsTabPanel extends LitElement {
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
       display: block;
     }
+    /* a page style such as ds-tab-panel { display: grid } must not show a hidden panel (tabs-qa-12) */
     :host([hidden]) {
-      display: none;
+      display: none !important;
     }
     /* F13a ring for a panel that is itself the tab stop */
     :host(:focus) {

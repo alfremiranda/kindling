@@ -64,7 +64,7 @@ export const Playground: Story = { render: (args) => avatar(args) };
 export const Types: Story = {
   render: (args) => html`<div style="display: flex; gap: 16px; align-items: center;">
     ${avatar(args, { src: PICS[0]! })}${avatar(args)}${avatar({ ...args, name: '' })}
-    <ds-avatar name="Broken picture" src="/missing.png" size=${args.size ?? 'md'}></ds-avatar>
+    <ds-avatar name="Broken picture" src="data:image/png;base64,AAAA" size=${args.size ?? 'md'}></ds-avatar>
   </div>`,
 };
 
