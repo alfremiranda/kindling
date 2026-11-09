@@ -106,6 +106,13 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Link: {
+    variantValue: { Variant: (v) => v.toLowerCase(), Size: (v) => ({ Medium: 'md', Small: 'sm' })[v] ?? `<no entry for ${v}>` },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover and focus are CSS states (link.spec.json stateModel)',
+    },
+    swaps: { Glyph: icon('Arrow right') },
+  },
   Avatar: {
     variantValue: { Size: (v) => ({ XS: 'xs', Small: 'sm', Medium: 'md', Large: 'lg' })[v] ?? `<no entry for ${v}>`, Shape: (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
@@ -429,6 +436,21 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Link: Label is the children, Variant and Size are the lowercase props, the icon is written only when Icon is on and the swapped glyph resolves.
+    const linkSnippet = (values: Record<string, unknown>) => evaluate('Link', reg, { Label: 'View all invoices', Icon: false, Glyph: icon('Arrow right'), Variant: 'Inline', Size: 'Medium', State: 'Default', ...values } as never).example;
+    if (!linkSnippet({}).includes('>View all invoices</Link>') || !linkSnippet({}).includes('variant="inline"') || !linkSnippet({}).includes('size="md"') || /<Icon/.test(linkSnippet({}))) failures.push(`Link's default snippet is wrong:\n${linkSnippet({})}`);
+    if (!linkSnippet({ Variant: 'Standalone' }).includes('variant="standalone"')) failures.push(`Link Variant=Standalone rendered:\n${linkSnippet({ Variant: 'Standalone' })}`);
+    if (!linkSnippet({ Size: 'Small' }).includes('size="sm"')) failures.push(`Link Size=Small rendered:\n${linkSnippet({ Size: 'Small' })}`);
+    if (!/<Icon slot="icon" name="arrow-right" \/>/.test(linkSnippet({ Icon: true }))) failures.push(`Link Icon=true must write the swapped glyph in the icon slot:\n${linkSnippet({ Icon: true })}`);
+    if (/<Icon/.test(linkSnippet({ Icon: false }))) failures.push(`Link Icon=false must write no icon:\n${linkSnippet({ Icon: false })}`);
+    for (const out of [linkSnippet({}), linkSnippet({ Variant: 'Standalone', Size: 'Small', Icon: true })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Link)\s([^>]*?)>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
     // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
     const sw = (values: Record<string, unknown>) =>
@@ -567,7 +589,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog' | 'Tabs' | 'Avatar'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog' | 'Tabs' | 'Avatar' | 'Link'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -621,6 +643,10 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Avatar that never writes status', component: 'Avatar', change: (s) => s.replace("if (hasStatus) attributes.push('status=\"online\"')", ''), expect: /Status=true must write status|neither mapped/ },
     { name: 'Avatar with its initials hard-coded', component: 'Avatar', change: (s) => s.replace('initials="${initials}"', 'initials="AM"'), expect: /default snippet is wrong|neither mapped|Initials/ },
     { name: 'Avatar with its shape hard-coded', component: 'Avatar', change: (s) => s.replace('shape="${shape}"', 'shape="circle"'), expect: /Shape=Square rendered|neither mapped/ },
+    { name: 'Link that stopped mapping Variant Standalone', component: 'Link', change: (s) => s.replace("  'Standalone': 'standalone',\n", ''), expect: /no entry for Figma value\(s\) "Standalone"/ },
+    { name: 'Link that always writes the icon', component: 'Link', change: (s) => s.replace("if (!hasIcon) return undefined", ''), expect: /Icon=false must write no icon|neither mapped/ },
+    { name: 'Link with its size hard-coded', component: 'Link', change: (s) => s.replace('size="${size}"', 'size="md"'), expect: /Size=Small rendered|neither mapped/ },
+    { name: 'Link with its label hard-coded', component: 'Link', change: (s) => s.replace('>${label}</Link>', '>Link</Link>'), expect: /default snippet is wrong|neither mapped/ },
     { name: 'Toast that never writes icon off', component: 'Toast', change: (s) => s.replace("if (!icon) attributes.push('icon={false}')", ''), expect: /Icon=false must write icon=\{false\}|neither mapped/ },
     { name: 'Toast that never writes closable off', component: 'Toast', change: (s) => s.replace("if (!closable) attributes.push('closable={false}')", ''), expect: /Close=false must write closable=\{false\}|neither mapped/ },
     { name: 'Toast that stopped mapping Tone Danger', component: 'Toast', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },

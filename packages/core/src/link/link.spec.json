@@ -1,0 +1,479 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Link",
+  "tag": "ds-link",
+  "className": "DsLink",
+  "folder": "link",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "403:8598",
+    "frame": "406:8830",
+    "version": "0.2.0",
+    "readAt": "2026-11-09T22:16:00Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Link: a link that goes somewhere, inline in running text (always underlined) or standalone (the label text style), with an external variant that opens a new tab and says so. A native anchor in the shadow root with delegated focus; with no href it is plain text.",
+  "props": [
+    {
+      "name": "href",
+      "type": "string",
+      "note": "required: code-only; no href means not a link — render text instead"
+    },
+    {
+      "name": "variant",
+      "figmaProperty": "Variant",
+      "type": "enum",
+      "values": [
+        "inline",
+        "standalone"
+      ],
+      "default": "inline"
+    },
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "md",
+      "note": "standalone only; inline inherits the surrounding font"
+    },
+    {
+      "name": "external",
+      "type": "boolean",
+      "default": false,
+      "note": "target=_blank rel=noopener, external-link icon, hidden ' (opens in a new tab)'"
+    },
+    {
+      "name": "download",
+      "type": "string",
+      "note": "passes through to <a download>"
+    },
+    {
+      "name": "external-label",
+      "type": "string",
+      "default": "(opens in a new tab)",
+      "note": "code-only; the hidden words an external link adds to its name, to translate for the page's language (as Alert has dismiss-label)"
+    }
+  ],
+  "parts": [
+    {
+      "name": "link",
+      "public": true,
+      "reason": "the native <a> in the shadow root; delegatesFocus"
+    },
+    {
+      "name": "icon",
+      "public": true,
+      "reason": "aria-hidden"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "icon",
+        "note": "Figma Icon + Glyph; external sets it automatically"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "inline",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "403:8546"
+    },
+    {
+      "variant": "inline",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "403:8550"
+    },
+    {
+      "variant": "inline",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "403:8554"
+    },
+    {
+      "variant": "inline",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "403:8559"
+    },
+    {
+      "variant": "inline",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "403:8563"
+    },
+    {
+      "variant": "inline",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "403:8567"
+    },
+    {
+      "variant": "standalone",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "403:8572"
+    },
+    {
+      "variant": "standalone",
+      "size": "md",
+      "state": "hover",
+      "figmaNode": "403:8576"
+    },
+    {
+      "variant": "standalone",
+      "size": "md",
+      "state": "focus",
+      "figmaNode": "403:8580"
+    },
+    {
+      "variant": "standalone",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "403:8585"
+    },
+    {
+      "variant": "standalone",
+      "size": "sm",
+      "state": "hover",
+      "figmaNode": "403:8589"
+    },
+    {
+      "variant": "standalone",
+      "size": "sm",
+      "state": "focus",
+      "figmaNode": "403:8593"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "link",
+      "role": "root",
+      "slot": "default"
+    },
+    {
+      "part": "icon",
+      "role": "icon",
+      "slot": "icon",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "link",
+      "property": "foreground",
+      "state": "default",
+      "path": "link/foreground/default",
+      "tier": "component",
+      "aliasOf": "color/action/primary/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "link",
+      "property": "foreground",
+      "state": "hover",
+      "path": "link/foreground/hover",
+      "tier": "component",
+      "aliasOf": "color/action/primary/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "link",
+      "property": "border",
+      "state": "focus",
+      "path": "color/action/primary/focus",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "link",
+      "property": "border",
+      "state": "focus",
+      "path": "size/border/focus",
+      "tier": "semantic",
+      "aliasOf": "size/3",
+      "modeInvariant": false
+    },
+    {
+      "part": "link",
+      "property": "radius",
+      "path": "radius/indicator",
+      "tier": "semantic",
+      "aliasOf": "radius/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "link",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "link",
+      "property": "border",
+      "state": "hover",
+      "path": "size/border/strong",
+      "tier": "semantic",
+      "aliasOf": "size/2",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "gap",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "icon",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "link",
+      "property": "font",
+      "variant": "standalone",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "link",
+      "property": "font",
+      "variant": "standalone",
+      "path": "typography/label/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "inline": "inherit",
+      "standalone-md": "typography/label/md",
+      "standalone-sm": "typography/label/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a",
+    "role": "link (native <a href>)",
+    "accessibleName": "the link text; must make sense out of context (2.4.4)",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "focuses the link"
+      },
+      {
+        "keys": "Enter",
+        "action": "follows it (never Space — that is a button)"
+      }
+    ],
+    "focus": {
+      "model": "single",
+      "ring": "05 F13a on :focus-visible; box-decoration-break: clone so multi-line links get a ring per line"
+    },
+    "targetSize": 24,
+    "states": "external -> the new tab is announced by a hidden \" (opens in a new tab)\" in the name; no href -> not a link, text only",
+    "reducedMotion": "the colour change is the only transition"
+  },
+  "events": [],
+  "behavior": [
+    "a link navigates; anything that acts in place (save, open a dialog) is a Button",
+    "external links announce the new tab in text",
+    "visited and active keep browser defaults"
+  ],
+  "content": {
+    "note": "Name the destination: \"billing settings\", \"View all invoices\". Never \"click here\" or a bare URL in running text."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "raw-decoration",
+      "severity": "info",
+      "detail": "Figma underline thickness 1 / 2 and offset 3 are raw; code uses size/border/default, size/border/strong and text-underline-offset 3px"
+    },
+    {
+      "code": "visited-active-browser-defaults",
+      "severity": "info",
+      "detail": "The block says visited and active keep browser defaults. The link colour is a component token and author styles beat the browser's visited colour, so visited and active have no style of their own and the link keeps one colour. Inline links stay underlined, so the state is never colour alone."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "part-visibility",
+      "where": "visited",
+      "question": "Built: no :visited or :active rule, but the author colour (link/foreground/default) applies to a visited link too, so it does not turn the browser's purple. Is one colour for visited what you want, or should visited get its own token?",
+      "options": [
+        "as built",
+        "a link/foreground/visited token"
+      ]
+    },
+    {
+      "code": "part-visibility",
+      "where": "standalone underline",
+      "question": "The Figma canvas draws every link with no underline decoration. Built: inline links are underlined at rest (1.4.1, the block says so) and thicker on hover; standalone links are underlined on hover and focus only. Right?",
+      "options": [
+        "as built",
+        "standalone always underlined"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Inline",
+      "kind": "variant",
+      "args": {
+        "variant": "inline"
+      }
+    },
+    {
+      "name": "Standalone",
+      "kind": "variant",
+      "args": {
+        "variant": "standalone"
+      }
+    },
+    {
+      "name": "External",
+      "kind": "variant"
+    },
+    {
+      "name": "With Icon",
+      "kind": "variant"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "link-bld-1",
+      "source": "tokens · 05 F3",
+      "hint": "the text is `link/foreground/default` and `link/foreground/hover` on hover; the focus ring is `color/action/primary/focus`; visited and active have no style of their own"
+    },
+    {
+      "section": "building",
+      "id": "link-bld-2",
+      "source": "typography",
+      "hint": "the inline link inherits the surrounding font; standalone md uses `typography/label/md` and sm `typography/label/sm`"
+    },
+    {
+      "section": "building",
+      "id": "link-bld-3",
+      "source": "a11y.inText · flags[raw-decoration]",
+      "hint": "an inline link is underlined at rest (`size/border/default` thick, 3 px below the text) and thicker on hover (`size/border/strong`), so colour alone never marks it; a standalone link has no underline at rest and gets one on hover and on keyboard focus"
+    },
+    {
+      "section": "building",
+      "id": "link-bld-4",
+      "source": "props",
+      "hint": "`variant` is `inline`, `size` is `md`; with an `href` it is a real `<a>` in the shadow root; with none it renders its text as plain text and is not a link"
+    },
+    {
+      "section": "building",
+      "id": "link-bld-5",
+      "source": "props[external]",
+      "hint": "it opens in a new tab with `rel=\"noopener\"`, shows the external-link icon at `size/icon/sm` (not underlined), and adds the hidden words `(opens in a new tab)` to its name (translatable with `external-label`)"
+    },
+    {
+      "section": "building",
+      "id": "link-bld-6",
+      "source": "slots[icon]",
+      "hint": "the icon shows after the text at `size/icon/sm`, `spacing/inline/xs` from it, aria-hidden and not underlined; with no icon the slot takes no room"
+    },
+    {
+      "section": "interaction",
+      "id": "link-int-1",
+      "source": "a11y.keyboard",
+      "hint": "the browser follows the href (the native anchor does it); Space does not follow it"
+    },
+    {
+      "section": "interaction",
+      "id": "link-int-2",
+      "source": "props[download]",
+      "hint": "the native anchor has `download` with that name, or an empty one, and none when `download` is not set"
+    },
+    {
+      "section": "interaction",
+      "id": "link-int-3",
+      "source": "a11y.focus",
+      "hint": "the native anchor takes focus (the host delegates it), a 3 px double ring is drawn for keyboard focus only, and a mouse press draws none"
+    },
+    {
+      "section": "accessibility",
+      "id": "link-a11y-1",
+      "source": "a11y.name · a11y.role",
+      "hint": "the first is a `link` named by its text; the external one is named by its text and the hidden words; the one with no href is not a link"
+    },
+    {
+      "section": "accessibility",
+      "id": "link-a11y-2",
+      "source": "a11y",
+      "hint": "there are no violations, including the contrast of the text against the page"
+    },
+    {
+      "section": "accessibility",
+      "id": "link-a11y-3",
+      "source": "a11y",
+      "hint": "the text takes `LinkText` and stays underlined (inline) and the ring takes `Highlight`"
+    },
+    {
+      "section": "accessibility",
+      "id": "link-a11y-4",
+      "source": "a11y.focus.ring",
+      "hint": "the underline is drawn on every line and the ring follows each line (`box-decoration-break: clone`)"
+    },
+    {
+      "section": "accessibility",
+      "id": "link-a11y-5",
+      "source": "a11y.targetSize",
+      "hint": "it is at least 24 px tall; an inline link is exempt (the inline exception of 2.5.8)"
+    },
+    {
+      "section": "responsive",
+      "id": "link-rsp-1",
+      "source": "1.4.10",
+      "hint": "it wraps with the text and an unbroken string breaks rather than overflowing; nothing makes the page scroll sideways"
+    },
+    {
+      "section": "content",
+      "id": "link-cnt-1",
+      "source": "content.note",
+      "hint": "it names the destination (\"billing settings\", \"View all invoices\"), never \"click here\" or a bare URL in running text"
+    }
+  ]
+}

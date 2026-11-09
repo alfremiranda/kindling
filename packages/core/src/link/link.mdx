@@ -1,0 +1,67 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as LinkStories from './link.stories';
+import '@ds/docs-kit';
+
+<Meta of={LinkStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Link">
+  <p>
+    A link that goes somewhere: the native anchor, inline in running text or standalone on its own, with an external variant that opens a new tab and says so.
+    A link navigates; anything that acts in place (save, open a dialog) is a Button.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 403:8598</span>
+  <span slot="meta">inline · standalone</span>
+</ds-doc-hero>
+
+<Canvas of={LinkStories.Playground} />
+<Controls of={LinkStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<p>Your plan renews on 1 December. See your <ds-link href="/billing">billing settings</ds-link>.</p>
+
+<ds-link variant="standalone" href="/invoices">View all invoices</ds-link>
+<ds-link variant="standalone" href="https://example.com/changelog" external>Read the changelog</ds-link>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Link } from '@ds/react';
+
+<p>Your plan renews on 1 December. See your <Link href="/billing">billing settings</Link>.</p>
+<Link variant="standalone" href="/invoices">View all invoices</Link>;
+```
+
+  </ds-doc-code>
+  The element renders a real <code>&lt;a href&gt;</code> in its shadow root, so it is a link to the browser and to assistive technology; the text you put inside is the link text, and it must make sense out of context
+  (<em>billing settings</em>, <em>View all invoices</em>; never <em>click here</em> or a bare URL in running text). <strong>With no <code>href</code> it is not a link</strong>: it renders its text.
+</ds-doc-section>
+
+<ds-doc-section id="variants" heading="Inline and standalone">
+  An <strong>inline</strong> link sits in text, inherits the surrounding font and is <strong>always underlined</strong> (1 px, 2 px on hover), because colour alone must never mark a link inside text (SC 1.4.1). It wraps with the
+  text, and the underline and the focus ring follow every line. A <strong>standalone</strong> link is on its own, in a list or under a field: it uses the label text style (<code>size</code> <code>md</code> or <code>sm</code>) and is
+  underlined on hover and on keyboard focus.
+</ds-doc-section>
+
+<Story of={LinkStories.Inline} />
+<Story of={LinkStories.Standalone} />
+
+<ds-doc-section id="external" heading="External links">
+  <code>external</code> opens the link in a new tab (<code>target="_blank"</code> with <code>rel="noopener"</code>), shows the external-link icon and adds the hidden words <em>(opens in a new tab)</em> to the accessible
+  name, so the new tab is announced in text, not by an icon alone. Translate those words with <code>external-label</code>. <code>download</code> is passed to the native anchor.
+</ds-doc-section>
+
+<Story of={LinkStories.External} />
+<Story of={LinkStories.WithIcon} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  The link is focused by <kbd>Tab</kbd> and followed by <kbd>Enter</kbd>; <kbd>Space</kbd> is a button's key and does nothing here. The focus ring is the 3 px double ring, drawn for keyboard focus only. Visited and active links have no style
+  of their own: the link keeps its one colour, and an inline link is underlined, so the state is never colour alone. An inline link is exempt from the 24 px target size (the inline exception of SC 2.5.8); a standalone link in a list is at least 24 px tall.
+</ds-doc-section>
+
+<Story of={LinkStories.Overview} />

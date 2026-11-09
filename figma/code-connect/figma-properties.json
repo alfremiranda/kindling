@@ -182,6 +182,17 @@
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "XS", "options": ["XS", "Small", "Medium", "Large"] },
         { "name": "Shape", "figmaKey": "Shape", "type": "VARIANT", "default": "Circle", "options": ["Circle", "Square"] }
       ]
+    },
+    "Link": {
+      "node": "403:8598",
+      "properties": [
+        { "name": "Label", "figmaKey": "Label#403:0", "type": "TEXT", "default": "View all invoices" },
+        { "name": "Icon", "figmaKey": "Icon#403:13", "type": "BOOLEAN", "default": false },
+        { "name": "Glyph", "figmaKey": "Glyph#403:26", "type": "INSTANCE_SWAP", "default": "63:545" },
+        { "name": "Variant", "figmaKey": "Variant", "type": "VARIANT", "default": "Inline", "options": ["Inline", "Standalone"] },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] },
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus"] }
+      ]
     }
   }
 }
