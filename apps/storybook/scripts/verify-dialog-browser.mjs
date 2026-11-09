@@ -133,6 +133,18 @@ await page.waitForTimeout(100);
 const esc = await page.evaluate(() => ({ closes: window.__closes, open: document.getElementById('d').open, overflow: document.documentElement.style.overflow }));
 check('Escape closes with reason escape and the page scrolls again', esc.closes.length === 1 && esc.closes[0].reason === 'escape' && !esc.open && esc.overflow === '', JSON.stringify(esc));
 
+// a press that begins inside the dialog and is released on the backdrop closes nothing (dialog-qa-2)
+await fixture(DLG(''));
+await record();
+await openId();
+const box = await page.evaluate(() => { const r = document.getElementById('d').shadowRoot.querySelector('dialog').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 40 }; });
+await page.mouse.move(box.x, box.y);
+await page.mouse.down();
+await page.mouse.move(8, 8, { steps: 5 });
+await page.mouse.up();
+await page.waitForTimeout(100);
+const dragged = await page.evaluate(() => ({ open: document.getElementById('d').open, closes: window.__closes }));
+check('a press that starts inside the dialog and is released on the backdrop does not close it', dragged.open && dragged.closes.length === 0, JSON.stringify(dragged));
 // destructive: first action, backdrop ignored
 await fixture(DLG('intent="destructive"'));
 await record();
@@ -165,14 +177,15 @@ await page.waitForTimeout(100);
 const action = await page.evaluate(() => ({ last: window.__closes.at(-1), open: document.querySelector('ds-dialog').open, rv: document.querySelector('ds-dialog').returnValue }));
 check('an action with data-ds-close closes with reason action and its value as the return value', action.last.reason === 'action' && action.last.returnValue === 'confirm' && action.rv === 'confirm' && !action.open, JSON.stringify(action));
 await page.evaluate(() => { document.querySelector('ds-dialog').addEventListener('ds-close', (e) => e.preventDefault(), { once: true }); });
+await page.evaluate(() => { window.__cancel = (e) => e.preventDefault(); document.querySelector('ds-dialog').addEventListener('ds-close', window.__cancel); });
 await openNth(0);
+for (let i = 0; i < 5; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(60); }
+const kept = await page.evaluate(() => ({ open: document.querySelector('ds-dialog').open, native: document.querySelector('ds-dialog').shadowRoot.querySelector('dialog').open }));
+check('a cancelled ds-close keeps the dialog open however many times Escape is pressed (dialog-qa-1)', kept.open === true && kept.native === true, JSON.stringify(kept));
+await page.evaluate(() => document.querySelector('ds-dialog').removeEventListener('ds-close', window.__cancel));
 await page.keyboard.press('Escape');
 await page.waitForTimeout(100);
-const kept = await page.evaluate(() => document.querySelector('ds-dialog').open);
-check('a cancelled ds-close keeps the dialog open, and the next Escape closes it', kept === true, String(kept));
-await page.keyboard.press('Escape');
-await page.waitForTimeout(100);
-check('the second Escape closes it', await page.evaluate(() => !document.querySelector('ds-dialog').open));
+check('with the listener gone the next Escape closes it', await page.evaluate(() => !document.querySelector('ds-dialog').open));
 
 // ---- 5. the dividers while the body scrolls ------------------------------------------------------------------------------------------------------
 await fixture(DLG('', LONG), 'light', 1400, 700);
@@ -239,6 +252,14 @@ const running = await page.evaluate(() => document.getAnimations().filter((a) =>
 check('under reduced motion nothing animates on open', running === 0, String(running));
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
 await page.evaluate(() => { const a = document.getElementById('d'); if (a) a.open = false; });
+
+// ---- 8b. a very short viewport: the primary action stays reachable (dialog-qa-10) ----------------------------------------------------------------
+await fixture(DLG('size="sm"', LONG), 'light', 320, 180);
+await openId();
+const tiny = await page.evaluate(() => { const sr = document.getElementById('d').shadowRoot; const dlg = sr.querySelector('dialog'); return { scrolls: dlg.scrollHeight > dlg.clientHeight, canReach: getComputedStyle(dlg).overflowY }; });
+await page.evaluate(() => { document.getElementById('ok').scrollIntoView(); });
+const okVisible = await page.evaluate(() => { const r = document.getElementById('ok').getBoundingClientRect(); const d = document.getElementById('d').shadowRoot.querySelector('dialog').getBoundingClientRect(); return r.bottom <= d.bottom + 1 && r.top >= d.top - 1; });
+check('at 320 x 180 the dialog scrolls as a whole and the primary action can be brought into view', tiny.canReach === 'auto' && okVisible, JSON.stringify({ tiny, okVisible }));
 
 // ---- 9. narrow and short viewports ----------------------------------------------------------------------------------------------------------------
 await fixture(DLG('size="lg"', LONG), 'light', 320, 400);

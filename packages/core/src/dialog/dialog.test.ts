@@ -41,6 +41,11 @@ const open = async (el: DsDialog) => {
   el.open = true;
   await el.updateComplete;
 };
+const escapeKey = (el: DsDialog, target: Element = native(el)) => {
+  const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true });
+  target.dispatchEvent(event);
+  return event;
+};
 const closeEvents = (el: DsDialog) => {
   const seen: Array<{ reason: string; returnValue: string }> = [];
   el.addEventListener('ds-close', (e) => seen.push((e as CustomEvent).detail));
@@ -138,7 +143,7 @@ describe('dialog-bld-5', () => {
     const el = await mount({ closable: 'false' });
     expect(q(el, '.close')).toBeNull();
     await open(el);
-    native(el).dispatchEvent(new Event('cancel', { cancelable: true }));
+    escapeKey(el);
     await el.updateComplete;
     expect(el.open).toBe(false);
   });
@@ -177,8 +182,7 @@ describe('dialog-int-2', () => {
     const el = await mount();
     const seen = closeEvents(el);
     await open(el);
-    const escape = new Event('cancel', { cancelable: true });
-    native(el).dispatchEvent(escape);
+    const escape = escapeKey(el);
     expect(escape.defaultPrevented).toBe(true);
     await el.updateComplete;
     expect(seen).toEqual([{ reason: 'escape', returnValue: '' }]);
@@ -186,10 +190,37 @@ describe('dialog-int-2', () => {
     const stay = await mount();
     stay.addEventListener('ds-close', (e) => e.preventDefault());
     await open(stay);
-    native(stay).dispatchEvent(new Event('cancel', { cancelable: true }));
+    for (let i = 0; i < 4; i++) escapeKey(stay); // the key is handled itself, so no number of presses gets past a cancelled ds-close (dialog-qa-1)
     await stay.updateComplete;
     expect(stay.open).toBe(true);
     expect(native(stay).open).toBe(true);
+  });
+  it('the native cancel event, if one arrives from elsewhere, takes the same path', async () => {
+    const el = await mount();
+    const seen = closeEvents(el);
+    await open(el);
+    const cancel = new Event('cancel', { cancelable: true });
+    native(el).dispatchEvent(cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+    await el.updateComplete;
+    expect(seen).toEqual([{ reason: 'escape', returnValue: '' }]);
+  });
+  it('an Escape a toast inside the dialog already took does not close the dialog, and a nested dialog\'s Escape does not close this one', async () => {
+    const el = await mount();
+    await open(el);
+    const taken = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true });
+    q(el, 'ds-toaster')!.addEventListener('keydown', (e) => e.preventDefault());
+    q(el, 'ds-toaster')!.dispatchEvent(taken);
+    expect(el.open).toBe(true);
+    const inner = document.createElement('ds-dialog') as DsDialog;
+    inner.innerHTML = '<span slot="title">Inner</span>';
+    el.appendChild(inner);
+    await inner.updateComplete;
+    await open(inner);
+    escapeKey(inner);
+    await inner.updateComplete;
+    expect(inner.open).toBe(false);
+    expect(el.open).toBe(true);
   });
 });
 
@@ -210,6 +241,7 @@ describe('dialog-int-4', () => {
   const pressBackdrop = (el: DsDialog) => {
     const dialog = native(el);
     vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue({ left: 100, right: 500, top: 100, bottom: 400, width: 400, height: 300, x: 100, y: 100, toJSON: () => ({}) });
+    dialog.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 }));
     dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10, clientY: 10 }));
   };
   it('a default dialog closes on the backdrop; a press inside its box does not', async () => {
@@ -218,7 +250,12 @@ describe('dialog-int-4', () => {
     await open(el);
     const dialog = native(el);
     vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue({ left: 100, right: 500, top: 100, bottom: 400, width: 400, height: 300, x: 100, y: 100, toJSON: () => ({}) });
+    dialog.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 200, clientY: 200 }));
     dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 200, clientY: 200 }));
+    expect(el.open).toBe(true);
+    // a press that began inside the box (a text selection) and was released on the backdrop closes nothing (dialog-qa-2)
+    dialog.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 200, clientY: 200 }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 10, clientY: 10 }));
     expect(el.open).toBe(true);
     pressBackdrop(el);
     await el.updateComplete;
@@ -425,7 +462,7 @@ describe('dialog-a11y-4', () => {
 describe('dialog-rsp-1', () => {
   it('the dialog is clamped to the viewport and the body is what scrolls', () => {
     expect(rule('dialog')).toContain('max-block-size: calc(100dvh - 2 * var(--_gutter))');
-    expect(rule('dialog')).toContain('overflow: hidden');
+    expect(rule('dialog')).toContain('overflow: auto'); // only when the header and footer alone do not fit (dialog-qa-10)
     expect(rule('.body')).toContain('min-block-size: 0');
     expect(rule('.title')).toContain('overflow-wrap: anywhere');
   });
@@ -497,5 +534,65 @@ describe('dialog-cmp-2 (toasts follow the dialog out)', () => {
     const own = q(el, 'ds-toaster') as DsToaster;
     el.remove();
     expect(activeToastHost()).not.toBe(own);
+  });
+});
+
+describe('dialog-qa fixes (run 1)', () => {
+  it('dialog-qa-5: a stale native close event after a quick reopen does not undo the reopen', async () => {
+    const el = await mount();
+    const seen = closeEvents(el);
+    await open(el);
+    el.open = false;
+    await el.updateComplete;
+    el.open = true;
+    await el.updateComplete;
+    native(el).dispatchEvent(new Event('close'));
+    expect(el.open).toBe(true);
+    expect(seen).toEqual([]);
+  });
+  it('dialog-qa-6: a data-ds-close inside a nested dialog closes the nested one only', async () => {
+    const el = await mount();
+    await open(el);
+    const inner = document.createElement('ds-dialog') as DsDialog;
+    inner.innerHTML = '<span slot="title">Inner</span><ds-button slot="footer" id="innerOk" data-ds-close="x">Ok</ds-button>';
+    el.appendChild(inner);
+    await inner.updateComplete;
+    await open(inner);
+    inner.querySelector<HTMLElement>('#innerOk')!.click();
+    await inner.updateComplete;
+    expect(inner.open).toBe(false);
+    expect(el.open).toBe(true);
+  });
+  it('dialog-qa-7: close() called inside a ds-close listener fires the event once and the last value wins', async () => {
+    const el = await mount();
+    let count = 0;
+    el.addEventListener('ds-close', () => { count++; el.close('from listener'); });
+    await open(el);
+    el.close('first');
+    await el.updateComplete;
+    expect(count).toBe(1);
+    expect(el.returnValue).toBe('from listener');
+    expect(el.open).toBe(false);
+  });
+  it('dialog-qa-8: without a title the heading is hidden, and a title emptied later removes the name', async () => {
+    const el = await mount({}, '<p>Text</p>');
+    expect(q(el, 'h2.title')!.hidden).toBe(true);
+    expect(native(el).hasAttribute('aria-labelledby')).toBe(false);
+    const withTitle = await mount({}, '<span slot="title">Name</span><p>Text</p>');
+    expect(native(withTitle).getAttribute('aria-labelledby')).toBe('title');
+    withTitle.querySelector('span')!.textContent = '';
+    await new Promise((r) => setTimeout(r, 0));
+    await withTitle.updateComplete;
+    expect(native(withTitle).hasAttribute('aria-labelledby')).toBe(false);
+  });
+  it('dialog-qa-3: initial focus skips a hidden, aria-disabled or fieldset-disabled control and honours autofocus', async () => {
+    const el = await mount({}, '<span slot="title">T</span><button id="a" aria-disabled="true">a</button><fieldset disabled><button id="b">b</button></fieldset><button id="c">c</button><button id="d" autofocus>d</button>');
+    const d = el.querySelector<HTMLElement>('#d')!;
+    const c = el.querySelector<HTMLElement>('#c')!;
+    const spyD = vi.spyOn(d, 'focus');
+    const spyC = vi.spyOn(c, 'focus');
+    await open(el);
+    expect(spyD).toHaveBeenCalled();
+    expect(spyC).not.toHaveBeenCalled();
   });
 });

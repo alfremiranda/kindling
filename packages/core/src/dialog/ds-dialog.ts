@@ -21,6 +21,8 @@ const FOCUSABLE = [
   'select',
   'textarea',
   '[tabindex]',
+  '[contenteditable]:not([contenteditable="false"])',
+  'summary',
   'ds-button',
   'ds-input',
   'ds-select',
@@ -30,7 +32,13 @@ const FOCUSABLE = [
   'ds-switch',
 ].join(',');
 const usable = (el: Element): boolean =>
-  !el.hasAttribute('disabled') && !el.hasAttribute('hidden') && el.getAttribute('tabindex') !== '-1' && !el.closest('[hidden], [inert]');
+  !el.hasAttribute('disabled') &&
+  !el.hasAttribute('hidden') &&
+  el.getAttribute('aria-disabled') !== 'true' &&
+  el.getAttribute('tabindex') !== '-1' &&
+  !el.closest('[hidden], [inert], fieldset[disabled]') &&
+  // drawn: not display:none or visibility:hidden, and not inside a closed <details> (dialog-qa-3)
+  (typeof (el as HTMLElement).checkVisibility !== 'function' || (el as HTMLElement).checkVisibility({ visibilityProperty: true } as CheckVisibilityOptions));
 
 /** The page does not scroll behind an open dialog. A count, so the last dialog to close gives the scroll back. */
 let scrollLocks = 0;
@@ -125,7 +133,8 @@ export class DsDialog extends LitElement {
       max-block-size: calc(100dvh - 2 * var(--_gutter));
       margin: auto;
       padding: 0;
-      overflow: hidden;
+      /* the body scrolls; only when the header and footer alone are taller than the viewport does the dialog itself scroll (dialog-qa-10) */
+      overflow: auto;
       border: var(--_bw) solid var(--ds-dialog-border);
       border-radius: var(--_rad);
       background: var(--ds-dialog-background);
@@ -323,6 +332,12 @@ export class DsDialog extends LitElement {
   @state() private scrollable = false;
 
   private returnTo: HTMLElement | null = null;
+  private watcher: MutationObserver | undefined;
+  /** A press that began on the backdrop: only a press and a release both there close the dialog (dialog-qa-2). */
+  private pressOnBackdrop = false;
+  /** Set while `ds-close` is being dispatched, so a `close()` from a listener updates the return value instead of firing the event again (dialog-qa-7). */
+  private closing = false;
+  private pendingReturn = '';
   private locked = false;
   private resizer: ResizeObserver | undefined;
 
@@ -373,11 +388,18 @@ export class DsDialog extends LitElement {
     super.connectedCallback();
     this.syncSlots();
     this.addEventListener('click', this.onHostClick);
+    // slotchange does not fire when the text of a slotted element changes: the title, the description and the dividers follow it (dialog-qa-8, -11)
+    if (typeof MutationObserver !== 'undefined') {
+      this.watcher = new MutationObserver(this.syncSlots);
+      this.watcher.observe(this, { childList: true, characterData: true, subtree: true });
+    }
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.removeEventListener('click', this.onHostClick);
+    this.watcher?.disconnect();
+    this.watcher = undefined;
     this.resizer?.disconnect();
     this.resizer = undefined;
     if (this.toaster) unregisterToastHost(this.toaster);
@@ -456,6 +478,11 @@ export class DsDialog extends LitElement {
   /** Where focus starts: the first focusable element of the body; the first action for a destructive dialog; the close button only if nothing else exists. */
   private focusInitial(): void {
     const within = (els: Element[]): HTMLElement | null => {
+      // an element the author marked `autofocus` wins
+      for (const el of els) {
+        const marked = el.hasAttribute('autofocus') ? el : el.querySelector('[autofocus]');
+        if (marked && usable(marked)) return marked as HTMLElement;
+      }
       for (const el of els) {
         const hit = el.matches(FOCUSABLE) && usable(el) ? el : Array.from(el.querySelectorAll(FOCUSABLE)).find(usable);
         if (hit) return hit as HTMLElement;
@@ -472,9 +499,21 @@ export class DsDialog extends LitElement {
   /** Asks to close: `ds-close` fires first and a listener may cancel it. */
   private requestClose(reason: DsDialogReason, returnValue = ''): boolean {
     if (!this.open) return false;
-    const proceed = this.dispatchEvent(new CustomEvent<DsDialogCloseDetail>('ds-close', { detail: { reason, returnValue }, bubbles: true, composed: true, cancelable: true }));
+    if (this.closing) {
+      // a close() from inside a ds-close listener: the first request is already under way, and the last value wins
+      this.pendingReturn = returnValue;
+      return true;
+    }
+    this.closing = true;
+    this.pendingReturn = returnValue;
+    let proceed: boolean;
+    try {
+      proceed = this.dispatchEvent(new CustomEvent<DsDialogCloseDetail>('ds-close', { detail: { reason, returnValue }, bubbles: true, composed: true, cancelable: true }));
+    } finally {
+      this.closing = false;
+    }
     if (!proceed) return false;
-    this.returnValue = returnValue;
+    this.returnValue = this.pendingReturn;
     this.open = false;
     return true;
   }
@@ -487,18 +526,33 @@ export class DsDialog extends LitElement {
   /** An element with `data-ds-close` closes the dialog: its value is the return value. */
   private onHostClick = (event: MouseEvent): void => {
     const hit = event.composedPath().find((n): n is Element => n instanceof Element && n.hasAttribute('data-ds-close'));
-    if (hit && this.contains(hit)) this.requestClose('action', hit.getAttribute('data-ds-close') ?? '');
+    // a dialog nested in this one's markup closes itself, not this one (dialog-qa-6)
+    if (hit && this.contains(hit) && hit.closest('ds-dialog') === this) this.requestClose('action', hit.getAttribute('data-ds-close') ?? '');
   };
 
-  /** Escape: the native `cancel` is taken over so `ds-close` can be cancelled. */
-  private onCancel = (event: Event): void => {
+  /** Whether an event came from this dialog's own markup and not from a dialog nested in it. */
+  private isOwn = (event: Event): boolean => event.composedPath().find((n) => n instanceof Element && n.localName === 'ds-dialog') === this;
+
+  /**
+   * Escape is handled on the key itself: the browser's close request is not left to decide. Cancelling the native `cancel` event is not
+   * enough, because Chromium closes the dialog anyway on the third Escape (dialog-qa-1). A toast inside the dialog takes its own Escape first.
+   */
+  private onKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !this.isOwn(event)) return;
     event.preventDefault();
     this.requestClose('escape');
   };
 
+  /** The native `cancel` (a close request that did not come from the key): the same path. */
+  private onCancel = (event: Event): void => {
+    event.preventDefault();
+    this.requestClose('escape'); // `cancel` is neither bubbling nor composed: it is always this dialog's own
+  };
+
   /** The browser closed it anyway (a second Escape after a cancelled one): the state follows. */
   private onNativeClose = (): void => {
-    if (!this.open) return;
+    // a stale close event after a quick reopen must not undo it (dialog-qa-5)
+    if (!this.open || this.dialog?.open) return;
     this.open = false;
     this.dispatchEvent(new CustomEvent<DsDialogCloseDetail>('ds-close', { detail: { reason: 'escape', returnValue: this.returnValue }, bubbles: true, composed: true }));
   };
@@ -506,10 +560,21 @@ export class DsDialog extends LitElement {
   /** A press on the backdrop (the dialog element itself, outside its box) closes a default dialog. */
   private onDialogClick = (event: MouseEvent): void => {
     const dialog = this.dialog;
-    if (this.intent === 'destructive' || !dialog || event.target !== dialog) return;
+    const began = this.pressOnBackdrop;
+    this.pressOnBackdrop = false;
+    if (this.intent === 'destructive' || !dialog || event.target !== dialog || !began) return;
+    if (this.outside(dialog, event)) this.requestClose('backdrop');
+  };
+
+  private outside = (dialog: HTMLElement, event: MouseEvent): boolean => {
     const r = dialog.getBoundingClientRect();
-    const outside = event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
-    if (outside) this.requestClose('backdrop');
+    return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+  };
+
+  /** Remembers where a press began: a press that starts inside and is released on the backdrop (a text selection, a scrollbar drag) closes nothing. */
+  private onDialogPointerDown = (event: PointerEvent): void => {
+    const dialog = this.dialog;
+    this.pressOnBackdrop = !!dialog && event.target === dialog && this.outside(dialog, event);
   };
 
   protected override render(): TemplateResult {
@@ -517,12 +582,14 @@ export class DsDialog extends LitElement {
       class="root"
       part="root"
       aria-labelledby=${ifDefined(this.hasTitle ? 'title' : undefined)}
+      @keydown=${this.onKeydown}
       @cancel=${this.onCancel}
+      @pointerdown=${this.onDialogPointerDown}
       @close=${this.onNativeClose}
       @click=${this.onDialogClick}
     >
       <div class="header" part="header">
-        <h2 class="title" part="title" id="title"><slot name="title" @slotchange=${this.syncSlots}></slot></h2>
+        <h2 class="title" part="title" id="title" ?hidden=${!this.hasTitle}><slot name="title" @slotchange=${this.syncSlots}></slot></h2>
         ${this.closable
           ? html`<button class="close" part="close" type="button" aria-label="Close" @click=${() => this.requestClose('close-button')}>
               <ds-icon name="x" size="md" aria-hidden="true"></ds-icon>
