@@ -201,11 +201,11 @@ export class DsTab extends LitElement {
       :host(:focus-visible) {
         outline-color: Highlight;
       }
-      /* the selected tab is a Highlight fill: its ring is the text colour on it (tabs-qa-2); box-shadow is dropped in forced colours, so the Pill
+      /* the selected tab is a Highlight fill: its ring is CanvasText: it reads against the Canvas page at the edge and against the Highlight fill (tabs-qa-2, -26); box-shadow is dropped in forced colours, so the Pill
          gets an outline too (tabs-qa-23) */
       :host([selected]:focus-visible),
       :host([variant='pill'][selected]:focus-visible) {
-        outline: var(--_bw-focus) solid HighlightText;
+        outline: var(--_bw-focus) solid CanvasText;
         outline-offset: calc(-1 * var(--_bw-focus));
         box-shadow: none;
       }
