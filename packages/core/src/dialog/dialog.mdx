@@ -1,0 +1,111 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as DialogStories from './dialog.stories';
+import '@ds/docs-kit';
+
+<Meta of={DialogStories} />
+
+<ds-doc-hero eyebrow="Molecules" heading="Dialog">
+  <p>
+    A modal for a task or a decision that needs an answer before the person continues, in three widths and two intents. A native
+    <code>dialog</code> opened with <code>showModal()</code>: the page behind is inert, focus moves in and comes back, and a fixed header
+    and footer frame a body that scrolls.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 372:6735</span>
+  <span slot="meta">3 sizes · 2 intents</span>
+</ds-doc-hero>
+
+<Canvas of={DialogStories.Playground} />
+<Controls of={DialogStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-dialog id="invite" size="md">
+  <span slot="title">Invite people</span>
+  <p>People you invite can view and comment on this project.</p>
+  <ds-field label="Email addresses"><ds-input></ds-input></ds-field>
+  <ds-button slot="footer" variant="outline" data-ds-close="cancel">Cancel</ds-button>
+  <ds-button slot="footer" data-ds-close="send">Send invites</ds-button>
+</ds-dialog>
+
+<script>
+  document.querySelector('#open').addEventListener('click', () => (invite.open = true));
+  invite.addEventListener('ds-close', (e) => console.log(e.detail)); // { reason: 'action', returnValue: 'send' }
+</script>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Dialog, Button } from '@ds/react';
+
+<Dialog open={open} onDsClose={() => setOpen(false)}>
+  <span slot="title">Invite people</span>
+  <p>People you invite can view and comment on this project.</p>
+  <Button slot="footer" variant="outline" data-ds-close="cancel">Cancel</Button>
+  <Button slot="footer" data-ds-close="send">Send invites</Button>
+</Dialog>;
+```
+
+  </ds-doc-code>
+  The slots are <code>title</code> (a few words that ask the question or name the task), the default slot for the body and <code>footer</code> (one or
+  two <code>ds-button</code>, primary last). The <strong>first paragraph of the body is the description</strong>: the dialog is named by its title and described by
+  it. Set <code>open</code> to open it with <code>showModal()</code>, and to false to close it; the attribute follows when the dialog closes itself.
+  <strong>The React <code>Dialog</code> is controlled:</strong> it always cancels <code>ds-close</code> and calls <code>onDsClose</code>; the dialog is open while your
+  <code>open</code> prop is true. An open <code>Dialog</code> with no <code>onDsClose</code> could never be closed, so it warns in development.
+</ds-doc-section>
+
+<ds-doc-section id="sizes" heading="Sizes and layout">
+  <code>sm</code>, <code>md</code> (the default) and <code>lg</code> are <code>dialog/width/&lt;size&gt;</code> wide (400, 560, 720), and never wider than the viewport
+  less a 16 px gutter on each side. The header (the title and the close button) and the footer stay; <strong>only the body scrolls</strong>, and a divider shows under the header
+  once the body is scrolled and above the footer while more remains. The footer's actions are right-aligned and wrap on a narrow screen.
+</ds-doc-section>
+
+<Story of={DialogStories.Sizes} />
+<Story of={DialogStories.Scrolling} />
+
+<ds-doc-section id="closing" heading="Closing">
+  Escape, the close button and a press on the backdrop each fire <code>ds-close</code> with <code>detail.reason</code> <code>escape</code>, <code>close-button</code> or
+  <code>backdrop</code>, then close. The event is <strong>cancellable</strong>: call <code>preventDefault()</code> to keep the dialog open (to confirm unsaved changes, say).
+  Give any element in the dialog <code>data-ds-close="value"</code> to close it with reason <code>action</code> and that value as <code>detail.returnValue</code> (also
+  <code>dialog.returnValue</code>); <code>dialog.close(value)</code> does the same from code. A <code>&lt;form method="dialog"&gt;</code> cannot work across the shadow boundary, so
+  actions use the attribute. <code>closable="false"</code> removes the close button; Escape still closes.
+</ds-doc-section>
+
+<ds-doc-section id="destructive" heading="Destructive">
+  <code>intent="destructive"</code> is for an action that cannot be undone. A press on the backdrop <strong>never</strong> closes it, and focus starts on the first action, the cancel, so
+  a stray Enter cannot confirm it. Name the action (<em>Delete project</em>, not <em>OK</em>) and put the primary, a danger Button, last. Enter in a form field submits the form like any
+  form; it never triggers a destructive action by itself.
+</ds-doc-section>
+
+<Story of={DialogStories.Destructive} />
+<Story of={DialogStories.NoCloseButton} />
+
+<ds-doc-section id="focus" heading="Focus and the page behind">
+  Opening moves focus in: to the <strong>first focusable element of the body</strong>, or for a destructive dialog the first action, and to the close button only if nothing else can take it.
+  Tab and Shift+Tab stay inside the dialog; the page behind is inert, does not take clicks and does not scroll. Closing returns focus to the element that opened the dialog, if it is still in the page.
+  <strong>Never open a dialog from a dialog</strong>: use a step inside the same dialog.
+</ds-doc-section>
+
+<ds-doc-section id="toasts" heading="Toasts above a dialog">
+  While a dialog is open it is the topmost <strong>toast host</strong>: it holds a <code>ds-toaster</code> of its own (a manual popover, in the top layer, so a transformed dialog does not trap it), and
+  <code>toast()</code> shows its toasts there, above the dialog, where they can be seen, reached and announced. When the dialog closes its live toasts move, oldest first, to the next host: another open
+  dialog or the page's toaster (one is added to <code>body</code> if there is none). With no dialog open <code>toast()</code> uses the page's toaster, as before.
+</ds-doc-section>
+
+<Story of={DialogStories.WithToast} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  A <code>dialog</code> opened with <code>showModal()</code>: <code>aria-modal</code> is implied and everything outside is inert. It is named by the title (an <code>h2</code>) and described by the first
+  paragraph of the body. The close button is 32 by 32, named <em>Close</em>, with the double focus ring for keyboard focus. Text is at least 4.5:1 against the surface in light and dark; in forced colours the
+  dialog keeps a border and the controls take system colours. It enters with a fade and a slight scale over <code>duration/fast</code>; under reduced motion it just appears.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  The title asks the question or names the task (<em>Delete project?</em>, <em>Invite people</em>). The description says what happens, including consequences. Buttons name the action, and Cancel is the safe way out.
+</ds-doc-section>
+
+<Story of={DialogStories.Overview} />

@@ -148,6 +148,21 @@
         { "name": "Second action", "figmaKey": "Second action#366:18", "type": "BOOLEAN", "default": true },
         { "name": "Variant", "figmaKey": "Variant", "type": "VARIANT", "default": "Outlined", "options": ["Outlined", "Elevated"] }
       ]
+    },
+    "Dialog": {
+      "node": "372:6735",
+      "properties": [
+        { "name": "Title text", "figmaKey": "Title text#372:0", "type": "TEXT", "default": "Invite people" },
+        { "name": "Description", "figmaKey": "Description#372:7", "type": "BOOLEAN", "default": true },
+        { "name": "Body", "figmaKey": "Body#372:14", "type": "BOOLEAN", "default": true },
+        { "name": "Footer", "figmaKey": "Footer#372:21", "type": "BOOLEAN", "default": true },
+        { "name": "Secondary action", "figmaKey": "Secondary action#372:28", "type": "BOOLEAN", "default": true },
+        { "name": "Close button", "figmaKey": "Close button#372:35", "type": "BOOLEAN", "default": true },
+        { "name": "Scrolling", "figmaKey": "Scrolling#372:42", "type": "BOOLEAN", "default": false },
+        { "name": "Description text", "figmaKey": "Description text#372:49", "type": "TEXT", "default": "People you invite can view and comment on this project." },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small", "Large"] },
+        { "name": "Intent", "figmaKey": "Intent", "type": "VARIANT", "default": "Default", "options": ["Default", "Destructive"] }
+      ]
     }
   }
 }

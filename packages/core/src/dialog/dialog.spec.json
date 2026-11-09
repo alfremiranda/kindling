@@ -1,0 +1,675 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Dialog",
+  "tag": "ds-dialog",
+  "className": "DsDialog",
+  "folder": "dialog",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "372:6735",
+    "frame": "373:6712",
+    "version": "0.2.0",
+    "readAt": "2026-11-09T20:43:26Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Dialog: a modal for a task or a decision that needs an answer before the person continues, in three widths and two intents (default and destructive). A native dialog opened with showModal, with a fixed header and footer around a scrolling body, focus moved in and returned, and the topmost toast host while it is open.",
+  "props": [
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md"
+    },
+    {
+      "name": "intent",
+      "figmaProperty": "Intent",
+      "type": "enum",
+      "values": [
+        "default",
+        "destructive"
+      ],
+      "default": "default",
+      "note": "destructive: backdrop click does not close; initial focus on the cancel action"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; reflects; opens with showModal()"
+    },
+    {
+      "name": "closable",
+      "figmaProperty": "Close button",
+      "type": "boolean",
+      "default": true,
+      "note": "the x button; Escape still closes when false"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "native <dialog part=root>"
+    },
+    {
+      "name": "header",
+      "public": true,
+      "reason": "title + close"
+    },
+    {
+      "name": "title",
+      "public": true,
+      "reason": "h2; the accessible name via aria-labelledby"
+    },
+    {
+      "name": "close",
+      "public": true,
+      "reason": "<button aria-label=Close>"
+    },
+    {
+      "name": "body",
+      "public": true,
+      "reason": "scrolls; contains the description (aria-describedby) and any content"
+    },
+    {
+      "name": "footer",
+      "public": true,
+      "reason": "actions"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "description"
+      },
+      {
+        "name": "body"
+      },
+      {
+        "name": "footer"
+      },
+      {
+        "name": "secondary-action"
+      },
+      {
+        "name": "close-button"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "default",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "372:6547"
+    },
+    {
+      "variant": "default",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "372:6578"
+    },
+    {
+      "variant": "default",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "372:6609"
+    },
+    {
+      "variant": "destructive",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "372:6640"
+    },
+    {
+      "variant": "destructive",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "372:6673"
+    },
+    {
+      "variant": "destructive",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "372:6704"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "dialog"
+    },
+    {
+      "part": "header",
+      "role": "header"
+    },
+    {
+      "part": "title",
+      "role": "heading",
+      "slot": "title"
+    },
+    {
+      "part": "close",
+      "role": "button",
+      "optional": true
+    },
+    {
+      "part": "body",
+      "role": "body",
+      "slot": "default"
+    },
+    {
+      "part": "footer",
+      "role": "footer",
+      "slot": "footer",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "path": "dialog/background",
+      "tier": "component",
+      "aliasOf": "color/background/raised",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "dialog/border",
+      "tier": "component",
+      "aliasOf": "color/border/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "title",
+      "property": "foreground",
+      "path": "dialog/title/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "body",
+      "property": "foreground",
+      "path": "dialog/body/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "foreground",
+      "path": "dialog/close/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "dialog/divider",
+      "tier": "component",
+      "aliasOf": "color/border/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "path": "dialog/scrim",
+      "tier": "component",
+      "aliasOf": "color/overlay/scrim",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "variant": "sm",
+      "path": "dialog/width/sm",
+      "tier": "component",
+      "aliasOf": "size/400",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "variant": "md",
+      "path": "dialog/width/md",
+      "tier": "component",
+      "aliasOf": "size/560",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "variant": "lg",
+      "path": "dialog/width/lg",
+      "tier": "component",
+      "aliasOf": "size/720",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "radius/surface",
+      "tier": "semantic",
+      "aliasOf": "radius/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "path": "elevation/5",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "header",
+      "property": "padding",
+      "path": "spacing/inset/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "header",
+      "property": "padding",
+      "path": "spacing/stack/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "header",
+      "property": "gap",
+      "path": "spacing/inline/md",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "body",
+      "property": "padding",
+      "path": "spacing/stack/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "body",
+      "property": "gap",
+      "path": "spacing/stack/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "footer",
+      "property": "gap",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "spacing/inline/lg",
+      "tier": "semantic",
+      "aliasOf": "spacing/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "radius",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "height",
+      "path": "size/component/sm",
+      "tier": "semantic",
+      "aliasOf": "size/32",
+      "modeInvariant": false
+    },
+    {
+      "part": "close",
+      "property": "icon",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "title",
+      "property": "font",
+      "path": "typography/heading/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "body",
+      "property": "font",
+      "path": "typography/body/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "title": "typography/heading/sm",
+      "description": "typography/body/md"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "role": "dialog (native <dialog> opened with showModal(): aria-modal implied, everything outside is inert)",
+    "accessibleName": "the title (aria-labelledby); the description is aria-describedby",
+    "keyboard": [
+      {
+        "keys": "Tab, Shift+Tab",
+        "action": "cycle through the dialog's focusable elements only; the page behind is inert"
+      },
+      {
+        "keys": "Escape",
+        "action": "close (cancel)"
+      },
+      {
+        "keys": "Enter in a form field",
+        "action": "submits the dialog's form like any form; it never triggers a destructive action by itself"
+      }
+    ],
+    "focus": {
+      "model": "trap",
+      "initial": "the first focusable element in the body; for destructive, the cancel action; never the close button unless nothing else exists",
+      "ring": "05 F13a on every control",
+      "note": "Focus returns to the element that opened it."
+    },
+    "targetSize": {
+      "min": 32,
+      "note": "close 32x32; footer Buttons md carry their own extender"
+    },
+    "states": "open -> showModal(); closed -> close() with returnValue; the page scroll is locked while open",
+    "reducedMotion": "fade and slight scale over duration/fast; reduced motion fades only"
+  },
+  "events": [
+    {
+      "name": "ds-close",
+      "detail": "{ reason: 'escape' | 'close-button' | 'backdrop' | 'action', returnValue: string }",
+      "when": "the dialog closes; cancellable"
+    }
+  ],
+  "behavior": [
+    "toast host: on open the dialog registers itself as the topmost toast host (a <prefix>-toaster inside it, popover=manual so a transformed dialog does not trap it); toast() targets the topmost host; on close the dialog unregisters and hands its live toasts to the next host or the page toaster (toast-qa-1)",
+    "opens with showModal(); closes with close(); never display:none toggling",
+    "focus moves in on open and returns to the opener on close",
+    "Default closes on scrim click; Destructive never does",
+    "header and footer fixed; only the body scrolls; dividers show while scrolled content remains",
+    "never open a dialog from a dialog; use a step inside the same dialog"
+  ],
+  "content": {
+    "note": "Title asks the question or names the task (\"Delete project?\", \"Invite people\"). Description says what happens, including consequences. Buttons name the action (\"Delete project\", not \"OK\"); Cancel is the safe way out."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "primitive-justified",
+      "severity": "info",
+      "detail": "dialog/width/* alias new size/400, 560, 720"
+    },
+    {
+      "code": "native-dialog",
+      "severity": "info",
+      "detail": "rely on <dialog>.showModal() for inertness and top layer; test Safari 15.4+ and the focus return"
+    },
+    {
+      "code": "description-is-the-first-paragraph",
+      "severity": "info",
+      "detail": "The description is the first element of the body when it is a paragraph; the native dialog is described by it (ariaDescribedByElements, aria-description where that is missing)."
+    },
+    {
+      "code": "actions-by-attribute",
+      "severity": "info",
+      "detail": "An element with data-ds-close closes the dialog with reason action and its value as the return value; a form method=dialog cannot cross the shadow boundary."
+    },
+    {
+      "code": "scrim-is-the-backdrop",
+      "severity": "info",
+      "detail": "dialog/scrim paints the native ::backdrop; z/overlay does not apply in the top layer."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "part-visibility",
+      "where": "how an action closes the dialog",
+      "question": "The block lists reason `action` but not how an action says so. Built: any element with `data-ds-close` (value = return value) closes the dialog; `close(returnValue)` does it from code. A <form method=\"dialog\"> cannot work across the shadow boundary. Right?",
+      "options": [
+        "as built",
+        "a <ds-dialog-action> element",
+        "consumers call close() themselves"
+      ]
+    },
+    {
+      "code": "part-visibility",
+      "where": "the description",
+      "question": "The block puts the description in the body. Built: the first element of the body, when it is a <p>, is the dialog's accessible description. Right?",
+      "options": [
+        "as built",
+        "a dedicated description slot"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Sizes",
+      "kind": "variant"
+    },
+    {
+      "name": "Destructive",
+      "kind": "variant",
+      "args": {
+        "intent": "destructive"
+      }
+    },
+    {
+      "name": "No Close Button",
+      "kind": "variant",
+      "args": {
+        "closable": false
+      }
+    },
+    {
+      "name": "Scrolling",
+      "kind": "variant"
+    },
+    {
+      "name": "With Toast",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "dialog-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the background is `dialog/background`, the border `dialog/border`, the title `dialog/title/foreground`, the body text `dialog/body/foreground`, the close button `dialog/close/foreground`, the dividers `dialog/divider` and the backdrop `dialog/scrim`"
+    },
+    {
+      "section": "building",
+      "id": "dialog-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "the width is `dialog/width/sm`, `md` or `lg` (400, 560, 720) and never more than the viewport less `spacing/inline/lg` each side; the corners are `radius/surface`, the border `size/border/default`, the shadow `elevation/5`; the header, body and footer are padded `spacing/inset/md` inline; the title and the close button are `spacing/inline/md` apart, the close button is `size/component/sm` square with `radius/control` corners and a `size/icon/md` icon; the footer buttons are `spacing/inline/sm` apart and right-aligned"
+    },
+    {
+      "section": "building",
+      "id": "dialog-bld-3",
+      "source": "typography",
+      "hint": "the title is an `h2` using `typography/heading/sm` and the body text uses `typography/body/md`"
+    },
+    {
+      "section": "building",
+      "id": "dialog-bld-4",
+      "source": "props · stateModel.booleans",
+      "hint": "it is closed, `size` is `md`, `intent` is `default`, the close button shows, and the footer takes no room until a footer is slotted"
+    },
+    {
+      "section": "building",
+      "id": "dialog-bld-5",
+      "source": "props[closable]",
+      "hint": "there is no close button, and Escape still closes the dialog"
+    },
+    {
+      "section": "building",
+      "id": "dialog-bld-6",
+      "source": "props[intent]",
+      "hint": "both are drawn the same; the difference is behaviour: a destructive dialog ignores a press on the backdrop and starts focus on its first action"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-1",
+      "source": "props[open] · behavior[1]",
+      "hint": "setting it opens the native dialog with `showModal()` (a modal in the top layer, never `display` toggling), clearing it closes it, and the attribute follows the property"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-2",
+      "source": "a11y.keyboard · events[ds-close]",
+      "hint": "`ds-close` fires with reason `escape`, bubbling, composed and cancellable, and the dialog closes; if a listener cancels it the dialog stays open"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-3",
+      "source": "events[ds-close]",
+      "hint": "`ds-close` fires with reason `close-button` and the dialog closes"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-4",
+      "source": "behavior[3]",
+      "hint": "the default dialog closes with reason `backdrop`; the destructive dialog stays open; a press inside the dialog never closes it"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-5",
+      "source": "events[ds-close] · slots[footer]",
+      "hint": "`ds-close` fires with reason `action` and `returnValue` `confirm`, the dialog closes and `returnValue` is kept on the dialog"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-6",
+      "source": "a11y.focus · behavior[2]",
+      "hint": "focus lands on the first focusable element of the body, on the first (cancel) action, and on the close button, in that order of preference; it is never on the close button when something else can take it"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-7",
+      "source": "a11y.focus.return",
+      "hint": "focus is back on the element that had it before the dialog opened, as long as it is still in the page"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-8",
+      "source": "a11y.keyboard · a11y.states",
+      "hint": "focus cycles through the dialog's own controls only; the page behind takes neither focus nor clicks; the page does not scroll"
+    },
+    {
+      "section": "interaction",
+      "id": "dialog-int-9",
+      "source": "behavior[4] · stateModel.documentationAxes",
+      "hint": "no divider shows at the top and the one under the body shows; both show in the middle; only the top one shows at the end; the header and the footer never scroll"
+    },
+    {
+      "section": "transition",
+      "id": "dialog-trn-1",
+      "source": "motion · a11y.reducedMotion",
+      "hint": "the dialog fades in and scales up from 98 % and the backdrop fades in, over `duration/fast` with `easing/standard`; under reduced motion (where every duration is 0) both appear at once"
+    },
+    {
+      "section": "accessibility",
+      "id": "dialog-a11y-1",
+      "source": "a11y.role · a11y.accessibleName",
+      "hint": "it is a `dialog` named by its title and described by the first paragraph, and the page behind is not exposed"
+    },
+    {
+      "section": "accessibility",
+      "id": "dialog-a11y-2",
+      "source": "a11y",
+      "hint": "there are no violations, including colour contrast of the title, the body text and the close button"
+    },
+    {
+      "section": "accessibility",
+      "id": "dialog-a11y-3",
+      "source": "a11y",
+      "hint": "the dialog keeps a border in a system colour, the dividers and the close button are drawn in system colours"
+    },
+    {
+      "section": "accessibility",
+      "id": "dialog-a11y-4",
+      "source": "targetSize · a11y.focus.ring",
+      "hint": "it is 32 by 32 with a visible focus ring for keyboard focus, and its name is \"Close\""
+    },
+    {
+      "section": "responsive",
+      "id": "dialog-rsp-1",
+      "source": "behavior[4] · 1.4.10",
+      "hint": "the dialog is the viewport less `spacing/inline/lg` each side, never taller than the viewport less the same, the body scrolls under the fixed header and footer and nothing makes the page scroll sideways"
+    },
+    {
+      "section": "composition",
+      "id": "dialog-cmp-1",
+      "source": "behavior[0] · toast-qa-1",
+      "hint": "it goes to the dialog's own toaster, which sits in the top layer above the dialog, so it is visible, reachable by Tab and announced; with no dialog open it goes to the page's toaster"
+    },
+    {
+      "section": "composition",
+      "id": "dialog-cmp-2",
+      "source": "behavior[0]",
+      "hint": "the live toasts move to the next toast host (another open dialog, or the page's toaster) and `toast()` uses that host again"
+    },
+    {
+      "section": "content",
+      "id": "dialog-cnt-1",
+      "source": "content.note",
+      "hint": "the title asks the question or names the task; the description says what happens, including consequences; buttons name the action and Cancel is the safe way out"
+    }
+  ]
+}

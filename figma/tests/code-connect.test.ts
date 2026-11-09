@@ -106,6 +106,13 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Dialog: {
+    variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, Intent: (v) => v.toLowerCase() },
+    deliberatelyUnmapped: {
+      Scrolling: 'documentation-only axis: the dividers show by themselves while the body is scrollable and not at its end (dialog.spec.json stateModel.documentationAxes)',
+    },
+    swaps: {},
+  },
   Switch: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, 'Label position': (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
@@ -353,6 +360,28 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Dialog: Size and Intent are the lowercase props, Close button is written only when off (`closable={false}`), Description and Body write their
+    // block only when on, Footer writes the primary action (danger when Destructive) and Secondary action the cancel before it, only with Footer.
+    const dialogSnippet = (values: Record<string, unknown>) =>
+      evaluate('Dialog', reg, { 'Title text': 'Invite people', Description: true, 'Description text': 'People you invite can view this project.', Body: true, Footer: true, 'Secondary action': true, 'Close button': true, Scrolling: false, Size: 'Medium', Intent: 'Default', ...values } as never).example;
+    if (!dialogSnippet({}).includes('<span slot="title">Invite people</span>') || !dialogSnippet({}).includes('People you invite can view this project.') || /closable=\{false\}/.test(dialogSnippet({}))) failures.push(`Dialog's default snippet is wrong:\n${dialogSnippet({})}`);
+    for (const [figmaSize, size] of [['Small', 'sm'], ['Medium', 'md'], ['Large', 'lg']] as const) {
+      if (!dialogSnippet({ Size: figmaSize }).includes(`size="${size}"`)) failures.push(`Dialog Size=${figmaSize} rendered:\n${dialogSnippet({ Size: figmaSize })}`);
+    }
+    if (!dialogSnippet({ Intent: 'Destructive' }).includes('intent="destructive"') || !dialogSnippet({ Intent: 'Destructive' }).includes('variant="danger"')) failures.push(`Dialog Intent=Destructive must write intent and a danger primary:\n${dialogSnippet({ Intent: 'Destructive' })}`);
+    if (!dialogSnippet({ 'Close button': false }).includes('closable={false}')) failures.push(`Dialog Close button=false must write closable={false}:\n${dialogSnippet({ 'Close button': false })}`);
+    if (dialogSnippet({ Description: false }).includes('People you invite')) failures.push(`Dialog Description=false must leave the description out:\n${dialogSnippet({ Description: false })}`);
+    if (dialogSnippet({ Body: false }).includes('Body content')) failures.push(`Dialog Body=false must leave the body out:\n${dialogSnippet({ Body: false })}`);
+    if ((dialogSnippet({}).match(/<Button /g) ?? []).length !== 2 || (dialogSnippet({ 'Secondary action': false }).match(/<Button /g) ?? []).length !== 1) failures.push(`Dialog Footer and Secondary action must write two and one buttons:\n${dialogSnippet({})}`);
+    if (/<Button/.test(dialogSnippet({ Footer: false }))) failures.push(`Dialog Footer=false must write no button:\n${dialogSnippet({ Footer: false })}`);
+    for (const out of [dialogSnippet({}), dialogSnippet({ Intent: 'Destructive', 'Close button': false, Size: 'Large' })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Dialog)\s([^>]*?)>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
     // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
     const sw = (values: Record<string, unknown>) =>
@@ -491,7 +520,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -532,6 +561,11 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Card that writes the media when Media is off', component: 'Card', change: (s) => s.replace('if (hasMedia) children.push', 'if (true) children.push'), expect: /Media=false must leave the media slot out|neither mapped/ },
     { name: 'Card that writes the second action when Footer is off', component: 'Card', change: (s) => s.replace('if (hasFooter) {', 'if (true) {'), expect: /Second action without Footer must write no button|neither mapped/ },
     { name: 'Card with its title hard-coded', component: 'Card', change: (s) => s.replace('${titleText}</h3>', 'Title</h3>'), expect: /default snippet is wrong|neither mapped/ },
+    { name: 'Dialog that stopped mapping Size Large', component: 'Dialog', change: (s) => s.replace("  'Large': 'lg',\n", ''), expect: /no entry for Figma value\(s\) "Large"/ },
+    { name: 'Dialog that never writes closable off', component: 'Dialog', change: (s) => s.replace("if (!closable) attributes.push('closable={false}')", ''), expect: /Close button=false must write closable=\{false\}|neither mapped/ },
+    { name: 'Dialog that writes the description when Description is off', component: 'Dialog', change: (s) => s.replace('if (hasDescription) children.push', 'if (true) children.push'), expect: /Description=false must leave the description out|neither mapped/ },
+    { name: 'Dialog whose primary is never danger', component: 'Dialog', change: (s) => s.replace("intent === 'destructive' ? 'danger' : 'primary'", "'primary'"), expect: /Intent=Destructive must write intent and a danger primary|neither mapped/ },
+    { name: 'Dialog with its title hard-coded', component: 'Dialog', change: (s) => s.replace('${titleText}</span>', 'Title</span>'), expect: /default snippet is wrong|neither mapped/ },
     { name: 'Toast that never writes icon off', component: 'Toast', change: (s) => s.replace("if (!icon) attributes.push('icon={false}')", ''), expect: /Icon=false must write icon=\{false\}|neither mapped/ },
     { name: 'Toast that never writes closable off', component: 'Toast', change: (s) => s.replace("if (!closable) attributes.push('closable={false}')", ''), expect: /Close=false must write closable=\{false\}|neither mapped/ },
     { name: 'Toast that stopped mapping Tone Danger', component: 'Toast', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },

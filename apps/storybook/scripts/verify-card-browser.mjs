@@ -118,7 +118,7 @@ check('with only a title the media, description, body and footer rows are displa
 check('an h2 and an h4 in the title slot take the same title style and no margin', rows.a.size === rows.want.size && rows.b.size === rows.want.size && rows.a.weight === rows.want.weight && rows.a.margin === '0px' && rows.b.margin === '0px', JSON.stringify(rows));
 
 // ---- 5. the stretched link ------------------------------------------------------------------------------------------------------------------------------
-const STRETCH = '<style>.stretch a::after{content:"";position:absolute;inset:0}.stretch a{color:inherit;text-decoration:none}</style>';
+const STRETCH = '<style>.stretch [slot=title] a::after{content:"";position:absolute;inset:0}.stretch [slot=title] a{color:inherit;text-decoration:none}.stretch [slot=title] a:focus-visible{outline:none}</style>';
 const CLICKABLE = `${STRETCH}<div class="stretch"><ds-card id="c"><img slot="media" src="${SVG}" alt=""><h3 slot="title"><a id="lnk" href="#followed">Kindling Pro</a></h3><p slot="description">Text</p><ds-button id="b1" slot="footer" size="sm">Compare</ds-button></ds-card></div>`;
 await fixture(CLICKABLE);
 await page.evaluate(() => { document.getElementById('b1').addEventListener('click', (e) => { e.preventDefault(); window.__footer = (window.__footer ?? 0) + 1; }); location.hash = ''; });
@@ -132,6 +132,11 @@ const btn = await page.evaluate(() => { const r = document.getElementById('b1').
 await page.evaluate(() => { location.hash = ''; });
 await page.mouse.click(btn.x, btn.y);
 const footerResult = await page.evaluate(() => ({ hash: location.hash, clicks: window.__footer ?? 0 }));
+await page.evaluate(() => { location.hash = ''; });
+const footerRow = await page.evaluate(() => { const r = document.getElementById('c').shadowRoot.querySelector('.footer').getBoundingClientRect(); const b = document.getElementById('b1').getBoundingClientRect(); return { x: b.right + (r.right - b.right) / 2, y: r.top + r.height / 2 }; });
+await page.mouse.click(footerRow.x, footerRow.y); // the empty part of the footer row, beside the button
+const afterFooterRow = await page.evaluate(() => location.hash);
+check('a press on the empty part of the footer row, beside a button, follows the stretched link (card-qa-1)', afterFooterRow === '#followed', afterFooterRow);
 check('a press on the media or anywhere on the card follows the stretched link', afterMedia === '#followed' && afterContent === '#followed', JSON.stringify([afterMedia, afterContent]));
 check('a footer button sits above the stretched link: it is clicked, the link is not followed', footerResult.clicks === 1 && footerResult.hash === '', JSON.stringify(footerResult));
 
@@ -173,6 +178,11 @@ await fixture(FULL('variant="outlined"').replace('id="c"', 'id="o"') + '<div sty
 const forced = await page.evaluate(() => { const g = (id) => { const r = getComputedStyle(document.getElementById(id).shadowRoot.querySelector('.root')); return { w: r.borderTopWidth, style: r.borderTopStyle }; }; return { o: g('o'), e: g('e') }; });
 check('forced colours: both variants keep a 1 px border, so the shape survives the loss of fills and shadows', forced.o.w === '1px' && forced.e.w === '1px' && forced.o.style === 'solid' && forced.e.style === 'solid', JSON.stringify(forced));
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'none' }] });
+
+// ---- 8b. a long unbroken string in the body wraps; a card shrinks in a narrow grid cell (card-qa-2) ----------------------------------------------------------
+await fixture(`<div id="g" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:600px"><ds-card id="a"><h3 slot="title">A</h3><p style="margin:0">https://example.com/a/very/long/unbroken/url/that/does/not/break/anywhere/at/all/0123456789</p></ds-card><ds-card id="b"><h3 slot="title">B</h3></ds-card></div>`, 'light', 1400, 700);
+const longBody = await page.evaluate(() => { const a = document.getElementById('a').getBoundingClientRect(); const b = document.getElementById('b').getBoundingClientRect(); const p = document.getElementById('a').querySelector('p').getBoundingClientRect(); return { aw: Math.round(a.width), bw: Math.round(b.width), pInside: p.right <= a.right + 0.5 }; });
+check('a long unbroken string in the body wraps inside the card and does not push a neighbouring grid cell', longBody.pInside && longBody.aw === longBody.bw, JSON.stringify(longBody));
 
 // ---- 9. every story fits 320 px ------------------------------------------------------------------------------------------------------------------------------------------------------------
 {

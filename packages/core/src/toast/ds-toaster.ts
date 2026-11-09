@@ -76,6 +76,20 @@ export class DsToaster extends LitElement {
       pointer-events: none;
     }
 
+    /* As a manual popover (inside a dialog) the toaster is in the top layer, so a transformed dialog does not trap its fixed box. The user
+       agent's popover rules (a box in the middle, a border, a background, no display until open) are undone. */
+    :host([popover]) {
+      inset-block-start: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      overflow: visible;
+      color: inherit;
+    }
+    :host([popover]:not(:popover-open)) {
+      display: none;
+    }
+
     @media (min-width: 768px) {
       :host {
         inset-inline-start: auto;
@@ -110,6 +124,8 @@ export class DsToaster extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    const at = hosts.indexOf(this);
+    if (at !== -1) hosts.splice(at, 1);
     this.removeEventListener('focusin', this.onFocusIn);
     this.removeEventListener('ds-dismiss', this.onDismiss);
   }
@@ -193,18 +209,54 @@ if (!customElements.get(DsToaster.tagName)) {
   customElements.define(DsToaster.tagName, DsToaster);
 }
 
-/**
- * Shows a toast: `toast({ tone: 'success', title: 'Message sent' })`. Uses the page's `<ds-toaster>`, or adds one to `<body>`
- * the first time (mount your own early so its live region exists before the first toast, or some screen readers miss it).
- */
-export function toast(options: ToastOptions = {}): ToastHandle {
-  // The page's toaster: one that is not inside a dialog (a dialog's toaster belongs to the dialog and leaves with it).
+/** The toast hosts that have registered themselves, in the order they opened: the last is the topmost (a modal dialog's toaster). */
+const hosts: DsToaster[] = [];
+
+/** The page's own toaster: one that is not inside a dialog's markup. Created on `<body>` the first time it is needed. */
+function pageToaster(): DsToaster {
   let toaster = (Array.from(document.querySelectorAll('ds-toaster')).find((t) => !t.closest('dialog')) ?? null) as DsToaster | null;
   if (!toaster) {
     toaster = document.createElement('ds-toaster') as DsToaster;
     document.body.appendChild(toaster);
   }
-  return toaster.show(options);
+  return toaster;
+}
+
+/**
+ * Makes `host` the topmost toast host: `toast()` shows its toasts there until it unregisters. A modal dialog registers its own
+ * toaster while it is open, because the rest of the page is inert under its backdrop.
+ */
+export function registerToastHost(host: DsToaster): void {
+  const at = hosts.indexOf(host);
+  if (at !== -1) hosts.splice(at, 1);
+  hosts.push(host);
+}
+
+/** The toast host `toast()` uses now: the topmost registered host, or the page's toaster. */
+export function activeToastHost(): DsToaster {
+  for (let i = hosts.length - 1; i >= 0; i--) if (hosts[i]!.isConnected) return hosts[i]!;
+  return pageToaster();
+}
+
+/** Removes `host` from the registry and hands its live toasts, oldest first, to the next host (or the page's toaster). */
+export function unregisterToastHost(host: DsToaster): void {
+  const at = hosts.indexOf(host);
+  if (at !== -1) hosts.splice(at, 1);
+  const live = host.toasts;
+  if (live.length === 0) return;
+  const next = activeToastHost();
+  if (next === host) return;
+  for (let i = live.length - 1; i >= 0; i--) next.prepend(live[i]!);
+  next.reflow();
+}
+
+/**
+ * Shows a toast: `toast({ tone: 'success', title: 'Message sent' })`. Uses the topmost toast host (the toaster of an open
+ * `<ds-dialog>`), or the page's `<ds-toaster>`, adding one to `<body>` the first time (mount your own early so its live region exists
+ * before the first toast, or some screen readers miss it).
+ */
+export function toast(options: ToastOptions = {}): ToastHandle {
+  return activeToastHost().show(options);
 }
 
 declare global {
