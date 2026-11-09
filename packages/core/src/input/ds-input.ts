@@ -616,7 +616,9 @@ export class DsInput extends LitElement {
     // a single press puts the caret at the end; a double-click selects the word, a triple-click all of it, and a drag selects from the
     // press to the pointer.
     event.preventDefault();
+    const stood = input.scrollLeft; // focusing scrolls to the caret the input holds; the text stays where it stood until the press is over
     input.focus();
+    input.scrollLeft = stood;
     try {
       const end = input.value.length;
       const at = this.indexAt(input, event.clientX);
@@ -629,6 +631,7 @@ export class DsInput extends LitElement {
         input.setSelectionRange(0, end);
       } else {
         input.setSelectionRange(end, end);
+        input.scrollLeft = stood;
         // The box scrolls to the caret (input-qa-26) once the press is over: a drag measures the pointer against the text where it
         // stood when it began, so the scroll waits (input-qa-30). A tap has no drag at all (input-qa-29).
         const scrollToCaret = (): void => {
