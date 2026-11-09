@@ -131,7 +131,8 @@ function specificity(selector) {
 }
 
 // ---------- shape (10 D1) ----------
-if (/max-width/.test(stripped)) fail('tokens.css contains `max-width`: 10 D1 says base is mobile and `@media (min-width)` adds larger devices, never `max-width` overrides that undo desktop rules');
+// Only a media query counts: a token may be named max-width (tooltip/max-width, a width cap), which is not an override.
+if (/@media[^{]*max-width/.test(stripped)) fail('tokens.css contains a `max-width` media query: 10 D1 says base is mobile and `@media (min-width)` adds larger devices, never `max-width` overrides that undo desktop rules');
 const deviceMedia = rules.filter((r) => r.media && /-width/.test(r.media) && r.selector === ':root');
 const mins = deviceMedia.map((r) => Number(r.media.match(/^@media \(min-width:\s*([\d.]+)px\)$/)?.[1]));
 if (mins.some((n) => Number.isNaN(n))) fail(`a width @media block is not a bare \`(min-width: Npx)\`: ${deviceMedia.map((r) => r.media).join(' | ')}`);
