@@ -172,6 +172,16 @@
         { "name": "Style", "figmaKey": "Style", "type": "VARIANT", "default": "Line", "options": ["Line", "Pill", "Segmented"] },
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] }
       ]
+    },
+    "Avatar": {
+      "node": "396:8344",
+      "properties": [
+        { "name": "Initials", "figmaKey": "Initials#396:0", "type": "TEXT", "default": "AM" },
+        { "name": "Status", "figmaKey": "Status#396:25", "type": "BOOLEAN", "default": false },
+        { "name": "Type", "figmaKey": "Type", "type": "VARIANT", "default": "Initials", "options": ["Initials", "Image", "Icon"] },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "XS", "options": ["XS", "Small", "Medium", "Large"] },
+        { "name": "Shape", "figmaKey": "Shape", "type": "VARIANT", "default": "Circle", "options": ["Circle", "Square"] }
+      ]
     }
   }
 }

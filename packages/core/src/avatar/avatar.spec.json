@@ -1,0 +1,740 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Avatar",
+  "tag": "ds-avatar",
+  "className": "DsAvatar",
+  "folder": "avatar",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "396:8344",
+    "frame": "400:8732",
+    "version": "0.2.0",
+    "readAt": "2026-11-09T22:07:08Z"
+  },
+  "specVersion": "0.2.0",
+  "status": "in-review",
+  "description": "Avatar: a picture, the initials or an icon that stands for a person or a team, in four sizes, as a circle or a square, with an optional status dot. The type is derived (image once loaded, else initials, else the user icon). It is an image named by the name and the status; ds-avatar-group stacks them with a +N tile.",
+  "props": [
+    {
+      "name": "src",
+      "type": "string",
+      "note": "code-only; image URL"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "note": "code-only; the person or team; used for alt, initials and the accessible name"
+    },
+    {
+      "name": "initials",
+      "figmaProperty": "Initials",
+      "type": "string",
+      "note": "optional override; default derived from name: first letters of the first and last word, uppercase; one letter at xs"
+    },
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md"
+    },
+    {
+      "name": "shape",
+      "figmaProperty": "Shape",
+      "type": "enum",
+      "values": [
+        "circle",
+        "square"
+      ],
+      "default": "circle"
+    },
+    {
+      "name": "status",
+      "figmaProperty": "Status",
+      "type": "enum",
+      "values": [
+        "none",
+        "online",
+        "away",
+        "busy",
+        "offline"
+      ],
+      "default": "none"
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "default": false,
+      "note": "true when the name is already next to the avatar; then alt='' / aria-hidden"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "role=img with aria-label = name + status, unless decorative"
+    },
+    {
+      "name": "image",
+      "public": true,
+      "reason": "<img alt=''>; the root carries the name"
+    },
+    {
+      "name": "status",
+      "public": true,
+      "reason": "aria-hidden; the status lives in the root's name"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "status",
+        "note": "Figma Status: a dot at the bottom end"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "initials/circle",
+      "size": "xs",
+      "state": "default",
+      "figmaNode": "396:8224"
+    },
+    {
+      "variant": "initials/square",
+      "size": "xs",
+      "state": "default",
+      "figmaNode": "396:8229"
+    },
+    {
+      "variant": "initials/circle",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "396:8234"
+    },
+    {
+      "variant": "initials/square",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "396:8239"
+    },
+    {
+      "variant": "initials/circle",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "396:8244"
+    },
+    {
+      "variant": "initials/square",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "396:8249"
+    },
+    {
+      "variant": "initials/circle",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "396:8254"
+    },
+    {
+      "variant": "initials/square",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "396:8259"
+    },
+    {
+      "variant": "image/circle",
+      "size": "xs",
+      "state": "default",
+      "figmaNode": "396:8264"
+    },
+    {
+      "variant": "image/square",
+      "size": "xs",
+      "state": "default",
+      "figmaNode": "396:8269"
+    },
+    {
+      "variant": "image/circle",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "396:8274"
+    },
+    {
+      "variant": "image/square",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "396:8279"
+    },
+    {
+      "variant": "image/circle",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "396:8284"
+    },
+    {
+      "variant": "image/square",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "396:8289"
+    },
+    {
+      "variant": "image/circle",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "396:8294"
+    },
+    {
+      "variant": "image/square",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "396:8299"
+    },
+    {
+      "variant": "icon/circle",
+      "size": "xs",
+      "state": "default",
+      "figmaNode": "396:8304"
+    },
+    {
+      "variant": "icon/square",
+      "size": "xs",
+      "state": "default",
+      "figmaNode": "396:8309"
+    },
+    {
+      "variant": "icon/circle",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "396:8314"
+    },
+    {
+      "variant": "icon/square",
+      "size": "sm",
+      "state": "default",
+      "figmaNode": "396:8319"
+    },
+    {
+      "variant": "icon/circle",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "396:8324"
+    },
+    {
+      "variant": "icon/square",
+      "size": "md",
+      "state": "default",
+      "figmaNode": "396:8329"
+    },
+    {
+      "variant": "icon/circle",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "396:8334"
+    },
+    {
+      "variant": "icon/square",
+      "size": "lg",
+      "state": "default",
+      "figmaNode": "396:8339"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "image",
+      "role": "image",
+      "optional": true
+    },
+    {
+      "part": "initials",
+      "role": "label",
+      "optional": true
+    },
+    {
+      "part": "icon",
+      "role": "icon",
+      "optional": true
+    },
+    {
+      "part": "status",
+      "role": "decoration",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "path": "avatar/background",
+      "tier": "component",
+      "aliasOf": "color/background/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "initials",
+      "property": "foreground",
+      "path": "avatar/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "avatar/border",
+      "tier": "component",
+      "aliasOf": "color/overlay/divider",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "background",
+      "path": "avatar/status/online",
+      "tier": "component",
+      "aliasOf": "color/status/success/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "background",
+      "path": "avatar/status/away",
+      "tier": "component",
+      "aliasOf": "color/status/warning/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "background",
+      "path": "avatar/status/busy",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "background",
+      "path": "avatar/status/offline",
+      "tier": "component",
+      "aliasOf": "color/status/neutral/border-strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "border",
+      "path": "avatar/status/ring",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "width",
+      "path": "avatar/status/size-xs",
+      "tier": "component",
+      "aliasOf": "size/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "width",
+      "path": "avatar/status/size-sm",
+      "tier": "component",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "width",
+      "path": "avatar/status/size-md",
+      "tier": "component",
+      "aliasOf": "size/10",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "width",
+      "path": "avatar/status/size-lg",
+      "tier": "component",
+      "aliasOf": "spacing/12",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "avatar/group/overlap-xs",
+      "tier": "component",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "avatar/group/overlap-sm",
+      "tier": "component",
+      "aliasOf": "size/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "avatar/group/overlap-md",
+      "tier": "component",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "avatar/group/overlap-lg",
+      "tier": "component",
+      "aliasOf": "size/10",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "avatar/group/ring",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "size/component/xs",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "size/component/sm",
+      "tier": "semantic",
+      "aliasOf": "size/32",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "size/component/md",
+      "tier": "semantic",
+      "aliasOf": "size/40",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "size/component/lg",
+      "tier": "semantic",
+      "aliasOf": "size/48",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "icon",
+      "path": "size/icon/sm",
+      "tier": "semantic",
+      "aliasOf": "size/16",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "icon",
+      "path": "size/icon/md",
+      "tier": "semantic",
+      "aliasOf": "size/20",
+      "modeInvariant": false
+    },
+    {
+      "part": "icon",
+      "property": "icon",
+      "path": "size/icon/lg",
+      "tier": "semantic",
+      "aliasOf": "size/24",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "variant": "circle",
+      "path": "radius/full",
+      "tier": "semantic",
+      "aliasOf": "radius/9999",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "variant": "square",
+      "path": "radius/control",
+      "tier": "semantic",
+      "aliasOf": "radius/6",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "size/border/default",
+      "tier": "semantic",
+      "aliasOf": "size/1",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
+      "property": "border",
+      "path": "size/border/strong",
+      "tier": "semantic",
+      "aliasOf": "size/2",
+      "modeInvariant": false
+    },
+    {
+      "part": "initials",
+      "property": "font",
+      "path": "typography/label/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "initials",
+      "property": "font",
+      "path": "typography/label/md",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "initials",
+      "property": "font",
+      "path": "typography/heading/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "xs": "typography/label/sm",
+      "sm": "typography/label/sm",
+      "md": "typography/label/md",
+      "lg": "typography/heading/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img",
+    "role": "img named by `name`, with the status after a comma; a list item inside a group; none when decorative",
+    "accessibleName": "'Alfredo Miranda' or 'Alfredo Miranda, online'; never colour alone for status (1.4.1)",
+    "keyboard": [],
+    "focus": {
+      "model": "none",
+      "note": "never focusable itself; wrap in a link or button when it does something"
+    },
+    "states": "decorative -> role none and aria-hidden; status -> after the name (\"Alfredo Miranda, online\")"
+  },
+  "events": [],
+  "behavior": [
+    "load the image lazily (loading=lazy, decoding=async); keep initials visible until it loads; no layout shift",
+    "RTL: the status dot moves to bottom-left; the group overlaps from the right",
+    "group (ds-avatar-group): role=list; each avatar role=listitem (wrapper) keeps its name; overflow reads 'N more'",
+    "group overlap: margin-inline-start: calc(-1 * var(--avatar-group-overlap-<size>)) on every avatar after the first; first on top (z-index descending)",
+    "group ring: box-shadow 0 0 0 size/border/strong avatar/group/ring",
+    "group props: size (sets size on every avatar), max (default 4, the avatars shown before the +N tile)"
+  ],
+  "content": {
+    "note": "The name is the full name of the person or the team, not a role. Use decorative when the name is already next to the avatar."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "primitive-justified",
+      "severity": "info",
+      "detail": "status sizes and group overlaps alias primitives"
+    },
+    {
+      "code": "negative-gap",
+      "severity": "info",
+      "detail": "Figma uses raw negative gap; code applies the token as a negative margin"
+    },
+    {
+      "code": "group-in-this-spec",
+      "severity": "info",
+      "detail": "ds-avatar-group (the Figma Avatar Group set 399:8376: Size, Avatar 4, Overflow) is built with the avatar and documented in this spec under `group`; it has its own props size and max."
+    },
+    {
+      "code": "status-set-not-mapped",
+      "severity": "info",
+      "detail": "The Avatar Status set (396:8223) is the dot; code draws it from `status`."
+    },
+    {
+      "code": "new-icon",
+      "severity": "info",
+      "detail": "The User glyph (Figma 395:2) was added to the icon package in 667c037, before this build."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "part-visibility",
+      "where": "the role inside a group",
+      "question": "The block says the group is a list and each avatar a listitem wrapper that keeps its name. A wrapper cannot be added around a slotted element, so a ds-avatar inside a ds-avatar-group takes role listitem itself (through ElementInternals) and keeps its aria-label. It loses the img role there. Right?",
+      "options": [
+        "as built",
+        "the group wraps each avatar in its own element (a breaking markup change)"
+      ]
+    },
+    {
+      "code": "part-visibility",
+      "where": "status words",
+      "question": "The status is spoken as the English word after the name (\"Alfredo Miranda, online\"). There is no prop to translate it. Add a status-label prop later, as Alert has dismiss-label?",
+      "options": [
+        "as built",
+        "add a label prop now"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Types",
+      "kind": "variant"
+    },
+    {
+      "name": "Sizes",
+      "kind": "variant"
+    },
+    {
+      "name": "Shapes",
+      "kind": "variant"
+    },
+    {
+      "name": "Status",
+      "kind": "variant"
+    },
+    {
+      "name": "Decorative",
+      "kind": "variant"
+    },
+    {
+      "name": "Group",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "avatar-bld-1",
+      "source": "matrix · tokens · 05 F3",
+      "hint": "the box is `avatar/background` with a 1 px `avatar/border` hairline over it, the initials and the icon are `avatar/foreground`; the status dot is `avatar/status/online`, `away`, `busy` or `offline` with a `size/border/strong` ring in `avatar/status/ring`"
+    },
+    {
+      "section": "building",
+      "id": "avatar-bld-2",
+      "source": "tokens · 05 F3",
+      "hint": "the box is `size/component/xs`, `sm`, `md` and `lg` (24, 32, 40, 48) square; a circle is `radius/full` and a square `radius/control`; the icon is `size/icon/sm`, `sm`, `md`, `lg`; the status dot is `avatar/status/size-xs` to `size-lg` (6, 8, 10, 12) wide, on the bottom corner at the end"
+    },
+    {
+      "section": "building",
+      "id": "avatar-bld-3",
+      "source": "typography",
+      "hint": "the initials use `typography/label/sm` at xs and sm, `typography/label/md` at md and `typography/heading/sm` at lg"
+    },
+    {
+      "section": "building",
+      "id": "avatar-bld-4",
+      "source": "props · stateModel.precedence",
+      "hint": "the icon (the user glyph) shows with no name; the initials show with a name (the first letters of its first and last word in capitals, one letter at xs; one letter for a single word); `initials` overrides them; the image shows once it has loaded and the initials stay until then and when it fails; nothing shifts when the image arrives"
+    },
+    {
+      "section": "building",
+      "id": "avatar-bld-5",
+      "source": "behavior[0] · parts[image]",
+      "hint": "the image covers the box, is clipped to the circle or the corners, is loaded lazily and decoded asynchronously, and has an empty `alt` because the avatar carries the name"
+    },
+    {
+      "section": "building",
+      "id": "avatar-bld-6",
+      "source": "props[status] · behavior[1]",
+      "hint": "each draws a dot in its colour with a ring; `none` draws nothing; right-to-left moves the dot to the bottom-left"
+    },
+    {
+      "section": "accessibility",
+      "id": "avatar-a11y-1",
+      "source": "a11y.name · 1.4.1",
+      "hint": "it is an `img` named \"Alfredo Miranda\", \"Alfredo Miranda, online\", \"online\" and \"Avatar\"; the dot, the initials and the icon are hidden from assistive technology, so the status is in the name and never only a colour"
+    },
+    {
+      "section": "accessibility",
+      "id": "avatar-a11y-2",
+      "source": "props[decorative]",
+      "hint": "it is hidden from assistive technology and has no role or name, because the name is next to it"
+    },
+    {
+      "section": "accessibility",
+      "id": "avatar-a11y-3",
+      "source": "a11y.focus",
+      "hint": "it is never a tab stop; to make it do something it is wrapped in a link or a button"
+    },
+    {
+      "section": "accessibility",
+      "id": "avatar-a11y-4",
+      "source": "a11y.contrast",
+      "hint": "the initials are at least 4.5:1 on `avatar/background`; the status dot (with its ring) is at least 3:1 against the page"
+    },
+    {
+      "section": "accessibility",
+      "id": "avatar-a11y-5",
+      "source": "a11y",
+      "hint": "there are no violations; in forced colours the avatar keeps a border and the dot a system colour"
+    },
+    {
+      "section": "composition",
+      "id": "avatar-cmp-1",
+      "source": "group",
+      "hint": "four avatars show and a \"+2\" tile after them; each avatar overlaps the one before it by `avatar/group/overlap-<size>`, has a `size/border/strong` ring in `avatar/group/ring`, and the first is on top; the group sets `size` on every avatar"
+    },
+    {
+      "section": "composition",
+      "id": "avatar-cmp-2",
+      "source": "group.roles",
+      "hint": "it is a `list`, each avatar a `listitem` that keeps its name, and the tile a `listitem` named \"2 more\""
+    },
+    {
+      "section": "composition",
+      "id": "avatar-cmp-3",
+      "source": "group.overlap · behavior[1]",
+      "hint": "the stack overlaps from the right and the first avatar is still on top"
+    },
+    {
+      "section": "responsive",
+      "id": "avatar-rsp-1",
+      "source": "behavior",
+      "hint": "it keeps its size"
+    }
+  ]
+}

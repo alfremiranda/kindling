@@ -1,0 +1,78 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as AvatarStories from './avatar.stories';
+import '@ds/docs-kit';
+
+<Meta of={AvatarStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Avatar">
+  <p>
+    A picture, the initials or an icon that stands for a person or a team, in four sizes, as a circle or a square, with an optional status dot. It is an image
+    named by the person's name, not a control: it is not focusable.
+  </p>
+  <span slot="meta">Spec 0.2.0</span>
+  <span slot="meta">Figma 396:8344</span>
+  <span slot="meta">4 sizes · 2 shapes</span>
+</ds-doc-hero>
+
+<Canvas of={AvatarStories.Playground} />
+<Controls of={AvatarStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-avatar name="Alfredo Miranda" src="/people/alfredo.jpg" status="online"></ds-avatar>
+<ds-avatar name="Kindling Team" shape="square" size="lg"></ds-avatar>
+
+<ds-avatar-group size="sm" max="3">
+  <ds-avatar name="Alfredo Miranda"></ds-avatar>
+  <ds-avatar name="Ana Souza"></ds-avatar>
+  <ds-avatar name="Marta Lima"></ds-avatar>
+  <ds-avatar name="Joao Pires"></ds-avatar>
+</ds-avatar-group>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Avatar, AvatarGroup } from '@ds/react';
+
+<Avatar name="Alfredo Miranda" src="/people/alfredo.jpg" status="online" />
+<AvatarGroup size="sm" max={3}>
+  <Avatar name="Alfredo Miranda" />
+  <Avatar name="Ana Souza" />
+</AvatarGroup>;
+```
+
+  </ds-doc-code>
+  Give it a <code>name</code>. What it shows is <strong>derived</strong>, not set: the picture once <code>src</code> has loaded, else the initials (from <code>initials</code>, or the first letters of the first and
+  last word of <code>name</code>, in capitals, one letter at <code>xs</code>), else the user icon when there is no name. The initials stay until the picture has loaded and when it fails, so nothing shifts. The picture is
+  loaded lazily and decoded asynchronously.
+</ds-doc-section>
+
+<Story of={AvatarStories.Types} />
+<Story of={AvatarStories.Sizes} />
+<Story of={AvatarStories.Shapes} />
+
+<ds-doc-section id="status" heading="Status">
+  <code>status</code> draws a dot at the bottom end (the bottom start in right-to-left) in <code>online</code>, <code>away</code>, <code>busy</code> or <code>offline</code> colours, with a ring in the page colour.
+  The status is <strong>also in the accessible name</strong> (<em>Alfredo Miranda, online</em>), so it is never only a colour. The dot is at least 3:1 against the page.
+</ds-doc-section>
+
+<Story of={AvatarStories.Status} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  The avatar is <code>role="img"</code>, named by <code>name</code> and the status; the initials, the icon and the dot are hidden from assistive technology. When the name is already next to the avatar, set
+  <code>decorative</code>: it then has no role or name. It is never focusable: to make it do something, wrap it in a link or a button. The initials are at least 4.5:1 on the avatar background in light and dark.
+</ds-doc-section>
+
+<Story of={AvatarStories.Decorative} />
+
+<ds-doc-section id="group" heading="Avatar group">
+  <code>ds-avatar-group</code> stacks avatars so each overlaps the one before it, with the first on top, and folds the ones past <code>max</code> (4 by default) into a <em>+N</em> tile. It sets <code>size</code>
+  on every avatar and rings each in the page colour. It is a <code>list</code>: each avatar is a list item that keeps its name, and the tile reads <em>N more</em>. In right-to-left the stack overlaps from the right.
+</ds-doc-section>
+
+<Story of={AvatarStories.Group} />
+<Story of={AvatarStories.Overview} />

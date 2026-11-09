@@ -1,0 +1,11 @@
+## 2026-11-09 · v0.1.0 · Avatar and AvatarGroup: image, initials or icon, four sizes, two shapes, a status
+
+<!-- {"id":"avatar-log-1","date":"2026-11-09","version":"0.1.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"396:8344","stories":["Playground","Types","Sizes","Shapes","Status","Decorative","Group","Overview"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"The type is derived, not a prop: the image once src has loaded (the initials stay until then and when it fails), else the initials (initials, or the first letters of the first and last word of name, one letter at xs), else the user icon. The lazy image is laid out but transparent until it loads, because a display:none lazy image never loads"},{"kind":"rule","status":"unreviewed","summary":"Role and name through ElementInternals: img named by name with the status after a comma (\"Alfredo Miranda, online\"; a status alone, or \"Avatar\", when there is no name); decorative: role none and aria-hidden. Not focusable"},{"kind":"rule","status":"unreviewed","summary":"ds-avatar-group (the Figma Avatar Group set): a list; each avatar in it takes role listitem itself (a wrapper cannot be added around a slotted element, so it loses the img role there: asked of Cowork), the +N tile is a listitem named \"N more\"; it sets size, rings each avatar (avatar/group/ring), overlaps by avatar/group/overlap-<size> with a logical negative margin and puts the first on top with z-index; max defaults to 4"},{"kind":"rule","status":"unreviewed","summary":"The status dot is placed with logical insets (bottom end; bottom-left in right-to-left), not a transform. Code Connect does not read Type (derived) and writes a name and the initials"}],"open":["QA pending","the status words are English only: a status-label prop later, as Alert has dismiss-label (asked of Cowork)"]} -->
+
+**What changed.** The Avatar component from the Figma sets 396:8344 (Avatar), 399:8376 (Avatar Group) and 396:8223 (Status), block 0.2.0: `ds-avatar`, `ds-avatar-group`, the React `Avatar` and `AvatarGroup`, stories, docs, 15 criteria, a Code Connect template and a browser battery.
+
+**Why.** Batch D, second component.
+
+**Look at.** The Overview, the Status story with a screen reader, and the Group in a right-to-left page.
+
+**QA.** Not run yet.

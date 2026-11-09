@@ -106,6 +106,13 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Avatar: {
+    variantValue: { Size: (v) => ({ XS: 'xs', Small: 'sm', Medium: 'md', Large: 'lg' })[v] ?? `<no entry for ${v}>`, Shape: (v) => v.toLowerCase() },
+    deliberatelyUnmapped: {
+      Type: 'derived in code, not a prop: the image once src loads, else the initials, else the icon (avatar.spec.json stateModel)',
+    },
+    swaps: {},
+  },
   Tabs: {
     variantValue: { Style: (v) => v.toLowerCase(), Size: (v) => ({ Medium: 'md', Small: 'sm' })[v] ?? `<no entry for ${v}>` },
     deliberatelyUnmapped: {},
@@ -405,6 +412,23 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Avatar: Type decides what the avatar is given (src and name, initials and name, or nothing); Size and Shape are the lowercase props; Status is written as "online" only when on.
+    const avatarSnippet = (values: Record<string, unknown>) => evaluate('Avatar', reg, { Initials: 'QZ', Status: false, Type: 'Initials', Size: 'Medium', Shape: 'Circle', ...values } as never).example;
+    if (!avatarSnippet({}).includes('initials="QZ"') || !avatarSnippet({}).includes('size="md"') || !avatarSnippet({}).includes('shape="circle"') || /status=/.test(avatarSnippet({}))) failures.push(`Avatar's default snippet is wrong:\n${avatarSnippet({})}`);
+    for (const [figmaSize, size] of [['XS', 'xs'], ['Small', 'sm'], ['Medium', 'md'], ['Large', 'lg']] as const) {
+      if (!avatarSnippet({ Size: figmaSize }).includes(`size="${size}"`)) failures.push(`Avatar Size=${figmaSize} rendered:\n${avatarSnippet({ Size: figmaSize })}`);
+    }
+    if (!avatarSnippet({ Shape: 'Square' }).includes('shape="square"')) failures.push(`Avatar Shape=Square rendered:\n${avatarSnippet({ Shape: 'Square' })}`);
+    if (/src=/.test(avatarSnippet({ Type: 'Image' }))) failures.push(`Avatar writes no src: the type is derived in code:\n${avatarSnippet({ Type: 'Image' })}`);
+    if (!avatarSnippet({ Status: true }).includes('status="online"')) failures.push(`Avatar Status=true must write status="online":\n${avatarSnippet({ Status: true })}`);
+    for (const out of [avatarSnippet({}), avatarSnippet({ Type: 'Image', Status: true, Shape: 'Square' })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Avatar)\s([^>]*?)\/?>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
     // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
     const sw = (values: Record<string, unknown>) =>
@@ -543,7 +567,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog' | 'Tabs'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog' | 'Tabs' | 'Avatar'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -593,6 +617,10 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Tabs that writes the fourth tab when Tab 4 is off', component: 'Tabs', change: (s) => s.replace('if (hasTab4) tabs.push', 'if (true) tabs.push'), expect: /Tab 4=false must leave the fourth tab out|neither mapped/ },
     { name: 'Tabs that never writes the fifth tab', component: 'Tabs', change: (s) => s.replace('if (hasTab5) tabs.push', 'if (false) tabs.push'), expect: /Tab 5=true must write the fifth tab|neither mapped/ },
     { name: 'Tabs with its size hard-coded', component: 'Tabs', change: (s) => s.replace('size="${size}"', 'size="md"'), expect: /Size=Small rendered|neither mapped/ },
+    { name: 'Avatar that stopped mapping Size Large', component: 'Avatar', change: (s) => s.replace("  'Large': 'lg',\n", ''), expect: /no entry for Figma value\(s\) "Large"/ },
+    { name: 'Avatar that never writes status', component: 'Avatar', change: (s) => s.replace("if (hasStatus) attributes.push('status=\"online\"')", ''), expect: /Status=true must write status|neither mapped/ },
+    { name: 'Avatar with its initials hard-coded', component: 'Avatar', change: (s) => s.replace('initials="${initials}"', 'initials="AM"'), expect: /default snippet is wrong|neither mapped|Initials/ },
+    { name: 'Avatar with its shape hard-coded', component: 'Avatar', change: (s) => s.replace('shape="${shape}"', 'shape="circle"'), expect: /Shape=Square rendered|neither mapped/ },
     { name: 'Toast that never writes icon off', component: 'Toast', change: (s) => s.replace("if (!icon) attributes.push('icon={false}')", ''), expect: /Icon=false must write icon=\{false\}|neither mapped/ },
     { name: 'Toast that never writes closable off', component: 'Toast', change: (s) => s.replace("if (!closable) attributes.push('closable={false}')", ''), expect: /Close=false must write closable=\{false\}|neither mapped/ },
     { name: 'Toast that stopped mapping Tone Danger', component: 'Toast', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },

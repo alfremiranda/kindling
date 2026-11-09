@@ -1,0 +1,191 @@
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { property } from 'lit/decorators.js';
+import { DsAvatar, type DsAvatarSize } from './ds-avatar.js';
+import './ds-avatar.js';
+
+/**
+ * `<ds-avatar-group>` — a stack of avatars that overlap, with the ones past `max` folded into a "+N" tile. It is a list: each `<ds-avatar>`
+ * in it is a list item that keeps its name, and the tile reads "N more". It sets `size` on every avatar and rings each one in the page colour
+ * so the overlap reads as a stack; the first is on top, and in right-to-left the stack overlaps from the right.
+ * Generated from avatar.spec.json (0.2.0) · Figma 399:8376.
+ *
+ * @element ds-avatar-group
+ *
+ * @attr {'xs'|'sm'|'md'|'lg'} size - Set on every avatar. Default `md`.
+ * @attr {number} max - Avatars shown before the "+N" tile. Default 4.
+ *
+ * @slot - `<ds-avatar>` elements.
+ *
+ * @csspart overflow - The "+N" tile.
+ */
+export class DsAvatarGroup extends LitElement {
+  static readonly tagName = 'ds-avatar-group';
+
+  static override styles = css`
+    :host {
+      /* Internal alias block (AGENTS.md R5). The overlap tokens are unitless; the calc() wrapper is the only place px appears. */
+      --_overlap: calc(var(--ds-avatar-group-overlap-md, 8) * 1px);
+      --_s: calc(var(--ds-size-component-md, 40) * 1px);
+      --_ring: calc(var(--ds-size-border-strong, 2) * 1px);
+
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+    :host([hidden]) {
+      display: none;
+    }
+    :host([size='xs']) {
+      --_overlap: calc(var(--ds-avatar-group-overlap-xs, 4) * 1px);
+      --_s: calc(var(--ds-size-component-xs, 24) * 1px);
+    }
+    :host([size='sm']) {
+      --_overlap: calc(var(--ds-avatar-group-overlap-sm, 6) * 1px);
+      --_s: calc(var(--ds-size-component-sm, 32) * 1px);
+    }
+    :host([size='lg']) {
+      --_overlap: calc(var(--ds-avatar-group-overlap-lg, 10) * 1px);
+      --_s: calc(var(--ds-size-component-lg, 48) * 1px);
+    }
+
+    /* every avatar after the first overlaps the one before it; "margin-inline-start" so right-to-left overlaps from the right */
+    ::slotted(ds-avatar:not(:first-child)),
+    .overflow {
+      margin-inline-start: calc(-1 * var(--_overlap));
+    }
+    ::slotted(ds-avatar[hidden]) {
+      display: none;
+    }
+    .overflow:first-child {
+      margin-inline-start: 0;
+    }
+
+    .overflow {
+      position: relative;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      inline-size: var(--_s);
+      block-size: var(--_s);
+      border-radius: calc(var(--ds-radius-full, 9999) * 1px);
+      background: var(--ds-avatar-background);
+      color: var(--ds-avatar-foreground);
+      box-shadow: 0 0 0 var(--_ring) var(--ds-avatar-group-ring);
+      /* typography/label/md — mirrors .ds-type-label-md in typography.css */
+      font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
+      font-weight: var(--ds-typography-weight-label-md);
+      font-size: calc(var(--ds-typography-size-label-md) / 16 * 1rem);
+      line-height: calc(var(--ds-typography-line-height-label-md) / 16 * 1rem);
+      user-select: none;
+    }
+    :host([size='xs']) .overflow,
+    :host([size='sm']) .overflow {
+      font-weight: var(--ds-typography-weight-label-sm);
+      font-size: calc(var(--ds-typography-size-label-sm) / 16 * 1rem);
+      line-height: calc(var(--ds-typography-line-height-label-sm) / 16 * 1rem);
+    }
+    :host([size='lg']) .overflow {
+      font-weight: var(--ds-typography-weight-heading-sm);
+      font-size: calc(var(--ds-typography-size-heading-sm) / 16 * 1rem);
+      line-height: calc(var(--ds-typography-line-height-heading-sm) / 16 * 1rem);
+    }
+    .overflow::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: calc(var(--ds-size-border-default, 1) * 1px) solid var(--ds-avatar-border);
+      border-radius: inherit;
+    }
+
+    @media (forced-colors: active) {
+      .overflow {
+        border: calc(var(--ds-size-border-default, 1) * 1px) solid CanvasText;
+        color: CanvasText;
+      }
+    }
+  `;
+
+  /** The size, set on every avatar (props[size]). */
+  @property({ reflect: true })
+  size: DsAvatarSize = 'md';
+
+  /** Avatars shown before the "+N" tile (props[max]). */
+  @property({ type: Number })
+  max = 4;
+
+  private internals: ElementInternals | undefined;
+  private watcher: MutationObserver | undefined;
+
+  constructor() {
+    super();
+    try {
+      this.internals = this.attachInternals();
+      this.internals.role = 'list';
+    } catch {
+      /* no ElementInternals: the role is the page's */
+    }
+  }
+
+  get avatars(): DsAvatar[] {
+    return Array.from(this.children).filter((c): c is DsAvatar => c instanceof DsAvatar);
+  }
+
+  /** How many avatars are folded into the tile. */
+  get hiddenCount(): number {
+    const shown = Number.isFinite(this.max) ? Math.max(0, Math.floor(this.max)) : 4;
+    return Math.max(0, this.avatars.length - shown);
+  }
+
+  /** Puts the avatars right: size, ring, which are shown, and who is on top. */
+  private sync = (): void => {
+    const avatars = this.avatars;
+    const shown = avatars.length - this.hiddenCount;
+    avatars.forEach((avatar, i) => {
+      avatar.size = this.size;
+      avatar.setAttribute('grouped', '');
+      avatar.hidden = i >= shown;
+      // the first is on top: z-index descends along the stack
+      avatar.style.position = 'relative';
+      avatar.style.zIndex = String(avatars.length - i);
+    });
+    this.requestUpdate();
+  };
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.sync();
+    if (typeof MutationObserver !== 'undefined') {
+      this.watcher = new MutationObserver(() => this.sync());
+      this.watcher.observe(this, { childList: true });
+    }
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.watcher?.disconnect();
+    this.watcher = undefined;
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    if (changed.has('size') || changed.has('max')) this.sync();
+  }
+
+  protected override render(): TemplateResult {
+    const hidden = this.hiddenCount;
+    return html`<slot @slotchange=${this.sync}></slot>${hidden > 0
+        ? html`<span class="overflow" part="overflow" role="listitem" aria-label=${`${hidden} more`}><span aria-hidden="true">+${hidden}</span></span>`
+        : nothing}`;
+  }
+}
+
+if (!customElements.get(DsAvatarGroup.tagName)) {
+  customElements.define(DsAvatarGroup.tagName, DsAvatarGroup);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'ds-avatar-group': DsAvatarGroup;
+  }
+}
