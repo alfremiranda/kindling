@@ -2,9 +2,9 @@
 {
   "component": "avatar",
   "specVersion": "0.2.0",
-  "run": "2026-11-26T18:20:00Z",
+  "run": "2026-11-26T18:21:02Z",
   "trigger": "change",
-  "verdict": "fail",
+  "verdict": "pass-with-improvements",
   "automated": {
     "tests": "28/28",
     "axe": 0,
@@ -13,7 +13,7 @@
     "modes": "pass",
     "devices": "pass",
     "reducedMotion": "pass",
-    "codeConnect": "fail"
+    "codeConnect": "pass"
   },
   "manual": [
     "screen-reader",
@@ -200,7 +200,30 @@
     "packages/core/src/avatar/artifacts/visual-overview-reduced-motion.png",
     "packages/core/src/avatar/artifacts/visual-playground-320.png",
     "packages/core/src/avatar/artifacts/visual-playground-zoom200.png",
-    "packages/core/src/avatar/artifacts/visual-summary.json"
+    "packages/core/src/avatar/artifacts/visual-summary.json",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4",
+    "packages/core/src/avatar/artifacts/run4-avatar-battery.txt",
+    "packages/core/src/avatar/artifacts/run4-ax-tree-all-stories.txt",
+    "packages/core/src/avatar/artifacts/run4-q12-px-initials.txt",
+    "packages/core/src/avatar/artifacts/run4-q13-wrapped-ax.txt",
+    "packages/core/src/avatar/artifacts/run4-q4-stories.txt",
+    "packages/core/src/avatar/artifacts/run4-qa-group-tile-rootfont100.png",
+    "packages/core/src/avatar/artifacts/run4-qa-group-tile-rootfont200.png",
+    "packages/core/src/avatar/artifacts/run4-qa-group-tile-rootfont400.png",
+    "packages/core/src/avatar/artifacts/run4-qa-group-wrapped-link.png",
+    "packages/core/src/avatar/artifacts/run4-qa-sizes-rootfont200-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run4-qa-sizes-rootfont200-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run4-qa-story-group-dark-ltr.png",
+    "packages/core/src/avatar/artifacts/run4-qa-story-group-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run4-qa-story-group-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run4-qa-story-group-light-rtl.png",
+    "packages/core/src/avatar/artifacts/run4-story-runtime.txt",
+    "packages/core/src/avatar/artifacts/run4-visual.txt",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/lib.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q11.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q12-px-initials.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q13-wrapped-ax.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q4-stories.mjs"
   ],
   "findings": [
     {
@@ -558,7 +581,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/avatar.mdx:73"
       },
-      "observed": "The new docs line says: \"an avatar wrapped in a link or another element is not part of the group ...; put the link inside the avatar's own markup or around the whole group.\" ds-avatar has no slot (ds-avatar.ts renders only the root, image, initials, icon and status; no <slot>), so there is no \"avatar's own markup\" to put a link into. The only way to make one avatar in a group clickable is the wrapped markup the sentence forbids; a link around the whole group makes the group one link. With a wrapped link the list in the tree holds a `link` between listitems (run3-q13-wrapped-ax.txt), which the docs do not say.",
+      "observed": "RUN 4 (commit e6b11cf): RESOLVED. avatar.mdx:73 now says \"to make one avatar a link, keep it out of the group and place it beside the group, or put the link around the whole group\"; no mention of the avatar's own markup remains in avatar.mdx, spec or the wrapper (grep), and the built docs bundle (side build) contains the new sentence and not the old one. Both options described are real (a plain avatar beside the group is not counted or ringed; a link around the whole group makes one link). Minor remaining nuance, not a finding: the docs still do not say that a wrapped link shows up as a non-listitem inside the list (run4-q13-wrapped-ax.txt). || RUN 3: The new docs line says: \"an avatar wrapped in a link or another element is not part of the group ...; put the link inside the avatar's own markup or around the whole group.\" ds-avatar has no slot (ds-avatar.ts renders only the root, image, initials, icon and status; no <slot>), so there is no \"avatar's own markup\" to put a link into. The only way to make one avatar in a group clickable is the wrapped markup the sentence forbids; a link around the whole group makes the group one link. With a wrapped link the list in the tree holds a `link` between listitems (run3-q13-wrapped-ax.txt), which the docs do not say.",
       "expected": "Docs that describe something that can be done; a consumer who needs per-avatar links is told the real trade-off (the wrapped avatar loses the overlap, ring and listitem role and is not counted).",
       "fix": "Reword: \"Direct children only. An avatar inside a link or any other element is shown as a plain avatar: no overlap, ring or count, and the link sits in the list as a non-listitem. To make the whole stack clickable, wrap the group.\" Drop \"inside the avatar's own markup\" unless a slot is planned.",
       "repro": "Read packages/core/src/avatar/avatar.mdx (group section) and ds-avatar.ts render(): no <slot>. Fixture: run3-q13-wrapped-ax.mjs.",
@@ -590,7 +613,7 @@
       "where": {
         "file": "figma/code-connect/figma-properties.json:2"
       },
-      "observed": "2a31613 sets avatar.spec.json figma.readAt to 2026-11-26T17:28:00Z (and Card, Dialog, Link, Tabs, Toast to 17:27:4x–17:28:00Z) while figma-properties.json still says recordedAt 2026-11-09. `figma` vitest (88 tests): 86 pass, 2 fail (\"was made on or after the day every spec was read from Figma\" and \"does not call a same-day pair stale\"), each listing Avatar, Card, Dialog, Link, Tabs and Toast. The root `bun run test` runs the figma workspace, so it is red on this commit (not run here as a whole because it also rebuilds apps/storybook/storybook-static; the figma workspace was run on its own, forced, no cache). The Avatar Code Connect template itself maps the same properties as before (the Avatar component set did not change its properties in the ruling).",
+      "observed": "RUN 4 (commit e6b11cf): RESOLVED. figma-properties.json recordedAt is now 2026-11-26 (all 17 component sets re-read from Figma by the builder, no property differs; I did not read Figma myself), which is on or after the newest spec readAt (link 2026-11-26T17:57:22Z); `figma` vitest --no-cache 88/88 (run4-figma-tests: was 86/88). || RUN 3: 2a31613 sets avatar.spec.json figma.readAt to 2026-11-26T17:28:00Z (and Card, Dialog, Link, Tabs, Toast to 17:27:4x–17:28:00Z) while figma-properties.json still says recordedAt 2026-11-09. `figma` vitest (88 tests): 86 pass, 2 fail (\"was made on or after the day every spec was read from Figma\" and \"does not call a same-day pair stale\"), each listing Avatar, Card, Dialog, Link, Tabs and Toast. The root `bun run test` runs the figma workspace, so it is red on this commit (not run here as a whole because it also rebuilds apps/storybook/storybook-static; the figma workspace was run on its own, forced, no cache). The Avatar Code Connect template itself maps the same properties as before (the Avatar component set did not change its properties in the ruling).",
       "expected": "A recording made on or after every spec's readAt, or readAt not moved without a re-read (check 06 / figma/code-connect/README.md); and the spec a parse of the Figma 08 block (not verified here: no Figma access in this run).",
       "fix": "Re-record the componentPropertyDefinitions of the six sets from Figma and set recordedAt (README.md of code-connect), or, if the Figma properties did not change, say so in the recording note and set recordedAt to the day of the read. Not an Avatar code change; needs a Figma read (designer or Cowork). This is the only reason for the verdict fail.",
       "drift": {
@@ -608,6 +631,44 @@
 ---
 
 # Avatar: QA report
+
+## Run 4 · 2026-11-26T18:21:02Z · trigger change (narrow re-verification of commit e6b11cf: Code Connect re-recording and the Avatar docs line; nothing pushed) · verdict pass-with-improvements
+
+**Run line.** Commit e6b11cf on main. `storybook-static` was not touched. A fresh Storybook build went to a side directory in the session scratchpad (`storybook build -o .../scratchpad/sb-static4`) and was served by QA on port 6113 with `npx http-server`, then stopped (nothing listens on 6113). No component code, story, test, spec, token or script of the repo was edited. VoiceOver did not run and was not started: nothing was spoken aloud and the screen was not taken. No browser tab was opened. Figma was not read by QA.
+
+**Verdict: pass-with-improvements.** Run 3's only blocker, **avatar-qa-22**, is resolved and **avatar-qa-20** (the docs) is resolved. Nothing new was found. Still open and unchanged, for the designer or a later fix: avatar-qa-19 (minor bug, no test or story for avatar-cmp-4) and the improvements avatar-qa-9 to -15 and -21.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `bun run typecheck -- --force` (turbo, 14 tasks, 0 cached) 14/14. `vitest run --no-cache`: packages/core 17 files, 1232/1232 (avatar 28/28, unchanged; the extra one is Card's new test), packages/react 16/16, **figma 88/88** (run 3: 86/88). The root `bun run test` and `bun run build` were not run as a whole because their storybook tasks write `apps/storybook/storybook-static`. Spec, ACs, mini-log entries avatar-log-1 to -8 and this report validated against the schemas after writing (ajv 2020, same validator as the Link run). |
+| 2 AX tree and behaviour | **pass**. `verify-avatar-browser.mjs` 40/40 (STORYBOOK_DIR pointed at the side build; run4-avatar-battery.txt). `verify-story-runtime.mjs` 232 entries, 0 failures (it reads the story list from storybook-static/index.json, same ids). axe: 0 violations on every Avatar story (8), light and dark (two battery checks). The full AX tree of every story from the root (run4-ax-tree-all-stories.txt) is line-for-line identical to run 3 (diff empty): one `list` > `listitem` per avatar, "N more" tile, one name per avatar, no ancestor repeats it. Keyboard: Tab path stays on body in every story, 0 focusable avatars, 0 inner focusables (a11y.keyboard is empty). Group geometry (overlap 4/6/8/10, ring, tile +2 / +1, LTR and RTL, light and dark) and the wrapped-avatar and px-initials probes (q12, q13) give the same output as run 3 (diff empty). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs avatar` 9/9 clear (Overview light and dark at 1440 / 834 / 390, Playground at 200 % and 320 px, reduced motion: no sideways scroll, no running animation). I looked at `visual-overview-light-desktop.png` (all circle and square, image / initials / icon, four sizes; dot at the bottom end of md and lg; nothing clipped, no anti-"AI look" hit) and `run4-qa-story-group-dark-rtl.png` (stack overlaps from the right, first on top, tile reads +2 and +1, rings in the dark page colour). The other matrix images were generated and pass the overflow check but I did not open each one again. |
+| 4 Screen reader (VoiceOver) | **not run**: the caller said not to start it; there is also no avatar scenario file. NVDA and Firefox: not run (platform). |
+| 5 Live site smoke | **not run**: e6b11cf is not pushed, so storybook-deploy has not run for it (the Chrome tools are present). |
+
+### What was asked, one by one
+
+| Item | Result | Evidence |
+|---|---|---|
+| avatar-qa-22 Code Connect recording older than the specs | **resolved** | `figma/code-connect/figma-properties.json` recordedAt 2026-11-26 (was 2026-11-09), 17 component sets in the file; newest spec readAt is link 2026-11-26T17:57:22Z, same day. `figma` vitest 88/88 with --no-cache (run4 scratchpad copy of the output). The claim that no property differs rests on the builder's re-read (commit message "no differences"): I did not read Figma, and the figma tests compare the templates with the recording, not the recording with Figma. |
+| avatar-qa-20 docs suggest a link in the avatar's own markup | **resolved** | avatar.mdx:73 reworded (see the finding); old wording absent from avatar.mdx and from the built docs bundle, new wording present. |
+| avatar battery, story runtime, axe, visual | **pass** | 40/40, 232/0, axe 0 in both modes, visual 9/9. |
+
+### Findings
+- **avatar-qa-22**: resolved (was the only major).
+- **avatar-qa-20**: resolved.
+- Open, unchanged: **avatar-qa-19** (minor bug: avatar-cmp-4 has no test or story; the wrapped-avatar behaviour is right and run4-q13 / q12 pin it outside the repo), **avatar-qa-21** (improvement, "MW" at xs under text spacing), **avatar-qa-9, -10, -11, -12, -13, -14, -15** (improvements, as in run 3; -14 and -15 are about the spec and Code Connect template, and the re-recording closes the staleness part of them but not their other points). New findings: none.
+
+### For the designer
+- Glance at the matrix in `artifacts/visual-*.png` (regenerated by this run); the screen-reader pass is still manual (no avatar scenario file; the status words have never been heard in VoiceOver).
+- Nothing needs a new decision. avatar-qa-19 is the one remaining bug-type item and is a missing test, not a behaviour fault.
+
+### Not checked
+Figma itself (the re-read is the builder's; no Figma tool in this run), VoiceOver / NVDA / Firefox / Safari, the live site, the React wrapper in a real React 19 bundle (nothing in packages/react or ds-avatar*.ts changed in e6b11cf; the 16 react tests pass), the full root `bun run test` and `bun run build`.
+
+---
 
 ## Run 3 · 2026-11-26T18:20:00Z · trigger change (QA of avatar-log-6, commit 2a31613, Cowork rulings of 2026-11-10; nothing pushed) · verdict fail
 

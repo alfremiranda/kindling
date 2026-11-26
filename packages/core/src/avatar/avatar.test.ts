@@ -258,6 +258,19 @@ describe('avatar-cmp-1 (group)', () => {
     expect(el.avatars.every((a) => a.size === 'sm' && a.hasAttribute('grouped'))).toBe(true);
     expect(el.avatars.map((a) => Number(a.style.getPropertyValue('--ds-avatar-z')))).toEqual([6, 5, 4, 3, 2, 1]);
   });
+  it('avatar-cmp-4: direct children only: an avatar wrapped in a link is not grouped, not counted by max and has no ring (documented)', async () => {
+    const el = document.createElement('ds-avatar-group') as DsAvatarGroup;
+    el.setAttribute('max', '2');
+    el.innerHTML = '<ds-avatar name="A One"></ds-avatar><a href="#x"><ds-avatar id="wrapped" name="B Two"></ds-avatar></a><ds-avatar name="C Three"></ds-avatar><ds-avatar name="D Four"></ds-avatar>';
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await Promise.all(el.avatars.map((a) => a.updateComplete));
+    const wrapped = el.querySelector('#wrapped') as DsAvatar;
+    expect(el.avatars).toHaveLength(3);
+    expect(el.avatars.includes(wrapped)).toBe(false);
+    expect(wrapped.hasAttribute('grouped')).toBe(false);
+    expect(q(el, '.overflow')!.textContent!.trim()).toBe('+1');
+  });
   it('max changes how many show, and no tile appears when everyone fits', async () => {
     const el = await group(3, { max: '2' });
     expect(q(el, '.overflow')!.textContent!.trim()).toBe('+1');

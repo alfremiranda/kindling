@@ -1,3 +1,27 @@
+## 2026-11-26 · v0.1.5 · Avatar: a unit test for direct children only
+
+<!-- {"id": "avatar-log-10", "date": "2026-11-26", "version": "0.1.5", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Group"], "decisions": [], "open": ["QA pending"]} -->
+
+**What changed.** avatar-cmp-4 now has a unit test: an avatar wrapped in a link is not grouped, not counted by max and has no ring (avatar-qa-19).
+
+**Why.** Fixes the findings of the last QA run.
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
+## 2026-11-26 · v0.1.4 · QA run 4 of the Code Connect re-recording and the Avatar docs (commit e6b11cf)
+
+<!-- {"id": "avatar-log-9", "date": "2026-11-26", "version": "0.1.4", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": ["Group", "Overview", "Playground"], "answers": [{"entry": "avatar-log-8", "answer": "QA run 4 done: verdict pass-with-improvements. avatar-qa-22 is resolved (figma-properties.json recordedAt 2026-11-26, figma tests 88/88 forced) and avatar-qa-20 is resolved (avatar.mdx now describes options that exist; the old sentence is gone from the source and the built docs). Battery 40/40, story runtime 232/0, axe 0 on all 8 Avatar stories in both modes, visual 9/9, the AX tree of every story identical to run 3."}], "decisions": [], "open": ["avatar-qa-19 (minor: no test or story for avatar-cmp-4)", "avatar-qa-9 to -15 and -21 (improvements) stay open", "VoiceOver (no avatar scenario file), NVDA and the live site did not run"]} -->
+
+**What changed.** Nothing in the component: narrow independent QA of commit e6b11cf (trigger change, nothing pushed), verdict **pass-with-improvements**. Checked against a side build served on port 6113 (storybook-static untouched): typecheck 14/14 forced, core 1232/1232, react 16/16, figma 88/88 (was 86/88), Avatar battery 40/40, story runtime 232 entries and 0 failures, axe 0 on all 8 Avatar stories in light and dark, visual matrix 9/9, the full accessibility tree of every story identical to run 3. avatar-qa-22 (major, recording older than the specs) and avatar-qa-20 (docs) are resolved.
+
+**Why.** Confirm the fixes of avatar-log-8 and the builder's re-read of the Figma properties.
+
+**Look at.** `avatar.qa.md` (Run 4), `artifacts/run4-qa-story-group-dark-rtl.png`, `artifacts/visual-*.png` for the matrix, scripts in `artifacts/qa-scripts/run4/`.
+
+**QA.** Verdict pass-with-improvements. Open: avatar-qa-19 (minor), avatar-qa-9 to -15 and -21. I did not read Figma (the re-read is the builder's). VoiceOver, NVDA, Firefox and the live site did not run.
+
 ## 2026-11-26 · v0.1.4 · Avatar: QA run 3 documentation fix
 
 <!-- {"id": "avatar-log-8", "date": "2026-11-26", "version": "0.1.4", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Group"], "decisions": [], "open": ["QA pending"]} -->

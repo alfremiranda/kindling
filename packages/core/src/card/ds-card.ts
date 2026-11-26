@@ -191,9 +191,11 @@ export class DsCard extends LitElement {
       .root.link-focus {
         outline-color: Highlight;
       }
-      .root.link-hover,
-      :host([variant='elevated']) .root.link-hover {
-        border-color: Highlight;
+      @media (hover: hover) {
+        .root.link-hover,
+        :host([variant='elevated']) .root.link-hover {
+          border-color: Highlight;
+        }
       }
     }
   `;

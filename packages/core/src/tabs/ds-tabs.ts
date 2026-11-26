@@ -88,7 +88,8 @@ export class DsTabs extends LitElement {
     /* The tablist draws the look (the Line baseline, the Segmented track); the scroller inside it scrolls the tabs. */
     .list {
       position: relative;
-      display: block;
+      /* a formatting context: the scroller's negative margin-block must shrink the list (and the host) back to the tabs' height, not collapse through it (tabs-qa-37) */
+      display: flow-root;
     }
     .scroller {
       position: relative;

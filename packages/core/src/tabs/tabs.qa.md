@@ -1,18 +1,18 @@
 ---
 component: tabs
 specVersion: 0.2.0
-run: 2026-11-26T17:58:00Z
+run: "2026-11-26T18:44:00Z"
 trigger: change
 verdict: fail
 automated:
-  tests: 1333/1335
+  tests: 1430/1430
   axe: 0
   contrast: pass
   tokens: pass
   modes: pass
   devices: fail
   reducedMotion: pass
-  codeConnect: fail
+  codeConnect: pass
 manual:
   - screen-reader
   - visual-matrix
@@ -60,6 +60,48 @@ artifacts:
   - packages/core/src/tabs/artifacts/qa-reflow-segmented-long-label-30-chars-in-320px.png
   - packages/core/src/tabs/artifacts/qa-rtl-line-scrolled.png
   - packages/core/src/tabs/artifacts/qa-rtl-line.png
+  - packages/core/src/tabs/artifacts/qa-scripts/README.txt
+  - packages/core/src/tabs/artifacts/qa-scripts/core-entry.ts
+  - packages/core/src/tabs/artifacts/qa-scripts/crop-compare.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/lib.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p1.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p10.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p11.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p12.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p13.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p14.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p15.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p16.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p17.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p18.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p19.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p1b.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p2.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p20.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p21.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p22.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p23.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p24.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p25.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p26.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p27.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p28.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p29.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p2b.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p3.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p4.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p4b.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p4c.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p5.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p5b.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p6.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p7.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p7b.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p8.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p9.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/pdiff-visual.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/react-entry.jsx
+  - packages/core/src/tabs/artifacts/qa-scripts/react.mjs
   - packages/core/src/tabs/artifacts/qa-text-spacing-line.png
   - packages/core/src/tabs/artifacts/qa-text-spacing-pill.png
   - packages/core/src/tabs/artifacts/qa-text-spacing-segmented.png
@@ -83,17 +125,6 @@ artifacts:
   - packages/core/src/tabs/artifacts/run1-story-runtime.txt
   - packages/core/src/tabs/artifacts/run1-tabs-battery.txt
   - packages/core/src/tabs/artifacts/run1-visual.txt
-  - packages/core/src/tabs/artifacts/visual-overview-dark-desktop.png
-  - packages/core/src/tabs/artifacts/visual-overview-dark-mobile.png
-  - packages/core/src/tabs/artifacts/visual-overview-dark-tablet.png
-  - packages/core/src/tabs/artifacts/visual-overview-light-desktop.png
-  - packages/core/src/tabs/artifacts/visual-overview-light-mobile.png
-  - packages/core/src/tabs/artifacts/visual-overview-light-tablet.png
-  - packages/core/src/tabs/artifacts/visual-overview-reduced-motion.png
-  - packages/core/src/tabs/artifacts/visual-playground-320.png
-  - packages/core/src/tabs/artifacts/visual-playground-zoom200.png
-  - packages/core/src/tabs/artifacts/visual-summary.json
-  - packages/core/src/tabs/artifacts/qa-scripts/README.txt
   - packages/core/src/tabs/artifacts/run2/ax-tree-all-stories.txt
   - packages/core/src/tabs/artifacts/run2/keyboard-focus-paths.txt
   - packages/core/src/tabs/artifacts/run2/qa-focus-dark-line-md.png
@@ -230,6 +261,16 @@ artifacts:
   - packages/core/src/tabs/artifacts/run3/run3-story-runtime.txt
   - packages/core/src/tabs/artifacts/run3/run3-tabs-battery.txt
   - packages/core/src/tabs/artifacts/run3/run3-visual.txt
+  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-dark-desktop.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-dark-mobile.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-dark-tablet.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-light-desktop.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-light-mobile.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-light-tablet.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-reduced-motion.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-playground-320.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-playground-zoom200.png
+  - packages/core/src/tabs/artifacts/run3/visual/visual-summary.json
   - packages/core/src/tabs/artifacts/run4/ax-tree-all-stories.txt
   - packages/core/src/tabs/artifacts/run4/keyboard-focus-paths.txt
   - packages/core/src/tabs/artifacts/run4/keyboard-key-paths.txt
@@ -324,10 +365,140 @@ artifacts:
   - packages/core/src/tabs/artifacts/run4/visual/visual-playground-320.png
   - packages/core/src/tabs/artifacts/run4/visual/visual-playground-zoom200.png
   - packages/core/src/tabs/artifacts/run4/visual/visual-summary.json
-  - packages/core/src/tabs/artifacts/qa-scripts/p20.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p21.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p22.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p23.mjs
+  - packages/core/src/tabs/artifacts/run5/ax-tree-all-stories.txt
+  - packages/core/src/tabs/artifacts/run5/keyboard-focus-paths.txt
+  - packages/core/src/tabs/artifacts/run5/keyboard-key-paths.txt
+  - packages/core/src/tabs/artifacts/run5/qa-focus-dark-line-md.png
+  - packages/core/src/tabs/artifacts/run5/qa-focus-dark-pill-md.png
+  - packages/core/src/tabs/artifacts/run5/qa-focus-dark-segmented-md.png
+  - packages/core/src/tabs/artifacts/run5/qa-focus-light-line-md.png
+  - packages/core/src/tabs/artifacts/run5/qa-focus-light-pill-md.png
+  - packages/core/src/tabs/artifacts/run5/qa-focus-light-segmented-md.png
+  - packages/core/src/tabs/artifacts/run5/qa-forced-colors-line.png
+  - packages/core/src/tabs/artifacts/run5/qa-forced-colors-pill.png
+  - packages/core/src/tabs/artifacts/run5/qa-forced-colors-segmented.png
+  - packages/core/src/tabs/artifacts/run5/qa-ltr-line-reference.png
+  - packages/core/src/tabs/artifacts/run5/qa-overflow-dark-320.png
+  - packages/core/src/tabs/artifacts/run5/qa-overflow-light-390.png
+  - packages/core/src/tabs/artifacts/run5/qa-panel-focus.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-3-options-md-320px-root-font-200-.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-3-options-md-320px.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-4-options-md-390px-mobile-.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-5-options-sm-320px-viewport.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-full-width-3-options-320px.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-full-width-5-options-320px.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-in-a-240px-card.png
+  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-long-label-30-chars-in-320px.png
+  - packages/core/src/tabs/artifacts/run5/qa-rtl-line-scrolled.png
+  - packages/core/src/tabs/artifacts/run5/qa-rtl-line.png
+  - packages/core/src/tabs/artifacts/run5/qa-text-spacing-line.png
+  - packages/core/src/tabs/artifacts/run5/qa-text-spacing-pill.png
+  - packages/core/src/tabs/artifacts/run5/qa-text-spacing-segmented.png
+  - packages/core/src/tabs/artifacts/run5/qa-touch-sticky-hover.png
+  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-dark-line.png
+  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-dark-pill.png
+  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-dark-segmented.png
+  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-light-line.png
+  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-light-pill.png
+  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-light-segmented.png
+  - packages/core/src/tabs/artifacts/run5/qa3-pill-double-ring-dark-md.png
+  - packages/core/src/tabs/artifacts/run5/qa3-pill-double-ring-light-md.png
+  - packages/core/src/tabs/artifacts/run5/qa3-pill-icon-focus.png
+  - packages/core/src/tabs/artifacts/run5/qa3-pill-icons-focus-dark.png
+  - packages/core/src/tabs/artifacts/run5/qa3-pill-icons-focus-light.png
+  - packages/core/src/tabs/artifacts/run5/qa3-pill-unselected-focus-dark.png
+  - packages/core/src/tabs/artifacts/run5/qa3-pill-unselected-focus-light.png
+  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-dark-line.png
+  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-dark-pill.png
+  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-dark-segmented.png
+  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-light-line.png
+  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-light-pill.png
+  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-light-segmented.png
+  - packages/core/src/tabs/artifacts/run5/qa4-line-after-wheel.png
+  - packages/core/src/tabs/artifacts/run5/qa4-segmented-3-rootfont200-320.png
+  - packages/core/src/tabs/artifacts/run5/qa4-segmented-5-320.png
+  - packages/core/src/tabs/artifacts/run5/qa4-segmented-fullbleed-320-nomargin.png
+  - packages/core/src/tabs/artifacts/run5/qa4-segmented-fullbleed-320.png
+  - packages/core/src/tabs/artifacts/run5/qa4-segmented-fullwidth-6-320.png
+  - packages/core/src/tabs/artifacts/run5/qa4-segmented-in-clipped-card.png
+  - packages/core/src/tabs/artifacts/run5/qa4-segmented-scrolled-focus-320.png
+  - packages/core/src/tabs/artifacts/run5/qa5-diff-desktop-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-ltr-first-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-ltr-first-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-ltr-last-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-ltr-last-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-rtl-first-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-rtl-first-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-rtl-last-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-rtl-last-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-ltr-first-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-ltr-first-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-ltr-last-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-ltr-last-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-rtl-first-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-rtl-first-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-rtl-last-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-rtl-last-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-ltr-first-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-ltr-first-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-ltr-last-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-ltr-last-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-rtl-first-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-rtl-first-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-rtl-last-dark-sm.png
+  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-rtl-last-light.png
+  - packages/core/src/tabs/artifacts/run5/qa5-line-md-desktop.png
+  - packages/core/src/tabs/artifacts/run5/qa5-line-md-tablet.png
+  - packages/core/src/tabs/artifacts/run5/qa5-line-rows-tablet-light-vs-run4.png
+  - packages/core/src/tabs/artifacts/run5/qa5-line-sm-desktop.png
+  - packages/core/src/tabs/artifacts/run5/qa5-line-sm-tablet.png
+  - packages/core/src/tabs/artifacts/run5/qa5-segmented-fullbleed-320-8-fullwidth.png
+  - packages/core/src/tabs/artifacts/run5/qa5-segmented-fullbleed-320-rootfont200.png
+  - packages/core/src/tabs/artifacts/run5/qa5-segmented-fullbleed-320.png
+  - packages/core/src/tabs/artifacts/run5/run5-p1.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p12.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p13.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p17.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p18.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p19.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p1b.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p2.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p20.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p21.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p23.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p24.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p25.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p26.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p27.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p28.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p29.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p2b.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p3.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p4.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p4b.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p4c.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p5.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p5b.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p6.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p7.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p8.txt
+  - packages/core/src/tabs/artifacts/run5/run5-p9.txt
+  - packages/core/src/tabs/artifacts/run5/run5-pdiff-visual.txt
+  - packages/core/src/tabs/artifacts/run5/run5-react19.txt
+  - packages/core/src/tabs/artifacts/run5/run5-static.txt
+  - packages/core/src/tabs/artifacts/run5/run5-story-runtime.txt
+  - packages/core/src/tabs/artifacts/run5/run5-tabs-battery.txt
+  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-dark-desktop.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-dark-mobile.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-dark-tablet.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-light-desktop.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-light-mobile.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-light-tablet.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-reduced-motion.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-playground-320.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-playground-zoom200.png
+  - packages/core/src/tabs/artifacts/run5/visual/visual-summary.json
 findings:
   - id: tabs-qa-1
     type: bug
@@ -358,7 +529,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tab.ts:187
-    observed: 'RESOLVED (run 3) as filed for all three looks: the Pill now computes outline 3px solid HighlightText (rgb(255, 255, 255) in the light emulation, rgb(0, 0, 0) in the dark) with box-shadow none, the same as Line and Segmented, md and sm (run3-p17.txt FC lines, 12 PASS). NEW caveat, filed as tabs-qa-26: HighlightText is the Canvas colour in both emulated palettes, so the ring is invisible against the page. Run 2 text: RESOLVED for Line and Segmented (run 2): the ring on the selected tab is HighlightText (rgb(255, 255, 255)) on the Highlight fill, run2-p7.txt FC lines. The Pill is not covered by the new rule (a more specific Pill rule wins): see tabs-qa-23. Run 1 text: forcedColors: active (Chromium emulation), Tab to the selected tab, all three looks: computed outline "3px solid rgba(5, 0, 73, 0.8)" and background-color "rgba(5, 0, 73, 0.8)" on the same element. The forced-colours block gives the selected tab `background: Highlight` and `:host(:focus-visible) { outline-color: Highlight }`, so the ring is Highlight on Highlight (p7.mjs, artifacts/qa-forced-colors-line.png, -pill.png, -segmented.png). In the emulation the ring shows only because the translucent colour is painted twice; on Windows, where Highlight is opaque, it would vanish. Not run on Windows.'
+    observed: "RESOLVED (run 3) as filed for all three looks: the Pill now computes outline 3px solid HighlightText (rgb(255, 255, 255) in the light emulation, rgb(0, 0, 0) in the dark) with box-shadow none, the same as Line and Segmented, md and sm (run3-p17.txt FC lines, 12 PASS). NEW caveat, filed as tabs-qa-26: HighlightText is the Canvas colour in both emulated palettes, so the ring is invisible against the page. Run 2 text: RESOLVED for Line and Segmented (run 2): the ring on the selected tab is HighlightText (rgb(255, 255, 255)) on the Highlight fill, run2-p7.txt FC lines. The Pill is not covered by the new rule (a more specific Pill rule wins): see tabs-qa-23. Run 1 text: forcedColors: active (Chromium emulation), Tab to the selected tab, all three looks: computed outline \"3px solid rgba(5, 0, 73, 0.8)\" and background-color \"rgba(5, 0, 73, 0.8)\" on the same element. The forced-colours block gives the selected tab `background: Highlight` and `:host(:focus-visible) { outline-color: Highlight }`, so the ring is Highlight on Highlight (p7.mjs, artifacts/qa-forced-colors-line.png, -pill.png, -segmented.png). In the emulation the ring shows only because the translucent colour is painted twice; on Windows, where Highlight is opaque, it would vanish. Not run on Windows."
     expected: AC tabs-a11y-3 (a ring on keyboard focus in every look) and tabs-a11y-5 (forced colours keep system-colour marks); SC 2.4.7. In forced colours the ring must differ from the selected fill.
     repro: "node artifacts/qa-scripts/p7.mjs (the FC lines), or Chromium DevTools > Rendering > Emulate forced-colors: active, Tab to the selected tab."
     fix: "In the forced-colors block add `:host([selected]:focus-visible) { outline-color: HighlightText; }` (or CanvasText) and keep Highlight for focused tabs that are not selected; add a battery assertion that outline-color differs from background-color under forced-colors (the current one passed on mid-transition values, alpha 0.792)."
@@ -414,10 +585,10 @@ findings:
       mode: light
       device: mobile
       file: packages/core/src/tabs/ds-tabs.ts:74
-    observed: 'RESOLVED (run 2): scroll-snap is gone from the list and the tabs. Every tab of an 8-tab list in a 300 px and 220 px list, by mouse and by key, in LTR and RTL, ends fully in view (run2-p5b.txt all PASS, run2-p4b.txt, run2-p4c.txt; run2-p13.txt R8: 18 arrow steps each for Pill and Line at md and sm, none clipped; picture run2/qa2-overflow-members-clicked.png). Reduced motion still jumps in one step, a touch swipe still scrolls and selects nothing, a tap selects (run2-p5.txt S1, S3). A wheel or swipe now rests on any pixel instead of a tab edge: the spec text still says scroll-snap, see tabs-qa-25. Run 1 text: In a scrolling Line or Pill list the selected tab is not always scrolled fully into view: `scroll-snap-type: x proximity` with `scroll-snap-align: start` on every tab pulls the programmatic reveal (`scrollTo` in revealSelected) back to the nearest tab edge. 8 tabs in a 300 px list: clicking the partly visible "members" leaves scrollLeft 0 and the tab 41 px clipped; the same for ArrowRight from "settings" (automatic activation selects "members", scrollLeft 0, 41 px clipped, so its inset focus ring is cut). In a 220 px list "settings" is 29 px clipped. The same in right-to-left (41 px). With `scroll-snap-type: none` on the list, every one of those steps ends fully in view and scrollLeft is 41 and 29 (p5b.mjs, p4c.mjs). The Overflow story and the battery only check the last tab, where the target is the scroll maximum.'
+    observed: "RESOLVED (run 2): scroll-snap is gone from the list and the tabs. Every tab of an 8-tab list in a 300 px and 220 px list, by mouse and by key, in LTR and RTL, ends fully in view (run2-p5b.txt all PASS, run2-p4b.txt, run2-p4c.txt; run2-p13.txt R8: 18 arrow steps each for Pill and Line at md and sm, none clipped; picture run2/qa2-overflow-members-clicked.png). Reduced motion still jumps in one step, a touch swipe still scrolls and selects nothing, a tap selects (run2-p5.txt S1, S3). A wheel or swipe now rests on any pixel instead of a tab edge: the spec text still says scroll-snap, see tabs-qa-25. Run 1 text: In a scrolling Line or Pill list the selected tab is not always scrolled fully into view: `scroll-snap-type: x proximity` with `scroll-snap-align: start` on every tab pulls the programmatic reveal (`scrollTo` in revealSelected) back to the nearest tab edge. 8 tabs in a 300 px list: clicking the partly visible \"members\" leaves scrollLeft 0 and the tab 41 px clipped; the same for ArrowRight from \"settings\" (automatic activation selects \"members\", scrollLeft 0, 41 px clipped, so its inset focus ring is cut). In a 220 px list \"settings\" is 29 px clipped. The same in right-to-left (41 px). With `scroll-snap-type: none` on the list, every one of those steps ends fully in view and scrollLeft is 41 and 29 (p5b.mjs, p4c.mjs). The Overflow story and the battery only check the last tab, where the target is the scroll maximum."
     expected: "AC tabs-rsp-1: \"the selected tab is scrolled into view\". Keyboard focus must not end under the list's edge (SC 2.4.7, 2.4.11)."
-    repro: 'Storybook > Molecules/Tabs > Overflow at 320 px, line list: Tab to the selected tab, then ArrowLeft until "Settings", then ArrowRight: "Members" is cut off. Or node artifacts/qa-scripts/p5b.mjs.'
-    fix: 'Drop the snap (the spec says "with scroll-snap" for touch, so the designer may prefer `scroll-padding-inline` plus `mandatory` only while the finger is down), or set `scroll-snap-type: none` while a programmatic reveal runs and restore it after `scrollend`. Add a battery case that selects each tab of a scrolling list and asserts it is fully visible.'
+    repro: "Storybook > Molecules/Tabs > Overflow at 320 px, line list: Tab to the selected tab, then ArrowLeft until \"Settings\", then ArrowRight: \"Members\" is cut off. Or node artifacts/qa-scripts/p5b.mjs."
+    fix: "Drop the snap (the spec says \"with scroll-snap\" for touch, so the designer may prefer `scroll-padding-inline` plus `mandatory` only while the finger is down), or set `scroll-snap-type: none` while a programmatic reveal runs and restore it after `scrollend`. Add a battery case that selects each tab of a scrolling list and asserts it is fully visible."
     ac:
       - tabs-rsp-1
   - id: tabs-qa-6
@@ -431,7 +602,7 @@ findings:
       mode: light
       device: mobile
       file: packages/core/src/tabs/ds-tabs.ts:87
-    observed: 'RESOLVED IN PART (run 4, commit 2a31613, ruled 2026-11-10): Segmented now scrolls inside its own track like Line and Pill, and the page no longer moves in any of the old reflow cases (run4-p8.txt docOverflowX 0 in all nine; the FAIL lines and tabsOutsideTrack of that probe are its old expectation); 5 short options at 320 px, 3 at root font 200 percent and full-width with 6 options all scroll in the row with the selected tab in view (run4-p20.txt A1 to A9). One case still pushes the page: a full-bleed Segmented at 320 px is 8 px wider than its host, see tabs-qa-31. Run 3 text: OPEN (run 2): unchanged on purpose, asked of Cowork. run2-p8.txt gives the same numbers (5 short md options push the page 143 px at 320 px). Run 1 text: Segmented is `overflow: visible` with `flex: none` tabs, so when the segments do not fit they spill out of the track and out of the page. The spec says 2 to 5 short options. At a 320 px viewport: 5 options at md push the page 143 px sideways, 5 at sm 64 px, 4 at md in 390 px 3 px, "overview, activity, settings" at md with the root font at 200 % 149 px; a 30-character label 39 px. In a 240 px container 3 options already stick out of the track by 11 px (the track ends under the last label). `full-width` does not help (it cannot shrink the segments). Line and Pill with long labels and 5 tabs at root font 200 % scroll inside their list and the page does not move. artifacts/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png shows "Members" cut by the viewport edge; qa-reflow-segmented-in-a-240px-card.png shows the label past the track. The Overflow story only tests 3 sm segments, which fit.'
+    observed: "RESOLVED IN PART (run 4, commit 2a31613, ruled 2026-11-10): Segmented now scrolls inside its own track like Line and Pill, and the page no longer moves in any of the old reflow cases (run4-p8.txt docOverflowX 0 in all nine; the FAIL lines and tabsOutsideTrack of that probe are its old expectation); 5 short options at 320 px, 3 at root font 200 percent and full-width with 6 options all scroll in the row with the selected tab in view (run4-p20.txt A1 to A9). One case still pushes the page: a full-bleed Segmented at 320 px is 8 px wider than its host, see tabs-qa-31. Run 3 text: OPEN (run 2): unchanged on purpose, asked of Cowork. run2-p8.txt gives the same numbers (5 short md options push the page 143 px at 320 px). Run 1 text: Segmented is `overflow: visible` with `flex: none` tabs, so when the segments do not fit they spill out of the track and out of the page. The spec says 2 to 5 short options. At a 320 px viewport: 5 options at md push the page 143 px sideways, 5 at sm 64 px, 4 at md in 390 px 3 px, \"overview, activity, settings\" at md with the root font at 200 % 149 px; a 30-character label 39 px. In a 240 px container 3 options already stick out of the track by 11 px (the track ends under the last label). `full-width` does not help (it cannot shrink the segments). Line and Pill with long labels and 5 tabs at root font 200 % scroll inside their list and the page does not move. artifacts/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png shows \"Members\" cut by the viewport edge; qa-reflow-segmented-in-a-240px-card.png shows the label past the track. The Overflow story only tests 3 sm segments, which fit."
     expected: SC 1.4.10 (no two-dimensional scrolling at 320 CSS px for content that is not a data table, map or similar; a tablist is not an exception) and AC tabs-rsp-1, whose two halves ("never scrolls" and "nothing makes the page scroll sideways") cannot both hold for 5 options at 320 px. Needs a designer ruling on how Segmented gives way.
     repro: node artifacts/qa-scripts/p8.mjs, or a 320 px viewport with <ds-tabs variant="segmented"> and five tabs.
     fix: "Options for the designer: let Segmented scroll like Line and Pill when it does not fit (keeps the track, hides the scrollbar); or let the segments shrink and wrap their labels to two lines; or switch to Line below a width. Whichever is chosen, make `max-inline-size: 100%` and `min-inline-size: 0` real for the list, and add a 320 px, root-font-200 % case with 5 options to the Overflow story and the battery."
@@ -466,7 +637,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tabs.ts:362
-    observed: 'RESOLVED (run 2): when focus leaves the tablist the stop returns to the selected tab. Manual mode: ArrowRight x2, Tab goes to the panel, Shift+Tab lands on the selected tab, Tab from the page lands on it (run2-p1.txt K3; run2-p13.txt R9 also after Enter, and after leaving by a click elsewhere; R10 automatic mode unchanged). While focus is inside the tablist the focused tab holds tabindex 0 (the roving behaviour), so the old probe line asserting the selected tab alone has tabindex 0 at that moment still prints FAIL: a probe artefact, not the behaviour. Run 1 text: With activation="manual", ArrowRight moves the roving tabindex with the focus: after two ArrowRight the state is overview (selected, tabindex -1), members (not selected, tabindex 0). Tab then goes to the panel and Shift+Tab returns to "members", and Tab from the page lands on "members", the tab that is not selected and whose panel is not shown (p1.mjs K3: Tab from before lands on ds-tab[members] while value is overview). In automatic mode the selected tab is always the stop, as the AC says.'
+    observed: "RESOLVED (run 2): when focus leaves the tablist the stop returns to the selected tab. Manual mode: ArrowRight x2, Tab goes to the panel, Shift+Tab lands on the selected tab, Tab from the page lands on it (run2-p1.txt K3; run2-p13.txt R9 also after Enter, and after leaving by a click elsewhere; R10 automatic mode unchanged). While focus is inside the tablist the focused tab holds tabindex 0 (the roving behaviour), so the old probe line asserting the selected tab alone has tabindex 0 at that moment still prints FAIL: a probe artefact, not the behaviour. Run 1 text: With activation=\"manual\", ArrowRight moves the roving tabindex with the focus: after two ArrowRight the state is overview (selected, tabindex -1), members (not selected, tabindex 0). Tab then goes to the panel and Shift+Tab returns to \"members\", and Tab from the page lands on \"members\", the tab that is not selected and whose panel is not shown (p1.mjs K3: Tab from before lands on ds-tab[members] while value is overview). In automatic mode the selected tab is always the stop, as the AC says."
     expected: "AC tabs-int-6: the selected tab is the only tab stop (tabindex 0, the others -1). The APG manual example keeps tabindex on the selected tab and only calls focus() on arrow keys."
     repro: "Storybook > Molecules/Tabs > Manual Activation: Tab in, ArrowRight twice, Tab, Shift+Tab (focus returns to the third tab, not the selected one)."
     fix: In the arrow branch of onKeydown (ds-tabs.ts:361-363) do not rewrite the tabindex; target.focus() is enough, since a tabindex -1 element can take programmatic focus.
@@ -482,9 +653,9 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tabs.ts:341
-    observed: 'RESOLVED (run 2): from a mouse-focused disabled tab the arrows go to the document neighbours: ArrowRight lands on settings, ArrowLeft on overview (run2-p1.txt K5, K5b); in RTL ArrowRight goes to overview and ArrowLeft to settings; with one enabled tab among three both ends land on it and fire no ds-change; a single tab stays put (run2-p13.txt R7). Run 1 text: A disabled tab can be focused with the mouse (it has tabindex -1). Arrows pressed there go to the wrong neighbour: with tabs overview, activity (disabled), settings, members, a click on "activity" then ArrowRight lands on "overview" (the first enabled tab) instead of "settings"; ArrowLeft from it goes to the last enabled tab ("members") instead of "overview" (the `at === -1` branch uses index -1 or 0 whatever the position). p1.mjs K5.'
+    observed: "RESOLVED (run 2): from a mouse-focused disabled tab the arrows go to the document neighbours: ArrowRight lands on settings, ArrowLeft on overview (run2-p1.txt K5, K5b); in RTL ArrowRight goes to overview and ArrowLeft to settings; with one enabled tab among three both ends land on it and fire no ds-change; a single tab stays put (run2-p13.txt R7). Run 1 text: A disabled tab can be focused with the mouse (it has tabindex -1). Arrows pressed there go to the wrong neighbour: with tabs overview, activity (disabled), settings, members, a click on \"activity\" then ArrowRight lands on \"overview\" (the first enabled tab) instead of \"settings\"; ArrowLeft from it goes to the last enabled tab (\"members\") instead of \"overview\" (the `at === -1` branch uses index -1 or 0 whatever the position). p1.mjs K5."
     expected: "AC tabs-int-2: arrows move to the previous or next enabled tab from where focus is."
-    repro: 'Disabled Tab story: click "Activity" (disabled), press ArrowRight.'
+    repro: "Disabled Tab story: click \"Activity\" (disabled), press ArrowRight."
     fix: When the focused tab is disabled, take the next or previous enabled tab by DOM position (compare indexes in `this.tabs`).
     ac:
       - tabs-int-2
@@ -500,7 +671,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tabs.ts:16
-    observed: 'OPEN (run 4): unchanged, probe output identical to run 3 (run4-p2.txt D9 series). Run 3 text: OPEN (run 2): unchanged, not claimed. run2-p2.txt D9, D9b, D9c and run2-react19.txt R9 give the same results. Run 1 text: Whether the shown panel is a tab stop is decided by `panel.querySelector(FOCUSABLE)` (a closed selector list) and only when ds-tabs syncs. (a) Content the selector matches but the user cannot focus: a panel holding only a disabled button, a display:none button, an element in an `inert` subtree, or a `tabindex="-1"` element gets no tab stop and nothing inside is focusable: the second Tab goes from the tab to the next control after the tablist (p2.mjs D9c). (b) Focusable content the list does not name (contenteditable, details/summary, audio or video with controls) leaves tabindex=0 on the panel as well as the inner stop: two stops. (c) Content that arrives or leaves later is not noticed: a button added to a text-only panel leaves tabindex=0 (a redundant stop); the only button removed from a panel does not give it a stop (D9, D9b; in React the same, react.mjs R9). The builder listed the closed list as open.'
+    observed: "OPEN (run 4): unchanged, probe output identical to run 3 (run4-p2.txt D9 series). Run 3 text: OPEN (run 2): unchanged, not claimed. run2-p2.txt D9, D9b, D9c and run2-react19.txt R9 give the same results. Run 1 text: Whether the shown panel is a tab stop is decided by `panel.querySelector(FOCUSABLE)` (a closed selector list) and only when ds-tabs syncs. (a) Content the selector matches but the user cannot focus: a panel holding only a disabled button, a display:none button, an element in an `inert` subtree, or a `tabindex=\"-1\"` element gets no tab stop and nothing inside is focusable: the second Tab goes from the tab to the next control after the tablist (p2.mjs D9c). (b) Focusable content the list does not name (contenteditable, details/summary, audio or video with controls) leaves tabindex=0 on the panel as well as the inner stop: two stops. (c) Content that arrives or leaves later is not noticed: a button added to a text-only panel leaves tabindex=0 (a redundant stop); the only button removed from a panel does not give it a stop (D9, D9b; in React the same, react.mjs R9). The builder listed the closed list as open."
     expected: AC tabs-int-9 (a shown panel with nothing focusable is a tab stop, one with a control is not); SC 2.1.1.
     repro: node artifacts/qa-scripts/p2.mjs (D9, D9b, D9c).
     fix: "Decide from the focusability itself: a tree walk for elements that match the list and are not disabled, hidden, inert or tabindex -1, re-run on a MutationObserver of the panels' subtrees (childList and the `disabled`, `hidden`, `inert`, `tabindex` attributes) and on slotchange; extend the list (contenteditable, summary, audio/video[controls], [tabindex]:not([tabindex=\"-1\"]))."
@@ -548,8 +719,8 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tabs.ts:198
-    observed: 'OPEN (run 4): unchanged (run4-p2.txt identical to run 3). Run 3 text: PARTLY RESOLVED (run 2): (a) fixed: a removed tab’s panel loses aria-labelledby, with every tab removed no panel dangles (run2-p2.txt D2, D2b), and it comes back when the tab returns (run2-p13.txt R6). (b) duplicate values, (c) a re-valued selected tab and (d) the controlled React value left stale are unchanged (run2-p2.txt D5d, D5e, D7; run2-react19.txt R5). Run 1 text: Edge cases of authoring, all in Chromium (p2.mjs): (a) removing a tab leaves its panel with `aria-labelledby` pointing at the removed id (a dangling reference; the panel is hidden so no AT reads it; with every tab removed all four panels dangle); only `aria-controls` is cleaned. (b) Two tabs with the same value: the second can never be selected (clicking it does nothing, `changed` is false), and both panels with that value are shown, the second without `aria-labelledby` and with tabindex 0 (D7). (c) Changing the `value` attribute of the selected tab, even together with its panel in the same task, silently moves the selection to the first tab, with no event (D5d, D5e). (d) A selected tab that becomes disabled or is removed moves the selection with no `ds-change`, which is the contract ("not when value is set from code") but means a controlled React `value` is left stale (react.mjs R5). No development warning for duplicates, a tab with no value or a panel with no tab.'
-    expected: 'AC tabs-int-10: the selection and the panels are "put right again" after a tab is removed or re-valued; no `aria-labelledby` to a missing id (SC 4.1.2).'
+    observed: "OPEN (run 4): unchanged (run4-p2.txt identical to run 3). Run 3 text: PARTLY RESOLVED (run 2): (a) fixed: a removed tab’s panel loses aria-labelledby, with every tab removed no panel dangles (run2-p2.txt D2, D2b), and it comes back when the tab returns (run2-p13.txt R6). (b) duplicate values, (c) a re-valued selected tab and (d) the controlled React value left stale are unchanged (run2-p2.txt D5d, D5e, D7; run2-react19.txt R5). Run 1 text: Edge cases of authoring, all in Chromium (p2.mjs): (a) removing a tab leaves its panel with `aria-labelledby` pointing at the removed id (a dangling reference; the panel is hidden so no AT reads it; with every tab removed all four panels dangle); only `aria-controls` is cleaned. (b) Two tabs with the same value: the second can never be selected (clicking it does nothing, `changed` is false), and both panels with that value are shown, the second without `aria-labelledby` and with tabindex 0 (D7). (c) Changing the `value` attribute of the selected tab, even together with its panel in the same task, silently moves the selection to the first tab, with no event (D5d, D5e). (d) A selected tab that becomes disabled or is removed moves the selection with no `ds-change`, which is the contract (\"not when value is set from code\") but means a controlled React `value` is left stale (react.mjs R5). No development warning for duplicates, a tab with no value or a panel with no tab."
+    expected: "AC tabs-int-10: the selection and the panels are \"put right again\" after a tab is removed or re-valued; no `aria-labelledby` to a missing id (SC 4.1.2)."
     repro: node artifacts/qa-scripts/p2.mjs (D2, D5d, D5e, D7).
     fix: In sync(), clear `aria-labelledby` (and `tabindex`) on panels that no tab claims; show only the first panel of a duplicate value or warn in development; make a re-valued selected tab keep the selection (follow the tab, not the old string).
     ac:
@@ -578,7 +749,7 @@ findings:
     where:
       story: Disabled Tab
       file: packages/core/src/tabs/ds-tab.ts:145
-    observed: 'RULED (run 4, 2026-11-10): Selected x Disabled is unreachable by design and the six Figma variants were removed (Tab set 42); a value naming a disabled tab falls back to the first enabled tab and a selected tab that becomes disabled moves the selection silently (run4-p20.txt B10, B10b). The dead styles are still in the code and the AC (ds-tab.ts:162, ds-tabs.ts:120 and :312, AC tabs-bld-1 names the disabled fill and the disabled indicator), so the cleanup is still open. Run 3 text: OPEN (run 2): unchanged, a designer ruling. Run 1 text: The selected-and-disabled styles can never be seen: `pick()` only returns enabled tabs, so a tab that becomes disabled stops being selected at once (p2.mjs D1) and a `value` naming a disabled tab falls back to the first enabled one. `tabs/pill/background/disabled`, `tabs/indicator/disabled`, the Segmented muted border and the `.disabled` indicator class are dead code, yet AC tabs-bld-1 describes them ("`disabled` fill when disabled").'
+    observed: "RULED (run 4, 2026-11-10): Selected x Disabled is unreachable by design and the six Figma variants were removed (Tab set 42); a value naming a disabled tab falls back to the first enabled tab and a selected tab that becomes disabled moves the selection silently (run4-p20.txt B10, B10b). The dead styles are still in the code and the AC (ds-tab.ts:162, ds-tabs.ts:120 and :312, AC tabs-bld-1 names the disabled fill and the disabled indicator), so the cleanup is still open. Run 3 text: OPEN (run 2): unchanged, a designer ruling. Run 1 text: The selected-and-disabled styles can never be seen: `pick()` only returns enabled tabs, so a tab that becomes disabled stops being selected at once (p2.mjs D1) and a `value` naming a disabled tab falls back to the first enabled one. `tabs/pill/background/disabled`, `tabs/indicator/disabled`, the Segmented muted border and the `.disabled` indicator class are dead code, yet AC tabs-bld-1 describes them (\"`disabled` fill when disabled\")."
     expected: Either the states are reachable (the Figma Selected x Disabled cells) or the AC and the CSS drop them.
     fix: "Designer ruling: keep the disabled tab selectable by `value` (so a pre-selected disabled tab renders), or remove the unreachable tokens from AC tabs-bld-1 and the CSS."
   - id: tabs-qa-16
@@ -588,7 +759,7 @@ findings:
     where:
       story: With Icons
       file: packages/core/src/tabs/ds-tab.ts:250
-    observed: 'OPEN (run 4): unchanged (run4-p9.txt, run4-p12.txt identical to run 3). Run 3 text: OPEN (run 2): unchanged (run2-p9.txt, run2-p12.txt). Run 1 text: Naming gaps (p9.mjs, p12.mjs): (a) an icon-only tab (a ds-icon in the icon slot and no text) is in the AX tree as `tab [focusable]` with no name; the icon wrapper is aria-hidden; axe does not flag it; nothing warns. (b) `label` is the only way to name the tablist: `aria-label` and `aria-labelledby` on the host leave `tablist` unnamed (N2, N3 in p12), although the spec says the label is for "when no visible heading names it", which implies a heading can. A tablist with no `label` has no name and no warning.'
+    observed: "OPEN (run 4): unchanged (run4-p9.txt, run4-p12.txt identical to run 3). Run 3 text: OPEN (run 2): unchanged (run2-p9.txt, run2-p12.txt). Run 1 text: Naming gaps (p9.mjs, p12.mjs): (a) an icon-only tab (a ds-icon in the icon slot and no text) is in the AX tree as `tab [focusable]` with no name; the icon wrapper is aria-hidden; axe does not flag it; nothing warns. (b) `label` is the only way to name the tablist: `aria-label` and `aria-labelledby` on the host leave `tablist` unnamed (N2, N3 in p12), although the spec says the label is for \"when no visible heading names it\", which implies a heading can. A tablist with no `label` has no name and no warning."
     expected: Every tab has a name; a tablist can be named by a visible heading or by `label`.
     fix: Development warning for a tab with no text and no aria-label, and for a tablist with neither `label` nor an association; document that icon-only tabs need `aria-label` on the ds-tab; either forward `aria-label` from the host to the inner list or state that a heading must be repeated in `label`.
   - id: tabs-qa-17
@@ -608,7 +779,7 @@ findings:
     where:
       story: Disabled Tab
       file: packages/core/src/tabs/ds-tabs.ts:177
-    observed: 'RESOLVED (run 4, ruling: R8 wins): arrows land on a disabled tab (aria-disabled, tabindex 0 while it has focus, AX node tab [focusable] [disabled]) and never select it; Home and End go to the first and last enabled tab; Enter and Space do nothing on it, also in manual mode; the ring shows in both modes (run4-p20.txt B1 to B16, keyboard-key-paths.txt, qa4-disabled-focus-*.png). Stale wording about skipping remains in comments and docs: tabs-qa-32. Run 3 text: OPEN (run 2): unchanged, a designer ruling. Run 1 text: R8: "Disabled state MUST use aria-disabled and keep keyboard focusability." The spec (a11y.keyboard "previous / next enabled tab") and AC tabs-int-7 ("never ... focused by the keyboard") skip a disabled tab: it is not reachable with the keyboard (tabindex -1, skipped by arrows, Home and End), only with the mouse. It does carry aria-disabled (the AX tree shows `tab ... [disabled]`). APG allows either.'
+    observed: "RESOLVED (run 4, ruling: R8 wins): arrows land on a disabled tab (aria-disabled, tabindex 0 while it has focus, AX node tab [focusable] [disabled]) and never select it; Home and End go to the first and last enabled tab; Enter and Space do nothing on it, also in manual mode; the ring shows in both modes (run4-p20.txt B1 to B16, keyboard-key-paths.txt, qa4-disabled-focus-*.png). Stale wording about skipping remains in comments and docs: tabs-qa-32. Run 3 text: OPEN (run 2): unchanged, a designer ruling. Run 1 text: R8: \"Disabled state MUST use aria-disabled and keep keyboard focusability.\" The spec (a11y.keyboard \"previous / next enabled tab\") and AC tabs-int-7 (\"never ... focused by the keyboard\") skip a disabled tab: it is not reachable with the keyboard (tabindex -1, skipped by arrows, Home and End), only with the mouse. It does carry aria-disabled (the AX tree shows `tab ... [disabled]`). APG allows either."
     expected: A ruling on which wins. Not decided here.
     fix: "Designer: confirm the skip as a Tabs exception to R8 (and say so in the spec flags), or let arrows land on disabled tabs."
   - id: tabs-qa-19
@@ -616,7 +787,7 @@ findings:
     category: drift
     source: 04 W16; 06 S3 (the spec is a parse of the 08 Spec block)
     where:
-      figmaNode: 387:7586
+      figmaNode: "387:7586"
       file: packages/core/src/tabs/tabs.spec.json
     observed: "OPEN (run 4): unchanged for the parts listed (precedence, selection, children and the label and icon parts are still not in the spec); the spec did gain the new behaviour lines and matches the block copy for them. Figma was not read. Run 3 text: OPEN (run 2): unchanged; Figma was not read in this run either (the figma-desktop server refused the connection) and the spec and figma-properties.json were not touched by the fix. Run 1 text: The spec is not a clean parse of /Users/alfremiranda/Projects/kindling-wip/blocks/tabs.yaml. The block's stateModel.selection (\"exactly one selected tab (aria-selected=true, tabindex=0); all others aria-selected=false, tabindex=-1\") and stateModel.precedence ([{when: disabled, renders: \"label disabled; no hover; cannot be selected\"}]) are gone: the spec has precedence [] (the component-spec schema has no place for `selection`), yet AC tabs-int-6 cites `stateModel.selection` and AC tabs-int-7 cites `stateModel.precedence` as their source. The block's `children` (ds-tab: value, disabled, slots default and icon; ds-tab-panel: value) has no counterpart in the spec, so ds-tab's props and slots are specified nowhere; ds-tab exposes csspart `label` and `icon` that no spec part names; the spec adds the `full-width` prop (recorded in tabs-log-1). `figma.readAt` 2026-11-09T21:59:21Z against `recordedAt` 2026-11-09 in figma-properties.json: a date with no time, so drift is neither shown nor ruled out; Figma was not read (figma-desktop refused the connection)."
     expected: The spec holds what the block holds; AC sources point at fields that exist.
@@ -632,9 +803,9 @@ findings:
     category: drift
     source: 06 S3 (the 08 Spec block must parse and pass its validation list); 04 W16
     where:
-      figmaNode: 391:7848
+      figmaNode: "391:7848"
       file: /Users/alfremiranda/Projects/kindling-wip/blocks/tabs.yaml:16
-    observed: 'RESOLVED IN THE BLOCK COPY (run 4): kindling-wip/blocks/tabs.yaml now parses with a strict YAML parser (uniqueKeys on; top-level keys name, tag, elements, specVersion, status, figmaNode, figmaNodes, props, children, parts, ...). Figma was not read, so the block inside Figma is unconfirmed. Run 3 text: OPEN (run 2): a Figma-side fix, unchanged. Run 1 text: The Figma block copy is invalid YAML: the key `children` appears twice at the top level (line 3 `children: [<prefix>-tab, <prefix>-tab-panel]`, a tag list, and line 16 `children:` with the child definitions). A strict parse fails: "Map keys must be unique at line 16, column 1". The generator read it with duplicate keys allowed and the last one winning, so the tag list is lost; the build log records this (tabs-log-1).'
+    observed: "RESOLVED IN THE BLOCK COPY (run 4): kindling-wip/blocks/tabs.yaml now parses with a strict YAML parser (uniqueKeys on; top-level keys name, tag, elements, specVersion, status, figmaNode, figmaNodes, props, children, parts, ...). Figma was not read, so the block inside Figma is unconfirmed. Run 3 text: OPEN (run 2): a Figma-side fix, unchanged. Run 1 text: The Figma block copy is invalid YAML: the key `children` appears twice at the top level (line 3 `children: [<prefix>-tab, <prefix>-tab-panel]`, a tag list, and line 16 `children:` with the child definitions). A strict parse fails: \"Map keys must be unique at line 16, column 1\". The generator read it with duplicate keys allowed and the last one winning, so the tag list is lost; the build log records this (tabs-log-1)."
     expected: A block that parses with a strict YAML parser (06 S3).
     fix: In the figma-specsheet block rename the first key (`elements:` or `tags:`) or fold the tag list into `children[].tag`, and have the specsheet validation list reject duplicate keys. This is a Figma-side fix; QA cannot make it.
     drift:
@@ -665,7 +836,7 @@ findings:
       device: desktop
       file: packages/core/src/tabs/ds-tab.ts:161
     observed: "RESOLVED (run 3, commit 256d422): the selected Pill draws rgb(17, 90, 169) 3 px inset then rgb(249, 250, 251) 5 px inset (dark: rgb(179, 212, 255) then rgb(30, 31, 34)). Against the page the edge ring is 6.57:1 light and 10.81:1 dark, the same as the Line and Segmented rings; pixel rows show page | ring | gap | fill, and qa3-pill-double-ring-light-md.png and -dark-md.png read as a clear double ring. Outline is none; the ring appears for keyboard focus and for element.focus() when the last input was a key or none, not for a mouse click (matches :focus-visible); it survives hover; no tab or label moves on focus (run3-p18.txt: layout identical before and after, 4 PASS); a tab with an icon keeps the icon 12 px from the edge. An unselected Pill tab with focus keeps the normal 3 px outline, 6.57:1 and 10.81:1 against the page. The unfocused Pill is byte-identical to run 2 (md5 of qa-pill-selected-nofocus-light.png and -dark.png). Run 2 text: Pill, keyboard focus on the selected tab, the fix of tabs-qa-1: the ring is now `--ds-tabs-pill-foreground-selected`, which is the page colour in the default surfaces, so the 3 px ring is a gap: ring rgb(249, 250, 251) on a page of rgb(249, 250, 251) in light (1.00:1) and rgb(30, 31, 34) on rgb(30, 31, 34) in dark (1.00:1). Pixel rows of the focused and the unfocused selected Pill (run2-p14.txt, qa-pill-selected-focus-light.png against -nofocus-light.png, 3x): the band between the page and the fill is exactly the page colour, with a single antialiased pixel (244, 247, 250 in light, 31, 34, 38 in dark, about 1.05:1 and 1.02:1) where the outline's rounded edge meets the page; the only change a keyboard user sees is that the fill shrinks by 3 px on every side. Line and Segmented draw a 3 px primary/focus ring that is 6.57:1 (light) and 10.81:1 (dark) against the page (qa-focus-light-line-md.png), so the Pill is the one look whose focus cue is not a ring. The battery added for tabs-qa-1 measures the ring against the fill (4.67:1, passes) and not against the page behind it."
-    expected: "A focus indicator that is clearly visible in every look (SC 2.4.7), 3:1 or more against the colours next to it (SC 1.4.11), the F13a ring (colour/action/primary/focus) with a background gap, as Line and Segmented have. By the letter of Q7 a ring that is invisible against the page could be a blocker; rated major like tabs-qa-1 (the pill does change size and has a hairline, and the label stays readable). Designer to re-rate."
+    expected: A focus indicator that is clearly visible in every look (SC 2.4.7), 3:1 or more against the colours next to it (SC 1.4.11), the F13a ring (colour/action/primary/focus) with a background gap, as Line and Segmented have. By the letter of Q7 a ring that is invisible against the page could be a blocker; rated major like tabs-qa-1 (the pill does change size and has a hairline, and the label stays readable). Designer to re-rate.
     repro: node artifacts/qa-scripts/p14.mjs (pixel rows), or Storybook > Molecules/Tabs > Pill, Tab into the tablist and compare with the unfocused tab; qa-pill-selected-focus-light.png and -dark.png.
     fix: "Draw the ring so that both sides of it contrast: an outer ring in color/action/primary/focus at the edge of the tab with a surface-coloured gap between it and the fill (for example inset box-shadows: the focus colour ring on the outside, the surface colour band inside it, then the fill), or an outset ring (outline-offset 2px) with enough padding in the list that overflow does not clip it. Check 3:1 against the page and against the fill in both modes, and add the ring-against-page contrast of a focused selected Pill to the battery."
     ac:
@@ -683,16 +854,16 @@ findings:
       device: desktop
       file: packages/core/src/tabs/ds-tab.ts:161
     observed: "RESOLVED (run 3, commit 256d422): in forced colours the Pill now computes outline 3px solid HighlightText (rgb(255, 255, 255) light, rgb(0, 0, 0) dark), outline-offset -3px and box-shadow none, identical to Line and Segmented, at md and sm (run3-p17.txt FC lines). Whether that ring can be seen against the page is the separate tabs-qa-26. Not run on Windows. Run 2 text: Forced colours (Chromium emulation), Pill, Tab to the selected tab: computed outline \"3px solid rgb(249, 250, 251)\", not HighlightText; Line and Segmented read \"3px solid rgb(255, 255, 255)\" (run2-p7.txt FC lines, qa-forced-colors-pill.png). The new `:host([selected]:focus-visible)` rule in the forced-colors block has specificity (0,3,0); the Pill rule `:host([variant='pill'][selected]:focus-visible)` (0,4,0) is outside the media query and wins. The selected tab sets `forced-color-adjust: none`, so the browser does not replace that literal colour (a plain element in the same emulation has its outline forced to rgb(0, 0, 0), run2-p15.txt). In the emulation Highlight is dark, so the ring shows; on Windows the pair depends on the theme (a near-white ring on a light Highlight, such as the cyan of High Contrast Black, would be close to invisible). Not run on Windows."
-    expected: "In forced colours the ring on the selected tab is HighlightText on the Highlight fill in every look (AC tabs-a11y-5), a system-colour pair that the theme guarantees."
+    expected: In forced colours the ring on the selected tab is HighlightText on the Highlight fill in every look (AC tabs-a11y-5), a system-colour pair that the theme guarantees.
     repro: "node artifacts/qa-scripts/p7.mjs (the FC lines), or Chromium DevTools > Rendering > Emulate forced-colors: active, Pill, Tab to the selected tab."
-    fix: "Inside the forced-colors block use a selector at least as specific as the Pill one (`:host([variant='pill'][selected]:focus-visible)`, or `:host([selected]:focus-visible)` repeated) so HighlightText wins; add a per-look assertion that the ring is not the fill and is a system colour. Re-rate after a check on Windows."
+    fix: Inside the forced-colors block use a selector at least as specific as the Pill one (`:host([variant='pill'][selected]:focus-visible)`, or `:host([selected]:focus-visible)` repeated) so HighlightText wins; add a per-look assertion that the ring is not the fill and is a system colour. Re-rate after a check on Windows.
     ac:
       - tabs-a11y-3
       - tabs-a11y-5
   - id: tabs-qa-24
     type: improvement
     category: visual
-    source: "judgement (AC tabs-trn-1, the indicator stays under the selected tab); side effect of anchoring the indicator on the physical left (tabs-qa-3)"
+    source: judgement (AC tabs-trn-1, the indicator stays under the selected tab); side effect of anchoring the indicator on the physical left (tabs-qa-3)
     where:
       story: Playground
       file: packages/core/src/tabs/ds-tabs.ts:108
@@ -704,7 +875,7 @@ findings:
     category: drift
     source: 06 S3 (the spec is a parse of the 08 Spec block); 04 W16; the fix of tabs-qa-5
     where:
-      figmaNode: 387:7586
+      figmaNode: "387:7586"
       file: packages/core/src/tabs/tabs.spec.json:521
     observed: "RESOLVED (run 4): spec behavior[0], AC tabs-rsp-1, tabs.mdx and the block copy now say no scroll-snap, and the code has none. Run 3 text: The spec and the block still say \"Line / Pill overflow: horizontal scroll with scroll-snap; the selected tab scrolls into view\" (tabs.spec.json:521, blocks/tabs.yaml:50). The fix removed scroll-snap on purpose (tabs-log-3, asked of Cowork): a wheel or a swipe now rests on any pixel (run2-p5.txt S2: scrollLeft 60 after a 60 px wheel, 305 after a touch swipe; with the snap it was 92 and 253). The code and the spec disagree until the block or the code changes. No AC names the snap."
     expected: The spec holds what the component does, or the component does what the block says.
@@ -712,10 +883,9 @@ findings:
     drift:
       kind: behaviour
       figma: "block behavior[]: Line / Pill overflow: horizontal scroll with scroll-snap"
-      code: "no scroll-snap on the list or the tabs; the reveal scrolls to the exact edge"
+      code: no scroll-snap on the list or the tabs; the reveal scrolls to the exact edge
       proposed: remove the words from the block or restore a snap that keeps the selected tab fully in view
       breaking: false
-
   - id: tabs-qa-26
     type: bug
     severity: minor
@@ -751,7 +921,7 @@ findings:
     source: AGENTS.md R23 (a mini-log entry for every change)
     where:
       file: packages/core/src/tabs/CHANGELOG.md
-    observed: "Commit 256d422 changes ds-tab.ts, tabs.test.ts and the battery for the Pill ring, but CHANGELOG.md at that commit holds only tabs-log-4 (the QA run 2 entry) and no builder entry for the fix; the commit message names it. QA adds its own run 3 entry as tabs-log-5 and does not write the builder entry."
+    observed: Commit 256d422 changes ds-tab.ts, tabs.test.ts and the battery for the Pill ring, but CHANGELOG.md at that commit holds only tabs-log-4 (the QA run 2 entry) and no builder entry for the fix; the commit message names it. QA adds its own run 3 entry as tabs-log-5 and does not write the builder entry.
     expected: One mini-log entry for the fix, with answers pointing at tabs-qa-22, -23 and -1.
     fix: Add the builder entry (type fix, requestedBy qa, answers to tabs-log-4) and a Changeset line if the fix is user-visible.
   - id: tabs-qa-29
@@ -765,8 +935,8 @@ findings:
       mode: light
       device: tablet
       file: packages/core/src/tabs/ds-tab.ts:78
-    observed: "The extender exists but cannot be hit. `:host::before` is 44 px tall below 1280 px (run4-p20.txt D1: content empty string at 1279, none at 1280) and it sticks out of the tab (inset-block -2 px at md, -6 px at sm), but the tab sits inside `.list`, whose `overflow-x: auto` makes overflow-y auto too, so everything outside the row's box is clipped and not hit-testable. Measured with elementFromPoint walking out from the centre of a tab at 834 px wide (run4-p20.txt D2): Line md 40 px (tab 40, ::before 44), Line sm 32 (tab 32, ::before 44), Pill md 40, Pill sm 32, Segmented md 40 (tab 32, track 40), Segmented sm 32 (tab 24, track 32); desktop 40. A real touch context (D4, Line md, 834 px): a tap 1.5 px above the tab does not select it (value stays overview) while a tap 1.5 px below does, which is Chromium's own touch adjustment and not the extender, so it is not the measure. The tab hit height is what it was before the ruling (run 3 tabs-qa-14: 40 and 32). The browser battery passes because it reads getComputedStyle(::before).height (44) and not where a pointer lands; the unit test reads the CSS text."
-    expected: "Ruling 6 and AC tabs-rsp-2 (each tab has an extender up to size/touch/target, 44 tall, like Button, below 1280 px); DoD C26 (touch target at least 44 on tablet and mobile); a pointer or finger within 44 px of height of the tab centre should hit the tab."
+    observed: "RESOLVED (run 5, commit e6b11cf). Below 1280 px a pointer now hits 44 px over every tab, measured with elementFromPoint scans at 0.5 px steps (artifacts/run5/run5-p24.txt B1: 36 PASS, Line, Pill and Segmented x md, sm x LTR, RTL at 834 and 390 px; first, middle and last tab; hit width equals the tab; 1440 px: the hit height equals the tab height), and with real mouse clicks at the edges of the extender in a scrolling row of 8 tabs scrolled to the start, the middle and the end (B2: 12 PASS; 0.5 px inside the extender selects, 2 px beyond does not) and with real touch taps 3 px below a tab (D6: 3 PASS). The battery hit-tests above and below every tab and passes (62/62). Segmented is 44 tall now (its transparent border is taken back). History: The extender exists but cannot be hit. `:host::before` is 44 px tall below 1280 px (run4-p20.txt D1: content empty string at 1279, none at 1280) and it sticks out of the tab (inset-block -2 px at md, -6 px at sm), but the tab sits inside `.list`, whose `overflow-x: auto` makes overflow-y auto too, so everything outside the row's box is clipped and not hit-testable. Measured with elementFromPoint walking out from the centre of a tab at 834 px wide (run4-p20.txt D2): Line md 40 px (tab 40, ::before 44), Line sm 32 (tab 32, ::before 44), Pill md 40, Pill sm 32, Segmented md 40 (tab 32, track 40), Segmented sm 32 (tab 24, track 32); desktop 40. A real touch context (D4, Line md, 834 px): a tap 1.5 px above the tab does not select it (value stays overview) while a tap 1.5 px below does, which is Chromium's own touch adjustment and not the extender, so it is not the measure. The tab hit height is what it was before the ruling (run 3 tabs-qa-14: 40 and 32). The browser battery passes because it reads getComputedStyle(::before).height (44) and not where a pointer lands; the unit test reads the CSS text."
+    expected: Ruling 6 and AC tabs-rsp-2 (each tab has an extender up to size/touch/target, 44 tall, like Button, below 1280 px); DoD C26 (touch target at least 44 on tablet and mobile); a pointer or finger within 44 px of height of the tab centre should hit the tab.
     repro: "node artifacts/qa-scripts/p20.mjs (D2 lines), or Storybook > Molecules/Tabs > Overview with the Device global on tablet: document.elementFromPoint above and below a tab's box."
     fix: "Move the extra hit area out of the clip: give the row block padding equal to the extender overshoot ((44 - tab height) / 2, and the Segmented track's padding counts toward it) and give the host the same negative block margin so the layout does not change (tried: padding alone grows the host, 40 to 64 px), or make the extender a pseudo-element of the list that is not clipped by its own overflow. Add a hit-test to the battery (elementFromPoint at plus and minus 21 px from the tab centre at 834 px) and keep AC tabs-rsp-2 as the source. The same fix removes tabs-qa-30."
     ac:
@@ -781,9 +951,9 @@ findings:
       mode: light
       device: tablet
       file: packages/core/src/tabs/ds-tab.ts:78
-    observed: "Below 1280 px every row can be scrolled vertically because the clipped extender is scrollable overflow of `.list` (overflow-y is auto): scrollHeight minus clientHeight is 2 px for Line and Pill md, 6 px for Line and Pill sm, 1 px for Segmented md and 5 px for Segmented sm (run4-p23.txt V1, the real Overview story at 834 and 390 px; 0 at 1440). A vertical wheel over the first row in the Overview moves the row 2 px (V2: scrollTop 2). In a Line tablist the indicator scrolls with the content but the baseline is a box-shadow on the row, so after the wheel the underline sits 2 px above the baseline (run4-p20.txt A11: indicator bottom 100, row bottom 102; qa4-line-after-wheel.png) and the tabs are shifted up; Line sm moves 6 px. The same happens to a vertical touch swipe or trackpad scroll that starts on the tabs: the row takes the first 2 to 6 px before the page scrolls, and it stays shifted. The row is meant to scroll sideways only."
+    observed: "HALF RESOLVED (run 5, commit e6b11cf). The vertical scroll is gone: no row has vertical overflow (scrollHeight minus clientHeight 0 in the real Overview at 1440, 834 and 390 px, run5-p23.txt V1; and in the 72 fixtures of p24 A1, vOverflow 0), a vertical mouse wheel over every row scrolls the page and leaves the row at scrollTop 0 (D1), and a real touch swipe (CDP, mobile 390) scrolls the page and not the row while a horizontal swipe scrolls the row and not the page (D1, D2, D4, D5: 18 PASS for Line, Pill and Segmented, md and sm). The other half is not: the Line underline is still detached from its baseline, now at rest and not only after a wheel; that is tabs-qa-37 (major), which carries on from here. History: Below 1280 px every row can be scrolled vertically because the clipped extender is scrollable overflow of `.list` (overflow-y is auto): scrollHeight minus clientHeight is 2 px for Line and Pill md, 6 px for Line and Pill sm, 1 px for Segmented md and 5 px for Segmented sm (run4-p23.txt V1, the real Overview story at 834 and 390 px; 0 at 1440). A vertical wheel over the first row in the Overview moves the row 2 px (V2: scrollTop 2). In a Line tablist the indicator scrolls with the content but the baseline is a box-shadow on the row, so after the wheel the underline sits 2 px above the baseline (run4-p20.txt A11: indicator bottom 100, row bottom 102; qa4-line-after-wheel.png) and the tabs are shifted up; Line sm moves 6 px. The same happens to a vertical touch swipe or trackpad scroll that starts on the tabs: the row takes the first 2 to 6 px before the page scrolls, and it stays shifted. The row is meant to scroll sideways only."
     expected: "The row scrolls sideways only; no vertical scrollable overflow and no detached indicator (AC tabs-rsp-1: scrolls sideways inside its own row; AC tabs-trn-1: the indicator is under the selected tab)."
-    repro: "node artifacts/qa-scripts/p20.mjs (A4 and A11 lines) and p23.mjs; or at 834 px wide put the pointer over a Line tablist and scroll the mouse wheel one notch."
+    repro: node artifacts/qa-scripts/p20.mjs (A4 and A11 lines) and p23.mjs; or at 834 px wide put the pointer over a Line tablist and scroll the mouse wheel one notch.
     fix: "Same cause as tabs-qa-29: do not let the extender extend the scrollable area. Padding on the row with an equal negative margin on the host makes the overshoot part of the row; as a stop-gap `overflow-y: hidden` on `.list` removes the scroll but not the clipping."
     ac:
       - tabs-rsp-1
@@ -800,9 +970,9 @@ findings:
       mode: light
       device: mobile
       file: packages/core/src/tabs/ds-tabs.ts:88
-    observed: "The Segmented track is 8 px wider than its host. `.list` is box-sizing content-box with `padding: var(--_gap)` (4 px each side) and `max-inline-size: 100%`, so when the segments do not fit the border box is 100 percent plus 8 px (run4-p21.txt S1: host 320, track 328, boxSizing content-box, padding 4px). A full-bleed Segmented with 6 options in a 320 px viewport pushes the page sideways by 8 px (documentElement.scrollWidth 328 against 320; qa4-segmented-fullbleed-320-nomargin.png); in a 240 px card with overflow hidden the track's right edge is cut 8 px (S2, qa4-segmented-in-clipped-card.png). With margins around it (the Storybook fixtures, run4-p20.txt A6, A3) the overflow is invisible, which is why the battery passes. Line and Pill, full-bleed at 320 px, do not move the page (0). The old reflow probe shows the same 8 px (run4-p8.txt listW 248 for a host of 240)."
+    observed: "RESOLVED (run 5, commit e6b11cf). The track is border-box. A true full-bleed Segmented (the Storybook body padding removed, host = the 320 px viewport, scrollWidth 320) is inside the viewport and its host with 3, 5 and 8 options, md and sm, hugging and full-width, LTR and RTL, light and dark: 48 PASS (run5-p24.txt E1: listR at most 320, listW at most hostW, pageX 0, no vertical overflow); with the root font at 200 % (E3: 4 PASS); Line and Pill 8 options too (E2). Pictures: artifacts/run5/qa5-segmented-fullbleed-320.png, qa5-segmented-fullbleed-320-8-fullwidth.png, qa5-segmented-fullbleed-320-rootfont200.png (the track runs edge to edge, the selected segment is bordered, the rest scrolls inside the track). Note: run 4 reported \"page 328 px wide\" and run4-p21 measured a fixture that still carried the Storybook body padding (32 px), so its S1 line never tested a full-bleed host; run5-p24 does (the body class is dropped). History: The Segmented track is 8 px wider than its host. `.list` is box-sizing content-box with `padding: var(--_gap)` (4 px each side) and `max-inline-size: 100%`, so when the segments do not fit the border box is 100 percent plus 8 px (run4-p21.txt S1: host 320, track 328, boxSizing content-box, padding 4px). A full-bleed Segmented with 6 options in a 320 px viewport pushes the page sideways by 8 px (documentElement.scrollWidth 328 against 320; qa4-segmented-fullbleed-320-nomargin.png); in a 240 px card with overflow hidden the track's right edge is cut 8 px (S2, qa4-segmented-in-clipped-card.png). With margins around it (the Storybook fixtures, run4-p20.txt A6, A3) the overflow is invisible, which is why the battery passes. Line and Pill, full-bleed at 320 px, do not move the page (0). The old reflow probe shows the same 8 px (run4-p8.txt listW 248 for a host of 240)."
     expected: "The page never scrolls sideways and the row stays inside its own container (ruling 1; AC tabs-rsp-1: nothing makes the page scroll sideways; SC 1.4.10)."
-    repro: "node artifacts/qa-scripts/p21.mjs; or a 320 px viewport with no body margin and a <ds-tabs variant=segmented> of six tabs."
+    repro: node artifacts/qa-scripts/p21.mjs; or a 320 px viewport with no body margin and a <ds-tabs variant=segmented> of six tabs.
     fix: "`box-sizing: border-box` on the Segmented row (or `max-inline-size: calc(100% - 2 * var(--_gap))`); add a full-bleed 320 px Segmented case with 5 options to the battery, with the body margin removed, and to the Overflow story."
     ac:
       - tabs-rsp-1
@@ -813,8 +983,8 @@ findings:
     source: 06 S3 (docs and spec say what the component does); the rulings of 2026-11-10 (disabled tabs, overflow, cancellable ds-change)
     where:
       file: packages/core/src/tabs/ds-tab.ts:16
-    observed: "Stale wording after the rulings, found by search: ds-tab.ts:16 (`@attr disabled`: skipped by the arrow keys and cannot be selected) and ds-tab.ts:234 (the same, in the doc comment of the property) end up in the generated attribute docs; tabs.stories.ts:89 (the Overflow story's doc comment, shown in Storybook: Segmented never scrolls) is the opposite of what the story now draws (an 8-option Segmented that scrolls); ds-tabs.ts:87 (a comment: it never scrolls); tabs.mdx keyboard section says the arrows move to the previous and next enabled tab, and two sentences later says a disabled tab stays focusable and the arrows land on it; the block copy kindling-wip/blocks/tabs.yaml, ds-tab child prop disabled, still says skipped by arrow keys. Neither tabs.mdx nor the spec event row says ds-change is cancelable (it is in the @fires text only), nor that the React Tabs does nothing without value and onDsChange (the AGENTS.md R6 line and spec flags do)."
-    expected: "Docs, JSDoc, stories and the block agree with the rulings (R8 for disabled, all three looks scroll, ds-change cancelable, React controlled)."
+    observed: "PARTLY ADDRESSED (run 5, commit e6b11cf). Fixed and checked by search and in the built Storybook: ds-tab.ts @attr and the property comment, ds-tabs.ts JSDoc (arrows move through the tabs, a disabled one included; Home and End go to the first and last enabled), the Overflow story comment (all three looks scroll; Segmented suits two to four short options), the mdx keyboard paragraph, and the comment in the CSS. Still stale or missing: the block copy kindling-wip/blocks/tabs.yaml:18 still reads \"aria-disabled; skipped by arrow keys\" (the Figma block, so a designer or Cowork edit, not a code one), and tabs.mdx still has no sentence that `ds-change` is cancelable (cancel it to refuse a change) nor that the React Tabs shows the tab named by `value` and needs `onDsChange` to change it (the AGENTS.md R6 line and the spec carry both). History: Stale wording after the rulings, found by search: ds-tab.ts:16 (`@attr disabled`: skipped by the arrow keys and cannot be selected) and ds-tab.ts:234 (the same, in the doc comment of the property) end up in the generated attribute docs; tabs.stories.ts:89 (the Overflow story's doc comment, shown in Storybook: Segmented never scrolls) is the opposite of what the story now draws (an 8-option Segmented that scrolls); ds-tabs.ts:87 (a comment: it never scrolls); tabs.mdx keyboard section says the arrows move to the previous and next enabled tab, and two sentences later says a disabled tab stays focusable and the arrows land on it; the block copy kindling-wip/blocks/tabs.yaml, ds-tab child prop disabled, still says skipped by arrow keys. Neither tabs.mdx nor the spec event row says ds-change is cancelable (it is in the @fires text only), nor that the React Tabs does nothing without value and onDsChange (the AGENTS.md R6 line and spec flags do)."
+    expected: Docs, JSDoc, stories and the block agree with the rulings (R8 for disabled, all three looks scroll, ds-change cancelable, React controlled).
     fix: "Update the five places and add two sentences to the Usage section of tabs.mdx: cancel ds-change to refuse a change; the React Tabs shows the selected tab from `value`, and needs onDsChange to change it."
   - id: tabs-qa-33
     type: improvement
@@ -822,8 +992,8 @@ findings:
     source: 08 K11 (an AC with a test); 03 N10 to N13 (stories); tabs-qa-21
     where:
       file: apps/storybook/scripts/verify-tabs-browser.mjs
-    observed: "Coverage gaps that let tabs-qa-29 to -31 through: (a) AC tabs-rsp-2 is tested by reading the CSS text (tabs.test.ts) and getComputedStyle(::before).height in the battery, not by where a pointer lands; (b) no check that a row cannot scroll vertically; (c) the Segmented overflow case in the battery sits in a padded fixture, so the 8 px is invisible; (d) the cancellable ds-change of plain HTML has no AC of its own: its unit test is filed under the touch-target describe (tabs.test.ts, tabs-rsp-2) and tabs-int-1 does not say the event is cancelable; (e) AC tabs-a11y-3 still describes an outline, not the Pill double ring (tabs-qa-27); (f) the AC for the keys (tabs-int-4) does not say Home and End skip a disabled first or last tab, which now differs from the arrows."
-    expected: "A test for each AC the component can fail, on the behaviour (08 K11)."
+    observed: "PARTLY ADDRESSED (run 5). The battery now hit-tests above and below every tab (md and sm, three looks), asserts no vertical overflow with a wheel, and a full-bleed Segmented at 320 px (62/62). Still not covered, and the reason tabs-qa-37 passed every test: no check that the list wraps the tabs (host height equals the tab height, tabs flush with the list) or that the Line underline coincides with the baseline below 1280 px (tabs-qa-40); no AC for the cancelable ds-change, for the Pill gap ring, or for Home and End at disabled ends. History: Coverage gaps that let tabs-qa-29 to -31 through: (a) AC tabs-rsp-2 is tested by reading the CSS text (tabs.test.ts) and getComputedStyle(::before).height in the battery, not by where a pointer lands; (b) no check that a row cannot scroll vertically; (c) the Segmented overflow case in the battery sits in a padded fixture, so the 8 px is invisible; (d) the cancellable ds-change of plain HTML has no AC of its own: its unit test is filed under the touch-target describe (tabs.test.ts, tabs-rsp-2) and tabs-int-1 does not say the event is cancelable; (e) AC tabs-a11y-3 still describes an outline, not the Pill double ring (tabs-qa-27); (f) the AC for the keys (tabs-int-4) does not say Home and End skip a disabled first or last tab, which now differs from the arrows."
+    expected: A test for each AC the component can fail, on the behaviour (08 K11).
     fix: "Add: a hit-test at plus and minus 21 px from a tab centre at 834 px; scrollHeight equals clientHeight for every row; a full-bleed Segmented case at 320 px; an AC tabs-int-11 (ds-change is cancelable; cancelling changes nothing; value from code needs no permission) with the existing test moved under it; a clause in tabs-int-4 for disabled ends."
     proposedAc: "tabs-int-11: given a user selects a tab, when a listener cancels ds-change, then value, the selected tab, the panel and the indicator are unchanged; and when value is set from code, then no event fires and the change needs no permission."
   - id: tabs-qa-34
@@ -833,9 +1003,9 @@ findings:
     where:
       story: Playground
       file: packages/react/src/Tabs/Tabs.tsx:35
-    observed: "The dev warning fires only when onDsChange is missing. A Tabs with onDsChange and no `value` prop is just as inert, and says nothing: real React 19, development bundle, `<Tabs onDsChange={log}>` with two tabs: a click on the second calls the handler once and nothing changes, the element stays on a, and the console has no warning (run4-react19.txt R11: handler list [u onDsChange b], warnings []). The old uncontrolled use (no props, the tabs change by themselves) no longer exists, which is the ruling; R7 of the old probe prints FAIL for that reason."
+    observed: "UNCHANGED (run 5: react.mjs R7 still FAILs on the old assertion, \"uncontrolled works with no value prop\": the element shows the first tab and nothing changes; 24 PASS, the same as run 4). History: The dev warning fires only when onDsChange is missing. A Tabs with onDsChange and no `value` prop is just as inert, and says nothing: real React 19, development bundle, `<Tabs onDsChange={log}>` with two tabs: a click on the second calls the handler once and nothing changes, the element stays on a, and the console has no warning (run4-react19.txt R11: handler list [u onDsChange b], warnings []). The old uncontrolled use (no props, the tabs change by themselves) no longer exists, which is the ruling; R7 of the old probe prints FAIL for that reason."
     expected: "A Tabs that cannot change tab warns in development (R6 line for the React Tabs: a Tabs with no onDsChange could never change tab and warns)."
-    fix: "Warn in development when value is undefined (and say pass value and onDsChange); consider a `defaultValue` convention or doc line for read-only tablists."
+    fix: Warn in development when value is undefined (and say pass value and onDsChange); consider a `defaultValue` convention or doc line for read-only tablists.
   - id: tabs-qa-35
     type: improvement
     category: a11y
@@ -843,27 +1013,146 @@ findings:
     where:
       story: Disabled Tab
       file: packages/core/src/tabs/ds-tabs.ts:197
-    observed: "With every tab disabled the roving tabindex is -1 on all of them (the selected tab is the only stop and there is none: value is empty), so Tab from the page does not stop on any tab; in Chromium focus falls on the tablist's scroller itself (run4-p20.txt B11: focus path `ds-tabs#t > div`, a node with role tablist). The arrow keys then do nothing (enabledTabs is empty). R8 says a disabled control keeps keyboard focusability; with a single enabled tab it does (B12 passes)."
-    expected: "A tablist whose tabs are all disabled still has a tab stop on a tab (a disabled one), so a keyboard user can find and read it."
-    fix: "When no tab is selectable, give the first tab tabindex 0 (and let the arrows move over the disabled ones)."
+    observed: "UNCHANGED (run 5, not touched by the commit). History: With every tab disabled the roving tabindex is -1 on all of them (the selected tab is the only stop and there is none: value is empty), so Tab from the page does not stop on any tab; in Chromium focus falls on the tablist's scroller itself (run4-p20.txt B11: focus path `ds-tabs#t > div`, a node with role tablist). The arrow keys then do nothing (enabledTabs is empty). R8 says a disabled control keeps keyboard focusability; with a single enabled tab it does (B12 passes)."
+    expected: A tablist whose tabs are all disabled still has a tab stop on a tab (a disabled one), so a keyboard user can find and read it.
+    fix: When no tab is selectable, give the first tab tabindex 0 (and let the arrows move over the disabled ones).
   - id: tabs-qa-36
     type: improvement
     category: drift
     source: 04 W16; 06 S3; the QA brief (figma.readAt newer than the recording in figma/code-connect/figma-properties.json is drift)
     where:
       file: figma/code-connect/figma-properties.json
-    observed: "At commit 2a31613 as committed, `figma` vitest fails 2 of 88 (code-connect.test.ts, the recording is not older than the specs): figma-properties.json recordedAt 2026-11-09, before the spec of Avatar, Card, Dialog, Link, Tabs and Toast was read from Figma (Tabs readAt 2026-11-26T17:27:47Z). So a root `bun run test` is red at this commit. During this run the working tree changed recordedAt to 2026-11-26 (uncommitted, not mine; the figma tests then pass 88/88). The Tabs properties in the recording (Tab 4, Tab 5, Style, Size) match the template; a date bump says nothing about whether the Tab atom set (42 variants after the ruling) was re-read."
-    expected: "The recording is made on or after the day every spec was read, and committed with the specs."
-    fix: "Commit the re-recorded figma-properties.json with the rulings commit (or before the push), after a real use_figma read of the sets that changed."
+    observed: "RESOLVED in effect (run 5, commit e6b11cf). figma-properties.json recordedAt is 2026-11-26 and the spec figma.readAt is 2026-11-26T17:27:47Z (same day, not stale: the drift test passes); the figma suite is 88/88 at the commit and in a forced run. What I could not confirm: the commit changes only that date (one line in the diff, no property differs), and Figma was not read by this run (no Figma tool in this session), so whether componentPropertyDefinitions were really re-read is the builder's word, which the mini-log (tabs-log-8) does not state. The Tabs entry (Tab 4, Tab 5, Style Line|Pill|Segmented, Size Medium|Small, node 387:7586) matches the Code Connect template and the spec. History: At commit 2a31613 as committed, `figma` vitest fails 2 of 88 (code-connect.test.ts, the recording is not older than the specs): figma-properties.json recordedAt 2026-11-09, before the spec of Avatar, Card, Dialog, Link, Tabs and Toast was read from Figma (Tabs readAt 2026-11-26T17:27:47Z). So a root `bun run test` is red at this commit. During this run the working tree changed recordedAt to 2026-11-26 (uncommitted, not mine; the figma tests then pass 88/88). The Tabs properties in the recording (Tab 4, Tab 5, Style, Size) match the template; a date bump says nothing about whether the Tab atom set (42 variants after the ruling) was re-read."
+    expected: The recording is made on or after the day every spec was read, and committed with the specs.
+    fix: Commit the re-recorded figma-properties.json with the rulings commit (or before the push), after a real use_figma read of the sets that changed.
     drift:
       kind: mapping
-      figma: "Tabs spec read 2026-11-26T17:27:47Z; Tab set now 42 variants"
-      code: "figma-properties.json recordedAt 2026-11-09 at 2a31613 (2026-11-26 uncommitted in the working tree)"
-      proposed: "commit the re-recording"
+      figma: Tabs spec read 2026-11-26T17:27:47Z; Tab set now 42 variants
+      code: figma-properties.json recordedAt 2026-11-09 at 2a31613 (2026-11-26 uncommitted in the working tree)
+      proposed: commit the re-recording
       breaking: false
+  - id: tabs-qa-37
+    type: bug
+    severity: major
+    category: visual
+    source: AC tabs-bld-1 (the Line baseline is tabs/list/border and the indicator sits on it) and tabs-trn-1; tabs-qa-30 expected and proposedAc ("the Line indicator stays on its baseline"); tabs-log-8 ("the tabs keep their height"); SC 1.4.11 is unaffected, this is the look of the primary Tabs style
+    where:
+      story: Overview
+      mode: light and dark
+      device: tablet
+      file: packages/core/src/tabs/ds-tabs.ts:88-109
+    observed: "Below 1280 px the negative margin on `.scroller` does not give the height back. `.list` is `display: block` (a block that does not establish a formatting context), so the scroller's margin-block of -2 px (md) or -6 px (sm) collapses through `.list` and through the `ds-tabs` host instead of shrinking them. Result for Line and Pill, measured at 834 and 390 px (artifacts/run5/run5-p25.txt; run5-p24.txt A1, 32 FAIL lines = 2 looks x 2 sizes x LTR, RTL x light, dark x 2 viewports): the `ds-tabs` host and `.list` are 44 px tall (desktop: 40 md, 32 sm); the tabs sit 2 px (md) or 6 px (sm) inside it; the host's margin box is -2 / -6 px so it overlaps what is above and below it (host top 54, tab top 56; host bottom 98, tab bottom 96, next sibling at 120 at desktop and at tablet, so the page flow is unchanged). The Line baseline is a box-shadow on `.list`, so it is drawn at the bottom of the 44 px box: 2 px (md) or 6 px (sm) BELOW the tab row, while the underline stays under the tab: gap between underline and baseline 2 px md, 6 px sm, at rest, in light and dark, LTR and RTL (indicator bottom 96, baseline drawn at 97; `qa5-line-md-tablet.png`, `qa5-line-sm-tablet.png`, `qa5-line-rows-tablet-light-vs-run4.png`, `run5/visual/visual-overview-*-tablet.png` and `-mobile.png`, `visual-playground-320.png`, `visual-playground-zoom200.png`). This is the symptom of tabs-qa-30 (underline floating above the baseline), no longer after a wheel but always, and a regression against run 4, where the underline sat on the baseline at rest. Segmented is unaffected (its track is `inline-flex`, which is a formatting context: layout equals desktop in all 32 fixtures). Pixel diff of the run 5 Overview against run 4: desktop 1440 differs in two 1 px rows by at most 13/255 (sub-pixel only, nothing to see), tablet and mobile differ exactly at the Line rows (2,448 px light tablet). The pass for the Line look at 1280 px and wider is unaffected (extender off)."
+    expected: "The tablist box wraps the tabs (host height = tab height at every width: 40 md, 32 sm for Line and Pill), the baseline is drawn directly under the tabs, and the Line underline sits on it with no gap, as at 1280 px and wider and as in run 4; the 44 px extender changes nothing visible (ruling 6, \"like Button\"; tabs-log-8: \"the tabs keep their height\")."
+    repro: "Storybook > Molecules/Tabs > Overview with the Device global on tablet or mobile (or a window narrower than 1280 px): the blue underline floats above the grey line (6 px on the small row). Or node artifacts/qa-scripts/p25.mjs (STORYBOOK_URL=..., QA_RUN=run5) and p24.mjs (A1)."
+    fix: "Make `.list` a formatting context so the negative margins shrink it: `.list { position: relative; display: flow-root; }` (checked by injecting it into the shadow root, artifacts/run5/run5-p29.txt: with it the host is 40 / 32 tall, the list equals the tab row, the underline-to-baseline gap is 0, and the next sibling stays where it was, for Line and Pill, md and sm at 834 px). `overflow: hidden` or `contain: layout` on `.list` would also work but would clip the extender. Add to the battery: host height equals tab height and indicator bottom equals list bottom at 834 and 390 px for Line md and sm (tabs-qa-40)."
+    ac:
+      - tabs-bld-1
+      - tabs-trn-1
+      - tabs-rsp-2
+    proposedAc: "tabs-rsp-3: given a Line tablist below 1280 px wide, when it is measured, then its box is exactly as tall as its tabs and the indicator bottom equals the baseline bottom (the same at 1280 px and wider)."
+  - id: tabs-qa-38
+    type: improvement
+    category: ux
+    source: "judgement (R17: the extender is meant to enlarge the tab, as Button's does, not to take pixels from the neighbours); the Cowork ruling \"like Button\""
+    where:
+      story: Overview
+      mode: light
+      device: tablet
+      file: packages/core/src/tabs/ds-tabs.ts:99
+    observed: "The extender now lives in the padding of the full-width `.scroller`, so the dead zone it creates is as wide as the row, not as wide as each tab. Measured with elementFromPoint at 834 px (artifacts/run5/run5-p27.txt): in a Line or Pill row, at a point to the right of the last tab, a control placed flush above the tablist loses its bottom 2.5 px (md) or 6.5 px (sm) and the first control inside the panel, flush with the tablist, loses its top 1.5 px (md) or 5.5 px (sm); both resolve to the `ds-tabs` host. Over the tabs the same bands belong to the tab extenders (run5-p24.txt C1: 2.5 / 6.5 px above, 1.5 / 5.5 px below), which is what Button does too. Segmented: 0.5 px (its host shrinks to the track). These numbers do not depend on tabs-qa-37: the scroller extends past the tabs by the same amount with or without it."
+    expected: A touch extender makes the tab bigger, not the empty part of the row; a link or button right above or below a tablist keeps its whole box (SC 2.5.8, R17).
+    fix: "Optional: `pointer-events: none` on `.scroller` and `pointer-events: auto` on `::slotted(ds-tab)` keeps the bands to the tabs themselves (touch and wheel scrolling still start on a tab); or accept it and say so in the docs. Re-measure after tabs-qa-37 (the host overlap of that bug is separate)."
+  - id: tabs-qa-39
+    type: improvement
+    category: visual
+    source: SC 2.4.7 Focus Visible (the ring must be seen whole); AC tabs-rsp-1 (the selected tab is kept fully in view)
+    where:
+      story: Overflow
+      mode: light
+      device: tablet
+      file: packages/core/src/tabs/ds-tabs.ts:353-361
+    observed: "Not caused by this commit (the reveal code is unchanged apart from the selector; found with a stricter measure than the 1 px tolerance the earlier probes use). In a scrolling row in a right-to-left page, End (or a click on the last tab) scrolls to an integer scrollLeft and leaves the last tab 0.84 px outside the clip on its outer side: `ds-tab[selected]` left 513.16 against the scroller's left 514 (run5-p28.txt, Line, Pill and Segmented, device scale factor 1, 2 and 3; p26 F1: 12 of 24 fixtures FAIL, all RTL). In left-to-right the last tab ends 0.16 px inside. The 3 px focus ring is drawn inside the tab (offset -3 px), so 0.84 px of its outer edge is cut at the left end of the row (`qa5-focus-pill-rtl-last-light.png`: a barely flattened outer edge); the label is untouched."
+    expected: "AC tabs-rsp-1: the selected tab fully in view in LTR and RTL; the whole ring visible."
+    fix: "In revealSelected and revealTab compare and scroll with the rounded-out box (Math.ceil on the overshoot in RTL, or `scrollTo({ left: -(scrollWidth - clientWidth) })` when the tab is the last), so the end of the range is reachable. Not urgent."
+  - id: tabs-qa-40
+    type: improvement
+    category: ac
+    source: 08 Q13 (a failing check is a finding, never a reason to loosen a test); AC tabs-rsp-2; DoD E2
+    where:
+      file: apps/storybook/scripts/verify-tabs-browser.mjs; packages/core/src/tabs/tabs.test.ts:386
+    observed: "The checks added for tabs-qa-29 to -31 (battery 62/62, core 1232/1232) assert the CSS text (`padding-block: var(--_over)`, `margin-block`, `overflow-y: hidden`, `box-sizing: border-box`) and what a pointer hits, but no box geometry. None of them can see that the list is 4 or 12 px taller than its tabs and that the baseline moved away from the underline (tabs-qa-37): the battery run on the fix commit passes, the Line look is visibly wrong. The unit test cannot see it either: the rule it checks is the one that causes it."
+    expected: "A fix for a layout bug is covered by a check that fails on the bug: measured geometry in a real browser (host height equals tab height; indicator bottom equals list bottom) at a width below 1280 px, for Line md and sm."
+    fix: Add those two assertions to verify-tabs-browser.mjs (the touch extender check at 834 px already builds the fixture), and a note in tabs.test.ts that the margin only works in a formatting context.
 ---
 
 # Tabs: QA report
+
+## Run 5 · 2026-11-26T18:44:00Z · trigger change (QA of commit e6b11cf, the fixes for the run 4 findings; nothing pushed) · verdict fail
+
+**Run line.** Commit e6b11cf on main (nothing pushed; `git status` shows uncommitted edits by other agents in Avatar, Card and Link files, none under `packages/core/src/tabs` or `packages/react/src/Tabs`). The Storybook was built from that code to a side directory in the session scratchpad (`storybook build -o <scratchpad>/r5/sb-static`) and served by QA on port 6112; `apps/storybook/storybook-static` was not rebuilt or touched. `bun run typecheck` (forced turbo, 14/14 tasks), the package builds (forced turbo `--filter='./packages/*'`, 6/6; the root `bun run build` and `bun run test` also rebuild `storybook-static`, which was off limits) and the tests (forced, `--filter='!@ds/storybook'`: core 1232, React 16, figma 88, theme 55, motion 15, docs-kit 24, tokens scripts: all pass, 1430 tests). Headless Chromium (Playwright) only: **Safari and Firefox were not run**. **VoiceOver was not started**: there is still no `tabs.sr.json` (`verify-sr.mjs tabs --dry-run`: no scenario file), so nothing spoke aloud and the screen was not taken. Chrome in the browser extension was not used (the commit is not pushed, so storybook-deploy has not run for it). Figma was not read (no Figma tool in this session). Nothing outside the QA artefacts, this report and the mini log was edited. The scroll-related probes of runs 1 to 4 now read `.scroller` (the row that scrolls) instead of `.list`; every earlier probe was re-run into `artifacts/run5/`, and five new ones written (p24 geometry, real hit-tests, wheel, touch and full-bleed; p25 the Line baseline; p26 focus rings; p27 dead bands; p28 RTL end of range; p29 the fix tried; `pdiff-visual.mjs` and `crop-compare.mjs` compare the matrix with run 4).
+
+**Verdict: fail.** The three things asked for are delivered and verified with real hit-tests, real wheel and real touch gestures: the 44 px extender is no longer clipped (tabs-qa-29 resolved), no row scrolls vertically (the first half of tabs-qa-30), and a true full-bleed Segmented at 320 px stays inside the viewport (tabs-qa-31 resolved). But the same DOM change moved something else: below 1280 px the Line and Pill tablist is 44 px tall instead of 40 (md) or 32 (sm), the tabs sit 2 or 6 px inside it, and the Line baseline is drawn that far below the tabs while the blue underline stays under the tab. The underline floats 2 px (md) or 6 px (sm) above the grey line at rest, in every Line row on tablet and mobile (**tabs-qa-37, major**, a regression against run 4). Cause: `.list` is `display: block`, so the scroller's negative margin collapses through it and the host instead of shrinking them; `display: flow-root` on `.list` fixes it (tried, `run5-p29.txt`). 40 findings in all (the earlier 36 plus 4 new: 1 major, 3 improvements). Open on purpose: tabs-qa-10, -13b to d, -16, -19, -21, -24, -27, -28.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass** (tabs-qa-36 resolved in effect). `bun run typecheck` forced 14/14. Package builds forced 6/6. 1430/1430 tests (core 1232, React 16, figma 88, theme 55, motion 15, docs-kit 24; the tokens scripts: 0 failures, dist up to date). `node kindling-wip/tools/validate.mjs tabs`: spec, ac, 8 mini-logs ok; this report validated after writing. Spec against Figma: spec `figma.readAt` 2026-11-26T17:27:47Z, `figma-properties.json` `recordedAt` 2026-11-26: the same day, not stale, the drift test passes. The commit changes only that date; Figma was not read by this run, so a real re-read is taken on the builder's word (tabs-qa-36). |
+| 2 AX tree and behaviour | **pass**. `verify-tabs-browser.mjs` 62/62 (59 at run 4) and `verify-story-runtime.mjs` 232 entries 0 failures (STORYBOOK_URL=http://127.0.0.1:6112); axe 0 on all 10 stories in both modes (in the battery). Full AX tree from the root for every story (`run5/ax-tree-all-stories.txt`) equals run 4 line for line except for one more level of indentation inside the tablist (the new scroller wrapper, a generic node that is not exposed): one `tablist` per list, one `tab` node per ds-tab, the disabled tab `tab "Activity" [focusable] [selected=false] [disabled]`, one `tabpanel` named by its tab, no ancestor repeats a name, nothing invalid. Tab and Shift+Tab paths (`keyboard-focus-paths.txt`) and every key on the real Disabled Tab, Manual Activation and Overflow stories (`keyboard-key-paths.txt`): identical to run 4. Every run 4 probe gives the same PASS and FAIL lines as run 4 apart from the lines this commit fixes (p20: A3, A6, A6b, A10, D2 x6 and D4 now PASS); the FAIL lines that still print assert OLD behaviour (p1 K2, K3 and K8, p2 D5c, p8 x9, p13 R3 = tabs-qa-24, p17 x12, p18 x2 = the inverse surface, as in run 4). Real React 19 (`run5-react19.txt`, bundles rebuilt from the source): 24 PASS and the one old FAIL (R7, tabs-qa-34), same as run 4; the controlled behaviour, StrictMode, nested tabs and the dev warning hold. Focus rings: p26 (24 fixtures: first tab and End, LTR and RTL, light and dark, three looks, md and sm) keeps every ring inside the scroller; RTL End ends 0.84 px outside the clip (tabs-qa-39, not caused by this commit). Keyboard and scroll-into-view: p20 A1, A2 (16 arrow steps and a click on every tab, 24 PASS) hold. |
+| 3 Visual, zoom, reflow | **fail** (tabs-qa-37). Overview x {light, dark} x {desktop, tablet, mobile}, Playground at 200 % and 320 px, reduced motion: `run5/visual/visual-*.png`, 9/9 clear in the stories (no sideways overflow, no running animation), every image looked at. The Line rows on tablet and mobile show the gap between the underline and the baseline; everything else is as in run 4. Reflow: true full-bleed Segmented at 320 px (3, 5 and 8 options, md and sm, hugging and full-width, LTR and RTL, light and dark: 48 PASS) and at root font 200 % (4 PASS). |
+| 4 Screen reader (VoiceOver, Safari + Chrome) | **not run (no tabs.sr.json scenarios exist; VoiceOver not started)**. NVDA and Firefox: not run (platform). |
+| 5 Live site | **not run (commit e6b11cf is not pushed, so storybook-deploy has not run for it)** |
+
+### The fixes, one by one
+
+| Finding | Result | Evidence |
+|---|---|---|
+| tabs-qa-29 the extender is clipped | **resolved** | A pointer hits 44 px over every tab below 1280 px (36 fixtures: Line, Pill, Segmented x md, sm x LTR, RTL x 834, 390 px, first, middle and last tab, elementFromPoint at 0.5 px steps, `run5-p24.txt` B1), the tab's width equals the hit width, and from 1280 px up the hit height equals the tab height. Real mouse clicks at 0.5 px inside and 2 px beyond the extender, in a scrolling row of 8 tabs scrolled to the start, middle and end, LTR and RTL, three looks, md and sm: 12 PASS (B2). Real touch taps 3 px below a tab: 3 PASS (D6). Segmented: 44 tall (its transparent border taken back). |
+| tabs-qa-30 vertical scroll; underline off the baseline | **half resolved** | No row has vertical overflow (Overview at 1440, 834, 390 px: 0 for all six rows, `run5-p23.txt`; 72 fixtures), a vertical wheel scrolls the page and leaves the row at scrollTop 0, a horizontal wheel scrolls the row and not the page, a real touch swipe (CDP, 390 px) vertical scrolls the page and horizontal scrolls the row (D1, D2, D4, D5: 18 PASS). The underline is still off its baseline, at rest now: tabs-qa-37. |
+| tabs-qa-31 Segmented track wider than its host | **resolved** | Border-box. Full-bleed 320 px, no Storybook body padding: track inside viewport and host, page 320 wide, in 48 combinations and at root font 200 % (E1, E3). |
+| tabs-qa-32 stale wording | **partly** | JSDoc, Overflow story comment, mdx keyboard paragraph and CSS comment fixed. The block copy line 18 ("skipped by arrow keys") and two mdx sentences (cancelable ds-change, React needs onDsChange) remain. |
+| tabs-qa-36 figma-properties.json stale | **resolved in effect** | recordedAt 2026-11-26; figma tests 88/88. Only the date changed; a real Figma re-read could not be confirmed by this run. |
+
+### Regressions the DOM change could cause, one by one
+
+| Check | Result |
+|---|---|
+| Line baseline and indicator position | **regression** (tabs-qa-37): the list box is 44 px tall instead of 40 / 32 below 1280 px; the baseline sits 2 / 6 px under the tabs, the underline 2 / 6 px above it. Indicator under the selected tab horizontally: exact in LTR and RTL (p24 A2, 32 PASS; battery). |
+| Segmented track look | **holds**: layout equals desktop at 834 and 390 px in 32 fixtures (A1), the matrix looks the same as run 4, desktop pixel diff against run 4 is two 1 px rows of at most 13/255 (`run5-pdiff-visual.txt`). |
+| Focus rings not clipped | **holds** (p26: ring inside the scroller, first and last tab, both directions, both modes; `qa5-focus-*.png` looked at); 0.84 px at the RTL end (tabs-qa-39). |
+| Keyboard and scroll-into-view | **holds** (p20 A1, A2; p5, p5b, p13: arrows, Home, End and clicks leave the selected tab fully in view in LTR and RTL, Line, Pill, Segmented; no snap). |
+| React Tabs | **holds** (24 PASS, R7 as in run 4). |
+| axe, AX tree | **holds** (axe 0 in both modes on 10 stories; tree equals run 4). |
+| What the extender takes from its neighbours | **minor, new** (tabs-qa-38): the row's padding makes a dead band as wide as the row. |
+| Part names | `part="list"` is now the non-scrolling outer element; the scroller has no part. Nothing in the repository styles it. |
+
+### What I looked at in the screenshots
+
+- `run5/qa5-line-rows-tablet-light-vs-run4.png` (run 4 left, run 5 right, 3x): in run 4 the blue underline sits on the grey line under "Overview" in both rows; in run 5 the grey line is 2 px lower on the medium row and 6 px lower on the small row, with a visible gap of page colour between them. `qa5-line-md-tablet.png`, `qa5-line-sm-tablet.png` against `qa5-line-sm-desktop.png` (desktop: underline on the line). `run5/visual/visual-overview-light-tablet.png`, `-dark-mobile.png`, `visual-playground-320.png`, `visual-playground-zoom200.png`: the gap is visible at 1x in every Line row.
+- `run5/visual/visual-overview-*-desktop.png`: unchanged from run 4. Pill and Segmented rows unchanged at every width (Segmented track, bordered selected segment, disabled labels dimmed, dark mode holds). Anti-AI-look hits: 0.
+- `run5/qa5-segmented-fullbleed-320.png`, `-8-fullwidth.png`, `-rootfont200.png`: the track runs edge to edge, the selected segment is bordered, the extra tabs scroll inside the track, nothing pushes the page.
+- `run5/qa5-focus-segmented-ltr-first-light.png`, `qa5-focus-pill-rtl-last-light.png` and the other 22: the ring is drawn whole inside the tab; at the RTL end of a row the outer edge of the ring is flattened by less than 1 px (tabs-qa-39).
+
+### Findings
+
+- **tabs-qa-37** (bug, major, visual): below 1280 px the Line and Pill tablist is 44 px tall (the scroller's negative margin collapses through `.list` and the host); the Line baseline is drawn 2 px (md) or 6 px (sm) under the tabs and the underline floats above it. Fix: `.list { display: flow-root }`.
+- **tabs-qa-38** (improvement, ux): the extender in the full-width row's padding takes 2.5 / 6.5 px from a control flush above the row and 1.5 / 5.5 px from the first control flush below it.
+- **tabs-qa-39** (improvement, visual): in RTL the End key leaves the last tab 0.84 px outside the clip (not caused by this commit).
+- **tabs-qa-40** (improvement, ac): the new tests assert CSS text and hits, not box geometry; none can see tabs-qa-37.
+- Status of earlier findings: resolved in this run: -29, -31, -36 (in effect); half: -30 (continues as -37); partly: -32 (block copy and two mdx sentences), -33 (battery now hit-tests, still no geometry); unchanged: -10, -13b to d, -16, -19, -21, -24, -27, -28, -34, -35.
+
+The evidence, expected behaviour, repro and fix for each are in the front matter above.
+
+### For the designer
+
+1. Visual acceptance of the matrix (`artifacts/run5/visual/visual-overview-*.png`) stays with you (DoD C36). Look at the Line rows on tablet and mobile first: that is tabs-qa-37, and it is the one thing that blocks this commit.
+2. Nothing new needs a ruling. Still open from earlier and unchanged: tabs-qa-10 (panel tab stop detection), -13b to d (authoring edge cases), -16 (naming), -19 (spec drift), -24 (direction flip), -27 and -28 (AC for the ring, builder mini-log entry for 256d422), -34 (React Tabs with a handler and no value), -35 (all tabs disabled).
+3. tabs-qa-32: the block copy line `skipped by arrow keys` is in the Figma block (the Tab's `disabled` note), so it is a Figma edit for you or Cowork.
+4. Forced colours on Windows and a physical touch device were not run.
+
+### What was not checked
+
+Safari and Firefox; VoiceOver, NVDA and JAWS (no tabs.sr.json); the live deployed site; Figma itself (no read: whether the recording was really re-read, the Tab set's 42 variants and the block inside Figma are unconfirmed; only the Tabs entry of figma-properties.json was compared with the spec and the Code Connect template); real touch hardware (CDP touch gestures and a Playwright touch context only; Chromium adjusts touch targets, so the hit-test scans are the measure and the touch tests support them); Windows forced colours (the Chromium emulation battery line passes); a runtime font-size change (as in run 4); the root `bun run build` and `bun run test` (they rebuild `apps/storybook/storybook-static`, which was off limits; the package builds, the package tests and the browser batteries were run directly); a build of the previous commit for a pixel comparison (the comparison is against the run 4 pictures taken on 2a31613).
 
 ## Run 4 · 2026-11-26T17:58:00Z · trigger change (QA of commit 2a31613, the Cowork rulings of 2026-11-10; nothing pushed) · verdict fail
 

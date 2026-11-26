@@ -1,18 +1,18 @@
 ---
 component: card
 specVersion: 0.2.0
-run: 2026-11-26T19:10:00Z
+run: 2026-11-26T20:30:00Z
 trigger: change
-verdict: fail
+verdict: pass-with-improvements
 automated:
-  tests: 1231/1231
+  tests: 1232/1232
   axe: 0
   contrast: pass
   tokens: pass
   modes: pass
   devices: pass
   reducedMotion: pass
-  codeConnect: fail
+  codeConnect: pass
 manual:
   - screen-reader
   - visual-matrix
@@ -131,6 +131,24 @@ artifacts:
   - packages/core/src/card/artifacts/run3/hover-elevated-light-hover.png
   - packages/core/src/card/artifacts/run3/hover-elevated-light-rest.png
   - packages/core/src/card/artifacts/run3/hover-nested-light.png
+  - packages/core/src/card/artifacts/run4-card-battery.txt
+  - packages/core/src/card/artifacts/run4-story-runtime.txt
+  - packages/core/src/card/artifacts/run4-probe.txt
+  - packages/core/src/card/artifacts/qa-scripts/run4-probe.mjs
+  - packages/core/src/card/artifacts/run4/forced-dark-elevated-hover.png
+  - packages/core/src/card/artifacts/run4/forced-dark-focus-and-hover.png
+  - packages/core/src/card/artifacts/run4/forced-dark-no-link-hover.png
+  - packages/core/src/card/artifacts/run4/forced-dark-outlined-hover.png
+  - packages/core/src/card/artifacts/run4/forced-dark-rest.png
+  - packages/core/src/card/artifacts/run4/forced-light-elevated-hover.png
+  - packages/core/src/card/artifacts/run4/forced-light-focus-and-hover.png
+  - packages/core/src/card/artifacts/run4/forced-light-no-link-hover.png
+  - packages/core/src/card/artifacts/run4/forced-light-outlined-hover.png
+  - packages/core/src/card/artifacts/run4/forced-light-rest.png
+  - packages/core/src/card/artifacts/run4/story-clickable-dark-forced-hover.png
+  - packages/core/src/card/artifacts/run4/story-clickable-dark-normal-hover.png
+  - packages/core/src/card/artifacts/run4/story-clickable-light-forced-hover.png
+  - packages/core/src/card/artifacts/run4/story-clickable-light-normal-hover.png
 findings:
   - id: card-qa-1
     type: bug
@@ -356,7 +374,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/card/ds-card.ts:271
-    observed: "A hover that is stuck on. `linkHover` is cleared only by `pointerleave`, and `disconnectedCallback` removes the listeners without clearing it. When the hovered card (or its list item) is moved in the DOM (remove and append, a sort, a drag-to-reorder) the browser sends no pointerleave to the reconnected host, so the card keeps `root link-hover` after the pointer has gone: pointer over card, card moved, pointer moved to (600,600): class `root link-hover`, border rgb(87, 91, 97) while no pointer is near (run3-probe2.txt H8b \"reconnected while hovered, pointer then moved well away\"; same with a list item moved, \"list reordered ... card a / b\": [\"root link-hover\",\"root\"]). It clears only after the next enter and leave. The same card moved by React keyed reorder did not stick in a two-item swap (run3-react19.txt), so it needs a native move (appendChild of an existing node, or a framework that does one). Hiding the card (display none, hidden) while hovered does not stick (H8b)."
+    observed: "RESOLVED (run 4, card-log-7). ds-card.ts:279 `disconnectedCallback` sets `linkHover = false`. Real Chromium, the same sequence as run 3 (run4-probe.txt A1 to A9): hovered card removed and appended, then the pointer moved to (600,600): class `root` (run 3: `root link-hover`); a list item moved while hovered, pointer away: card a and b both `root`; the pointer coming back over the card sets `root link-hover` again, a normal leave clears it; moved while hovered and the pointer then moved a little over it: `root link-hover` (the true state); detached and reattached after the pointer left: `root`; [hidden] while hovered then reopened: `root`. In forced colours the border is back to CanvasText after a move (B4). Unit test added (card.test.ts:330).  Run 3 text follows.  A hover that is stuck on. `linkHover` is cleared only by `pointerleave`, and `disconnectedCallback` removes the listeners without clearing it. When the hovered card (or its list item) is moved in the DOM (remove and append, a sort, a drag-to-reorder) the browser sends no pointerleave to the reconnected host, so the card keeps `root link-hover` after the pointer has gone: pointer over card, card moved, pointer moved to (600,600): class `root link-hover`, border rgb(87, 91, 97) while no pointer is near (run3-probe2.txt H8b \"reconnected while hovered, pointer then moved well away\"; same with a list item moved, \"list reordered ... card a / b\": [\"root link-hover\",\"root\"]). It clears only after the next enter and leave. The same card moved by React keyed reorder did not stick in a two-item swap (run3-react19.txt), so it needs a native move (appendChild of an existing node, or a framework that does one). Hiding the card (display none, hidden) while hovered does not stick (H8b)."
     expected: "card-int-4: the border or shadow steps up \"when the pointer is over the card\"; a card the pointer is not over is at rest."
     repro: node packages/core/src/card/artifacts/qa-scripts/run3-probe2.mjs against the built Storybook (STORYBOOK_URL), lines "H8b reconnected while hovered" and "H8b list reordered".
     fix: Set `this.linkHover = false` in `disconnectedCallback` (and in `connectedCallback`); add a unit test that a reconnect clears it.
@@ -372,7 +390,7 @@ findings:
       story: Playground
       mode: light
       device: desktop
-    observed: "The commit under test bumps `figma.readAt` on the Card spec to 2026-11-26T17:27:48Z (also Avatar, Dialog, Link, Tabs, Toast, 17:27:47 to 17:28:00) but `figma/code-connect/figma-properties.json` still says `recordedAt: 2026-11-09`. `@ds/figma` vitest fails 2 of 88 tests: \"the recording is not older than the specs it is compared with > was made on or after the day every spec was read from Figma\" and \"does not call a same-day pair stale\", listing six components: \"figma-properties.json was recorded 2026-11-09, before Card's spec was read from Figma (2026-11-26T17:27:48Z): re-record the property definitions (figma/code-connect/README.md) and update recordedAt\" (run: `bunx turbo run test --force --filter='!@ds/storybook'`, 9 of 10 tasks green, this one red; core 1231/1231, react 16/16, theme 55/55, motion 15/15, docs-kit 24/24, tokens 0 failures). So the root `bun run test` is red and CI would fail. It is repo-wide, not Card behaviour: Card's own props did not change in this commit, but the recording is the evidence that the Code Connect template still matches Figma. QA could not read Figma, so the properties were not compared live."
+    observed: "RESOLVED (run 4, commit e6b11cf). `figma/code-connect/figma-properties.json` has `recordedAt: 2026-11-26` and 17 components (Card node 366:6223 among them); `@ds/figma` vitest 88 of 88 (turbo test --force, 10 of 10 tasks green; core 1232/1232, react 16, theme 55, motion 15, docs-kit 24). Not compared with Figma live by QA (no Figma read this run); the commit says all 17 sets were re-read and no property differs. One caution: `recordedAt` is a date, the newest spec `readAt` is 2026-11-26T17:57:22Z (Link), so the test cannot tell whether the recording came after that read; it treats a same-day pair as current.  Run 3 text follows.  The commit under test bumps `figma.readAt` on the Card spec to 2026-11-26T17:27:48Z (also Avatar, Dialog, Link, Tabs, Toast, 17:27:47 to 17:28:00) but `figma/code-connect/figma-properties.json` still says `recordedAt: 2026-11-09`. `@ds/figma` vitest fails 2 of 88 tests: \"the recording is not older than the specs it is compared with > was made on or after the day every spec was read from Figma\" and \"does not call a same-day pair stale\", listing six components: \"figma-properties.json was recorded 2026-11-09, before Card's spec was read from Figma (2026-11-26T17:27:48Z): re-record the property definitions (figma/code-connect/README.md) and update recordedAt\" (run: `bunx turbo run test --force --filter='!@ds/storybook'`, 9 of 10 tasks green, this one red; core 1231/1231, react 16/16, theme 55/55, motion 15/15, docs-kit 24/24, tokens 0 failures). So the root `bun run test` is red and CI would fail. It is repo-wide, not Card behaviour: Card's own props did not change in this commit, but the recording is the evidence that the Code Connect template still matches Figma. QA could not read Figma, so the properties were not compared live."
     expected: "Layer 1 pass: when a spec is re-read, the recording is re-made from Figma (use_figma componentPropertyDefinitions, figma/code-connect/README.md) and recordedAt updated, or the readAt is not moved without a read."
     repro: cd figma && npx vitest run tests/code-connect.test.ts -t "recording is not older".
     fix: Re-record figma-properties.json for the sets that changed (Tabs 42 variants, Card, Dialog, Toast, Avatar, Link) and set recordedAt to the day of the read; or, if Card's read was only a block read, say so and keep readAt at the time of the real read.
@@ -392,7 +410,7 @@ findings:
       mode: dark
       device: desktop
       file: packages/core/src/card/ds-card.ts:177
-    observed: "In forced colours (emulated, light and dark) the hover does nothing visible. Both variants are CanvasText 1 px solid at rest and under the pointer (Outlined: border rgb(0, 0, 0) 1px before and after; Elevated: border rgb(0, 0, 0) 1px, shadow none before and after; run3-probe.txt H7, run3/forced-light-outlined-hover.png, run3/forced-dark-elevated-hover.png, which are identical to the rest captures). The `card/border/hover` colour and `elevation/3` are replaced by the browser, and the forced-colors block does not add a hover of its own. The class `link-hover` is set, the card just looks the same. Nothing breaks (the edge survives, no border vanishes under hover), the hover is simply absent for High Contrast users."
+    observed: "RESOLVED (run 4, card-log-7). ds-card.ts:194-197 `.root.link-hover` (both variants) gets `border-color: Highlight` in forced colours. Emulated forced colours, light and dark, real Clickable story and fixtures (run4-probe.txt B1, C): Outlined and Elevated edge CanvasText at rest and Highlight under the pointer, still 1 px solid, box identical at rest and hover (360 x 346.38), a card with no title link stays CanvasText, keyboard focus plus hover keeps the 3 px Highlight ring with its gap around the Highlight edge (B2, run4/forced-light-focus-and-hover.png: both readable), leaving or moving the card returns to CanvasText. In Chromium's emulation Highlight is a translucent dark violet (rgba(5,0,73,0.8) light, rgba(55,0,110,0.8) dark) against CanvasText black, so the step is visible but quiet in the screenshots (run4/forced-light-outlined-hover.png); real Windows themes have a clearer Highlight and could not be tested. Normal colours unchanged (rgb(87, 91, 97) light, rgb(201, 204, 209) dark).  Run 3 text follows.  In forced colours (emulated, light and dark) the hover does nothing visible. Both variants are CanvasText 1 px solid at rest and under the pointer (Outlined: border rgb(0, 0, 0) 1px before and after; Elevated: border rgb(0, 0, 0) 1px, shadow none before and after; run3-probe.txt H7, run3/forced-light-outlined-hover.png, run3/forced-dark-elevated-hover.png, which are identical to the rest captures). The `card/border/hover` colour and `elevation/3` are replaced by the browser, and the forced-colors block does not add a hover of its own. The class `link-hover` is set, the card just looks the same. Nothing breaks (the edge survives, no border vanishes under hover), the hover is simply absent for High Contrast users."
     expected: "Judgement: the ruling asks for hover in both variants; in forced colours the equivalent is a system colour step (for example `border-color: Highlight` or `LinkText` under `.root.link-hover`) with the same 1 px width so nothing shifts."
     fix: "Inside `@media (forced-colors: active)` add `.root.link-hover { border-color: Highlight; }` (also for Elevated), or note in the AC that hover is not shown in forced colours."
   - id: card-qa-20
@@ -442,9 +460,55 @@ findings:
     observed: "\"Clickable\" is decided once, at pointerenter, with `:scope > [slot=\"title\"] a`. (a) An `<a>` with no `href` counts: the card hovers although the anchor is not a link (run3-probe.txt H8 \"an <a> without href\": `root link-hover`); a title with a button and no link does not. (b) A link added to the title while the pointer already rests on the card is not picked up until the pointer leaves and enters again (H8: `root` after, `root link-hover` after re-enter); a link removed meanwhile keeps the hover until the pointer leaves (\"link removed while the pointer rests\": still `link-hover`). (c) The component only sees that a link exists, not that the page applied the stretch CSS: a title link that is not stretched also hovers the whole card (inherent to the ruling, \"only when the card's own title holds a link\"). touch and pen: touch never sets it, pen does (H4); `(hover: none)` leaves the style unchanged with the class set (probe3)."
     expected: "card-int-4: only a clickable card reacts."
     fix: Use `a[href]` in the selector; re-evaluate in `syncSlots` (the MutationObserver already runs there) so a link added or removed updates `linkHover`; document (c) next to the recipe.
+  - id: card-qa-24
+    type: improvement
+    category: a11y
+    source: "judgement (consistency with the normal-colours hover, which only applies under (hover: hover))"
+    where:
+      story: Clickable
+      mode: light
+      device: mobile
+      file: packages/core/src/card/ds-card.ts:194
+    observed: "The new forced-colours hover rule sits in `@media (forced-colors: active)` only; the normal rule is inside `@media (hover: hover)`. On a device that cannot hover (emulated mobile, hover: none) in forced colours, a pen or mouse `pointerenter` still sets `link-hover` and the border turns Highlight (run4-probe.txt D0: hover:hover false, hover:none true, forced-colors true; D1: `root link-hover`, border rgba(5, 0, 73, 0.8)). Touch is excluded by the handler, and pen contact on such a device ends with a pointerleave, so the effect is brief and hardly reachable; it is only the two rules disagreeing."
+    expected: "Judgement: the same condition for the hover in both colour modes (card-int-4: hover only where a pointer can hover)."
+    fix: "Wrap the forced-colours hover rule in `@media (hover: hover)` too (nested inside the forced-colors block), and add a unit assertion next to the one for Highlight."
 ---
 
 # Card: QA report
+
+## Run 4 · 2026-11-26 · trigger change (narrow re-verification of card-qa-17, -18, -19 in commit e6b11cf on main; nothing pushed) · verdict pass-with-improvements
+
+**Run line.** Commit e6b11cf on main. The Storybook was built by QA to a side directory (`storybook build -o <scratchpad>/sb-static`, 232 entries, identical to `storybook-static`'s index) and served on port 6115; `apps/storybook/storybook-static` was not rebuilt, so I ran `typecheck` and turbo `build` and `test` with `--force --filter='!@ds/storybook'`. Headless Chromium (Playwright). **VoiceOver was not started**, nothing spoke aloud. Figma was not read. Only Chromium was driven. `git status` showed `link.qa.md` modified during the run; it is not mine.
+
+**Verdict: pass-with-improvements.** The three findings of run 3 are fixed and checked in a real browser: card-qa-18 (major), card-qa-17 and card-qa-19. Nothing new above improvement (card-qa-24, a small inconsistency). card-qa-20 to -23 stay open for the designer.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `bun run typecheck` 14 of 14. Build (without Storybook) 6 of 6. Tests forced: 10 of 10 tasks, core 17 files 1232/1232 (Card 29, +1 for card-qa-17 and -19), react 16, theme 55, motion 15, docs-kit 24, **`@ds/figma` 88/88** (run 3: 86/88). `figma-properties.json` `recordedAt` 2026-11-26, 17 components. Schemas: spec, ACs, 7 mini-logs and this report valid (the date-format warnings are the validator not loading ajv-formats). Spec vs Figma: not compared live; the commit says the 17 sets were re-read with no difference. |
+| 2 AX tree and behaviour | **pass**. `verify-card-browser.mjs` 44/44; `verify-story-runtime.mjs` 232 entries, 0 failures; axe 0 on 9 Card stories x light and dark (inside the battery). The change touches no DOM or ARIA, the tree is as run 3. Keyboard path unchanged (battery: link, footer button, after). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs card` 9/9 clear (re-taken in place; Overview dark desktop and Playground 320 looked at: no clipping, no overflow). Forced colours captures looked at (below). |
+| 4 Screen reader | **not run (no `card.sr.json`; the change is pointer and forced-colours styling only)** |
+| 5 Live site | **not run (commit not pushed)** |
+
+### The three findings, in a real browser (`run4-probe.txt`, `run4/*.png`)
+
+- **card-qa-17 (stuck hover after a DOM move): fixed.** Hover, `remove()` plus `appendChild`, pointer moved away: class `root` (run 3: `root link-hover`). List item moved: both cards `root`. Pointer back over the card: hover on again; normal leave: off. Moved while hovered and the pointer then moves over it: hover on (true state). Detached then reattached after the pointer left, `hidden` while hovered, re-parent: all `root`.
+- **card-qa-19 (forced colours): fixed.** Outlined and Elevated: edge CanvasText at rest, Highlight under the pointer, 1 px solid both ways, box unchanged (no shift), no-link card unchanged, ring plus hover together readable, back to CanvasText after leaving or moving. Real Clickable story light and dark: Highlight too. In normal colours the hover is unchanged. Chromium's emulated Highlight is a dark translucent violet next to black, so the step is quiet in the images (`run4/forced-light-outlined-hover.png`); `run4/story-clickable-dark-forced-hover.png` shows the violet edge plainly. Real Windows High Contrast themes were not available.
+- **card-qa-18 (recording): fixed.** 88/88; see layer 1.
+
+### New
+
+card-qa-24 (improvement): the Highlight hover rule is outside `@media (hover: hover)`, unlike the normal one; on a hover:none device a pen or mouse event still sets it in forced colours (D1). Brief and hardly reachable.
+
+### Left for the designer
+
+card-qa-20 (dark Elevated hover is faint), card-qa-21 (nested clickable cards), card-qa-22 (no story shows the Elevated hover), card-qa-23 (an `<a>` without href or a link added later), card-qa-14 (story art), card-qa-15, -16, -10 (VoiceOver listen). `visual-matrix` and `screen-reader` as before.
+
+### Not checked
+
+VoiceOver, NVDA, Firefox, Safari, real Windows High Contrast (Chromium emulation only), a live read of Figma, the live site, a React 19 re-run of the move case (the unit test and the native DOM move cover the same callback).
 
 ## Run 3 · 2026-11-26 · trigger change (QA of card-log-5, commit 2a31613 on main, the Cowork rulings of 2026-11-10 for Card: hover on a clickable card; nothing pushed) · verdict fail
 

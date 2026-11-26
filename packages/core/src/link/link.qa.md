@@ -1,18 +1,18 @@
 ---
 component: "link"
 specVersion: "0.2.0"
-run: "2026-11-26T17:56:00Z"
+run: "2026-11-26T18:30:00Z"
 trigger: "change"
-verdict: "fail"
+verdict: "pass-with-improvements"
 automated:
-  tests: "1427/1429"
+  tests: "1430/1430"
   axe: 0
   contrast: "pass"
   tokens: "pass"
   modes: "pass"
   devices: "pass"
   reducedMotion: "pass"
-  codeConnect: "fail"
+  codeConnect: "pass"
 manual:
   - "screen-reader"
   - "visual-matrix"
@@ -57,6 +57,7 @@ artifacts:
   - "packages/core/src/link/artifacts/qa-scripts/l13.mjs"
   - "packages/core/src/link/artifacts/qa-scripts/l14.mjs"
   - "packages/core/src/link/artifacts/qa-scripts/l15.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l16-docs.mjs"
   - "packages/core/src/link/artifacts/qa-scripts/l2.mjs"
   - "packages/core/src/link/artifacts/qa-scripts/l2b.mjs"
   - "packages/core/src/link/artifacts/qa-scripts/l3.mjs"
@@ -223,6 +224,19 @@ artifacts:
   - "packages/core/src/link/artifacts/run3/sr-safari-playground-blocked.txt"
   - "packages/core/src/link/artifacts/run3/story-runtime.txt"
   - "packages/core/src/link/artifacts/run3/visual.txt"
+  - "packages/core/src/link/artifacts/run4/ax-tree-all-stories.txt"
+  - "packages/core/src/link/artifacts/run4/figma-tests.txt"
+  - "packages/core/src/link/artifacts/run4/l4.txt"
+  - "packages/core/src/link/artifacts/run4/link-battery.txt"
+  - "packages/core/src/link/artifacts/run4/qa-reflow-inline-320-text200.png"
+  - "packages/core/src/link/artifacts/run4/qa-reflow-inline-320.png"
+  - "packages/core/src/link/artifacts/run4/qa-reflow-inline-640-text200.png"
+  - "packages/core/src/link/artifacts/run4/qa-reflow-standalone-320-text200.png"
+  - "packages/core/src/link/artifacts/run4/qa-reflow-standalone-320.png"
+  - "packages/core/src/link/artifacts/run4/qa-reflow-standalone-640-text200.png"
+  - "packages/core/src/link/artifacts/run4/qa-text-spacing-inline.png"
+  - "packages/core/src/link/artifacts/run4/story-runtime.txt"
+  - "packages/core/src/link/artifacts/run4/tests-summary.txt"
   - "packages/core/src/link/artifacts/visual-overview-dark-desktop.png"
   - "packages/core/src/link/artifacts/visual-overview-dark-mobile.png"
   - "packages/core/src/link/artifacts/visual-overview-dark-tablet.png"
@@ -434,7 +448,7 @@ findings:
     where:
       story: "Playground"
       file: "figma/code-connect/figma-properties.json"
-    observed: "The recording says \"recordedAt\": \"2026-11-09\". Commit 2a31613 moved figma.readAt of six specs to 2026-11-26 (Link 17:28:00Z, Avatar 17:28:00Z, Tabs 17:27:47Z, Card, Dialog and Toast 17:27:48Z), so the recording is now older than the specs it is compared with. `bunx turbo run test --force --filter='!@ds/storybook'`: @ds/figma 86/88, 2 failed: \"the recording is not older than the specs it is compared with > was made on or after the day every spec was read from Figma\" and \"> does not call a same-day pair stale\", both with six messages, e.g. \"figma-properties.json was recorded 2026-11-09, before Link's spec was read from Figma (2026-11-26T17:28:00Z): re-record the property definitions (figma/code-connect/README.md) and update recordedAt\" (artifacts/run3/figma-drift-test.txt, which also records the later working-tree edit). Every other package passes (core 1231/1231, react 16/16, theme 55/55, motion 15/15, docs-kit 24/24, tokens scripts incl. \"dist is up to date\"). The root `bun run test` and CI therefore fail on this commit. It is not a Link defect (Link's Code Connect template and properties tests pass, and a token-only ruling changes no Figma property), but Link's readAt is one of the six that trip it. Later in this same run `git status` showed figma/code-connect/figma-properties.json modified in the working tree by someone other than QA (one line, \"recordedAt\": \"2026-11-26\"), and the figma tests were then 88/88: that edit is uncommitted, and a date alone is not a re-record, so whether the properties were re-read is for the builder to say. I could not compare the Link spec to the live 08 · Spec block: the Figma MCP is not connected in this session."
+    observed: "RESOLVED (run 4, commit e6b11cf). figma/code-connect/figma-properties.json has recordedAt 2026-11-26 and the 17 component sets (Link: node 403:8598, six properties Label, Icon, Glyph, Variant, Size, State, as before); the builder states all 17 sets were re-read from Figma with no property differing. The drift test passes on the committed tree: @ds/figma 88/88 (artifacts/run4/figma-tests.txt), the whole forced test run 10/10 tasks and 1430 of 1430 tests (artifacts/run4/tests-summary.txt), the Link spec readAt is 2026-11-26T17:57:22Z, the same day as the recording, which the test accepts. QA could not read Figma itself (the Figma MCP is not connected in this session), so that the properties really were re-read rests on the builder's statement and on the templates still agreeing with the recording. Earlier text of this finding (run 3): The recording says \"recordedAt\": \"2026-11-09\". Commit 2a31613 moved figma.readAt of six specs to 2026-11-26 (Link 17:28:00Z, Avatar 17:28:00Z, Tabs 17:27:47Z, Card, Dialog and Toast 17:27:48Z), so the recording is now older than the specs it is compared with. `bunx turbo run test --force --filter='!@ds/storybook'`: @ds/figma 86/88, 2 failed: \"the recording is not older than the specs it is compared with > was made on or after the day every spec was read from Figma\" and \"> does not call a same-day pair stale\", both with six messages, e.g. \"figma-properties.json was recorded 2026-11-09, before Link's spec was read from Figma (2026-11-26T17:28:00Z): re-record the property definitions (figma/code-connect/README.md) and update recordedAt\" (artifacts/run3/figma-drift-test.txt, which also records the later working-tree edit). Every other package passes (core 1231/1231, react 16/16, theme 55/55, motion 15/15, docs-kit 24/24, tokens scripts incl. \"dist is up to date\"). The root `bun run test` and CI therefore fail on this commit. It is not a Link defect (Link's Code Connect template and properties tests pass, and a token-only ruling changes no Figma property), but Link's readAt is one of the six that trip it. Later in this same run `git status` showed figma/code-connect/figma-properties.json modified in the working tree by someone other than QA (one line, \"recordedAt\": \"2026-11-26\"), and the figma tests were then 88/88: that edit is uncommitted, and a date alone is not a re-record, so whether the properties were re-read is for the builder to say. I could not compare the Link spec to the live 08 · Spec block: the Figma MCP is not connected in this session."
     expected: "The static layer: a spec parsed from the block is read no later than the recording the templates are compared with (the drift test); re-record, then the date is honest."
     repro: "cd /Users/alfremiranda/Projects/kindling && bunx turbo run test --force --filter=@ds/figma"
     fix: "Commit the recording together with a real re-read: re-record componentPropertyDefinitions of every component set with use_figma (figma/code-connect/README.md, \"figma-properties.json is a recording\"), set recordedAt to the day of the re-read, and re-run the figma tests. Link's properties are expected to be unchanged, so link.figma.ts should not change. If the readAt stamps were advanced without a real re-read of the blocks, set them back to what was read."
@@ -455,7 +469,7 @@ findings:
       mode: "light"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:221"
-    observed: "The component now draws the brackets itself, so an `external-label` that still carries them is doubled. Verified in the accessibility tree: external-label=\"(abre em novo separador)\" gives the link name \"Novidades ((abre em novo separador))\" (artifacts/run3/l9.txt A4) and in React externalLabel=\"(abre noutro separador)\" gives \"Standalone billing settings ((abre noutro separador))\" (react19.txt R2, R5). The old default and every translation written before 2026-11-10 had the brackets inside the value. The docs say \"Translate those words with external-label\" (link.mdx:56) and the story controls have no external-label entry, so nothing tells a translator to leave the brackets out."
+    observed: "RESOLVED for the docs (run 4, commit e6b11cf): link.mdx:56 now says \"give the words only, without brackets, because the component draws them\", and the rendered Docs page of the side build shows the sentence in the External section (artifacts/qa-scripts/l16-docs.mjs). Not done, and optional: an external-label control in the External story and stripping a wrapping pair of brackets from the value, so a value that still carries brackets is still doubled (documented now, not guarded). Earlier text (run 3): The component now draws the brackets itself, so an `external-label` that still carries them is doubled. Verified in the accessibility tree: external-label=\"(abre em novo separador)\" gives the link name \"Novidades ((abre em novo separador))\" (artifacts/run3/l9.txt A4) and in React externalLabel=\"(abre noutro separador)\" gives \"Standalone billing settings ((abre noutro separador))\" (react19.txt R2, R5). The old default and every translation written before 2026-11-10 had the brackets inside the value. The docs say \"Translate those words with external-label\" (link.mdx:56) and the story controls have no external-label entry, so nothing tells a translator to leave the brackets out."
     expected: "AC link-bld-5: the words are `external-label`, default `opens in a new tab`, drawn in brackets; a translator should be able to tell the value is bracket-free without reading the source."
     fix: "Add one sentence to link.mdx and the JSDoc/argTypes (\"give the words without brackets: the component draws them\"), and consider stripping one wrapping pair of brackets from the value so a pre-ruling translation keeps working. Add an external-label control to the External story."
   - id: "link-qa-16"
@@ -483,7 +497,7 @@ findings:
     where:
       story: "Overview"
       file: "packages/core/src/link/link.spec.json:312"
-    observed: "needsHumanReview was cleared, behavior[2] (\"visited and active keep browser defaults\") was replaced, and link.mdx now says \"one colour, no separate token (ruled 2026-11-10)\", but flags[visited-active-browser-defaults] still reads \"The block says visited and active keep browser defaults. The link colour is a component token and author styles beat the browser's visited colour, so visited and active have no style of their own and the link keeps one colour.\" The first sentence is no longer true of the block. AC link-bld-1 still says \"visited and active have no style of their own\", which is accurate but does not say \"ruled\"."
+    observed: "RESOLVED (run 4, commit e6b11cf): the flag is now `visited-one-colour` (severity info) and reads \"Visited and active keep the one link colour, with no token of their own (ruled 2026-11-10)\" (link.spec.json:325-327); the spec validates against the schema. AC link-bld-1 keeps its accurate wording (visited and active have no style of their own) without the word ruled; not worth a finding. Earlier text (run 3): needsHumanReview was cleared, behavior[2] (\"visited and active keep browser defaults\") was replaced, and link.mdx now says \"one colour, no separate token (ruled 2026-11-10)\", but flags[visited-active-browser-defaults] still reads \"The block says visited and active keep browser defaults. The link colour is a component token and author styles beat the browser's visited colour, so visited and active have no style of their own and the link keeps one colour.\" The first sentence is no longer true of the block. AC link-bld-1 still says \"visited and active have no style of their own\", which is accurate but does not say \"ruled\"."
     expected: "The spec carries the ruling, not the question that preceded it."
     fix: "Reword or remove the flag (and note the ruling in link-bld-1) on the next spec regeneration from the block."
     drift:
@@ -507,6 +521,49 @@ findings:
 ---
 
 # Link: QA report
+
+## Run 4 · 2026-11-26T18:30:00Z · trigger change (narrow re-verification of link-qa-14, -15 and -17, commit e6b11cf on main, nothing pushed) · verdict pass-with-improvements
+
+**Run line.** Commit e6b11cf (HEAD, clean working tree apart from untracked `.claude/launch.json` and `claude/`). QA built its own Storybook to a side directory (`bunx storybook build -o <scratchpad>/sb-link4`, exit 0; `apps/storybook/storybook-static` was not rebuilt) and served it on port 6114 with `npx http-server`, stopped at the end (port 6114 free, nothing left running). Chromium (Playwright) only. VoiceOver was not started (as asked; `pgrep -x VoiceOver` empty), so nothing spoke aloud and the screen was not taken. This was a narrow run: the three fixes, the figma tests, the Link battery, the story runtime sweep, axe and the AX tree. Visual matrix, screen reader and live site were not re-run.
+
+**Verdict: pass-with-improvements.** No blocker, no major, no minor bug is open. The one major of run 3 (link-qa-14) is resolved, as are link-qa-15 and -17. Seven improvements stay open: link-qa-6, -9, -10, -11, -12 (unchanged), -16 and -18 (for the designer).
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `turbo run typecheck --force` 10/10 (storybook `tsc` clean separately), `turbo run build --force` (all but storybook) 6/6, `turbo run test --force` (all but storybook) 10/10 tasks and 1430/1430 tests: core 17 files 1232 (run 3: 1231; one test added since), react 16, docs-kit 24, motion 15, theme 55, figma **88/88** (run 3: 86/88), tokens scripts green (`artifacts/run4/tests-summary.txt`, `figma-tests.txt`). Spec, AC (16 criteria), all 9 mini-log entries (link-log-1 to -8, plus link-log-9 written by this run) and this report validate against their schemas (`artifacts/qa-scripts/validate.mjs`). Code Connect recording: `figma-properties.json` recordedAt 2026-11-26, 17 component sets, Link's six properties unchanged; the Link spec readAt is 2026-11-26T17:57:22Z, the same day. Spec against the live Figma block and the claim that the 17 sets were re-read: not verified by QA (the Figma MCP is not connected in this session). |
+| 2 AX tree and behaviour | **pass**. `verify-link-browser.mjs` 28/28 (`artifacts/run4/link-battery.txt`), `verify-story-runtime.mjs` 232 entries 0 failures (`story-runtime.txt`), both against port 6114. axe 0 on all 6 Link stories in light and dark (inside the battery: "axe: zero violations on every Link story (6)", both modes). Full AX tree from the story root for every story (`artifacts/run4/ax-tree-all-stories.txt`): byte-identical to run 3 (`diff` empty); per story one focusable named `link` per link with an href, no ancestor repeats the name, no `aria-invalid` anywhere (`run4/l4.txt`). Tab path and keys unchanged: Enter follows and Space does not (battery). No console or page errors. |
+| 3 Visual, zoom, reflow | **not re-run** (nothing visual changed: the only code-side change in e6b11cf for Link is one docs sentence and a spec flag). The 6 stories still fit a 320 px viewport with no sideways scroll (battery), and `l4.mjs` regenerated the 320 and 640 px reflow and text-spacing screenshots in `artifacts/run4/`; the run 3 matrix (`artifacts/visual-overview-*.png`) stands. |
+| 4 Screen reader | **not run** (as asked: VoiceOver not started). The QA scenarios at `artifacts/qa-scripts/link.sr.json` are still waiting for the designer. |
+| 5 Live site | **not run** (nothing pushed). |
+
+### The three fixes, each checked
+
+| Finding | Result | Evidence |
+|---|---|---|
+| link-qa-14 Code Connect recording older than the specs (major) | **resolved** | recordedAt 2026-11-26, 17 sets; `@ds/figma` 88/88 including the drift tests "the recording is not older than the specs it is compared with" and "does not call a same-day pair stale"; whole test run green. The re-read itself rests on the builder's word. |
+| link-qa-15 external-label with brackets is doubled (docs) | **resolved** (docs) | link.mdx:56 says to give the words without brackets because the component draws them; the rendered Docs page of the side build shows it in the External section (`qa-scripts/l16-docs.mjs`). The doubling for a value that still carries brackets is unchanged and now documented; the optional guard and Story control are not done. |
+| link-qa-17 stale visited flag in the spec | **resolved** | `flags[visited-one-colour]` (info) records the 2026-11-10 ruling (link.spec.json:325-327); spec valid. |
+
+### Findings
+
+- **link-qa-14** (bug, major): resolved. **link-qa-15, -17** (improvements): resolved.
+- **link-qa-16** (drift, for the designer): the stated 5.45:1 floor is 5.43 on background/muted in light; fix is the Figma block number.
+- **link-qa-18** (responsive, for the designer): the break-word trade-off, an unbroken string in a link that is a flex or grid item overflows at 320 px until the item has `min-width: 0`; not documented in link.mdx yet.
+- **link-qa-6, -9, -10, -11, -12**: open improvements, unchanged.
+
+### For the designer and the builder
+
+1. Designer: link-qa-18 (keep break-word and document `min-width: 0`, or the opposite trade) and link-qa-16 (the number in the next block).
+2. Designer: run the VoiceOver scenarios (`STORYBOOK_URL=<a built Storybook> node packages/core/src/link/artifacts/qa-scripts/verify-sr-link.mjs link`, from the app that holds the Guidepup permission), and accept the visual matrix (DoD C36).
+3. Builder: nothing blocks; the open improvements are optional (link-qa-6, -9, -10, -11, -12).
+
+### What was not checked
+
+The visual matrix, VoiceOver, NVDA, Safari, Firefox and WebKit (Chromium only), the live deployed site, the spec against the live Figma block and the re-read of the 17 component sets (the Figma MCP is not connected), real Windows High Contrast, the other components' batteries, and the storybook `test` script (it rebuilds `storybook-static`).
+
+---
 
 ## Run 3 · 2026-11-26T17:56:00Z · trigger change (QA of link-log-6, the Cowork rulings of 2026-11-10 and the token sync, commits 2a31613 and 6111b73 on main, nothing pushed) · verdict fail
 

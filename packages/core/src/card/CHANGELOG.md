@@ -1,3 +1,27 @@
+## 2026-11-26 · v0.1.4 · Card: QA run 4 fix (forced-colours hover only where there is hover)
+
+<!-- {"id": "card-log-9", "date": "2026-11-26", "version": "0.1.4", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "decisions": [], "open": ["QA pending"]} -->
+
+**What changed.** The forced-colours hover edge is inside @media (hover: hover) like the normal hover (card-qa-24).
+
+**Why.** Fixes the findings of the last QA run.
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
+## 2026-11-26 · v0.1.3 · Fourth component-qa run of Card: verdict pass-with-improvements
+
+<!-- {"id": "card-log-8", "date": "2026-11-26", "version": "0.1.3", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "answers": [{"entry": "card-log-7", "answer": "Fourth component-qa run of Card: verdict pass-with-improvements. card-qa-18 (Code Connect recording) is fixed: recordedAt 2026-11-26, @ds/figma 88/88, core 1232/1232. card-qa-17 is fixed in real Chromium: a card moved in the DOM while hovered no longer keeps the hover (card, list item, detached and reattached, hidden), and the hover returns when the pointer is over it. card-qa-19 is fixed: in forced colours, light and dark, both variants step from CanvasText to Highlight under the pointer, 1 px, no shift, no reaction without a link, ring and hover readable together. Battery 44/44, story runtime 232 clean, axe 0 on 9 stories in both modes, nine visual captures clear. New: card-qa-24 (the forced-colours hover rule is outside @media (hover: hover), so a pen on a hover:none device can set it)."}], "decisions": [{"kind": "tradeoff", "status": "unreviewed", "summary": "card-qa-24 is an improvement, not a bug: the case needs a pen or mouse on a device that cannot hover, in forced colours, and ends on the next pointerleave"}], "open": ["designer: card-qa-20 (dark Elevated hover), card-qa-21 (nested clickable cards), card-qa-22 (no story shows the Elevated hover), card-qa-23 (a without href, a link added later)", "VoiceOver not run (no card.sr.json), live site not run (commit not pushed), real Windows High Contrast and a live Figma comparison not done, the visual matrix is the designer to accept"]} -->
+
+**What changed.** Nothing in the component: independent QA of card-log-7 (trigger change). The three findings of run 3 are fixed and checked in a real browser: the Code Connect recording (card-qa-18, major, figma tests 88/88), the stuck hover after a DOM move (card-qa-17) and the forced-colours hover, now Highlight (card-qa-19). One new improvement (card-qa-24).
+
+**Why.** Narrow re-verification after the fixes of commit e6b11cf.
+
+**Look at.** `card.qa.md` (Run 4), `artifacts/run4/story-clickable-dark-forced-hover.png`, `artifacts/run4/forced-light-focus-and-hover.png`, `artifacts/run4-probe.txt`.
+
+**QA.** pass-with-improvements. VoiceOver not run, live site not run, no live Figma comparison.
+
 ## 2026-11-26 · v0.1.3 · Card: QA run 3 fixes (stuck hover, forced colours)
 
 <!-- {"id": "card-log-7", "date": "2026-11-26", "version": "0.1.3", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Hover is a class set from pointerenter and pointerleave, mouse and pen only"}], "open": ["QA pending"]} -->

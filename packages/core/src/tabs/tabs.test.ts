@@ -391,6 +391,7 @@ describe('tabs-rsp-1', () => {
     // the extender of a tab lies in the scroller's padding so the row does not clip it, and the margin takes the height back (tabs-qa-29, -30)
     expect(list).toContain('padding-block: var(--_over)');
     expect(list).toContain('margin-block: calc(-1 * var(--_over))');
+    expect(tabsRule('.list')).toContain('display: flow-root'); // so the margin shrinks the list instead of collapsing through it (tabs-qa-37)
     expect(tabsCss).not.toContain('scroll-snap');
     expect(tabCss).not.toContain('scroll-snap');
     const segmented = tabsRule(":host([variant='segmented']) .list");

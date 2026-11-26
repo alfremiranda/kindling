@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.1.5 · QA run 4 of the QA run 3 fixes
+
+<!-- {"id": "link-log-9", "date": "2026-11-26", "version": "0.1.5", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "403:8598", "stories": ["Playground", "Inline", "Standalone", "External", "With Icon", "Overview"], "answers": [{"entry": "link-log-8", "answer": "QA run 4 done: verdict pass-with-improvements. link-qa-14 (the Code Connect recording older than the specs) is resolved: recordedAt 2026-11-26 with 17 sets, @ds/figma 88/88, the whole forced test run 1430/1430. link-qa-15 is resolved for the docs (link.mdx says to give external-label without brackets; the rendered Docs page shows it); a value that still carries brackets is still doubled, now documented. link-qa-17 is resolved (the spec flag is visited-one-colour and records the ruling). Battery 28/28, story runtime 232/0, axe 0 on 6 stories in both modes, the AX tree is identical to run 3. Not run: VoiceOver (not started, as asked), the visual matrix, the live site; QA could not read Figma, so the re-read of the 17 sets rests on the builder."}], "decisions": [], "open": ["designer: link-qa-18 (break-word and a documented min-width: 0, or the other trade), link-qa-16 (the 5.45 number), link-qa-6 (the ring's reach); run the VoiceOver scenarios (artifacts/qa-scripts/link.sr.json); accept the visual matrix", "optional improvements: link-qa-9, -10, -11, -12"]} -->
+
+**What changed.** Nothing in the component: the QA run 4 report (`link.qa.md`), its artefacts (`artifacts/run4/`) and one QA script (`qa-scripts/l16-docs.mjs`).
+
+**Why.** The fixes of link-log-8 and the Code Connect re-recording (link-qa-14, -15, -17) need a QA run before Batch D is pushed.
+
+**Look at.** link-qa-18 (the flex and grid cost of break-word) and link-qa-16 (the 5.45 number), both for the designer.
+
+**QA.** pass-with-improvements: no bug open; 7 improvements open (link-qa-6, -9, -10, -11, -12, -16, -18); link-qa-14, -15 and -17 resolved.
+
 ## 2026-11-26 · v0.1.4 · Link: QA run 3 documentation fixes
 
 <!-- {"id": "link-log-8", "date": "2026-11-26", "version": "0.1.4", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": ["External"], "decisions": [], "open": ["QA pending"]} -->

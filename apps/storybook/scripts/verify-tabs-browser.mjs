@@ -270,6 +270,21 @@ for (const variant of ['line', 'pill', 'segmented']) {
 }
 check('below 1280 px the touch extender takes presses: just above and below every tab, to 44 px, the hit target is the tab (Line, Pill, Segmented, md and sm)', hitRes.every((h) => h.up === 'ds-tab' && h.down === 'ds-tab'), JSON.stringify(hitRes));
 check('a row never scrolls vertically: no vertical overflow and a wheel over it does not move it', hitRes.every((h) => h.vscroll <= 0 && h.scrollTop === 0), JSON.stringify(hitRes.map((h) => [h.variant, h.size, h.vscroll, h.scrollTop])));
+// the extender must not change the box: the host is as tall as the tabs and the Line underline sits on its baseline (tabs-qa-37, -40)
+const boxGeo = [];
+for (const width of [834, 390]) {
+  for (const variant of ['line', 'pill', 'segmented']) {
+    for (const size of ['md', 'sm']) {
+      await fixture(`<ds-tabs id="t" variant="${variant}" size="${size}" value="settings">${MANY.map((t) => `<ds-tab value="${t.toLowerCase().replace(' ', '-')}">${t}</ds-tab>`).join('')}</ds-tabs>`, 'light', width, width - 48);
+      boxGeo.push({ width, variant, size, ...(await page.evaluate(() => {
+        const el = document.getElementById('t'); const l = el.shadowRoot.querySelector('.list'); const t = el.querySelector('ds-tab').getBoundingClientRect(); const i = el.shadowRoot.querySelector('.indicator').getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(l).paddingTop) + parseFloat(getComputedStyle(l).paddingBottom);
+        return { host: Math.round(el.getBoundingClientRect().height * 10) / 10, tabsPlusPad: Math.round((t.height + pad) * 10) / 10, listBottomMinusIndBottom: Math.round((l.getBoundingClientRect().bottom - i.bottom) * 10) / 10, isLine: el.getAttribute('variant') === 'line' };
+      })) });
+    }
+  }
+}
+check('the extender does not change the box: the host is as tall as its tabs at 834 and 390 px, and the Line underline is on the list baseline', boxGeo.every((g) => Math.abs(g.host - g.tabsPlusPad) <= 0.6 && (!g.isLine || Math.abs(g.listBottomMinusIndBottom) <= 0.6)), JSON.stringify(boxGeo.filter((g) => Math.abs(g.host - g.tabsPlusPad) > 0.6 || (g.isLine && Math.abs(g.listBottomMinusIndBottom) > 0.6))));
 await fixture(manyTabs('segmented'), 'light', 320, 320);
 await page.evaluate(() => { document.body.style.margin = '0'; const f = document.getElementById('fx'); f.style.padding = '0'; f.style.width = '100%'; });
 await page.waitForTimeout(150);
