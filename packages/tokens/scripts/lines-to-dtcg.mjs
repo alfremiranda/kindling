@@ -92,7 +92,10 @@ function value(kind, path, raw, ext) {
 for (const file of inputs) {
   const text = readFileSync(file, 'utf8');
   let col = null, modes = [], root = null, count = 0;
-  const flush = () => { if (col) { const outPath = join(outDir, col.toLowerCase() + '.json'); checkNoteConflicts(outPath, col, root); writeFileSync(outPath, JSON.stringify(root, null, 2) + '\n'); console.log(`${col}: ${count} tokens → ${outPath}`); } };
+  // A Figma variable that is also the prefix of another (card/border and card/border/hover) cannot be both in DTCG: a token has no children. The child
+  // becomes a sibling named with a hyphen (card.border-hover), which compiles to the same CSS name, --<prefix>-card-border-hover.
+  const hoist = (node) => { for (const [k, v] of Object.entries(node)) { if (k.startsWith('$') || typeof v !== 'object') continue; if ('$value' in v) { for (const c of Object.keys(v)) { if (c.startsWith('$')) continue; node[k + '-' + c] = v[c]; delete v[c]; } } else hoist(v); } };
+  const flush = () => { if (col) { hoist(root); const outPath = join(outDir, col.toLowerCase() + '.json'); checkNoteConflicts(outPath, col, root); writeFileSync(outPath, JSON.stringify(root, null, 2) + '\n'); console.log(`${col}: ${count} tokens → ${outPath}`); } };
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     if (line.startsWith('#')) { flush(); const [name, m] = line.slice(1).split('|'); col = name; modes = m.split(','); root = { $schema: 'https://tr.designtokens.org/format/', $extensions: { kindling: { collection: col, modes } } }; count = 0; continue; }
@@ -104,7 +107,8 @@ for (const file of inputs) {
     if (desc) token.$description = desc;
     if (modes.length > 1) ext.modes = perMode;
     if (Object.keys(ext).length) token.$extensions = { kindling: ext };
-    node[segs[segs.length - 1]] = token; count++;
+    const last = segs[segs.length - 1]; if (node[last] && !('$value' in node[last])) Object.assign(token, node[last]); // a group that came first: its children are kept
+    node[last] = token; count++;
   }
   flush();
 }

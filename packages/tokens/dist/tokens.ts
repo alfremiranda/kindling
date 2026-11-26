@@ -1990,6 +1990,10 @@ export const tokens = {
         "css": "--ds-card-media-background",
         "value": "#e2e5e8"
       }
+    },
+    "borderHover": {
+      "css": "--ds-card-border-hover",
+      "value": "#575b61"
     }
   },
   "dialog": {
@@ -2228,11 +2232,11 @@ export const tokens = {
     "foreground": {
       "default": {
         "css": "--ds-link-foreground-default",
-        "value": "#2171cc"
+        "value": "#115aa9"
       },
       "hover": {
         "css": "--ds-link-foreground-hover",
-        "value": "#115aa9"
+        "value": "#0a4483"
       }
     }
   },

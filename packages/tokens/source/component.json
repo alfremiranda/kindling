@@ -1248,6 +1248,11 @@
         "$value": "{color.background.muted}",
         "$description": "Placeholder fill behind media while it loads or when there is none."
       }
+    },
+    "border-hover": {
+      "$type": "color",
+      "$value": "{color.border.strong}",
+      "$description": "Clickable (stretched-link) Outlined card on hover. Elevated steps up to elevation/3 instead."
     }
   },
   "dialog": {
@@ -1500,11 +1505,11 @@
     "foreground": {
       "default": {
         "$type": "color",
-        "$value": "{color.action.primary.default}"
+        "$value": "{color.action.primary.hover}"
       },
       "hover": {
         "$type": "color",
-        "$value": "{color.action.primary.hover}"
+        "$value": "{color.action.primary.active}"
       }
     }
   }

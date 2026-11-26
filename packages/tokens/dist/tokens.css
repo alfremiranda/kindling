@@ -551,6 +551,7 @@
   --ds-card-title-foreground: #2e3134;
   --ds-card-description-foreground: #575b61;
   --ds-card-media-background: #e2e5e8;
+  --ds-card-border-hover: #575b61;
   --ds-dialog-background: #f9fafb;
   --ds-dialog-border: #e2e5e8;
   --ds-dialog-title-foreground: #2e3134;
@@ -599,8 +600,8 @@
   --ds-avatar-group-overlap-md: 8;
   --ds-avatar-group-overlap-lg: 10;
   --ds-avatar-group-ring: #f9fafb;
-  --ds-link-foreground-default: #2171cc;
-  --ds-link-foreground-hover: #115aa9;
+  --ds-link-foreground-default: #115aa9;
+  --ds-link-foreground-hover: #0a4483;
   /* layout — mobile (base); tablet and desktop add with @media (min-width) below */
   --ds-spacing-stack-xs: 8;
   --ds-spacing-stack-sm: 12;
@@ -983,6 +984,7 @@
   --ds-card-title-foreground: #f0f2f3;
   --ds-card-description-foreground: #c9ccd1;
   --ds-card-media-background: #42454a;
+  --ds-card-border-hover: #c9ccd1;
   --ds-dialog-background: #2e3134;
   --ds-dialog-border: #42454a;
   --ds-dialog-title-foreground: #f0f2f3;
@@ -1017,8 +1019,8 @@
   --ds-avatar-status-offline: #c9ccd1;
   --ds-avatar-status-ring: #1e1f22;
   --ds-avatar-group-ring: #1e1f22;
-  --ds-link-foreground-default: #7ab4fe;
-  --ds-link-foreground-hover: #b3d4ff;
+  --ds-link-foreground-default: #b3d4ff;
+  --ds-link-foreground-hover: #d4e6fe;
   color-scheme: dark;
 }
 
@@ -1329,6 +1331,7 @@
   --ds-card-title-foreground: #2e3134;
   --ds-card-description-foreground: #575b61;
   --ds-card-media-background: #e2e5e8;
+  --ds-card-border-hover: #575b61;
   --ds-dialog-background: #f9fafb;
   --ds-dialog-border: #e2e5e8;
   --ds-dialog-title-foreground: #2e3134;
@@ -1363,8 +1366,8 @@
   --ds-avatar-status-offline: #575b61;
   --ds-avatar-status-ring: #f9fafb;
   --ds-avatar-group-ring: #f9fafb;
-  --ds-link-foreground-default: #2171cc;
-  --ds-link-foreground-hover: #115aa9;
+  --ds-link-foreground-default: #115aa9;
+  --ds-link-foreground-hover: #0a4483;
   color-scheme: light;
 }
 
