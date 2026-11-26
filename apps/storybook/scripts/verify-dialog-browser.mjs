@@ -237,6 +237,19 @@ await page.waitForTimeout(200);
 const moved = await page.evaluate(() => { const t = document.querySelector('ds-toast'); return { connected: !!t, inPage: !!t && t.closest('ds-toaster')?.parentElement === document.body, hasToast: document.querySelectorAll('ds-toast').length }; });
 check('when the dialog closes its live toast moves to the page toaster', moved.connected && moved.inPage && moved.hasToast === 1, JSON.stringify(moved));
 
+// ---- 7b. toasts in a dialog: bottom-end from 600 px wide, the top of the viewport below it (ruled 2026-11-10) ---------------------------------------------------------------
+for (const [width, top] of [[900, false], [420, true]]) {
+  await page.setViewportSize({ width, height: 700 });
+  await open(`${PREFIX}with-toast`);
+  await openNth(0);
+  await page.getByText('Copy link').click();
+  await page.waitForFunction(() => !!document.querySelector('ds-dialog')?.shadowRoot?.querySelector('ds-toaster ds-toast'));
+  await page.waitForTimeout(300);
+  const placed = await page.evaluate(() => { const t = document.querySelector('ds-dialog').shadowRoot.querySelector('ds-toaster ds-toast').getBoundingClientRect(); return { top: Math.round(t.top), bottom: Math.round(innerHeight - t.bottom) }; });
+  check(`at ${width} px wide the dialog's toast sits ${top ? 'at the top' : 'at the bottom'} of the viewport`, top ? placed.top < 40 && placed.bottom > 400 : placed.bottom < 40 && placed.top > 400, JSON.stringify(placed));
+}
+await page.setViewportSize({ width: 1400, height: 900 });
+
 // ---- 8. forced colours and reduced motion -----------------------------------------------------------------------------------------------------
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
 await fixture(DLG(''));

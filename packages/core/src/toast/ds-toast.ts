@@ -227,9 +227,9 @@ export class DsToast extends LitElement {
       }
     }
 
-    /* Narrow (the card is under 360 px wide, e.g. a 320 px viewport): the action moves under the text, start-aligned with it, and the
-       close button stays top-right. The width is the toast/width token (360); CSS cannot read a custom property in a container query. */
-    @container (width < 360px) {
+    /* Narrow (the card is under 320 px wide: a 320 px viewport gives it 288): the action moves under the text, start-aligned with it, and the
+       close button stays top-right. The threshold is 320, not the 360 of toast/width (ruled 2026-11-10); CSS cannot read a custom property in a container query. */
+    @container (width < 320px) {
       .root {
         flex-wrap: wrap;
         align-items: flex-start;

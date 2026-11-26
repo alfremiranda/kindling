@@ -102,7 +102,7 @@ const mouseRing = await page.evaluate(() => getComputedStyle(document.getElement
 check('a mouse press draws no focus ring', mouseRing === 'none', mouseRing);
 
 // ---- 4. the accessibility tree ------------------------------------------------------------------------------------------------------------------------
-await fixture(`<ds-link href="#a">Billing settings</ds-link> <ds-link href="https://example.com" external>The changelog</ds-link> <ds-link>No href here</ds-link> <ds-link href="#t" external external-label="(abre em novo separador)">Novidades</ds-link>`);
+await fixture(`<ds-link href="#a">Billing settings</ds-link> <ds-link href="https://example.com" external>The changelog</ds-link> <ds-link>No href here</ds-link> <ds-link href="#t" external external-label="abre em novo separador">Novidades</ds-link>`);
 const tree = await readTree(cdp);
 const links = tree.filter((n) => !n.ignored && n.role === 'link');
 const names = links.map((n) => n.name);

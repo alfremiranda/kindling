@@ -81,7 +81,7 @@ describe('dialog-bld-1', () => {
     expect(css).not.toMatch(/\brgba?\(|\bhsla?\(/i);
     expect(css).not.toContain('--ds-color-primitive');
     expect(css).not.toContain('--ds-primitive');
-    expect(css.replace(/\*\s*1px/g, '')).not.toMatch(/\d+(\.\d+)?px/);
+    expect(css.replace(/\*\s*1px/g, '').replace(/\(max-width:\s*599\.98px\)/g, '')).not.toMatch(/\d+(\.\d+)?px/);
   });
 });
 
@@ -626,5 +626,14 @@ describe('dialog-qa fixes (run 2)', () => {
     await open(el);
     native(el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, composed: true, cancelable: true }));
     expect(el.open).toBe(true);
+  });
+});
+
+describe('dialog-cmp-4 (toast placement)', () => {
+  it('below 600 px the dialog\'s toaster moves to the top of the viewport; from 600 px it is bottom-end as on the page', () => {
+    const narrow = css.slice(css.indexOf('@media (max-width: 599.98px)'));
+    expect(narrow).toContain('.toaster');
+    expect(narrow).toContain('inset-block-start: var(--_gutter)');
+    expect(narrow).toContain('inset-block-end: auto');
   });
 });

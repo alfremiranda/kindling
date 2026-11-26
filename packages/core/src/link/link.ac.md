@@ -2,7 +2,7 @@
 component: link
 spec: link.spec.json
 specVersion: 0.2.0
-generated: "2026-11-09"
+generated: "2026-11-26"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 16, testable: 15, manual: 1 }
 criteria:
@@ -10,7 +10,7 @@ criteria:
   - { id: link-bld-2, section: building, title: "the text style", given: "an inline link in a paragraph, and standalone links at md and sm", when: "they are rendered", then: "the inline link inherits the surrounding font; standalone md uses `typography/label/md` and sm `typography/label/sm`", source: "typography", testable: true, stories: ["Standalone", "Inline"] }
   - { id: link-bld-3, section: building, title: "the underline", given: "inline and standalone links, at rest and hovered", when: "they are rendered", then: "an inline link is underlined at rest (`size/border/default` thick, 3 px below the text) and thicker on hover (`size/border/strong`), so colour alone never marks it; a standalone link has no underline at rest and gets one on hover and on keyboard focus", source: "a11y.inText · flags[raw-decoration]", testable: true, stories: ["Inline", "Standalone"], wcag: ["1.4.1"] }
   - { id: link-bld-4, section: building, title: "defaults, and no href", given: "no props given, then no href", when: "the link is rendered", then: "`variant` is `inline`, `size` is `md`; with an `href` it is a real `<a>` in the shadow root; with none it renders its text as plain text and is not a link", source: "props", testable: true, stories: ["Playground"] }
-  - { id: link-bld-5, section: building, title: "an external link", given: "`external`", when: "it is rendered", then: "it opens in a new tab with `rel=\"noopener\"`, shows the external-link icon at `size/icon/sm` (not underlined), and adds the hidden words `(opens in a new tab)` to its name (translatable with `external-label`)", source: "props[external]", testable: true, stories: ["External"], wcag: ["3.2.5"] }
+  - { id: link-bld-5, section: building, title: "an external link", given: "`external`", when: "it is rendered", then: "it opens in a new tab with `rel=\"noopener\"`, shows the external-link icon at `size/icon/sm` (not underlined), and adds the hidden words `(opens in a new tab)` to its name (the words are `external-label`, default `opens in a new tab`, drawn in brackets)", source: "props[external]", testable: true, stories: ["External"], wcag: ["3.2.5"] }
   - { id: link-bld-6, section: building, title: "an icon of your own", given: "a `ds-icon` in the `icon` slot", when: "it is rendered", then: "the icon shows after the text at `size/icon/sm`, `spacing/inline/xs` from it, aria-hidden and not underlined; with no icon the slot takes no room", source: "slots[icon]", testable: true, stories: ["With Icon"] }
   - { id: link-int-1, section: interaction, title: "it follows the link", given: "a link is clicked, or focused and Enter is pressed", when: "it is activated", then: "the browser follows the href (the native anchor does it); Space does not follow it", source: "a11y.keyboard", testable: true, stories: ["Playground"], wcag: ["2.1.1"] }
   - { id: link-int-2, section: interaction, title: "download", given: "`download` with a file name and with an empty value", when: "the link is rendered", then: "the native anchor has `download` with that name, or an empty one, and none when `download` is not set", source: "props[download]", testable: true, stories: ["Playground"] }
@@ -60,7 +60,7 @@ Then `variant` is `inline`, `size` is `md`; with an `href` it is a real `<a>` in
 ### link-bld-5 — an external link
 Given `external`
 When it is rendered
-Then it opens in a new tab with `rel="noopener"`, shows the external-link icon at `size/icon/sm` (not underlined), and adds the hidden words `(opens in a new tab)` to its name (translatable with `external-label`)
+Then it opens in a new tab with `rel="noopener"`, shows the external-link icon at `size/icon/sm` (not underlined), and adds the hidden words `(opens in a new tab)` to its name (the words are `external-label`, default `opens in a new tab`, drawn in brackets)
 - source: props[external]
 - testable: true
 - stories: [External]

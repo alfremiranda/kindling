@@ -125,6 +125,8 @@ await page.evaluate(() => document.getElementById('before').focus());
 await page.keyboard.press('Tab');
 const stop1 = await active();
 await page.keyboard.press('ArrowRight');
+const onDisabled = [await active(), await selectedValue()];
+await page.keyboard.press('ArrowRight');
 const afterRight = [await active(), await selectedValue()];
 await page.keyboard.press('ArrowRight');
 await page.keyboard.press('ArrowRight');
@@ -136,8 +138,8 @@ const home = await selectedValue();
 await page.keyboard.press('End');
 const end = await selectedValue();
 const changes = await page.evaluate(() => window.__changes);
-check('Tab lands on the selected tab; arrows move to the next enabled tab (the disabled one is skipped), wrap and select', stop1 === 'tab:overview' && afterRight.join() === 'tab:settings,settings' && wrapped.join() === 'tab:overview,overview' && backWrap.join() === 'tab:members,members', JSON.stringify({ stop1, afterRight, wrapped, backWrap }));
-check('Home and End go to the first and last enabled tab; ds-change fired once per user selection', home === 'overview' && end === 'members' && changes.join() === 'settings,members,overview,members,overview,members' , JSON.stringify({ home, end, changes }));
+check('Tab lands on the selected tab; the arrows land on a disabled tab without selecting it (R8), then go on, wrap and select', stop1 === 'tab:overview' && onDisabled.join() === 'tab:activity,overview' && afterRight.join() === 'tab:settings,settings' && wrapped.join() === 'tab:overview,overview' && backWrap.join() === 'tab:members,members', JSON.stringify({ stop1, onDisabled, afterRight, wrapped, backWrap }));
+check('Home and End go to the first and last enabled tab; ds-change fired once per user selection, never for the disabled tab', home === 'overview' && end === 'members' && changes.join() === 'settings,members,overview,members,overview,members', JSON.stringify({ home, end, changes }));
 await page.keyboard.press('Tab');
 const intoPanel = await active();
 await page.keyboard.press('Shift+Tab');
@@ -208,13 +210,13 @@ check('the selected state is at least 3:1 against what is next to it in light an
 // ---- 8. overflow ------------------------------------------------------------------------------------------------------------------------------------------
 const MANY = ['Overview', 'Activity', 'Settings', 'Members', 'Billing', 'Integrations', 'Audit log', 'Security'];
 const manyTabs = (variant, value = '') => `<ds-tabs id="${variant}" variant="${variant}" value="${value}">${MANY.map((t) => `<ds-tab value="${t.toLowerCase().replace(' ', '-')}">${t}</ds-tab>`).join('')}</ds-tabs>`;
-await fixture(manyTabs('line', 'security') + '<div style="height:16px"></div>' + manyTabs('pill') + '<div style="height:16px"></div>' + manyTabs('segmented').replace(/<ds-tab value="(members|billing|integrations|audit-log|security)">[^<]*<\/ds-tab>/g, '').replace('variant="segmented"', 'variant="segmented" size="sm"'), 'light', 1400, 320);
+await fixture(manyTabs('line', 'security') + '<div style="height:16px"></div>' + manyTabs('pill') + '<div style="height:16px"></div>' + manyTabs('segmented'), 'light', 1400, 320);
 const over = await page.evaluate(() => {
   const g = (id) => { const el = document.getElementById(id); const list = el.shadowRoot.querySelector('.list'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { scrolls: list.scrollWidth > list.clientWidth, scrollLeft: Math.round(list.scrollLeft), selectedInView: sel.left >= lr.left - 1 && sel.right <= lr.right + 1, overflowX: getComputedStyle(list).overflowX, scrollbar: getComputedStyle(list).scrollbarWidth }; };
   return { line: g('line'), pill: g('pill'), segmented: g('segmented'), page: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 });
 check('Line scrolls sideways with no scrollbar, and the selected (last) tab is scrolled into view', over.line.scrolls && over.line.scrollLeft > 0 && over.line.selectedInView && over.line.scrollbar === 'none', JSON.stringify(over.line));
-check('Pill scrolls too; Segmented never scrolls; the page does not scroll sideways', over.pill.scrolls && !over.segmented.scrolls && over.segmented.overflowX === 'visible' && over.page <= 0, JSON.stringify(over));
+check('Pill scrolls too, and Segmented scrolls inside its own track; the page does not scroll sideways (ruled 2026-11-10)', over.pill.scrolls && over.segmented.overflowX === 'auto' && over.page <= 0, JSON.stringify(over));
 await page.evaluate(() => document.getElementById('before').focus());
 await page.keyboard.press('Tab');
 await page.keyboard.press('End');
@@ -242,6 +244,13 @@ await page.click('ds-tab[value=members]');
 await page.waitForTimeout(500);
 const inView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.list'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { value: el.value, left: Math.round(sel.left - lr.left), right: Math.round(lr.right - sel.right) }; });
 check('a tab selected by a click in a scrolling list ends fully in view (tabs-qa-5)', inView.left >= -1 && inView.right >= -1, JSON.stringify(inView));
+
+// ---- 8c. a 44 px touch target below 1280, none on desktop (ruled 2026-11-10) --------------------------------------------------------------------------------------------------
+await fixture(TABS(''), 'light', 900);
+const touchTablet = await page.evaluate(() => { const t = document.querySelector('ds-tab'); const b = getComputedStyle(t, '::before'); return { content: b.content, h: Math.round(parseFloat(b.height)), tab: Math.round(t.getBoundingClientRect().height) }; });
+await fixture(TABS(''), 'light', 1400);
+const touchDesktop = await page.evaluate(() => getComputedStyle(document.querySelector('ds-tab'), '::before').content);
+check('a tab has a 44 px transparent touch extender below 1280 px wide and none on desktop', touchTablet.content !== 'none' && touchTablet.h === 44 && touchDesktop === 'none', JSON.stringify({ touchTablet, touchDesktop }));
 
 // ---- 9. forced colours ------------------------------------------------------------------------------------------------------------------------------------
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });

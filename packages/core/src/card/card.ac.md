@@ -2,9 +2,9 @@
 component: card
 spec: card.spec.json
 specVersion: 0.2.0
-generated: "2026-11-09"
+generated: "2026-11-26"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 16, testable: 15, manual: 1 }
+counts: { total: 17, testable: 16, manual: 1 }
 criteria:
   - { id: card-bld-1, section: building, title: "the surface is drawn from component tokens", given: "a card in each variant, in light and dark", when: "it is rendered", then: "the background is `card/background`; outlined has a 1px `card/border` and no shadow; elevated has the `elevation/2` shadow and no border; the media box is `card/media/background`; the title is `card/title/foreground` and the description `card/description/foreground`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: card-bld-2, section: building, title: "the dimensions come from tokens", given: "a card with media, a title, a description, a body and a footer", when: "it is rendered", then: "the corners are `radius/surface`, the content is padded `spacing/inset/md` on every side while the media runs edge to edge, the rows of the content are `spacing/stack/sm` apart, the title and description are `spacing/inline/xs` apart and the footer buttons are `spacing/inline/sm` apart", source: "tokens · 05 F3", testable: true, stories: ["Playground"] }
@@ -15,6 +15,7 @@ criteria:
   - { id: card-int-1, section: interaction, title: "the card is not a tab stop", given: "a card with a link in its title and two buttons in its footer", when: "Tab is pressed from before the card", then: "the card itself takes no focus; Tab visits the link, then the buttons, in document order", source: "a11y.keyboard · a11y.focus", testable: true, stories: ["Clickable"], wcag: ["2.1.1", "2.4.3"] }
   - { id: card-int-2, section: interaction, title: "a clickable card uses one stretched link", given: "one `a` inside the title whose `::after` covers the card", when: "the card is pressed anywhere outside the footer buttons", then: "the link is followed, including from the empty part of the footer row; the footer buttons sit above it and stay clickable; the card is never wrapped in a link or a button and renders neither itself", source: "behavior[1] · behavior[2]", testable: true, stories: ["Clickable"], wcag: ["2.5.8"] }
   - { id: card-int-3, section: interaction, title: "the focus ring is around the card", given: "a card with a stretched link and a footer button", when: "the link, and then a footer button, take focus by keyboard", then: "a double ring is drawn around the whole card while the link has keyboard focus; a footer button draws its own ring and the card draws none", source: "behavior[1] · a11y.focus", testable: true, stories: ["Clickable"], wcag: ["2.4.7", "1.4.11"] }
+  - { id: card-int-4, section: interaction, title: "a clickable card answers the pointer", given: "a card with a stretched link in its title, Outlined and Elevated", when: "the pointer is over the card", then: "the Outlined border steps to `card/border/hover` and the Elevated shadow up to `elevation/3`, only where there is hover; there is no pressed state; a card with no stretched link does not react", source: "behavior[0] · ruled 2026-11-10", testable: true, stories: ["Clickable"] }
   - { id: card-a11y-1, section: accessibility, title: "article named by the title, no role in a list", given: "a card standing alone, and a card inside a list item", when: "the accessibility tree is read", then: "the standing card is an `article` named by its title heading; the card inside a list item has no role of its own and does not name itself", source: "a11y.role · a11y.accessibleName", testable: true, stories: ["Playground", "In A List"], wcag: ["1.3.1", "4.1.2"] }
   - { id: card-a11y-2, section: accessibility, title: "a name the page gives wins", given: "a card with its own `aria-label` or `aria-labelledby`", when: "it is rendered", then: "the card keeps the name the page gave it and does not replace it with the title", source: "a11y.accessibleName", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
   - { id: card-a11y-3, section: accessibility, title: "no automated violations", given: "every story in light and dark", when: "axe runs", then: "there are no violations, including colour contrast of the title and the description against the card surface", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3"] }
@@ -99,6 +100,14 @@ Then a double ring is drawn around the whole card while the link has keyboard fo
 - testable: true
 - stories: [Clickable]
 - wcag: 2.4.7, 1.4.11
+
+### card-int-4 — a clickable card answers the pointer
+Given a card with a stretched link in its title, Outlined and Elevated
+When the pointer is over the card
+Then the Outlined border steps to `card/border/hover` and the Elevated shadow up to `elevation/3`, only where there is hover; there is no pressed state; a card with no stretched link does not react
+- source: behavior[0] · ruled 2026-11-10
+- testable: true
+- stories: [Clickable]
 
 ### card-a11y-1 — article named by the title, no role in a list
 Given a card standing alone, and a card inside a list item

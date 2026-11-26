@@ -70,11 +70,26 @@ export class DsCard extends LitElement {
       border: var(--_bw) solid var(--ds-card-border);
       border-radius: var(--_rad);
       background: var(--ds-card-background);
+      transition-property: border-color, box-shadow;
+      transition-duration: var(--ds-duration-fast, 120ms);
+      transition-timing-function: var(--ds-easing-standard, ease);
     }
     :host([variant='elevated']) .root {
       border-color: transparent;
       border-width: 0;
       box-shadow: var(--ds-elevation-2);
+    }
+
+    /* A clickable card (a stretched link in the title) answers the pointer: the Outlined border steps to card/border/hover and the Elevated shadow
+       up to elevation/3. There is no pressed state (ruled 2026-11-10). Only where a pointer can hover. */
+    @media (hover: hover) {
+      .root.link-hover {
+        border-color: var(--ds-card-border-hover);
+      }
+      :host([variant='elevated']) .root.link-hover {
+        border-color: transparent;
+        box-shadow: var(--ds-elevation-3);
+      }
     }
 
     /* F13a double ring around the card while the stretched link has keyboard focus */
@@ -189,6 +204,7 @@ export class DsCard extends LitElement {
   @state() private hasBody = false;
   @state() private hasFooter = false;
   @state() private linkFocus = false;
+  @state() private linkHover = false;
 
   private internals: ElementInternals | undefined;
   private watcher: MutationObserver | undefined;
@@ -241,6 +257,8 @@ export class DsCard extends LitElement {
     this.syncSlots();
     this.addEventListener('focusin', this.onFocusChange);
     this.addEventListener('focusout', this.onFocusChange);
+    this.addEventListener('pointerenter', this.onPointerEnter);
+    this.addEventListener('pointerleave', this.onPointerLeave);
     // slotchange does not fire when the text of a slotted element is cleared or filled (a framework updating a string): watch for it (card-qa-4)
     if (typeof MutationObserver !== 'undefined') {
       this.watcher = new MutationObserver(this.syncSlots);
@@ -252,6 +270,8 @@ export class DsCard extends LitElement {
     super.disconnectedCallback();
     this.removeEventListener('focusin', this.onFocusChange);
     this.removeEventListener('focusout', this.onFocusChange);
+    this.removeEventListener('pointerenter', this.onPointerEnter);
+    this.removeEventListener('pointerleave', this.onPointerLeave);
     this.watcher?.disconnect();
     this.watcher = undefined;
   }
@@ -264,8 +284,17 @@ export class DsCard extends LitElement {
     this.linkFocus = !!active && active.localName === 'a' && !!title && title.parentElement === this;
   };
 
+  /** A card answers the pointer only when it is clickable (its own title holds the stretched link) and the pointer is a mouse or a pen. */
+  private onPointerEnter = (e: PointerEvent): void => {
+    this.linkHover = e.pointerType !== 'touch' && !!this.querySelector(':scope > [slot="title"] a');
+  };
+  private onPointerLeave = (): void => {
+    this.linkHover = false;
+  };
+
   protected override render(): TemplateResult {
-    return html`<div class=${this.linkFocus ? 'root link-focus' : 'root'} part="root">
+    const cls = ['root', this.linkFocus ? 'link-focus' : '', this.linkHover ? 'link-hover' : ''].filter(Boolean).join(' ');
+    return html`<div class=${cls} part="root">
       <div class="media" part="media" ?hidden=${!this.hasMedia}><slot name="media" @slotchange=${this.syncSlots}></slot></div>
       <div class="content">
         <div class="header" part="header" ?hidden=${!this.hasTitle && !this.hasDescription}>

@@ -17,11 +17,13 @@ const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea
 
 /**
  * `<ds-tabs>` — a set of tabs that show one panel at a time, in three looks: Line (an underline that slides), Pill and Segmented. Put
- * `<ds-tab value>` and `<ds-tab-panel value>` elements inside it, tabs first. It follows the WAI-ARIA tabs pattern: a tablist with a
+ * `<ds-tab value>` and `<ds-tab-panel value>` elements inside it, tabs first. A disabled tab (`aria-disabled`) stays focusable (R8): the arrow keys land on it
+ * but never select it. It follows the WAI-ARIA tabs pattern: a tablist with a
  * roving tabindex (the selected tab is the one tab stop; Tab goes on to the selected panel), Left and Right Arrow (mirrored in
  * right-to-left) move through the enabled tabs and wrap, Home and End go to the first and last, and with `activation="automatic"` (the
  * default) a tab is selected as soon as it has focus; with `manual` Enter or Space selects it.
- * Line and Pill scroll sideways when they do not fit, with the selected tab scrolled into view; Segmented never scrolls.
+ * All three looks scroll sideways inside their own row when the tabs do not fit, with the selected tab kept fully in view; the page never scrolls
+ * sideways. Segmented is best for two to four short options.
  * Generated from tabs.spec.json (0.2.0) · Figma 387:7586.
  *
  * @element ds-tabs
@@ -35,7 +37,7 @@ const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea
  *
  * @slot - `<ds-tab>` elements (they put themselves in the tablist) and `<ds-tab-panel>` elements.
  *
- * @fires {CustomEvent<{value: string}>} ds-change - The selected tab changed by user action; not when `value` is set from code.
+ * @fires {CustomEvent<{value: string}>} ds-change - The person is selecting a tab (cancellable: cancel it and nothing changes); not when `value` is set from code.
  *
  * @csspart list - The tablist.
  * @csspart indicator - The sliding underline (Line only).
@@ -85,7 +87,7 @@ export class DsTabs extends LitElement {
     /* Segmented: a track with the segments inset in it; it never scrolls */
     :host([variant='segmented']) .list {
       display: inline-flex;
-      overflow: visible;
+      /* it scrolls inside its own track like the other two (ruled 2026-11-10); best for 2 to 4 short options */
       padding: var(--_gap);
       border-radius: var(--_rad);
       background: var(--ds-tabs-segmented-track);
@@ -325,14 +327,20 @@ export class DsTabs extends LitElement {
     else if (right > list.scrollLeft + list.clientWidth) list.scrollTo({ left: right - list.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
   }
 
-  /** Selects a tab. `ds-change` fires only for a change the user made. */
+  /**
+   * Selects a tab. For a change the user made `ds-change` fires first and is cancellable: if a listener cancels it nothing changes (a framework that
+   * owns `value`, as the React wrapper does, cancels it and sets `value` itself). It does not fire when `value` is set from code.
+   */
   private select(tab: DsTab, byUser: boolean): void {
     if (tab.disabled) return;
     const changed = this.value !== tab.value;
+    if (byUser && changed) {
+      const proceed = this.dispatchEvent(new CustomEvent('ds-change', { detail: { value: tab.value }, bubbles: true, composed: true, cancelable: true }));
+      if (!proceed) return;
+    }
     this.value = tab.value;
     this.sync();
     this.revealSelected(true);
-    if (byUser && changed) this.dispatchEvent(new CustomEvent('ds-change', { detail: { value: tab.value }, bubbles: true, composed: true }));
   }
 
   /** When focus leaves the tablist the one tab stop goes back to the selected tab, so Tab always returns to it (tabs-qa-8, manual activation). */
@@ -363,17 +371,11 @@ export class DsTabs extends LitElement {
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowLeft': {
-        // the neighbour is found in document order from the tab that has focus, even if that tab is disabled (a mouse can focus one)
+        // the neighbour in document order, a disabled tab included (R8: it stays focusable; it is never selected)
         const forward = (event.key === 'ArrowRight') !== rtl;
         const all = this.tabs;
         const from = all.indexOf(tab);
-        for (let step = 1; step <= all.length; step++) {
-          const candidate = all[(from + (forward ? step : -step) + all.length * step) % all.length]!;
-          if (!candidate.disabled) {
-            target = candidate;
-            break;
-          }
-        }
+        target = all[(from + (forward ? 1 : -1) + all.length) % all.length];
         break;
       }
       case 'Home':
@@ -395,7 +397,7 @@ export class DsTabs extends LitElement {
     // the roving tabindex follows focus, so the tab that has it is the one Tab returns to
     for (const t of this.tabs) t.setAttribute('tabindex', t === target ? '0' : '-1');
     target.focus();
-    if (this.activation === 'automatic') this.select(target, true);
+    if (this.activation === 'automatic' && !target.disabled) this.select(target, true);
     else this.revealTab(target);
   };
 

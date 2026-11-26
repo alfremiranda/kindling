@@ -115,7 +115,7 @@ describe('tabs-bld-1', () => {
       expect(css).not.toMatch(/\brgba?\(|\bhsla?\(/i);
       expect(css).not.toContain('--ds-color-primitive');
       expect(css).not.toContain('--ds-primitive');
-      expect(css.replace(/\*\s*1px/g, '').replace(/\b0px\b/g, '0')).not.toMatch(/\d+(\.\d+)?px/);
+      expect(css.replace(/\*\s*1px/g, '').replace(/\b0px\b/g, '0').replace(/\(min-width:\s*1280px\)/g, '')).not.toMatch(/\d+(\.\d+)?px/);
     }
   });
 });
@@ -222,10 +222,14 @@ describe('tabs-int-1', () => {
 });
 
 describe('tabs-int-2', () => {
-  it('arrows move to the next and previous enabled tab, wrap and skip disabled ones; automatic activation selects', async () => {
+  it('arrows move to the next and previous tab, wrap, and land on a disabled one without selecting it (R8); automatic activation selects an enabled one', async () => {
     const el = await mount({}, { disabled: ['activity'] });
     const seen = changes(el);
     key(tab(el, 'overview'), 'ArrowRight');
+    await settle(el);
+    expect(tab(el, 'activity').getAttribute('tabindex')).toBe('0'); // focus is on the disabled tab
+    expect(selected(el)).toEqual(['overview']); // never selected
+    key(tab(el, 'activity'), 'ArrowRight');
     await settle(el);
     expect(selected(el)).toEqual(['settings']);
     key(tab(el, 'settings'), 'ArrowRight');
@@ -379,13 +383,35 @@ describe('tabs-trn-1', () => {
 });
 
 describe('tabs-rsp-1', () => {
-  it('Line and Pill scroll sideways without a scrollbar; there is no scroll-snap (it pulled programmatic scrolls back, tabs-qa-5); Segmented does not scroll', () => {
+  it('all three looks scroll sideways inside their own row without a scrollbar; there is no scroll-snap (tabs-qa-5, ruled 2026-11-10)', () => {
     const list = tabsRule('.list');
     expect(list).toContain('overflow-x: auto');
     expect(list).toContain('scrollbar-width: none');
     expect(tabsCss).not.toContain('scroll-snap');
     expect(tabCss).not.toContain('scroll-snap');
-    expect(tabsRule(":host([variant='segmented']) .list")).toContain('overflow: visible');
+    const segmented = tabsRule(":host([variant='segmented']) .list");
+    expect(segmented).not.toContain('overflow: visible'); // it scrolls inside its track like the others (tabs-qa-6)
+    expect(segmented).toContain('max-inline-size: 100%');
+  });
+});
+
+describe('tabs-rsp-2 (a 44 px touch target below 1280)', () => {
+  it('the tab has a transparent extender up to size/touch/target on tablet and mobile, removed on desktop', () => {
+    expect(tabCss).toContain('--_touch: calc(var(--ds-size-touch-target, 44) * 1px)');
+    expect(tabRule(':host::before')).toContain('inset-block: calc((var(--_h) - var(--_touch)) / 2)');
+    expect(tabCss).toContain('@media (min-width: 1280px)');
+  });
+  it('ds-change is cancellable: a cancelled change selects nothing, and value from code needs no permission', async () => {
+    const el = await mount();
+    const seen = changes(el);
+    el.addEventListener('ds-change', (e) => e.preventDefault());
+    tab(el, 'activity').click();
+    await settle(el);
+    expect(selected(el)).toEqual(['overview']);
+    expect(seen).toEqual(['activity']);
+    el.value = 'members';
+    await settle(el);
+    expect(selected(el)).toEqual(['members']);
   });
 });
 

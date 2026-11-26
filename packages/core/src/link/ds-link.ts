@@ -21,7 +21,7 @@ export type DsLinkSize = 'md' | 'sm';
  * @attr {'inline'|'standalone'} variant - Default `inline`.
  * @attr {'md'|'sm'} size - Standalone only; an inline link inherits the surrounding font. Default `md`.
  * @attr {boolean} external - Opens in a new tab, shows the external-link icon and adds the hidden words to the name.
- * @attr {string} external-label - The hidden words an external link adds to its name, for the page's language. Default `(opens in a new tab)`.
+ * @attr {string} external-label - The hidden words an external link adds to its name, for the page's language. Default `opens in a new tab`, drawn in brackets.
  * @attr {string} download - Passed to the native `download`: the file name, or empty for the default.
  *
  * @slot - The text: it must make sense out of context ("billing settings", not "click here").
@@ -195,7 +195,7 @@ export class DsLink extends LitElement {
 
   /** The hidden words an external link adds to its name, for the page's language (code-only). */
   @property({ attribute: 'external-label' })
-  externalLabel = '(opens in a new tab)';
+  externalLabel = 'opens in a new tab';
 
   /** Passed to `<a download>` (props[download]). An empty attribute downloads under the file's own name. */
   @property()
@@ -218,7 +218,7 @@ export class DsLink extends LitElement {
       ><span class="label"><slot></slot></span
       >${external
         ? html`<span class="joiner" aria-hidden="true">&#8288;</span><span class="icon has-icon" part="icon" aria-hidden="true"><ds-icon name="external-link" size="sm"></ds-icon></span
-            ><span class="visually-hidden"> ${this.externalLabel?.trim() || '(opens in a new tab)'}</span>`
+            ><span class="visually-hidden"> (${this.externalLabel?.trim() || 'opens in a new tab'})</span>`
         : html`<span class="icon" part="icon" aria-hidden="true"><slot name="icon" @slotchange=${this.syncIcon}></slot></span>`}</a
     >`;
   }

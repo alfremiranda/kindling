@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.1.3 · Avatar: Cowork rulings of 2026-11-10 (initials scale with the box, direct children)
+
+<!-- {"id": "avatar-log-6", "date": "2026-11-26", "version": "0.1.3", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Sizes", "Group", "Playground"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Initials scale with the box (ruled 2026-11-10) (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Group takes direct children only, documented (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Avatar role listitem inside a group accepted (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Status colour-only in forced colours accepted (Cowork, 2026-11-10)"}], "open": ["QA pending"]} -->
+
+**What changed.** The initials are sized in px (the label tokens times 1 px) so they scale with the box and not with text zoom or the root font size. The group documents direct ds-avatar children only; an avatar wrapped in a link is not part of the group. The listitem role on the avatar itself and colour-only status in forced colours are accepted (a glyph in the dot at lg is logged as an idea).
+
+**Why.** Cowork's rulings of 2026-11-10 (Batches B, C and D).
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
 ## 2026-11-09 · v0.1.2 · Avatar: QA run 2 fixes
 
 <!-- {"id":"avatar-log-5","date":"2026-11-09","version":"0.1.2","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"fail","breaking":false,"figma":"396:8344","stories":["Playground","Types","Sizes"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"avatar-qa-16: an avatar the consumer has hidden is not counted by max or the +N tile; avatar-qa-17: undelivered observer records are handled before the group's observer is disconnected; avatar-qa-18: the +N count reads +N in a right-to-left page"}],"open":["avatar-qa-3 (initials at large text) and -7, -9 to -15 stay open or asked of Cowork"]} -->

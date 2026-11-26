@@ -275,6 +275,15 @@ export class DsDialog extends LitElement {
       padding-inline: var(--_pad);
     }
 
+    /* Toasts in a dialog: from 600 px wide they sit bottom-end as on the page; below it the dialog's toaster moves to the top of the viewport, so a toast
+       never covers the footer's actions (ruled 2026-11-10). CSS cannot read a custom property in a media query. */
+    @media (max-width: 599.98px) {
+      .toaster {
+        inset-block-start: var(--_gutter);
+        inset-block-end: auto;
+      }
+    }
+
     /* Forced colours (High Contrast): fills and shadows are replaced, so a border keeps the dialog's shape. */
     @media (forced-colors: active) {
       dialog {

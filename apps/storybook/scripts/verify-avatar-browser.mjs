@@ -110,6 +110,15 @@ check('an image that loads replaces the initials; one that fails leaves them; no
 const imgGeo = await page.evaluate(() => { const sr = document.getElementById('img').shadowRoot; const img = sr.querySelector('img'); const r = sr.querySelector('.root').getBoundingClientRect(); const i = img.getBoundingClientRect(); return { fills: Math.abs(i.width - r.width) < 1 && Math.abs(i.height - r.height) < 1, lazy: img.loading, decoding: img.decoding, alt: img.alt, fit: getComputedStyle(img).objectFit, radius: getComputedStyle(img).borderTopLeftRadius }; });
 check('the image fills the box, covers, is lazy and async, has an empty alt and takes the round corners', imgGeo.fills && imgGeo.lazy === 'lazy' && imgGeo.decoding === 'async' && imgGeo.alt === '' && imgGeo.fit === 'cover' && parseFloat(imgGeo.radius) >= 20, JSON.stringify(imgGeo));
 
+// ---- 3b. the initials scale with the box, not with text zoom (ruled 2026-11-10) ---------------------------------------------------------------------------------------------
+await fixture(['xs', 'sm', 'md', 'lg'].map((sz) => `<ds-avatar id="z-${sz}" size="${sz}" name="Marta Weber"></ds-avatar>`).join(' '));
+const before = await page.evaluate(() => ['xs', 'sm', 'md', 'lg'].map((sz) => parseFloat(getComputedStyle(document.getElementById(`z-${sz}`).shadowRoot.querySelector('.root')).fontSize)));
+await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+await page.waitForTimeout(100);
+const zoomed = await page.evaluate(() => ['xs', 'sm', 'md', 'lg'].map((sz) => { const sr = document.getElementById(`z-${sz}`).shadowRoot; const i = sr.querySelector('.initials'); const r = sr.querySelector('.root'); return { font: parseFloat(getComputedStyle(r).fontSize), fits: i.scrollWidth <= r.clientWidth, w: Math.round(i.getBoundingClientRect().width), box: Math.round(r.getBoundingClientRect().width) }; }));
+await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+check('at a 200% root font the initials keep their size and fit the box at every size', zoomed.every((z, i) => z.font === before[i] && z.fits && z.w <= z.box), JSON.stringify({ before, zoomed }));
+
 // ---- 4. the accessibility tree ---------------------------------------------------------------------------------------------------------------------
 await fixture(`<ds-avatar name="Alfredo Miranda"></ds-avatar><ds-avatar name="Ana Souza" status="online"></ds-avatar><ds-avatar status="busy"></ds-avatar><ds-avatar></ds-avatar><ds-avatar name="Decorative One" decorative></ds-avatar>`);
 const tree = await readTree(cdp);

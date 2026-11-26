@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.1.3 · Dialog: Cowork rulings of 2026-11-10 (toast at the top under 600 px)
+
+<!-- {"id": "dialog-log-6", "date": "2026-11-26", "version": "0.1.3", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "372:6735", "stories": ["With Toast", "Playground", "Overview"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Dialog toaster at the top of the viewport below 600 px (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Overview as six openers accepted (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "data-ds-close and description=first <p> accepted (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "React Dialog controlled (R6 exception) confirmed (Cowork, 2026-11-10)"}], "open": ["QA pending"]} -->
+
+**What changed.** Below 600 px the dialog's toaster sits at the top of the viewport so a toast never covers the footer actions; from 600 px it stays bottom-end. The six-opener Overview, data-ds-close and the description as the first <p> are accepted, and the React Dialog exception is confirmed in AGENTS.md. Two needsHumanReview items are closed.
+
+**Why.** Cowork's rulings of 2026-11-10 (Batches B, C and D).
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
 ## 2026-11-09 · v0.1.2 · Dialog: QA run 2 fixes
 
 <!-- {"id":"dialog-log-5","date":"2026-11-09","version":"0.1.2","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"372:6735","stories":["Playground"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"dialog-qa-19: the native dialog is tabindex -1, so a dialog that scrolls as a whole is not an extra tab stop; dialog-qa-20: a search field with text uses its own Escape to clear itself; dialog-qa-21: an Escape that ends an IME composition does not close; dialog-qa-6 in React: the controlled wrapper ignores a ds-close that bubbles up from a nested dialog"}],"open":["dialog-qa-3 (the focusable list is closed: a custom delegatesFocus element is skipped), -4, -12, -13, -14, -15, -16, -17, -18 stay open as improvements or design calls"]} -->

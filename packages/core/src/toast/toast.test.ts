@@ -121,7 +121,7 @@ describe('toast-bld-1', () => {
       expect(source).not.toContain('--ds-color-primitive');
       expect(source).not.toContain('--ds-primitive');
       // the 768 and 1280 breakpoints in @media, and the 360 of toast/width in @container, cannot read a token
-      const withoutAllowed = source.replace(/\*\s*1px/g, '').replace(/\(min-width:\s*(768|1280)px\)/g, '').replace(/\(width < 360px\)/g, '');
+      const withoutAllowed = source.replace(/\*\s*1px/g, '').replace(/\(min-width:\s*(768|1280)px\)/g, '').replace(/\(width < 320px\)/g, '');
       expect(withoutAllowed).not.toMatch(/\d+(\.\d+)?px/);
     }
   });
@@ -845,7 +845,7 @@ describe('toast-qa-4 (age is when a toast arrived)', () => {
 
 describe('toast-rsp-2 (narrow: the action under the text)', () => {
   it('under 360 px the card wraps: the action takes its own row, indented past the icon, and the close button stays on the first row', () => {
-    const narrow = css.slice(css.indexOf('@container (width < 360px)'));
+    const narrow = css.slice(css.indexOf('@container (width < 320px)'));
     expect(narrow).toContain('flex-wrap: wrap');
     expect(narrow).toMatch(/\.close\s*\{[^}]*order: 2/);
     expect(narrow).toMatch(/\.action\s*\{[^}]*order: 3/);

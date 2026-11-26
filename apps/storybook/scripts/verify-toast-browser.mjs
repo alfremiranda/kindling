@@ -348,7 +348,7 @@ const long = await page.evaluate(() => {
 check('long content: no sideways scroll, the text stays in its column and wraps, the icon, the action and the close button keep their size', long.over <= 0 && long.msgInside && long.titleLines >= 2 && long.closeW === 24 && long.iconW === 20 && long.actionW >= 50 && long.inside, JSON.stringify(long));
 await page.setViewportSize({ width: 1400, height: 900 });
 
-// ---- 11b. narrow: under 360 px the action moves under the text, start-aligned with it; the close button stays top-right ------------------------------------------
+// ---- 11b. narrow: under 320 px the action moves under the text, start-aligned with it; the close button stays top-right ------------------------------------------
 {
   const geo = () => page.evaluate(() => {
     const sr = document.getElementById('t').shadowRoot; const R = (x) => x.getBoundingClientRect();
@@ -358,10 +358,13 @@ await page.setViewportSize({ width: 1400, height: 900 });
   });
   await fixture(FULL(), 'light', 1400, 288);
   const narrowGeo = await geo();
-  check('a card under 360 px puts the action under the text, start-aligned with it, with the close button top-right', narrowGeo.below && narrowGeo.startAligned && narrowGeo.closeTop < 20 && narrowGeo.closeRight >= 15 && narrowGeo.closeRight <= 17, JSON.stringify(narrowGeo));
+  check('a card under 320 px puts the action under the text, start-aligned with it, with the close button top-right', narrowGeo.below && narrowGeo.startAligned && narrowGeo.closeTop < 20 && narrowGeo.closeRight >= 15 && narrowGeo.closeRight <= 17, JSON.stringify(narrowGeo));
   await fixture(FULL('icon="false"'), 'light', 1400, 288);
   const noIcon = await page.evaluate(() => { const sr = document.getElementById('t').shadowRoot; const R = (x) => x.getBoundingClientRect(); return { actionLeft: Math.round(R(document.getElementById('act')).left), contentLeft: Math.round(R(sr.querySelector('.content')).left), rootLeft: Math.round(R(sr.querySelector('.root')).left) }; });
   check('narrow without an icon, the action starts at the card\'s own text edge', noIcon.actionLeft === noIcon.contentLeft && noIcon.contentLeft - noIcon.rootLeft === 17, JSON.stringify(noIcon));
+  await fixture(FULL(), 'light', 1400, 328);
+  const nearGeo = await geo();
+  check('a 328 px card (a 360 px viewport) keeps the action beside the text: the threshold is 320 (ruled 2026-11-10)', nearGeo.sameRow && nearGeo.rootW === 328, JSON.stringify(nearGeo));
   await fixture(FULL(), 'light', 1400, 360);
   const wideGeo = await geo();
   check('at 360 px the action stays beside the text', wideGeo.sameRow && wideGeo.rootW === 360, JSON.stringify(wideGeo));

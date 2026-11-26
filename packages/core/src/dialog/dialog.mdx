@@ -93,7 +93,7 @@ import { Dialog, Button } from '@ds/react';
 <ds-doc-section id="toasts" heading="Toasts above a dialog">
   While a dialog is open it is the topmost <strong>toast host</strong>: it holds a <code>ds-toaster</code> of its own (a manual popover, in the top layer, so a transformed dialog does not trap it), and
   <code>toast()</code> shows its toasts there, above the dialog, where they can be seen, reached and announced. When the dialog closes its live toasts move, oldest first, to the next host: another open
-  dialog or the page's toaster (one is added to <code>body</code> if there is none). With no dialog open <code>toast()</code> uses the page's toaster, as before.
+  dialog or the page's toaster (one is added to <code>body</code> if there is none). From 600 px wide the dialog's toasts sit bottom-end as on the page; <strong>below 600 px they sit at the top of the viewport</strong>, so a toast never covers the footer's actions. With no dialog open <code>toast()</code> uses the page's toaster, as before.
 </ds-doc-section>
 
 <Story of={DialogStories.WithToast} />

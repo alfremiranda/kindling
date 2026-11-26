@@ -64,12 +64,13 @@ import { Avatar, AvatarGroup } from '@ds/react';
 
 <ds-doc-section id="accessibility" heading="Accessibility">
   The avatar is <code>role="img"</code>, named by <code>name</code> and the status; the initials, the icon and the dot are hidden from assistive technology. When the name is already next to the avatar, set
-  <code>decorative</code>: it then has no role or name. It is never focusable: to make it do something, wrap it in a link or a button. The initials are at least 4.5:1 on the avatar background in light and dark.
+  <code>decorative</code>: it then has no role or name. It is never focusable: to make it do something, wrap it in a link or a button. The initials are at least 4.5:1 on the avatar background in light and dark. <strong>They scale with the box, not with text zoom</strong>: they are decoration (aria-hidden) and the name carries the person, so a larger root font does not clip them. In forced colours all four status dots look alike; the name carries the status.
 </ds-doc-section>
 
 <Story of={AvatarStories.Decorative} />
 
 <ds-doc-section id="group" heading="Avatar group">
+  <strong>Direct children only:</strong> an avatar wrapped in a link or another element is not part of the group (no overlap, no ring, no <em>+N</em>); put the link inside the avatar's own markup or around the whole group.
   <code>ds-avatar-group</code> stacks avatars so each overlaps the one before it, with the first on top, and folds the ones past <code>max</code> (4 by default) into a <em>+N</em> tile. It sets <code>size</code>
   on every avatar and rings each in the page colour. It is a <code>list</code>: each avatar is a list item that keeps its name, and the tile reads <em>N more</em>. In right-to-left the stack overlaps from the right.
 </ds-doc-section>

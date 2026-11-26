@@ -58,6 +58,7 @@ const fixture = async (html, theme = 'light', width = 1400, boxWidth = 360) => {
   await upd();
   await page.waitForTimeout(50);
 };
+const norm = (c) => c?.replace(/^rgba\((\d+), (\d+), (\d+), 1\)$/, 'rgb($1, $2, $3)');
 const SVG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='640' height='480' fill='%23888'/%3E%3C/svg%3E";
 const FULL = (attrs = '', extra = '') => `<ds-card id="c" ${attrs}><img slot="media" src="${SVG}" alt=""><h3 slot="title">Kindling Pro</h3><p slot="description">Every component, the theme engine and Figma sync for your team.</p><p style="margin:0">Body</p><ds-button id="b1" slot="footer" size="sm">Upgrade</ds-button><ds-button id="b2" slot="footer" size="sm" variant="ghost">Compare plans</ds-button>${extra}</ds-card>`;
 
@@ -139,6 +140,32 @@ const afterFooterRow = await page.evaluate(() => location.hash);
 check('a press on the empty part of the footer row, beside a button, follows the stretched link (card-qa-1)', afterFooterRow === '#followed', afterFooterRow);
 check('a press on the media or anywhere on the card follows the stretched link', afterMedia === '#followed' && afterContent === '#followed', JSON.stringify([afterMedia, afterContent]));
 check('a footer button sits above the stretched link: it is clicked, the link is not followed', footerResult.clicks === 1 && footerResult.hash === '', JSON.stringify(footerResult));
+
+// ---- 5b. a clickable card answers the pointer (ruled 2026-11-10): the Outlined border steps up, the Elevated shadow steps up, no pressed state --------------------------
+for (const variant of ['outlined', 'elevated']) {
+  await fixture(CLICKABLE.replace('<ds-card id="c">', `<ds-card id="c" variant="${variant}">`));
+  const rest = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('c').shadowRoot.querySelector('.root')); return { border: c.borderTopColor, shadow: c.boxShadow }; });
+  const b2 = await page.evaluate(() => { const r = document.getElementById('c').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 20 }; });
+  await page.mouse.move(b2.x, b2.y);
+  await page.waitForTimeout(300);
+  const hovered = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('c').shadowRoot.querySelector('.root')); const probe = document.createElement('div'); document.body.appendChild(probe); const toRgb = (v) => { probe.style.color = v; return getComputedStyle(probe).color; }; const t = getComputedStyle(document.documentElement); return { border: c.borderTopColor, shadow: c.boxShadow, hoverToken: toRgb(t.getPropertyValue('--ds-card-border-hover').trim()) }; });
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  const pressed = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('c').shadowRoot.querySelector('.root')); return { border: c.borderTopColor, shadow: c.boxShadow }; });
+  await page.mouse.up();
+  await page.mouse.move(2, 2);
+  if (variant === 'outlined') check('hovering a clickable Outlined card steps its border to card/border/hover (and a press adds nothing)', norm(hovered.border) === norm(hovered.hoverToken) && hovered.border !== rest.border && pressed.border === hovered.border, JSON.stringify({ rest, hovered, pressed }));
+  else check('hovering a clickable Elevated card steps its shadow up (elevation/3) and keeps no border (and a press adds nothing)', hovered.shadow !== rest.shadow && hovered.shadow !== 'none' && pressed.shadow === hovered.shadow, JSON.stringify({ rest, hovered, pressed }));
+}
+await page.evaluate(() => { location.hash = ''; });
+await fixture(`<ds-card id="plain"><h3 slot="title">No link</h3></ds-card>`);
+const plainBox = await page.evaluate(() => { const r = document.getElementById('plain').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 20 }; });
+await page.mouse.move(plainBox.x, plainBox.y);
+await page.waitForTimeout(300);
+const plainHover = await page.evaluate(() => { const probe = document.createElement('div'); document.body.appendChild(probe); probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ds-card-border').trim(); return { border: getComputedStyle(document.getElementById('plain').shadowRoot.querySelector('.root')).borderTopColor, want: getComputedStyle(probe).color }; });
+check('a card with no stretched link does not react to the pointer', norm(plainHover.border) === norm(plainHover.want), JSON.stringify(plainHover));
+await page.mouse.move(2, 2);
+await fixture(CLICKABLE);
 
 // ---- 6. keyboard: the card is not a tab stop; the ring is around the card for the link only ----------------------------------------------------------------
 await page.evaluate(() => { document.getElementById('before').focus(); });

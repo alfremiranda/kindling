@@ -62,7 +62,7 @@ describe('card-bld-1', () => {
   });
   it('every component token in the spec exists in tokens.css, as the CSS variable the styles use', () => {
     const own = (spec.tokens as Array<{ path: string; tier: string }>).filter((t) => t.tier === 'component' && t.path.startsWith('card/'));
-    expect(own.length).toBe(5);
+    expect(own.length).toBe(6);
     for (const t of own) {
       const name = `--ds-${t.path.replaceAll('/', '-')}`;
       expect(tokensCss, t.path).toContain(`${name}:`);
@@ -314,5 +314,42 @@ describe('card-cmp-1', () => {
     expect(footer).toContain('display: flex');
     expect(footer).toContain('flex-wrap: wrap');
     expect(footer).toContain('gap: var(--_gap-f)');
+  });
+});
+
+describe('card-int-4 (a clickable card answers the pointer)', () => {
+  it('the Outlined border steps to card/border/hover and the Elevated shadow up to elevation/3, only where there is hover, with no pressed state', () => {
+    const hover = css.slice(css.indexOf('@media (hover: hover)'));
+    expect(hover).toContain('.root.link-hover');
+    expect(hover).toContain('border-color: var(--ds-card-border-hover)');
+    expect(hover).toContain('box-shadow: var(--ds-elevation-3)');
+    expect(css).not.toContain(':active');
+    expect(rule('.root')).toContain('transition-property: border-color, box-shadow');
+    expect(tokensCss).toContain('--ds-card-border-hover:');
+  });
+  it('the hover class is set by the pointer on a card whose own title holds a link, never by touch, and a card without one stays still', async () => {
+    const mk = async (inner: string) => {
+      const el = document.createElement('ds-card') as HTMLElement;
+      el.innerHTML = inner;
+      document.body.appendChild(el);
+      await (el as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+      return el;
+    };
+    const root = (el: HTMLElement) => el.shadowRoot!.querySelector('.root')!;
+    const linked = await mk('<h3 slot="title"><a href="#x">T</a></h3>');
+    const plain = await mk('<h3 slot="title">T</h3>');
+    const enter = (el: HTMLElement, type: string) => el.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: type }));
+    enter(plain, 'mouse');
+    await (plain as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(root(plain).classList.contains('link-hover')).toBe(false);
+    enter(linked, 'touch');
+    await (linked as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(root(linked).classList.contains('link-hover')).toBe(false);
+    enter(linked, 'mouse');
+    await (linked as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(root(linked).classList.contains('link-hover')).toBe(true);
+    linked.dispatchEvent(new Event('pointerleave'));
+    await (linked as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(root(linked).classList.contains('link-hover')).toBe(false);
   });
 });

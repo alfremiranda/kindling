@@ -2,9 +2,9 @@
 component: dialog
 spec: dialog.spec.json
 specVersion: 0.2.0
-generated: "2026-11-09"
+generated: "2026-11-26"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 24, testable: 23, manual: 1 }
+counts: { total: 25, testable: 24, manual: 1 }
 criteria:
   - { id: dialog-bld-1, section: building, title: "the surface is drawn from component tokens", given: "a dialog in light and dark", when: "it is open", then: "the background is `dialog/background`, the border `dialog/border`, the title `dialog/title/foreground`, the body text `dialog/body/foreground`, the close button `dialog/close/foreground`, the dividers `dialog/divider` and the backdrop `dialog/scrim`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: dialog-bld-2, section: building, title: "the dimensions come from tokens", given: "a dialog of each size with a title, a description, a body and a footer", when: "it is open", then: "the width is `dialog/width/sm`, `md` or `lg` (400, 560, 720) and never more than the viewport less `spacing/inline/lg` each side; the corners are `radius/surface`, the border `size/border/default`, the shadow `elevation/5`; the header, body and footer are padded `spacing/inset/md` inline; the title and the close button are `spacing/inline/md` apart, the close button is `size/component/sm` square with `radius/control` corners and a `size/icon/md` icon; the footer buttons are `spacing/inline/sm` apart and right-aligned", source: "tokens · 05 F3", testable: true, stories: ["Playground", "Sizes"] }
@@ -28,6 +28,7 @@ criteria:
   - { id: dialog-a11y-4, section: accessibility, title: "the close button is a real target", given: "the close button at any size", when: "it is measured", then: "it is 32 by 32 with a visible focus ring for keyboard focus, and its name is \"Close\"", source: "targetSize · a11y.focus.ring", testable: true, stories: ["Playground"], wcag: ["2.5.8", "2.4.7"] }
   - { id: dialog-rsp-1, section: responsive, title: "it fits the viewport", given: "the large dialog at 320 px wide and a short viewport, with a long body", when: "it is open", then: "the dialog is the viewport less `spacing/inline/lg` each side, never taller than the viewport less the same, the body scrolls under the fixed header and footer and nothing makes the page scroll sideways", source: "behavior[4] · 1.4.10", testable: true, stories: ["Scrolling", "Sizes"], wcag: ["1.4.10"] }
   - { id: dialog-cmp-1, section: composition, title: "toasts appear above an open dialog", given: "a dialog is open and `toast()` is called", when: "the toast is shown", then: "it goes to the dialog's own toaster, which sits in the top layer above the dialog, so it is visible, reachable by Tab and announced; with no dialog open it goes to the page's toaster", source: "behavior[0] · toast-qa-1", testable: true, stories: ["With Toast"], wcag: ["4.1.3"] }
+  - { id: dialog-cmp-4, section: composition, title: "toast placement in a dialog", given: "a dialog is open and a toast is shown, at 900 px and at 420 px wide", when: "the toast appears", then: "from 600 px wide it sits bottom-end as on the page; below 600 px it sits at the top of the viewport, so it never covers the footer actions", source: "behavior · ruled 2026-11-10", testable: true, stories: ["With Toast"] }
   - { id: dialog-cmp-2, section: composition, title: "toasts follow the dialog out", given: "toasts are live in a dialog's toaster and the dialog closes", when: "it closes", then: "the live toasts move to the next toast host (another open dialog, or the page's toaster) and `toast()` uses that host again", source: "behavior[0]", testable: true, stories: ["With Toast"] }
   - { id: dialog-cnt-1, section: content, title: "what to write", given: "a dialog is being written", when: "its content is reviewed", then: "the title asks the question or names the task; the description says what happens, including consequences; buttons name the action and Cancel is the safe way out", source: "content.note", testable: false, manual: "Editorial: no automated check can judge the words.", stories: ["Playground"] }
 ---
@@ -222,6 +223,14 @@ Then it goes to the dialog's own toaster, which sits in the top layer above the 
 - testable: true
 - stories: [With Toast]
 - wcag: 4.1.3
+
+### dialog-cmp-4 — toast placement in a dialog
+Given a dialog is open and a toast is shown, at 900 px and at 420 px wide
+When the toast appears
+Then from 600 px wide it sits bottom-end as on the page; below 600 px it sits at the top of the viewport, so it never covers the footer actions
+- source: behavior · ruled 2026-11-10
+- testable: true
+- stories: [With Toast]
 
 ### dialog-cmp-2 — toasts follow the dialog out
 Given toasts are live in a dialog's toaster and the dialog closes

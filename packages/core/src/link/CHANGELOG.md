@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.1.3 · Link: Cowork rulings of 2026-11-10 (darker colour, external-label, visited)
+
+<!-- {"id": "link-log-6", "date": "2026-11-26", "version": "0.1.3", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": ["Playground", "External", "Inline"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Link colour one step darker (token sync of 2026-11-10) (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Visited: one colour, no token (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "external-label and underline rules accepted (Cowork, 2026-11-10)"}], "open": ["QA pending"]} -->
+
+**What changed.** The link colour follows the token sync: link/foreground/default is color/action/primary/hover and link/foreground/hover is color/action/primary/active (5.45:1 or more on every surface). external-label defaults to "opens in a new tab" and the hidden text is drawn in brackets. Visited keeps the one link colour with no token; the inline and standalone underline rules are accepted. Two needsHumanReview items are closed.
+
+**Why.** Cowork's rulings of 2026-11-10 (Batches B, C and D).
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
 ## 2026-11-09 · v0.1.2 · Link: QA run 2 fixes
 
 <!-- {"id":"link-log-5","date":"2026-11-09","version":"0.1.2","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"fail","breaking":false,"figma":"403:8598","stories":["Playground","Inline","Standalone"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"link-qa-4: the word joiner span is white-space: nowrap, so the external icon cannot wrap onto a line of its own; link-qa-5: no-href text is not link-coloured in forced colours either; link-qa-13: overflow-wrap is break-word, not anywhere, with max-inline-size 100% and a shrinkable label, so a link in a table cell or a flex row keeps its whole word as plain text does (an unbroken string in a flex item overflows until the page sets min-width: 0, as plain text does)"}],"open":["link-qa-2 (the token), -6, -8 and -9 to -12 stay open or asked of Cowork"]} -->

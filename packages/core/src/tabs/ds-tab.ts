@@ -32,6 +32,7 @@ export class DsTab extends LitElement {
       --_gap: calc(var(--ds-spacing-inline-sm, 8) * 1px);
       --_h: calc(var(--ds-size-component-md, 40) * 1px);
       --_ico: calc(var(--ds-size-icon-md, 20) * 1px);
+      --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
       --_bw-gap: calc(var(--ds-size-border-strong, 2) * 1px);
@@ -72,6 +73,20 @@ export class DsTab extends LitElement {
 
     :host([hidden]) {
       display: none;
+    }
+
+    /* F28: on tablet and mobile the tab gets a transparent extender up to size/touch/target (44) tall, like Button. Desktop removes it
+       (--ds-layout-breakpoint-desktop, 1280: CSS cannot read a custom property inside @media). */
+    :host::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block: calc((var(--_h) - var(--_touch)) / 2);
+    }
+    @media (min-width: 1280px) {
+      :host::before {
+        content: none;
+      }
     }
 
     /* Line: the list draws the selected indicator; a hovered tab draws its own hairline. Its border box is the height, so no border here. */

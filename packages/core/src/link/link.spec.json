@@ -10,7 +10,7 @@
     "node": "403:8598",
     "frame": "406:8830",
     "version": "0.2.0",
-    "readAt": "2026-11-09T22:16:00Z"
+    "readAt": "2026-11-26T17:28:00Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -56,7 +56,7 @@
     {
       "name": "external-label",
       "type": "string",
-      "default": "(opens in a new tab)",
+      "default": "opens in a new tab",
       "note": "code-only; the hidden words an external link adds to its name, to translate for the page's language (as Alert has dismiss-label)"
     }
   ],
@@ -183,7 +183,7 @@
       "state": "default",
       "path": "link/foreground/default",
       "tier": "component",
-      "aliasOf": "color/action/primary/default",
+      "aliasOf": "color/action/primary/hover",
       "modeInvariant": false
     },
     {
@@ -192,7 +192,7 @@
       "state": "hover",
       "path": "link/foreground/hover",
       "tier": "component",
-      "aliasOf": "color/action/primary/hover",
+      "aliasOf": "color/action/primary/active",
       "modeInvariant": false
     },
     {
@@ -302,9 +302,11 @@
   },
   "events": [],
   "behavior": [
+    "link/foreground/default → color/action/primary/hover and link/foreground/hover → color/action/primary/active (2026-11-10): 5.45:1 or more on page, raised, subtle, muted and every status surface, light and dark",
+    "external-label prop (default \"opens in a new tab\") for the hidden words",
+    "standalone links are underlined on hover and focus only; inline always",
     "a link navigates; anything that acts in place (save, open a dialog) is a Button",
-    "external links announce the new tab in text",
-    "visited and active keep browser defaults"
+    "external links announce the new tab in text"
   ],
   "content": {
     "note": "Name the destination: \"billing settings\", \"View all invoices\". Never \"click here\" or a bare URL in running text."
@@ -326,26 +328,7 @@
     }
   ],
   "needsToken": [],
-  "needsHumanReview": [
-    {
-      "code": "part-visibility",
-      "where": "visited",
-      "question": "Built: no :visited or :active rule, but the author colour (link/foreground/default) applies to a visited link too, so it does not turn the browser's purple. Is one colour for visited what you want, or should visited get its own token?",
-      "options": [
-        "as built",
-        "a link/foreground/visited token"
-      ]
-    },
-    {
-      "code": "part-visibility",
-      "where": "standalone underline",
-      "question": "The Figma canvas draws every link with no underline decoration. Built: inline links are underlined at rest (1.4.1, the block says so) and thicker on hover; standalone links are underlined on hover and focus only. Right?",
-      "options": [
-        "as built",
-        "standalone always underlined"
-      ]
-    }
-  ],
+  "needsHumanReview": [],
   "storyPlan": [
     {
       "name": "Playground",
@@ -407,7 +390,7 @@
       "section": "building",
       "id": "link-bld-5",
       "source": "props[external]",
-      "hint": "it opens in a new tab with `rel=\"noopener\"`, shows the external-link icon at `size/icon/sm` (not underlined), and adds the hidden words `(opens in a new tab)` to its name (translatable with `external-label`)"
+      "hint": "it opens in a new tab with `rel=\"noopener\"`, shows the external-link icon at `size/icon/sm` (not underlined), and adds the hidden words `(opens in a new tab)` to its name (the words are `external-label`, default `opens in a new tab`, drawn in brackets)"
     },
     {
       "section": "building",

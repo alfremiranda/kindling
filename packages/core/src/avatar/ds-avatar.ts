@@ -130,11 +130,11 @@ export class DsAvatar extends LitElement {
       border-radius: var(--_rad);
       background: var(--ds-avatar-background);
       color: var(--ds-avatar-foreground);
-      /* typography/label/md — mirrors .ds-type-label-md in typography.css */
+      /* typography/label/md — the same size and weight as .ds-type-label-md, in px: the initials scale with the box, not with text zoom (ruled 2026-11-10) */
       font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
       font-weight: var(--ds-typography-weight-label-md);
-      font-size: calc(var(--ds-typography-size-label-md) / 16 * 1rem);
-      line-height: calc(var(--ds-typography-line-height-label-md) / 16 * 1rem);
+      font-size: calc(var(--ds-typography-size-label-md) * 1px);
+      line-height: calc(var(--ds-typography-line-height-label-md) * 1px);
       user-select: none;
       --ds-icon-foreground-default: var(--ds-avatar-foreground);
     }
@@ -142,14 +142,14 @@ export class DsAvatar extends LitElement {
     :host([size='sm']) .root {
       /* typography/label/sm */
       font-weight: var(--ds-typography-weight-label-sm);
-      font-size: calc(var(--ds-typography-size-label-sm) / 16 * 1rem);
-      line-height: calc(var(--ds-typography-line-height-label-sm) / 16 * 1rem);
+      font-size: calc(var(--ds-typography-size-label-sm) * 1px);
+      line-height: calc(var(--ds-typography-line-height-label-sm) * 1px);
     }
     :host([size='lg']) .root {
       /* typography/heading/sm */
       font-weight: var(--ds-typography-weight-heading-sm);
-      font-size: calc(var(--ds-typography-size-heading-sm) / 16 * 1rem);
-      line-height: calc(var(--ds-typography-line-height-heading-sm) / 16 * 1rem);
+      font-size: calc(var(--ds-typography-size-heading-sm) * 1px);
+      line-height: calc(var(--ds-typography-line-height-heading-sm) * 1px);
     }
 
     /* the hairline border sits over the image, inside the box */

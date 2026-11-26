@@ -10,7 +10,7 @@
     "node": "366:6223",
     "frame": "368:6369",
     "version": "0.2.0",
-    "readAt": "2026-11-09T20:51:13Z"
+    "readAt": "2026-11-26T17:27:48Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -150,6 +150,15 @@
       "modeInvariant": false
     },
     {
+      "part": "root",
+      "property": "border",
+      "variant": "outlined",
+      "path": "card/border/hover",
+      "tier": "component",
+      "aliasOf": "color/border/strong",
+      "modeInvariant": false
+    },
+    {
       "part": "title",
       "property": "foreground",
       "path": "card/title/foreground",
@@ -202,6 +211,14 @@
       "property": "shadow",
       "variant": "elevated",
       "path": "elevation/2",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "shadow",
+      "variant": "elevated",
+      "path": "elevation/3",
       "tier": "semantic",
       "modeInvariant": false
     },
@@ -279,6 +296,8 @@
   },
   "events": [],
   "behavior": [
+    "clickable card (stretched title link): hover shows card/border/hover (color/border/strong) on Outlined and elevation/3 on Elevated; the focus ring is drawn on the card while the title link has keyboard focus; no pressed state",
+    "the card edge is decorative (1.2–1.7:1): a card is a grouping, not a control; the title link carries the target",
     "fills its container; content defines its height; media keeps 16:9 (object-fit: cover)",
     "whole-card link pattern: one <a> on the title with ::after inset 0; other controls position: relative so they stay clickable; focus ring drawn around the card via :focus-within on the link",
     "never wraps itself in <a> or <button>",
@@ -309,17 +328,7 @@
     }
   ],
   "needsToken": [],
-  "needsHumanReview": [
-    {
-      "code": "part-visibility",
-      "where": "stretched-link CSS",
-      "question": "The block says one `a` on the title with `::after` inset 0. A shadow component cannot style an anchor inside a slotted heading, so the two lines of CSS (position: static on the link, ::after inset 0 against the card) are documented for the page to add. Built: the card is `position: relative`, the footer sits above the link, and the card draws the focus ring while a title link has keyboard focus. Right?",
-      "options": [
-        "as built (documented CSS)",
-        "a `href` prop that renders the link itself"
-      ]
-    }
-  ],
+  "needsHumanReview": [],
   "storyPlan": [
     {
       "name": "Playground",
@@ -418,6 +427,12 @@
       "id": "card-int-3",
       "source": "behavior[1] · a11y.focus",
       "hint": "a double ring is drawn around the whole card while the link has keyboard focus; a footer button draws its own ring and the card draws none"
+    },
+    {
+      "section": "interaction",
+      "id": "card-int-4",
+      "source": "behavior[0] · ruled 2026-11-10",
+      "hint": "the Outlined border steps to `card/border/hover` and the Elevated shadow up to `elevation/3`, only where there is hover; there is no pressed state; a card with no stretched link does not react"
     },
     {
       "section": "accessibility",

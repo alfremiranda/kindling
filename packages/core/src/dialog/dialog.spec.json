@@ -10,7 +10,7 @@
     "node": "372:6735",
     "frame": "373:6712",
     "version": "0.2.0",
-    "readAt": "2026-11-09T20:43:26Z"
+    "readAt": "2026-11-26T17:27:48Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -427,6 +427,11 @@
     }
   ],
   "behavior": [
+    "an action closes the dialog with data-<prefix>-close=\"value\" (reason action, value = returnValue); close(value) from code. <form method=dialog> cannot cross the shadow boundary",
+    "the description is the first body element when it is a <p>",
+    "a scrolling body takes a tab stop (scrollable-region-focusable)",
+    "toast placement: below 600px the dialog's toaster sits at the top of the viewport so a toast never covers the footer actions; from 600px bottom-end as usual",
+    "React Dialog is controlled (always cancels <prefix>-close; open is the state) — R6 behaviour exception, like Alert and Toast",
     "toast host: on open the dialog registers itself as the topmost toast host (a <prefix>-toaster inside it, popover=manual so a transformed dialog does not trap it); toast() targets the topmost host; on close the dialog unregisters and hands its live toasts to the next host or the page toaster (toast-qa-1)",
     "opens with showModal(); closes with close(); never display:none toggling",
     "focus moves in on open and returns to the opener on close",
@@ -469,27 +474,7 @@
     }
   ],
   "needsToken": [],
-  "needsHumanReview": [
-    {
-      "code": "part-visibility",
-      "where": "how an action closes the dialog",
-      "question": "The block lists reason `action` but not how an action says so. Built: any element with `data-ds-close` (value = return value) closes the dialog; `close(returnValue)` does it from code. A <form method=\"dialog\"> cannot work across the shadow boundary. Right?",
-      "options": [
-        "as built",
-        "a <ds-dialog-action> element",
-        "consumers call close() themselves"
-      ]
-    },
-    {
-      "code": "part-visibility",
-      "where": "the description",
-      "question": "The block puts the description in the body. Built: the first element of the body, when it is a <p>, is the dialog's accessible description. Right?",
-      "options": [
-        "as built",
-        "a dedicated description slot"
-      ]
-    }
-  ],
+  "needsHumanReview": [],
   "storyPlan": [
     {
       "name": "Playground",
@@ -658,6 +643,12 @@
       "id": "dialog-cmp-1",
       "source": "behavior[0] · toast-qa-1",
       "hint": "it goes to the dialog's own toaster, which sits in the top layer above the dialog, so it is visible, reachable by Tab and announced; with no dialog open it goes to the page's toaster"
+    },
+    {
+      "section": "composition",
+      "id": "dialog-cmp-4",
+      "source": "behavior · ruled 2026-11-10",
+      "hint": "from 600 px wide it sits bottom-end as on the page; below 600 px it sits at the top of the viewport, so it never covers the footer actions"
     },
     {
       "section": "composition",

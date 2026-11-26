@@ -131,7 +131,7 @@ describe('link-bld-5', () => {
     expect(rule('.joiner')).toContain('white-space: nowrap'); // Chromium breaks between a joiner and an atomic inline unless it cannot wrap (link-qa-4) // a word joiner, hidden from the name, keeps the icon with the last word (link-qa-4)
   });
   it('the words are translatable and a blank value falls back', async () => {
-    const el = await mount({ href: 'https://example.com', external: '', 'external-label': '(abre em novo separador)' });
+    const el = await mount({ href: 'https://example.com', external: '', 'external-label': 'abre em novo separador' });
     expect(el.shadowRoot!.querySelector('.visually-hidden')!.textContent).toBe(' (abre em novo separador)');
     el.externalLabel = '  ';
     await el.updateComplete;

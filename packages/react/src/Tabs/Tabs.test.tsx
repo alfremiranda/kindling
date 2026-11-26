@@ -27,7 +27,27 @@ afterEach(async () => {
   document.body.innerHTML = '';
 });
 
-describe('tabs-cmp-1 · the React Tabs', () => {
+describe('tabs-cmp-1 · the React Tabs is controlled', () => {
+  it('cancels ds-change and calls onDsChange: the selected tab is the value prop, and a handler that ignores it changes nothing', async () => {
+    const calls: Array<{ prevented: boolean; value: string }> = [];
+    const h = await render(
+      <Tabs value="a" onDsChange={(e) => calls.push({ prevented: e.defaultPrevented, value: (e as CustomEvent).detail.value })}>
+        <Tab value="a">A</Tab>
+        <Tab value="b">B</Tab>
+        <TabPanel value="a">a</TabPanel>
+        <TabPanel value="b">b</TabPanel>
+      </Tabs>,
+    );
+    const el = h.querySelector('ds-tabs') as HTMLElement & { value: string };
+    await act(async () => (h.querySelector('ds-tab[value="b"]') as HTMLElement).click());
+    expect(calls).toEqual([{ prevented: true, value: 'b' }]);
+    expect(el.value).toBe('a');
+  });
+  it('warns in development without an onDsChange', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await render(<Tabs value="a"><Tab value="a">A</Tab><TabPanel value="a">a</TabPanel></Tabs>);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('onDsChange'));
+  });
   it('onDsChange carries the value of a user selection, and a nested tablist\'s change is not the outer\'s', async () => {
     const outer = vi.fn();
     const inner = vi.fn();

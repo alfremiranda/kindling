@@ -1990,6 +1990,10 @@ export declare const tokens: {
                 readonly value: "#e2e5e8";
             };
         };
+        readonly borderHover: {
+            readonly css: "--ds-card-border-hover";
+            readonly value: "#575b61";
+        };
     };
     readonly dialog: {
         readonly background: {
@@ -2227,11 +2231,11 @@ export declare const tokens: {
         readonly foreground: {
             readonly default: {
                 readonly css: "--ds-link-foreground-default";
-                readonly value: "#2171cc";
+                readonly value: "#115aa9";
             };
             readonly hover: {
                 readonly css: "--ds-link-foreground-hover";
-                readonly value: "#115aa9";
+                readonly value: "#0a4483";
             };
         };
     };

@@ -10,7 +10,7 @@
     "node": "396:8344",
     "frame": "400:8732",
     "version": "0.2.0",
-    "readAt": "2026-11-09T22:07:08Z"
+    "readAt": "2026-11-26T17:28:00Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -549,6 +549,10 @@
   },
   "events": [],
   "behavior": [
+    "initials scale with the box, not with text zoom (they are aria-hidden decoration; the accessible name carries the person)",
+    "group children: direct <prefix>-avatar children only; an avatar wrapped in a link is not part of the group (documented)",
+    "inside a group the avatar itself takes role=listitem (a slotted element cannot be wrapped)",
+    "status in forced colours is the same shape for all four; the name carries it (logged improvement: a glyph in the dot at lg)",
     "load the image lazily (loading=lazy, decoding=async); keep initials visible until it loads; no layout shift",
     "RTL: the status dot moves to bottom-left; the group overlaps from the right",
     "group (ds-avatar-group): role=list; each avatar role=listitem (wrapper) keeps its name; overflow reads 'N more'",
@@ -592,15 +596,6 @@
   ],
   "needsToken": [],
   "needsHumanReview": [
-    {
-      "code": "part-visibility",
-      "where": "the role inside a group",
-      "question": "The block says the group is a list and each avatar a listitem wrapper that keeps its name. A wrapper cannot be added around a slotted element, so a ds-avatar inside a ds-avatar-group takes role listitem itself (through ElementInternals) and keeps its aria-label. It loses the img role there. Right?",
-      "options": [
-        "as built",
-        "the group wraps each avatar in its own element (a breaking markup change)"
-      ]
-    },
     {
       "code": "part-visibility",
       "where": "status words",
@@ -662,7 +657,7 @@
       "section": "building",
       "id": "avatar-bld-3",
       "source": "typography",
-      "hint": "the initials use `typography/label/sm` at xs and sm, `typography/label/md` at md and `typography/heading/sm` at lg"
+      "hint": "the initials use `typography/label/sm` at xs and sm, `typography/label/md` at md and `typography/heading/sm` at lg, in px: they scale with the box and not with text zoom, so a larger root font does not clip them"
     },
     {
       "section": "building",
@@ -717,6 +712,12 @@
       "id": "avatar-cmp-1",
       "source": "group",
       "hint": "four avatars show and a \"+2\" tile after them; each avatar overlaps the one before it by `avatar/group/overlap-<size>`, has a `size/border/strong` ring in `avatar/group/ring`, and the first is on top; the group sets `size` on every avatar"
+    },
+    {
+      "section": "composition",
+      "id": "avatar-cmp-4",
+      "source": "group · ruled 2026-11-10",
+      "hint": "it is not part of the group (no overlap, ring or +N tile); this is documented"
     },
     {
       "section": "composition",
