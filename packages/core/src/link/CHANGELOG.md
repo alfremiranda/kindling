@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.1.6 · Link: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
+
+<!-- {"id": "link-log-10", "date": "2026-11-26", "version": "0.1.6", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->
+
+**What changed.** The host has `ariaDescribedByElements` and `ariaLabelledByElements` (the shared `AriaRefs` mixin, `internal/aria-refs.ts`) and hands them to its native element, next to its own description or label; where the browser has no element reflection the text is mirrored as `aria-description` or `aria-label`. Nothing is visible and no existing attribute or prop changed.
+
+**Why.** A `<ds-tooltip>` cannot point `aria-describedby` into a shadow root; Cowork ruled on 2026-11-10 that every `ds-*` control gets the same contract, not only Button.
+
+**Look at.** The Tooltip's Overview story; the Tooltip's tests for this control.
+
+**QA.** Not run yet.
+
 ## 2026-11-26 · v0.1.5 · QA run 4 of the QA run 3 fixes
 
 <!-- {"id": "link-log-9", "date": "2026-11-26", "version": "0.1.5", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "403:8598", "stories": ["Playground", "Inline", "Standalone", "External", "With Icon", "Overview"], "answers": [{"entry": "link-log-8", "answer": "QA run 4 done: verdict pass-with-improvements. link-qa-14 (the Code Connect recording older than the specs) is resolved: recordedAt 2026-11-26 with 17 sets, @ds/figma 88/88, the whole forced test run 1430/1430. link-qa-15 is resolved for the docs (link.mdx says to give external-label without brackets; the rendered Docs page shows it); a value that still carries brackets is still doubled, now documented. link-qa-17 is resolved (the spec flag is visited-one-colour and records the ruling). Battery 28/28, story runtime 232/0, axe 0 on 6 stories in both modes, the AX tree is identical to run 3. Not run: VoiceOver (not started, as asked), the visual matrix, the live site; QA could not read Figma, so the re-read of the 17 sets rests on the builder."}], "decisions": [], "open": ["designer: link-qa-18 (break-word and a documented min-width: 0, or the other trade), link-qa-16 (the 5.45 number), link-qa-6 (the ring's reach); run the VoiceOver scenarios (artifacts/qa-scripts/link.sr.json); accept the visual matrix", "optional improvements: link-qa-9, -10, -11, -12"]} -->

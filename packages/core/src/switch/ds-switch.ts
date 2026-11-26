@@ -1,4 +1,5 @@
 import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { AriaRefs } from '../internal/aria-refs.js';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -39,7 +40,7 @@ export type DsSwitchLabelPosition = 'end' | 'start';
  * @csspart label - The visible label.
  * @csspart description - The secondary text.
  */
-export class DsSwitch extends LitElement {
+export class DsSwitch extends AriaRefs(LitElement, 'input') {
   static readonly tagName = 'ds-switch';
 
   static formAssociated = true;

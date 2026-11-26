@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { AriaRefs } from '../internal/aria-refs.js';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '../icon/ds-icon.js';
@@ -30,7 +31,7 @@ export type DsLinkSize = 'md' | 'sm';
  * @csspart link - The native anchor.
  * @csspart icon - The icon wrapper.
  */
-export class DsLink extends LitElement {
+export class DsLink extends AriaRefs(LitElement, 'a') {
   static readonly tagName = 'ds-link';
 
   static override shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };

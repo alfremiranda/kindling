@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.3.2 · Select: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
+
+<!-- {"id": "select-log-13", "date": "2026-11-26", "version": "0.3.2", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "214:1255", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->
+
+**What changed.** The host has `ariaDescribedByElements` and `ariaLabelledByElements` (the shared `AriaRefs` mixin, `internal/aria-refs.ts`) and hands them to its native element, next to its own description or label; where the browser has no element reflection the text is mirrored as `aria-description` or `aria-label`. Nothing is visible and no existing attribute or prop changed.
+
+**Why.** A `<ds-tooltip>` cannot point `aria-describedby` into a shadow root; Cowork ruled on 2026-11-10 that every `ds-*` control gets the same contract, not only Button.
+
+**Look at.** The Tooltip's Overview story; the Tooltip's tests for this control.
+
+**QA.** Not run yet.
+
 ## 2026-10-28 · v0.3.1 · The spec follows the 08 block after the token sync
 
 <!-- {"id":"select-log-12","date":"2026-10-28","version":"0.3.1","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"214:1255","stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"select/border/hover aliases color/foreground/strong (ruling A1); the component reads the token by name, so no code changed; the spec's alias, hint and flag text follow, and behavior[0] and reducedMotion use the 08 block's wording"}],"open":["the live VoiceOver run is parked until after launch"]} -->

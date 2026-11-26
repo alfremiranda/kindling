@@ -1,0 +1,479 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Tooltip",
+  "tag": "ds-tooltip",
+  "className": "DsTooltip",
+  "folder": "tooltip",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "378:7284",
+    "frame": "383:7226",
+    "version": "0.3.0",
+    "readAt": "2026-11-26T23:48:04Z"
+  },
+  "specVersion": "0.3.0",
+  "status": "in-review",
+  "description": "Tooltip: a short plain-text hint for a trigger, shown on hover and focus, hoverable and dismissible with Escape (WCAG 1.4.13). The host is role=tooltip and lives in the top layer (popover=manual); it flips and shifts to stay in view. The trigger gets aria-describedby, or, for an icon-only trigger, aria-labelledby.",
+  "props": [
+    {
+      "name": "for",
+      "type": "string",
+      "note": "required: code-only; id of the trigger in the same tree"
+    },
+    {
+      "name": "placement",
+      "figmaProperty": "Placement",
+      "type": "enum",
+      "values": [
+        "top",
+        "bottom",
+        "start",
+        "end"
+      ],
+      "default": "top",
+      "note": "preferred side; flips and shifts to stay in the viewport"
+    },
+    {
+      "name": "arrow",
+      "figmaProperty": "Arrow",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; reflects; controlled by hover/focus unless set"
+    },
+    {
+      "name": "purpose",
+      "type": "enum",
+      "values": [
+        "description",
+        "label"
+      ],
+      "default": "description",
+      "note": "code-only; label for icon-only triggers: the tooltip becomes the trigger's name (aria-labelledby / ariaLabelledByElements)"
+    }
+  ],
+  "parts": [
+    {
+      "name": "bubble",
+      "public": true,
+      "reason": "the host is role=tooltip with an id; the label text lives in its light DOM"
+    },
+    {
+      "name": "arrow",
+      "public": true,
+      "reason": "aria-hidden"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "arrow",
+        "note": "Figma Arrow; placement top, bottom, start and end are the variants"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "no room on the preferred side",
+        "renders": "the opposite side, then shifted along the edge"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "variant": "top",
+      "state": "default",
+      "booleans": [
+        "arrow"
+      ],
+      "figmaNode": "378:7260"
+    },
+    {
+      "variant": "bottom",
+      "state": "default",
+      "booleans": [
+        "arrow"
+      ],
+      "figmaNode": "378:7266"
+    },
+    {
+      "variant": "start",
+      "state": "default",
+      "booleans": [
+        "arrow"
+      ],
+      "figmaNode": "378:7272"
+    },
+    {
+      "variant": "end",
+      "state": "default",
+      "booleans": [
+        "arrow"
+      ],
+      "figmaNode": "378:7278"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "bubble",
+      "role": "root",
+      "slot": "default"
+    },
+    {
+      "part": "arrow",
+      "role": "decoration",
+      "optional": true
+    }
+  ],
+  "tokens": [
+    {
+      "part": "bubble",
+      "property": "background",
+      "path": "tooltip/background",
+      "tier": "component",
+      "aliasOf": "color/background/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "foreground",
+      "path": "tooltip/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/inverse",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "width",
+      "path": "tooltip/max-width",
+      "tier": "component",
+      "aliasOf": "size/240",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "gap",
+      "path": "tooltip/offset",
+      "tier": "component",
+      "aliasOf": "spacing/inline/sm",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "radius",
+      "path": "radius/indicator",
+      "tier": "semantic",
+      "aliasOf": "radius/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "padding",
+      "path": "spacing/inline/sm",
+      "tier": "semantic",
+      "aliasOf": "spacing/8",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "padding",
+      "path": "spacing/inline/xs",
+      "tier": "semantic",
+      "aliasOf": "spacing/4",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "shadow",
+      "path": "elevation/2",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "font",
+      "path": "typography/body/sm",
+      "tier": "semantic",
+      "modeInvariant": false
+    },
+    {
+      "part": "bubble",
+      "property": "duration",
+      "path": "duration/fast",
+      "tier": "semantic",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "label": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/",
+    "role": "tooltip",
+    "accessibleName": "the tooltip never names itself; purpose=description describes the trigger, purpose=label names an icon-only trigger",
+    "keyboard": [
+      {
+        "keys": "Tab to the trigger",
+        "action": "shows the tooltip at once"
+      },
+      {
+        "keys": "Escape",
+        "action": "hides it; focus stays on the trigger"
+      },
+      {
+        "keys": "Tab away / Shift+Tab",
+        "action": "hides it"
+      }
+    ],
+    "focus": {
+      "model": "none",
+      "ring": "05 F13a on the trigger, never covered (tooltip/offset 8 > ring reach 6)"
+    },
+    "states": "open -> showPopover() in the top layer; closed -> hidePopover(); the trigger carries the relationship (aria-describedby, or aria-labelledby for purpose=label)",
+    "reducedMotion": "fade over duration/fast; reduced motion shows without animation"
+  },
+  "events": [],
+  "behavior": [
+    "relationship, three tiers: (1) a native trigger in the same tree gets aria-describedby = the tooltip id; (2) a <prefix>-* trigger gets trigger.ariaDescribedByElements = [tooltip] on its host, and every <prefix>-* control forwards that property to its native element (shared mixin); (3) where element reflection is missing, the tooltip text is mirrored as aria-description on the trigger (fallback only)",
+    "hover opens after 500ms; skip the delay if another tooltip closed within 300ms",
+    "focus-visible opens at once; mouse-out closes after a 100ms grace so the pointer can reach the tooltip",
+    "rendered in the top layer (popover=manual) so overflow:hidden ancestors never clip it",
+    "positioning: CSS anchor positioning with position-try fallbacks (flip-block, flip-inline); JS fallback where unsupported",
+    "one tooltip open at a time"
+  ],
+  "content": {
+    "note": "A few words, sentence case, no full stop on fragments (\"Copy link\"). Add what the visible label doesn't say; never repeat it."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "primitive-justified",
+      "severity": "info",
+      "detail": "tooltip/max-width aliases new primitive size/240"
+    },
+    {
+      "code": "anchor-positioning",
+      "severity": "info",
+      "detail": "CSS anchor positioning: Chromium; check Safari/Firefox support at build time and keep the JS fallback"
+    },
+    {
+      "code": "raw-arrow",
+      "severity": "info",
+      "detail": "The arrow is a 10 by 5 px triangle drawn in CSS (a clip-path), as Figma draws it; its size is not a token. The bubble is positioned by CSS anchor positioning with a script that keeps it in the viewport and aims the arrow, and by the script alone where the browser has none."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Placement",
+      "kind": "variant"
+    },
+    {
+      "name": "Without Arrow",
+      "kind": "variant",
+      "args": {
+        "arrow": false
+      }
+    },
+    {
+      "name": "Icon Button",
+      "kind": "variant",
+      "args": {
+        "purpose": "label"
+      }
+    },
+    {
+      "name": "Near The Edge",
+      "kind": "variant"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "tooltip-bld-1",
+      "source": "tokens · 05 F3",
+      "hint": "the background is `tooltip/background` and the text `tooltip/foreground` (the inverse pair, so it flips with the mode), the radius `radius/indicator`, the padding `spacing/inline/xs` by `spacing/inline/sm`, the shadow `elevation/2`"
+    },
+    {
+      "section": "building",
+      "id": "tooltip-bld-2",
+      "source": "typography · tokens",
+      "hint": "the text is `typography/body/sm`; the bubble is at most `tooltip/max-width` (240 px) wide and a longer label wraps inside it"
+    },
+    {
+      "section": "building",
+      "id": "tooltip-bld-3",
+      "source": "props[placement]",
+      "hint": "the bubble sits on that side of the trigger, centred on it, `tooltip/offset` away, with the arrow pointing at the trigger"
+    },
+    {
+      "section": "building",
+      "id": "tooltip-bld-4",
+      "source": "props[arrow]",
+      "hint": "the arrow is shown by default, points at the trigger on every placement and is aria-hidden; with `arrow` off the bubble has none"
+    },
+    {
+      "section": "building",
+      "id": "tooltip-bld-5",
+      "source": "stateModel.precedence",
+      "hint": "it flips to the opposite side when there is no room, then shifts along the edge, and never leaves the viewport; the arrow keeps pointing at the trigger"
+    },
+    {
+      "section": "building",
+      "id": "tooltip-bld-6",
+      "source": "behavior",
+      "hint": "the bubble is drawn in the top layer (`popover=\"manual\"`), so no ancestor clips it"
+    },
+    {
+      "section": "building",
+      "id": "tooltip-bld-7",
+      "source": "slots[default]",
+      "hint": "it is documented as plain text only; the bubble never takes focus and its text is read as one string"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-1",
+      "source": "behavior",
+      "hint": "the tooltip opens after 500 ms, not before, and closes when the pointer leaves the trigger and the tooltip"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-2",
+      "source": "behavior",
+      "hint": "the second tooltip opens at once; after 300 ms the delay is back"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-3",
+      "source": "behavior · a11y.keyboard",
+      "hint": "the tooltip opens at once, with no delay; a mouse press that focuses the trigger does not open it by focus alone"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-4",
+      "source": "behavior",
+      "hint": "the tooltip stays open (a 100 ms grace covers the gap) and closes 100 ms after the pointer leaves both"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-5",
+      "source": "a11y.keyboard",
+      "hint": "the tooltip closes, focus stays on the trigger and the page behind does not react to the key; it opens again on the next hover or focus"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-6",
+      "source": "a11y.wcag",
+      "hint": "it stays open until blur, mouse-out or Escape and never closes by itself"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-7",
+      "source": "behavior",
+      "hint": "the first closes: one tooltip is open at any time"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-8",
+      "source": "props[open]",
+      "hint": "the tooltip shows and hides with it, the attribute reflects, and hover or focus no longer closes a tooltip that was opened from code until `open` is removed"
+    },
+    {
+      "section": "interaction",
+      "id": "tooltip-int-9",
+      "source": "a11y.touch",
+      "hint": "no tooltip opens on hover (touch has none); the tooltip is never the only place an essential fact lives"
+    },
+    {
+      "section": "accessibility",
+      "id": "tooltip-a11y-1",
+      "source": "a11y.relationship · behavior",
+      "hint": "the tooltip is a `tooltip` with the id the trigger points at; the native trigger gets `aria-describedby` (kept next to any it already has); a `ds-*` trigger gets `ariaDescribedByElements` on its host, which it forwards to its native element"
+    },
+    {
+      "section": "accessibility",
+      "id": "tooltip-a11y-2",
+      "source": "props[purpose]",
+      "hint": "the button is named by the tooltip text through `aria-labelledby` (`ariaLabelledByElements` on a `ds-*` trigger) and is not also described by it"
+    },
+    {
+      "section": "accessibility",
+      "id": "tooltip-a11y-3",
+      "source": "behavior",
+      "hint": "the native element inside each one is described (or named) by the tooltip, next to the description or label the control already gives itself"
+    },
+    {
+      "section": "accessibility",
+      "id": "tooltip-a11y-4",
+      "source": "behavior",
+      "hint": "the tooltip text is mirrored as `aria-description` on the trigger (fallback only) and removed with the tooltip"
+    },
+    {
+      "section": "accessibility",
+      "id": "tooltip-a11y-5",
+      "source": "a11y.focus.ring",
+      "hint": "the bubble is `tooltip/offset` (8 px) from the trigger, more than the 6 px the focus ring reaches, so the ring stays fully visible"
+    },
+    {
+      "section": "accessibility",
+      "id": "tooltip-a11y-6",
+      "source": "a11y",
+      "hint": "there are no violations, including the 15.75:1 contrast of the label on the bubble"
+    },
+    {
+      "section": "accessibility",
+      "id": "tooltip-a11y-7",
+      "source": "a11y",
+      "hint": "the bubble keeps a visible `CanvasText` border and the text takes `CanvasText` on `Canvas`"
+    },
+    {
+      "section": "accessibility",
+      "id": "tooltip-a11y-8",
+      "source": "a11y.reducedMotion",
+      "hint": "it appears and disappears with no fade; otherwise it fades over `duration/fast`"
+    },
+    {
+      "section": "responsive",
+      "id": "tooltip-rsp-1",
+      "source": "1.4.10",
+      "hint": "the bubble stays inside the viewport with a margin, wraps its text and never makes the page scroll sideways"
+    },
+    {
+      "section": "responsive",
+      "id": "tooltip-rsp-2",
+      "source": "props[placement]",
+      "hint": "start is the right side and end is the left side of the trigger; top and bottom are unchanged"
+    },
+    {
+      "section": "content",
+      "id": "tooltip-cnt-1",
+      "source": "content.note",
+      "hint": "it is a few words, sentence case, with no full stop on a fragment; it adds what the visible label does not say and never repeats it"
+    }
+  ]
+}

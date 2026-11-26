@@ -1,4 +1,5 @@
 import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { AriaRefs } from '../internal/aria-refs.js';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '../icon/ds-icon.js';
@@ -53,7 +54,7 @@ function valueMissingMessage(): string {
  * @csspart value - The selected or placeholder text. The native control paints its own text, so this is a
  *   second part name on the same element as `root`.
  */
-export class DsSelect extends LitElement {
+export class DsSelect extends AriaRefs(LitElement, 'select') {
   static readonly tagName = 'ds-select';
 
   // Form-associated so `name`, `value` and `required` take part in a real form and `<label for>` reaches the

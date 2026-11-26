@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.2.5 · Button: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
+
+<!-- {"id": "button-log-8", "date": "2026-11-26", "version": "0.2.5", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "8:1054", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->
+
+**What changed.** The host has `ariaDescribedByElements` and `ariaLabelledByElements` (the shared `AriaRefs` mixin, `internal/aria-refs.ts`) and hands them to its native element, next to its own description or label; where the browser has no element reflection the text is mirrored as `aria-description` or `aria-label`. Nothing is visible and no existing attribute or prop changed.
+
+**Why.** A `<ds-tooltip>` cannot point `aria-describedby` into a shadow root; Cowork ruled on 2026-11-10 that every `ds-*` control gets the same contract, not only Button.
+
+**Look at.** The Tooltip's Overview story; the Tooltip's tests for this control.
+
+**QA.** Not run yet.
+
 ## 2026-09-21 · v0.2.4 · Slotted and spinner icons take the button's foreground colour
 
 <!-- {"id":"button-log-7","date":"2026-09-21","version":"0.2.4","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"8:1054","stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"Figma is the reference: every icon glyph in the Button set is bound to button/foreground/<variant>/<state>, the same token as the label, so the code was wrong and the design right; no new token"},{"kind":"tradeoff","status":"unreviewed","summary":"the fix resets --ds-icon-foreground-default to currentColor on the leading and trailing slot wrappers, in one rule with the spinner, rather than restyling ::slotted(ds-icon): custom properties inherit along the flat tree so a slotted ds-icon picks it up, and a plain <svg stroke=currentColor> keeps working"},{"kind":"tradeoff","status":"accepted","summary":"the slotted-icon colour is proven in Chromium only (verify-button-browser.mjs section 2b, 5 variants x 6 states x 2 modes); happy-dom inherits a slotted node from its light-DOM parent, not its slot, so the unit suite proves the spinner's computed colour and the wiring of the rule, not the slotted case"}],"open":["button.spec.json has no colour rows for the leading and trailing parts (the icons), so the spec cannot express what Figma binds; not hand-added, left for the next Read pass"]} -->

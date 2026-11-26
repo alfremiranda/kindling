@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { AriaRefs } from '../internal/aria-refs.js';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -86,7 +87,7 @@ const inDocumentOrder = (a: Node, b: Node): number => (a.compareDocumentPosition
  * @csspart label - The visible label.
  * @csspart description - The secondary text.
  */
-export class DsRadio extends LitElement {
+export class DsRadio extends AriaRefs(LitElement, 'input') {
   static readonly tagName = 'ds-radio';
 
   static formAssociated = true;

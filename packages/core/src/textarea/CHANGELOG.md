@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.1.5 · Textarea: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
+
+<!-- {"id": "textarea-log-10", "date": "2026-11-26", "version": "0.1.5", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "303:2284", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->
+
+**What changed.** The host has `ariaDescribedByElements` and `ariaLabelledByElements` (the shared `AriaRefs` mixin, `internal/aria-refs.ts`) and hands them to its native element, next to its own description or label; where the browser has no element reflection the text is mirrored as `aria-description` or `aria-label`. Nothing is visible and no existing attribute or prop changed.
+
+**Why.** A `<ds-tooltip>` cannot point `aria-describedby` into a shadow root; Cowork ruled on 2026-11-10 that every `ds-*` control gets the same contract, not only Button.
+
+**Look at.** The Tooltip's Overview story; the Tooltip's tests for this control.
+
+**QA.** Not run yet.
+
 ## 2026-11-09 · v0.1.4 · Spec 0.3.0
 
 <!-- {"id":"textarea-log-9","date":"2026-11-09","version":"0.1.4","type":"spec","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"303:2284","stories":[],"decisions":[{"kind":"rule","status":"accepted","summary":"the Figma block is now 0.3.0 with two behaviour lines shared with Input: focus() and a label click keep the caret (input-qa-21), and maxlength is read like the browser (input-qa-22). The component already did both (the focus() override and the length parser); the spec is stamped 0.3.0, figma.readAt is today's, and two tests pin them"}],"open":["textarea-qa-4 and -5 stay as ruled (leave)"]} -->

@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { AriaRefs } from '../internal/aria-refs.js';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -51,7 +52,7 @@ function valueMissingMessage(): string {
  * @csspart label - The visible label.
  * @csspart description - The secondary text.
  */
-export class DsCheckbox extends LitElement {
+export class DsCheckbox extends AriaRefs(LitElement, 'input') {
   static readonly tagName = 'ds-checkbox';
 
   // Form-associated so `name`, `value`, `required` and reset take part in a real form.

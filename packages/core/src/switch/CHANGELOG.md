@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.1.4 · Switch: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
+
+<!-- {"id": "switch-log-7", "date": "2026-11-26", "version": "0.1.4", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "333:4257", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->
+
+**What changed.** The host has `ariaDescribedByElements` and `ariaLabelledByElements` (the shared `AriaRefs` mixin, `internal/aria-refs.ts`) and hands them to its native element, next to its own description or label; where the browser has no element reflection the text is mirrored as `aria-description` or `aria-label`. Nothing is visible and no existing attribute or prop changed.
+
+**Why.** A `<ds-tooltip>` cannot point `aria-describedby` into a shadow root; Cowork ruled on 2026-11-10 that every `ds-*` control gets the same contract, not only Button.
+
+**Look at.** The Tooltip's Overview story; the Tooltip's tests for this control.
+
+**QA.** Not run yet.
+
 ## 2026-11-09 · v0.1.3 · Label-to-description gap
 
 <!-- {"id":"switch-log-6","date":"2026-11-09","version":"0.1.3","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"333:4257","stories":["Overview"],"decisions":[{"kind":"rule","status":"accepted","summary":"the 2 px label-to-description gap is spacing/stack/2xs; it was missing"},{"kind":"rule","status":"accepted","summary":"switch/track/off-hover now aliases color/border/strong (token-only, from the token re-sync), so the hover track no longer turns black in light mode or white in dark"}],"open":["QA has not been re-run"]} -->

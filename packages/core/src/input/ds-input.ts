@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { AriaRefs } from '../internal/aria-refs.js';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -100,7 +101,7 @@ function wordAt(value: string, index: number): [number, number] {
  * @csspart value - The native `<input>`.
  * @csspart clear - The clear `<button>`.
  */
-export class DsInput extends LitElement {
+export class DsInput extends AriaRefs(LitElement, 'input') {
   static readonly tagName = 'ds-input';
 
   // Form-associated so `name`, `value` and `required` take part in a real form and `<label for>` reaches the host (Q5).

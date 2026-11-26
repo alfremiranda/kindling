@@ -1,0 +1,94 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as TooltipStories from './tooltip.stories';
+import '@ds/docs-kit';
+
+<Meta of={TooltipStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Tooltip">
+  <p>
+    A short, plain-text hint for a trigger, shown on hover and on keyboard focus. It adds what the visible label does not say, can be reached with the pointer and
+    dismissed with <kbd>Escape</kbd> (SC 1.4.13), and is never the only place an essential fact lives.
+  </p>
+  <span slot="meta">Spec 0.3.0</span>
+  <span slot="meta">Figma 378:7284</span>
+  <span slot="meta">top · bottom · start · end</span>
+</ds-doc-hero>
+
+<Canvas of={TooltipStories.Playground} />
+<Controls of={TooltipStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-button id="share">Share</ds-button>
+<ds-tooltip for="share">Anyone with the link can view</ds-tooltip>
+
+<!-- an icon-only button: the tooltip is its name -->
+<ds-button id="copy" leading-icon><ds-icon slot="leading" name="copy"></ds-icon></ds-button>
+<ds-tooltip for="copy" purpose="label">Copy link</ds-tooltip>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Button, Icon, Tooltip } from '@ds/react';
+
+<Button id="share">Share</Button>
+<Tooltip for="share">Anyone with the link can view</Tooltip>
+
+<Button id="copy" leadingIcon><Icon slot="leading" name="copy" /></Button>
+<Tooltip for="copy" purpose="label">Copy link</Tooltip>
+```
+
+  </ds-doc-code>
+  <code>for</code> is the id of the trigger, in the same tree as the tooltip (the same document, or the same shadow root). The tooltip finds it, even when it renders later, and sets up the relationship itself: you never write
+  <code>aria-describedby</code> by hand. The text is plain text: no links, buttons or other interactive content, because the tooltip never takes focus.
+</ds-doc-section>
+
+<ds-doc-section id="placement" heading="Placement">
+  <code>placement</code> is the preferred side: <code>top</code> (default), <code>bottom</code>, <code>start</code> or <code>end</code>; the last two follow the writing direction, so <code>start</code> is the right side in a right-to-left page.
+  When there is no room on that side the tooltip flips to the opposite one, then shifts along the edge, and never leaves the viewport; the arrow keeps pointing at the trigger. The gap to the trigger is <code>tooltip/offset</code> (8 px),
+  larger than the 6 px a focus ring reaches, so the ring is never covered. <code>arrow="false"</code> removes the arrow.
+</ds-doc-section>
+
+<Story of={TooltipStories.Placement} />
+<Story of={TooltipStories.WithoutArrow} />
+<Story of={TooltipStories.NearTheEdge} />
+
+<ds-doc-section id="behaviour" heading="When it opens and closes">
+  <ul>
+    <li><strong>Hover</strong> opens it after 500 ms; if another tooltip closed less than 300 ms ago it opens at once, so moving along a toolbar feels like one gesture.</li>
+    <li><strong>Keyboard focus</strong> opens it at once. A press with the mouse focuses a button too but does not open it by focus alone.</li>
+    <li><strong>Mouse-out</strong> closes it after a 100 ms grace, so the pointer can cross the gap and rest on the tooltip itself (hoverable). Blur closes it too.</li>
+    <li><kbd>Escape</kbd> closes it and focus stays on the trigger (dismissible). The key does nothing else, so it does not close a dialog the tooltip is inside.</li>
+    <li>It stays open until blur, mouse-out or Escape (persistent), and one tooltip is open at a time.</li>
+    <li><code>open</code> shows it from code; hover and focus then do not close it, and Escape still does.</li>
+    <li>Touch has no hover: a tap does not open it. Never put essential information only in a tooltip.</li>
+  </ul>
+  It is drawn in the top layer (<code>popover="manual"</code>), so an <code>overflow: hidden</code> ancestor never clips it. Where the browser has CSS anchor positioning it is placed with it (<code>position-area</code> with
+  <code>position-try-fallbacks</code>); elsewhere a script does the same job.
+</ds-doc-section>
+
+<ds-doc-section id="accessibility" heading="Accessibility and the three tiers">
+  The tooltip is <code>role="tooltip"</code> with an id, and the trigger points at it. How depends on the trigger, in three tiers:
+  <ol>
+    <li><strong>A native trigger</strong> (<code>&lt;button&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;input&gt;</code>) in the same tree gets <code>aria-describedby</code> with the tooltip's id, next to any ids it already has.</li>
+    <li><strong>A <code>ds-&#42;</code> trigger</strong> gets <code>ariaDescribedByElements = [tooltip]</code> on its host. The native element sits in the control's shadow root, where an id cannot reach it, so every <code>ds-&#42;</code> control
+    (Button, Link, Input, Textarea, Select, Checkbox, Radio, Switch) forwards that property to its native element through one shared mixin, next to the description it already gives itself (a checkbox's own helper text, say). You can use the same property
+    to describe or name any <code>ds-&#42;</code> control from your own code.</li>
+    <li><strong>Where the browser has no element reflection</strong>, the text is mirrored as <code>aria-description</code> on the trigger. This is a fallback only.</li>
+  </ol>
+  <code>purpose="description"</code> (default) describes the trigger. <code>purpose="label"</code> is for an icon-only trigger with no other name: the tooltip text becomes its accessible name
+  (<code>aria-labelledby</code>, or <code>ariaLabelledByElements</code> on a <code>ds-&#42;</code> trigger), and an <code>aria-label</code> you also wrote is replaced by it. Do not use <code>label</code> on a trigger that already has a visible name.
+  The label is 15.75:1 on the bubble in light and dark, and in forced colours the bubble gets a visible border.
+</ds-doc-section>
+
+<Story of={TooltipStories.IconButton} />
+
+<ds-doc-section id="content" heading="What to write">
+  A few words in sentence case, with no full stop on a fragment (<em>Copy link</em>). Add what the visible label does not say, and never repeat it: a button called <em>Copy link</em> with a tooltip saying <em>Copy link</em> adds nothing.
+</ds-doc-section>
+
+<Story of={TooltipStories.Overview} />

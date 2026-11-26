@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.4.8 · Input: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
+
+<!-- {"id": "input-log-21", "date": "2026-11-26", "version": "0.4.8", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "294:1822", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->
+
+**What changed.** The host has `ariaDescribedByElements` and `ariaLabelledByElements` (the shared `AriaRefs` mixin, `internal/aria-refs.ts`) and hands them to its native element, next to its own description or label; where the browser has no element reflection the text is mirrored as `aria-description` or `aria-label`. Nothing is visible and no existing attribute or prop changed.
+
+**Why.** A `<ds-tooltip>` cannot point `aria-describedby` into a shadow root; Cowork ruled on 2026-11-10 that every `ds-*` control gets the same contract, not only Button.
+
+**Look at.** The Tooltip's Overview story; the Tooltip's tests for this control.
+
+**QA.** Not run yet.
+
 ## 2026-11-09 · v0.4.7 · Run 9: a tap leaves no drag, a wide value is measured where it stood, words follow the browser, a password selects all (input-qa-29, -30, -32, -33, -34)
 
 <!-- {"id":"input-log-20","date":"2026-11-09","version":"0.4.7","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"300:2009","stories":["Playground"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"input-qa-29: a touch tap never starts a drag (the pointer type is read from the pointerdown), so no listeners stay on the document"},{"kind":"rule","status":"unreviewed","summary":"input-qa-30: the press scrolls to the caret once it is released, and a pointer left or right of the text is 0 or the end whatever the scroll, so a drag or a second click on a wide value measures the text where it stood"},{"kind":"rule","status":"unreviewed","summary":"input-qa-33: a double-click uses Intl.Segmenter word rules where the browser has them; input-qa-34: a double-click in a password input selects all of it; input-qa-32: the docs say email and number only place the caret, and a right-to-left input puts the caret at the end"}],"open":["input-qa-28, -31 (the browser's own answer), -35 (a drag ignores y and does not scroll along) stay open as improvements"]} -->

@@ -193,6 +193,14 @@
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] },
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus"] }
       ]
+    },
+    "Tooltip": {
+      "node": "378:7284",
+      "properties": [
+        { "name": "Arrow", "figmaKey": "Arrow#378:2", "type": "BOOLEAN", "default": true },
+        { "name": "Label", "figmaKey": "Label#378:7", "type": "TEXT", "default": "Copy link" },
+        { "name": "Placement", "figmaKey": "Placement", "type": "VARIANT", "default": "Top", "options": ["Top", "Bottom", "Start", "End"] }
+      ]
     }
   }
 }

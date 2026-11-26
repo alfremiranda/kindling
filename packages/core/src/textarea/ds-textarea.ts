@@ -1,4 +1,5 @@
 import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { AriaRefs } from '../internal/aria-refs.js';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -62,7 +63,7 @@ const lengthAttribute = {
  *
  * @csspart root - The native `<textarea>`: fill, border, radius, padding and the focus ring.
  */
-export class DsTextarea extends LitElement {
+export class DsTextarea extends AriaRefs(LitElement, 'textarea') {
   static readonly tagName = 'ds-textarea';
 
   // Form-associated so `name`, `value` and `required` take part in a real form and `<label for>` reaches the host (Q5).

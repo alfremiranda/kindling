@@ -113,6 +113,11 @@ const expectations: Record<string, Expectation> = {
     },
     swaps: { Glyph: icon('Arrow right') },
   },
+  Tooltip: {
+    variantValue: { Placement: (v) => v.toLowerCase() },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
   Avatar: {
     variantValue: { Size: (v) => ({ XS: 'xs', Small: 'sm', Medium: 'md', Large: 'lg' })[v] ?? `<no entry for ${v}>`, Shape: (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
@@ -451,6 +456,21 @@ function behaviour(reg: Registry): string[] {
       }
     }
 
+    // Tooltip: Label is the children, Placement is the lowercase prop, Arrow is written only when it is off.
+    const tooltipSnippet = (values: Record<string, unknown>) => evaluate('Tooltip', reg, { Label: 'Copy link', Arrow: true, Placement: 'Top', ...values } as never).example;
+    if (!tooltipSnippet({}).includes('>Copy link</Tooltip>') || !tooltipSnippet({}).includes('placement="top"') || /arrow/.test(tooltipSnippet({}))) failures.push(`Tooltip's default snippet is wrong:\n${tooltipSnippet({})}`);
+    for (const placement of ['Top', 'Bottom', 'Start', 'End']) {
+      if (!tooltipSnippet({ Placement: placement }).includes(`placement="${placement.toLowerCase()}"`)) failures.push(`Tooltip Placement=${placement} rendered:\n${tooltipSnippet({ Placement: placement })}`);
+    }
+    if (!tooltipSnippet({ Arrow: false }).includes('arrow={false}')) failures.push(`Tooltip Arrow=false must write arrow={false}:\n${tooltipSnippet({ Arrow: false })}`);
+    for (const out of [tooltipSnippet({}), tooltipSnippet({ Arrow: false, Placement: 'End' })]) {
+      for (const [, tag, attributes] of out.matchAll(/<(Tooltip)\s([^>]*?)>/g)) {
+        for (const [, attribute] of attributes!.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z]+)(?==|\s|$)/g)) {
+          if (!wrapperAttributes(tag!).has(attribute!)) failures.push(`<${tag}> gets "${attribute}", which is not a prop of the ${tag} wrapper (spec props)`);
+        }
+      }
+    }
+
     // Switch: Label is the `label` prop, Show label is the inverse `hideLabel`, Label position is written only for start,
     // Description only when on, Checked=true is the bare `checked`, and State never reaches the snippet.
     const sw = (values: Record<string, unknown>) =>
@@ -589,7 +609,7 @@ describe('the templates name the configured React package (R0, 13 K3)', () => {
 });
 
 describe('the drift test itself: each broken template must be caught', () => {
-  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog' | 'Tabs' | 'Avatar' | 'Link'; change: (source: string) => string; expect: RegExp }[] = [
+  const mutations: { name: string; component: 'Button' | 'Icon' | 'Select' | 'Field' | 'Checkbox' | 'Radio' | 'Switch' | 'Badge' | 'Alert' | 'Toast' | 'Card' | 'Dialog' | 'Tabs' | 'Avatar' | 'Link' | 'Tooltip'; change: (source: string) => string; expect: RegExp }[] = [
     {
       name: "Icon keyed by v1's kebab-case ids instead of Figma's values",
       component: 'Icon',
@@ -647,6 +667,10 @@ describe('the drift test itself: each broken template must be caught', () => {
     { name: 'Link that always writes the icon', component: 'Link', change: (s) => s.replace("if (!hasIcon) return undefined", ''), expect: /Icon=false must write no icon|neither mapped/ },
     { name: 'Link with its size hard-coded', component: 'Link', change: (s) => s.replace('size="${size}"', 'size="md"'), expect: /Size=Small rendered|neither mapped/ },
     { name: 'Link with its label hard-coded', component: 'Link', change: (s) => s.replace('>${label}</Link>', '>Link</Link>'), expect: /default snippet is wrong|neither mapped/ },
+    { name: 'Tooltip that stopped mapping Placement End', component: 'Tooltip', change: (s) => s.replace("  'End': 'end',\n", ''), expect: /no entry for Figma value\(s\) "End"/ },
+    { name: 'Tooltip that never writes arrow off', component: 'Tooltip', change: (s) => s.replace("if (!arrow) attributes.push('arrow={false}')", ''), expect: /Arrow=false must write arrow=\{false\}|neither mapped/ },
+    { name: 'Tooltip with its placement hard-coded', component: 'Tooltip', change: (s) => s.replace('placement="${placement}"', 'placement="top"'), expect: /Placement=End rendered|neither mapped/ },
+    { name: 'Tooltip with its label hard-coded', component: 'Tooltip', change: (s) => s.replace('>${label}</Tooltip>', '>Tooltip</Tooltip>'), expect: /default snippet is wrong|neither mapped/ },
     { name: 'Toast that never writes icon off', component: 'Toast', change: (s) => s.replace("if (!icon) attributes.push('icon={false}')", ''), expect: /Icon=false must write icon=\{false\}|neither mapped/ },
     { name: 'Toast that never writes closable off', component: 'Toast', change: (s) => s.replace("if (!closable) attributes.push('closable={false}')", ''), expect: /Close=false must write closable=\{false\}|neither mapped/ },
     { name: 'Toast that stopped mapping Tone Danger', component: 'Toast', change: (s) => s.replace("  'Danger': 'danger',\n", ''), expect: /no entry for Figma value\(s\) "Danger"/ },

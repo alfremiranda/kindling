@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
+import { AriaRefs } from '../internal/aria-refs.js';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '../icon/ds-icon.js';
@@ -57,7 +58,7 @@ const variantStyles = (variant: DsButtonVariant) => {
  * @csspart leading - The leading-icon wrapper (present only while `leading-icon` is set and not loading).
  * @csspart trailing - The trailing-icon wrapper (present only while `trailing-icon` is set).
  */
-export class DsButton extends LitElement {
+export class DsButton extends AriaRefs(LitElement, 'button') {
   static readonly tagName = 'ds-button';
 
   // R7: focus is delegated to the inner <button>; createRenderRoot() is never overridden.

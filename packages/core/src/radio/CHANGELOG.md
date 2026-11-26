@@ -1,3 +1,15 @@
+## 2026-11-26 · v0.1.8 · Radio: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
+
+<!-- {"id": "radio-log-14", "date": "2026-11-26", "version": "0.1.8", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "327:3663", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->
+
+**What changed.** The host has `ariaDescribedByElements` and `ariaLabelledByElements` (the shared `AriaRefs` mixin, `internal/aria-refs.ts`) and hands them to its native element, next to its own description or label; where the browser has no element reflection the text is mirrored as `aria-description` or `aria-label`. Nothing is visible and no existing attribute or prop changed.
+
+**Why.** A `<ds-tooltip>` cannot point `aria-describedby` into a shadow root; Cowork ruled on 2026-11-10 that every `ds-*` control gets the same contract, not only Button.
+
+**Look at.** The Tooltip's Overview story; the Tooltip's tests for this control.
+
+**QA.** Not run yet.
+
 ## 2026-11-09 · v0.1.7 · Small fixes from QA run 5
 
 <!-- {"id":"radio-log-13","date":"2026-11-09","version":"0.1.7","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"327:3663","stories":["Playground"],"answers":[{"entry":"radio-log-12","answer":"radio-qa-25, -26, -28 and -30 fixed; -19 (focus moves with no Tab key, iframes), -27 (the Tab re-render is quadratic in set size, unrealistic sets) and -29 (the rest of the family ignores [hidden]) stay as improvements"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"radio-qa-25: a checked radio that is not drawn no longer takes the whole set out of the Tab order: the stop is the checked radio only when it is rendered"},{"kind":"rule","status":"unreviewed","summary":"radio-qa-26: an inert radio counts as not rendered, so it is never the stop"},{"kind":"rule","status":"unreviewed","summary":"radio-qa-28: the visited radio is ordered by a counter, not performance.now(), so two focus() calls in one task still order"},{"kind":"rule","status":"unreviewed","summary":"radio-qa-30: the spec's keyboard row and criterion radio-int-5 say the visited radio is the stop and that a hidden or inert radio never is; the 08 block was not re-read for this wording (the block's own row is Cowork's)"}],"open":["radio-qa-27 (quadratic re-render on a Tab keydown: 1000 radios in one set take 1 s, unrealistic), -19, -29, -9, -11 (accepted), -14 (needs VoiceOver), -15 (accepted)","the visual matrix (gaps 12 and 2) is the designer's to accept"]} -->
