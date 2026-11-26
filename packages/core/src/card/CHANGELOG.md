@@ -1,3 +1,27 @@
+## 2026-11-26 · v0.1.3 · Card: QA run 3 fixes (stuck hover, forced colours)
+
+<!-- {"id": "card-log-7", "date": "2026-11-26", "version": "0.1.3", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Hover is a class set from pointerenter and pointerleave, mouse and pen only"}], "open": ["QA pending"]} -->
+
+**What changed.** A card taken out of the page while hovered drops the hover (card-qa-17). In forced colours the hover edge is Highlight (card-qa-19). Hover is set from the pointer events, because :host(:has(a:hover)) does not match in Chromium.
+
+**Why.** Fixes the findings of the last QA run.
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
+## 2026-11-26 · v0.1.2 · Third component-qa run of Card: verdict fail
+
+<!-- {"id":"card-log-6","date":"2026-11-26","version":"0.1.2","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"fail","breaking":false,"figma":"366:6223","stories":["Clickable","Overview"],"answers":[{"entry":"card-log-5","answer":"Third component-qa run of Card: verdict fail, for one reason outside the hover. The hover works as ruled in a real browser: the Outlined border steps to card/border/hover and the Elevated shadow to elevation/3, only under (hover: hover), mouse and pen but not touch, no pressed state, no reaction without a link in the card own title, no layout shift, 120 ms and 0 ms under reduced motion, in light, dark, list items and React 19; battery 44/44, story runtime 232 clean, axe 0, core tests 1231/1231, nine visual captures clear, AX tree identical hovered and at rest. Major: the @ds/figma Code Connect recording (2026-11-09) is older than the Card spec readAt (2026-11-26T17:27:48Z), 2 of 88 figma tests fail, six components affected (card-qa-18). Minor bug: a hover stays on after the card is moved in the DOM (card-qa-17). Improvements: no hover in forced colours (card-qa-19), the dark Elevated hover is faint (card-qa-20), outer cards hover while the pointer is on a nested card (card-qa-21), no story shows the Elevated hover (card-qa-22), an anchor without href or a link added later is not tracked (card-qa-23)."}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"card-qa-18 is a major drift finding because it turns the figma test suite red, although it is repo-wide and not Card behaviour"},{"kind":"tradeoff","status":"unreviewed","summary":"card-qa-19 to -23 are improvements: the ruling asked for tokens under (hover: hover) and the build does that; forced colours, dark Elevated and nested cards are judgement calls"}],"open":["card-qa-18: re-record figma/code-connect/figma-properties.json (Avatar, Card, Dialog, Link, Tabs, Toast) and update recordedAt","card-qa-17: clear linkHover on disconnect","designer: card-qa-20 (dark Elevated hover), card-qa-19 (forced colours), card-qa-21 (nested clickable cards)","VoiceOver not run (no card.sr.json), live site not run (commit not pushed), the visual matrix is the designer to accept"]} -->
+
+**What changed.** Nothing in the component: independent QA of card-log-5 (trigger change), verdict **fail**. The hover on a clickable card works as ruled and passes the real-browser checks in both modes, list items, React 19 and reduced motion. The fail is one major drift finding: the Code Connect recording is older than the re-read specs (card-qa-18), which turns the figma tests red for six components. One minor bug (a stuck hover after a DOM move, card-qa-17) and five improvements (card-qa-19 to -23).
+
+**Why.** Independent check of the Cowork rulings of 2026-11-10 for Card.
+
+**Look at.** `card.qa.md` (Run 3), `artifacts/run3/hover-elevated-dark-rest.png` against `hover-elevated-dark-hover.png`, `artifacts/run3/hover-nested-light.png`, `artifacts/run3/forced-dark-elevated-hover.png`.
+
+**QA.** fail. VoiceOver not run, live site not run, no live Figma comparison.
+
 ## 2026-11-26 · v0.1.2 · Card: Cowork rulings of 2026-11-10 (hover on a clickable card)
 
 <!-- {"id": "card-log-5", "date": "2026-11-26", "version": "0.1.2", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": ["Clickable", "Overview"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Hover on a clickable card (Outlined border, Elevated elevation/3), no pressed state (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "card/border/hover token from the sync of 2026-11-10 (Cowork, 2026-11-10)"}], "open": ["QA pending"]} -->

@@ -1,163 +1,238 @@
 ---
-component: link
-specVersion: 0.2.0
-run: 2026-11-09T23:10:00Z
-trigger: change
-verdict: fail
+component: "link"
+specVersion: "0.2.0"
+run: "2026-11-26T17:56:00Z"
+trigger: "change"
+verdict: "fail"
 automated:
-  tests: 1226/1226
+  tests: "1427/1429"
   axe: 0
-  contrast: fail
-  tokens: pass
-  modes: pass
-  devices: pass
-  reducedMotion: pass
-  codeConnect: pass
+  contrast: "pass"
+  tokens: "pass"
+  modes: "pass"
+  devices: "pass"
+  reducedMotion: "pass"
+  codeConnect: "fail"
 manual:
-  - screen-reader
-  - visual-matrix
+  - "screen-reader"
+  - "visual-matrix"
 aiLook:
   hits: 0
-  verdict: pass
+  verdict: "pass"
   codes: []
 dod:
-  - C2
-  - C13
-  - C20
-  - C22
-  - C23
-  - C24
-  - C25
-  - C27
-  - C28
-  - C31
+  - "C2"
+  - "C13"
+  - "C20"
+  - "C22"
+  - "C23"
+  - "C24"
+  - "C25"
+  - "C27"
+  - "C28"
+  - "C31"
 artifacts:
-  - packages/core/src/link/artifacts/ax-tree-all-stories.txt
-  - packages/core/src/link/artifacts/qa-external-icon-orphan.png
-  - packages/core/src/link/artifacts/qa-forced-colors-standalone-focus.png
-  - packages/core/src/link/artifacts/qa-forced-colors.png
-  - packages/core/src/link/artifacts/qa-inline-hover.png
-  - packages/core/src/link/artifacts/qa-link-in-heading-focus.png
-  - packages/core/src/link/artifacts/qa-link-in-table-cell.png
-  - packages/core/src/link/artifacts/qa-reflow-inline-320-text200.png
-  - packages/core/src/link/artifacts/qa-reflow-inline-320.png
-  - packages/core/src/link/artifacts/qa-reflow-inline-640-text200.png
-  - packages/core/src/link/artifacts/qa-reflow-standalone-320-text200.png
-  - packages/core/src/link/artifacts/qa-reflow-standalone-320.png
-  - packages/core/src/link/artifacts/qa-reflow-standalone-640-text200.png
-  - packages/core/src/link/artifacts/qa-ring-clipped-card.png
-  - packages/core/src/link/artifacts/qa-ring-overflow-hidden-edge.png
-  - packages/core/src/link/artifacts/qa-rtl.png
-  - packages/core/src/link/artifacts/qa-scripts/README.txt
-  - packages/core/src/link/artifacts/qa-scripts/build.sh
-  - packages/core/src/link/artifacts/qa-scripts/l1.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l10.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l11.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l12.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l2.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l2b.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l3.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l4.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l6.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l7.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l8.mjs
-  - packages/core/src/link/artifacts/qa-scripts/l9.mjs
-  - packages/core/src/link/artifacts/qa-scripts/lib.mjs
-  - packages/core/src/link/artifacts/qa-scripts/react-entry.jsx
-  - packages/core/src/link/artifacts/qa-scripts/react.mjs
-  - packages/core/src/link/artifacts/qa-standalone-mixed-content.png
-  - packages/core/src/link/artifacts/qa-text-spacing-inline.png
-  - packages/core/src/link/artifacts/qa-touch-sticky-hover.png
-  - packages/core/src/link/artifacts/qa-unbroken-url-in-box.png
-  - packages/core/src/link/artifacts/qa-unbroken-url.png
-  - packages/core/src/link/artifacts/qa-vertical.png
-  - packages/core/src/link/artifacts/qa-whitespace-in-slot.png
-  - packages/core/src/link/artifacts/qa-wrap-focus-dark.png
-  - packages/core/src/link/artifacts/qa-wrap-focus-light.png
-  - packages/core/src/link/artifacts/qa-wrap-focus-tight-leading.png
-  - packages/core/src/link/artifacts/run1-l1.txt
-  - packages/core/src/link/artifacts/run1-l2.txt
-  - packages/core/src/link/artifacts/run1-l3.txt
-  - packages/core/src/link/artifacts/run1-l4.txt
-  - packages/core/src/link/artifacts/run1-l6.txt
-  - packages/core/src/link/artifacts/run1-l7.txt
-  - packages/core/src/link/artifacts/run1-l8.txt
-  - packages/core/src/link/artifacts/run1-link-battery.txt
-  - packages/core/src/link/artifacts/run1-react19.txt
-  - packages/core/src/link/artifacts/run1-story-runtime.txt
-  - packages/core/src/link/artifacts/run1-visual.txt
-  - packages/core/src/link/artifacts/run2/ax-tree-all-stories.txt
-  - packages/core/src/link/artifacts/run2/l1.txt
-  - packages/core/src/link/artifacts/run2/l10.txt
-  - packages/core/src/link/artifacts/run2/l11.txt
-  - packages/core/src/link/artifacts/run2/l12.txt
-  - packages/core/src/link/artifacts/run2/l2.txt
-  - packages/core/src/link/artifacts/run2/l2b.txt
-  - packages/core/src/link/artifacts/run2/l3.txt
-  - packages/core/src/link/artifacts/run2/l4.txt
-  - packages/core/src/link/artifacts/run2/l6.txt
-  - packages/core/src/link/artifacts/run2/l7.txt
-  - packages/core/src/link/artifacts/run2/l8.txt
-  - packages/core/src/link/artifacts/run2/l9.txt
-  - packages/core/src/link/artifacts/run2/link-battery.txt
-  - packages/core/src/link/artifacts/run2/qa-external-icon-orphan.png
-  - packages/core/src/link/artifacts/run2/qa-flex-shrink-standalone.png
-  - packages/core/src/link/artifacts/run2/qa-forced-colors-standalone-focus.png
-  - packages/core/src/link/artifacts/run2/qa-forced-colors.png
-  - packages/core/src/link/artifacts/run2/qa-icon-orphan-238.png
-  - packages/core/src/link/artifacts/run2/qa-inline-hover.png
-  - packages/core/src/link/artifacts/run2/qa-inline-mixed-run2.png
-  - packages/core/src/link/artifacts/run2/qa-link-in-heading-focus.png
-  - packages/core/src/link/artifacts/run2/qa-link-in-table-cell.png
-  - packages/core/src/link/artifacts/run2/qa-nohref-dark.png
-  - packages/core/src/link/artifacts/run2/qa-nohref-forced-colors-3x.png
-  - packages/core/src/link/artifacts/run2/qa-ordinary-wrap.png
-  - packages/core/src/link/artifacts/run2/qa-print-media.png
-  - packages/core/src/link/artifacts/run2/qa-reflow-inline-320-text200.png
-  - packages/core/src/link/artifacts/run2/qa-reflow-inline-320.png
-  - packages/core/src/link/artifacts/run2/qa-reflow-inline-640-text200.png
-  - packages/core/src/link/artifacts/run2/qa-reflow-standalone-320-text200.png
-  - packages/core/src/link/artifacts/run2/qa-reflow-standalone-320.png
-  - packages/core/src/link/artifacts/run2/qa-reflow-standalone-640-text200.png
-  - packages/core/src/link/artifacts/run2/qa-ring-clipped-card.png
-  - packages/core/src/link/artifacts/run2/qa-ring-overflow-hidden-edge.png
-  - packages/core/src/link/artifacts/run2/qa-rtl.png
-  - packages/core/src/link/artifacts/run2/qa-standalone-flex-item-200.png
-  - packages/core/src/link/artifacts/run2/qa-standalone-focus-run2.png
-  - packages/core/src/link/artifacts/run2/qa-standalone-hover-run2.png
-  - packages/core/src/link/artifacts/run2/qa-standalone-mixed-content.png
-  - packages/core/src/link/artifacts/run2/qa-standalone-mixed-run2.png
-  - packages/core/src/link/artifacts/run2/qa-table-link-inline.png
-  - packages/core/src/link/artifacts/run2/qa-table-link-standalone-external.png
-  - packages/core/src/link/artifacts/run2/qa-table-link-standalone.png
-  - packages/core/src/link/artifacts/run2/qa-text-spacing-inline.png
-  - packages/core/src/link/artifacts/run2/qa-touch-sticky-hover.png
-  - packages/core/src/link/artifacts/run2/qa-unbroken-inline-320.png
-  - packages/core/src/link/artifacts/run2/qa-unbroken-no-href-320.png
-  - packages/core/src/link/artifacts/run2/qa-unbroken-standalone-external-320.png
-  - packages/core/src/link/artifacts/run2/qa-unbroken-standalone-with-icon-slot-320.png
-  - packages/core/src/link/artifacts/run2/qa-unbroken-url-in-box-run2.png
-  - packages/core/src/link/artifacts/run2/qa-unbroken-url-in-box.png
-  - packages/core/src/link/artifacts/run2/qa-unbroken-url.png
-  - packages/core/src/link/artifacts/run2/qa-vertical.png
-  - packages/core/src/link/artifacts/run2/qa-whitespace-in-slot.png
-  - packages/core/src/link/artifacts/run2/qa-wrap-focus-dark.png
-  - packages/core/src/link/artifacts/run2/qa-wrap-focus-light.png
-  - packages/core/src/link/artifacts/run2/qa-wrap-focus-run2.png
-  - packages/core/src/link/artifacts/run2/qa-wrap-focus-tight-leading.png
-  - packages/core/src/link/artifacts/run2/react19.txt
-  - packages/core/src/link/artifacts/run2/story-runtime.txt
-  - packages/core/src/link/artifacts/run2/visual.txt
-  - packages/core/src/link/artifacts/visual-overview-dark-desktop.png
-  - packages/core/src/link/artifacts/visual-overview-dark-mobile.png
-  - packages/core/src/link/artifacts/visual-overview-dark-tablet.png
-  - packages/core/src/link/artifacts/visual-overview-light-desktop.png
-  - packages/core/src/link/artifacts/visual-overview-light-mobile.png
-  - packages/core/src/link/artifacts/visual-overview-light-tablet.png
-  - packages/core/src/link/artifacts/visual-overview-reduced-motion.png
-  - packages/core/src/link/artifacts/visual-playground-320.png
-  - packages/core/src/link/artifacts/visual-playground-zoom200.png
-  - packages/core/src/link/artifacts/visual-summary.json
+  - "packages/core/src/link/artifacts/ax-tree-all-stories.txt"
+  - "packages/core/src/link/artifacts/qa-external-icon-orphan.png"
+  - "packages/core/src/link/artifacts/qa-forced-colors-standalone-focus.png"
+  - "packages/core/src/link/artifacts/qa-forced-colors.png"
+  - "packages/core/src/link/artifacts/qa-inline-hover.png"
+  - "packages/core/src/link/artifacts/qa-link-in-heading-focus.png"
+  - "packages/core/src/link/artifacts/qa-link-in-table-cell.png"
+  - "packages/core/src/link/artifacts/qa-reflow-inline-320-text200.png"
+  - "packages/core/src/link/artifacts/qa-reflow-inline-320.png"
+  - "packages/core/src/link/artifacts/qa-reflow-inline-640-text200.png"
+  - "packages/core/src/link/artifacts/qa-reflow-standalone-320-text200.png"
+  - "packages/core/src/link/artifacts/qa-reflow-standalone-320.png"
+  - "packages/core/src/link/artifacts/qa-reflow-standalone-640-text200.png"
+  - "packages/core/src/link/artifacts/qa-ring-clipped-card.png"
+  - "packages/core/src/link/artifacts/qa-ring-overflow-hidden-edge.png"
+  - "packages/core/src/link/artifacts/qa-rtl.png"
+  - "packages/core/src/link/artifacts/qa-scripts/README.txt"
+  - "packages/core/src/link/artifacts/qa-scripts/build.sh"
+  - "packages/core/src/link/artifacts/qa-scripts/l1.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l10.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l11.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l12.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l13.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l14.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l15.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l2.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l2b.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l3.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l4.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l6.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l7.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l8.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l9.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/lib.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/link.sr.json"
+  - "packages/core/src/link/artifacts/qa-scripts/react-entry.jsx"
+  - "packages/core/src/link/artifacts/qa-scripts/react.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/validate.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/verify-sr-link.mjs"
+  - "packages/core/src/link/artifacts/qa-standalone-mixed-content.png"
+  - "packages/core/src/link/artifacts/qa-text-spacing-inline.png"
+  - "packages/core/src/link/artifacts/qa-touch-sticky-hover.png"
+  - "packages/core/src/link/artifacts/qa-unbroken-url-in-box.png"
+  - "packages/core/src/link/artifacts/qa-unbroken-url.png"
+  - "packages/core/src/link/artifacts/qa-vertical.png"
+  - "packages/core/src/link/artifacts/qa-whitespace-in-slot.png"
+  - "packages/core/src/link/artifacts/qa-wrap-focus-dark.png"
+  - "packages/core/src/link/artifacts/qa-wrap-focus-light.png"
+  - "packages/core/src/link/artifacts/qa-wrap-focus-tight-leading.png"
+  - "packages/core/src/link/artifacts/run1-l1.txt"
+  - "packages/core/src/link/artifacts/run1-l2.txt"
+  - "packages/core/src/link/artifacts/run1-l3.txt"
+  - "packages/core/src/link/artifacts/run1-l4.txt"
+  - "packages/core/src/link/artifacts/run1-l6.txt"
+  - "packages/core/src/link/artifacts/run1-l7.txt"
+  - "packages/core/src/link/artifacts/run1-l8.txt"
+  - "packages/core/src/link/artifacts/run1-link-battery.txt"
+  - "packages/core/src/link/artifacts/run1-react19.txt"
+  - "packages/core/src/link/artifacts/run1-story-runtime.txt"
+  - "packages/core/src/link/artifacts/run1-visual.txt"
+  - "packages/core/src/link/artifacts/run2/ax-tree-all-stories.txt"
+  - "packages/core/src/link/artifacts/run2/l1.txt"
+  - "packages/core/src/link/artifacts/run2/l10.txt"
+  - "packages/core/src/link/artifacts/run2/l11.txt"
+  - "packages/core/src/link/artifacts/run2/l12.txt"
+  - "packages/core/src/link/artifacts/run2/l2.txt"
+  - "packages/core/src/link/artifacts/run2/l2b.txt"
+  - "packages/core/src/link/artifacts/run2/l3.txt"
+  - "packages/core/src/link/artifacts/run2/l4.txt"
+  - "packages/core/src/link/artifacts/run2/l6.txt"
+  - "packages/core/src/link/artifacts/run2/l7.txt"
+  - "packages/core/src/link/artifacts/run2/l8.txt"
+  - "packages/core/src/link/artifacts/run2/l9.txt"
+  - "packages/core/src/link/artifacts/run2/link-battery.txt"
+  - "packages/core/src/link/artifacts/run2/qa-external-icon-orphan.png"
+  - "packages/core/src/link/artifacts/run2/qa-flex-shrink-standalone.png"
+  - "packages/core/src/link/artifacts/run2/qa-forced-colors-standalone-focus.png"
+  - "packages/core/src/link/artifacts/run2/qa-forced-colors.png"
+  - "packages/core/src/link/artifacts/run2/qa-icon-orphan-238.png"
+  - "packages/core/src/link/artifacts/run2/qa-inline-hover.png"
+  - "packages/core/src/link/artifacts/run2/qa-inline-mixed-run2.png"
+  - "packages/core/src/link/artifacts/run2/qa-link-in-heading-focus.png"
+  - "packages/core/src/link/artifacts/run2/qa-link-in-table-cell.png"
+  - "packages/core/src/link/artifacts/run2/qa-nohref-dark.png"
+  - "packages/core/src/link/artifacts/run2/qa-nohref-forced-colors-3x.png"
+  - "packages/core/src/link/artifacts/run2/qa-ordinary-wrap.png"
+  - "packages/core/src/link/artifacts/run2/qa-print-media.png"
+  - "packages/core/src/link/artifacts/run2/qa-reflow-inline-320-text200.png"
+  - "packages/core/src/link/artifacts/run2/qa-reflow-inline-320.png"
+  - "packages/core/src/link/artifacts/run2/qa-reflow-inline-640-text200.png"
+  - "packages/core/src/link/artifacts/run2/qa-reflow-standalone-320-text200.png"
+  - "packages/core/src/link/artifacts/run2/qa-reflow-standalone-320.png"
+  - "packages/core/src/link/artifacts/run2/qa-reflow-standalone-640-text200.png"
+  - "packages/core/src/link/artifacts/run2/qa-ring-clipped-card.png"
+  - "packages/core/src/link/artifacts/run2/qa-ring-overflow-hidden-edge.png"
+  - "packages/core/src/link/artifacts/run2/qa-rtl.png"
+  - "packages/core/src/link/artifacts/run2/qa-standalone-flex-item-200.png"
+  - "packages/core/src/link/artifacts/run2/qa-standalone-focus-run2.png"
+  - "packages/core/src/link/artifacts/run2/qa-standalone-hover-run2.png"
+  - "packages/core/src/link/artifacts/run2/qa-standalone-mixed-content.png"
+  - "packages/core/src/link/artifacts/run2/qa-standalone-mixed-run2.png"
+  - "packages/core/src/link/artifacts/run2/qa-table-link-inline.png"
+  - "packages/core/src/link/artifacts/run2/qa-table-link-standalone-external.png"
+  - "packages/core/src/link/artifacts/run2/qa-table-link-standalone.png"
+  - "packages/core/src/link/artifacts/run2/qa-text-spacing-inline.png"
+  - "packages/core/src/link/artifacts/run2/qa-touch-sticky-hover.png"
+  - "packages/core/src/link/artifacts/run2/qa-unbroken-inline-320.png"
+  - "packages/core/src/link/artifacts/run2/qa-unbroken-no-href-320.png"
+  - "packages/core/src/link/artifacts/run2/qa-unbroken-standalone-external-320.png"
+  - "packages/core/src/link/artifacts/run2/qa-unbroken-standalone-with-icon-slot-320.png"
+  - "packages/core/src/link/artifacts/run2/qa-unbroken-url-in-box-run2.png"
+  - "packages/core/src/link/artifacts/run2/qa-unbroken-url-in-box.png"
+  - "packages/core/src/link/artifacts/run2/qa-unbroken-url.png"
+  - "packages/core/src/link/artifacts/run2/qa-vertical.png"
+  - "packages/core/src/link/artifacts/run2/qa-whitespace-in-slot.png"
+  - "packages/core/src/link/artifacts/run2/qa-wrap-focus-dark.png"
+  - "packages/core/src/link/artifacts/run2/qa-wrap-focus-light.png"
+  - "packages/core/src/link/artifacts/run2/qa-wrap-focus-run2.png"
+  - "packages/core/src/link/artifacts/run2/qa-wrap-focus-tight-leading.png"
+  - "packages/core/src/link/artifacts/run2/react19.txt"
+  - "packages/core/src/link/artifacts/run2/story-runtime.txt"
+  - "packages/core/src/link/artifacts/run2/visual.txt"
+  - "packages/core/src/link/artifacts/run3/ax-tree-all-stories.txt"
+  - "packages/core/src/link/artifacts/run3/figma-drift-test.txt"
+  - "packages/core/src/link/artifacts/run3/l1.txt"
+  - "packages/core/src/link/artifacts/run3/l11.txt"
+  - "packages/core/src/link/artifacts/run3/l13.txt"
+  - "packages/core/src/link/artifacts/run3/l14.txt"
+  - "packages/core/src/link/artifacts/run3/l15.txt"
+  - "packages/core/src/link/artifacts/run3/l2.txt"
+  - "packages/core/src/link/artifacts/run3/l2b.txt"
+  - "packages/core/src/link/artifacts/run3/l3.txt"
+  - "packages/core/src/link/artifacts/run3/l4.txt"
+  - "packages/core/src/link/artifacts/run3/l6.txt"
+  - "packages/core/src/link/artifacts/run3/l7.txt"
+  - "packages/core/src/link/artifacts/run3/l8.txt"
+  - "packages/core/src/link/artifacts/run3/l9.txt"
+  - "packages/core/src/link/artifacts/run3/link-battery.txt"
+  - "packages/core/src/link/artifacts/run3/qa-chrome-visited.png"
+  - "packages/core/src/link/artifacts/run3/qa-flex-shrink-standalone.png"
+  - "packages/core/src/link/artifacts/run3/qa-forced-colors-standalone-focus.png"
+  - "packages/core/src/link/artifacts/run3/qa-forced-colors.png"
+  - "packages/core/src/link/artifacts/run3/qa-icon-orphan-238.png"
+  - "packages/core/src/link/artifacts/run3/qa-inline-hover.png"
+  - "packages/core/src/link/artifacts/run3/qa-inline-mixed-run2.png"
+  - "packages/core/src/link/artifacts/run3/qa-link-in-heading-focus.png"
+  - "packages/core/src/link/artifacts/run3/qa-link-in-table-cell.png"
+  - "packages/core/src/link/artifacts/run3/qa-nohref-dark.png"
+  - "packages/core/src/link/artifacts/run3/qa-nohref-forced-colors-3x.png"
+  - "packages/core/src/link/artifacts/run3/qa-ordinary-wrap.png"
+  - "packages/core/src/link/artifacts/run3/qa-print-media.png"
+  - "packages/core/src/link/artifacts/run3/qa-reflow-inline-320-text200.png"
+  - "packages/core/src/link/artifacts/run3/qa-reflow-inline-320.png"
+  - "packages/core/src/link/artifacts/run3/qa-reflow-inline-640-text200.png"
+  - "packages/core/src/link/artifacts/run3/qa-reflow-standalone-320-text200.png"
+  - "packages/core/src/link/artifacts/run3/qa-reflow-standalone-320.png"
+  - "packages/core/src/link/artifacts/run3/qa-reflow-standalone-640-text200.png"
+  - "packages/core/src/link/artifacts/run3/qa-ring-clipped-card.png"
+  - "packages/core/src/link/artifacts/run3/qa-ring-overflow-hidden-edge.png"
+  - "packages/core/src/link/artifacts/run3/qa-rtl.png"
+  - "packages/core/src/link/artifacts/run3/qa-standalone-flex-item-200.png"
+  - "packages/core/src/link/artifacts/run3/qa-standalone-focus-run2.png"
+  - "packages/core/src/link/artifacts/run3/qa-standalone-hover-run2.png"
+  - "packages/core/src/link/artifacts/run3/qa-standalone-mixed-content.png"
+  - "packages/core/src/link/artifacts/run3/qa-standalone-mixed-run2.png"
+  - "packages/core/src/link/artifacts/run3/qa-surfaces-dark.png"
+  - "packages/core/src/link/artifacts/run3/qa-surfaces-light-focus-muted.png"
+  - "packages/core/src/link/artifacts/run3/qa-surfaces-light.png"
+  - "packages/core/src/link/artifacts/run3/qa-table-link-inline.png"
+  - "packages/core/src/link/artifacts/run3/qa-table-link-standalone-external.png"
+  - "packages/core/src/link/artifacts/run3/qa-table-link-standalone.png"
+  - "packages/core/src/link/artifacts/run3/qa-text-spacing-inline.png"
+  - "packages/core/src/link/artifacts/run3/qa-touch-sticky-hover.png"
+  - "packages/core/src/link/artifacts/run3/qa-unbroken-inline-320.png"
+  - "packages/core/src/link/artifacts/run3/qa-unbroken-no-href-320.png"
+  - "packages/core/src/link/artifacts/run3/qa-unbroken-standalone-external-320.png"
+  - "packages/core/src/link/artifacts/run3/qa-unbroken-standalone-with-icon-slot-320.png"
+  - "packages/core/src/link/artifacts/run3/qa-unbroken-url-in-box-run2.png"
+  - "packages/core/src/link/artifacts/run3/qa-unbroken-url-in-box.png"
+  - "packages/core/src/link/artifacts/run3/qa-unbroken-url.png"
+  - "packages/core/src/link/artifacts/run3/qa-vertical.png"
+  - "packages/core/src/link/artifacts/run3/qa-visited.png"
+  - "packages/core/src/link/artifacts/run3/qa-whitespace-in-slot.png"
+  - "packages/core/src/link/artifacts/run3/qa-wrap-focus-dark.png"
+  - "packages/core/src/link/artifacts/run3/qa-wrap-focus-light.png"
+  - "packages/core/src/link/artifacts/run3/qa-wrap-focus-run2.png"
+  - "packages/core/src/link/artifacts/run3/qa-wrap-focus-tight-leading.png"
+  - "packages/core/src/link/artifacts/run3/react19.txt"
+  - "packages/core/src/link/artifacts/run3/sr-safari-playground-blocked.txt"
+  - "packages/core/src/link/artifacts/run3/story-runtime.txt"
+  - "packages/core/src/link/artifacts/run3/visual.txt"
+  - "packages/core/src/link/artifacts/visual-overview-dark-desktop.png"
+  - "packages/core/src/link/artifacts/visual-overview-dark-mobile.png"
+  - "packages/core/src/link/artifacts/visual-overview-dark-tablet.png"
+  - "packages/core/src/link/artifacts/visual-overview-light-desktop.png"
+  - "packages/core/src/link/artifacts/visual-overview-light-mobile.png"
+  - "packages/core/src/link/artifacts/visual-overview-light-tablet.png"
+  - "packages/core/src/link/artifacts/visual-overview-reduced-motion.png"
+  - "packages/core/src/link/artifacts/visual-playground-320.png"
+  - "packages/core/src/link/artifacts/visual-playground-zoom200.png"
+  - "packages/core/src/link/artifacts/visual-summary.json"
 findings:
   - id: "link-qa-1"
     type: "bug"
@@ -175,7 +250,7 @@ findings:
     repro: "node packages/core/src/link/artifacts/qa-scripts/l2.mjs (C1, C2, C3), or in Storybook set the viewport to 320 px and put a 100-character URL with no spaces inside a <ds-link> in a paragraph."
     fix: "Give the anchor and the plain-text span `overflow-wrap: anywhere` (with `word-break: break-word` as the older spelling) in `a, .text`, so the link breaks by itself whatever the page set; `anywhere` also lowers the min-content width, which a standalone inline-flex link needs. Add to the battery the same fixture at 320 px (and at 1400 px with a wider string), asserting the paragraph scrollWidth equals its clientWidth."
     ac:
-      - link-rsp-1
+      - "link-rsp-1"
   - id: "link-qa-2"
     type: "bug"
     severity: "major"
@@ -187,12 +262,12 @@ findings:
       mode: "light and dark"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:56"
-    observed: "OPEN, unchanged (run 2; it is a Figma token ruling asked of Cowork). Same numbers on the fixed build (artifacts/run2/l7.txt, l8.txt): light 4.67 on background/default, 4.35 subtle, 3.86 muted, 4.38 info, 4.41 success, 4.33 warning, 4.31 danger; dark 4.49 on muted. Run 1: The link text (link/foreground/default = color/action/primary/default) is under 4.5:1 on three of the surfaces the system puts text on. Light, measured from the resolved tokens (run1-l7.txt, run1-l8.txt): background/subtle 4.35, background/muted 3.86, status/info/surface 4.38, success 4.41, warning 4.33, danger 4.31 (the Alert and Toast surfaces, where message links go). Dark: background/muted 4.49. On background/default it is 4.67 light and 7.68 dark, which is what the hand-off quoted (4.70 / 7.66) and what the battery and axe measure, because every story sits on the page. The hover colour and the focus ring pass everywhere (hover 5.43 or more, ring 5.43 or more, C25 holds). Inline links are underlined, so the cue is not colour alone, but the text itself is below the minimum on these surfaces."
+    observed: "RESOLVED (run 3, commit 2a31613 on the token sync 6111b73; Cowork ruling 2026-11-10, item 11). link/foreground/default is now color/action/primary/hover (light #115aa9, dark #b3d4ff) and link/foreground/hover is color/action/primary/active (light #0a4483, dark #d4e6fe). Measured on REAL rendered surfaces, not on tokens (artifacts/run3/l13.txt: 66 ds-link elements in light and dark, the effective background found by walking the flat tree, hover driven with a real mouse): the page, a raised box, subtle, muted, an outlined and an elevated ds-card, five ds-alert tones and five ds-toast tones. Lowest at rest: 5.428:1 on background/muted in light (link-qa-16: the ruling quotes 5.45), 6.315:1 on muted in dark; every other surface 6.06 to 6.57 light and 8.58 to 11.13 dark; lowest hovered 7.66 light and 7.59 dark. Nothing is under 4.5:1. Painted pixels agree with the computed colours (l13.txt PX: the commonest colour in the link box is rgb(17, 90, 169) on muted in light and rgb(179, 212, 255) in dark). The focus ring (color/action/primary/focus, the same value as the link) is 5.43:1 or more on every surface. Screenshots: artifacts/run3/qa-surfaces-light.png, qa-surfaces-dark.png. axe 0 on all 6 stories in both modes. Earlier runs (history): OPEN, unchanged (run 2; it is a Figma token ruling asked of Cowork). Same numbers on the fixed build (artifacts/run2/l7.txt, l8.txt): light 4.67 on background/default, 4.35 subtle, 3.86 muted, 4.38 info, 4.41 success, 4.33 warning, 4.31 danger; dark 4.49 on muted. Run 1: The link text (link/foreground/default = color/action/primary/default) is under 4.5:1 on three of the surfaces the system puts text on. Light, measured from the resolved tokens (run1-l7.txt, run1-l8.txt): background/subtle 4.35, background/muted 3.86, status/info/surface 4.38, success 4.41, warning 4.33, danger 4.31 (the Alert and Toast surfaces, where message links go). Dark: background/muted 4.49. On background/default it is 4.67 light and 7.68 dark, which is what the hand-off quoted (4.70 / 7.66) and what the battery and axe measure, because every story sits on the page. The hover colour and the focus ring pass everywhere (hover 5.43 or more, ring 5.43 or more, C25 holds). Inline links are underlined, so the cue is not colour alone, but the text itself is below the minimum on these surfaces."
     expected: "SC 1.4.3 text 4.5:1 on every surface it can sit on; 05 F10 lists foreground/* on default, subtle and muted, but action/primary/default as a text colour is not covered by any pairing rule, so no check ever looked. AC link-a11y-2 only says \"against the page\"."
     repro: "node packages/core/src/link/artifacts/qa-scripts/l7.mjs and l8.mjs (resolve the tokens and compute the ratio per surface)."
     fix: "A designer call, because the colour is a Figma token: darken color/action/primary/default (about 4.9:1 on background/default clears background/muted in light), or give links their own value on tinted surfaces (a link/foreground/default per surface, or the hover colour as the default). Then extend the token validation with the action/primary/default-as-text pairs on default, subtle, muted and the status surfaces, and add the pairs to the battery."
     ac:
-      - link-a11y-2
+      - "link-a11y-2"
     proposedAc: "link-a11y-6: given a link in light and dark, when it sits on background/default, /subtle, /muted and each status surface, then its text is at least 4.5:1 against that surface (alpha composited)."
   - id: "link-qa-3"
     type: "bug"
@@ -209,7 +284,7 @@ findings:
     repro: "node packages/core/src/link/artifacts/qa-scripts/l2.mjs (D1, D2)."
     fix: "Wrap the default slot in one element, `<span class=\"label\"><slot></slot></span>`, so the flex container sees two items (label and icon) and the label lays its own inline content out normally."
     ac:
-      - link-bld-2
+      - "link-bld-2"
     proposedAc: "link-bld-7: given a standalone link whose text contains an inline element (<strong>, <em>, <code>), when it is rendered, then the spaces around the element are kept and the width equals the same text without the element, within the glyph widths."
   - id: "link-qa-4"
     type: "bug"
@@ -221,12 +296,12 @@ findings:
       mode: "light"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:214"
-    observed: "OPEN, NOT FIXED (run 2). The word joiner is in the template (span aria-hidden holding U+2060 between the label and the icon, ds-link.ts:214) and the accessible name is clean (link names are exactly \"complete release notes (opens in a new tab)\", \"Novidades (abre em novo separador)\" and \"Docs (opens in a new tab)\"; no U+2060 in any AX node; a copy of the paragraph holds none; the AX tree of every story is byte-identical to run 1), but Chromium still breaks between the joiner and the icon: at a 238 px container the icon is alone on its own line, as in run 1 (qa-icon-orphan-238.png), and a sweep of every width from 150 to 420 px finds 20 orphan widths for \"complete release notes\" (238 to 257), 20 for \"billing settings\" (185 to 204) and 6 for \"the changelog\" (150 to 155), in LTR and in RTL (artifacts/run2/l9.txt A1 to A3, l10.txt S). The unit test only asserts that the joiner exists. Patching a live element (not the component): white-space: nowrap on the joiner span gives 0 orphan widths in LTR and RTL; nowrap on the .icon span alone, display: inline-block on it, or moving the joiner into it change nothing. Run 1: The external icon can wrap onto a line of its own, away from the last word of the link text. Inline external link in a paragraph, container 238 px wide: \"complete release notes\" ends one line and the icon sits alone at the start of the next, before \"before upgrading.\" (qa-external-icon-orphan.png; found in a 160 to 400 px width sweep, run1-l3.txt A1). In right-to-left text the icon is alone on its own line under the wrapped text (qa-rtl.png). `.icon` is an inline-flex box; a line may break between a text run and an atomic inline."
+    observed: "RESOLVED (run 3, commit 35523e9; the joiner span is white-space: nowrap). 0 of 271 widths (150 to 420 px) leave the icon alone on a line, for \"complete release notes\", \"the changelog\" and \"billing settings\", in LTR (artifacts/run3/l9.txt A1) and in RTL (l15.txt); the battery now checks 238 to 257 px (check \"an external icon never sits alone on its own line\"). The accessible name is still clean (l9.txt A4, A4b: no U+2060 in any AX node, none in a copy); screenshot artifacts/run3/qa-icon-orphan-238.png now shows the icon beside \"notes\". History: OPEN, NOT FIXED (run 2). The word joiner is in the template (span aria-hidden holding U+2060 between the label and the icon, ds-link.ts:214) and the accessible name is clean (link names are exactly \"complete release notes (opens in a new tab)\", \"Novidades (abre em novo separador)\" and \"Docs (opens in a new tab)\"; no U+2060 in any AX node; a copy of the paragraph holds none; the AX tree of every story is byte-identical to run 1), but Chromium still breaks between the joiner and the icon: at a 238 px container the icon is alone on its own line, as in run 1 (qa-icon-orphan-238.png), and a sweep of every width from 150 to 420 px finds 20 orphan widths for \"complete release notes\" (238 to 257), 20 for \"billing settings\" (185 to 204) and 6 for \"the changelog\" (150 to 155), in LTR and in RTL (artifacts/run2/l9.txt A1 to A3, l10.txt S). The unit test only asserts that the joiner exists. Patching a live element (not the component): white-space: nowrap on the joiner span gives 0 orphan widths in LTR and RTL; nowrap on the .icon span alone, display: inline-block on it, or moving the joiner into it change nothing. Run 1: The external icon can wrap onto a line of its own, away from the last word of the link text. Inline external link in a paragraph, container 238 px wide: \"complete release notes\" ends one line and the icon sits alone at the start of the next, before \"before upgrading.\" (qa-external-icon-orphan.png; found in a 160 to 400 px width sweep, run1-l3.txt A1). In right-to-left text the icon is alone on its own line under the wrapped text (qa-rtl.png). `.icon` is an inline-flex box; a line may break between a text run and an atomic inline."
     expected: "The icon stays with the last word it follows: it never starts a line (AC link-bld-5, icon after the text; the Figma frame draws text and icon as one unit)."
     repro: "node packages/core/src/link/artifacts/qa-scripts/l3.mjs (A1), or an inline external link in a paragraph about 238 px wide."
     fix: "Give the joiner span white-space: nowrap (give it a class, for example .glue { white-space: nowrap }): tried on a live element, 0 orphan widths in 150 to 420 px, LTR and RTL; the joiner on its own does not hold in Chromium. Add the sweep (a 238 px container, LTR and RTL) to the battery, because the unit test only checks that the joiner exists."
     ac:
-      - link-bld-5
+      - "link-bld-5"
   - id: "link-qa-5"
     type: "bug"
     severity: "minor"
@@ -237,13 +312,13 @@ findings:
       mode: "light and dark"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:62"
-    observed: "PARTLY RESOLVED (run 2). Normal and dark: the no-href text is now the surrounding colour (rgb(46, 49, 52); in a paragraph coloured rgb(120, 20, 20) it is that colour, in light and dark), not underlined, cursor auto, not a link in the tree and not focusable (artifacts/run2/l1.txt D10, l9.txt D1, D2, D4). Still open: in forced colours the no-href text takes LinkText (rgb(0, 0, 159) in the emulation), because the (forced-colors: active) block at ds-link.ts:162 still lists .text with a (a, .text { color: LinkText }); qa-nohref-forced-colors-3x.png shows \"there is no link\" in link blue beside the real, underlined link (l9.txt D3). Run 1: With no href the element is not a link in the tree (no link role, not focusable, Tab skips it), but it is painted as one: the plain span has `color: var(--_fg)`, so it is the link blue (rgb(33, 113, 204) light, rgb(122, 180, 254) dark), cursor auto, no underline. In running text that is blue text that looks like a link and is not one (the inline underline is the only thing that tells a link in text, and it is missing). In forced colours it takes LinkText (rgb(0, 0, 159) in the emulation), the colour users read as \"link\" (qa-forced-colors.png, \"not a link\"). run1-l1.txt D10, run1-l3.txt H1."
+    observed: "RESOLVED (run 3, commit 35523e9). In forced colours the no-href text is the page text colour: rgb(0, 0, 0) with no underline, beside the real link in LinkText rgb(0, 0, 159) (artifacts/run3/l3.txt H1, l9.txt D3, qa-nohref-forced-colors-3x.png); normal and dark unchanged (l9.txt D1, D2). History: PARTLY RESOLVED (run 2). Normal and dark: the no-href text is now the surrounding colour (rgb(46, 49, 52); in a paragraph coloured rgb(120, 20, 20) it is that colour, in light and dark), not underlined, cursor auto, not a link in the tree and not focusable (artifacts/run2/l1.txt D10, l9.txt D1, D2, D4). Still open: in forced colours the no-href text takes LinkText (rgb(0, 0, 159) in the emulation), because the (forced-colors: active) block at ds-link.ts:162 still lists .text with a (a, .text { color: LinkText }); qa-nohref-forced-colors-3x.png shows \"there is no link\" in link blue beside the real, underlined link (l9.txt D3). Run 1: With no href the element is not a link in the tree (no link role, not focusable, Tab skips it), but it is painted as one: the plain span has `color: var(--_fg)`, so it is the link blue (rgb(33, 113, 204) light, rgb(122, 180, 254) dark), cursor auto, no underline. In running text that is blue text that looks like a link and is not one (the inline underline is the only thing that tells a link in text, and it is missing). In forced colours it takes LinkText (rgb(0, 0, 159) in the emulation), the colour users read as \"link\" (qa-forced-colors.png, \"not a link\"). run1-l1.txt D10, run1-l3.txt H1."
     expected: "AC link-bld-4: plain text. It should inherit the surrounding colour (and in forced colours the page text colour), so a missing href never reads as a link."
     repro: "node packages/core/src/link/artifacts/qa-scripts/l1.mjs (D10) and l3.mjs (H1); or <p>Go <ds-link>there</ds-link></p>."
     fix: "Take .text out of the (forced-colors: active) block at ds-link.ts:164 (keep it for a), so the no-href text stays the page text colour in forced colours too; add a no-href check in forced colours to the battery."
     ac:
-      - link-bld-4
-      - link-a11y-3
+      - "link-bld-4"
+      - "link-a11y-3"
   - id: "link-qa-6"
     type: "improvement"
     category: "a11y"
@@ -253,7 +328,7 @@ findings:
       mode: "light and dark"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:117"
-    observed: "OPEN, unchanged (run 2). Run 1: The ring is 3 px wide at a 3 px offset, so it reaches 6 px outside the text box on every side (computed \"3px + offset 3px\"). (a) In a container with `overflow: hidden` and no padding (a card body, a table cell, a clamped list item) the ring is cut flat on the clipped sides: qa-ring-clipped-card.png (left and top), qa-link-in-table-cell.png (an edge-to-edge standalone link in an overflow:hidden cell). (b) In running text at a line-height under about 1.5 the ring crosses the neighbouring lines (qa-wrap-focus-tight-leading.png, line-height 1.25: the ring edge strikes the descenders of the line above), and a word space (about 4 px) is narrower than the 6 px, so the ring touches the neighbouring words (qa-wrap-focus-light.png, \"your\", \"and\"). Chromium draws one merged outline that hugs every line of a wrapped link, which reads fine; box-decoration-break: clone has no visible effect on an outline."
+    observed: "OPEN, unchanged (run 3: artifacts/run3/qa-ring-clipped-card.png, qa-wrap-focus-light.png, qa-wrap-focus-tight-leading.png, qa-link-in-table-cell.png regenerated, same clipping and word contact; the new colour does not change it). OPEN, unchanged (run 2). Run 1: The ring is 3 px wide at a 3 px offset, so it reaches 6 px outside the text box on every side (computed \"3px + offset 3px\"). (a) In a container with `overflow: hidden` and no padding (a card body, a table cell, a clamped list item) the ring is cut flat on the clipped sides: qa-ring-clipped-card.png (left and top), qa-link-in-table-cell.png (an edge-to-edge standalone link in an overflow:hidden cell). (b) In running text at a line-height under about 1.5 the ring crosses the neighbouring lines (qa-wrap-focus-tight-leading.png, line-height 1.25: the ring edge strikes the descenders of the line above), and a word space (about 4 px) is narrower than the 6 px, so the ring touches the neighbouring words (qa-wrap-focus-light.png, \"your\", \"and\"). Chromium draws one merged outline that hugs every line of a wrapped link, which reads fine; box-decoration-break: clone has no visible effect on an outline."
     expected: "The ring is legible and not cut: 2.4.7 asks for a visible indicator, and a clipped one is only partly visible. This is F13a working as specified, so it is an improvement, not a bug."
     fix: "Document it in the Link page: leave 6 px of clearance around a link inside an overflow:hidden box, and in running text keep a line-height of 1.5 or more; consider a smaller offset for inline links only (a design ruling, because F13a says one ring system-wide)."
   - id: "link-qa-7"
@@ -277,7 +352,7 @@ findings:
       mode: "light and dark"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:62"
-    observed: "OPEN, unchanged (run 2). Run 1: The block (and spec behavior[2], the AC link-bld-1 text \"visited and active have no style of their own\") says visited and active keep the browser defaults. The component sets `color: var(--_fg)` on the anchor with no :visited rule, and an author colour beats the browser purple, so a visited link looks exactly like an unvisited one, and :active has no style either. That is what the builder recorded as needsHumanReview; this run confirms it from the cascade and the code (headless Chromium does not record same-document visits, so no pixel check of a real visited link was possible). Nothing breaks: inline links are underlined, so the state is not colour alone."
+    observed: "RESOLVED by the designer ruling (Cowork 2026-11-10, item 12: visited keeps one colour, no token; the block, spec behaviour, AC and link.mdx now say so). Checked in a REAL Chrome 158 through the Claude in Chrome extension (headless Chromium does not record visits: its control link stayed unvisited blue, l13.txt VIS), on the local build: the control native <a> to a visited URL is purple, the ds-link to the same URL is rgb(17, 90, 169), identical to the unvisited ds-link, inline and standalone (artifacts/run3/qa-chrome-visited.png). One stale remnant: link-qa-17. History: OPEN, unchanged (run 2). Run 1: The block (and spec behavior[2], the AC link-bld-1 text \"visited and active have no style of their own\") says visited and active keep the browser defaults. The component sets `color: var(--_fg)` on the anchor with no :visited rule, and an author colour beats the browser purple, so a visited link looks exactly like an unvisited one, and :active has no style either. That is what the builder recorded as needsHumanReview; this run confirms it from the cascade and the code (headless Chromium does not record same-document visits, so no pixel check of a real visited link was possible). Nothing breaks: inline links are underlined, so the state is not colour alone."
     expected: "The designer picks between the two options already in needsHumanReview: one colour for visited (as built, then the block and the docs should say \"no visited style\"), or a link/foreground/visited token. As written the block and the build disagree."
     fix: "After the ruling: either reword block, spec and docs to \"no visited style\", or add the token and a :visited rule (checking contrast on the surfaces of link-qa-2)."
     drift:
@@ -295,7 +370,7 @@ findings:
       mode: "light"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:190"
-    observed: "OPEN, unchanged (run 2). Run 1: ARIA attributes set on the host never reach the anchor, and there is no prop for them: <Link aria-label=\"Custom name\" href=\"#five\">Aria label</Link> keeps the accessible name \"Aria label\" in the accessibility tree (run1-react19.txt R4, R5). The same holds for aria-describedby and aria-current (a navigation link's current page), which the shadow boundary also blocks. The only way to give a link a name different from, or more than, its text is more text inside the slot."
+    observed: "OPEN, unchanged (run 3: artifacts/run3/react19.txt R4, R5: aria-label=\"Custom name\" on <Link> is on the host and the AX name stays \"Aria label\"). The bus ruling for Tooltip puts a forwarding mixin on every ds-* control, which would close it. OPEN, unchanged (run 2). Run 1: ARIA attributes set on the host never reach the anchor, and there is no prop for them: <Link aria-label=\"Custom name\" href=\"#five\">Aria label</Link> keeps the accessible name \"Aria label\" in the accessibility tree (run1-react19.txt R4, R5). The same holds for aria-describedby and aria-current (a navigation link's current page), which the shadow boundary also blocks. The only way to give a link a name different from, or more than, its text is more text inside the slot."
     expected: "A link design system usually offers aria-current at least (navigation) and a way to disambiguate \"Read more\" links; with delegatesFocus the host attributes do nothing, which is easy to miss."
     fix: "Document the limit in the Link page, and consider a code-only `current` (aria-current) prop and passing aria-label to the anchor; not required by the spec or the ACs."
   - id: "link-qa-10"
@@ -307,7 +382,7 @@ findings:
       mode: "light"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:90"
-    observed: "OPEN, unchanged (run 2). Run 1: Print: emulateMedia print gives the inline link its underline and the standalone link no underline, no URL, and the blue colour (a greyscale print shows a standalone link as plain text); `a[href]::after` content is none (run1-l3.txt G1)."
+    observed: "OPEN, unchanged (run 3: artifacts/run3/l3.txt G1, qa-print-media.png). OPEN, unchanged (run 2). Run 1: Print: emulateMedia print gives the inline link its underline and the standalone link no underline, no URL, and the blue colour (a greyscale print shows a standalone link as plain text); `a[href]::after` content is none (run1-l3.txt G1)."
     expected: "A printed page usually shows where a link goes, and a link that is only recognisable by colour is lost on a black-and-white print."
     fix: "An optional @media print rule: underline standalone links and show the href after external ones (`a[href^=\"http\"]::after { content: \" (\" attr(href) \")\" }` through a part), or document that it is up to the page."
   - id: "link-qa-11"
@@ -319,7 +394,7 @@ findings:
       mode: "light"
       device: "desktop"
       file: "packages/core/src/card/card.mdx:64"
-    observed: "OPEN, unchanged (run 2). Run 1: The Card recipe stretches a plain `a` with `a::after { position: absolute; inset: 0 }`. A <ds-link> in the title cannot take that CSS through the host: `ds-link::after` makes a box that does nothing when clicked (click in the far corner of the card: hash stays \"\"), whereas `ds-link::part(link)::after` works (hash becomes \"#stretched\"; run1-l6.txt)."
+    observed: "OPEN, unchanged (run 3: artifacts/run3/l6.txt C1: host ::after click in a far corner -> hash \"\", ::part(link)::after -> \"#stretched\"). OPEN, unchanged (run 2). Run 1: The Card recipe stretches a plain `a` with `a::after { position: absolute; inset: 0 }`. A <ds-link> in the title cannot take that CSS through the host: `ds-link::after` makes a box that does nothing when clicked (click in the far corner of the card: hash stays \"\"), whereas `ds-link::part(link)::after` works (hash becomes \"#stretched\"; run1-l6.txt)."
     expected: "The Link page or the Card recipe says which selector a ds-link needs, since a design-system user will reach for ds-link first."
     fix: "Add the `::part(link)::after` variant to the Card recipe and a line to link.mdx."
   - id: "link-qa-12"
@@ -331,7 +406,7 @@ findings:
       mode: "light"
       device: "desktop"
       file: "apps/storybook/scripts/verify-link-browser.mjs:136"
-    observed: "PARTLY ADDRESSED (run 2). The forced-colours assertion is no longer always true (it now asserts the colour is not transparent, still weaker than comparing with LinkText), the unbroken-string check runs at a 320 px viewport, and a mixed-content check was added (battery 26/26). Still missing: a check for the icon orphan (which is how link-qa-4 got through the fix), for no-href in forced colours, for links in table cells and shrinking flex items (link-qa-13), a No href story, and link.sr.json (verify-sr.mjs has no scenarios to run). Run 1: Coverage gaps that let link-qa-1 and link-qa-5 through. (1) battery line 136, the forced-colours check, ends in `|| forced.color.length > 0`, which is always true, so it can never fail. (2) the unbroken-URL check (line 124) runs at 1400 px, where an 804 px string fits. (3) no story or check for a link with no href, for white space in the slot, for a standalone link with an inline element, for RTL, or for an external link at a narrow width. (4) AC link-a11y-4 and the spec focus.ring say the ring follows each line \"(box-decoration-break: clone)\"; Chromium draws one merged outline around all the lines and clone does nothing to an outline (the builder noted this in the mini-log), so the AC names the wrong mechanism, though the visible result (a ring hugging every line) matches the intent. (5) There is no link.sr.json, so the screen-reader layer has no scenarios to run (Field has one)."
+    observed: "PARTLY ADDRESSED (run 3). The battery is 28/28 (run 2: 26): since run 2 it also checks the icon orphan from 238 to 257 px and a link in a table cell next to a long cell (those two are what let link-qa-4 and -13 through), and the external-label test uses the new bracket-less words. Still missing: a no-href check in forced colours, an \"unbroken string as a flex or grid item\" check (link-qa-18), a No href story, and link.sr.json (the screen-reader layer has no builder scenarios; this run wrote QA-owned ones at artifacts/qa-scripts/link.sr.json, which could not run: layer 4). PARTLY ADDRESSED (run 2). The forced-colours assertion is no longer always true (it now asserts the colour is not transparent, still weaker than comparing with LinkText), the unbroken-string check runs at a 320 px viewport, and a mixed-content check was added (battery 26/26). Still missing: a check for the icon orphan (which is how link-qa-4 got through the fix), for no-href in forced colours, for links in table cells and shrinking flex items (link-qa-13), a No href story, and link.sr.json (verify-sr.mjs has no scenarios to run). Run 1: Coverage gaps that let link-qa-1 and link-qa-5 through. (1) battery line 136, the forced-colours check, ends in `|| forced.color.length > 0`, which is always true, so it can never fail. (2) the unbroken-URL check (line 124) runs at 1400 px, where an 804 px string fits. (3) no story or check for a link with no href, for white space in the slot, for a standalone link with an inline element, for RTL, or for an external link at a narrow width. (4) AC link-a11y-4 and the spec focus.ring say the ring follows each line \"(box-decoration-break: clone)\"; Chromium draws one merged outline around all the lines and clone does nothing to an outline (the builder noted this in the mini-log), so the AC names the wrong mechanism, though the visible result (a ring hugging every line) matches the intent. (5) There is no link.sr.json, so the screen-reader layer has no scenarios to run (Field has one)."
     expected: "A battery whose assertions can fail, run at the viewport the AC names, with a story for each state the spec defines (no href included)."
     fix: "Fix the forced-colours assertion (outline-color differs from the page, text is LinkText), run the unbroken fixture at 320 px, add a \"No href\" story and fixtures for the cases above, reword link-a11y-4 to \"the ring surrounds every line\", and add link.sr.json scenarios (Tab to an inline link, Tab to an external link: name once with \"(opens in a new tab)\", no href: nothing)."
   - id: "link-qa-13"
@@ -344,16 +419,157 @@ findings:
       mode: "light"
       device: "desktop"
       file: "packages/core/src/link/ds-link.ts:67"
-    observed: "A short link is squeezed below its longest word and broken in the middle of it in common layouts. overflow-wrap: anywhere (ds-link.ts:67, the link-qa-1 fix) lowers the link's min-content width to one character, so an auto-layout table or a flex row gives the link almost no room. 320 px table, ds-link \"Invoices\" in column 1 beside a long text cell: the column is 17 px wide and the word breaks over four lines (In / vo / ic / es); the same word as plain text or a native a keeps a 62 px column on one line. Standalone in the same table: 19 px, four lines. Flex row 300 px, standalone link beside a 400 px sibling: 36 px wide, \"Invoi / ces\" on two lines, against 59 px for a native a; inline link in the same row: 38 px on two lines (artifacts/run2/l11.txt M, qa-table-link-inline.png, qa-table-link-standalone.png, qa-flex-shrink-standalone.png). A link in a data table column next to a description column is an ordinary layout, and it silently reads as broken text. Rated minor by Q7 (no AC or SC is violated and a page can work around it with min-width or nowrap on the cell), but it is the one new regression of this run."
+    observed: "RESOLVED (run 3, commit 35523e9: overflow-wrap is break-word on a and .text, max-inline-size 100%, a shrinkable label). Table column 1 holds a 59 px inline link on one line (plain word 62, native a 62), the standalone 56 px, the external standalone 81 px, no-href 59 px; flex row 300 px beside a 400 px sibling 56 px / 59 px, one line each (artifacts/run3/l11.txt M; qa-table-link-inline.png, qa-table-link-standalone.png, qa-flex-shrink-standalone.png). The cost named in the fix is real and is link-qa-18. History: A short link is squeezed below its longest word and broken in the middle of it in common layouts. overflow-wrap: anywhere (ds-link.ts:67, the link-qa-1 fix) lowers the link's min-content width to one character, so an auto-layout table or a flex row gives the link almost no room. 320 px table, ds-link \"Invoices\" in column 1 beside a long text cell: the column is 17 px wide and the word breaks over four lines (In / vo / ic / es); the same word as plain text or a native a keeps a 62 px column on one line. Standalone in the same table: 19 px, four lines. Flex row 300 px, standalone link beside a 400 px sibling: 36 px wide, \"Invoi / ces\" on two lines, against 59 px for a native a; inline link in the same row: 38 px on two lines (artifacts/run2/l11.txt M, qa-table-link-inline.png, qa-table-link-standalone.png, qa-flex-shrink-standalone.png). A link in a data table column next to a description column is an ordinary layout, and it silently reads as broken text. Rated minor by Q7 (no AC or SC is violated and a page can work around it with min-width or nowrap on the cell), but it is the one new regression of this run."
     expected: "A short link keeps its word whole next to wide content, as plain text and a native a do: only a string longer than its container breaks. AC link-rsp-1 asks for an unbroken string to break, not for every link to give way first."
     repro: "ART_SUB=run2/ node packages/core/src/link/artifacts/qa-scripts/l11.mjs (and l12.mjs for the candidate fixes), or a 320 px wide auto-layout table with a ds-link cell next to a cell of running text."
     fix: "Trade-off, tried on live elements (artifacts/run2/l12.txt): replace overflow-wrap: anywhere with overflow-wrap: break-word on a and .text, and add max-width: 100% (box-sizing: border-box) to the anchor and min-width: 0 to .label. That keeps every run 1 case (inline in a paragraph, standalone and standalone external in a block, no href: no sideways scroll at 320 px) and gives the table and flex cases back their whole word (59 px and 56 px, one line). The cost: a link whose text is an unbroken string and that is itself a flex item, a grid item or a table cell overflows its cell until the page gives that cell min-width: 0, as plain text does. Decide which matters more; anywhere is right only if links must never overflow a flex or grid cell. Either way add a table-cell and a flex-row case to the battery."
     ac:
-      - link-rsp-1
+      - "link-rsp-1"
     proposedAc: "link-rsp-2: given a link of one short word in an auto-layout table column or as a shrinking flex item beside wider content, when the container is narrower than the content, then the link is at least as wide as its longest word and does not break inside it; a string longer than its container still breaks (link-rsp-1)."
+  - id: "link-qa-14"
+    type: "bug"
+    severity: "major"
+    category: "drift"
+    source: "static layer: spec figma.readAt newer than figma/code-connect/figma-properties.json (08 §7; figma/tests/code-connect.test.ts:534-537)"
+    where:
+      story: "Playground"
+      file: "figma/code-connect/figma-properties.json"
+    observed: "The recording says \"recordedAt\": \"2026-11-09\". Commit 2a31613 moved figma.readAt of six specs to 2026-11-26 (Link 17:28:00Z, Avatar 17:28:00Z, Tabs 17:27:47Z, Card, Dialog and Toast 17:27:48Z), so the recording is now older than the specs it is compared with. `bunx turbo run test --force --filter='!@ds/storybook'`: @ds/figma 86/88, 2 failed: \"the recording is not older than the specs it is compared with > was made on or after the day every spec was read from Figma\" and \"> does not call a same-day pair stale\", both with six messages, e.g. \"figma-properties.json was recorded 2026-11-09, before Link's spec was read from Figma (2026-11-26T17:28:00Z): re-record the property definitions (figma/code-connect/README.md) and update recordedAt\" (artifacts/run3/figma-drift-test.txt, which also records the later working-tree edit). Every other package passes (core 1231/1231, react 16/16, theme 55/55, motion 15/15, docs-kit 24/24, tokens scripts incl. \"dist is up to date\"). The root `bun run test` and CI therefore fail on this commit. It is not a Link defect (Link's Code Connect template and properties tests pass, and a token-only ruling changes no Figma property), but Link's readAt is one of the six that trip it. Later in this same run `git status` showed figma/code-connect/figma-properties.json modified in the working tree by someone other than QA (one line, \"recordedAt\": \"2026-11-26\"), and the figma tests were then 88/88: that edit is uncommitted, and a date alone is not a re-record, so whether the properties were re-read is for the builder to say. I could not compare the Link spec to the live 08 · Spec block: the Figma MCP is not connected in this session."
+    expected: "The static layer: a spec parsed from the block is read no later than the recording the templates are compared with (the drift test); re-record, then the date is honest."
+    repro: "cd /Users/alfremiranda/Projects/kindling && bunx turbo run test --force --filter=@ds/figma"
+    fix: "Commit the recording together with a real re-read: re-record componentPropertyDefinitions of every component set with use_figma (figma/code-connect/README.md, \"figma-properties.json is a recording\"), set recordedAt to the day of the re-read, and re-run the figma tests. Link's properties are expected to be unchanged, so link.figma.ts should not change. If the readAt stamps were advanced without a real re-read of the blocks, set them back to what was read."
+    ac: []
+    proposedAc: "No AC: a repository check (figma/tests/code-connect.test.ts) already asserts it."
+    drift:
+      kind: "mapping"
+      figma: "specs read from Figma on 2026-11-26 (Link 17:28:00Z)"
+      code: "figma-properties.json recordedAt 2026-11-09"
+      proposed: "re-record the property definitions and update recordedAt"
+      breaking: false
+  - id: "link-qa-15"
+    type: "improvement"
+    category: "content"
+    source: "AC link-bld-5 (\"drawn in brackets\"); judgement"
+    where:
+      story: "External"
+      mode: "light"
+      device: "desktop"
+      file: "packages/core/src/link/ds-link.ts:221"
+    observed: "The component now draws the brackets itself, so an `external-label` that still carries them is doubled. Verified in the accessibility tree: external-label=\"(abre em novo separador)\" gives the link name \"Novidades ((abre em novo separador))\" (artifacts/run3/l9.txt A4) and in React externalLabel=\"(abre noutro separador)\" gives \"Standalone billing settings ((abre noutro separador))\" (react19.txt R2, R5). The old default and every translation written before 2026-11-10 had the brackets inside the value. The docs say \"Translate those words with external-label\" (link.mdx:56) and the story controls have no external-label entry, so nothing tells a translator to leave the brackets out."
+    expected: "AC link-bld-5: the words are `external-label`, default `opens in a new tab`, drawn in brackets; a translator should be able to tell the value is bracket-free without reading the source."
+    fix: "Add one sentence to link.mdx and the JSDoc/argTypes (\"give the words without brackets: the component draws them\"), and consider stripping one wrapping pair of brackets from the value so a pre-ruling translation keeps working. Add an external-label control to the External story."
+  - id: "link-qa-16"
+    type: "improvement"
+    category: "drift"
+    source: "Cowork ruling 2026-11-10, item 11 (\"5.45:1 or more\"); spec behavior[0]; link-log-6"
+    where:
+      story: "Overview"
+      mode: "light"
+      device: "desktop"
+      file: "packages/core/src/link/link.spec.json:305"
+    observed: "The number quoted in the ruling, the spec and the mini-log (\"5.45:1 or more on page, raised, subtle, muted and every status surface, light and dark\") is 5.43 on background/muted in light: #115aa9 on #e2e5e8 is 5.428:1 (artifacts/run3/l13.txt, l7.txt). The floor everywhere else is 6.06 (light) and 6.32 (dark). It passes 4.5:1 (SC 1.4.3) with room, so nothing is wrong with the colour, only the stated floor."
+    expected: "The ruling: link text at 5.45:1 or more on every surface it sits on."
+    fix: "Say \"5.4:1 or more\" (or \"above 5:1\") in spec behavior, link-log-6 and the next Figma block; or ask whether the muted surface should be the quoted floor. No code change."
+    drift:
+      kind: "token"
+      figma: "link text 5.45:1 or more on page, raised, subtle, muted and status surfaces"
+      code: "5.428:1 on background/muted in light (#115aa9 on #e2e5e8); 6.06 or more elsewhere"
+      proposed: "quote 5.4:1 in the spec and the block"
+      breaking: false
+  - id: "link-qa-17"
+    type: "improvement"
+    category: "drift"
+    source: "Cowork ruling 2026-11-10, item 12 (visited: one colour); spec flags[visited-active-browser-defaults]"
+    where:
+      story: "Overview"
+      file: "packages/core/src/link/link.spec.json:312"
+    observed: "needsHumanReview was cleared, behavior[2] (\"visited and active keep browser defaults\") was replaced, and link.mdx now says \"one colour, no separate token (ruled 2026-11-10)\", but flags[visited-active-browser-defaults] still reads \"The block says visited and active keep browser defaults. The link colour is a component token and author styles beat the browser's visited colour, so visited and active have no style of their own and the link keeps one colour.\" The first sentence is no longer true of the block. AC link-bld-1 still says \"visited and active have no style of their own\", which is accurate but does not say \"ruled\"."
+    expected: "The spec carries the ruling, not the question that preceded it."
+    fix: "Reword or remove the flag (and note the ruling in link-bld-1) on the next spec regeneration from the block."
+    drift:
+      kind: "spec"
+      figma: "the block: visited keeps one colour, no token (ruled 2026-11-10)"
+      code: "spec flags[visited-active-browser-defaults] still says the block says visited and active keep browser defaults"
+      proposed: "reword or remove the flag on the next spec regeneration"
+      breaking: false
+  - id: "link-qa-18"
+    type: "improvement"
+    category: "responsive"
+    source: "AC link-rsp-1; SC 1.4.10 Reflow; mini-log link-log-5 decision (status unreviewed)"
+    where:
+      story: "Inline"
+      mode: "light"
+      device: "mobile"
+      file: "packages/core/src/link/ds-link.ts:61"
+    observed: "The price of the link-qa-13 fix, named in link-log-5 and still unreviewed and undocumented: an unbroken string as the text of a link that is itself a flex item or a grid item overflows at 320 px. artifacts/run3/l9.txt B1: \"inline in a flex row\" at 320 px page overflow 561 px (scrollWidth 833 in a 224 px paragraph), \"inline in a grid cell 1fr\" overflow 532 px; at 1400 px both fit. Plain text does the same until the flex or grid item has min-width: 0, so this is the native behaviour, and the ordinary cases (inline in a paragraph, standalone, external, no href, 13 shapes) all pass at 320 px and at root font 200 %. link.mdx says nothing about it. A long URL as the text of a link in a flex row is the realistic case (a file name in a list item)."
+    expected: "AC link-rsp-1: an unbroken string breaks rather than overflowing; no sideways scroll at 320 px. The ruling of 2026-11-10 does not cover this trade (break-word against anywhere)."
+    fix: "Decision for the designer: keep break-word (short links keep their word in tables and rows) and document \"give the flex or grid item min-width: 0 when the text can be a long unbroken string\" in link.mdx, or accept the opposite trade. Add the flex-row and grid-cell case to the battery as a documented exception so it does not look like a regression later."
 ---
 
 # Link: QA report
+
+## Run 3 · 2026-11-26T17:56:00Z · trigger change (QA of link-log-6, the Cowork rulings of 2026-11-10 and the token sync, commits 2a31613 and 6111b73 on main, nothing pushed) · verdict fail
+
+**Run line.** Commit 2a31613 (HEAD; 6111b73 is the token sync before it), which also carries the fixes of commit 35523e9 made after QA run 2 and never QA'd (link-qa-4, -5, -13). QA built its own Storybook to a side directory (`bunx storybook build -o <scratchpad>/sb-link`; `apps/storybook/storybook-static` was not rebuilt, and `bun run build` / `bun run test` were run per package with `--filter='!@ds/storybook'` for the same reason) and served it on port 6114 with `npx http-server`, which was stopped at the end. The build holds `--ds-link-foreground-default: #115aa9` (light) and `#b3d4ff` (dark). Chromium (Playwright) for layers 2 and 3, real Chrome 158 through the Claude in Chrome extension for the visited check. Another agent was editing avatar, card and `figma/code-connect/figma-properties.json` in the same working tree during this run; QA touched only `packages/core/src/link/`.
+
+**Verdict: fail**, for one major that is not a Link defect: at commit 2a31613 the `@ds/figma` drift test fails because `figma/code-connect/figma-properties.json` (recorded 2026-11-09) is older than the `figma.readAt` the commit stamped on six specs, Link's among them (link-qa-14). Everything that is Link's passes: the three rulings, the new colour on real surfaces, the three fixes of 35523e9 (link-qa-4, -5, -13) and the whole behaviour battery. If the recording is re-read and committed, Link is **pass-with-improvements** (no other major, no minor bug): 5 improvements are open from earlier runs (link-qa-6, -9, -10, -11, -12) and 4 are new (link-qa-15 to -18).
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **fail** (link-qa-14). `tsc --noEmit` clean for core, react, docs-kit, motion, theme, storybook; `turbo build --force` (all packages but storybook) 6/6; tests, forced and uncached: core 17 files 1231/1231, react 16/16, docs-kit 24/24, motion 15/15, theme 55/55, tokens scripts all green (`dist is up to date`, 0 failures), figma **86/88** (the drift test, above). Spec, AC (16 criteria), every mini-log entry (link-log-1 to -6) and this report validate against their schemas (`artifacts/qa-scripts/validate.mjs`). Tokens: `link/foreground/default` aliases `color/action/primary/hover` and `link/foreground/hover` aliases `color/action/primary/active` in `source/component.json` and in `dist/tokens.css` (#115aa9 / #0a4483 light, #b3d4ff / #d4e6fe dark); the spec token table matches. Spec against the Figma block: not verified (the Figma MCP is not connected in this session); the spec's `figma.readAt` is 2026-11-26T17:28:00Z, newer than the recording (drift, link-qa-14), and `specVersion` / `figma.version` stay 0.2.0 though the block was re-read (the builder's call whether the block changed version). |
+| 2 AX tree and behaviour | **pass**. `verify-link-browser.mjs` 28/28 (run 2: 26), `verify-story-runtime.mjs` 232 entries 0 failures, both against port 6114; axe 0 on all 6 stories in light and dark (inside the battery). Full AX tree from the story root for every story (`artifacts/run3/ax-tree-all-stories.txt`): identical to run 2; exactly one focusable named `link` per link with an href, no ancestor repeats the name, no `group`, no `aria-invalid` anywhere, no-href renders no link; the external names are exactly "Read the changelog (opens in a new tab)" and "the changelog (opens in a new tab)" (the default `external-label` is now bracket-free and the component draws the brackets). Keyboard: Tab path `ds-link > a` per link, Shift+Tab mirrors, Enter follows and Space does not, modifier keys behave natively (`run3/l4.txt`, `l1.txt` identical to run 2). React 19, plain and StrictMode: no console errors (`run3/react19.txt`; link-qa-9 unchanged). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs link` 9/9 clear (Overview x {light, dark} x {desktop, tablet, mobile}, Playground at 200 % and 320 px, reduced motion with 0 running animations; transition duration 0 s under reduce, `l3.txt` E1). I looked at the six Overview images, the 320 px and 200 % Playground, and at `run3/qa-surfaces-{light,dark}.png` (the link on page, raised, subtle, muted, two cards, five alerts, five toasts): see below. |
+| 4 Screen reader (VoiceOver, Safari + Chrome) | **not run (blocked by macOS permissions)**. Guidepup is installed and set up (`SCREnableAppleScript` is 1, the assets cache exists), but starting VoiceOver failed: "macOS blocked Guidepup from writing VoiceOver preferences (EPERM): the app running this command lacks the permission the Guidepup setup granted to the app it was run from". Not ours to grant. VoiceOver was never started (`pgrep -x VoiceOver`: not running before or after). The runner did `open -a Safari` on the 6114 story URL first and QA cannot close that tab. There is no builder `link.sr.json`, so QA wrote two scenarios of its own (`artifacts/qa-scripts/link.sr.json`: Playground Tab-in, and External Tab, Tab with the hidden words once and never "group", "visited" or a doubled bracket) and a runner copy (`qa-scripts/verify-sr-link.mjs`); both are ready for the designer to run from the app that holds the permission. The one real question left for a screen reader is how VoiceOver reads "(opens in a new tab)" inside the name (with or without the brackets). NVDA and Firefox: not run (platform). |
+| 5 Live site | **not run for the live site**: nothing is pushed (origin/main is c4a89c9), so storybook-deploy has not run for 2a31613. Substitute, in real Chrome 158 on the local build (127.0.0.1:6114, a new tab, closed afterwards): Tab lands on `ds-link > a`, the 3 px ring and underline show on a standalone external link, `target=_blank rel=noopener`, hidden span " (opens in a new tab)", colour rgb(17, 90, 169); and the visited check (link-qa-8). |
+
+### The rulings of 2026-11-10 for Link, each checked
+
+| Ruling | Result | Evidence |
+|---|---|---|
+| Darker link colour: `link/foreground/default` is `color/action/primary/hover`, `link/foreground/hover` is `color/action/primary/active`; 5.45:1 or more on page, raised, subtle, muted and every status surface, light and dark | **holds, with one number off** | `run3/l13.txt`: 66 links on real rendered surfaces (page, raised, subtle, muted, outlined and elevated ds-card, five ds-alert tones, five ds-toast tones), computed text colour against the flat-tree effective background, hovered with a real mouse. Lowest at rest 5.428 on muted in light (the ruling says 5.45: link-qa-16), 6.315 on muted in dark; lowest hovered 7.66 light, 7.59 dark; nothing under 4.5. Painted pixels equal the computed colours (`l13.txt` PX). Status surfaces light 6.06 to 6.20, dark 10.53 to 11.13. Token-level check `run3/l7.txt`, `l8.txt` gives the same. The ring is the same colour as the link: 5.43 or more everywhere. |
+| Visited keeps one colour, no token | **holds** | Real Chrome: a native `<a>` to a visited URL is purple, the ds-link to it is rgb(17, 90, 169), same as the unvisited one (`run3/qa-chrome-visited.png`). Headless Chromium cannot show this (its control stays unvisited blue). The doc, AC and spec say it; the spec flag is stale (link-qa-17). |
+| `external-label` defaults to "opens in a new tab", the hidden text is drawn in brackets | **holds** | AX names above; the hidden span is ` (opens in a new tab)`, 0 by 0 px, takes no room; a translated label gives "Novidades (abre em novo separador)". A value that still carries brackets is doubled: link-qa-15. |
+| Inline and standalone underline rules accepted | **holds** | inline 1 px underline 3 px off the text, 2 px on hover; standalone none at rest, underlined on hover and on keyboard focus (`link-battery.txt`, `l9.txt` E3, E4). |
+
+### The three fixes of 35523e9 (never QA'd until now)
+
+| Finding | Result | Evidence |
+|---|---|---|
+| link-qa-4 external icon alone on a line | **resolved** | 0 of 271 widths x 3 texts orphan it, LTR (`l9.txt` A1) and RTL (`l15.txt`); battery check 238 to 257 px; name still clean (no U+2060). |
+| link-qa-5 no-href painted as a link in forced colours | **resolved** | no-href rgb(0, 0, 0) beside the link in LinkText rgb(0, 0, 159) (`l3.txt` H1, `qa-nohref-forced-colors-3x.png`). |
+| link-qa-13 short link squeezed in a table cell or flex row | **resolved**, with a named cost (link-qa-18) | table column 59 px on one line (plain word 62), flex 56 to 59 px (`l11.txt`, `qa-table-link-inline.png`). |
+
+### What I looked at in the screenshots
+
+- `visual-overview-{light,dark}-{desktop,tablet,mobile}.png`: the inline link in a deeper blue (#115aa9) with its underline, the external icon outside the underline and 4 px from the word, standalone md and sm in the label style with no underline at rest; dark mode reads as a pale blue (#b3d4ff) on #1e1f22; nothing clips or scrolls at 390 px. `visual-playground-320.png` and `-zoom200.png` are clear. No anti-"AI look" hit (01 §4).
+- `run3/qa-surfaces-light.png` and `-dark.png`: on muted and subtle, and on the five alert tints and the toasts, the link reads clearly in both modes; the darkest-background case (muted in dark) is the lowest-contrast one and still reads well. The inline underline is present on every surface.
+- `run3/qa-surfaces-light-focus-muted.png`: the 3 px double ring in the same blue on muted, visible, touching the colon before the link (the 6 px reach of link-qa-6).
+- `run3/qa-icon-orphan-238.png`: the icon sits beside "notes" now. `run3/qa-table-link-inline.png`: "Invoices" on one line beside a long cell. `run3/qa-nohref-forced-colors-3x.png`: the no-href text is page text colour next to the real link.
+
+### Findings
+
+- **link-qa-14** (bug, major, drift): at the commit under test the `@ds/figma` drift test fails (recording 2026-11-09 older than the readAt of six specs, Link included). A working-tree date bump by someone else would silence it; it is uncommitted and a date is not a re-read.
+- **link-qa-2, -4, -5, -8, -13**: resolved in this run (a note at the start of each `observed`); **link-qa-1, -3, -7** stay resolved.
+- **link-qa-15** (improvement, content): an `external-label` that still has brackets is doubled; say so in the docs, and consider stripping a wrapping pair.
+- **link-qa-16** (improvement, drift): the stated floor 5.45:1 is 5.43 on background/muted in light (5.428).
+- **link-qa-17** (improvement, drift): spec `flags[visited-active-browser-defaults]` still describes the question the ruling closed.
+- **link-qa-18** (improvement, responsive): the cost of the link-qa-13 fix, an unbroken string in a link that is a flex or grid item overflows at 320 px (561 and 532 px), is unreviewed and undocumented.
+- **link-qa-6, -9, -10, -11, -12**: open improvements, unchanged (link-qa-12 narrowed).
+
+### For the designer and the builder
+
+1. Builder: re-record `figma-properties.json` for real, commit it, re-run the figma tests (link-qa-14). That is the only thing between Link and a pass-with-improvements.
+2. Designer: link-qa-18 is the one open decision about Link's layout (break-word with a documented `min-width: 0` for flex and grid items, or the opposite trade). link-qa-16 is a number to correct in the next block.
+3. Designer: run `STORYBOOK_URL=<a built Storybook> node packages/core/src/link/artifacts/qa-scripts/verify-sr-link.mjs link` from the app that holds the Guidepup permission (Terminal) when you are ready for VoiceOver to speak: the scenarios are ready (`STORYBOOK_URL` pointing at a built Storybook). Visual acceptance of the matrix (`artifacts/visual-overview-*.png`, DoD C36) is still yours.
+4. Still open for you from run 1: link-qa-6 (the ring's 6 px reach on inline links).
+
+### What was not checked
+
+Safari, Firefox and WebKit (only Chromium and Chrome 158 were used; the line-break behaviour of the word joiner and `overflow-wrap` differs between engines, so link-qa-4 and -13 were measured in Chromium only); VoiceOver, NVDA, JAWS (layer 4, blocked); the live deployed site (not pushed); the spec against the live Figma block (Figma MCP not connected); real Windows High Contrast (Chromium's forced-colours emulation only); the other components' batteries (only Link's were run, and the storybook `test` script, which would rebuild `storybook-static`, was not); a screen reader's rendering of the bracketed hidden text.
+
+---
 
 ## Run 2 · 2026-11-09T23:10:00Z · trigger change (QA of link-log-3, commit 256d422, the fixes for run 1; nothing pushed) · verdict fail
 

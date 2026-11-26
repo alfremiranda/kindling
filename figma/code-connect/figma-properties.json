@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-11-09",
+  "recordedAt": "2026-11-26",
   "fileKey": "llucUVF9uhsKKOhCMVuSpx",
   "recordedBy": "use_figma read of componentPropertyDefinitions on each component set (see README.md, \"figma-properties.json is a recording\")",
   "note": "A recording of Figma's values, not a live read. Nothing in CI can refresh it (no token, no seat on this plan): re-record it whenever a component set's properties change in Figma, or the drift test is comparing the templates against a stale copy.",

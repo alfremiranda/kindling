@@ -1,18 +1,18 @@
 ---
 component: card
 specVersion: 0.2.0
-run: 2026-11-09T21:25:00Z
+run: 2026-11-26T19:10:00Z
 trigger: change
-verdict: pass-with-improvements
+verdict: fail
 automated:
-  tests: 1127/1127
+  tests: 1231/1231
   axe: 0
   contrast: pass
   tokens: pass
   modes: pass
   devices: pass
   reducedMotion: pass
-  codeConnect: pass
+  codeConnect: fail
 manual:
   - screen-reader
   - visual-matrix
@@ -101,6 +101,36 @@ artifacts:
   - packages/core/src/card/artifacts/qa-scripts/run2-body.mjs
   - packages/core/src/card/artifacts/qa-scripts/edge-run2.mjs
   - packages/core/src/card/artifacts/qa-scripts/edge2-run2.mjs
+  - packages/core/src/card/artifacts/run3-card-battery.txt
+  - packages/core/src/card/artifacts/run3-story-runtime.txt
+  - packages/core/src/card/artifacts/run3-probe.txt
+  - packages/core/src/card/artifacts/run3-probe2.txt
+  - packages/core/src/card/artifacts/run3-probe3.txt
+  - packages/core/src/card/artifacts/run3-react19.txt
+  - packages/core/src/card/artifacts/run3-tree.txt
+  - packages/core/src/card/artifacts/qa-scripts/run3-probe.mjs
+  - packages/core/src/card/artifacts/qa-scripts/run3-probe2.mjs
+  - packages/core/src/card/artifacts/qa-scripts/run3-probe3.mjs
+  - packages/core/src/card/artifacts/qa-scripts/run3-react-hover.mjs
+  - packages/core/src/card/artifacts/qa-scripts/react-hover-entry.jsx
+  - packages/core/src/card/artifacts/qa-scripts/run3-tree.mjs
+  - packages/core/src/card/artifacts/qa-scripts/validate.mjs
+  - packages/core/src/card/artifacts/run3/forced-dark-elevated-hover.png
+  - packages/core/src/card/artifacts/run3/forced-dark-outlined-hover.png
+  - packages/core/src/card/artifacts/run3/forced-dark-rest.png
+  - packages/core/src/card/artifacts/run3/forced-light-elevated-hover.png
+  - packages/core/src/card/artifacts/run3/forced-light-outlined-hover.png
+  - packages/core/src/card/artifacts/run3/forced-light-rest.png
+  - packages/core/src/card/artifacts/run3/hover-and-focus-light.png
+  - packages/core/src/card/artifacts/run3/hover-clickable-dark-outlined-hover.png
+  - packages/core/src/card/artifacts/run3/hover-clickable-dark-outlined-rest.png
+  - packages/core/src/card/artifacts/run3/hover-clickable-light-outlined-hover.png
+  - packages/core/src/card/artifacts/run3/hover-clickable-light-outlined-rest.png
+  - packages/core/src/card/artifacts/run3/hover-elevated-dark-hover.png
+  - packages/core/src/card/artifacts/run3/hover-elevated-dark-rest.png
+  - packages/core/src/card/artifacts/run3/hover-elevated-light-hover.png
+  - packages/core/src/card/artifacts/run3/hover-elevated-light-rest.png
+  - packages/core/src/card/artifacts/run3/hover-nested-light.png
 findings:
   - id: card-qa-1
     type: bug
@@ -192,7 +222,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/card/ds-card.ts:72
-    observed: "STILL OPEN (run 2), not fixed on purpose: Figma draws elevated without the 1 px inset too. Re-measured: card 360 x 366.375 (outlined) against 360 x 365.5 (elevated), title and buttons at x = 25 against 24 (run2-variant-shift.txt). A designer call.  Run 1 text follows.  Elevated sets `border-width: 0`, outlined has a 1 px border, so the two variants are not laid out the same: in a 360 px box the title and the buttons start at x = 25 px (outlined) and 24 px (elevated), the media is 358 px wide (outlined) and 360 px (elevated), the card is 366.4 px and 365.5 px tall (run1-variant-shift.txt). Switching `variant` moves the content by 1 px; two cards side by side differ by under a pixel in height."
+    observed: "ACCEPTED (designer ruling 2026-11-10, qa-6 keep: the 1 px difference stays as built; run 3 saw no change). STILL OPEN (run 2), not fixed on purpose: Figma draws elevated without the 1 px inset too. Re-measured: card 360 x 366.375 (outlined) against 360 x 365.5 (elevated), title and buttons at x = 25 against 24 (run2-variant-shift.txt). A designer call.  Run 1 text follows.  Elevated sets `border-width: 0`, outlined has a 1 px border, so the two variants are not laid out the same: in a 360 px box the title and the buttons start at x = 25 px (outlined) and 24 px (elevated), the media is 358 px wide (outlined) and 360 px (elevated), the card is 366.4 px and 365.5 px tall (run1-variant-shift.txt). Switching `variant` moves the content by 1 px; two cards side by side differ by under a pixel in height."
     expected: 'card-bld-6: "the content is laid out the same" in both variants.'
     repro: run1-variant-shift.txt; or Overview, compare the first row of text of the outlined and elevated card.
     fix: "Designer call: either keep the border box in elevated (`border: var(--_bw) solid transparent`, which also removes the forced-colours override for elevated) or compensate the padding by the border width; or amend the AC to say the hairline is the only difference."
@@ -223,7 +253,7 @@ findings:
       story: Overview
       mode: light
       device: desktop
-    observed: 'STILL OPEN (run 2), a design call: tokens and visuals unchanged. The re-taken visual-overview-light-desktop.png shows the elevated card without media almost not there against the page.  Run 1 text follows.  The card boundary is well under 3:1 in both variants. Outlined: `card/border` #e2e5e8 on #f9fafb = 1.21:1 in light; #42454a on the card #2e3134 = 1.36:1 (1.71:1 on the page #1e1f22) in dark. Elevated has no border and in light `card/background` (`background/raised`) is the same #f9fafb as the page, so the surface is told apart only by the `elevation/2` shadow (#00000014, about 1.1:1 at its darkest edge): in the "without media" elevated card the shape is barely discernible (visual-overview-light-desktop.png). Elevated dark: card #2e3134 on #1e1f22 = 1.26:1. Title, description and the buttons inside do identify the card, and the focus ring (6.57:1 light, 10.81:1 dark) shows its extent while a link is focused. For a stretched-link card the whole surface is the target, and nothing but 1.2:1 shows where it ends.'
+    observed: 'ACCEPTED (designer ruling 2026-11-10: the edge is a decorative edge, documented in behavior[1] and card.mdx; run 3 re-read both). STILL OPEN (run 2), a design call: tokens and visuals unchanged. The re-taken visual-overview-light-desktop.png shows the elevated card without media almost not there against the page.  Run 1 text follows.  The card boundary is well under 3:1 in both variants. Outlined: `card/border` #e2e5e8 on #f9fafb = 1.21:1 in light; #42454a on the card #2e3134 = 1.36:1 (1.71:1 on the page #1e1f22) in dark. Elevated has no border and in light `card/background` (`background/raised`) is the same #f9fafb as the page, so the surface is told apart only by the `elevation/2` shadow (#00000014, about 1.1:1 at its darkest edge): in the "without media" elevated card the shape is barely discernible (visual-overview-light-desktop.png). Elevated dark: card #2e3134 on #1e1f22 = 1.26:1. Title, description and the buttons inside do identify the card, and the focus ring (6.57:1 light, 10.81:1 dark) shows its extent while a link is focused. For a stretched-link card the whole surface is the target, and nothing but 1.2:1 shows where it ends.'
     expected: "SC 1.4.11 asks 3:1 for visual information needed to identify a component; AC card-bld-6 lists 1.4.11. Designer decision: token `color/border/subtle` and `background/raised` = `background/default` in light."
     fix: "If cards are meant to be clickable surfaces: a stronger border token for clickable cards (a second token, not a variant), or `background/raised` different from `background/default` in light, or accept as decoration and record the ruling in the AC."
   - id: card-qa-9
@@ -277,7 +307,7 @@ findings:
       story: Clickable
       mode: light
       device: desktop
-    observed: "STILL OPEN (run 2), a design call: no hover or pressed state for a clickable card (run2-keys.txt: cursor pointer is the only cue).  Run 1 text follows.  A clickable card has no hover or pressed state: the only cue is the link's pointer cursor (run1-keys.txt). The stretched link also makes the description and body text unselectable by mouse."
+    observed: "RESOLVED (run 3, card-log-5, ruled 2026-11-10): a clickable card now answers the pointer, see card-qa-17 to -22 for what is left. The earlier text follows. STILL OPEN (run 2), a design call: no hover or pressed state for a clickable card (run2-keys.txt: cursor pointer is the only cue).  Run 1 text follows.  A clickable card has no hover or pressed state: the only cue is the link's pointer cursor (run1-keys.txt). The stretched link also makes the description and body text unselectable by mouse."
     expected: "Judgement: a whole surface that is a link should say so on hover (a border or elevation token change, not a transform: A19)."
     fix: Designer call; spec has "no-interactive-variant". If wanted, a `:has(a:hover)` rule with a token, documented with the recipe.
   - id: card-qa-14
@@ -316,9 +346,160 @@ findings:
     observed: 'The same stale-row case as card-qa-4, for the default slot. `hasBody` is true for any non-slotted element, with or without content, so a body whose text is cleared (`<p>{body}</p>` with body = "" in React, or an empty `div`) keeps the body row and its `spacing/stack/sm` gap: a card with a title only is 73 px high, the same card with an empty `<p style="margin:0"></p>` is 89 px (run2-body.txt), 16 px of nothing under the title. Title and description rows are hidden when their element is empty (card-qa-4 fix); the body is not. An empty element may be a sized placeholder, which is why this is an improvement and not a bug.'
     expected: "card-bld-4: rows with nothing in them take no room; a slot filled or emptied later updates the layout."
     fix: Apply the same test to the body elements as to the title and the description (text, children or an img), or say in the docs that an empty body element keeps its row and that `{body && <p>...</p>}` is the pattern.
+  - id: card-qa-17
+    type: bug
+    severity: minor
+    category: ac
+    source: AC card-int-4 (hover only while the pointer is over the card)
+    where:
+      story: Clickable
+      mode: light
+      device: desktop
+      file: packages/core/src/card/ds-card.ts:271
+    observed: "A hover that is stuck on. `linkHover` is cleared only by `pointerleave`, and `disconnectedCallback` removes the listeners without clearing it. When the hovered card (or its list item) is moved in the DOM (remove and append, a sort, a drag-to-reorder) the browser sends no pointerleave to the reconnected host, so the card keeps `root link-hover` after the pointer has gone: pointer over card, card moved, pointer moved to (600,600): class `root link-hover`, border rgb(87, 91, 97) while no pointer is near (run3-probe2.txt H8b \"reconnected while hovered, pointer then moved well away\"; same with a list item moved, \"list reordered ... card a / b\": [\"root link-hover\",\"root\"]). It clears only after the next enter and leave. The same card moved by React keyed reorder did not stick in a two-item swap (run3-react19.txt), so it needs a native move (appendChild of an existing node, or a framework that does one). Hiding the card (display none, hidden) while hovered does not stick (H8b)."
+    expected: "card-int-4: the border or shadow steps up \"when the pointer is over the card\"; a card the pointer is not over is at rest."
+    repro: node packages/core/src/card/artifacts/qa-scripts/run3-probe2.mjs against the built Storybook (STORYBOOK_URL), lines "H8b reconnected while hovered" and "H8b list reordered".
+    fix: Set `this.linkHover = false` in `disconnectedCallback` (and in `connectedCallback`); add a unit test that a reconnect clears it.
+    ac:
+      - card-int-4
+  - id: card-qa-18
+    type: bug
+    severity: major
+    category: drift
+    source: "01 AGENTS R13a / 08 §1: spec figma.readAt must not be newer than figma/code-connect/figma-properties.json (qa-component layer 1)"
+    where:
+      file: figma/code-connect/figma-properties.json
+      story: Playground
+      mode: light
+      device: desktop
+    observed: "The commit under test bumps `figma.readAt` on the Card spec to 2026-11-26T17:27:48Z (also Avatar, Dialog, Link, Tabs, Toast, 17:27:47 to 17:28:00) but `figma/code-connect/figma-properties.json` still says `recordedAt: 2026-11-09`. `@ds/figma` vitest fails 2 of 88 tests: \"the recording is not older than the specs it is compared with > was made on or after the day every spec was read from Figma\" and \"does not call a same-day pair stale\", listing six components: \"figma-properties.json was recorded 2026-11-09, before Card's spec was read from Figma (2026-11-26T17:27:48Z): re-record the property definitions (figma/code-connect/README.md) and update recordedAt\" (run: `bunx turbo run test --force --filter='!@ds/storybook'`, 9 of 10 tasks green, this one red; core 1231/1231, react 16/16, theme 55/55, motion 15/15, docs-kit 24/24, tokens 0 failures). So the root `bun run test` is red and CI would fail. It is repo-wide, not Card behaviour: Card's own props did not change in this commit, but the recording is the evidence that the Code Connect template still matches Figma. QA could not read Figma, so the properties were not compared live."
+    expected: "Layer 1 pass: when a spec is re-read, the recording is re-made from Figma (use_figma componentPropertyDefinitions, figma/code-connect/README.md) and recordedAt updated, or the readAt is not moved without a read."
+    repro: cd figma && npx vitest run tests/code-connect.test.ts -t "recording is not older".
+    fix: Re-record figma-properties.json for the sets that changed (Tabs 42 variants, Card, Dialog, Toast, Avatar, Link) and set recordedAt to the day of the read; or, if Card's read was only a block read, say so and keep readAt at the time of the real read.
+    ac: []
+    drift:
+      kind: mapping
+      figma: componentPropertyDefinitions recorded 2026-11-09
+      code: specs read 2026-11-26T17:27:47Z to 17:28:00Z (Avatar, Card, Dialog, Link, Tabs, Toast)
+      proposed: re-record figma-properties.json and update recordedAt
+      breaking: false
+  - id: card-qa-19
+    type: improvement
+    category: a11y
+    source: judgement; SC 1.4.11 / forced colours (hover is feedback, not a requirement)
+    where:
+      story: Clickable
+      mode: dark
+      device: desktop
+      file: packages/core/src/card/ds-card.ts:177
+    observed: "In forced colours (emulated, light and dark) the hover does nothing visible. Both variants are CanvasText 1 px solid at rest and under the pointer (Outlined: border rgb(0, 0, 0) 1px before and after; Elevated: border rgb(0, 0, 0) 1px, shadow none before and after; run3-probe.txt H7, run3/forced-light-outlined-hover.png, run3/forced-dark-elevated-hover.png, which are identical to the rest captures). The `card/border/hover` colour and `elevation/3` are replaced by the browser, and the forced-colors block does not add a hover of its own. The class `link-hover` is set, the card just looks the same. Nothing breaks (the edge survives, no border vanishes under hover), the hover is simply absent for High Contrast users."
+    expected: "Judgement: the ruling asks for hover in both variants; in forced colours the equivalent is a system colour step (for example `border-color: Highlight` or `LinkText` under `.root.link-hover`) with the same 1 px width so nothing shifts."
+    fix: "Inside `@media (forced-colors: active)` add `.root.link-hover { border-color: Highlight; }` (also for Elevated), or note in the AC that hover is not shown in forced colours."
+  - id: card-qa-20
+    type: improvement
+    category: visual
+    source: judgement; ruled 2026-11-10 (Elevated to elevation/3)
+    where:
+      story: Clickable
+      mode: dark
+      device: desktop
+    observed: "In dark mode the Elevated hover is faint. `elevation/3` is a dark shadow (0.32 and 0.24 black) on a #1e1f22 page, so the change is a slightly wider dark halo: the largest channel step between the rest and hover captures is 6 of 255 (light: 16 of 255) (run3-probe.txt H1b; look at run3/hover-elevated-dark-rest.png against run3/hover-elevated-dark-hover.png: the halo is a little wider and darker at the bottom, nothing else changes). Outlined is clear in both modes: light rgb(226, 229, 232) to rgb(87, 91, 97), 6.54:1 on the card; dark rgb(66, 69, 74) to rgb(201, 204, 209), 8.13:1 on the card; 120 ms eased, 0 ms under reduced motion (H2)."
+    expected: "Judgement: a hover that says \"this is a link\" should be seen; the ruling named the token, so this is the designer's to judge."
+    fix: "Designer glance at the two dark captures. If too quiet: in dark only, step Elevated to `card/border/hover` as a border too, or lighten the surface a step; otherwise accept."
+  - id: card-qa-21
+    type: improvement
+    category: ux
+    source: judgement; AC card-int-4 / qa-3 nesting
+    where:
+      story: Clickable
+      mode: light
+      device: desktop
+      file: packages/core/src/card/ds-card.ts:288
+    observed: "Three cases where the card shows hover although a press there does something else. (1) A clickable card inside a clickable card: the pointer over the inner card puts both on the strong border (run3-probe.txt H5, run3/hover-nested-light.png: top outer and inner both dark-edged), and the press goes to the inner link (#i-ii); `pointerenter` does not bubble and the outer never hears the pointer enter the inner, so it stays hovered. (2) A non-clickable card inside a clickable one: the outer shows hover over the inner card and a press does nothing (hash stays empty), because the inner card is `position: relative` and sits above the stretched link. (3) A footer button inside a clickable card: the card is hovered while the pointer is on the button (run3-probe.txt H1 \"hover@footer-button\") and the button gets the press. (3) is a common, accepted pattern; (1) and (2) are the less clear. A clickable card inside a non-clickable card, and a plain card inside a plain card, behave correctly: only the inner one reacts, only when it is the clickable one."
+    expected: "Judgement: the hover marks the target a press will follow."
+    fix: None needed if nested clickable cards are not a supported pattern (say so in card.mdx). Otherwise clear `linkHover` when the pointer is over a descendant `ds-card` (pointerover on the inner card, `e.target.closest("ds-card") !== this`).
+  - id: card-qa-22
+    type: improvement
+    category: content
+    source: "AC card-int-4 (stories: Clickable; \"Outlined and Elevated\")"
+    where:
+      story: Clickable
+      mode: light
+      device: desktop
+      file: packages/core/src/card/card.stories.ts:92
+    observed: The hover cannot be seen in Storybook for Elevated. The Clickable story renders one Outlined card and ignores the controls; no other story holds a stretched link, and the Overview has none (visual-overview-*.png). card-int-4 lists the Clickable story and both variants. The Elevated hover is covered by the battery (44/44) and by my fixtures only.
+    expected: "AC card-int-4: stories [\"Clickable\"], Outlined and Elevated; a designer looks at a story to review the hover."
+    fix: Show both variants in Clickable (two cards side by side) or give it the variant control.
+  - id: card-qa-23
+    type: improvement
+    category: ac
+    source: AC card-int-4 ("a card with no stretched link does not react")
+    where:
+      story: Clickable
+      mode: light
+      device: desktop
+      file: packages/core/src/card/ds-card.ts:288
+    observed: "\"Clickable\" is decided once, at pointerenter, with `:scope > [slot=\"title\"] a`. (a) An `<a>` with no `href` counts: the card hovers although the anchor is not a link (run3-probe.txt H8 \"an <a> without href\": `root link-hover`); a title with a button and no link does not. (b) A link added to the title while the pointer already rests on the card is not picked up until the pointer leaves and enters again (H8: `root` after, `root link-hover` after re-enter); a link removed meanwhile keeps the hover until the pointer leaves (\"link removed while the pointer rests\": still `link-hover`). (c) The component only sees that a link exists, not that the page applied the stretch CSS: a title link that is not stretched also hovers the whole card (inherent to the ruling, \"only when the card's own title holds a link\"). touch and pen: touch never sets it, pen does (H4); `(hover: none)` leaves the style unchanged with the class set (probe3)."
+    expected: "card-int-4: only a clickable card reacts."
+    fix: Use `a[href]` in the selector; re-evaluate in `syncSlots` (the MutationObserver already runs there) so a link added or removed updates `linkHover`; document (c) next to the recipe.
 ---
 
 # Card: QA report
+
+## Run 3 · 2026-11-26 · trigger change (QA of card-log-5, commit 2a31613 on main, the Cowork rulings of 2026-11-10 for Card: hover on a clickable card; nothing pushed) · verdict fail
+
+**Run line.** Commit 2a31613 on main. The Storybook was built by QA to a side directory (`storybook build -o <scratchpad>/sb-static`) and served on port 6115; `apps/storybook/storybook-static` was not rebuilt (the root `bun run build` and `bun run test` rebuild it, so I ran `typecheck`, then turbo `build` and `test` with `--force --filter='!@ds/storybook'`). Headless Chromium (Playwright) for layers 2 and 3, a real React 19 bundle of `@ds/react` for the hover. `verify-visual.mjs` reads `index.json` from the existing `storybook-static` but loads the pages from port 6115. **VoiceOver was not started**, nothing spoke aloud. Figma was not read. Only Chromium was driven.
+
+**Verdict: fail.** One major, and it is not about the hover: the `@ds/figma` Code Connect test is red because the specs of six components, Card among them, were re-read on 2026-11-26 while `figma-properties.json` was recorded on 2026-11-09 (card-qa-18). The hover itself works as ruled: Outlined border to `card/border/hover`, Elevated to `elevation/3`, only under `(hover: hover)`, mouse and pen only, no pressed state, no reaction without a link in the card's own title, no layout shift, 120 ms and 0 ms under reduced motion, in light and dark, in list items and in React. One minor bug (a stuck hover after a card is moved in the DOM, card-qa-17) and five improvements (card-qa-19 to -23).
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **fail**. `bun run typecheck` clean (14 of 14 tasks). `build` (without Storybook) 6 of 6. Tests forced: core 17 files 1231/1231 (Card 28), react 16, theme 55, motion 15, docs-kit 24, tokens 0 failures, **`@ds/figma` 86 of 88: the two "recording is not older than the specs" tests fail (card-qa-18)**. Schemas: spec valid, ACs valid (17, card-int-4 added), five mini-logs valid (card-log-5 is the builder's), the qa.md validates apart from the `run` date being read as a Date by my validator (a YAML artefact of the check, not of the file). Tokens: `--ds-card-border-hover` is #575b61 in light, #c9ccd1 in dark (`tokens.css`), `--ds-elevation-3` in `effects.css`; spec lists both (`card/border/hover` component tier, `elevation/3` semantic). Spec vs Figma: not compared live; `figma.readAt` 2026-11-26T17:27:48Z against a recording of 2026-11-09 (drift, card-qa-18). |
+| 2 AX tree and behaviour | **pass**. `verify-card-browser.mjs` 44/44 (run 2: 41; new: Outlined hover, Elevated hover, no reaction without a link, each with a press that adds nothing); `verify-story-runtime.mjs` 232 entries, 0 failures on the second run (the first run had two failures on `atoms-input--medium`, "Error fetching /index.json" 404, the first story requested from a cold server; not repeatable, not Card); axe 0 on 9 stories x light and dark. Full tree from the root for Clickable, In A List, Playground, Overview: identical at rest and with the pointer over the card (`run3-tree.txt`), one focusable named node per control, as run 2. Keyboard: Tab path unchanged (battery: link, footer button, after; the card is never a stop); keyboard focus with the pointer also over the card draws the 3 px ring and the hover border together (`run3/hover-and-focus-light.png`: blue double ring around a dark hover edge, both readable). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs card` 9/9 clear (Overview x light/dark x desktop/tablet/mobile, Playground at 200 % zoom and at 320 px, reduced motion); re-taken in place. Every image looked at; no clipping, no overflow, no ring cut off. The Overview has no clickable card, so the matrix shows no hover (card-qa-22). |
+| 4 Screen reader (VoiceOver, Safari + Chrome) | **not run (no `card.sr.json` scenarios exist; the change is pointer only and the tree is identical hovered and at rest)** |
+| 5 Live site | **not run (commit 2a31613 is not pushed, storybook-deploy has not run for it)** |
+
+### The hover, as attacked (`run3-probe.txt`, `run3-probe2.txt`, `run3-probe3.txt`, `run3/*.png`)
+
+| Check | Result |
+|---|---|
+| Real Clickable story, light and dark, pointer on the title, media, description, footer button | `link-hover`; border rgb(226, 229, 232) to rgb(87, 91, 97) in light (6.54:1 on the card, 3.07:1 on the page); rgb(66, 69, 74) to rgb(201, 204, 209) in dark (8.13:1 on the card); no shadow; width stays 1 px |
+| Elevated, light and dark | shadow 0.08 to 0.12 black (light), 0.24 to 0.32 (dark), border stays transparent 0 px; no layout shift (geometry identical at rest and hover, H10); dark change is faint (card-qa-20) |
+| Press adds nothing | battery: pressed border and shadow equal the hovered ones |
+| Motion | 40 ms after entering the border is half way (rgb(135, 139, 144)), `transition-duration` 0.12 s; under `prefers-reduced-motion` 0 s and the final colour at once |
+| `(hover: none)` | on an emulated touch device `matchMedia('(hover: hover)')` is false; a synthetic mouse event sets `link-hover` but border and shadow stay at rest (probe3). Chromium headless ignored the CDP `hover` feature override, so this was tested on the mobile emulation instead |
+| Pen, touch | pen over the card: `link-hover`, cleared on leave; touch tap: events `pointerenter:touch`, `pointerleave:touch`, class never set |
+| No link in the title | plain card: no reaction (battery and probe); a title with a button and no link: none; **an `<a>` without `href` reacts** (card-qa-23) |
+| Cards in list items | `li > ds-card` x3 (one Elevated, one plain): only the card under the pointer is hovered, also for a fast sweep from the first to the second; the plain one never |
+| Nested cards | clickable in non-clickable: only the inner reacts; non-clickable in clickable: the outer reacts, and a press on the inner does nothing; clickable in clickable: both react, the press goes to the inner (card-qa-21) |
+| Forced colours, light and dark | **no visible hover** in either variant; the edge survives and nothing vanishes (card-qa-19) |
+| Dark mode | tokens switch (#c9ccd1), see the table above |
+| Dynamic | moved in the DOM while hovered then the pointer leaves: **stuck** (card-qa-17); link removed or added while the pointer rests: not re-evaluated until the next enter (card-qa-23); hidden (display none or `hidden`) while hovered and shown again: clean |
+| React 19 | hover on `Card` with a React-rendered title link, in a keyed list, and with the link removed by React: correct, no console errors or warnings (`run3-react19.txt`) |
+
+### Earlier findings, after the rulings of 2026-11-10
+
+card-qa-6 (1 px variant shift): accepted, kept as built. card-qa-8 (decorative edge, 1.2 to 1.7:1): accepted, documented (behavior[1], card.mdx). card-qa-13 (no hover): resolved by this change. Needs-human-review is empty in the spec. card-qa-10 (the title repeated by article, heading and link) still waits for a VoiceOver listen; card-qa-14 (amber to violet story picture, A6) and card-qa-15, -16 are unchanged.
+
+### What I looked at in the screenshots
+
+`run3/hover-clickable-light-outlined-hover.png` and `-dark-`: a clear dark edge around the whole card (including the media corners), nothing else changes. `run3/hover-elevated-dark-rest.png` against `-hover.png`: the halo under the card is slightly wider; hard to tell apart at a glance. `run3/hover-elevated-light-*.png`: the lift is visible. `run3/hover-nested-light.png`: top group, outer and inner both dark-edged; the other two groups only the pointed card. `run3/forced-*-hover.png`: identical to the rest captures. `run3/hover-and-focus-light.png`: ring and hover edge together are fine.
+
+### Left for the designer
+
+- card-qa-20: look at the dark Elevated hover captures and say whether it is loud enough.
+- card-qa-19: whether hover in forced colours is wanted (a system-colour step) or accepted as absent.
+- card-qa-21: whether nested clickable cards are a supported pattern.
+- `visual-matrix` and `screen-reader` as before.
+
+### Not checked
+
+VoiceOver, NVDA, Firefox, Safari (the hover relies on `pointerenter`, `:scope` and `@media (hover: hover)`), real Windows High Contrast (Chromium emulation only), real touch and pen hardware (CDP events and Playwright's touch), the live site, Figma (no live read; card-qa-18), a card inside another component's shadow root, a React 18 consumer.
+
+
 
 ## Run 2 · 2026-11-09 · trigger change (QA of card-log-3, commit 5898562, the fixes for run 1; nothing pushed) · verdict pass-with-improvements
 

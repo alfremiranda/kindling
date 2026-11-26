@@ -20,7 +20,7 @@ const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea
  * `<ds-tab value>` and `<ds-tab-panel value>` elements inside it, tabs first. A disabled tab (`aria-disabled`) stays focusable (R8): the arrow keys land on it
  * but never select it. It follows the WAI-ARIA tabs pattern: a tablist with a
  * roving tabindex (the selected tab is the one tab stop; Tab goes on to the selected panel), Left and Right Arrow (mirrored in
- * right-to-left) move through the enabled tabs and wrap, Home and End go to the first and last, and with `activation="automatic"` (the
+ * right-to-left) move through the tabs (a disabled one included) and wrap, Home and End go to the first and last enabled, and with `activation="automatic"` (the
  * default) a tab is selected as soon as it has focus; with `manual` Enter or Space selects it.
  * All three looks scroll sideways inside their own row when the tabs do not fit, with the selected tab kept fully in view; the page never scrolls
  * sideways. Segmented is best for two to four short options.
@@ -54,27 +54,57 @@ export class DsTabs extends LitElement {
       --_ind: calc(var(--ds-tabs-indicator-thickness, 2) * 1px);
       --_rad: calc(var(--ds-radius-control, 6) * 1px);
       --_ind-bg: var(--ds-tabs-indicator-selected);
+      /* The 44 px touch extender of a tab (ds-tab) lies outside the tab, so the scrolling row, which clips on both axes, carries it as padding
+         and takes the same amount back as a negative margin: the tabs keep their height and the extender is not clipped (tabs-qa-29, -30). */
+      --_tabh: calc(var(--ds-size-component-md, 40) * 1px);
+      --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
+      --_over: max(0px, calc((var(--_touch) - var(--_tabh)) / 2));
 
       display: block;
       /* a grid or flex cell may shrink below the width of its tabs: the list scrolls instead of widening the cell */
       min-inline-size: 0;
     }
 
+    :host([size='sm']) {
+      --_tabh: calc(var(--ds-size-component-sm, 32) * 1px);
+    }
+    :host([variant='segmented']) {
+      --_tabh: calc(var(--ds-size-component-sm, 32) * 1px);
+    }
+    :host([variant='segmented'][size='sm']) {
+      --_tabh: calc(var(--ds-size-component-xs, 24) * 1px);
+    }
+    /* desktop has no extender (--ds-layout-breakpoint-desktop, 1280: CSS cannot read a custom property inside @media) */
+    @media (min-width: 1280px) {
+      :host {
+        --_over: 0px;
+      }
+    }
+
     :host([hidden]) {
       display: none;
     }
 
+    /* The tablist draws the look (the Line baseline, the Segmented track); the scroller inside it scrolls the tabs. */
     .list {
+      position: relative;
+      display: block;
+    }
+    .scroller {
       position: relative;
       display: flex;
       align-items: stretch;
       gap: var(--_gap);
-      /* Line and Pill scroll sideways when the tabs do not fit; the selected one is scrolled into view (a script). */
+      min-inline-size: 0;
+      /* every look scrolls sideways when the tabs do not fit; the selected one is scrolled into view (a script). Vertically it never scrolls. */
       overflow-x: auto;
+      overflow-y: hidden;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
+      padding-block: var(--_over);
+      margin-block: calc(-1 * var(--_over));
     }
-    .list::-webkit-scrollbar {
+    .scroller::-webkit-scrollbar {
       display: none;
     }
 
@@ -84,10 +114,11 @@ export class DsTabs extends LitElement {
       box-shadow: inset 0 calc(-1 * var(--_bw)) 0 var(--ds-tabs-list-border);
     }
 
-    /* Segmented: a track with the segments inset in it; it never scrolls */
+    /* Segmented: a track with the segments inset in it; the segments scroll inside it */
     :host([variant='segmented']) .list {
       display: inline-flex;
       /* it scrolls inside its own track like the other two (ruled 2026-11-10); best for 2 to 4 short options */
+      box-sizing: border-box;
       padding: var(--_gap);
       border-radius: var(--_rad);
       background: var(--ds-tabs-segmented-track);
@@ -99,13 +130,16 @@ export class DsTabs extends LitElement {
     :host([variant='segmented'][full-width]) .list {
       display: flex;
     }
+    :host([variant='segmented'][full-width]) .scroller {
+      flex: 1 1 auto;
+    }
     :host([variant='segmented'][full-width]) ::slotted(ds-tab) {
       flex: 1 1 0;
     }
 
     .indicator {
       position: absolute;
-      inset-block-end: 0;
+      inset-block-end: var(--_over);
       /* physical on purpose: the script places it with a translateX measured from the list's left edge, in either direction (tabs-qa-3) */
       left: 0;
       block-size: var(--_ind);
@@ -288,7 +322,7 @@ export class DsTabs extends LitElement {
 
   /** Where a tab sits inside the scrolling list, from the boxes themselves (a slotted element's offsetParent is not the list). */
   private tabBox(tab: DsTab): { left: number; width: number } {
-    const list = this.renderRoot.querySelector<HTMLElement>('.list');
+    const list = this.renderRoot.querySelector<HTMLElement>('.scroller');
     if (!list) return { left: 0, width: 0 };
     const t = tab.getBoundingClientRect();
     const l = list.getBoundingClientRect();
@@ -318,7 +352,7 @@ export class DsTabs extends LitElement {
 
   /** Scrolls the list so the selected tab is in view (Line and Pill scroll sideways). */
   private revealSelected(smooth: boolean): void {
-    const list = this.renderRoot?.querySelector<HTMLElement>('.list');
+    const list = this.renderRoot?.querySelector<HTMLElement>('.scroller');
     const selected = this.tabs.find((t) => t.selected);
     if (!list || !selected || list.scrollWidth <= list.clientWidth) return;
     const { left, width } = this.tabBox(selected);
@@ -402,7 +436,7 @@ export class DsTabs extends LitElement {
   };
 
   private revealTab(tab: DsTab): void {
-    const list = this.renderRoot?.querySelector<HTMLElement>('.list');
+    const list = this.renderRoot?.querySelector<HTMLElement>('.scroller');
     if (!list || list.scrollWidth <= list.clientWidth) return;
     const { left, width } = this.tabBox(tab);
     const right = left + width;
@@ -412,8 +446,10 @@ export class DsTabs extends LitElement {
 
   protected override render(): TemplateResult {
     return html`<div class="list" part="list" role="tablist" aria-label=${ifDefined(this.label || undefined)}>
-        <span class="indicator" part="indicator" aria-hidden="true"></span>
-        <slot name="tab" @slotchange=${this.sync}></slot>
+        <div class="scroller">
+          <span class="indicator" part="indicator" aria-hidden="true"></span>
+          <slot name="tab" @slotchange=${this.sync}></slot>
+        </div>
       </div>
       <slot @slotchange=${this.sync}></slot>`;
   }

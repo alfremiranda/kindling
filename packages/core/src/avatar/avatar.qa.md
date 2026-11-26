@@ -2,7 +2,7 @@
 {
   "component": "avatar",
   "specVersion": "0.2.0",
-  "run": "2026-11-09T23:08:00Z",
+  "run": "2026-11-26T18:20:00Z",
   "trigger": "change",
   "verdict": "fail",
   "automated": {
@@ -13,7 +13,7 @@
     "modes": "pass",
     "devices": "pass",
     "reducedMotion": "pass",
-    "codeConnect": "pass"
+    "codeConnect": "fail"
   },
   "manual": [
     "screen-reader",
@@ -42,8 +42,6 @@
   ],
   "artifacts": [
     "packages/core/src/avatar/artifacts/ax-tree-all-stories.txt",
-    "packages/core/src/avatar/artifacts/qa-dot-ltr.png",
-    "packages/core/src/avatar/artifacts/qa-dot-rtl.png",
     "packages/core/src/avatar/artifacts/qa-forced-colors.png",
     "packages/core/src/avatar/artifacts/qa-group-dark-ltr.png",
     "packages/core/src/avatar/artifacts/qa-group-dark-rtl.png",
@@ -58,20 +56,31 @@
     "packages/core/src/avatar/artifacts/qa-group-zindex-over-sticky-header.png",
     "packages/core/src/avatar/artifacts/qa-link-focus-avatar-status.png",
     "packages/core/src/avatar/artifacts/qa-link-overflow-hidden-clips-dot.png",
-    "packages/core/src/avatar/artifacts/qa-overview-zoom200.png",
-    "packages/core/src/avatar/artifacts/qa-overview-zoom400.png",
     "packages/core/src/avatar/artifacts/qa-print-dark-theme.png",
     "packages/core/src/avatar/artifacts/qa-print-no-background-graphics.png",
     "packages/core/src/avatar/artifacts/qa-scripts",
     "packages/core/src/avatar/artifacts/qa-scripts/README.txt",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/build.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/lib.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q1-derived.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q10.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q11.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q12-px-initials.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q13-wrapped-ax.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q2-a11y-group.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q3-visual.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q4-stories.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q5-undefined.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q6-misc.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q6b-z.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q7-motion.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q8-tile.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q8b-tile12.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/q9-regress.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/react-entry.jsx",
+    "packages/core/src/avatar/artifacts/qa-scripts/run3/react.mjs",
     "packages/core/src/avatar/artifacts/qa-selected.png",
-    "packages/core/src/avatar/artifacts/qa-status-dark.png",
-    "packages/core/src/avatar/artifacts/qa-status-light.png",
-    "packages/core/src/avatar/artifacts/qa-textzoom-rootfont100.png",
-    "packages/core/src/avatar/artifacts/qa-textzoom-rootfont200.png",
-    "packages/core/src/avatar/artifacts/qa-textzoom-rootfont400.png",
-    "packages/core/src/avatar/artifacts/qa-textzoom-textspacing-rootfont200.png",
-    "packages/core/src/avatar/artifacts/qa-textzoom-textspacing.png",
     "packages/core/src/avatar/artifacts/qa-transparent-png.png",
     "packages/core/src/avatar/artifacts/run1-avatar-battery.txt",
     "packages/core/src/avatar/artifacts/run1-q1-derived.txt",
@@ -122,6 +131,66 @@
     "packages/core/src/avatar/artifacts/run2-react19.txt",
     "packages/core/src/avatar/artifacts/run2-story-runtime.txt",
     "packages/core/src/avatar/artifacts/run2-visual.txt",
+    "packages/core/src/avatar/artifacts/run3-avatar-battery.txt",
+    "packages/core/src/avatar/artifacts/run3-ax-tree-all-stories.txt",
+    "packages/core/src/avatar/artifacts/run3-q1-derived.txt",
+    "packages/core/src/avatar/artifacts/run3-q10-extra.txt",
+    "packages/core/src/avatar/artifacts/run3-q12-px-initials.txt",
+    "packages/core/src/avatar/artifacts/run3-q13-wrapped-ax.txt",
+    "packages/core/src/avatar/artifacts/run3-q2-a11y-group.txt",
+    "packages/core/src/avatar/artifacts/run3-q3-visual.txt",
+    "packages/core/src/avatar/artifacts/run3-q4-stories.txt",
+    "packages/core/src/avatar/artifacts/run3-q5-undefined.txt",
+    "packages/core/src/avatar/artifacts/run3-q6-misc.txt",
+    "packages/core/src/avatar/artifacts/run3-q6b-zindex.txt",
+    "packages/core/src/avatar/artifacts/run3-q7-motion.txt",
+    "packages/core/src/avatar/artifacts/run3-q8-tile.txt",
+    "packages/core/src/avatar/artifacts/run3-q8b-tile12.txt",
+    "packages/core/src/avatar/artifacts/run3-q9-regress.txt",
+    "packages/core/src/avatar/artifacts/run3-qa-dot-ltr.png",
+    "packages/core/src/avatar/artifacts/run3-qa-dot-rtl.png",
+    "packages/core/src/avatar/artifacts/run3-qa-forced-colors.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-dark-ltr.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-light-rtl.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-max0.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-nonavatar-child.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-on-raised-and-muted-dark.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-rootfont200-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-rootfont200-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-rtl-tile12-xs.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-status-lg-light.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-status-regress.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-tile-large-counts.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-tile-plus12-clipped-plus.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-tile-rootfont100.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-tile-rootfont200.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-tile-rootfont400.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-wrapped-link.png",
+    "packages/core/src/avatar/artifacts/run3-qa-group-zindex-over-sticky-header.png",
+    "packages/core/src/avatar/artifacts/run3-qa-link-focus-avatar-status.png",
+    "packages/core/src/avatar/artifacts/run3-qa-link-overflow-hidden-clips-dot.png",
+    "packages/core/src/avatar/artifacts/run3-qa-overview-zoom200.png",
+    "packages/core/src/avatar/artifacts/run3-qa-overview-zoom400.png",
+    "packages/core/src/avatar/artifacts/run3-qa-print-dark-theme.png",
+    "packages/core/src/avatar/artifacts/run3-qa-selected.png",
+    "packages/core/src/avatar/artifacts/run3-qa-sizes-rootfont200-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run3-qa-sizes-rootfont200-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run3-qa-status-dark.png",
+    "packages/core/src/avatar/artifacts/run3-qa-status-light.png",
+    "packages/core/src/avatar/artifacts/run3-qa-story-group-dark-ltr.png",
+    "packages/core/src/avatar/artifacts/run3-qa-story-group-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run3-qa-story-group-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run3-qa-story-group-light-rtl.png",
+    "packages/core/src/avatar/artifacts/run3-qa-textzoom-rootfont100.png",
+    "packages/core/src/avatar/artifacts/run3-qa-textzoom-rootfont200.png",
+    "packages/core/src/avatar/artifacts/run3-qa-textzoom-rootfont400.png",
+    "packages/core/src/avatar/artifacts/run3-qa-textzoom-textspacing-rootfont200.png",
+    "packages/core/src/avatar/artifacts/run3-qa-textzoom-textspacing.png",
+    "packages/core/src/avatar/artifacts/run3-qa-transparent-png.png",
+    "packages/core/src/avatar/artifacts/run3-story-runtime.txt",
+    "packages/core/src/avatar/artifacts/run3-visual.txt",
     "packages/core/src/avatar/artifacts/visual-overview-dark-desktop.png",
     "packages/core/src/avatar/artifacts/visual-overview-dark-mobile.png",
     "packages/core/src/avatar/artifacts/visual-overview-dark-tablet.png",
@@ -193,7 +262,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar.ts:96"
       },
-      "observed": "OPEN in run 2, major, on purpose (designer ruling asked of Cowork); numbers unchanged on the fixed build: root font 200 %: xs \"MW\" 73 px of text in a 24 px box, sm/md/lg two-letter initials clipped, at 400 % every size (run2-q3 ZOOM lines; qa-textzoom-rootfont200.png re-shot on the fixed build still shows \"WZ\" with the Z sliced). Run 1 text follows. The box is px (24 to 48) and the initials are rem, so a text-only size increase clips them. Root font 200 %: derived two-letter initials are cut at sm (scrollWidth 39 in a 32 box), md (46 in 40) and lg (60 in 48); with the xs override \"MW\" 46 in 24; at 400 % even the single xs letter (48 in 24) and every size. `.initials` is `overflow: hidden`, so the letters are cut in half (artifacts/qa-textzoom-rootfont200.png: \"WZ\" with the Z sliced, \"WV\", \"MV\"). At 100 % the derived initials fit at every size (xs 12 in 24, sm 20 in 32, md 23 in 40, lg 30 in 48); text spacing (1.4.12) is fine for derived initials; browser page zoom (viewport 640 at 2x, 320 at 4x) is fine (qa-overview-zoom200.png, -zoom400.png, no horizontal scroll). The icon and the dot do not scale, only the text does. The accessible name still carries the name, so this is a loss for sighted low-vision users who raise the default font size.",
+      "observed": "RUN 3 (commit 2a31613): RESOLVED by designer ruling 7 of 2026-11-10 (the initials scale with the box, not with text). ds-avatar.ts and ds-avatar-group.ts now size the initials and the +N tile in px (`calc(var(--ds-typography-size-label-md) * 1px)` and the sm / heading-sm variants). Measured at root font 100, 200 and 400 %: font 12 / 12 / 14 / 18 px at xs / sm / md / lg and line height 14 / 14 / 17 / 23 px, identical in all three, equal to the token values (run3-q12-px-initials.txt, run3-q3-visual.txt ZOOM). \"MW\" fits at every size, no sideways scroll; Sizes, Group, Overview and Playground at 200 % root font, light LTR and dark RTL: no initials and no tile clipped. Only \"WWW\" (user-given three letters) clips, at 100 % too. Battery check \"at a 200% root font the initials keep their size and fit the box\" passes. Images: run3-qa-textzoom-rootfont200.png, -rootfont400.png, run3-qa-group-tile-rootfont200.png, run3-qa-sizes-rootfont200-dark-rtl.png. || OPEN in run 2, major, on purpose (designer ruling asked of Cowork); numbers unchanged on the fixed build: root font 200 %: xs \"MW\" 73 px of text in a 24 px box, sm/md/lg two-letter initials clipped, at 400 % every size (run2-q3 ZOOM lines; qa-textzoom-rootfont200.png re-shot on the fixed build still shows \"WZ\" with the Z sliced). Run 1 text follows. The box is px (24 to 48) and the initials are rem, so a text-only size increase clips them. Root font 200 %: derived two-letter initials are cut at sm (scrollWidth 39 in a 32 box), md (46 in 40) and lg (60 in 48); with the xs override \"MW\" 46 in 24; at 400 % even the single xs letter (48 in 24) and every size. `.initials` is `overflow: hidden`, so the letters are cut in half (artifacts/qa-textzoom-rootfont200.png: \"WZ\" with the Z sliced, \"WV\", \"MV\"). At 100 % the derived initials fit at every size (xs 12 in 24, sm 20 in 32, md 23 in 40, lg 30 in 48); text spacing (1.4.12) is fine for derived initials; browser page zoom (viewport 640 at 2x, 320 at 4x) is fine (qa-overview-zoom200.png, -zoom400.png, no horizontal scroll). The icon and the dot do not scale, only the text does. The accessible name still carries the name, so this is a loss for sighted low-vision users who raise the default font size.",
       "expected": "At 200 % text size nothing is clipped (08 §2, SC 1.4.4). The initials are a visible cue for the person; half a letter is worse than none.",
       "repro": "node artifacts/qa-scripts/q3-visual.mjs (ZOOM rootfont200 / rootfont400), or Chrome Settings > Appearance > Font size 'Very large' / `html{font-size:200%}` on the Sizes story.",
       "fix": "Designer decision (the boxes are token sizes): either cap the initials so they scale with the box (font-size in `em` of the box, or `min(rem size, 0.5 * box)`), or let the box grow with the text (`min-inline-size` = the token, `padding-inline`, circle becomes a pill at large text), or fall back to the icon when the text no longer fits. Add a root-font 200 % case to the battery.",
@@ -279,7 +348,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar-group.ts:117"
       },
-      "observed": "OPEN in run 2 (not claimed): wrapped avatars still give avatars 0, tile null, roles [\"img\",\"img\",\"img\"], margins 0 (run2-react19.txt WRAP). Run 1: Only direct `<ds-avatar>` children count (`this.children` filtered by instanceof). The natural way to make avatars in a group clickable, `<a href><ds-avatar></ds-avatar></a>`, is silently not a group: `avatars` is 0, no overlap, no +N tile, no `max`, the avatars stay `img` (not `listitem`) inside the group's `role=list`, i.e. a list whose children are not list items (WRAPPED: roles [\"img\",\"img\"], tile null; same with React, run1-react19.txt WRAP). A non-avatar first child (a span) makes the next avatar take the negative margin and overlap the span's text (artifacts/qa-group-nonavatar-child.png). axe did not flag the wrapped case (0 violations), so nothing warns the consumer. The docs say to wrap an avatar in a link or a button when it does something, but not that a group cannot hold the wrapped ones.",
+      "observed": "RUN 3 (commit 2a31613): RESOLVED by designer rulings 8 of 2026-11-10 (\"direct children only\", documented): ac avatar-cmp-4, avatar.mdx and spec.behavior now say it. Behaviour unchanged and as documented: a ds-avatar inside an <a> inside the group has grouped false, role img, margin 0, no ring, is not counted by max; the group counts the direct avatars only (A, C, D, E with max 3 gives the tile \"+1\" / \"1 more\"); the list in the tree holds listitem, link \"B Two\" [focusable], listitem, listitem, listitem \"1 more\"; axe 0 on the fixture (run3-q12-px-initials.txt WRAPPED, run3-q13-wrapped-ax.txt, run3-qa-group-wrapped-link.png). Two follow-ups are new findings: avatar-qa-19 (no test or story for avatar-cmp-4) and avatar-qa-20 (the docs advice). || OPEN in run 2 (not claimed): wrapped avatars still give avatars 0, tile null, roles [\"img\",\"img\",\"img\"], margins 0 (run2-react19.txt WRAP). Run 1: Only direct `<ds-avatar>` children count (`this.children` filtered by instanceof). The natural way to make avatars in a group clickable, `<a href><ds-avatar></ds-avatar></a>`, is silently not a group: `avatars` is 0, no overlap, no +N tile, no `max`, the avatars stay `img` (not `listitem`) inside the group's `role=list`, i.e. a list whose children are not list items (WRAPPED: roles [\"img\",\"img\"], tile null; same with React, run1-react19.txt WRAP). A non-avatar first child (a span) makes the next avatar take the negative margin and overlap the span's text (artifacts/qa-group-nonavatar-child.png). axe did not flag the wrapped case (0 violations), so nothing warns the consumer. The docs say to wrap an avatar in a link or a button when it does something, but not that a group cannot hold the wrapped ones.",
       "expected": "Either a clickable avatar inside a group works, or the docs and the component say clearly that children must be bare `ds-avatar` elements.",
       "repro": "node artifacts/qa-scripts/q2-a11y-group.mjs (WRAPPED, NONAVATAR); react.mjs (WRAP).",
       "fix": "Designer/Cowork decision. Cheapest: document it, and warn in development when the group has children that are not `ds-avatar`. Better: count `a, button, ds-avatar` children (apply the margin and the listitem role to the wrapper), or give `ds-avatar` an `href`-less `interactive` slot.",
@@ -318,7 +387,7 @@
         "mode": "light",
         "device": "desktop"
       },
-      "observed": "OPEN in run 2 (designer): unchanged, the four dots still differ by colour only. Run 1: The four statuses differ only by dot colour (same size, same shape, same place): online green, away amber, busy red, offline grey. The word is in the accessible name only, so a colour-blind sighted user cannot tell busy from online (artifacts/qa-status-light.png, -dark.png). In forced colours all four are the same CanvasText dot (qa-forced-colors.png, run1-q3-visual.txt FC). A `decorative` avatar with a status keeps the dot but hides the name, so the status is then only a colour to everyone (the name next to it does not carry it). No `title` on the host.",
+      "observed": "RUN 3 (commit 2a31613): ACCEPTED for launch by designer ruling 9 of 2026-11-10 (status colour-only in forced colours; the glyph at lg is logged as an idea). Still colour-only in the default modes as in run 2; spec.behavior and avatar.mdx now say \"in forced colours all four status dots look alike; the name carries the status\". Kept as an open improvement. || OPEN in run 2 (designer): unchanged, the four dots still differ by colour only. Run 1: The four statuses differ only by dot colour (same size, same shape, same place): online green, away amber, busy red, offline grey. The word is in the accessible name only, so a colour-blind sighted user cannot tell busy from online (artifacts/qa-status-light.png, -dark.png). In forced colours all four are the same CanvasText dot (qa-forced-colors.png, run1-q3-visual.txt FC). A `decorative` avatar with a status keeps the dot but hides the name, so the status is then only a colour to everyone (the name next to it does not carry it). No `title` on the host.",
       "expected": "A second cue for the status that sighted users can see (shape or mark per status, or a visible label / tooltip), and decorative + status either allowed with the status still in the name or flagged. Contrast itself is fine: every dot is at least 6.1:1 against the page and 5.0:1 against the avatar in light, 10.2:1 and 6.0:1 in dark.",
       "fix": "Designer decision on the dot design (Figma 396:8223): e.g. offline as an open ring, busy with a bar, away with a clock cut, or a native `title` with the status; and make `decorative` keep the status in a visually hidden name when `status` is set."
     },
@@ -327,7 +396,7 @@
       "type": "improvement",
       "category": "ux",
       "source": "judgement",
-      "observed": "OPEN in run 2 (not claimed): q1 FLASH still fails, frame 0 shows the initials with a complete cached image. Run 1: A cached image still shows the initials for one frame: a 1x1 image already in the cache, avatar appended, frame 0 `type: initials` with `img.complete` true, frame 1 `image` (run1-q1-derived.txt FLASH). A page with a list of avatars flickers initials then pictures on every navigation. The `load` listener runs after the first paint because `loaded` starts false.",
+      "observed": "RUN 3 (commit 2a31613): still OPEN, unchanged (q1 FLASH fails: frames initials, image, image...; run3-q1-derived.txt). || OPEN in run 2 (not claimed): q1 FLASH still fails, frame 0 shows the initials with a complete cached image. Run 1: A cached image still shows the initials for one frame: a 1x1 image already in the cache, avatar appended, frame 0 `type: initials` with `img.complete` true, frame 1 `image` (run1-q1-derived.txt FLASH). A page with a list of avatars flickers initials then pictures on every navigation. The `load` listener runs after the first paint because `loaded` starts false.",
       "expected": "No frame of initials when the image is already complete.",
       "fix": "After the first render check `img.complete && img.naturalWidth > 0` (in `updated` or `firstUpdated`) and set `loaded` without waiting for the event."
     },
@@ -336,7 +405,7 @@
       "type": "improvement",
       "category": "content",
       "source": "judgement",
-      "observed": "PARTLY RESOLVED in run 2: whole graphemes now (family emoji, flag, decomposed accent \"JÁ\", \"😀 Smile\"); still open: \"ßtrasse Müller\" gives \"SSM\" (xs \"SS\"), \"(Acme) Team\" gives \"(T\", \"@alfredo\" gives \"@\", a one-word CJK name gives one character, and `initials` is not capped (\"ABCDEFG\" shows as given, clipped). Run 1: `deriveInitials` takes the first UTF-16 code point of the first and last word, not the first grapheme, and `toLocaleUpperCase` can lengthen it. \"ßtrasse Müller\" gives \"SSM\" (three letters, the xs one letter is \"SS\"); \"👨‍👩‍👧 Family\" gives \"👨F\" (the family emoji is cut to one person), \"🇧🇷 Brasil\" gives a half flag; a decomposed \"José Álvarez\" drops the accent (\"JA\"); \"(Acme) Team\" gives \"(T\" and \"@alfredo\" gives \"@\"; a one-word CJK name \"山田太郎\" gives \"山\". Surrogate pairs (𝒜), leading spaces and mixed whitespace work (run1-q1-derived.txt INIT). `initials` has no length limit: \"ABCDEFG\" is clipped by overflow hidden.",
+      "observed": "RUN 3 (commit 2a31613): unchanged, still open (not touched by this commit). || PARTLY RESOLVED in run 2: whole graphemes now (family emoji, flag, decomposed accent \"JÁ\", \"😀 Smile\"); still open: \"ßtrasse Müller\" gives \"SSM\" (xs \"SS\"), \"(Acme) Team\" gives \"(T\", \"@alfredo\" gives \"@\", a one-word CJK name gives one character, and `initials` is not capped (\"ABCDEFG\" shows as given, clipped). Run 1: `deriveInitials` takes the first UTF-16 code point of the first and last word, not the first grapheme, and `toLocaleUpperCase` can lengthen it. \"ßtrasse Müller\" gives \"SSM\" (three letters, the xs one letter is \"SS\"); \"👨‍👩‍👧 Family\" gives \"👨F\" (the family emoji is cut to one person), \"🇧🇷 Brasil\" gives a half flag; a decomposed \"José Álvarez\" drops the accent (\"JA\"); \"(Acme) Team\" gives \"(T\" and \"@alfredo\" gives \"@\"; a one-word CJK name \"山田太郎\" gives \"山\". Surrogate pairs (𝒜), leading spaces and mixed whitespace work (run1-q1-derived.txt INIT). `initials` has no length limit: \"ABCDEFG\" is clipped by overflow hidden.",
       "expected": "Initials that are whole letters, at most two, skipping punctuation.",
       "fix": "Use `Intl.Segmenter('grapheme')` for the first segment, take the first letter/number segment of each word (skip leading punctuation), and cap the result at two segments (one at xs). Optionally cap `initials` the same way."
     },
@@ -350,7 +419,7 @@
         "mode": "forced-colors",
         "device": "desktop"
       },
-      "observed": "OPEN in run 2 (not claimed): forced colours still a 1 px root border plus a 1 px ::after border (run2-q3 FC), print-color-adjust still economy. Run 1: Forced colours: the root gets a CanvasText border and `.root::after` draws the 1 px hairline as well, so the outline is 2 px thick, double on squares (artifacts/qa-forced-colors.png). The group ring is a box-shadow, which forced colours remove, so the overlap is separated only by the outlines. Print without background graphics: the status dot is a background, so it disappears and only its ring remains (artifacts/qa-print-no-background-graphics.png); in a dark-theme page the near-white initials print white on white (global to the theme, not only the avatar).",
+      "observed": "RUN 3 (commit 2a31613): unchanged, still open (not touched by this commit). || OPEN in run 2 (not claimed): forced colours still a 1 px root border plus a 1 px ::after border (run2-q3 FC), print-color-adjust still economy. Run 1: Forced colours: the root gets a CanvasText border and `.root::after` draws the 1 px hairline as well, so the outline is 2 px thick, double on squares (artifacts/qa-forced-colors.png). The group ring is a box-shadow, which forced colours remove, so the overlap is separated only by the outlines. Print without background graphics: the status dot is a background, so it disappears and only its ring remains (artifacts/qa-print-no-background-graphics.png); in a dark-theme page the near-white initials print white on white (global to the theme, not only the avatar).",
       "expected": "One crisp outline in forced colours, and the dot still printed.",
       "fix": "In the forced-colors block set `.root::after { border-color: transparent }` (or drop the extra border), and add `print-color-adjust: exact` to `.status`."
     },
@@ -364,7 +433,7 @@
         "mode": "dark",
         "device": "desktop"
       },
-      "observed": "OPEN in run 2 (not claimed). Run 1: The group ring is `avatar/group/ring`, the page colour. On a raised or muted surface (Card, Dialog) the rings read as a dark gap that does not match the surface (artifacts/qa-group-on-raised-and-muted-dark.png). The component allows overriding the token on the group, but nothing says so. Also: the avatars lose their `img` role in a group (open designer question, needsHumanReview); the tree is a list of named list items (run1-q4 ax-tree-all-stories.txt) but I could not check what VoiceOver says for a list item with a name and no text content.",
+      "observed": "RUN 3 (commit 2a31613): unchanged, still open (not touched by this commit). || OPEN in run 2 (not claimed). Run 1: The group ring is `avatar/group/ring`, the page colour. On a raised or muted surface (Card, Dialog) the rings read as a dark gap that does not match the surface (artifacts/qa-group-on-raised-and-muted-dark.png). The component allows overriding the token on the group, but nothing says so. Also: the avatars lose their `img` role in a group (open designer question, needsHumanReview); the tree is a list of named list items (run1-q4 ax-tree-all-stories.txt) but I could not check what VoiceOver says for a list item with a name and no text content.",
       "expected": "The ring matches the surface the group sits on, and the docs say how to set it.",
       "fix": "Document `--ds-avatar-group-ring` (or a `ring` custom property) for non-page surfaces; get the VoiceOver reading of a list item whose only content is its aria-label from the designer's Guidepup run before ruling on the role question."
     },
@@ -376,7 +445,7 @@
       "where": {
         "file": "packages/core/src/avatar/avatar.spec.json"
       },
-      "observed": "OPEN in run 2 (not claimed): avatar.spec.json is untouched since a8c19af. Run 1: avatar.spec.json against the Figma block copy (blocks/avatar.yaml): `stateModel.variant` is {name: state, values: [default]} and `precedence` is [], where the block has the derived `type` (image, initials, icon) and two precedence rules; AC avatar-bld-4 cites `stateModel.precedence`, which is empty. `a11y.contrast` (initials 4.5:1, dot 3:1) is in the block and not in the spec, and AC avatar-a11y-4 cites `a11y.contrast`. The group's props (size, max), roles and overlap are in the block under `group` but not in the spec at all (the schema has no `group`), although the flag `group-in-this-spec` says they are documented \"under `group`\". Part roles (img) are dropped too. figma.readAt (2026-11-09T22:07:08Z) is not older than the recording in figma-properties.json (2026-11-09, date only), so no timestamp drift; the Figma connection was not available to re-read the block.",
+      "observed": "RUN 3 (commit 2a31613): avatar.spec.json was edited in 2a31613 (readAt 2026-11-26T17:28:00Z, four behaviour lines, one needsHumanReview removed, avatar-cmp-4 hint). Whether it is a parse of the Figma 08 block could not be checked (no Figma access in this run); see avatar-qa-22 for the recorded properties. Otherwise unchanged. || OPEN in run 2 (not claimed): avatar.spec.json is untouched since a8c19af. Run 1: avatar.spec.json against the Figma block copy (blocks/avatar.yaml): `stateModel.variant` is {name: state, values: [default]} and `precedence` is [], where the block has the derived `type` (image, initials, icon) and two precedence rules; AC avatar-bld-4 cites `stateModel.precedence`, which is empty. `a11y.contrast` (initials 4.5:1, dot 3:1) is in the block and not in the spec, and AC avatar-a11y-4 cites `a11y.contrast`. The group's props (size, max), roles and overlap are in the block under `group` but not in the spec at all (the schema has no `group`), although the flag `group-in-this-spec` says they are documented \"under `group`\". Part roles (img) are dropped too. figma.readAt (2026-11-09T22:07:08Z) is not older than the recording in figma-properties.json (2026-11-09, date only), so no timestamp drift; the Figma connection was not available to re-read the block.",
       "expected": "AC sources point at fields that exist; the group's API is in the spec.",
       "fix": "Record the derived type as a note and the precedence in the spec (or point the AC at `behavior[0]`), keep contrast in `a11y.states` or `content`, and fix the flag text; ask for a `group` section in the spec schema if the group should be machine-readable.",
       "drift": {
@@ -395,7 +464,7 @@
       "where": {
         "file": "figma/code-connect/avatar.figma.ts"
       },
-      "observed": "OPEN in run 2 (not claimed): avatar.figma.ts is untouched since a8c19af. Run 1: The Code Connect template writes `initials=\"${Initials}\"` and a fixed `name=\"Alfredo Miranda\"`. Figma's default Initials is \"AM\", so an XS instance produces `<Avatar name=\"Alfredo Miranda\" initials=\"AM\" size=\"xs\" />`, which draws two letters at xs, against the ruled one letter at xs (the override defeats the derived rule). Status always becomes \"online\". Tier 1 passes (figma tests 88/88); Type is correctly unmapped (derived).",
+      "observed": "RUN 3 (commit 2a31613): unchanged, still open (not touched by this commit). || OPEN in run 2 (not claimed): avatar.figma.ts is untouched since a8c19af. Run 1: The Code Connect template writes `initials=\"${Initials}\"` and a fixed `name=\"Alfredo Miranda\"`. Figma's default Initials is \"AM\", so an XS instance produces `<Avatar name=\"Alfredo Miranda\" initials=\"AM\" size=\"xs\" />`, which draws two letters at xs, against the ruled one letter at xs (the override defeats the derived rule). Status always becomes \"online\". Tier 1 passes (figma tests 88/88); Type is correctly unmapped (derived).",
       "expected": "The snippet shows the derived behaviour: name only, `initials` only when the design really overrides it.",
       "fix": "Drop `initials` from the snippet unless it differs from the first letters of the name (or write the one letter at XS); keep the name placeholder.",
       "drift": {
@@ -418,7 +487,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar-group.ts:133"
       },
-      "observed": "An avatar the consumer hid (`hidden`) is kept out of sight now, but the group still counts it as one of the `max` slots and as one of the folded people. `<ds-avatar-group max=\"1\">` with h1, h2 (hidden), h3: only h1 is shown, only h3 is folded, yet the tile reads \"+2\" and is named \"2 more\" (run2-q10-extra.txt CH-MAX1: vis h1 flex, h2 none, h3 none). With max=\"2\" and the same three, the group shows one avatar (h1) and the hidden h2 takes the second slot (CH-MAX2). Total people are right in neither case.",
+      "observed": "RUN 3 (commit 2a31613): RESOLVED (fixed after run 2 in 35523e9, verified now): max 1 with h1, h2 hidden, h3 gives the tile \"+1\" / \"1 more\"; max 2 with one consumer-hidden avatar shows both visible avatars and no tile (run3-q10-extra.txt CH-MAX1, CH-MAX2; run3-q9-regress.txt CONSUMER-HIDDEN \"+1\"). || An avatar the consumer hid (`hidden`) is kept out of sight now, but the group still counts it as one of the `max` slots and as one of the folded people. `<ds-avatar-group max=\"1\">` with h1, h2 (hidden), h3: only h1 is shown, only h3 is folded, yet the tile reads \"+2\" and is named \"2 more\" (run2-q10-extra.txt CH-MAX1: vis h1 flex, h2 none, h3 none). With max=\"2\" and the same three, the group shows one avatar (h1) and the hidden h2 takes the second slot (CH-MAX2). Total people are right in neither case.",
       "expected": "The tile counts the people who are folded, and `max` is the number of visible avatars (AC avatar-cmp-1); a consumer-hidden avatar is neither.",
       "repro": "node artifacts/qa-scripts/run2/q10.mjs; or three avatars, the middle one `hidden`, `max=\"1\"`.",
       "fix": "In `sync()` and `hiddenCount`, take the avatars that are not consumer-hidden (`!a.hidden`) as the list to number and to fold; leave the hidden ones alone.",
@@ -438,7 +507,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar-group.ts:156"
       },
-      "observed": "An avatar moved out of a group and the group removed in the same task (e.g. `host.appendChild(avatar); group.remove()` in one handler) stays `grouped`: role listitem, ring, `--ds-avatar-z: 2`, margin (run2-q10-extra.txt UNWRAP wait=0 {\"grouped\":true,\"role\":\"listitem\",\"z\":\"2\"}). The group's `disconnectedCallback` disconnects the MutationObserver, which throws away the records it has not delivered, so the clean-up never runs. The same move with the group removed 100 ms later is clean (UNWRAP wait=100), as are moves A to B in either observer order (run2-q9-regress.txt MOVE-AB), out of a group, folded or not (MOVE-OUT folded), and into a group (MOVE-IN).",
+      "observed": "RUN 3 (commit 2a31613): RESOLVED (fixed after run 2 in 35523e9, verified now): an avatar moved out and its group removed in the same task is grouped false, role img, no --ds-avatar-z, at wait 0 and 100 ms; the re-attach case still works (run3-q10-extra.txt UNWRAP, REATTACH; run3-q9-regress.txt UNWRAPPED). || An avatar moved out of a group and the group removed in the same task (e.g. `host.appendChild(avatar); group.remove()` in one handler) stays `grouped`: role listitem, ring, `--ds-avatar-z: 2`, margin (run2-q10-extra.txt UNWRAP wait=0 {\"grouped\":true,\"role\":\"listitem\",\"z\":\"2\"}). The group's `disconnectedCallback` disconnects the MutationObserver, which throws away the records it has not delivered, so the clean-up never runs. The same move with the group removed 100 ms later is clean (UNWRAP wait=100), as are moves A to B in either observer order (run2-q9-regress.txt MOVE-AB), out of a group, folded or not (MOVE-OUT folded), and into a group (MOVE-IN).",
       "expected": "An avatar that has left the group is an img with no group styling, whatever the order of the DOM operations.",
       "fix": "In `disconnectedCallback`, call `this.watcher.takeRecords()` and run the same clean-up over them before `disconnect()`; or in the avatar's own `disconnectedCallback`/`connectedCallback` check `this.closest('ds-avatar-group')` and reset `grouped` and `folded` when it has none."
     },
@@ -452,15 +521,147 @@
         "mode": "dark",
         "device": "desktop"
       },
-      "observed": "In a right-to-left page the tile's \"+2\" renders as \"2+\" (the bidi algorithm moves the plus to the other end of the number), at every size and in the story (artifacts/run2-qa-story-group-dark-rtl.png, run2-qa-story-group-light-rtl.png; run2-qa-group-rtl-tile12-xs.png shows \"12+\"). The plus now sits on the overlap side, where the neighbour's ring covers 2 px of the text box (run2-q9-regress.txt RTL-TILE: text right 1120, previous avatar edge 1118), still readable. The accessible name \"12 more\" is unaffected.",
+      "observed": "RUN 3 (commit 2a31613): RESOLVED (fixed after run 2 in 35523e9, verified now): in a right-to-left page the tile reads \"+2\" and \"+12\" (run3-qa-story-group-dark-rtl.png, run3-qa-group-rtl-tile12-xs.png; run3-q9-regress.txt RTL-TILE text \"+12\"). || In a right-to-left page the tile's \"+2\" renders as \"2+\" (the bidi algorithm moves the plus to the other end of the number), at every size and in the story (artifacts/run2-qa-story-group-dark-rtl.png, run2-qa-story-group-light-rtl.png; run2-qa-group-rtl-tile12-xs.png shows \"12+\"). The plus now sits on the overlap side, where the neighbour's ring covers 2 px of the text box (run2-q9-regress.txt RTL-TILE: text right 1120, previous avatar edge 1118), still readable. The accessible name \"12 more\" is unaffected.",
       "expected": "One reading of the count in both directions, or a deliberate choice by the designer for Arabic and Hebrew (\"+12\" mirrored is how some products set it).",
       "fix": "Designer call. To keep \"+N\": `unicode-bidi: isolate; direction: ltr` on the count span. To keep the mirror: nothing, and say it in the docs."
+    },
+    {
+      "id": "avatar-qa-19",
+      "type": "bug",
+      "severity": "minor",
+      "category": "ac",
+      "source": "AC avatar-cmp-4 (testable: true, stories: Group); 12 definition of done, testable criteria need a test",
+      "where": {
+        "story": "Group",
+        "mode": "light",
+        "device": "desktop",
+        "file": "packages/core/src/avatar/avatar.test.ts"
+      },
+      "observed": "avatar-cmp-4 (\"a group takes direct children only\") is marked testable with story Group, but nothing checks it: no case in avatar.test.ts (28/28, same count as before the commit), no check in verify-avatar-browser.mjs (the only new check is 3b, initials in px) and the Group story has no wrapped avatar (grep for wrapped / direct / cmp-4 in the three files: no hits). The behaviour itself is right (avatar-qa-7). The initials-in-px criterion (avatar-bld-3) is covered by the battery only, not by a unit test.",
+      "expected": "Each testable AC has a check; a documented limitation has a pinned test so a later change to the group does not silently start wrapping or counting links.",
+      "repro": "node artifacts/qa-scripts/run3/q12-px-initials.mjs (WRAPPED) shows the behaviour a test would pin.",
+      "fix": "Add a case to avatar.test.ts or the battery: <ds-avatar-group max=\"3\"> with an <a><ds-avatar></a> child: the inner avatar has no grouped attribute and role img, the tile counts direct avatars only. Optionally add the wrapped case to the Group story with a caption.",
+      "ac": [
+        "avatar-cmp-4",
+        "avatar-bld-3"
+      ]
+    },
+    {
+      "id": "avatar-qa-20",
+      "type": "bug",
+      "severity": "minor",
+      "category": "content",
+      "source": "avatar.mdx accuracy; AC avatar-cmp-4",
+      "where": {
+        "story": "Group",
+        "mode": "light",
+        "device": "desktop",
+        "file": "packages/core/src/avatar/avatar.mdx:73"
+      },
+      "observed": "The new docs line says: \"an avatar wrapped in a link or another element is not part of the group ...; put the link inside the avatar's own markup or around the whole group.\" ds-avatar has no slot (ds-avatar.ts renders only the root, image, initials, icon and status; no <slot>), so there is no \"avatar's own markup\" to put a link into. The only way to make one avatar in a group clickable is the wrapped markup the sentence forbids; a link around the whole group makes the group one link. With a wrapped link the list in the tree holds a `link` between listitems (run3-q13-wrapped-ax.txt), which the docs do not say.",
+      "expected": "Docs that describe something that can be done; a consumer who needs per-avatar links is told the real trade-off (the wrapped avatar loses the overlap, ring and listitem role and is not counted).",
+      "fix": "Reword: \"Direct children only. An avatar inside a link or any other element is shown as a plain avatar: no overlap, ring or count, and the link sits in the list as a non-listitem. To make the whole stack clickable, wrap the group.\" Drop \"inside the avatar's own markup\" unless a slot is planned.",
+      "repro": "Read packages/core/src/avatar/avatar.mdx (group section) and ds-avatar.ts render(): no <slot>. Fixture: run3-q13-wrapped-ax.mjs.",
+      "ac": [
+        "avatar-cmp-4"
+      ]
+    },
+    {
+      "id": "avatar-qa-21",
+      "type": "improvement",
+      "category": "responsive",
+      "source": "SC 1.4.12 Text Spacing (decoration, aria-hidden initials)",
+      "link": "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html",
+      "where": {
+        "story": "Sizes",
+        "mode": "light",
+        "device": "desktop"
+      },
+      "observed": "With the 1.4.12 overrides (letter-spacing .12em, word-spacing .16em, line-height 1.5) the widest two-letter initials \"MW\" at xs are 27 px wide in a 24 px box and the last stroke is clipped by about 3 px (run3-q3-visual.txt ZOOM textspacing, w-xs: textScrollW 27, textClientW 24; run3-qa-textzoom-textspacing.png third avatar). All other sizes and pairs fit. Run 2 had the same and worse (the text was also 2x larger with the root font). The initials are aria-hidden and the name carries the person, so nothing is lost for a screen reader or in the tree.",
+      "expected": "Judgement: nothing lost visually under text-spacing overrides.",
+      "fix": "Accept it (the initials are decoration and the name carries the person, as the ruling says), or let the xs initials overflow visibly instead of clipping. No change needed if accepted."
+    },
+    {
+      "id": "avatar-qa-22",
+      "type": "bug",
+      "severity": "major",
+      "category": "drift",
+      "source": "QA layer 1: spec readAt newer than the recording in figma/code-connect/figma-properties.json; the figma workspace test \"the recording is not older than the specs\"",
+      "where": {
+        "file": "figma/code-connect/figma-properties.json:2"
+      },
+      "observed": "2a31613 sets avatar.spec.json figma.readAt to 2026-11-26T17:28:00Z (and Card, Dialog, Link, Tabs, Toast to 17:27:4x–17:28:00Z) while figma-properties.json still says recordedAt 2026-11-09. `figma` vitest (88 tests): 86 pass, 2 fail (\"was made on or after the day every spec was read from Figma\" and \"does not call a same-day pair stale\"), each listing Avatar, Card, Dialog, Link, Tabs and Toast. The root `bun run test` runs the figma workspace, so it is red on this commit (not run here as a whole because it also rebuilds apps/storybook/storybook-static; the figma workspace was run on its own, forced, no cache). The Avatar Code Connect template itself maps the same properties as before (the Avatar component set did not change its properties in the ruling).",
+      "expected": "A recording made on or after every spec's readAt, or readAt not moved without a re-read (check 06 / figma/code-connect/README.md); and the spec a parse of the Figma 08 block (not verified here: no Figma access in this run).",
+      "fix": "Re-record the componentPropertyDefinitions of the six sets from Figma and set recordedAt (README.md of code-connect), or, if the Figma properties did not change, say so in the recording note and set recordedAt to the day of the read. Not an Avatar code change; needs a Figma read (designer or Cowork). This is the only reason for the verdict fail.",
+      "drift": {
+        "kind": "spec",
+        "figma": "recordedAt 2026-11-09 (figma-properties.json)",
+        "code": "avatar.spec.json figma.readAt 2026-11-26T17:28:00Z",
+        "proposed": "re-record the property definitions and update recordedAt",
+        "breaking": false
+      },
+      "repro": "cd figma && bunx vitest run --no-cache tests/code-connect.test.ts (2 failures listing Avatar, Card, Dialog, Link, Tabs, Toast).",
+      "ac": []
     }
   ]
 }
 ---
 
 # Avatar: QA report
+
+## Run 3 · 2026-11-26T18:20:00Z · trigger change (QA of avatar-log-6, commit 2a31613, Cowork rulings of 2026-11-10; nothing pushed) · verdict fail
+
+**Run line.** Commit 2a31613 on main. The existing `storybook-static` was not used and not rebuilt (it is older than the commit). A fresh build went to a side directory in the session scratchpad (`storybook build -o .../scratchpad/sb-static`, which contains the px initials) and was served by QA on port 6113 with `npx http-server`, then stopped. The root `bun run build` and `bun run test` were not run as a whole because their `storybook` tasks write `apps/storybook/storybook-static`; instead `turbo run typecheck --force` (14 tasks, which also builds the packages), `vitest run --no-cache` in packages/core, packages/react and figma were run one by one. No component code, story, test, spec or token was edited. VoiceOver did not run (see layer 4), so nothing was spoken aloud and the screen was not taken. No browser tab was opened.
+
+**Verdict: fail**, for one reason that is not Avatar code: **avatar-qa-22 (major, drift)**, the `figma` workspace test fails 2 of 88 because the commit moved the specs' `readAt` to 2026-11-26 and `figma/code-connect/figma-properties.json` is still recorded 2026-11-09 (Avatar, Card, Dialog, Link, Tabs and Toast are listed). Every Avatar ruling holds: **avatar-qa-3, the last major, is resolved** (initials in px: same size at 100, 200 and 400 % root font, never clipped, in every story, light and dark, LTR and RTL); direct-children-only behaves as documented; role listitem inside a group and colour-only status in forced colours are as accepted. Findings: 1 major (avatar-qa-22), 2 minor bugs (avatar-qa-19 no test or story for avatar-cmp-4; avatar-qa-20 the docs tell people to put a link "inside the avatar's own markup", which does not exist because ds-avatar has no slot), 1 improvement (avatar-qa-21, "MW" at xs under text-spacing overrides). Run 2's open items avatar-qa-16, -17, -18 (fixed in 35523e9, after run 2) are verified resolved. Without avatar-qa-22 the verdict would be pass-with-improvements.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **fail** (avatar-qa-22). `turbo run typecheck --force` 14/14. `vitest run --no-cache`: packages/core 17 files, 1231/1231 (avatar 28/28, same count as before the commit: the ruling added no unit test, see avatar-qa-19); packages/react 16/16; figma 86/88, the 2 failures are the recording-freshness test. Tokens `validate` 0 failures, 1 orphan warning (as before). Schemas: avatar.spec.json, avatar.ac.md (16 criteria), avatar-log-1 to -6 and the previous qa.md valid; this report validated after writing. Spec against Figma: Figma was not read in this run (no Figma tool), so "the spec is a parse of the 08 block" is unverified; the drift is the one in avatar-qa-22. |
+| 2 AX tree and behaviour | **pass**. `verify-avatar-browser.mjs` 40/40 (run 2: 39; the new check is 3b, initials keep their size at a 200 % root font; STORYBOOK_DIR pointed at the side build) and `verify-story-runtime.mjs` 232 entries, 0 failures (against 6113; it reads index.json from storybook-static, same story ids). axe 0 violations on every Avatar story, light and dark, from the battery; my own scoped pass (q4) shows only Storybook's page-level rules (landmark-one-main, page-has-heading-one, region), not the component. Full AX tree of every story from the root (run3-ax-tree-all-stories.txt): one `list` > `listitem` per avatar, "N more" tile, folded avatars absent, avatars named once with the status after a comma, no ancestor repeats a name. Keyboard: nothing in Avatar takes focus (Tab path stays on body in every story; `a11y.keyboard` is empty), 0 focusable avatars, 0 inner focusables. Regression pass (q2, q5, q6, q7, q8, q9, q10 compared line by line with run 2): the only differences are the three fixes above and the sample-URL noise; q1 still shows the cached-image flash (avatar-qa-10, open). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs avatar` 9/9: Overview light and dark at 1440, 834 and 390 px, Playground at 200 % (640 px at 2x) and 320 px, reduced motion: no sideways scroll, 0 running animations. I looked at the Overview light desktop and dark mobile, the 320 px Playground, the Group story in dark RTL, the root-font 200 % and 400 % rows, the text-spacing row, the group tile at root font 200 %, the RTL +12 tile and the wrapped-link group. See "What I looked at". |
+| 4 Screen reader (VoiceOver) | **not run**: the caller did not ask for it and there is no avatar scenario file (`avatar.sr.json`; only field has one), so there was nothing to run and VoiceOver was not started. NVDA and Firefox: not run (platform). |
+| 5 Live site smoke | **not run**: commit 2a31613 is not pushed, so storybook-deploy has not run for it (the Chrome tools are present). |
+
+### The rulings of 2026-11-10, one by one
+
+| Ruling | Result | Evidence |
+|---|---|---|
+| 7 Initials scale with the box (avatar-qa-3) | **holds** | font 12 / 12 / 14 / 18 px and line height 14 / 14 / 17 / 23 px at xs / sm / md / lg, identical at root font 100, 200, 400 %, equal to `typography/label/sm`, `label/md`, `heading/sm` as px; the group's +N tile uses the same values. The initials are still `aria-hidden` and the name still carries the person (tree). `run3-q12-px-initials.txt`, `run3-q3-visual.txt` ZOOM, battery check 3b. Side effect to know: browser minimum font size and OS text scaling no longer enlarge the initials, which is what was ruled. |
+| 8 Direct children only | **holds, documented** | avatar-cmp-4, avatar.mdx, spec.behavior. Behaviour in `run3-q12-px-initials.txt` WRAPPED and `run3-q13-wrapped-ax.txt`. Two follow-ups: avatar-qa-19, avatar-qa-20. |
+| 9 Status colour-only in forced colours | **accepted**, unchanged | four dots look alike in forced colours (run3-qa-forced-colors.png, battery forced-colours check). avatar-qa-9 stays open as an improvement. |
+| 10 role=listitem on the avatar in a group | **accepted**, as built | tree: list > listitem "name, status"; the needsHumanReview entry is gone from the spec. |
+
+### What I looked at in the screenshots
+- `visual-overview-light-desktop.png`, `visual-overview-dark-mobile.png`: circle and square, image / initials / icon, four sizes; green dot at the bottom end of md and lg; nothing clipped, spacing even, dark dots lighter green, no anti-"AI look" hit (no gradient chrome, no decorative blur; the gradient is the sample photo).
+- `run3-qa-textzoom-rootfont400.png` (and -200, -100): "WZ", "MW" and "W" read the same size in all three; only the deliberate three-letter "WWW" is cut at its edges, also at 100 %.
+- `run3-qa-textzoom-textspacing.png`: "MW" at xs touches the edge of the circle (avatar-qa-21).
+- `run3-qa-group-tile-rootfont200.png`: "+12" tiles fit at xs to lg; the second avatar's first letter is partly covered by the first (the designed overlap, "WW" reads as "NW" at md and lg only through the overlap).
+- `run3-qa-sizes-rootfont200-dark-rtl.png`: avatars sit at the right edge in RTL, initials not clipped.
+- `run3-qa-story-group-dark-rtl.png`: stack overlaps from the right, first on top, tile reads "+2" and "+1" (avatar-qa-18 resolved), rings in the dark page colour.
+- `run3-qa-group-wrapped-link.png`: the wrapped avatar "BT" sits flat (no ring, no overlap) between ringed neighbours; the tile reads "+1" (the documented limit; the picture is the argument for avatar-qa-20).
+- `visual-playground-320.png`: one avatar, no overflow.
+
+### Findings
+- **avatar-qa-22 (major, drift)**: figma-properties.json recording older than the specs' readAt; 2 figma tests fail; the only reason for `fail`. Not an Avatar code change; needs a Figma read.
+- **avatar-qa-19 (minor)**: avatar-cmp-4 has no test or story.
+- **avatar-qa-20 (minor)**: docs advise a link "inside the avatar's own markup"; there is no slot.
+- **avatar-qa-21 (improvement)**: "MW" at xs under WCAG 1.4.12 text spacing is 3 px wider than the box.
+- Still open from earlier runs, unchanged: avatar-qa-9 (accepted for launch, status colour-only), -10 (cached image flash), -11 (graphemes: "ßtrasse" and similar), -12 (forced colours double border, print), -13 (ring on raised surfaces), -14, -15 (spec and Code Connect drift, see -22). Resolved: avatar-qa-3 (ruling), -7 (ruling), -16, -17, -18.
+
+### For the designer
+- Re-record `figma/code-connect/figma-properties.json` (avatar-qa-22) or confirm the readAt dates; I could not read Figma.
+- Glance at the matrix in `artifacts/visual-*.png`; the screen-reader pass is still manual (there is no avatar scenario file, avatar-qa-9's status words have never been heard in VoiceOver).
+- Nothing in the rulings needs a new decision. If wanted: avatar-qa-20 may deserve a one-line choice between "no per-avatar links in a group" and "give ds-avatar a slot".
+
+### Not checked
+Figma (no tool), VoiceOver / NVDA / Firefox / Safari, the live site, the React wrapper in a real React 19 bundle (not re-run: nothing in the wrapper changed in 2a31613), the full root `bun run test` and `bun run build` (they rebuild storybook-static), print and forced-colours pixels beyond the existing battery check.
+
+---
+
+
 
 ## Run 2 · 2026-11-09T23:08:00Z · trigger change (QA of avatar-log-3, commit 256d422, the fixes for run 1; nothing pushed) · verdict fail
 

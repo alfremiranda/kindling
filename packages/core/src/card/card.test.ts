@@ -327,6 +327,21 @@ describe('card-int-4 (a clickable card answers the pointer)', () => {
     expect(rule('.root')).toContain('transition-property: border-color, box-shadow');
     expect(tokensCss).toContain('--ds-card-border-hover:');
   });
+  it('forced colours draw the hover edge in Highlight, and a card taken out of the page while hovered drops the hover (card-qa-17, card-qa-19)', async () => {
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
+    expect(forced).toContain('.root.link-hover');
+    expect(forced).toContain('border-color: Highlight');
+    const el = document.createElement('ds-card') as HTMLElement;
+    el.innerHTML = '<h3 slot="title"><a href="#x">T</a></h3>';
+    document.body.appendChild(el);
+    el.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }));
+    await (el as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(el.shadowRoot!.querySelector('.root')!.classList.contains('link-hover')).toBe(true);
+    el.remove();
+    document.body.appendChild(el);
+    await (el as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(el.shadowRoot!.querySelector('.root')!.classList.contains('link-hover')).toBe(false);
+  });
   it('the hover class is set by the pointer on a card whose own title holds a link, never by touch, and a card without one stays still', async () => {
     const mk = async (inner: string) => {
       const el = document.createElement('ds-card') as HTMLElement;

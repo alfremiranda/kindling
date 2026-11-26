@@ -10,7 +10,7 @@
     "node": "403:8598",
     "frame": "406:8830",
     "version": "0.2.0",
-    "readAt": "2026-11-26T17:28:00Z"
+    "readAt": "2026-11-26T17:57:22Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -322,9 +322,9 @@
       "detail": "Figma underline thickness 1 / 2 and offset 3 are raw; code uses size/border/default, size/border/strong and text-underline-offset 3px"
     },
     {
-      "code": "visited-active-browser-defaults",
+      "code": "visited-one-colour",
       "severity": "info",
-      "detail": "The block says visited and active keep browser defaults. The link colour is a component token and author styles beat the browser's visited colour, so visited and active have no style of their own and the link keeps one colour. Inline links stay underlined, so the state is never colour alone."
+      "detail": "Visited and active keep the one link colour, with no token of their own (ruled 2026-11-10). Author styles beat the browser's visited colour, and inline links stay underlined, so a state is never colour alone."
     }
   ],
   "needsToken": [],

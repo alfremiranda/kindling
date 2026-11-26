@@ -1,3 +1,27 @@
+## 2026-11-26 · v0.1.4 · Link: QA run 3 documentation fixes
+
+<!-- {"id": "link-log-8", "date": "2026-11-26", "version": "0.1.4", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": ["External"], "decisions": [], "open": ["QA pending"]} -->
+
+**What changed.** The docs say to give external-label without brackets (link-qa-15); the stale visited flag in the spec records the ruling (link-qa-17).
+
+**Why.** Fixes the findings of the last QA run.
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
+## 2026-11-26 · v0.1.3 · QA run 3 of the 2026-11-10 rulings and the fixes of 35523e9
+
+<!-- {"id": "link-log-7", "date": "2026-11-26", "version": "0.1.3", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "fail", "breaking": false, "figma": "403:8598", "stories": ["Playground", "Inline", "Standalone", "External", "With Icon", "Overview"], "answers": [{"entry": "link-log-6", "answer": "QA run 3 done: verdict fail, for one major that is not a Link defect: at commit 2a31613 the @ds/figma drift test fails (figma-properties.json recorded 2026-11-09 is older than the readAt of six specs, Link's included; link-qa-14). The rulings hold: the darker link colour measured on real rendered surfaces (66 links on page, raised, subtle, muted, two cards, five alerts, five toasts, light and dark, real hover) is 5.43:1 or more at rest (lowest 5.428 on muted in light) and 7.59 or more hovered, nothing under 4.5, painted pixels equal the computed colours; visited keeps one colour (a native a turns purple in real Chrome, the ds-link does not); external-label defaults to the bracket-free words and the component draws the brackets (names 'Read the changelog (opens in a new tab)'); the underline rules hold. The fixes of 35523e9 are verified: link-qa-4 (0 of 271 widths orphan the icon, LTR and RTL), -5 (no-href is page text in forced colours), -13 (a table column keeps its whole word). Battery 28/28, story runtime 232/0, axe 0, core 1231/1231. New: link-qa-15 (an external-label that carries brackets is doubled), -16 (the stated 5.45:1 floor is 5.43 on muted), -17 (a stale spec flag), -18 (the unreviewed cost of break-word: an unbroken string in a flex or grid item overflows at 320 px). VoiceOver not run (macOS blocked Guidepup, EPERM); live site not run (nothing pushed)."}], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "link-qa-14 is rated major although no Link behaviour is wrong: the repository test that compares the Figma recording with the spec readAt is red at this commit, so the root test and CI fail; link-qa-18 is rated an improvement because plain text overflows the same way in a flex or grid item and every ordinary case passes at 320 px"}], "open": ["builder: re-record figma-properties.json for real and commit it (link-qa-14), then Link is pass-with-improvements", "designer: link-qa-18 (break-word and a documented min-width: 0, or the other trade), link-qa-16 (the 5.45 number), link-qa-6 (the ring's reach); run the VoiceOver scenarios (artifacts/qa-scripts/link.sr.json) from the app that holds the Guidepup permission; accept the visual matrix"]} -->
+
+**What changed.** Nothing in the component: the QA run 3 report (`link.qa.md`), its artefacts (`artifacts/run3/`, the refreshed `visual-*.png`) and QA scripts (`qa-scripts/l13.mjs` to `l15.mjs`, `validate.mjs`, `link.sr.json`, `verify-sr-link.mjs`).
+
+**Why.** The rulings of 2026-11-10 (darker link colour, visited, external-label) and the token sync need one QA run before Batch D is pushed; the fixes of 35523e9 had not been QA'd.
+
+**Look at.** `artifacts/run3/qa-surfaces-light.png` and `qa-surfaces-dark.png` (the link on every surface), `artifacts/run3/qa-chrome-visited.png` (visited in real Chrome), then link-qa-14 (the Figma recording) and link-qa-18 (the flex and grid cost).
+
+**QA.** fail: 1 major (link-qa-14, a repository check, not a Link defect), 4 new improvements, link-qa-2, -4, -5, -8 and -13 resolved.
+
 ## 2026-11-26 · v0.1.3 · Link: Cowork rulings of 2026-11-10 (darker colour, external-label, visited)
 
 <!-- {"id": "link-log-6", "date": "2026-11-26", "version": "0.1.3", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": ["Playground", "External", "Inline"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Link colour one step darker (token sync of 2026-11-10) (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Visited: one colour, no token (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "external-label and underline rules accepted (Cowork, 2026-11-10)"}], "open": ["QA pending"]} -->

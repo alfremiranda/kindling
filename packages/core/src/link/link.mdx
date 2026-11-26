@@ -53,7 +53,7 @@ import { Link } from '@ds/react';
 
 <ds-doc-section id="external" heading="External links">
   <code>external</code> opens the link in a new tab (<code>target="_blank"</code> with <code>rel="noopener"</code>), shows the external-link icon and adds the hidden words <em>(opens in a new tab)</em> to the accessible
-  name, so the new tab is announced in text, not by an icon alone. Translate those words with <code>external-label</code>. <code>download</code> is passed to the native anchor.
+  name, so the new tab is announced in text, not by an icon alone. Translate those words with <code>external-label</code>; give the words only, without brackets, because the component draws them. <code>download</code> is passed to the native anchor.
 </ds-doc-section>
 
 <Story of={LinkStories.External} />

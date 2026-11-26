@@ -1,3 +1,27 @@
+## 2026-11-26 · v0.1.4 · Avatar: QA run 3 documentation fix
+
+<!-- {"id": "avatar-log-8", "date": "2026-11-26", "version": "0.1.4", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Group"], "decisions": [], "open": ["QA pending"]} -->
+
+**What changed.** The docs no longer suggest a link inside the avatar's own markup, which is impossible (avatar-qa-20).
+
+**Why.** Fixes the findings of the last QA run.
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
+## 2026-11-26 · v0.1.3 · QA run 3 of the Cowork rulings (Avatar)
+
+<!-- {"id": "avatar-log-7", "date": "2026-11-26", "version": "0.1.3", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "fail", "breaking": false, "figma": "396:8344", "stories": ["Sizes", "Group", "Playground"], "answers": [{"entry": "avatar-log-6", "answer": "QA run 3 done: verdict fail, for one reason outside the Avatar code (avatar-qa-22: figma-properties.json recorded 2026-11-09 is older than the specs' readAt of 2026-11-26, 2 of 88 figma tests fail for Avatar, Card, Dialog, Link, Tabs and Toast). The rulings hold: avatar-qa-3 is resolved (initials in px, same size at root font 100, 200 and 400 %, never clipped in any story, light or dark, LTR or RTL, tile too); direct children only behaves as documented (avatar-qa-7 resolved by ruling); avatar-qa-16, -17 and -18 verified resolved."}], "decisions": [], "open": ["avatar-qa-22 (major): re-record figma-properties.json from Figma", "avatar-qa-19 (no test or story for avatar-cmp-4) and avatar-qa-20 (docs say to put a link inside the avatar's own markup; there is no slot) to fix", "avatar-qa-21 (xs MW under text spacing), -9 to -15 stay open", "VoiceOver (no avatar scenario file), NVDA and the live site did not run"]} -->
+
+**What changed.** Nothing in the component: independent QA of commit 2a31613 (trigger change, nothing pushed), verdict **fail**, for one major that is not Avatar code (avatar-qa-22, the Figma properties recording is older than the specs' readAt). Checked in real Chromium against a side build served on port 6113: the initials and the +N tile are 12 / 12 / 14 / 18 px at every root font size from 100 to 400 % and never clipped in the Sizes, Group, Overview and Playground stories (light, dark, LTR, RTL); a wrapped avatar is left out of the group as documented; the listitem role and the colour-only status are as accepted. Typecheck 14/14 forced, core 1231/1231, react 16/16, figma 86/88, battery 40/40, story runtime 232/0, axe 0, visual 9/9. Two minor bugs (no test or story for avatar-cmp-4; the docs name a place for the link that does not exist) and one improvement.
+
+**Why.** Independent QA after the Cowork rulings of 2026-11-10 (avatar-log-6).
+
+**Look at.** `avatar.qa.md` (Run 3), `artifacts/run3-qa-textzoom-rootfont400.png`, `artifacts/run3-qa-group-tile-rootfont200.png`, `artifacts/run3-qa-story-group-dark-rtl.png`, `artifacts/run3-qa-group-wrapped-link.png`, `artifacts/visual-*.png` for the matrix; scripts in `artifacts/qa-scripts/run3/`.
+
+**QA.** Verdict fail (one major, drift). VoiceOver, NVDA, Firefox and the live site did not run.
+
 ## 2026-11-26 · v0.1.3 · Avatar: Cowork rulings of 2026-11-10 (initials scale with the box, direct children)
 
 <!-- {"id": "avatar-log-6", "date": "2026-11-26", "version": "0.1.3", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Sizes", "Group", "Playground"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Initials scale with the box (ruled 2026-11-10) (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Group takes direct children only, documented (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Avatar role listitem inside a group accepted (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Status colour-only in forced colours accepted (Cowork, 2026-11-10)"}], "open": ["QA pending"]} -->

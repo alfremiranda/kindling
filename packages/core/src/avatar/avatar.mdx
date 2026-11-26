@@ -70,7 +70,7 @@ import { Avatar, AvatarGroup } from '@ds/react';
 <Story of={AvatarStories.Decorative} />
 
 <ds-doc-section id="group" heading="Avatar group">
-  <strong>Direct children only:</strong> an avatar wrapped in a link or another element is not part of the group (no overlap, no ring, no <em>+N</em>); put the link inside the avatar's own markup or around the whole group.
+  <strong>Direct children only:</strong> an avatar wrapped in a link or another element is not part of the group (no overlap, no ring, no <em>+N</em>); to make one avatar a link, keep it out of the group and place it beside the group, or put the link around the whole group.
   <code>ds-avatar-group</code> stacks avatars so each overlaps the one before it, with the first on top, and folds the ones past <code>max</code> (4 by default) into a <em>+N</em> tile. It sets <code>size</code>
   on every avatar and rings each in the page colour. It is a <code>list</code>: each avatar is a list item that keeps its name, and the tile reads <em>N more</em>. In right-to-left the stack overlaps from the right.
 </ds-doc-section>

@@ -86,7 +86,7 @@ export const ManualActivation: Story = { name: 'Manual Activation', args: { acti
 
 const MANY: Array<[string, string, string]> = ['Overview', 'Activity', 'Settings', 'Members', 'Billing', 'Integrations', 'Audit log', 'Security'].map((t) => [t.toLowerCase().replace(' ', '-'), t, `${t} content.`]);
 
-/** Line and Pill scroll sideways when the tabs do not fit, with the selected tab scrolled into view. Segmented never scrolls. */
+/** All three looks scroll sideways in their own row when the tabs do not fit, with the selected tab scrolled into view. Segmented suits two to four short options. */
 export const Overflow: Story = {
   render: (args) => html`<div style="display: grid; gap: 24px; max-width: 320px;">
     ${tabs({ ...args, variant: 'line' }, { items: MANY, value: 'security' })}${tabs({ ...args, variant: 'pill' }, { items: MANY })}${tabs({ ...args, variant: 'segmented', size: 'sm' }, { items: MANY })}

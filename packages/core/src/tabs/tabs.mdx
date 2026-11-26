@@ -65,7 +65,7 @@ import { Tabs, Tab, TabPanel } from '@ds/react';
 
 <ds-doc-section id="keyboard" heading="Keyboard">
   The selected tab is the one tab stop of the tablist (roving <code>tabindex</code>); <kbd>Tab</kbd> goes on to the selected panel. <kbd>←</kbd> and <kbd>→</kbd> move to the previous and next
-  enabled tab and wrap (mirrored in right-to-left); <kbd>Home</kbd> and <kbd>End</kbd> go to the first and last. With <code>activation="automatic"</code> (the default) the tab is selected as soon as it has focus; with
+  tab, a disabled one included, and wrap (mirrored in right-to-left); <kbd>Home</kbd> and <kbd>End</kbd> go to the first and last enabled tab. With <code>activation="automatic"</code> (the default) the tab is selected as soon as it has focus; with
   <code>manual</code> (for panels that are slow to show) arrows only move focus and <kbd>Enter</kbd> or <kbd>Space</kbd> selects. A disabled tab (<code>aria-disabled</code>) <strong>stays focusable</strong> (the arrow keys land on it so its label can be read), but it is never selected. A panel with nothing
   focusable inside it is itself a tab stop, so keyboard users reach it.
 </ds-doc-section>

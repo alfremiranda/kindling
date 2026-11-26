@@ -191,6 +191,10 @@ export class DsCard extends LitElement {
       .root.link-focus {
         outline-color: Highlight;
       }
+      .root.link-hover,
+      :host([variant='elevated']) .root.link-hover {
+        border-color: Highlight;
+      }
     }
   `;
 
@@ -272,6 +276,7 @@ export class DsCard extends LitElement {
     this.removeEventListener('focusout', this.onFocusChange);
     this.removeEventListener('pointerenter', this.onPointerEnter);
     this.removeEventListener('pointerleave', this.onPointerLeave);
+    this.linkHover = false;
     this.watcher?.disconnect();
     this.watcher = undefined;
   }

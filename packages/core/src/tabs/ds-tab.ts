@@ -13,7 +13,7 @@ export type DsTabSize = 'md' | 'sm';
  * @element ds-tab
  *
  * @attr {string} value - Required. Names the tab and the panel it controls.
- * @attr {boolean} disabled - `aria-disabled`; skipped by the arrow keys and cannot be selected.
+ * @attr {boolean} disabled - `aria-disabled`; stays focusable (the arrow keys land on it) but is never selected.
  *
  * @slot - The label: one or two words, sentence case.
  * @slot icon - One `<ds-icon>`.
@@ -82,6 +82,11 @@ export class DsTab extends LitElement {
       position: absolute;
       inset-inline: 0;
       inset-block: calc((var(--_h) - var(--_touch)) / 2);
+    }
+    /* Segmented draws a transparent 1 px border, and an inset is measured from the padding box: take the border back so the extender is 44 tall, not 42 */
+    :host([variant='segmented'])::before {
+      inset-inline: calc(-1 * var(--_bw));
+      inset-block: calc((var(--_h) - var(--_touch)) / 2 - var(--_bw));
     }
     @media (min-width: 1280px) {
       :host::before {
@@ -231,7 +236,7 @@ export class DsTab extends LitElement {
   @property({ reflect: true })
   value = '';
 
-  /** `aria-disabled`: skipped by the arrow keys and cannot be selected (props[disabled]). */
+  /** `aria-disabled`: stays focusable (the arrow keys land on it) but is never selected (props[disabled]). */
   @property({ type: Boolean, reflect: true })
   disabled = false;
 

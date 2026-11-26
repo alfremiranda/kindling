@@ -384,14 +384,19 @@ describe('tabs-trn-1', () => {
 
 describe('tabs-rsp-1', () => {
   it('all three looks scroll sideways inside their own row without a scrollbar; there is no scroll-snap (tabs-qa-5, ruled 2026-11-10)', () => {
-    const list = tabsRule('.list');
+    const list = tabsRule('.scroller');
     expect(list).toContain('overflow-x: auto');
+    expect(list).toContain('overflow-y: hidden');
     expect(list).toContain('scrollbar-width: none');
+    // the extender of a tab lies in the scroller's padding so the row does not clip it, and the margin takes the height back (tabs-qa-29, -30)
+    expect(list).toContain('padding-block: var(--_over)');
+    expect(list).toContain('margin-block: calc(-1 * var(--_over))');
     expect(tabsCss).not.toContain('scroll-snap');
     expect(tabCss).not.toContain('scroll-snap');
     const segmented = tabsRule(":host([variant='segmented']) .list");
     expect(segmented).not.toContain('overflow: visible'); // it scrolls inside its track like the others (tabs-qa-6)
     expect(segmented).toContain('max-inline-size: 100%');
+    expect(segmented).toContain('box-sizing: border-box'); // padding is inside max-inline-size: no 8 px sideways overflow (tabs-qa-31)
   });
 });
 

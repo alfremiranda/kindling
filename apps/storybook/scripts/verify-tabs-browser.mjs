@@ -212,7 +212,7 @@ const MANY = ['Overview', 'Activity', 'Settings', 'Members', 'Billing', 'Integra
 const manyTabs = (variant, value = '') => `<ds-tabs id="${variant}" variant="${variant}" value="${value}">${MANY.map((t) => `<ds-tab value="${t.toLowerCase().replace(' ', '-')}">${t}</ds-tab>`).join('')}</ds-tabs>`;
 await fixture(manyTabs('line', 'security') + '<div style="height:16px"></div>' + manyTabs('pill') + '<div style="height:16px"></div>' + manyTabs('segmented'), 'light', 1400, 320);
 const over = await page.evaluate(() => {
-  const g = (id) => { const el = document.getElementById(id); const list = el.shadowRoot.querySelector('.list'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { scrolls: list.scrollWidth > list.clientWidth, scrollLeft: Math.round(list.scrollLeft), selectedInView: sel.left >= lr.left - 1 && sel.right <= lr.right + 1, overflowX: getComputedStyle(list).overflowX, scrollbar: getComputedStyle(list).scrollbarWidth }; };
+  const g = (id) => { const el = document.getElementById(id); const list = el.shadowRoot.querySelector('.scroller'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { scrolls: list.scrollWidth > list.clientWidth, scrollLeft: Math.round(list.scrollLeft), selectedInView: sel.left >= lr.left - 1 && sel.right <= lr.right + 1, overflowX: getComputedStyle(list).overflowX, scrollbar: getComputedStyle(list).scrollbarWidth }; };
   return { line: g('line'), pill: g('pill'), segmented: g('segmented'), page: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 });
 check('Line scrolls sideways with no scrollbar, and the selected (last) tab is scrolled into view', over.line.scrolls && over.line.scrollLeft > 0 && over.line.selectedInView && over.line.scrollbar === 'none', JSON.stringify(over.line));
@@ -220,10 +220,10 @@ check('Pill scrolls too, and Segmented scrolls inside its own track; the page do
 await page.evaluate(() => document.getElementById('before').focus());
 await page.keyboard.press('Tab');
 await page.keyboard.press('End');
-const endView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.list'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { inView: sel.left >= lr.left - 1 && sel.right <= lr.right + 1, scrollLeft: Math.round(list.scrollLeft) }; });
+const endView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.scroller'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { inView: sel.left >= lr.left - 1 && sel.right <= lr.right + 1, scrollLeft: Math.round(list.scrollLeft) }; });
 await page.keyboard.press('Home');
 await page.waitForTimeout(400);
-const homeView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.list'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { inView: sel.left >= lr.left - 1 && sel.right <= lr.right + 1 }; });
+const homeView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.scroller'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { inView: sel.left >= lr.left - 1 && sel.right <= lr.right + 1 }; });
 check('arrowing to the ends of a scrolling list keeps the selected tab in view', endView.inView && homeView.inView, JSON.stringify({ endView, homeView }));
 
 // ---- 8b. right-to-left indicator, the ring on a filled Pill, a middle tab scrolled fully into view ----------------------------------------------------------------
@@ -242,7 +242,7 @@ await fixture(manyTabs('line', ''), 'light', 1400, 300);
 await page.click('ds-tab[value=settings]');
 await page.click('ds-tab[value=members]');
 await page.waitForTimeout(500);
-const inView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.list'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { value: el.value, left: Math.round(sel.left - lr.left), right: Math.round(lr.right - sel.right) }; });
+const inView = await page.evaluate(() => { const el = document.getElementById('line'); const list = el.shadowRoot.querySelector('.scroller'); const sel = el.querySelector('ds-tab[selected]').getBoundingClientRect(); const lr = list.getBoundingClientRect(); return { value: el.value, left: Math.round(sel.left - lr.left), right: Math.round(lr.right - sel.right) }; });
 check('a tab selected by a click in a scrolling list ends fully in view (tabs-qa-5)', inView.left >= -1 && inView.right >= -1, JSON.stringify(inView));
 
 // ---- 8c. a 44 px touch target below 1280, none on desktop (ruled 2026-11-10) --------------------------------------------------------------------------------------------------
@@ -251,6 +251,30 @@ const touchTablet = await page.evaluate(() => { const t = document.querySelector
 await fixture(TABS(''), 'light', 1400);
 const touchDesktop = await page.evaluate(() => getComputedStyle(document.querySelector('ds-tab'), '::before').content);
 check('a tab has a 44 px transparent touch extender below 1280 px wide and none on desktop', touchTablet.content !== 'none' && touchTablet.h === 44 && touchDesktop === 'none', JSON.stringify({ touchTablet, touchDesktop }));
+
+// ---- 8d. the extender is really hit-testable (the scrolling row must not clip it), the row never scrolls vertically, a full-bleed Segmented never widens the page --------------
+const hitRes = [];
+for (const variant of ['line', 'pill', 'segmented']) {
+  for (const size of ['md', 'sm']) {
+    await fixture(`<ds-tabs id="t" variant="${variant}" size="${size}" value="settings">${MANY.map((t) => `<ds-tab value="${t.toLowerCase().replace(' ', '-')}">${t}</ds-tab>`).join('')}</ds-tabs>`, 'light', 900, 900);
+    await page.waitForTimeout(100);
+    hitRes.push({ variant, size, ...(await page.evaluate(() => {
+      const t = document.querySelector('ds-tab[value=settings]'); const r = t.getBoundingClientRect(); const over = (44 - r.height) / 2; const x = r.left + r.width / 2;
+      const up = document.elementFromPoint(x, r.top - over + 0.75); const down = document.elementFromPoint(x, r.bottom + over - 0.75);
+      const sc = document.getElementById('t').shadowRoot.querySelector('.scroller');
+      return { h: Math.round(r.height), over, up: up?.localName, down: down?.localName, vscroll: sc.scrollHeight - sc.clientHeight };
+    })) });
+    await page.mouse.move(450, 30); await page.mouse.wheel(0, 60); await page.waitForTimeout(150);
+    hitRes[hitRes.length - 1].scrollTop = await page.evaluate(() => document.getElementById('t').shadowRoot.querySelector('.scroller').scrollTop);
+  }
+}
+check('below 1280 px the touch extender takes presses: just above and below every tab, to 44 px, the hit target is the tab (Line, Pill, Segmented, md and sm)', hitRes.every((h) => h.up === 'ds-tab' && h.down === 'ds-tab'), JSON.stringify(hitRes));
+check('a row never scrolls vertically: no vertical overflow and a wheel over it does not move it', hitRes.every((h) => h.vscroll <= 0 && h.scrollTop === 0), JSON.stringify(hitRes.map((h) => [h.variant, h.size, h.vscroll, h.scrollTop])));
+await fixture(manyTabs('segmented'), 'light', 320, 320);
+await page.evaluate(() => { document.body.style.margin = '0'; const f = document.getElementById('fx'); f.style.padding = '0'; f.style.width = '100%'; });
+await page.waitForTimeout(150);
+const bleed = await page.evaluate(() => { const el = document.getElementById('segmented'); const l = el.shadowRoot.querySelector('.list'); return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, list: Math.round(l.getBoundingClientRect().width), host: Math.round(el.getBoundingClientRect().width) }; });
+check('a full-bleed Segmented at 320 px is no wider than its host and the page does not scroll sideways (tabs-qa-31)', bleed.page <= 0 && bleed.list <= bleed.host, JSON.stringify(bleed));
 
 // ---- 9. forced colours ------------------------------------------------------------------------------------------------------------------------------------
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
