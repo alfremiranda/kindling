@@ -130,7 +130,7 @@ export const Overview: Story = {
       return html`${markup(id)}${tip(id, { placement }, text)}`;
     };
     return html`<div style="display: grid; gap: 28px; padding: 24px 8px 40px; max-width: 520px; box-sizing: border-box; min-width: 0;">
-      <section>
+      <section style="padding-bottom: 36px;">
         <div style="${caption} margin-bottom: 8px;">icon-only buttons: the tooltip is the name</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">${icon('copy', 'Copy link')}${icon('trash', 'Delete draft')}${icon('search', 'Search')}${icon('more-horizontal', 'More actions')}</div>
       </section>
@@ -149,9 +149,9 @@ export const Overview: Story = {
       <section>
         <div style="${caption} margin-bottom: 8px;">fields: the helper text stays, the tooltip comes after it</div>
         <div style="display: grid; gap: 16px; max-width: 320px;">
-          <ds-field label="Project name" message="Shown on invoices.">${described((id) => html`<ds-input id=${id}></ds-input>`, 'You can rename it later', 'bottom')}</ds-field>
-          <ds-field label="Notes" message="Only your team sees these.">${described((id) => html`<ds-textarea id=${id}></ds-textarea>`, 'Markdown works here', 'bottom')}</ds-field>
-          <ds-field label="Plan" message="Billed monthly.">${described((id) => html`<ds-select id=${id}><option>Team</option><option>Business</option></ds-select>`, 'Business adds single sign-on', 'bottom')}</ds-field>
+          <ds-field label="Project name" message="Shown on invoices.">${described((id) => html`<ds-input id=${id}></ds-input>`, 'You can rename it later', 'end')}</ds-field>
+          <ds-field label="Notes" message="Only your team sees these.">${described((id) => html`<ds-textarea id=${id}></ds-textarea>`, 'Markdown works here', 'end')}</ds-field>
+          <ds-field label="Plan" message="Billed monthly.">${described((id) => html`<ds-select id=${id}><option>Team</option><option>Business</option></ds-select>`, 'Business adds single sign-on', 'end')}</ds-field>
         </div>
       </section>
     </div>`;

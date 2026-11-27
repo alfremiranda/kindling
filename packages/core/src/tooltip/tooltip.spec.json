@@ -10,7 +10,7 @@
     "node": "378:7284",
     "frame": "383:7226",
     "version": "0.3.0",
-    "readAt": "2026-11-26T23:48:04Z"
+    "readAt": "2026-11-26T18:30:00Z"
   },
   "specVersion": "0.3.0",
   "status": "in-review",
@@ -273,6 +273,11 @@
       "detail": "CSS anchor positioning: Chromium; check Safari/Firefox support at build time and keep the JS fallback"
     },
     {
+      "code": "across-axis-and-viewport-exit",
+      "severity": "info",
+      "detail": "Two behaviours beyond the block, from the first QA run (tooltip-qa-3, -12): when the bubble fits on neither side of its own axis it goes above or below the trigger before it is shifted, and it closes when its trigger leaves the viewport altogether (one opened with open stays). Both need a ruling to become part of the block."
+    },
+    {
       "code": "raw-arrow",
       "severity": "info",
       "detail": "The arrow is a 10 by 5 px triangle drawn in CSS (a clip-path), as Figma draws it; its size is not a token. The bubble is positioned by CSS anchor positioning with a script that keeps it in the viewport and aims the arrow, and by the script alone where the browser has none."
@@ -341,7 +346,7 @@
       "section": "building",
       "id": "tooltip-bld-5",
       "source": "stateModel.precedence",
-      "hint": "it flips to the opposite side when there is no room, then shifts along the edge, and never leaves the viewport; the arrow keeps pointing at the trigger"
+      "hint": "it flips to the opposite side when there is no room; when neither side of its own axis has room it goes above (or below) the trigger instead of onto it; then it shifts along the edge, and never leaves the viewport; the arrow keeps pointing at the trigger"
     },
     {
       "section": "building",
@@ -389,7 +394,7 @@
       "section": "interaction",
       "id": "tooltip-int-6",
       "source": "a11y.wcag",
-      "hint": "it stays open until blur, mouse-out or Escape and never closes by itself"
+      "hint": "it stays open until blur, mouse-out or Escape and never closes by itself, except that it closes when its trigger scrolls out of the viewport altogether (one opened from code stays)"
     },
     {
       "section": "interaction",
