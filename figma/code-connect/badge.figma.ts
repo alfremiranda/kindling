@@ -3,7 +3,7 @@
 // component=Badge
 //
 // Code Connect v2 template — Badge. Maps the Figma "Badge" component set (node 342:4568) to the
-// @ds/react wrapper (Web Component tag <ds-badge>).
+// @kindling-ds/react wrapper (Web Component tag <ds-badge>).
 //
 // Every Figma property is mapped:
 //   Label     (TEXT)    -> children (W15): the status text
@@ -34,7 +34,7 @@ if (icon) attributes.push('icon')
 
 export default {
   example: figma.tsx`<Badge ${attributes.join(' ')}>${label}</Badge>`,
-  imports: ["import { Badge } from '@ds/react'"],
+  imports: ["import { Badge } from '@kindling-ds/react'"],
   id: 'badge',
   metadata: { nestable: true },
 }

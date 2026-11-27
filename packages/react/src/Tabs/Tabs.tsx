@@ -4,12 +4,12 @@
  * so `<Tabs value={v} onDsChange={(e) => setV(e.detail.value)}>` is a controlled tablist with no extra wiring.
  *
  * Like Alert, Toast and Dialog it is controlled (R6 behaviour exception, ruled 2026-11-10): the wrapper ALWAYS cancels `ds-change` and calls your
- * `onDsChange`; the selected tab is your `value`, so React state and the element cannot disagree. Plain HTML and `@ds/core` are unchanged (the tabs
+ * `onDsChange`; the selected tab is your `value`, so React state and the element cannot disagree. Plain HTML and `@kindling-ds/core` are unchanged (the tabs
  * select themselves unless the event is cancelled). A Tabs with no `onDsChange` could never change tab, so it warns in development.
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsTabs, DsTab, DsTabPanel } from '@ds/core';
+import { DsTabs, DsTab, DsTabPanel } from '@kindling-ds/core';
 
 const TabsElement = createComponent({
   tagName: 'ds-tabs',

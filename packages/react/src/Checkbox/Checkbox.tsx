@@ -5,7 +5,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsCheckbox } from '@ds/core';
+import { DsCheckbox } from '@kindling-ds/core';
 
 export const Checkbox = createComponent({
   tagName: 'ds-checkbox',

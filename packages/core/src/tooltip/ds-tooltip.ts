@@ -384,7 +384,7 @@ export class DsTooltip extends LitElement {
     const attr = label ? 'aria-labelledby' : 'aria-describedby';
     const prop = label ? 'ariaLabelledByElements' : 'ariaDescribedByElements';
     if (t.localName.includes('-') && !customElements.get(t.localName)) {
-      // `@ds/core/tooltip` can load before `@ds/core/button`: a control that is not defined yet has no forwarding, and its upgrade would
+      // `@kindling-ds/core/tooltip` can load before `@kindling-ds/core/button`: a control that is not defined yet has no forwarding, and its upgrade would
       // start with an empty list. Wait for the definition, then wire (the upgrade has run by then).
       void customElements.whenDefined(t.localName).then(() => {
         if (this.trigger === t && !this.wired) this.wire();

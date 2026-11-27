@@ -1,6 +1,6 @@
 export declare const prefix: "ds";
 /** The npm scope the packages live under, without the @ (kindling.config.json scope, or the prefix). */
-export declare const scope: "ds";
+export declare const scope: "kindling-ds";
 export type Mode = "light" | "dark";
 export type Device = "desktop" | "tablet" | "mobile";
 /** Token map: every semantic, component, layout and motion token → its CSS custom property name and its light/desktop/default value. */
@@ -2356,7 +2356,7 @@ export declare const tokens: {
         };
     };
 };
-/** Spring pairs for the @ds/motion presets: Motion's spring({ duration, bounce }) form, plus the CSS names of the compiled linear() easing (P3-motion F1–F2). */
+/** Spring pairs for the @kindling-ds/motion presets: Motion's spring({ duration, bounce }) form, plus the CSS names of the compiled linear() easing (P3-motion F1–F2). */
 export declare const springs: {
     readonly gentle: {
         readonly bounce: 0.25;

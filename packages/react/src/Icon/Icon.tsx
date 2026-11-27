@@ -4,7 +4,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsIcon } from '@ds/core';
+import { DsIcon } from '@kindling-ds/core';
 
 export const Icon = createComponent({
   tagName: 'ds-icon',

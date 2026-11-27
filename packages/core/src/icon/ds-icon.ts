@@ -59,7 +59,7 @@ export class DsIcon extends LitElement {
     }
 
     /*
-     * name="loader": continuous rotation. Native CSS, not a @ds/motion preset — a single-element,
+     * name="loader": continuous rotation. Native CSS, not a @kindling-ds/motion preset — a single-element,
      * non-orchestrated loop is native-first territory (09 M1/M2; icon.spec.json flags[].native-css-motion).
      * duration/loop resolves to 0ms under prefers-reduced-motion / [data-motion="reduced"]
      * (motion.json $extensions.kindling.modes.reduced), which stops the rotation and leaves the

@@ -1,6 +1,6 @@
 import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
 import * as TextareaStories from './textarea.stories';
-import '@ds/docs-kit';
+import '@kindling-ds/docs-kit';
 
 <Meta of={TextareaStories} />
 
@@ -31,7 +31,7 @@ import '@ds/docs-kit';
   <ds-doc-code label="React">
 
 ```tsx
-import { Field, Textarea } from '@ds/react';
+import { Field, Textarea } from '@kindling-ds/react';
 
 <Field label="Delivery notes" message="Anything the courier should know." counter>
   <Textarea name="notes" rows={4} maxlength={200} placeholder="Leave it at the front desk…" onDsInput={(e) => setNotes(e.detail.value)} />

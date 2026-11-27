@@ -3,7 +3,7 @@
 // component=Textarea
 //
 // Code Connect v2 template — Textarea. Maps the Figma "Textarea" component set (node 303:2284) to the
-// @ds/react wrapper (Web Component tag <ds-textarea>).
+// @kindling-ds/react wrapper (Web Component tag <ds-textarea>).
 //
 // Every Figma property is mapped except `State` and `Has value`, which are left out on purpose: State is a
 // documentation-only variant (hover / focus are CSS states, disabled / read-only / invalid are booleans in
@@ -28,7 +28,7 @@ const size = instance.getEnum('Size', {
 
 export default {
   example: figma.tsx`<Textarea size="${size}" placeholder="${placeholder}" />`,
-  imports: ["import { Textarea } from '@ds/react'"],
+  imports: ["import { Textarea } from '@kindling-ds/react'"],
   id: 'textarea',
   metadata: { nestable: true },
 }

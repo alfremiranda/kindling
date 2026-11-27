@@ -3,7 +3,7 @@
 // component=Tabs
 //
 // Code Connect v2 template — Tabs. Maps the Figma "Tabs" component set (node 387:7586) to the
-// @ds/react wrappers (Web Component tags <ds-tabs>, <ds-tab> and <ds-tab-panel>). The Tab set (387:7526) is the atom
+// @kindling-ds/react wrappers (Web Component tags <ds-tabs>, <ds-tab> and <ds-tab-panel>). The Tab set (387:7526) is the atom
 // <Tab>: its Selected and State variants are set by the Tabs, not by props.
 //
 // Every Figma property is mapped:
@@ -39,7 +39,7 @@ export default {
   example: figma.tsx`<Tabs variant="${variant}" size="${size}" value="overview">
 ${children.join('\n')}
 </Tabs>`,
-  imports: ["import { Tabs, Tab, TabPanel } from '@ds/react'"],
+  imports: ["import { Tabs, Tab, TabPanel } from '@kindling-ds/react'"],
   id: 'tabs',
   metadata: { nestable: true },
 }

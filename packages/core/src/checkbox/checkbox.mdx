@@ -1,6 +1,6 @@
 import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
 import * as CheckboxStories from './checkbox.stories';
-import '@ds/docs-kit';
+import '@kindling-ds/docs-kit';
 
 <Meta of={CheckboxStories} />
 
@@ -29,7 +29,7 @@ import '@ds/docs-kit';
   <ds-doc-code label="React">
 
 ```tsx
-import { Checkbox } from '@ds/react';
+import { Checkbox } from '@kindling-ds/react';
 
 <Checkbox name="news" value="yes" label="Email me about orders" checked={on} onDsChange={(e) => setOn(e.detail.checked)} />;
 ```

@@ -7,10 +7,10 @@ import { GLOBALS_UPDATED, SET_GLOBALS, UPDATE_GLOBALS } from 'storybook/internal
 import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import interItalicUrl from '@fontsource-variable/inter/files/inter-latin-wght-italic.woff2?url';
 import geistMonoUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
-import '@ds/tokens/tokens.css';
-import '@ds/tokens/typography.css';
-import '@ds/tokens/effects.css';
-import '@ds/tokens/motion.css';
+import '@kindling-ds/tokens/tokens.css';
+import '@kindling-ds/tokens/typography.css';
+import '@kindling-ds/tokens/effects.css';
+import '@kindling-ds/tokens/motion.css';
 import './preview.css';
 
 const fontFace = (family: string, url: string, style = 'normal') =>

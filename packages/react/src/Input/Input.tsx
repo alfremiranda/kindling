@@ -6,7 +6,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsInput } from '@ds/core';
+import { DsInput } from '@kindling-ds/core';
 
 export const Input = createComponent({
   tagName: 'ds-input',

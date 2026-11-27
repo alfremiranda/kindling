@@ -4,7 +4,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsLink } from '@ds/core';
+import { DsLink } from '@kindling-ds/core';
 
 export const Link = createComponent({
   tagName: 'ds-link',

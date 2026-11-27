@@ -17,8 +17,8 @@ description: Runs the accessibility and acceptance-criteria checks against a bui
 |---|---|---|---|
 | 1 | Static | `bun run typecheck --force` · `bun run build --force` · `bun run test --force` · schema validation | anywhere |
 | 2 | Accessibility tree and behaviour | `node apps/storybook/scripts/verify-<name>-browser.mjs` (reads the full tree through `scripts/lib/ax-tree.mjs`: one named focusable node per control, no ancestor repeating a name or description) | headless Chromium; also CI |
-| 3 | Visual matrix, zoom, reflow | `bun run --filter @ds/storybook qa:visual <name>` → PNGs in `packages/core/src/<name>/artifacts/`; the agent **looks at every image** | headless Chromium |
-| 4 | Screen reader | `bun run --filter @ds/storybook qa:sr <name>` (real VoiceOver in Safari then Chrome, Guidepup, scenarios in `<name>.sr.json`; `--dry-run` validates without starting VoiceOver) | **macOS, local only, never CI** |
+| 3 | Visual matrix, zoom, reflow | `bun run --filter @kindling-ds/storybook qa:visual <name>` → PNGs in `packages/core/src/<name>/artifacts/`; the agent **looks at every image** | headless Chromium |
+| 4 | Screen reader | `bun run --filter @kindling-ds/storybook qa:sr <name>` (real VoiceOver in Safari then Chrome, Guidepup, scenarios in `<name>.sr.json`; `--dry-run` validates without starting VoiceOver) | **macOS, local only, never CI** |
 | 5 | Live-site smoke | the `mcp__claude-in-chrome__*` tools, when the session has them | local |
 
 Build the Storybook first (`bun run storybook:build`): layers 3 and 4 serve `storybook-static/`.

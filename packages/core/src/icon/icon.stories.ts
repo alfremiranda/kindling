@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import '@ds/core';
-import { ICON_NAMES } from '@ds/core';
+import '@kindling-ds/core';
+import { ICON_NAMES } from '@kindling-ds/core';
 
 /**
  * Story order and naming are fixed (03 §3, N10–N13): Docs (auto), Playground first, one story
@@ -72,7 +72,7 @@ export const Loader: Story = {
     html`<ds-icon name="loader" size=${args.size} label=${args.label}></ds-icon>
       <p style="font: 13px system-ui; color: #6d7279; margin-top: 8px;">
         Continuous rotation via <code>duration/loop</code> + <code>easing/linear</code> (native CSS —
-        not a @ds/motion preset). Rotation stops under <em>prefers-reduced-motion</em>; the static
+        not a @kindling-ds/motion preset). Rotation stops under <em>prefers-reduced-motion</em>; the static
         glyph remains.
       </p>`,
 };

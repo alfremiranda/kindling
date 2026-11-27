@@ -3,7 +3,7 @@
 // component=Checkbox
 //
 // Code Connect v2 template — Checkbox. Maps the Figma "Checkbox" component set (node 320:3003) to the
-// @ds/react wrapper (Web Component tag <ds-checkbox>).
+// @kindling-ds/react wrapper (Web Component tag <ds-checkbox>).
 //
 // Every Figma property is mapped except `State`, which is left out on purpose: it is a documentation-only
 // variant (hover / focus are CSS states, disabled / invalid are booleans in code), see checkbox.spec.json stateModel.
@@ -43,7 +43,7 @@ if (checked) attributes.push(checked)
 
 export default {
   example: figma.tsx`<Checkbox ${attributes.join(' ')} />`,
-  imports: ["import { Checkbox } from '@ds/react'"],
+  imports: ["import { Checkbox } from '@kindling-ds/react'"],
   id: 'checkbox',
   metadata: { nestable: true },
 }

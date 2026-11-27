@@ -1,6 +1,6 @@
 import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
 import * as AlertStories from './alert.stories';
-import '@ds/docs-kit';
+import '@kindling-ds/docs-kit';
 
 <Meta of={AlertStories} />
 
@@ -34,7 +34,7 @@ import '@ds/docs-kit';
   <ds-doc-code label="React">
 
 ```tsx
-import { Alert, Button } from '@ds/react';
+import { Alert, Button } from '@kindling-ds/react';
 
 <Alert tone="danger" dismissible onDsDismiss={() => setShown(false)}>
   <span slot="title">Payment failed</span>

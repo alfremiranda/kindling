@@ -1,5 +1,5 @@
 /**
- * @ds/motion — the only place the animation library is imported (09 M2, M20).
+ * @kindling-ds/motion — the only place the animation library is imported (09 M2, M20).
  *
  * Presets take token names and directions, never numbers (M9). Every preset:
  *  - reads durations/easings from the live CSS custom properties, so Mode/Device/Motion attributes and
@@ -9,12 +9,12 @@
  *  - returns a promise that resolves on finish, cancels a running animation on re-trigger, and clears the
  *    inline styles it wrote (M10).
  *
- * Engine: `motion/mini` (WAAPI only, ~4.6 kB gzip with `spring`). `layout()` lives in `@ds/motion/layout`
+ * Engine: `motion/mini` (WAAPI only, ~4.6 kB gzip with `spring`). `layout()` lives in `@kindling-ds/motion/layout`
  * because FLIP needs the full engine (P3-motion F3).
  */
 import { animate } from 'motion/mini';
 import { spring as motionSpring } from 'motion';
-import { prefix, springs } from '@ds/tokens';
+import { prefix, springs } from '@kindling-ds/tokens';
 
 export type Edge = 'top' | 'bottom' | 'left' | 'right' | 'center';
 export type DurationToken = 'instant' | 'fast' | 'base' | 'slow' | 'deliberate' | 'stagger';

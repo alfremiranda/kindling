@@ -3,7 +3,7 @@
 // component=Avatar
 //
 // Code Connect v2 template — Avatar. Maps the Figma "Avatar" component set (node 396:8344) to the
-// @ds/react wrapper (Web Component tag <ds-avatar>). The Avatar Group set (399:8376) is <AvatarGroup>; the Avatar Status
+// @kindling-ds/react wrapper (Web Component tag <ds-avatar>). The Avatar Group set (399:8376) is <AvatarGroup>; the Avatar Status
 // set (396:8223) is the dot, drawn from `status`.
 //
 // Every Figma property is mapped:
@@ -36,7 +36,7 @@ if (hasStatus) attributes.push('status="online"')
 
 export default {
   example: figma.tsx`<Avatar ${attributes.join(' ')} />`,
-  imports: ["import { Avatar } from '@ds/react'"],
+  imports: ["import { Avatar } from '@kindling-ds/react'"],
   id: 'avatar',
   metadata: { nestable: true },
 }

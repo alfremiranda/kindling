@@ -3,7 +3,7 @@
 // component=Card
 //
 // Code Connect v2 template — Card. Maps the Figma "Card" component set (node 366:6223) to the
-// @ds/react wrapper (Web Component tag <ds-card>).
+// @kindling-ds/react wrapper (Web Component tag <ds-card>).
 //
 // Every Figma property is mapped:
 //   Variant          (VARIANT) -> variant, Outlined / Elevated -> outlined / elevated
@@ -44,7 +44,7 @@ export default {
   example: figma.tsx`<Card variant="${variant}">
 ${children.join('\n')}
 </Card>`,
-  imports: ["import { Card, Button } from '@ds/react'"],
+  imports: ["import { Card, Button } from '@kindling-ds/react'"],
   id: 'card',
   metadata: { nestable: true },
 }

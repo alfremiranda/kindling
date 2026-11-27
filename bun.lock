@@ -11,17 +11,17 @@
       },
     },
     "apps/storybook": {
-      "name": "@ds/storybook",
+      "name": "@kindling-ds/storybook",
       "version": "0.0.0",
       "dependencies": {
-        "@ds/core": "workspace:*",
-        "@ds/docs-kit": "workspace:*",
-        "@ds/motion": "workspace:*",
-        "@ds/react": "workspace:*",
-        "@ds/theme": "workspace:*",
-        "@ds/tokens": "workspace:*",
         "@fontsource-variable/geist-mono": "^5.2.0",
         "@fontsource-variable/inter": "^5.2.0",
+        "@kindling-ds/core": "workspace:*",
+        "@kindling-ds/docs-kit": "workspace:*",
+        "@kindling-ds/motion": "workspace:*",
+        "@kindling-ds/react": "workspace:*",
+        "@kindling-ds/theme": "workspace:*",
+        "@kindling-ds/tokens": "workspace:*",
         "lit": "^3.3.0",
       },
       "devDependencies": {
@@ -40,7 +40,7 @@
       },
     },
     "figma": {
-      "name": "@ds/figma",
+      "name": "@kindling-ds/figma",
       "version": "0.0.0",
       "devDependencies": {
         "@figma/code-connect": "^2.0.1",
@@ -50,11 +50,11 @@
       },
     },
     "packages/core": {
-      "name": "@ds/core",
+      "name": "@kindling-ds/core",
       "version": "0.4.0",
       "dependencies": {
-        "@ds/docs-kit": "workspace:*",
-        "@ds/tokens": "workspace:*",
+        "@kindling-ds/docs-kit": "workspace:*",
+        "@kindling-ds/tokens": "workspace:*",
         "lit": "^3.3.0",
       },
       "devDependencies": {
@@ -67,10 +67,10 @@
       },
     },
     "packages/docs-kit": {
-      "name": "@ds/docs-kit",
+      "name": "@kindling-ds/docs-kit",
       "version": "0.2.2",
       "dependencies": {
-        "@ds/tokens": "workspace:*",
+        "@kindling-ds/tokens": "workspace:*",
         "lit": "^3.3.0",
       },
       "devDependencies": {
@@ -81,10 +81,10 @@
       },
     },
     "packages/motion": {
-      "name": "@ds/motion",
+      "name": "@kindling-ds/motion",
       "version": "0.2.2",
       "dependencies": {
-        "@ds/tokens": "workspace:*",
+        "@kindling-ds/tokens": "workspace:*",
         "motion": "^13.0.0",
       },
       "devDependencies": {
@@ -94,10 +94,10 @@
       },
     },
     "packages/react": {
-      "name": "@ds/react",
+      "name": "@kindling-ds/react",
       "version": "0.4.0",
       "dependencies": {
-        "@ds/core": "workspace:*",
+        "@kindling-ds/core": "workspace:*",
         "@lit/react": "^1.0.8",
       },
       "devDependencies": {
@@ -115,10 +115,10 @@
       },
     },
     "packages/theme": {
-      "name": "@ds/theme",
+      "name": "@kindling-ds/theme",
       "version": "0.1.0",
       "dependencies": {
-        "@ds/tokens": "workspace:*",
+        "@kindling-ds/tokens": "workspace:*",
         "motion": "^13.0.0",
       },
       "devDependencies": {
@@ -128,7 +128,7 @@
       },
     },
     "packages/tokens": {
-      "name": "@ds/tokens",
+      "name": "@kindling-ds/tokens",
       "version": "0.4.0",
       "devDependencies": {
         "motion": "^13.0.0",
@@ -265,22 +265,6 @@
     "@csstools/css-parser-algorithms": ["@csstools/css-parser-algorithms@3.0.5", "", { "peerDependencies": { "@csstools/css-tokenizer": "^3.0.4" } }, "sha512-DaDeUkXZKjdGhgYaHNJTV9pV7Y9B3b644jCLs9Upc3VeNGg6LWARAT6O+Q+/COo+2gg/bM5rhpMAtf70WqfBdQ=="],
 
     "@csstools/css-tokenizer": ["@csstools/css-tokenizer@3.0.4", "", {}, "sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw=="],
-
-    "@ds/core": ["@ds/core@workspace:packages/core"],
-
-    "@ds/docs-kit": ["@ds/docs-kit@workspace:packages/docs-kit"],
-
-    "@ds/figma": ["@ds/figma@workspace:figma"],
-
-    "@ds/motion": ["@ds/motion@workspace:packages/motion"],
-
-    "@ds/react": ["@ds/react@workspace:packages/react"],
-
-    "@ds/storybook": ["@ds/storybook@workspace:apps/storybook"],
-
-    "@ds/theme": ["@ds/theme@workspace:packages/theme"],
-
-    "@ds/tokens": ["@ds/tokens@workspace:packages/tokens"],
 
     "@emnapi/core": ["@emnapi/core@1.9.2", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.1", "tslib": "^2.4.0" } }, "sha512-UC+ZhH3XtczQYfOlu3lNEkdW/p4dsJ1r/bP7H8+rhao3TTTMO1ATq/4DdIi23XuGoFY+Cz0JmCbdVl0hz9jZcA=="],
 
@@ -447,6 +431,22 @@
     "@jsonjoy.com/json-pointer": ["@jsonjoy.com/json-pointer@1.0.2", "", { "dependencies": { "@jsonjoy.com/codegen": "^1.0.0", "@jsonjoy.com/util": "^1.9.0" }, "peerDependencies": { "tslib": "2" } }, "sha512-Fsn6wM2zlDzY1U+v4Nc8bo3bVqgfNTGcn6dMgs6FjrEnt4ZCe60o6ByKRjOGlI2gow0aE/Q41QOigdTqkyK5fg=="],
 
     "@jsonjoy.com/util": ["@jsonjoy.com/util@1.9.0", "", { "dependencies": { "@jsonjoy.com/buffers": "^1.0.0", "@jsonjoy.com/codegen": "^1.0.0" }, "peerDependencies": { "tslib": "2" } }, "sha512-pLuQo+VPRnN8hfPqUTLTHk126wuYdXVxE6aDmjSeV4NCAgyxWbiOIeNJVtID3h1Vzpoi9m4jXezf73I6LgabgQ=="],
+
+    "@kindling-ds/core": ["@kindling-ds/core@workspace:packages/core"],
+
+    "@kindling-ds/docs-kit": ["@kindling-ds/docs-kit@workspace:packages/docs-kit"],
+
+    "@kindling-ds/figma": ["@kindling-ds/figma@workspace:figma"],
+
+    "@kindling-ds/motion": ["@kindling-ds/motion@workspace:packages/motion"],
+
+    "@kindling-ds/react": ["@kindling-ds/react@workspace:packages/react"],
+
+    "@kindling-ds/storybook": ["@kindling-ds/storybook@workspace:apps/storybook"],
+
+    "@kindling-ds/theme": ["@kindling-ds/theme@workspace:packages/theme"],
+
+    "@kindling-ds/tokens": ["@kindling-ds/tokens@workspace:packages/tokens"],
 
     "@lit-labs/ssr-dom-shim": ["@lit-labs/ssr-dom-shim@1.6.0", "", {}, "sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ=="],
 

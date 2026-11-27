@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { P, S, tokens, springs as springParams, page, section, code, cssValue } from './_helpers';
-import { enter, exit, emphasis, expand, collapse, indicator, sequence, skeleton } from '@ds/motion';
+import { enter, exit, emphasis, expand, collapse, indicator, sequence, skeleton } from '@kindling-ds/motion';
 
 const meta: Meta = { title: 'Foundations/Motion', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -26,7 +26,7 @@ export const Tokens: StoryObj = {
   `),
 };
 
-/** One row per @ds/motion preset: a Play button, the element it animates, and the effect description from 09 §3. */
+/** One row per @kindling-ds/motion preset: a Play button, the element it animates, and the effect description from 09 §3. */
 function presetRow(name: string, tokensUsed: string, description: string, mount: (el: HTMLElement, done: () => void) => void) {
   const id = `preset-${name}`;
   setTimeout(() => {

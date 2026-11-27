@@ -1,6 +1,6 @@
 import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
 import * as RadioStories from './radio.stories';
-import '@ds/docs-kit';
+import '@kindling-ds/docs-kit';
 
 <Meta of={RadioStories} />
 
@@ -32,7 +32,7 @@ import '@ds/docs-kit';
   <ds-doc-code label="React">
 
 ```tsx
-import { Field, Radio } from '@ds/react';
+import { Field, Radio } from '@kindling-ds/react';
 
 <Field label="Delivery speed" message="You can change this until it ships.">
   <Radio name="speed" value="standard" label="Standard · 5–7 days" checked onDsChange={(e) => setSpeed(e.detail.value)} />

@@ -1,6 +1,6 @@
 /**
- * @ds/motion/layout — FLIP transitions for reordering, adding and removing children (09 §3 `layout()`).
- * Separate entry point: this pulls Motion's full engine (~23 kB gzip) while everything in `@ds/motion`
+ * @kindling-ds/motion/layout — FLIP transitions for reordering, adding and removing children (09 §3 `layout()`).
+ * Separate entry point: this pulls Motion's full engine (~23 kB gzip) while everything in `@kindling-ds/motion`
  * stays on the WAAPI-only mini build (P3-motion F3).
  */
 import { animate } from 'motion';

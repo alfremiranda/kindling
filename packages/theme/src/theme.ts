@@ -10,7 +10,7 @@
  * radius table, the scale and the shadow strength.
  */
 import { defaultSources } from './defaults.js';
-import { contrastFindings } from '@ds/tokens/rules/contrast.js';
+import { contrastFindings } from '@kindling-ds/tokens/rules/contrast.js';
 import { fitDisabled, fitSubtle } from './fit.js';
 import { genAccent, genNeutral, genStatus, NEUTRAL_IDS, referenceRamps, STATUS_IDS, STEPS } from './ramps.js';
 import type { NeutralId, Ramp, StatusId } from './ramps.js';

@@ -194,7 +194,7 @@
     {
       "severity": "info",
       "code": "native-css-motion",
-      "detail": "duration/loop and easing/linear did not exist until this build (2026-09-09) — added to the Motion collection in Figma and synced. The loader's continuous rotation is implemented as a native CSS @keyframes animation reading those two tokens directly; it is not a @ds/motion preset (09 M1/M2 — a single-element, non-orchestrated loop is native-first territory, not sequencing/layout/spring/scroll-linked work the library is for)."
+      "detail": "duration/loop and easing/linear did not exist until this build (2026-09-09) — added to the Motion collection in Figma and synced. The loader's continuous rotation is implemented as a native CSS @keyframes animation reading those two tokens directly; it is not a @kindling-ds/motion preset (09 M1/M2 — a single-element, non-orchestrated loop is native-first territory, not sequencing/layout/spring/scroll-linked work the library is for)."
     },
     {
       "severity": "info",

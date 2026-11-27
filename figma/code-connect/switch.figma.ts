@@ -3,7 +3,7 @@
 // component=Switch
 //
 // Code Connect v2 template — Switch. Maps the Figma "Switch" component set (node 333:4257) to the
-// @ds/react wrapper (Web Component tag <ds-switch>).
+// @kindling-ds/react wrapper (Web Component tag <ds-switch>).
 //
 // Every Figma property is mapped except `State`, which is left out on purpose: it is a documentation-only
 // variant (hover / focus are CSS states, disabled is a boolean in code), see switch.spec.json stateModel.
@@ -48,7 +48,7 @@ if (checked) attributes.push('checked')
 
 export default {
   example: figma.tsx`<Switch ${attributes.join(' ')} />`,
-  imports: ["import { Switch } from '@ds/react'"],
+  imports: ["import { Switch } from '@kindling-ds/react'"],
   id: 'switch',
   metadata: { nestable: true },
 }

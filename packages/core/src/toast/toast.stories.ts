@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, nothing, type TemplateResult } from 'lit';
-import { toast } from '@ds/core';
-import '@ds/core';
+import { toast } from '@kindling-ds/core';
+import '@kindling-ds/core';
 
 /**
  * Story order and naming come from toast.spec.json storyPlan (03 §3, N10–N13): Docs (auto), Playground first, one story per

@@ -3,7 +3,7 @@
 // component=Dialog
 //
 // Code Connect v2 template — Dialog. Maps the Figma "Dialog" component set (node 372:6735) to the
-// @ds/react wrapper (Web Component tag <ds-dialog>).
+// @kindling-ds/react wrapper (Web Component tag <ds-dialog>).
 //
 // Every Figma property is mapped, except the one that only documents a state:
 //   Size             (VARIANT) -> size, Small / Medium / Large -> sm / md / lg
@@ -53,7 +53,7 @@ export default {
   example: figma.tsx`<Dialog ${attributes.join(' ')}>
 ${children.join('\n')}
 </Dialog>`,
-  imports: ["import { Dialog, Button } from '@ds/react'"],
+  imports: ["import { Dialog, Button } from '@kindling-ds/react'"],
   id: 'dialog',
   metadata: { nestable: true },
 }

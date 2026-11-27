@@ -5,7 +5,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsTextarea } from '@ds/core';
+import { DsTextarea } from '@kindling-ds/core';
 
 export const Textarea = createComponent({
   tagName: 'ds-textarea',

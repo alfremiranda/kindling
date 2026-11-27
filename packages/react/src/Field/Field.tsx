@@ -6,7 +6,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsField } from '@ds/core';
+import { DsField } from '@kindling-ds/core';
 
 export const Field = createComponent({
   tagName: 'ds-field',

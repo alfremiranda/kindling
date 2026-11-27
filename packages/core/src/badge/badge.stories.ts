@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, type TemplateResult } from 'lit';
-import '@ds/core';
+import '@kindling-ds/core';
 
 /**
  * Story order and naming come from badge.spec.json storyPlan (03 §3, N10–N13): Docs (auto), Playground first, one story per

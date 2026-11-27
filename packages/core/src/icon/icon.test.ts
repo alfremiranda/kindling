@@ -4,7 +4,7 @@
  * happy-dom renders the shadow DOM and computes attributes fine, but has no real layout/paint
  * engine, so pixel-level `min-height`/`width` assertions aren't meaningful here — icon-bld-1 is
  * instead verified against the CSS custom-property references baked into `static styles`
- * (the actual `var(--ds-size-icon-<size>)` wiring), the same limitation `@ds/motion`'s tests note
+ * (the actual `var(--ds-size-icon-<size>)` wiring), the same limitation `@kindling-ds/motion`'s tests note
  * for the Web Animations API. The loader's rotation (icon-trn-1) is verified the same way: the
  * `@keyframes` + `var(--ds-duration-loop)`/`var(--ds-easing-linear)` wiring is asserted directly,
  * since happy-dom does not run CSS animations.

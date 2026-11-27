@@ -5,7 +5,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsRadio } from '@ds/core';
+import { DsRadio } from '@kindling-ds/core';
 
 export const Radio = createComponent({
   tagName: 'ds-radio',

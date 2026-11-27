@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import '@ds/core';
-import type { DsField } from '@ds/core';
+import '@kindling-ds/core';
+import type { DsField } from '@kindling-ds/core';
 
 /**
  * Story order and naming come from field.spec.json storyPlan (03 §3, N10–N13): Docs (auto), Playground first,

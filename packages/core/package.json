@@ -1,7 +1,7 @@
 {
-  "name": "@ds/core",
+  "name": "@kindling-ds/core",
   "version": "0.4.0",
-  "description": "Kindling Web Components (Lit). Built from Figma specs by build-figma-component; component runtime consumes @ds/tokens only, docs pages (<name>.mdx) consume @ds/docs-kit.",
+  "description": "Kindling Web Components (Lit). Built from Figma specs by build-figma-component; component runtime consumes @kindling-ds/tokens only, docs pages (<name>.mdx) consume @kindling-ds/docs-kit.",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -25,8 +25,8 @@
   },
   "dependencies": {
     "lit": "^3.3.0",
-    "@ds/tokens": "workspace:*",
-    "@ds/docs-kit": "workspace:*"
+    "@kindling-ds/tokens": "workspace:*",
+    "@kindling-ds/docs-kit": "workspace:*"
   },
   "devDependencies": {
     "@storybook/web-components-vite": "^10.6.0",

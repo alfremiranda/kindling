@@ -1,5 +1,5 @@
 {
-  "name": "@ds/theme",
+  "name": "@kindling-ds/theme",
   "version": "0.1.0",
   "description": "Kindling theme engine — pure TypeScript, no Node APIs, deterministic: a ThemeConfig regenerates the Primitives and the token graph is resolved to CSS, DTCG and Figma variables. Runs in the browser.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "lint": "echo 'lint: configured in Phase 3' && exit 0"
   },
   "dependencies": {
-    "@ds/tokens": "workspace:*",
+    "@kindling-ds/tokens": "workspace:*",
     "motion": "^13.0.0"
   },
   "devDependencies": {

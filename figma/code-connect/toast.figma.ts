@@ -3,7 +3,7 @@
 // component=Toast
 //
 // Code Connect v2 template — Toast. Maps the Figma "Toast" component set (node 359:5719) to the
-// @ds/react wrapper (Web Component tag <ds-toast>). In an app a toast is shown with toast({ ... }) or placed in a <Toaster />.
+// @kindling-ds/react wrapper (Web Component tag <ds-toast>). In an app a toast is shown with toast({ ... }) or placed in a <Toaster />.
 //
 // Every Figma property is mapped:
 //   Tone         (VARIANT) -> tone, Neutral / Info / Success / Warning / Danger -> neutral / info / success / warning / danger
@@ -47,7 +47,7 @@ export default {
   example: figma.tsx`<Toast ${attributes.join(' ')}>
 ${children.join('\n')}
 </Toast>`,
-  imports: ["import { Toast, Button } from '@ds/react'"],
+  imports: ["import { Toast, Button } from '@kindling-ds/react'"],
   id: 'toast',
   metadata: { nestable: true },
 }

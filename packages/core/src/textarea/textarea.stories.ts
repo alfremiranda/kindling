@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, type CSSResult, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import '@ds/core';
-import type { DsTextarea } from '@ds/core';
+import '@kindling-ds/core';
+import type { DsTextarea } from '@kindling-ds/core';
 
 /**
  * Story order and naming come from textarea.spec.json storyPlan (03 §3, N10–N13): Docs (auto), Playground first, one

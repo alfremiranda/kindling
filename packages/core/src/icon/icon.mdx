@@ -1,6 +1,6 @@
 import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
 import * as IconStories from './icon.stories';
-import '@ds/docs-kit';
+import '@kindling-ds/docs-kit';
 
 <Meta of={IconStories} />
 
@@ -29,7 +29,7 @@ import '@ds/docs-kit';
   <ds-doc-code label="React">
 
 ```tsx
-import { Icon } from '@ds/react';
+import { Icon } from '@kindling-ds/react';
 
 <Icon name="plus" size="lg" />;
 ```
@@ -43,7 +43,7 @@ import { Icon } from '@ds/react';
 
 <ds-doc-section id="loader" heading="Loader">
   <code>name="loader"</code> rotates continuously (<code>duration/loop</code> + <code>easing/linear</code>, native CSS — not a
-  <code>@ds/motion</code> preset, see icon.spec.json <code>flags[].native-css-motion</code>) and stops under
+  <code>@kindling-ds/motion</code> preset, see icon.spec.json <code>flags[].native-css-motion</code>) and stops under
   <em>prefers-reduced-motion</em>, leaving the static glyph in place.
 </ds-doc-section>
 

@@ -3,7 +3,7 @@
 // component=Field
 //
 // Code Connect v2 template — Field. Maps the Figma "Field" component set (node 246:1628) to the
-// @ds/react wrapper (Web Component tag <ds-field>).
+// @kindling-ds/react wrapper (Web Component tag <ds-field>).
 //
 // Every Figma property is mapped except `Count`, which is left out on purpose (below):
 //   Label         (TEXT)    -> label
@@ -60,7 +60,7 @@ export default {
   example: figma.tsx`<Field ${attributes.join(' ')}>
   {/* the slotted control */}
 </Field>`,
-  imports: ["import { Field } from '@ds/react'"],
+  imports: ["import { Field } from '@kindling-ds/react'"],
   id: 'field',
   metadata: { nestable: true },
 }

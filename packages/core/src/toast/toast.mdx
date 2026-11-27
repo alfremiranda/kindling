@@ -1,6 +1,6 @@
 import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
 import * as ToastStories from './toast.stories';
-import '@ds/docs-kit';
+import '@kindling-ds/docs-kit';
 
 <Meta of={ToastStories} />
 
@@ -25,7 +25,7 @@ import '@ds/docs-kit';
 <ds-toaster></ds-toaster>
 
 <script type="module">
-  import { toast } from '@ds/core';
+  import { toast } from '@kindling-ds/core';
 
   toast({ tone: 'success', title: 'Message sent', message: 'We will reply within one business day.' });
   toast({ title: 'Item deleted', action: { label: 'Undo', onAction: () => restore() } });
@@ -36,7 +36,7 @@ import '@ds/docs-kit';
   <ds-doc-code label="React">
 
 ```tsx
-import { Toaster, toast } from '@ds/react';
+import { Toaster, toast } from '@kindling-ds/react';
 
 <Toaster />;
 

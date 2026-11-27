@@ -5,7 +5,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsSwitch } from '@ds/core';
+import { DsSwitch } from '@kindling-ds/core';
 
 export const Switch = createComponent({
   tagName: 'ds-switch',

@@ -1,8 +1,8 @@
 /**
- * @ds/react — one `createComponent()` wrapper per Web Component (04 §3.4, 03 §2.3).
+ * @kindling-ds/react — one `createComponent()` wrapper per Web Component (04 §3.4, 03 §2.3).
  * Custom events map to `on<PrefixEvent>` props; the wrapper adds nothing visual. Generated in Phase 4.
  */
-export { KINDLING_CORE_VERSION } from '@ds/core';
+export { KINDLING_CORE_VERSION } from '@kindling-ds/core';
 export { Icon } from './Icon/Icon.js';
 export { Button } from './Button/Button.js';
 export { Select } from './Select/Select.js';

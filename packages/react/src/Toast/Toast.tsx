@@ -11,7 +11,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsToast, DsToaster } from '@ds/core';
+import { DsToast, DsToaster } from '@kindling-ds/core';
 
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -57,5 +57,5 @@ export const Toaster = createComponent({
   react: React,
 });
 
-export { toast } from '@ds/core';
-export type { ToastOptions, ToastAction, ToastHandle } from '@ds/core';
+export { toast } from '@kindling-ds/core';
+export type { ToastOptions, ToastAction, ToastHandle } from '@kindling-ds/core';

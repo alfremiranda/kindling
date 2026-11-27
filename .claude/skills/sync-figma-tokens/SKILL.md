@@ -43,8 +43,8 @@ Produces `primitives.json · semantic.json · component.json · layout.json · m
 ## 4. Validate → 5. Build
 
 ```
-bun run --filter @ds/tokens validate     # 04 §5: naming, modes, tiers, ramps, contrast, alpha steps, orphans, styles
-bun run --filter @ds/tokens build        # dist/tokens.css theme.css tokens.ts typography.css effects.css motion.css
+bun run --filter @kindling-ds/tokens validate     # 04 §5: naming, modes, tiers, ramps, contrast, alpha steps, orphans, styles
+bun run --filter @kindling-ds/tokens build        # dist/tokens.css theme.css tokens.ts typography.css effects.css motion.css
 ```
 A validation failure stops here with the report (W19); `"strict": true` promotes warnings.
 
@@ -54,7 +54,7 @@ A validation failure stops here with the report (W19); `"strict": true` promotes
 
 ## 8. Re-record the Code Connect properties
 
-Sync is already reading the file, so refresh `figma/code-connect/figma-properties.json` in the same session: run the snippet in `figma/code-connect/README.md` with `use_figma`, paste the result, update `recordedAt`, and run `bun run --filter @ds/figma test`. The recording is what the Code Connect drift test compares the templates with; CI cannot read Figma, so a stale recording passes silently. The test fails on its own only when a spec was read from Figma after the recording was made (`figma.readAt`), so a component set that changed since the last read is caught here or not at all. A property, variant value or property type that changed is reported as drift (W13, W16), not absorbed.
+Sync is already reading the file, so refresh `figma/code-connect/figma-properties.json` in the same session: run the snippet in `figma/code-connect/README.md` with `use_figma`, paste the result, update `recordedAt`, and run `bun run --filter @kindling-ds/figma test`. The recording is what the Code Connect drift test compares the templates with; CI cannot read Figma, so a stale recording passes silently. The test fails on its own only when a spec was read from Figma after the recording was made (`figma.readAt`), so a component set that changed since the last read is caught here or not at all. A property, variant value or property type that changed is reported as drift (W13, W16), not absorbed.
 
 ## Known Figma facts (keep)
 

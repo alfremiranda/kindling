@@ -1,5 +1,5 @@
 {
-  "name": "@ds/storybook",
+  "name": "@kindling-ds/storybook",
   "private": true,
   "version": "0.0.0",
   "description": "Kindling Storybook 10 — Foundations · Atoms · Molecules · Organisms · Templates · Examples. Never published.",
@@ -14,12 +14,12 @@
     "lint": "echo 'lint: Phase 4' && exit 0"
   },
   "dependencies": {
-    "@ds/core": "workspace:*",
-    "@ds/docs-kit": "workspace:*",
-    "@ds/motion": "workspace:*",
-    "@ds/react": "workspace:*",
-    "@ds/theme": "workspace:*",
-    "@ds/tokens": "workspace:*",
+    "@kindling-ds/core": "workspace:*",
+    "@kindling-ds/docs-kit": "workspace:*",
+    "@kindling-ds/motion": "workspace:*",
+    "@kindling-ds/react": "workspace:*",
+    "@kindling-ds/theme": "workspace:*",
+    "@kindling-ds/tokens": "workspace:*",
     "@fontsource-variable/geist-mono": "^5.2.0",
     "@fontsource-variable/inter": "^5.2.0",
     "lit": "^3.3.0"

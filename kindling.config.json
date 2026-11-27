@@ -2,7 +2,7 @@
   "$schema": "./kickoff/schemas/kindling-config.schema.json",
   "name": "Kindling",
   "prefix": "ds",
-  "scope": "ds",
+  "scope": "kindling-ds",
   "modes": [
     "light",
     "dark"

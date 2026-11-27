@@ -3,7 +3,7 @@
 // component=Select
 //
 // Code Connect v2 template — Select. Maps the Figma "Select" component set (node 214:1255) to the
-// @ds/react wrapper (Web Component tag <ds-select>).
+// @kindling-ds/react wrapper (Web Component tag <ds-select>).
 //
 // Every Figma property is mapped except `State` and `Has value`, which are left out on purpose: State is a
 // documentation-only variant (hover / focus are CSS states on the native control; disabled and
@@ -28,7 +28,7 @@ const size = instance.getEnum('Size', {
 
 export default {
   example: figma.tsx`<Select size="${size}" label="${label}" />`,
-  imports: ["import { Select } from '@ds/react'"],
+  imports: ["import { Select } from '@kindling-ds/react'"],
   id: 'select',
   metadata: { nestable: true },
 }

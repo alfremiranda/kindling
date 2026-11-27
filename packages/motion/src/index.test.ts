@@ -1,5 +1,5 @@
 /**
- * @ds/motion tests — the reduced-motion contract (09 §4, AC T-b) and the token plumbing.
+ * @kindling-ds/motion tests — the reduced-motion contract (09 §4, AC T-b) and the token plumbing.
  * happy-dom has no Web Animations API, so `motion/mini` is mocked and the assertions are on what each preset
  * asks the engine to do (keyframes, durations, delays) and on what it leaves behind (inline styles).
  */

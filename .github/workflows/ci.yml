@@ -12,8 +12,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: "1.4.2" }
       - run: bun install --frozen-lockfile
-      - run: bun run --filter @ds/tokens validate
-      - run: bun run --filter @ds/tokens build:check
+      - run: bun run --filter @kindling-ds/tokens validate
+      - run: bun run --filter @kindling-ds/tokens build:check
   build:
     name: packages · build + typecheck + test (12 C1–C36)
     runs-on: ubuntu-latest
@@ -38,8 +38,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: "1.4.2" }
       - run: bun install --frozen-lockfile
-      - run: bun run --filter @ds/figma typecheck
-      - run: bun run --filter @ds/figma test
+      - run: bun run --filter @kindling-ds/figma typecheck
+      - run: bun run --filter @kindling-ds/figma test
   storybook:
     name: storybook · build + stories present (12 S1–S11)
     runs-on: ubuntu-latest
@@ -53,7 +53,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: storybook-static, path: apps/storybook/storybook-static }
   a11y:
-    # `bun run --filter @ds/storybook test` runs three things: test-storybook (every story
+    # `bun run --filter @kindling-ds/storybook test` runs three things: test-storybook (every story
     # renders without throwing, axe clean per story via @storybook/addon-a11y's own test
     # integration), scripts/verify-story-runtime.mjs (no console or page errors, every named
     # slot with light-DOM children has something assigned) and scripts/verify-button-browser.mjs.
@@ -77,4 +77,4 @@ jobs:
       # chromium v1248 and the locked 1.63.0 wanted v1243).
       - run: bunx playwright install --with-deps chromium
         working-directory: apps/storybook
-      - run: bun run --filter @ds/storybook test
+      - run: bun run --filter @kindling-ds/storybook test

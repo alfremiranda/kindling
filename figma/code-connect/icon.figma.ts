@@ -3,7 +3,7 @@
 // component=Icon
 //
 // Code Connect v2 template — Icon. Maps the Figma "Icon" component set (node 63:560) to the
-// @ds/react wrapper (Web Component tag <ds-icon>).
+// @kindling-ds/react wrapper (Web Component tag <ds-icon>).
 //
 // The keys of the `Name` map are the Figma variant values, in Figma's own sentence case
 // ("Chevron down", "X"), not the code-side kebab-case ids; the values are the ids in glyphs.ts.
@@ -46,7 +46,7 @@ const name = instance.getEnum('Name', {
 
 export default {
   example: figma.tsx`<Icon name="${name}" />`,
-  imports: ["import { Icon } from '@ds/react'"],
+  imports: ["import { Icon } from '@kindling-ds/react'"],
   id: 'icon',
   metadata: { nestable: true, props: { name } },
 }

@@ -4,7 +4,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsAvatar, DsAvatarGroup } from '@ds/core';
+import { DsAvatar, DsAvatarGroup } from '@kindling-ds/core';
 
 export const Avatar = createComponent({
   tagName: 'ds-avatar',

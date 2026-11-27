@@ -1,8 +1,8 @@
 /**
  * Colour maths for the ramp generator: sRGB ↔ OKLCH and a contrast solver. Pure functions, no DOM. The contrast ratio is
- * the validator's own (`@ds/tokens/rules/contrast.js`), so the solver and `tokens:validate` can never disagree about it.
+ * the validator's own (`@kindling-ds/tokens/rules/contrast.js`), so the solver and `tokens:validate` can never disagree about it.
  */
-import { contrast, hexToRgb as rgb255 } from '@ds/tokens/rules/contrast.js';
+import { contrast, hexToRgb as rgb255 } from '@kindling-ds/tokens/rules/contrast.js';
 
 export { contrast };
 

@@ -1,6 +1,6 @@
 import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
 import * as FieldStories from './field.stories';
-import '@ds/docs-kit';
+import '@kindling-ds/docs-kit';
 
 <Meta of={FieldStories} />
 
@@ -34,7 +34,7 @@ import '@ds/docs-kit';
   <ds-doc-code label="React">
 
 ```tsx
-import { Field, Select } from '@ds/react';
+import { Field, Select } from '@kindling-ds/react';
 
 <Field label="Country" message="Choose where we ship your order." required invalid={!country} showMessage>
   <Select label="Choose a country" name="country" onDsChange={(e) => setCountry(e.detail.value)}>

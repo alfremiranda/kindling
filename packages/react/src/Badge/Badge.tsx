@@ -4,7 +4,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsBadge } from '@ds/core';
+import { DsBadge } from '@kindling-ds/core';
 
 export const Badge = createComponent({
   tagName: 'ds-badge',

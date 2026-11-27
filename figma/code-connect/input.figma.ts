@@ -3,7 +3,7 @@
 // component=Input
 //
 // Code Connect v2 template — Input. Maps the Figma "Input" component set (node 294:1822) to the
-// @ds/react wrapper (Web Component tag <ds-input>).
+// @kindling-ds/react wrapper (Web Component tag <ds-input>).
 //
 // Every Figma property is mapped except `State` and `Has value`, which are left out on purpose: State is a
 // documentation-only variant (hover / focus are CSS states, disabled / read-only / invalid are booleans in
@@ -42,7 +42,7 @@ export default {
   {/* one <Icon slot="leading" /> */}
 </Input>`
     : figma.tsx`<Input ${attributes.join(' ')} />`,
-  imports: ["import { Input } from '@ds/react'"],
+  imports: ["import { Input } from '@kindling-ds/react'"],
   id: 'input',
   metadata: { nestable: true },
 }

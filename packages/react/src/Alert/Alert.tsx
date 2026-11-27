@@ -2,14 +2,14 @@
  * Alert — React wrapper around <ds-alert> (@lit/react createComponent), with one behaviour exception to R6 (ruled 2026-11-09,
  * alert-qa-2): the wrapper ALWAYS cancels `ds-dismiss` and then calls your `onDsDismiss`. The alert is controlled, as React
  * expects: it leaves when you unmount it from state. Without this, the alert removed itself from the DOM behind React's back and
- * React's next unmount of it threw `removeChild ... not a child`. Plain HTML and `@ds/core` are unchanged (the alert removes itself
+ * React's next unmount of it threw `removeChild ... not a child`. Plain HTML and `@kindling-ds/core` are unchanged (the alert removes itself
  * unless the event is cancelled). A `dismissible` Alert with no `onDsDismiss` would never dismiss, so it warns in development.
  *
  * `<Alert dismissible onDsDismiss={() => setShown(false)}>` — no `preventDefault()` needed.
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsAlert } from '@ds/core';
+import { DsAlert } from '@kindling-ds/core';
 
 declare const process: { env: { NODE_ENV?: string } };
 

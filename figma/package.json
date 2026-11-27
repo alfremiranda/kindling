@@ -1,5 +1,5 @@
 {
-  "name": "@ds/figma",
+  "name": "@kindling-ds/figma",
   "version": "0.0.0",
   "private": true,
   "description": "Code Connect v2 templates (figma/code-connect/*.figma.ts) and the drift test that checks them against recorded Figma values. Not published.",

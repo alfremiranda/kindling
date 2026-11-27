@@ -154,7 +154,7 @@ describe('colour', () => {
     expect(theme.ramps.brand[6]).toBe('#7c3aed');
   });
   it('generates six ramps of twelve steps that get darker', async () => {
-    const { lum: luminance } = await import('@ds/tokens/rules/contrast.js');
+    const { lum: luminance } = await import('@kindling-ds/tokens/rules/contrast.js');
     const theme = generateTheme({ accent: '#e11d48', neutral: 'slate' });
     for (const ramp of Object.values(theme.ramps)) {
       expect(ramp).toHaveLength(12);

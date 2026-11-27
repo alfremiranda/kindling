@@ -3,7 +3,7 @@
 // component=Tooltip
 //
 // Code Connect v2 template — Tooltip. Maps the Figma "Tooltip" component set (node 378:7284) to the
-// @ds/react wrapper (Web Component tag <ds-tooltip>).
+// @kindling-ds/react wrapper (Web Component tag <ds-tooltip>).
 //
 // Every Figma property is mapped:
 //   Label     (TEXT)    -> children (W15): the hint
@@ -28,7 +28,7 @@ if (!arrow) attributes.push('arrow={false}')
 
 export default {
   example: figma.tsx`<Tooltip ${attributes.join(' ')}>${label}</Tooltip>`,
-  imports: ["import { Tooltip } from '@ds/react'"],
+  imports: ["import { Tooltip } from '@kindling-ds/react'"],
   id: 'tooltip',
   metadata: { nestable: true },
 }

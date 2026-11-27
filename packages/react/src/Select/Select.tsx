@@ -5,7 +5,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsSelect } from '@ds/core';
+import { DsSelect } from '@kindling-ds/core';
 
 export const Select = createComponent({
   tagName: 'ds-select',

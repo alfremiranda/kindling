@@ -1,5 +1,5 @@
 /**
- * @ds/docs-kit — framework-neutral doc-page chrome, shared by Storybook MDX docs pages and (once
+ * @kindling-ds/docs-kit — framework-neutral doc-page chrome, shared by Storybook MDX docs pages and (once
  * migrated, its own commit) the Foundations pages.
  */
 export { DsDocHero } from './hero/ds-doc-hero.js';

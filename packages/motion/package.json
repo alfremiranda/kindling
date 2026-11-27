@@ -1,7 +1,7 @@
 {
-  "name": "@ds/motion",
+  "name": "@kindling-ds/motion",
   "version": "0.2.2",
-  "description": "Kindling motion presets on Motion (motion/mini + spring, WAAPI only): state · enter · exit · emphasis · expand · collapse · overlay · indicator · sequence · skeleton · page, plus layout() FLIP behind @ds/motion/layout. Token-driven, reduced-motion contract from 09-motion-guide §4.",
+  "description": "Kindling motion presets on Motion (motion/mini + spring, WAAPI only): state · enter · exit · emphasis · expand · collapse · overlay · indicator · sequence · skeleton · page, plus layout() FLIP behind @kindling-ds/motion/layout. Token-driven, reduced-motion contract from 09-motion-guide §4.",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -24,7 +24,7 @@
     "lint": "echo 'lint: configured in Phase 3' && exit 0"
   },
   "dependencies": {
-    "@ds/tokens": "workspace:*",
+    "@kindling-ds/tokens": "workspace:*",
     "motion": "^13.0.0"
   },
   "devDependencies": {

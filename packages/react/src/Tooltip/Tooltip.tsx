@@ -4,7 +4,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsTooltip } from '@ds/core';
+import { DsTooltip } from '@kindling-ds/core';
 
 export const Tooltip = createComponent({
   tagName: 'ds-tooltip',

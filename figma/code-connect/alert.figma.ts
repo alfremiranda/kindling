@@ -3,7 +3,7 @@
 // component=Alert
 //
 // Code Connect v2 template — Alert. Maps the Figma "Alert" component set (node 348:5185) to the
-// @ds/react wrapper (Web Component tag <ds-alert>).
+// @kindling-ds/react wrapper (Web Component tag <ds-alert>).
 //
 // Every Figma property is mapped:
 //   Tone          (VARIANT) -> tone, Neutral / Info / Success / Warning / Danger -> neutral / info / success / warning / danger
@@ -47,7 +47,7 @@ export default {
   example: figma.tsx`<Alert ${attributes.join(' ')}>
 ${children.join('\n')}
 </Alert>`,
-  imports: ["import { Alert, Button } from '@ds/react'"],
+  imports: ["import { Alert, Button } from '@kindling-ds/react'"],
   id: 'alert',
   metadata: { nestable: true },
 }

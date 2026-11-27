@@ -6,7 +6,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsButton } from '@ds/core';
+import { DsButton } from '@kindling-ds/core';
 
 export const Button = createComponent({
   tagName: 'ds-button',

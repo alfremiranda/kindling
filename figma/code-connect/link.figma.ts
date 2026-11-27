@@ -3,7 +3,7 @@
 // component=Link
 //
 // Code Connect v2 template — Link. Maps the Figma "Link" component set (node 403:8598) to the
-// @ds/react wrapper (Web Component tag <ds-link>).
+// @kindling-ds/react wrapper (Web Component tag <ds-link>).
 //
 // Every Figma property is mapped, except the one that only documents a state:
 //   Label   (TEXT)          -> children (W15): the link text
@@ -45,7 +45,7 @@ const example = !glyph
 
 export default {
   example: figma.tsx`${example}`,
-  imports: ["import { Link, Icon } from '@ds/react'"],
+  imports: ["import { Link, Icon } from '@kindling-ds/react'"],
   id: 'link',
   metadata: { nestable: true },
 }

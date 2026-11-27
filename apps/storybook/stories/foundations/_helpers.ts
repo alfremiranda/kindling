@@ -1,6 +1,6 @@
 import { html, type TemplateResult } from 'lit';
-import { tokens, prefix, scope, springs } from '@ds/tokens';
-import '@ds/docs-kit';
+import { tokens, prefix, scope, springs } from '@kindling-ds/tokens';
+import '@kindling-ds/docs-kit';
 
 export { tokens, prefix, scope, springs };
 export const P = prefix;
@@ -24,7 +24,7 @@ export const pathOf = (css: string) => css.replace(`--${P}-`, '').replace(/-/g, 
 /**
  * Shared stylesheet for the Foundations pages — every value is a token; the classes are
  * Storybook-only chrome. The hero (title/lead/chips) and section (heading/body) shells come from
- * @ds/docs-kit's ds-doc-hero / ds-doc-section now (03 §3's Foundations migration) — this sheet
+ * @kindling-ds/docs-kit's ds-doc-hero / ds-doc-section now (03 §3's Foundations migration) — this sheet
  * only styles what's inside a section's body: grids, cards, ramps, tables.
  */
 export const styles = html`<style>

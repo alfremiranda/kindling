@@ -3,7 +3,7 @@
 // component=Radio
 //
 // Code Connect v2 template — Radio. Maps the Figma "Radio" component set (node 327:3663) to the
-// @ds/react wrapper (Web Component tag <ds-radio>).
+// @kindling-ds/react wrapper (Web Component tag <ds-radio>).
 //
 // Every Figma property is mapped except `State`, which is left out on purpose: it is a documentation-only
 // variant (hover / focus are CSS states, disabled / invalid are booleans in code), see radio.spec.json stateModel.
@@ -38,7 +38,7 @@ if (checked) attributes.push('checked')
 
 export default {
   example: figma.tsx`<Radio ${attributes.join(' ')} />`,
-  imports: ["import { Radio } from '@ds/react'"],
+  imports: ["import { Radio } from '@kindling-ds/react'"],
   id: 'radio',
   metadata: { nestable: true },
 }

@@ -1,7 +1,7 @@
 /**
  * Dialog — React wrapper around <ds-dialog> (@lit/react createComponent), controlled the way Alert and Toast are (a behaviour exception to
  * R6, recorded in AGENTS.md): the wrapper ALWAYS cancels `ds-close` and then calls your `onDsClose`. The dialog is open while your `open`
- * prop is true and closes when you set it to false, so React state never disagrees with the element. Plain HTML and `@ds/core` are unchanged
+ * prop is true and closes when you set it to false, so React state never disagrees with the element. Plain HTML and `@kindling-ds/core` are unchanged
  * (the dialog closes itself unless the event is cancelled). An open Dialog with no `onDsClose` could never be closed by Escape, the close button
  * or the backdrop, so it warns in development.
  *
@@ -10,7 +10,7 @@
  */
 import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { DsDialog } from '@ds/core';
+import { DsDialog } from '@kindling-ds/core';
 
 declare const process: { env: { NODE_ENV?: string } };
 

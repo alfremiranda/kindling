@@ -3,7 +3,7 @@
 // component=Button
 //
 // Code Connect v2 template — Button. Maps the Figma "Button" component set (node 8:1054) to the
-// @ds/react wrapper (Web Component tag <ds-button>).
+// @kindling-ds/react wrapper (Web Component tag <ds-button>).
 //
 // Every Figma property is mapped except `State`, which is left out on purpose: it is a
 // documentation-only variant (hover / focus / active are CSS states; disabled and loading are
@@ -67,7 +67,7 @@ const example =
 
 export default {
   example: figma.tsx`${example}`,
-  imports: ["import { Button, Icon } from '@ds/react'"],
+  imports: ["import { Button, Icon } from '@kindling-ds/react'"],
   id: 'button',
   metadata: { nestable: true },
 }
