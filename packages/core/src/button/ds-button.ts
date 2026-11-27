@@ -312,7 +312,8 @@ export class DsButton extends AriaRefs(LitElement, 'button') {
 
   protected override updated(): void {
     // button-cnt-2: an icon with no label needs an aria-label. Dev-only, once per element.
-    if (this.warnedNoName || this.ariaLabel) return;
+    // A name from outside counts too: a `<ds-tooltip purpose="label">` gives it through ariaLabelledByElements.
+    if (this.warnedNoName || this.ariaLabel || this.ariaLabelledByElements?.length) return;
     const iconOnly = (this.leadingIcon || this.trailingIcon) && !this.hasLabel;
     if (iconOnly && typeof console !== 'undefined') {
       this.warnedNoName = true;

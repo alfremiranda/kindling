@@ -654,6 +654,7 @@ describe('tooltip-a11y-4 (no element reflection)', () => {
   it('a custom element with no reflection at all gets aria-description on its host, kept in step with the text, and loses it again', async () => {
     removeReflection();
     try {
+      if (!customElements.get('my-thing')) customElements.define('my-thing', class extends HTMLElement {});
       const { tip, trigger } = await mount({ id: 'tip' }, { trigger: '<my-thing id="t"></my-thing>', text: 'Hello' });
       expect(trigger.getAttribute('aria-description')).toBe('Hello');
       tip.textContent = 'Hello again';
@@ -738,6 +739,156 @@ describe('tooltip-rsp-2 (RTL)', () => {
   });
 });
 
+
+describe('tooltip-qa-1 (a control’s own string description is kept)', () => {
+  it('aria-description on the control becomes a hidden element in its shadow root, listed before the tooltip, and the tooltip never replaces it', async () => {
+    const { tip, trigger } = await mount({ id: 'tip' }, { trigger: '<ds-input id="t" aria-label="Email" aria-description="Helper text"></ds-input>', text: 'Tooltip text' });
+    const host = trigger as unknown as { updateComplete: Promise<unknown>; shadowRoot: ShadowRoot };
+    await host.updateComplete;
+    const inner = host.shadowRoot.querySelector('input') as HTMLInputElement & { ariaDescribedByElements: Element[] };
+    const own = host.shadowRoot.querySelector('[data-aria-own]') as HTMLElement;
+    expect(own).not.toBeNull();
+    expect(own.hidden).toBe(true);
+    expect(own.textContent).toBe('Helper text');
+    expect(inner.ariaDescribedByElements).toEqual([own, tip]);
+  });
+  it('the text follows the control: a new message (an error, say) replaces it, and it goes with the tooltip', async () => {
+    const { tip, trigger } = await mount({ id: 'tip' }, { trigger: '<ds-input id="t" aria-label="Email" aria-description="Helper"></ds-input>' });
+    const host = trigger as unknown as { updateComplete: Promise<unknown>; shadowRoot: ShadowRoot; ariaDescription: string };
+    await host.updateComplete;
+    host.ariaDescription = 'Enter a valid email';
+    await host.updateComplete;
+    expect(host.shadowRoot.querySelector('[data-aria-own]')!.textContent).toBe('Enter a valid email');
+    tip.remove();
+    await host.updateComplete;
+    expect(host.shadowRoot.querySelector('[data-aria-own]')).toBeNull();
+  });
+  it('a control with no string description gets no extra element', async () => {
+    const { trigger } = await mount({ id: 'tip' }, { trigger: '<ds-button id="t">Copy</ds-button>' });
+    await (trigger as DsButton).updateComplete;
+    expect(trigger.shadowRoot!.querySelector('[data-aria-own]')).toBeNull();
+  });
+  it('the host answers with what its aria-describedby attribute resolves to when nothing was set through it', async () => {
+    const note = document.createElement('p');
+    note.id = 'note';
+    document.body.appendChild(note);
+    const btn = document.createElement('ds-button') as DsButton;
+    btn.setAttribute('aria-describedby', 'note');
+    document.body.appendChild(btn);
+    await btn.updateComplete;
+    expect(btn.ariaDescribedByElements).toEqual([note]);
+  });
+});
+
+describe('tooltip-qa-3 (no room on either side of its own axis)', () => {
+  it('a wide bubble on a narrow viewport with placement start goes above the trigger, not onto it', async () => {
+    Object.defineProperty(document.documentElement, 'clientWidth', { configurable: true, value: 320 });
+    const { tip, trigger } = await mount({ placement: 'start' });
+    trigger.getBoundingClientRect = () => ({ left: 130, top: 400, right: 190, bottom: 436, width: 60, height: 36, x: 130, y: 400, toJSON() {} }) as DOMRect;
+    tip.getBoundingClientRect = () => ({ left: 0, top: 0, right: 240, bottom: 28, width: 240, height: 28, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    tip.open = true;
+    await tip.updateComplete;
+    // above: the bubble's bottom edge is 8 px over the trigger's top edge
+    expect(parseInt(tip.style.top, 10) + 28).toBe(400 - 8);
+  });
+  it('with room on the opposite side it still flips there first', async () => {
+    const { tip, trigger } = await mount({ placement: 'start' });
+    trigger.getBoundingClientRect = () => ({ left: 4, top: 400, right: 64, bottom: 436, width: 60, height: 36, x: 4, y: 400, toJSON() {} }) as DOMRect;
+    tip.getBoundingClientRect = () => ({ left: 0, top: 0, right: 80, bottom: 28, width: 80, height: 28, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    tip.open = true;
+    await tip.updateComplete;
+    expect(parseInt(tip.style.left, 10)).toBe(64 + 8);
+  });
+});
+
+describe('tooltip-qa-4 (the trigger comes and goes)', () => {
+  it('a trigger removed while the tooltip is open closes it and takes the relationship back', async () => {
+    const { tip, trigger } = await mount({ id: 'tip' });
+    focusIn(trigger);
+    expect(tip.shown).toBe(true);
+    trigger.remove();
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    expect(tip.shown).toBe(false);
+    expect(trigger.hasAttribute('aria-describedby')).toBe(false);
+  });
+  it('a new element with the same id (a framework remount) is wired in its place', async () => {
+    const { tip, trigger } = await mount({ id: 'tip' });
+    const fresh = document.createElement('button');
+    fresh.id = 't';
+    trigger.replaceWith(fresh);
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    expect(fresh.getAttribute('aria-describedby')).toBe('tip');
+    focusIn(fresh);
+    expect(tip.shown).toBe(true);
+  });
+});
+
+describe('tooltip-qa-6 (a press is not keyboard focus)', () => {
+  it('focus right after a pointer press on the trigger does not open it, even where the browser calls that focus visible', async () => {
+    const { tip, trigger } = await mount();
+    trigger.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    focusIn(trigger);
+    expect(tip.shown).toBe(false);
+    focusOut(trigger);
+    vi.advanceTimersByTime(300);
+    focusIn(trigger);
+    expect(tip.shown).toBe(true);
+  });
+});
+
+describe('tooltip-qa-7 (it follows the trigger)', () => {
+  it('a script-placed bubble moves when the trigger does, and closes when the trigger leaves the viewport', async () => {
+    const { tip, trigger } = await mount();
+    let rect = { left: 300, top: 300, right: 360, bottom: 330, width: 60, height: 30, x: 300, y: 300, toJSON() {} };
+    trigger.getBoundingClientRect = () => rect as DOMRect;
+    tip.getBoundingClientRect = () => ({ left: 0, top: 0, right: 80, bottom: 28, width: 80, height: 28, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    focusIn(trigger);
+    const before = tip.style.left;
+    rect = { ...rect, left: 600, right: 660, x: 600 };
+    vi.advanceTimersByTime(50);
+    expect(tip.style.left).not.toBe(before);
+    rect = { left: 600, top: -400, right: 660, bottom: -370, width: 60, height: 30, x: 600, y: -400, toJSON() {} };
+    vi.advanceTimersByTime(50);
+    expect(tip.shown).toBe(false);
+  });
+  it('one opened from code stays when the trigger is out of view', async () => {
+    const { tip, trigger } = await mount({ open: '' });
+    trigger.getBoundingClientRect = () => ({ left: 600, top: -400, right: 660, bottom: -370, width: 60, height: 30, x: 600, y: -400, toJSON() {} }) as DOMRect;
+    await tip.updateComplete;
+    vi.advanceTimersByTime(100);
+    expect(tip.shown).toBe(true);
+  });
+});
+
+describe('tooltip-qa-11 (Escape on a tooltip opened from code)', () => {
+  it('clears open, so the attribute says what is on screen', async () => {
+    const { tip } = await mount({ open: '' });
+    await tip.updateComplete;
+    escape();
+    await tip.updateComplete;
+    expect(tip.open).toBe(false);
+    expect(tip.hasAttribute('open')).toBe(false);
+    expect(tip.shown).toBe(false);
+  });
+});
+
+describe('tooltip-qa-dev (a for that finds nothing says so)', () => {
+  it('warns once, a second after the tooltip was set up, when no element has that id', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const tip = document.createElement('ds-tooltip') as DsTooltip;
+    tip.setAttribute('for', 'nowhere');
+    tip.textContent = 'x';
+    document.body.appendChild(tip);
+    await tip.updateComplete;
+    vi.advanceTimersByTime(1100);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0][0])).toContain('nowhere');
+    warn.mockRestore();
+  });
+});
+
 describe('tooltip-cmp (public surface)', () => {
   it('registers ds-tooltip and defaults every prop', async () => {
     const { tip } = await mount();
@@ -760,5 +911,18 @@ describe('tooltip-cmp (public surface)', () => {
     expect(trigger.style.getPropertyValue('anchor-name')).toBe('');
     focusOut(trigger);
     expect(() => vi.advanceTimersByTime(5000)).not.toThrow();
+  });
+});
+
+// Last on purpose: defining an element after its instances exist upgrades them in happy-dom's shared document.
+describe('tooltip-qa-2 (the control is defined after the tooltip)', () => {
+  it('waits for the definition and then wires; nothing is written to the host before', async () => {
+    const { tip, trigger } = await mount({ id: 'tip' }, { trigger: '<late-control id="t">Copy</late-control>' });
+    const host = trigger as unknown as { ariaDescribedByElements?: Element[] | null };
+    expect(host.ariaDescribedByElements ?? null).toBeNull();
+    customElements.define('late-control', class extends HTMLElement {});
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    expect(host.ariaDescribedByElements).toEqual([tip]);
   });
 });

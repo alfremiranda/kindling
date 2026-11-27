@@ -10,6 +10,8 @@ const HOVER_DELAY = 500;
 const SKIP_WINDOW = 300;
 /** The pointer has this long to cross the gap between the trigger and the tooltip (1.4.13 hoverable). */
 const GRACE = 100;
+/** A focus this soon after a pointer press on the trigger came from the press. */
+const PRESS_WINDOW = 150;
 /** The space left between the bubble and the viewport edge when it shifts. */
 const MARGIN = 8;
 /** The arrow keeps this far from the bubble's corners (radius 4 + half the arrow's base). */
@@ -142,6 +144,17 @@ export class DsTooltip extends LitElement {
       align-self: anchor-center;
       margin-inline-start: var(--_gap);
       position-try-fallbacks: flip-inline;
+    }
+
+    /* No room on either side of its own axis (a 240 px label on a narrow screen with placement start or end): above the trigger, or below
+       it where there is no room above, rather than shifted onto the trigger. */
+    :host([data-anchored][data-override='top']) {
+      position-area: block-start;
+      justify-self: anchor-center;
+      align-self: normal;
+      margin: 0;
+      margin-block-end: var(--_gap);
+      position-try-fallbacks: flip-block;
     }
 
     .bubble {
@@ -302,24 +315,42 @@ export class DsTooltip extends LitElement {
     this.watcher?.disconnect();
     if (!this.for || !this.isConnected) return;
     const root = this.getRootNode() as Document | ShadowRoot;
-    const el = root.getElementById?.(this.for) ?? null;
-    if (el) {
-      this.attach(el);
-      return;
-    }
-    this.watcher = new MutationObserver(() => {
+    const find = (): HTMLElement | null => {
       const found = root.getElementById?.(this.for) ?? null;
-      if (!found) return;
-      this.watcher?.disconnect();
-      this.attach(found);
+      return found?.isConnected ? found : null;
+    };
+    const el = find();
+    if (el) this.attach(el);
+    else this.warnLater();
+    // Frameworks render in any order and replace elements (a React key change makes a new button with the same id): keep looking for
+    // as long as the tooltip has a `for`, let go of a trigger that left the tree and take up the one that took its id.
+    this.watcher = new MutationObserver(() => {
+      const found = find();
+      if (found === this.trigger) return;
+      if (this.trigger) this.detach();
+      if (found) this.attach(found);
     });
     this.watcher.observe(root, { childList: true, subtree: true });
+  }
+
+  private warned = false;
+  private warnTimer?: ReturnType<typeof setTimeout>;
+  /** Dev help: a `for` that finds nothing is silent otherwise. Once, a second after it was set, if it still finds nothing. */
+  private warnLater(): void {
+    clearTimeout(this.warnTimer);
+    if (this.warned || typeof console === 'undefined') return;
+    this.warnTimer = setTimeout(() => {
+      if (this.trigger || this.warned || !this.isConnected) return;
+      this.warned = true;
+      console.warn(`<ds-tooltip for="${this.for}">: no element with that id in the same tree as the tooltip, so it describes nothing (tooltip.spec.json props[for]).`);
+    }, 1000);
   }
 
   private attach(el: HTMLElement): void {
     this.trigger = el;
     el.addEventListener('pointerenter', this.onTriggerEnter);
     el.addEventListener('pointerleave', this.onTriggerLeave);
+    el.addEventListener('pointerdown', this.onPress, true);
     el.addEventListener('focusin', this.onFocusIn);
     el.addEventListener('focusout', this.onFocusOut);
     this.wire();
@@ -332,6 +363,7 @@ export class DsTooltip extends LitElement {
     this.hideNow();
     el.removeEventListener('pointerenter', this.onTriggerEnter);
     el.removeEventListener('pointerleave', this.onTriggerLeave);
+    el.removeEventListener('pointerdown', this.onPress, true);
     el.removeEventListener('focusin', this.onFocusIn);
     el.removeEventListener('focusout', this.onFocusOut);
     this.unwire();
@@ -351,6 +383,14 @@ export class DsTooltip extends LitElement {
     const label = this.purpose === 'label';
     const attr = label ? 'aria-labelledby' : 'aria-describedby';
     const prop = label ? 'ariaLabelledByElements' : 'ariaDescribedByElements';
+    if (t.localName.includes('-') && !customElements.get(t.localName)) {
+      // `@ds/core/tooltip` can load before `@ds/core/button`: a control that is not defined yet has no forwarding, and its upgrade would
+      // start with an empty list. Wait for the definition, then wire (the upgrade has run by then).
+      void customElements.whenDefined(t.localName).then(() => {
+        if (this.trigger === t && !this.wired) this.wire();
+      });
+      return;
+    }
     if (!t.localName.includes('-')) {
       // 1. A native trigger: the id, next to any the trigger already has.
       const ids = (t.getAttribute(attr) ?? '').split(/\s+/).filter(Boolean);
@@ -436,8 +476,16 @@ export class DsTooltip extends LitElement {
     }, GRACE);
   }
 
+  /** When the trigger was last pressed (pointer down). A press focuses it, and a text field matches :focus-visible for that. */
+  private pressedAt = Number.NEGATIVE_INFINITY;
+  private readonly onPress = (): void => {
+    this.pressedAt = performance.now();
+  };
+
   private readonly onFocusIn = (): void => {
-    // Only keyboard focus opens it: a press with the mouse focuses the trigger too, and must not open a tooltip by itself.
+    // Only keyboard focus opens it: a press with the pointer focuses the trigger too, and must not open a tooltip by itself (a text
+    // field would, because the browser calls the focus of a text field visible whatever put it there).
+    if (performance.now() - this.pressedAt < PRESS_WINDOW) return;
     const active = deepActive();
     const visible = (el: Element | null): boolean => {
       try {
@@ -462,6 +510,7 @@ export class DsTooltip extends LitElement {
   private readonly onKeydown = (e: KeyboardEvent): void => {
     if (e.key !== 'Escape' || !this.shown) return;
     this.dismissed = true;
+    if (this.open) this.open = false;
     this.hideNow();
     e.preventDefault();
     e.stopPropagation();
@@ -486,8 +535,8 @@ export class DsTooltip extends LitElement {
     current = this;
     this.anchor();
     this.place();
-    window.addEventListener('scroll', this.onViewport, true);
-    window.addEventListener('resize', this.onViewport);
+    this.lastKey = '';
+    this.track();
   }
 
   private hideNow(): void {
@@ -502,8 +551,6 @@ export class DsTooltip extends LitElement {
     lastClosedAt = performance.now();
     this.unanchor();
     cancelAnimationFrame(this.frame);
-    window.removeEventListener('scroll', this.onViewport, true);
-    window.removeEventListener('resize', this.onViewport);
   }
 
   /** Another tooltip is about to open: this one gives way, whatever was holding it. */
@@ -514,9 +561,35 @@ export class DsTooltip extends LitElement {
     this.hideNow();
   }
 
-  private readonly onViewport = (): void => {
-    cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame(() => this.place());
+  private lastKey = '';
+
+  /**
+   * While it is open, once a frame: if the trigger or the viewport moved, place the bubble again (a script-placed bubble does not follow
+   * on its own, and the arrow of an anchored one has to be aimed again); if the trigger has scrolled out of view altogether, close,
+   * because a tooltip pinned at the edge and pointing at nothing is worse than none. One opened from code stays.
+   */
+  private track = (): void => {
+    this.frame = requestAnimationFrame(() => {
+      if (!this.shown) return;
+      const t = this.trigger;
+      if (t) {
+        const r = t.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth;
+        const vh = document.documentElement.clientHeight;
+        const laidOut = r.width > 0 || r.height > 0;
+        if (laidOut && !this.open && (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw)) {
+          this.hoverShown = this.focusShown = false;
+          this.hideNow();
+          return;
+        }
+        const key = `${r.left}|${r.top}|${r.width}|${r.height}|${vw}|${vh}`;
+        if (key !== this.lastKey) {
+          this.lastKey = key;
+          this.place();
+        }
+      }
+      this.track();
+    });
   };
 
   // --- positioning -----------------------------------------------------------------------------------------------------------
@@ -545,6 +618,7 @@ export class DsTooltip extends LitElement {
     this.style.removeProperty('left');
     this.style.removeProperty('top');
     this.style.removeProperty('translate');
+    this.removeAttribute('data-override');
     this.removeAttribute('data-anchored');
   }
 
@@ -567,14 +641,26 @@ export class DsTooltip extends LitElement {
   private place(): void {
     const t = this.trigger;
     if (!t || !this.hasUpdated) return;
-    if (this.hasAttribute('data-anchored')) this.keepInView();
+    if (this.hasAttribute('data-anchored')) this.placeAnchored();
     else this.placeByScript(t);
     this.aimArrow(t);
   }
 
+  /** Anchor positioning has put the bubble on the preferred side, or flipped it; if it still sticks out, go across, then shift. */
+  private placeAnchored(): void {
+    this.style.removeProperty('translate');
+    this.removeAttribute('data-override');
+    const side = this.preferredSide();
+    if (side === 'left' || side === 'right') {
+      const b = this.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      if (b.left < MARGIN || b.right > vw - MARGIN) this.setAttribute('data-override', 'top');
+    }
+    this.keepInView();
+  }
+
   /** Anchor positioning has put the bubble on a side (flipping if it had to); slide it along the edge so none of it leaves the viewport. */
   private keepInView(): void {
-    this.style.removeProperty('translate');
     const b = this.getBoundingClientRect();
     const vw = document.documentElement.clientWidth;
     const vh = document.documentElement.clientHeight;
@@ -598,8 +684,12 @@ export class DsTooltip extends LitElement {
       left: r.left - gap - b.width - MARGIN,
       right: vw - r.right - gap - b.width - MARGIN,
     };
-    let side = this.preferredSide();
-    if (room[side] < 0 && room[OPPOSITE[side]] >= 0) side = OPPOSITE[side];
+    const preferred = this.preferredSide();
+    // The preferred side, then the opposite, then the other axis: a bubble that fits on no side of its own axis goes above or below
+    // the trigger, where it is only shifted along the edge, instead of being pushed onto the trigger. If nothing fits, the roomiest.
+    const across: Side[] = preferred === 'left' || preferred === 'right' ? ['top', 'bottom'] : ['left', 'right'];
+    const order: Side[] = [preferred, OPPOSITE[preferred], ...across];
+    const side = order.find((s) => room[s] >= 0) ?? order.reduce((a, b) => (room[b] > room[a] ? b : a));
     let x: number;
     let y: number;
     if (side === 'top' || side === 'bottom') {

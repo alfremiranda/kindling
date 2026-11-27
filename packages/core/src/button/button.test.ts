@@ -689,6 +689,19 @@ describe('button-cnt-2', () => {
     expect(inner(named).getAttribute('aria-label')).toBe('Add item');
   });
 
+  it('does not warn when a name comes from outside through ariaLabelledByElements (a tooltip with purpose="label")', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const name = document.createElement('span');
+    document.body.appendChild(name);
+    const el = document.createElement('ds-button') as DsButton;
+    el.setAttribute('leading-icon', '');
+    el.innerHTML = '<ds-icon slot="leading" name="plus"></ds-icon>';
+    el.ariaLabelledByElements = [name];
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('does not warn for a plain text button', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     await mount();

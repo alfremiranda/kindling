@@ -310,6 +310,131 @@ const CONTROLS = [
   check('the accessibility tree has exactly one tooltip node while it is open, and none of its text is exposed twice', tipNodes.length === 1, String(tipNodes.length));
 }
 
+// ---- 7b. QA fixes: a field's own description, the narrow viewport, a trigger that comes and goes, a press, following, Escape on open ------------------------------
+{
+  await fixture(`<ds-field label="Email" message="Helper text"><ds-input id="t"></ds-input></ds-field><ds-tooltip id="tip" for="t">${tipText}</ds-tooltip>`);
+  const n = focusableNamed(await readTree(cdp)).find((x) => x.role === 'textbox');
+  check('tooltip-qa-1: a field keeps its helper text next to the tooltip on the control it wraps', n?.name === 'Email' && n.desc === `Helper text ${tipText}`, JSON.stringify(n));
+  await fixture(`<ds-field label="Email" message="Enter a valid email" invalid><ds-input id="t"></ds-input></ds-field><ds-tooltip id="tip" for="t">${tipText}</ds-tooltip>`);
+  const e = focusableNamed(await readTree(cdp)).find((x) => x.role === 'textbox');
+  check('…and its error text (the control stays invalid and described by it)', e?.desc.startsWith('Enter a valid email') && e.desc.includes(tipText) && e.invalid === 'true', JSON.stringify(e));
+  for (const tag of ['ds-textarea', 'ds-select', 'ds-switch']) {
+    const inner = tag === 'ds-select' ? '<option>One</option>' : tag === 'ds-switch' ? 'Thing' : '';
+    await fixture(`<ds-field label="Thing" message="Helper text"><${tag} id="t">${inner}</${tag}></ds-field><ds-tooltip id="tip" for="t">${tipText}</ds-tooltip>`);
+    const x = focusableNamed(await readTree(cdp)).find((y) => ['textbox', 'combobox', 'switch'].includes(y.role));
+    check(`…the same for ${tag}`, !!x && x.desc.includes('Helper text') && x.desc.includes(tipText), JSON.stringify(x ?? 'no node found'));
+  }
+}
+for (const anchored of [true, false]) {
+  const bad = [];
+  for (const placement of ['start', 'end']) {
+    await fixture(`${BTN('t', 'left:130px;top:400px')}<ds-tooltip id="tip" for="t" placement="${placement}" open>A hint that is a good deal longer than the room on either side of its trigger</ds-tooltip>`, { width: 320, anchored });
+    const g = await geo();
+    const overlap = !(g.b.r <= g.t.l || g.b.l >= g.t.r || g.b.b <= g.t.t || g.b.t >= g.t.b);
+    if (overlap || g.b.l < -0.5 || g.b.r > g.vw + 0.5) bad.push(`${placement}: ${JSON.stringify({ b: g.b, t: g.t, side: g.side })}`);
+    if (g.side !== 'top' && g.side !== 'bottom') bad.push(`${placement}: side ${g.side}`);
+  }
+  check(`tooltip-qa-3 (${anchored ? 'anchor positioning' : 'script'}): at 320 px a long start or end tooltip goes above the trigger instead of onto it`, bad.length === 0, bad[0] ?? '');
+}
+{
+  const bad = [];
+  for (const anchored of [true, false]) {
+    for (const id of ['overview', 'near-the-edge']) {
+      await page.setViewportSize({ width: 320, height: 900 });
+      await open(`${PREFIX}${id}`);
+      await page.evaluate((anchored) => { customElements.get('ds-tooltip').anchorPositioning = anchored; }, anchored);
+      const res = await page.evaluate(async () => {
+        const out = [];
+        for (const tip of document.querySelectorAll('ds-tooltip')) {
+          const t = document.getElementById(tip.getAttribute('for'));
+          t.scrollIntoView({ block: 'center' });
+          tip.open = true;
+          await tip.updateComplete;
+          await new Promise((r) => setTimeout(r, 60));
+          const a = tip.getBoundingClientRect(), b = t.getBoundingClientRect();
+          const overlap = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+          out.push({ id: tip.getAttribute('for'), cover: Math.round((overlap / (b.width * b.height)) * 100), inside: a.left >= -0.5 && a.right <= document.documentElement.clientWidth + 0.5 });
+          tip.open = false;
+          await tip.updateComplete;
+        }
+        return out;
+      });
+      for (const r of res) if (r.cover > 0 || !r.inside) bad.push(`${anchored ? 'anchored' : 'script'} ${id} ${r.id}: covers ${r.cover}%, inside ${r.inside}`);
+    }
+  }
+  await page.setViewportSize({ width: 1400, height: 900 });
+  check('tooltip-qa-3: at 320 px no tooltip in the Overview or Near The Edge stories covers any part of its own trigger, and none leaves the viewport', bad.length === 0, bad.slice(0, 3).join(' | '));
+}
+{
+  await fixture(`${BTN('t', 'left:600px;top:400px')}<ds-tooltip id="tip" for="t">Copy link</ds-tooltip>`);
+  await page.evaluate(() => document.getElementById('before').focus());
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(60);
+  await page.evaluate(() => document.getElementById('t').remove());
+  await page.waitForTimeout(120);
+  check('tooltip-qa-4: a trigger removed while its tooltip is open closes it', !(await shown()), '');
+  await fixture(`${BTN('t', 'left:600px;top:400px')}<ds-tooltip id="tip" for="t">Copy link</ds-tooltip>`);
+  await page.evaluate(() => { const old = document.getElementById('t'); const fresh = old.cloneNode(true); old.replaceWith(fresh); });
+  await page.waitForTimeout(100);
+  const rewired = await page.evaluate(() => document.getElementById('t').getAttribute('aria-describedby'));
+  await page.evaluate(() => document.getElementById('before').focus());
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(60);
+  check('tooltip-qa-4: a new element that takes the trigger’s id (a framework remount) is wired and opens the tooltip', rewired === 'tip' && (await shown()), String(rewired));
+}
+{
+  await fixture(`<ds-input id="t" aria-label="Name" style="position:absolute;left:600px;top:400px;width:200px"></ds-input><ds-tooltip id="tip" for="t">Shown on invoices</ds-tooltip>`);
+  await page.mouse.move(5, 300);
+  await page.waitForTimeout(450);
+  await page.mouse.click(700, 420);
+  await page.waitForTimeout(200);
+  const pressed = await page.evaluate(() => ({ shown: document.getElementById('tip').shown, focused: document.activeElement.id }));
+  check('tooltip-qa-6: a mouse click into a text field focuses it but does not open the tooltip (a text field is always focus-visible)', !pressed.shown && pressed.focused === 't', JSON.stringify(pressed));
+  await page.mouse.move(5, 300);
+  await page.evaluate(() => document.activeElement.blur());
+  await page.waitForTimeout(400);
+  await page.evaluate(() => document.getElementById('before').focus());
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(60);
+  check('…and Tab into the same field does', await shown(), '');
+}
+{
+  await fixture(`${BTN('t', 'left:300px;top:400px')}<ds-tooltip id="tip" for="t" open>Copy link</ds-tooltip>`, { anchored: false });
+  await page.evaluate(() => { document.getElementById('t').style.left = '900px'; });
+  await page.waitForTimeout(120);
+  const g = await geo();
+  check('tooltip-qa-7: a script-placed bubble follows the trigger when it moves, and the arrow stays on it', near(g.b.cx, g.t.cx, 2) && near(g.a.cx, g.t.cx, 2), JSON.stringify({ b: g.b.cx, t: g.t.cx, a: g.a.cx }));
+  await fixture(`${BTN('t', 'left:300px;top:400px')}<ds-tooltip id="tip" for="t" open>Copy link</ds-tooltip>`, { anchored: true });
+  await page.evaluate(() => { document.getElementById('t').style.left = '900px'; });
+  await page.waitForTimeout(120);
+  const h = await geo();
+  check('…and so does an anchored one', near(h.b.cx, h.t.cx, 2) && near(h.a.cx, h.t.cx, 2), JSON.stringify({ b: h.b.cx, t: h.t.cx, a: h.a.cx }));
+  await fixture(`<div style="height:3000px"></div>${BTN('t', 'left:600px;top:200px')}<ds-tooltip id="tip" for="t">Copy link</ds-tooltip>`);
+  await page.evaluate(() => document.getElementById('before').focus());
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(60);
+  const openFirst = await shown();
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await page.waitForTimeout(150);
+  check('tooltip-qa-12: when the trigger scrolls out of the viewport the tooltip closes instead of staying pinned at the edge', openFirst && !(await shown()), String(openFirst));
+}
+{
+  await fixture(`${BTN('t', 'left:600px;top:400px')}<ds-tooltip id="tip" for="t" open>Copy link</ds-tooltip>`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(60);
+  const esc = await page.evaluate(() => ({ shown: document.getElementById('tip').shown, open: document.getElementById('tip').hasAttribute('open') }));
+  check('tooltip-qa-11: Escape on a tooltip opened from code clears open, so the attribute says what is on screen', !esc.shown && !esc.open, JSON.stringify(esc));
+}
+{
+  const warnings = [];
+  const onConsole = (m) => { if (m.type() === 'warning') warnings.push(m.text()); };
+  page.on('console', onConsole);
+  await open(`${PREFIX}icon-button`);
+  await open(`${PREFIX}overview`);
+  page.off('console', onConsole);
+  check('tooltip-qa-9: the documented icon-only button with purpose="label" logs no "icon with no label" warning', !warnings.some((w) => /icon with no label/.test(w)), warnings.slice(0, 2).join(' | '));
+}
+
 // ---- 8. the focus ring is never covered; the gap on every placement --------------------------------------------------------------------------------------------------
 {
   const bad = [];

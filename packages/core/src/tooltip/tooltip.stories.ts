@@ -51,7 +51,7 @@ type Story = StoryObj<Args>;
 export const Playground: Story = {
   render: (args) => {
     const id = uid();
-    return html`<div style="padding: 56px 96px; display: flex; justify-content: center;">
+    return html`<div style="padding: 56px 16px; display: flex; justify-content: center;">
       <ds-button id=${id} variant="outline">Share</ds-button>${tip(id, args)}
     </div>`;
   },
@@ -61,7 +61,7 @@ export const Playground: Story = {
 export const Placement: Story = {
   render: (args) => {
     const sides = ['top', 'bottom', 'start', 'end'] as const;
-    return html`<div style="padding: 64px 120px; display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;">
+    return html`<div style="padding: 64px 16px; display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;">
       ${sides.map((placement) => {
         const id = uid();
         return html`<ds-button id=${id} variant="outline">${placement}</ds-button>${tip(id, { ...args, placement }, `Placed ${placement}`)}`;
@@ -76,7 +76,7 @@ export const WithoutArrow: Story = {
   args: { arrow: false },
   render: (args) => {
     const id = uid();
-    return html`<div style="padding: 56px 96px; display: flex; justify-content: center;">
+    return html`<div style="padding: 56px 16px; display: flex; justify-content: center;">
       <ds-button id=${id} variant="outline">Share</ds-button>${tip(id, args)}
     </div>`;
   },
@@ -88,7 +88,7 @@ export const IconButton: Story = {
   args: { purpose: 'label', label: 'Copy link' },
   render: (args) => {
     const id = uid();
-    return html`<div style="padding: 56px 96px; display: flex; justify-content: center;">
+    return html`<div style="padding: 56px 16px; display: flex; justify-content: center;">
       <ds-button id=${id} variant="outline" leading-icon><ds-icon slot="leading" name="copy"></ds-icon></ds-button>${tip(id, args)}
     </div>`;
   },
@@ -113,8 +113,13 @@ export const NearTheEdge: Story = {
 
 const caption = 'font: 12px/16px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-muted);';
 
-/** The common triggers: icon-only buttons the tooltip names, a button, a link and a field it describes. Every `ds-*` control forwards the relationship to its native element. */
+/** Every control a tooltip can describe or name: icon-only buttons the tooltip names, then a button, a link, a checkbox, a radio, a switch, a field with a text input, a textarea and a select. Every `ds-*` control forwards the relationship to its native element, next to the description it already gives itself (a field's helper text stays). */
 export const Overview: Story = {
+  parameters: { layout: 'padded' },
+  // The first tooltip is open, so the matrix shows a bubble; hover or Tab to the others.
+  play: ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLElement & { open: boolean }>('ds-tooltip')?.setAttribute('open', '');
+  },
   render: () => {
     const icon = (name: string, text: string) => {
       const id = uid();
@@ -124,22 +129,30 @@ export const Overview: Story = {
       const id = uid();
       return html`${markup(id)}${tip(id, { placement }, text)}`;
     };
-    return html`<div style="display: grid; gap: 28px; padding: 24px 16px 40px; max-width: 520px;">
+    return html`<div style="display: grid; gap: 28px; padding: 24px 8px 40px; max-width: 520px; box-sizing: border-box; min-width: 0;">
       <section>
         <div style="${caption} margin-bottom: 8px;">icon-only buttons: the tooltip is the name</div>
-        <div style="display: flex; gap: 8px;">${icon('copy', 'Copy link')}${icon('trash', 'Delete draft')}${icon('search', 'Search')}${icon('more-horizontal', 'More actions')}</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">${icon('copy', 'Copy link')}${icon('trash', 'Delete draft')}${icon('search', 'Search')}${icon('more-horizontal', 'More actions')}</div>
       </section>
       <section>
         <div style="${caption} margin-bottom: 8px;">a description</div>
         <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
           ${described((id) => html`<ds-button id=${id}>Publish</ds-button>`, 'Publishing makes the page public')}
           ${described((id) => html`<ds-link id=${id} variant="standalone" href="#plans" @click=${(e: Event) => e.preventDefault()}>Compare plans</ds-link>`, 'Opens the pricing page')}
+        </div>
+        <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-top: 20px;">
           ${described((id) => html`<ds-checkbox id=${id}>Remember me</ds-checkbox>`, 'Keeps you signed in for 30 days')}
+          ${described((id) => html`<ds-radio id=${id} name="plan" value="team">Team plan</ds-radio>`, 'Up to ten people')}
+          ${described((id) => html`<ds-switch id=${id}>Dark mode</ds-switch>`, 'Applies on this device only')}
         </div>
       </section>
       <section>
-        <div style="${caption} margin-bottom: 8px;">a field</div>
-        <div style="max-width: 280px;">${described((id) => html`<ds-input id=${id} aria-label="Project name" placeholder="Project name"></ds-input>`, 'Shown on invoices', 'end')}</div>
+        <div style="${caption} margin-bottom: 8px;">fields: the helper text stays, the tooltip comes after it</div>
+        <div style="display: grid; gap: 16px; max-width: 320px;">
+          <ds-field label="Project name" message="Shown on invoices.">${described((id) => html`<ds-input id=${id}></ds-input>`, 'You can rename it later', 'bottom')}</ds-field>
+          <ds-field label="Notes" message="Only your team sees these.">${described((id) => html`<ds-textarea id=${id}></ds-textarea>`, 'Markdown works here', 'bottom')}</ds-field>
+          <ds-field label="Plan" message="Billed monthly.">${described((id) => html`<ds-select id=${id}><option>Team</option><option>Business</option></ds-select>`, 'Business adds single sign-on', 'bottom')}</ds-field>
+        </div>
       </section>
     </div>`;
   },

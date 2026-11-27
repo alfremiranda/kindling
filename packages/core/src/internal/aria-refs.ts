@@ -40,7 +40,7 @@ type Native = HTMLElement & { ariaDescribedByElements?: ReadonlyArray<Element> |
  * Brings the native element's references in line with the host's: the control's own references (elements inside its shadow root,
  * resolved from the attributes its template writes) first, then the external ones. Called after every render.
  */
-const sync = (host: LitElement, selector: string, store: Map<Kind, ReadonlyArray<Element>>, mirrored: Set<string>): void => {
+const sync = (host: LitElement, selector: string, store: Map<Kind, ReadonlyArray<Element>>, mirrored: Set<string>, ownText: WeakMap<LitElement, HTMLElement>): void => {
   const root = host.renderRoot as ParentNode | null;
   const native = root?.querySelector<Native>(selector);
   if (!native) return;
@@ -49,7 +49,26 @@ const sync = (host: LitElement, selector: string, store: Map<Kind, ReadonlyArray
     if (supportsElementRefs()) {
       // The getter answers with the explicit elements if some were set, or with what the attribute resolves to inside the shadow
       // root. Either way the control's own are the ones that live in this shadow root; the external ones live outside it.
-      const own = (native[kind] ?? []).filter((el) => el.getRootNode() === host.renderRoot);
+      const own = (native[kind] ?? []).filter((el) => el.getRootNode() === host.renderRoot && el !== ownText.get(host));
+      // A description that is only a string (`aria-description`, which `ds-field` sets to its helper or error text) is ignored by the
+      // browser once the element list is set. So the string becomes an element too, a hidden one in this shadow root, listed with the
+      // control's own references so the tooltip is added to the description and never replaces it.
+      const text = kind === 'ariaDescribedByElements' && external.length ? (native.getAttribute('aria-description') ?? '').trim() : '';
+      let ownEl = ownText.get(host);
+      if (text) {
+        if (!ownEl) {
+          ownEl = document.createElement('span');
+          ownEl.hidden = true;
+          ownEl.setAttribute('data-aria-own', '');
+          (host.renderRoot as ParentNode).appendChild(ownEl);
+          ownText.set(host, ownEl);
+        }
+        if (ownEl.textContent !== text) ownEl.textContent = text;
+        own.push(ownEl);
+      } else if (ownEl && kind === 'ariaDescribedByElements') {
+        ownEl.remove();
+        ownText.delete(host);
+      }
       const next = [...own, ...external.filter((el) => !own.includes(el))];
       const current = native[kind] ?? [];
       if (next.length === current.length && next.every((el, i) => el === current[i])) continue;
@@ -75,6 +94,7 @@ const sync = (host: LitElement, selector: string, store: Map<Kind, ReadonlyArray
 export function AriaRefs<T extends Constructor<LitElement>>(Base: T, selector: string): T & Constructor<AriaRefsHost> {
   const stores = new WeakMap<object, Map<Kind, ReadonlyArray<Element>>>();
   const mirrors = new WeakMap<object, Set<string>>();
+  const ownTexts = new WeakMap<LitElement, HTMLElement>();
   const storeOf = (host: object): Map<Kind, ReadonlyArray<Element>> => {
     let s = stores.get(host);
     if (!s) stores.set(host, (s = new Map()));
@@ -86,7 +106,7 @@ export function AriaRefs<T extends Constructor<LitElement>>(Base: T, selector: s
       super.update(changed);
       let m = mirrors.get(this);
       if (!m) mirrors.set(this, (m = new Set()));
-      sync(this, selector, storeOf(this), m);
+      sync(this, selector, storeOf(this), m, ownTexts);
     }
   }
 
@@ -96,7 +116,10 @@ export function AriaRefs<T extends Constructor<LitElement>>(Base: T, selector: s
       enumerable: true,
       get(this: LitElement): ReadonlyArray<Element> | null {
         const list = storeOf(this).get(kind);
-        return list && list.length ? list : null;
+        if (list && list.length) return list;
+        // Nothing was set through the host: answer as the browser would, from the aria-describedby / aria-labelledby attribute.
+        const native = Object.getOwnPropertyDescriptor(Element.prototype, kind)?.get;
+        return native ? (native.call(this) as ReadonlyArray<Element> | null) : null;
       },
       set(this: LitElement, value: ReadonlyArray<Element> | null) {
         if (value && value.length) storeOf(this).set(kind, [...value]);
