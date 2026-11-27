@@ -5,11 +5,11 @@ import { renderCss, defaultSources } from './index.js';
 
 // process.cwd() is this package's root (packages/theme) under vitest.
 const repo = resolve(process.cwd(), '../..');
-const config = JSON.parse(readFileSync(resolve(repo, 'kindling.config.json'), 'utf8')) as { prefix: string; name: string };
+const config = JSON.parse(readFileSync(resolve(repo, 'kindling.config.json'), 'utf8')) as { prefix: string; name: string; scope?: string };
 const built = readFileSync(resolve(repo, 'packages/tokens/dist/tokens.css'), 'utf8');
 
 describe('renderCss of the default sources', () => {
-  const out = renderCss(defaultSources, { prefix: config.prefix, name: config.name });
+  const out = renderCss(defaultSources, { prefix: config.prefix, scope: config.scope, name: config.name });
 
   it('is byte-identical to packages/tokens/dist/tokens.css', () => {
     if (out !== built) {
@@ -28,6 +28,6 @@ describe('the default theme', () => {
     const theme = generateTheme();
     expect(theme.findings.failures).toEqual([]);
     expect(theme.notes).toEqual([]);
-    expect(themeCss(theme, { prefix: config.prefix, name: config.name })).toBe(built);
+    expect(themeCss(theme, { prefix: config.prefix, scope: config.scope, name: config.name })).toBe(built);
   });
 });
