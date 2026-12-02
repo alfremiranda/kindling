@@ -27,7 +27,7 @@ const meta: Meta<Args> = {
   title: 'Atoms/Tooltip',
   component: 'ds-tooltip',
   argTypes: {
-    placement: { control: 'inline-radio', options: ['top', 'bottom', 'start', 'end'], description: 'The preferred side. It flips to the opposite side when there is no room, then shifts along the edge. `start` and `end` follow the writing direction.' },
+    placement: { control: 'inline-radio', options: ['top', 'bottom', 'start', 'end'], description: 'The preferred side. It flips to the opposite side when there is no room, goes above or below when there is none on either side of its own axis, then shifts along the edge. `start` and `end` follow the writing direction.' },
     arrow: { control: 'boolean', description: 'Shows the arrow.' },
     open: { control: 'boolean', description: 'Shows the tooltip from code, whatever hover and focus do (Escape still dismisses it).' },
     purpose: { control: 'inline-radio', options: ['description', 'label'], description: '`description` describes the trigger; `label` names an icon-only trigger.' },
@@ -57,7 +57,7 @@ export const Playground: Story = {
   },
 };
 
-/** The four preferred sides. Hover or Tab to each button; the tooltip sits `tooltip/offset` (8 px) away, so a focus ring is never covered. */
+/** The four preferred sides. Hover or Tab to each button; the arrow's tip is `tooltip/offset` (8 px) from the button (the bubble 5 px further), so a focus ring is never covered. */
 export const Placement: Story = {
   render: (args) => {
     const sides = ['top', 'bottom', 'start', 'end'] as const;
@@ -94,7 +94,7 @@ export const IconButton: Story = {
   },
 };
 
-/** Triggers in the corners of a frame: the bubble flips to the side with room, then shifts along the edge, and never leaves the viewport. */
+/** Triggers in the corners of a frame: the bubble flips to the side with room (above or below when neither side fits), then shifts along the edge, and never leaves the viewport. */
 export const NearTheEdge: Story = {
   name: 'Near The Edge',
   parameters: { layout: 'fullscreen' },
@@ -148,10 +148,10 @@ export const Overview: Story = {
       </section>
       <section>
         <div style="${caption} margin-bottom: 8px;">fields: the helper text stays, the tooltip comes after it</div>
-        <div style="display: grid; gap: 16px; max-width: 320px;">
-          <ds-field label="Project name" message="Shown on invoices.">${described((id) => html`<ds-input id=${id}></ds-input>`, 'You can rename it later', 'end')}</ds-field>
-          <ds-field label="Notes" message="Only your team sees these.">${described((id) => html`<ds-textarea id=${id}></ds-textarea>`, 'Markdown works here', 'end')}</ds-field>
-          <ds-field label="Plan" message="Billed monthly.">${described((id) => html`<ds-select id=${id}><option>Team</option><option>Business</option></ds-select>`, 'Business adds single sign-on', 'end')}</ds-field>
+        <div style="display: grid; gap: 56px; max-width: 320px;">
+          <ds-field label="Project name" message="Shown on invoices.">${described((id) => html`<ds-input id=${id}></ds-input>`, 'You can rename it later', 'bottom')}</ds-field>
+          <ds-field label="Notes" message="Only your team sees these.">${described((id) => html`<ds-textarea id=${id}></ds-textarea>`, 'Markdown works here', 'bottom')}</ds-field>
+          <ds-field label="Plan" message="Billed monthly.">${described((id) => html`<ds-select id=${id}><option>Team</option><option>Business</option></ds-select>`, 'Business adds single sign-on', 'bottom')}</ds-field>
         </div>
       </section>
     </div>`;

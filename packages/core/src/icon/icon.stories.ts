@@ -70,7 +70,7 @@ export const Loader: Story = {
   args: { name: 'loader', label: 'Loading' },
   render: (args) =>
     html`<ds-icon name="loader" size=${args.size} label=${args.label}></ds-icon>
-      <p style="font: 13px system-ui; color: #6d7279; margin-top: 8px;">
+      <p style="font: 13px system-ui; color: var(--ds-color-foreground-muted, #6d7279); margin-top: 8px;">
         Continuous rotation via <code>duration/loop</code> + <code>easing/linear</code> (native CSS —
         not a @kindling-ds/motion preset). Rotation stops under <em>prefers-reduced-motion</em>; the static
         glyph remains.
@@ -83,7 +83,7 @@ export const Overview: Story = {
       ${(['sm', 'md', 'lg'] as const).map(
         (size) => html`
           <div>
-            <div style="color: #6d7279; margin-bottom: 8px;">${size}</div>
+            <div style="color: var(--ds-color-foreground-muted, #6d7279); margin-bottom: 8px;">${size}</div>
             <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
               ${ICON_NAMES.map((name) => html`<ds-icon name=${name} size=${size}></ds-icon>`)}
             </div>

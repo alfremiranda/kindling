@@ -1,11 +1,11 @@
 ---
 component: "link"
 specVersion: "0.2.0"
-run: "2026-11-26T18:30:00Z"
+run: "2026-12-02T22:30:00Z"
 trigger: "change"
 verdict: "pass-with-improvements"
 automated:
-  tests: "1430/1430"
+  tests: "1530/1530"
   axe: 0
   contrast: "pass"
   tokens: "pass"
@@ -247,6 +247,28 @@ artifacts:
   - "packages/core/src/link/artifacts/visual-playground-320.png"
   - "packages/core/src/link/artifacts/visual-playground-zoom200.png"
   - "packages/core/src/link/artifacts/visual-summary.json"
+  - "packages/core/src/link/artifacts/run5/docs-accessibility-dark.png"
+  - "packages/core/src/link/artifacts/run5/docs-accessibility-light.png"
+  - "packages/core/src/link/artifacts/run5/docs-wrapping-context-dark.png"
+  - "packages/core/src/link/artifacts/run5/docs-wrapping-context-light.png"
+  - "packages/core/src/link/artifacts/run5/docs-wrapping-dark.png"
+  - "packages/core/src/link/artifacts/run5/docs-wrapping-light.png"
+  - "packages/core/src/link/artifacts/run5/l13.txt"
+  - "packages/core/src/link/artifacts/run5/l17.txt"
+  - "packages/core/src/link/artifacts/run5/l18-run5.txt"
+  - "packages/core/src/link/artifacts/run5/layout-flex-item-min-width-0.png"
+  - "packages/core/src/link/artifacts/run5/layout-flex-item-no-min-width.png"
+  - "packages/core/src/link/artifacts/run5/layout-grid-1fr-item-min-width-0.png"
+  - "packages/core/src/link/artifacts/run5/layout-grid-1fr-item-no-min-width.png"
+  - "packages/core/src/link/artifacts/run5/link-battery.txt"
+  - "packages/core/src/link/artifacts/run5/snap-base-dark.json"
+  - "packages/core/src/link/artifacts/run5/snap-base-light.json"
+  - "packages/core/src/link/artifacts/run5/snap-head-dark.json"
+  - "packages/core/src/link/artifacts/run5/snap-head-light.json"
+  - "packages/core/src/link/artifacts/run5/story-runtime.txt"
+  - "packages/core/src/link/artifacts/run5/tests-summary.txt"
+  - "packages/core/src/link/artifacts/qa-scripts/l17-run5.mjs"
+  - "packages/core/src/link/artifacts/qa-scripts/l18-run5.mjs"
 findings:
   - id: "link-qa-1"
     type: "bug"
@@ -518,9 +540,61 @@ findings:
     observed: "The price of the link-qa-13 fix, named in link-log-5 and still unreviewed and undocumented: an unbroken string as the text of a link that is itself a flex item or a grid item overflows at 320 px. artifacts/run3/l9.txt B1: \"inline in a flex row\" at 320 px page overflow 561 px (scrollWidth 833 in a 224 px paragraph), \"inline in a grid cell 1fr\" overflow 532 px; at 1400 px both fit. Plain text does the same until the flex or grid item has min-width: 0, so this is the native behaviour, and the ordinary cases (inline in a paragraph, standalone, external, no href, 13 shapes) all pass at 320 px and at root font 200 %. link.mdx says nothing about it. A long URL as the text of a link in a flex row is the realistic case (a file name in a list item)."
     expected: "AC link-rsp-1: an unbroken string breaks rather than overflowing; no sideways scroll at 320 px. The ruling of 2026-11-10 does not cover this trade (break-word against anywhere)."
     fix: "Decision for the designer: keep break-word (short links keep their word in tables and rows) and document \"give the flex or grid item min-width: 0 when the text can be a long unbroken string\" in link.mdx, or accept the opposite trade. Add the flex-row and grid-cell case to the battery as a documented exception so it does not look like a regression later."
+  - id: "link-qa-19"
+    type: "improvement"
+    category: "content"
+    source: "judgement (the same rule as link-qa-16: a stated floor must not be above the measured one)"
+    where:
+      story: "Docs"
+      mode: "light"
+      device: "desktop"
+      file: "packages/core/src/link/link.mdx:69"
+    observed: "link.mdx (Accessibility) says the link colour is 'at least 5.43:1' on every surface and '7.59:1 or more hovered'; the spec flag contrast-number says the lowest is 5.43. Measured on 64 real renders (32 links x light and dark; artifacts/run5/l13.txt): the lowest at rest is 5.4284 (muted, light), the lowest hovered 7.5852 (muted, dark). The docs print the minimum rounded UP, so 'at least 5.43' is 0.002 above the real floor and '7.59 or more' is 0.005 above it. Harmless for SC 1.4.3 (4.5:1 is cleared by more than 0.9), but the sentence is false read literally."
+    expected: "A floor stated as 'at least' is not above the measured minimum."
+    fix: "Round down or say 'about': '5.4:1 or more at rest and 7.5:1 or more hovered', or '5.43:1 (rounded)'. Same wording in the spec flag."
 ---
 
 # Link: QA report
+
+## Run 5 · 2026-12-02T22:30:00Z · trigger change (QA of link-log-11, commit 08b9568 on main, nothing pushed; the docs section, the contrast number, and "nothing else changed" against 94db293) · verdict pass-with-improvements
+
+**Run line.** Commit 08b9568 (HEAD; untracked `.claude/launch.json` and `claude/` are not mine). QA built Storybook to a side directory (`storybook build -o <scratchpad>/sb-static`, 239 entries) and served it with `http-server` on port 6115; for the comparison it extracted 94db293 with `git archive` into the scratchpad, built it the same way (`sb-base`) and served it on 6116. `apps/storybook/storybook-static` was not touched. Both servers were stopped at the end. Chromium (Playwright) only. **VoiceOver was not started**; nothing spoke aloud. Figma was not read (no Figma tool in this session).
+
+**Verdict: pass-with-improvements.** No component behaviour changed and none broke: the AX tree, host attributes, inner anchor attributes and Tab path of all six Link stories are identical to 94db293 in light and dark. The new docs section renders and its claims hold on real output; the contrast claim holds when rounded (link-qa-19, an improvement, says how it is a hair off). link-qa-16 and link-qa-18 are resolved as documentation, as ruled.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `turbo typecheck build test --force --filter='!@kindling-ds/storybook'` (the Storybook workspace's test script builds into `storybook-static`, so it was left out; its typecheck ran: `bun run typecheck` 14/14): 20/20 tasks, core 18 files 1328/1328 (Link 22), react 16, theme 55, motion 15, docs-kit 24, `@kindling-ds/figma` 92/92 = 1530/1530. Schemas: spec, ACs, 11 mini-logs and this report valid (the date-format warnings are the validator not loading ajv-formats). Spec vs Figma: not compared live; link.spec.json `readAt` 2026-11-26, recording 2026-12-02, so no drift. |
+| 2 AX tree and behaviour | **pass**. `verify-link-browser.mjs` 29/29 (28 + the flex-item exception, `flexBefore 620, flexAfter 0`); `verify-story-runtime.mjs` 239 entries, 0 failures; axe 0 on 6 stories x 2 modes; AX, attributes and Tab path identical to 94db293 on 12 of 12 story/mode pairs (`artifacts/run5/l17.txt`, `snap-*.json`; the port in the AX url is the only text that differs and is normalised). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs link` 9/9 clear (re-taken in place). Overview dark mobile and the docs captures looked at: nothing clipped. |
+| 4 Screen reader | **not run (VoiceOver not started; no component code changed, the Link scenarios are in `qa-scripts/link.sr.json` for the designer's spot check)** |
+| 5 Live site | **not run (commit not pushed)** |
+
+### The docs page, as rendered (`run5/l18-run5.txt`, `docs-*.png`)
+
+The page `atoms-link--docs` has the sections usage, variants, **wrapping ("Long text and layout")**, external, accessibility, in that order, in light and dark; no console error, no horizontal overflow. The section reads as written: the heading, `min-width: 0` in a code chip, "flex or grid item" in bold; text is readable in both modes (looked at `docs-wrapping-dark.png`, `docs-accessibility-light.png`). It has no story under it: it is text only.
+
+### The flex and grid claim, on real output (`l18-run5.txt`, `layout-*.png`)
+
+Box 300 px, an unbroken 100-character URL: a `ds-link` that is the flex item overflows by 62 px; the same with `min-width: 0` on the link fits (item 300 px) in flex and in a grid `1fr` column, standalone and inline, and with `external`. Plain `<span>` and plain `<a>` flex items overflow by 107 px, so the docs' "as plain text and a native anchor do" holds. A link inside a flex-item div overflows until the div has `min-width: 0`: the battery's new case is this one (the div), the docs describe the link itself; both are true. A short link beside wide text in a table cell and in a flex row stays one line, 45 x 20 px: "short links keep their word whole" holds.
+
+### The contrast claim on real surfaces (`run5/l13.txt`)
+
+64 measurements: page, raised, subtle, muted, two cards, five alert tones and five toast tones, standalone and inline, light and dark, real mouse hover. Lowest at rest 5.4284 (muted, light), 6.315 in dark; lowest hovered 7.662 light, 7.5852 dark. Nothing under 4.5:1. Painted pixels equal the computed colours (light 17,90,169; dark 179,212,255); a visited link keeps one colour. So "5.43 or more" and "7.59 or more" hold only as rounded numbers (link-qa-19).
+
+### Findings
+
+link-qa-19 (improvement): the two numbers are the minimums rounded up. link-qa-16 (the 5.45 vs 5.43 number): resolved, docs and spec flag say 5.43 and nothing else mentions 5.45 except the spec flag that quotes the block. link-qa-18 (break-word and the flex or grid cost): resolved as documented, verified above.
+
+### For the designer and the builder
+
+Cowork's line on the bus reads "apply break-word + min-width: 0"; the build keeps break-word and documents `min-width: 0` for the page (mini-log decision accepted, and it matches the trade run 4 offered). If Cowork meant `min-width: 0` on the component host itself, that brings back the squeeze of link-qa-13; worth one sentence from the caller to confirm. Still open from before: link-qa-6, -9, -10, -11, -12. `screen-reader` stays a manual pass (the designer's spot check); the visual matrix was accepted by Cowork on 2026-12-02.
+
+### Not checked
+
+VoiceOver, NVDA, Firefox, Safari, the live site, a live Figma read, real Windows High Contrast, React 19 (no React change).
 
 ## Run 4 · 2026-11-26T18:30:00Z · trigger change (narrow re-verification of link-qa-14, -15 and -17, commit e6b11cf on main, nothing pushed) · verdict pass-with-improvements
 

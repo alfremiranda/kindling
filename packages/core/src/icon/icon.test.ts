@@ -176,6 +176,16 @@ describe('icon-cnt-1', () => {
     warn.mockRestore();
   });
 
+  it('a name that every object has (constructor, toString, __proto__) is not a glyph: nothing renders and it warns, it does not throw (icon-qa-5)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (const name of ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__']) {
+      const el = await mount({ name });
+      expect(el.shadowRoot!.querySelector('svg')).toBeNull();
+    }
+    expect(warn).toHaveBeenCalledTimes(5);
+    warn.mockRestore();
+  });
+
   it('every shipped name resolves to a real glyph body (no accidental gaps)', () => {
     for (const name of ICON_NAMES) {
       expect(GLYPHS[name].length).toBeGreaterThan(0);

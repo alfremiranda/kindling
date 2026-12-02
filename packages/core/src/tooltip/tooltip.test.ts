@@ -942,6 +942,58 @@ describe('tooltip-qa-17 (one observer per tree)', () => {
   });
 });
 
+describe('tooltip-qa-24 (the same side rule for both ways of placing it)', () => {
+  const place = async (top: number) => {
+    const { tip, trigger } = await mount();
+    trigger.getBoundingClientRect = () => ({ left: 300, top, right: 360, bottom: top + 36, width: 60, height: 36, x: 300, y: top, toJSON() {} }) as DOMRect;
+    tip.getBoundingClientRect = () => ({ left: 0, top: 0, right: 80, bottom: 28, width: 80, height: 28, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    tip.open = true;
+    await tip.updateComplete;
+    const placed = parseInt(tip.style.top, 10);
+    document.body.innerHTML = '';
+    return placed;
+  };
+  it('a trigger so near the top that the bubble would fit the viewport but not the 8 px margin goes below it, not above, tight against the edge', async () => {
+    // room above = 44 - 13 - 28 - 8 = -5: no room with the margin
+    expect(await place(44)).toBe(44 + 36 + 13);
+    // room above = 49 - 13 - 28 - 8 = 0: just enough
+    expect(await place(49)).toBe(49 - 13 - 28);
+  });
+});
+
+describe('tooltip-qa-25 (an id that moves to another element)', () => {
+  it('is followed: the old element is let go of, the new one is wired', async () => {
+    const { tip, trigger } = await mount({ id: 'tip' });
+    expect(trigger.getAttribute('aria-describedby')).toBe('tip');
+    const other = document.createElement('button');
+    other.textContent = 'Other';
+    trigger.after(other);
+    trigger.id = 'old';
+    other.id = 't';
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    // the id moved with no DOM insertion of the new holder being a childList change on its own: make one
+    const spacer = document.createElement('i');
+    trigger.parentElement!.appendChild(spacer);
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    expect(trigger.hasAttribute('aria-describedby')).toBe(false);
+    expect(other.getAttribute('aria-describedby')).toBe('tip');
+    expect(tip.id).toBe('tip');
+  });
+});
+
+describe('tooltip-qa-26 (a trigger with no box of its own)', () => {
+  it('display: contents is not out of view: the observer saying it does not intersect does not close the tooltip or block it', async () => {
+    const { tip, trigger } = await mount();
+    trigger.style.display = 'contents';
+    const seen = fakeObservers.filter((o) => o.targets.includes(trigger));
+    seen.forEach((o) => o.callback([{ isIntersecting: false, target: trigger }]));
+    focusIn(trigger);
+    expect(tip.shown).toBe(true);
+  });
+});
+
 describe('tooltip-qa-11 (Escape on a tooltip opened from code)', () => {
   it('clears open, so the attribute says what is on screen', async () => {
     const { tip } = await mount({ open: '' });

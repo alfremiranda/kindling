@@ -467,6 +467,32 @@ for (const anchored of [true, false]) {
   check('tooltip-qa-9: the documented icon-only button with purpose="label" logs no "icon with no label" warning', !warnings.some((w) => /icon with no label/.test(w)), warnings.slice(0, 2).join(' | '));
 }
 
+// ---- 7c. QA run 3: the band near the edge, an id that moves, a trigger with no box --------------------------------------------------------------------------------------
+for (const anchored of [true, false]) {
+  const bad = [];
+  for (const k of [30, 41, 44, 47, 50, 60, 80, 101, 108]) {
+    await fixture(`${BTN('t', `left:600px;top:${k}px`)}<ds-tooltip id="tip" for="t" open>Copy link</ds-tooltip>`, { anchored });
+    const g = await geo();
+    const tip = g.side === 'top' ? g.t.t - g.a.b : g.side === 'bottom' ? g.a.t - g.t.b : NaN;
+    if (!(tip >= 7 && tip <= 9) || g.b.t < -0.5) bad.push(`top ${k}: side ${g.side}, arrow tip ${tip}`);
+  }
+  check(`tooltip-qa-24 (${anchored ? 'anchor positioning' : 'script'}): from 30 to 108 px under the top edge the arrow tip stays 8 px from the trigger (the ring is never touched): it goes below instead of being pushed onto the trigger`, bad.length === 0, bad.join(' | '));
+}
+{
+  await fixture(`${BTN('t', 'left:300px;top:400px')}${BTN('u', 'left:600px;top:400px')}<ds-tooltip id="tip" for="t">Copy link</ds-tooltip>`);
+  await page.evaluate(() => { const t = document.getElementById('t'), u = document.getElementById('u'); t.id = 'old'; u.id = 't'; document.body.appendChild(document.createElement('i')); });
+  await page.waitForTimeout(150);
+  const swapped = await page.evaluate(() => ({ old: document.getElementById('old').getAttribute('aria-describedby'), now: document.getElementById('t').getAttribute('aria-describedby') }));
+  check('tooltip-qa-25: an id that moves to another element is followed: the old one is let go of, the new one is wired', swapped.old === null && swapped.now === 'tip', JSON.stringify(swapped));
+}
+{
+  await fixture(`<span id="t" style="display:contents"><button id="inner" style="position:absolute;left:600px;top:400px">Copy</button></span><ds-tooltip id="tip" for="t">Copy link</ds-tooltip>`);
+  await page.evaluate(() => document.getElementById('before').focus());
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(150);
+  check('tooltip-qa-26: a trigger with display: contents (no box of its own) still opens on keyboard focus', await shown(), '');
+}
+
 // ---- 8. the focus ring is never covered; the gap on every placement --------------------------------------------------------------------------------------------------
 {
   const bad = [];

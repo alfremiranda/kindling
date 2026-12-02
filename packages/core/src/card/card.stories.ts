@@ -95,7 +95,7 @@ export const Clickable: Story = {
       (variant) => html`<div style="flex: 1 1 280px; max-width: 360px;">
         <ds-card variant=${variant}>
           <img slot="media" src=${PICTURE} alt="" />
-          <h3 slot="title"><a href="#kindling-pro-${variant}" @click=${(e: Event) => e.preventDefault()}>Kindling Pro</a></h3>
+          <h3 slot="title"><a href="#kindling-${variant}" @click=${(e: Event) => e.preventDefault()}>${variant === 'outlined' ? 'Kindling Pro' : 'Kindling Team'}</a></h3>
           <p slot="description">Every component, the theme engine and Figma sync for your team.</p>
           <ds-button slot="footer" size="sm" variant="secondary" @click=${(e: Event) => e.preventDefault()}>Compare plans</ds-button>
         </ds-card>

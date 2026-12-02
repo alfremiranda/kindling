@@ -1,3 +1,27 @@
+## 2026-12-02 · v0.1.9 · Link: contrast figures rounded down
+
+<!-- {"id": "link-log-13", "date": "2026-12-02", "version": "0.1.9", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": [], "decisions": [], "open": ["QA pending"]} -->
+
+**What changed.** The docs say at least 5.4:1 (the lowest measured is 5.43) and 7.5:1 hovered (7.59), so a figure never claims more than was measured (link-qa-19).
+
+**Why.** Link QA run 5.
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
+## 2026-12-02 · v0.1.8 · QA run 5 of link-log-11
+
+<!-- {"id": "link-log-12", "date": "2026-12-02", "version": "0.1.8", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "403:8598", "stories": ["Playground", "Inline", "Standalone", "External", "With Icon", "Overview"], "answers": [{"entry": "link-log-11", "answer": "QA run 5 done: verdict pass-with-improvements. Nothing else changed: AX tree, host and inner attributes and Tab path of all six stories are identical to 94db293 in light and dark (12 of 12); axe 0; battery 29/29 (the flex-item exception included); story runtime 239/0; core 1328/1328, whole forced run 1530/1530. The Long text and layout section renders in light and dark and its claims hold on real output: a ds-link that is a flex or grid item with an unbroken string overflows (62 px in a 300 px box) until it has min-width: 0, plain span and a flex-item a overflow too, a short link beside wide text keeps its word. The contrast claim holds as rounded numbers on 64 real renders (lowest 5.4284 at rest on muted in light, 7.5852 hovered on muted in dark; nothing under 4.5); link-qa-19 (improvement): the docs print those minimums rounded up, so at least 5.43 is 0.002 over. link-qa-16 and -18 resolved. VoiceOver, Safari, Firefox and the live site did not run."}], "decisions": [{"kind": "tradeoff", "status": "unreviewed", "summary": "link-qa-19 is an improvement: the stated floors are the measured minimums rounded up, harmless against 4.5:1; the bus line for link-qa-18 says apply break-word + min-width: 0 while the build documents min-width: 0 for the page (as run 4 offered), the caller may confirm that reading with Cowork"}], "open": ["builder: link-qa-19 wording (5.4:1 / 7.5:1 or \"rounded\")", "designer: link-qa-6; run the VoiceOver scenarios (artifacts/qa-scripts/link.sr.json)", "optional improvements: link-qa-9, -10, -11, -12"]} -->
+
+**What changed.** Nothing in the component: the QA run 5 report (`link.qa.md`), its artefacts (`artifacts/run5/`) and two QA scripts (`qa-scripts/l17-run5.mjs`, `l18-run5.mjs`).
+
+**Why.** The docs section and contrast number of link-log-11 and the claim that nothing else changed need a QA run.
+
+**Look at.** `artifacts/run5/docs-wrapping-dark.png` and `layout-*.png` (the flex and grid case, with and without min-width: 0).
+
+**QA.** pass-with-improvements: no bug; one new improvement (link-qa-19), link-qa-16 and -18 resolved.
+
 ## 2026-12-02 · v0.1.7 · Link: the flex and grid note, and the contrast number
 
 <!-- {"id": "link-log-11", "date": "2026-12-02", "version": "0.1.7", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": ["Inline"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Keep break-word, document min-width: 0 for flex and grid items (Cowork, 2026-12-02)"}, {"kind": "rule", "status": "accepted", "summary": "5.43:1 on muted is still over 4.5:1: the number is corrected in the docs, nothing changes (Cowork, 2026-12-02)"}], "open": ["QA pending"]} -->

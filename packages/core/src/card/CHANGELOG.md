@@ -1,3 +1,27 @@
+## 2026-12-02 · v0.1.7 · Card: the two Clickable cards have different link names
+
+<!-- {"id": "card-log-12", "date": "2026-12-02", "version": "0.1.7", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": [], "decisions": [], "open": ["QA pending"]} -->
+
+**What changed.** The Elevated card in the Clickable story is called Kindling Team, so the two links are not announced alike (card-qa-26). Not done: card-qa-25 (a hidden link still starts the hover) and card-qa-20 (dark Elevated hover: a designer's judgement).
+
+**Why.** Card QA run 5.
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
+## 2026-12-02 · v0.1.6 · QA run 5 of card-log-10
+
+<!-- {"id": "card-log-11", "date": "2026-12-02", "version": "0.1.6", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "answers": [{"entry": "card-log-10", "answer": "QA run 5 done: verdict pass-with-improvements. card-qa-21, -22 and -23 (a and b) are fixed and checked in real Chromium: nested cards in all three combinations (only the card under the pointer reacts; a plain card inside a clickable one no longer shows the outer hover and a press there does nothing), an anchor without href does not react, a link added or removed under a resting pointer is picked up, an inner card removed, hidden or moved under a resting pointer lets the outer hover come back. The earlier probes H1 to H10 hold or improved. No leak: 100 cards add 100 observers and 5 listeners each, 2000 DOM moves add nothing, removal returns to baseline. A real hover:none device: a mouse event sets the class but the CSS is gated, a tap sets nothing; touch then mouse, pen, forced colours on the real Clickable story all as intended. Clickable shows both variants, hovered in light and dark. card-qa-20 (dark Elevated hover, step 6 of 255) is still open as asked, and card-qa-24 unchanged. New: card-qa-25 (a hidden a[href] in the title still counts), card-qa-26 (the two Clickable cards have the same link name). Battery 44/44, story runtime 239/0, axe 0 on 9 stories in both modes, 1530/1530 forced. VoiceOver, Safari, Firefox, the live site did not run."}], "decisions": [{"kind": "tradeoff", "status": "unreviewed", "summary": "card-qa-25 and -26 are improvements: a hidden link on purpose and a demo with two identically named links; card-qa-20 stays open as a designer judgement"}], "open": ["designer: card-qa-20 (dark Elevated hover), card-qa-14, -15, -16, -10; visual-matrix and screen-reader", "builder (optional): card-qa-24, -25, -26"]} -->
+
+**What changed.** Nothing in the component: the QA run 5 report (`card.qa.md`), its artefacts (`artifacts/run5*`) and four QA scripts (`qa-scripts/run5-*.mjs`).
+
+**Why.** The new hover logic (syncHover) and the Clickable story change of card-log-10 need a QA run.
+
+**Look at.** `artifacts/run5/clickable-dark-hover-second.png` against `clickable-dark-rest.png` (card-qa-20, for the designer) and `hover-nested-light.png`.
+
+**QA.** pass-with-improvements: no bug; card-qa-21, -22, -23 resolved; card-qa-20 and -24 open; two new improvements.
+
 ## 2026-12-02 · v0.1.5 · Card: the hover answers only to a real link, and only to the card under the pointer
 
 <!-- {"id": "card-log-10", "date": "2026-12-02", "version": "0.1.5", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Fix the cheap card-qa findings; leave card-qa-20 to a design glance (Cowork, 2026-12-02)"}], "open": ["QA pending"]} -->

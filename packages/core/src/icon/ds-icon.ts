@@ -93,7 +93,8 @@ export class DsIcon extends LitElement {
   label = '';
 
   protected override render(): TemplateResult | typeof nothing {
-    const body = GLYPHS[this.name as DsIconName];
+    // an own key only: a name like "constructor" or "toString" is on every object and is not a glyph (icon-qa-5)
+    const body = Object.hasOwn(GLYPHS, this.name) ? GLYPHS[this.name as DsIconName] : undefined;
 
     if (!body) {
       if (typeof console !== 'undefined') {

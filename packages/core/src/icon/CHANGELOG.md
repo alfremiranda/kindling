@@ -1,3 +1,27 @@
+## 2026-12-02 · v0.3.2 · Icon: the fixes of the 2026-12-02 QA run
+
+<!-- {"id": "icon-log-8", "date": "2026-12-02", "version": "0.3.2", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "63:560", "stories": [], "decisions": [], "open": ["QA pending"]} -->
+
+**What changed.** Story captions use the muted foreground token instead of a grey that failed contrast in dark (icon-qa-4); a name that every object has (constructor, toString, __proto__) renders nothing and warns instead of throwing (icon-qa-5); the docs say 26 glyphs (icon-qa-6); the glyphs.ts header says where sun, moon and download came from (icon-qa-8). Not done: names under the Overview glyphs (icon-qa-7, improvement).
+
+**Why.** Icon QA run 2 (fail by the written rule: axe on two stories in dark).
+
+**Look at.** The stories named in the entry.
+
+**QA.** Not run yet.
+
+## 2026-12-02 · v0.3.1 · QA run 2 of icon-log-6 (sun, moon, download)
+
+<!-- {"id": "icon-log-7", "date": "2026-12-02", "version": "0.3.1", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "63:560", "stories": ["Overview", "Loader"], "answers": [{"entry": "icon-log-6", "answer": "QA run 2 done: verdict fail on one rule, axe: the Icon Overview and Loader stories have a colour-contrast violation in dark (icon-qa-4, minor: story captions in a hard-coded #6d7279, 3.4:1; it is also at 94db293 and is not in the component or the new glyphs). The new glyphs pass: Overview renders 26 glyphs at 16, 20 and 24 px (78 icons, 26 distinct markups), strokes 1.33, 1.67 and 2.00 px in the token colour in light, dark and forced colours, decorative ones absent from the AX tree, named ones one image node each, axe 0 on the glyph fixtures in both modes; figma tests 92/92, 1530/1530 forced. An unknown name behaves exactly as before. Also found, pre-existing: names such as constructor or toString throw from render (icon-qa-5, minor); stale counts (icon-qa-6: 22 glyphs in the docs and 22 names in the AC); no names under the Overview glyphs (icon-qa-7); moon differs from the local Lucide 1.11.0 copy and the header names an uninstalled version (icon-qa-8). QA could not read Figma, so that the new shapes equal the Figma vectors rests on the builder. VoiceOver and the live site did not run."}], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "the verdict is fail by the rule that axe must be 0 on every story in both modes; the cause is two story captions, not the component, so the caller may read it as pass-with-improvements (icon-qa-4 is rated a minor bug, icon-qa-5 a minor bug)"}], "open": ["builder: icon-qa-4 (caption colour from a token), icon-qa-5 (Object.hasOwn), icon-qa-6 (26 in the docs and AC), icon-qa-7, icon-qa-8", "designer: compare the three new glyphs with Figma by eye, accept the visual matrix"]} -->
+
+**What changed.** Nothing in the component: the QA run 2 report (`icon.qa.md`), its artefacts (`artifacts/run1/`, the first visual matrix for Icon) and QA scripts (`artifacts/qa-scripts/`).
+
+**Why.** The three new glyphs of icon-log-6 need a QA run; Icon had never had a visual matrix.
+
+**Look at.** `artifacts/run1/new-glyphs-8x-light.png` (the three glyphs at 16, 20 and 24 px, also -dark and -forced) and `artifacts/visual-overview-dark-desktop.png`.
+
+**QA.** fail on axe (story captions, pre-existing): 2 minor bugs, 3 improvements.
+
 ## 2026-12-02 · v0.3.0 · The sun, moon and download glyphs
 
 <!-- {"id": "icon-log-6", "date": "2026-12-02", "version": "0.3.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "63:560", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Sun, Moon and Download join the set (Lucide sun, moon, download, verbatim geometry; Figma Icon variants 480:3, 480:5, 484:2351), added for the Studio (Cowork, 2026-12-02)"}], "open": ["QA pending"]} -->

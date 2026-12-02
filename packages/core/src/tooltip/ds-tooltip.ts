@@ -67,7 +67,7 @@ const deepActive = (): Element | null => {
  * another tooltip has just closed) or when the trigger gets keyboard focus, and closes on mouse-out (a 100 ms grace lets the pointer
  * reach it), on blur and on Escape (WCAG 1.4.13: dismissible, hoverable, persistent). It is `role="tooltip"`, never focusable, and
  * drawn in the top layer (`popover="manual"`), so no `overflow: hidden` ancestor clips it. It sits on the preferred side of the
- * trigger, flips to the opposite side when there is no room and shifts along the edge to stay in view; the arrow keeps pointing at the
+ * trigger, flips to the opposite side when there is no room, goes above or below it when there is none on either side of its own axis, and shifts along the edge to stay in view; the arrow keeps pointing at the
  * trigger. One tooltip is open at a time.
  *
  * The relationship to the trigger comes in three tiers: a native trigger in the same tree gets `aria-describedby` (or
@@ -92,7 +92,7 @@ const deepActive = (): Element | null => {
  * @cssprop --ds-tooltip-background - Bubble fill (`tooltip/background`).
  * @cssprop --ds-tooltip-foreground - Text colour (`tooltip/foreground`).
  * @cssprop --ds-tooltip-max-width - Widest the bubble gets (`tooltip/max-width`).
- * @cssprop --ds-tooltip-offset - Gap between the trigger and the bubble (`tooltip/offset`).
+ * @cssprop --ds-tooltip-offset - Gap between the trigger and the arrow's tip (`tooltip/offset`); the bubble is the arrow's height (5 px) further, or at this gap with no arrow.
  */
 export class DsTooltip extends LitElement {
   static tagName = 'ds-tooltip';
@@ -179,15 +179,35 @@ export class DsTooltip extends LitElement {
       position-try-fallbacks: flip-inline;
     }
 
-    /* No room on either side of its own axis (a 240 px label on a narrow screen with placement start or end): above the trigger, or below
-       it where there is no room above, rather than shifted onto the trigger. */
+    /* Where the rule in chooseSide() says another side than the one anchor positioning took (no room with the viewport margin on the
+       preferred side; none on either side of its own axis: above or below instead of onto the trigger): that exact side, no fallback. */
     :host([data-anchored][data-override='top']) {
-      position-area: block-start;
+      position-area: top;
       justify-self: anchor-center;
       align-self: normal;
-      margin: 0;
-      margin-block-end: var(--_gap);
-      position-try-fallbacks: flip-block;
+      margin: 0 0 var(--_gap) 0;
+      position-try-fallbacks: none;
+    }
+    :host([data-anchored][data-override='bottom']) {
+      position-area: bottom;
+      justify-self: anchor-center;
+      align-self: normal;
+      margin: var(--_gap) 0 0 0;
+      position-try-fallbacks: none;
+    }
+    :host([data-anchored][data-override='left']) {
+      position-area: left;
+      align-self: anchor-center;
+      justify-self: normal;
+      margin: 0 var(--_gap) 0 0;
+      position-try-fallbacks: none;
+    }
+    :host([data-anchored][data-override='right']) {
+      position-area: right;
+      align-self: anchor-center;
+      justify-self: normal;
+      margin: 0 0 0 var(--_gap);
+      position-try-fallbacks: none;
     }
 
     .bubble {
@@ -372,7 +392,7 @@ export class DsTooltip extends LitElement {
     // Frameworks render in any order and replace elements (a React key change makes a new button with the same id): keep looking for
     // as long as the tooltip has a `for`, let go of a trigger that left the tree and take up the one that took its id.
     this.unwatch = watchTree(root, () => {
-      if (this.trigger?.isConnected) return;
+      if (this.trigger?.isConnected && this.trigger.id === this.for) return;
       if (this.trigger) this.detach();
       const found = find();
       if (found) this.attach(found);
@@ -413,6 +433,8 @@ export class DsTooltip extends LitElement {
    * tooltip that hover opened does not (ruled 2026-12-02).
    */
   private onVisibility(visible: boolean): void {
+    // An element with no box of its own (display: contents) is never intersecting, and is not out of view either (tooltip-qa-26).
+    if (!visible && this.trigger && getComputedStyle(this.trigger).display === 'contents') return;
     if (visible === !this.viewExited) return;
     this.viewExited = !visible;
     if (!visible) this.hoverShown = false;
@@ -697,36 +719,73 @@ export class DsTooltip extends LitElement {
   private place(): void {
     const t = this.trigger;
     if (!t || !this.hasUpdated) return;
-    if (this.hasAttribute('data-anchored')) this.placeAnchored();
+    if (this.hasAttribute('data-anchored')) this.placeAnchored(t);
     else this.placeByScript(t);
     this.aimArrow(t);
   }
 
-  /** Anchor positioning has put the bubble on the preferred side, or flipped it; if it still sticks out, go across, then shift. */
-  private placeAnchored(): void {
-    this.style.removeProperty('translate');
-    this.removeAttribute('data-override');
-    const side = this.preferredSide();
-    if (side === 'left' || side === 'right') {
-      const b = this.getBoundingClientRect();
-      const vw = document.documentElement.clientWidth;
-      if (b.left < MARGIN || b.right > vw - MARGIN) this.setAttribute('data-override', 'top');
-    }
-    this.keepInView();
+  /** The gap from the trigger to the bubble: tooltip/offset to the arrow tip, plus the arrow (8 + 5; 8 with no arrow). */
+  private get gap(): number {
+    return (parseFloat(getComputedStyle(this).getPropertyValue('--ds-tooltip-offset')) || 8) + (this.arrow ? ARROW_HEIGHT : 0);
   }
 
-  /** Anchor positioning has put the bubble on a side (flipping if it had to); slide it along the edge so none of it leaves the viewport. */
-  private keepInView(): void {
+  /**
+   * The side the bubble goes on, by the same rule for both ways of placing it: the preferred side if it has room (the gap, the bubble and
+   * the viewport margin), else the opposite, else the other axis (above, then below, for a bubble that fits on neither side of its own
+   * axis), else the roomiest. The browser's own flip test ignores the margin, so anchor positioning is told the answer (tooltip-qa-24).
+   */
+  private chooseSide(r: DOMRect, width: number, height: number): Side {
+    const gap = this.gap;
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    const room: Record<Side, number> = {
+      top: r.top - gap - height - MARGIN,
+      bottom: vh - r.bottom - gap - height - MARGIN,
+      left: r.left - gap - width - MARGIN,
+      right: vw - r.right - gap - width - MARGIN,
+    };
+    const preferred = this.preferredSide();
+    const across: Side[] = preferred === 'left' || preferred === 'right' ? ['top', 'bottom'] : ['left', 'right'];
+    const order: Side[] = [preferred, OPPOSITE[preferred], ...across];
+    return order.find((s) => room[s] >= 0) ?? order.reduce((a, b) => (room[b] > room[a] ? b : a));
+  }
+
+  /** Which side of the trigger the bubble is on now. */
+  private sideOf(r: DOMRect, b: DOMRect): Side {
+    if (b.bottom <= r.top + 1) return 'top';
+    if (b.top >= r.bottom - 1) return 'bottom';
+    if (b.right <= r.left + 1) return 'left';
+    return 'right';
+  }
+
+  /**
+   * Anchor positioning puts the bubble on the preferred side and flips it only when it would leave the viewport. Where the rule above
+   * says another side, say so (data-override, a rule that places it on exactly that side); then slide it along the edge.
+   */
+  private placeAnchored(t: HTMLElement): void {
+    this.style.removeProperty('translate');
+    this.removeAttribute('data-override');
+    const r = t.getBoundingClientRect();
+    const b = this.getBoundingClientRect();
+    const side = this.chooseSide(r, b.width, b.height);
+    if (side !== this.sideOf(r, b)) this.setAttribute('data-override', side);
+    this.keepInView(r);
+  }
+
+  /** Slide the bubble along the edge (never towards or away from the trigger) so none of it leaves the viewport. */
+  private keepInView(r: DOMRect): void {
     const b = this.getBoundingClientRect();
     const vw = document.documentElement.clientWidth;
     const vh = document.documentElement.clientHeight;
-    const dx = b.left < MARGIN ? MARGIN - b.left : b.right > vw - MARGIN ? vw - MARGIN - b.right : 0;
-    const dy = b.top < MARGIN ? MARGIN - b.top : b.bottom > vh - MARGIN ? vh - MARGIN - b.bottom : 0;
+    const side = this.sideOf(r, b);
+    const alongX = side === 'top' || side === 'bottom';
+    const dx = !alongX ? 0 : b.left < MARGIN ? MARGIN - b.left : b.right > vw - MARGIN ? vw - MARGIN - b.right : 0;
+    const dy = alongX ? 0 : b.top < MARGIN ? MARGIN - b.top : b.bottom > vh - MARGIN ? vh - MARGIN - b.bottom : 0;
     if (dx || dy) this.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
   }
 
   private placeByScript(t: HTMLElement): void {
-    const gap = (parseFloat(getComputedStyle(this).getPropertyValue('--ds-tooltip-offset')) || 8) + (this.arrow ? ARROW_HEIGHT : 0);
+    const gap = this.gap;
     // Measure at the corner, where the bubble has the whole viewport to size itself in.
     this.style.left = '0px';
     this.style.top = '0px';
@@ -734,18 +793,7 @@ export class DsTooltip extends LitElement {
     const b = this.getBoundingClientRect();
     const vw = document.documentElement.clientWidth;
     const vh = document.documentElement.clientHeight;
-    const room: Record<Side, number> = {
-      top: r.top - gap - b.height - MARGIN,
-      bottom: vh - r.bottom - gap - b.height - MARGIN,
-      left: r.left - gap - b.width - MARGIN,
-      right: vw - r.right - gap - b.width - MARGIN,
-    };
-    const preferred = this.preferredSide();
-    // The preferred side, then the opposite, then the other axis: a bubble that fits on no side of its own axis goes above or below
-    // the trigger, where it is only shifted along the edge, instead of being pushed onto the trigger. If nothing fits, the roomiest.
-    const across: Side[] = preferred === 'left' || preferred === 'right' ? ['top', 'bottom'] : ['left', 'right'];
-    const order: Side[] = [preferred, OPPOSITE[preferred], ...across];
-    const side = order.find((s) => room[s] >= 0) ?? order.reduce((a, b) => (room[b] > room[a] ? b : a));
+    const side = this.chooseSide(r, b.width, b.height);
     let x: number;
     let y: number;
     if (side === 'top' || side === 'bottom') {
@@ -767,11 +815,7 @@ export class DsTooltip extends LitElement {
     if (!arrow) return;
     const r = t.getBoundingClientRect();
     const b = this.getBoundingClientRect();
-    let side: Side;
-    if (b.bottom <= r.top + 1) side = 'top';
-    else if (b.top >= r.bottom - 1) side = 'bottom';
-    else if (b.right <= r.left + 1) side = 'left';
-    else side = 'right';
+    const side = this.sideOf(r, b);
     const vertical = side === 'top' || side === 'bottom';
     const centre = vertical ? r.left + r.width / 2 - b.left : r.top + r.height / 2 - b.top;
     const extent = vertical ? b.width : b.height;

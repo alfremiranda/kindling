@@ -1,11 +1,11 @@
 ---
 component: card
 specVersion: 0.2.0
-run: 2026-11-26T20:30:00Z
-trigger: change
-verdict: pass-with-improvements
+run: "2026-12-02T22:30:00Z"
+trigger: "change"
+verdict: "pass-with-improvements"
 automated:
-  tests: 1232/1232
+  tests: "1530/1530"
   axe: 0
   contrast: pass
   tokens: pass
@@ -149,6 +149,38 @@ artifacts:
   - packages/core/src/card/artifacts/run4/story-clickable-dark-normal-hover.png
   - packages/core/src/card/artifacts/run4/story-clickable-light-forced-hover.png
   - packages/core/src/card/artifacts/run4/story-clickable-light-normal-hover.png
+  - packages/core/src/card/artifacts/run5/clickable-dark-hover-first.png
+  - packages/core/src/card/artifacts/run5/clickable-dark-hover-second.png
+  - packages/core/src/card/artifacts/run5/clickable-dark-rest.png
+  - packages/core/src/card/artifacts/run5/clickable-light-hover-first.png
+  - packages/core/src/card/artifacts/run5/clickable-light-hover-second.png
+  - packages/core/src/card/artifacts/run5/clickable-light-rest.png
+  - packages/core/src/card/artifacts/run5/forced-dark-elevated-hover.png
+  - packages/core/src/card/artifacts/run5/forced-dark-outlined-hover.png
+  - packages/core/src/card/artifacts/run5/forced-dark-rest.png
+  - packages/core/src/card/artifacts/run5/forced-light-elevated-hover.png
+  - packages/core/src/card/artifacts/run5/forced-light-outlined-hover.png
+  - packages/core/src/card/artifacts/run5/forced-light-rest.png
+  - packages/core/src/card/artifacts/run5/hover-and-focus-light.png
+  - packages/core/src/card/artifacts/run5/hover-clickable-dark-outlined-hover.png
+  - packages/core/src/card/artifacts/run5/hover-clickable-dark-outlined-rest.png
+  - packages/core/src/card/artifacts/run5/hover-clickable-light-outlined-hover.png
+  - packages/core/src/card/artifacts/run5/hover-clickable-light-outlined-rest.png
+  - packages/core/src/card/artifacts/run5/hover-elevated-dark-hover.png
+  - packages/core/src/card/artifacts/run5/hover-elevated-dark-rest.png
+  - packages/core/src/card/artifacts/run5/hover-elevated-light-hover.png
+  - packages/core/src/card/artifacts/run5/hover-elevated-light-rest.png
+  - packages/core/src/card/artifacts/run5/hover-nested-light.png
+  - packages/core/src/card/artifacts/run5-probe.txt
+  - packages/core/src/card/artifacts/run5-probe2.txt
+  - packages/core/src/card/artifacts/run5-ax-diff.txt
+  - packages/core/src/card/artifacts/run5-card-battery.txt
+  - packages/core/src/card/artifacts/run5-story-runtime.txt
+  - packages/core/src/card/artifacts/run5-tests-summary.txt
+  - packages/core/src/card/artifacts/qa-scripts/run5-probe.mjs
+  - packages/core/src/card/artifacts/qa-scripts/run5-probe2.mjs
+  - packages/core/src/card/artifacts/qa-scripts/run5-ax-diff.mjs
+  - packages/core/src/card/artifacts/qa-scripts/run5-leak-control.mjs
 findings:
   - id: card-qa-1
     type: bug
@@ -472,9 +504,80 @@ findings:
     observed: "The new forced-colours hover rule sits in `@media (forced-colors: active)` only; the normal rule is inside `@media (hover: hover)`. On a device that cannot hover (emulated mobile, hover: none) in forced colours, a pen or mouse `pointerenter` still sets `link-hover` and the border turns Highlight (run4-probe.txt D0: hover:hover false, hover:none true, forced-colors true; D1: `root link-hover`, border rgba(5, 0, 73, 0.8)). Touch is excluded by the handler, and pen contact on such a device ends with a pointerleave, so the effect is brief and hardly reachable; it is only the two rules disagreeing."
     expected: "Judgement: the same condition for the hover in both colour modes (card-int-4: hover only where a pointer can hover)."
     fix: "Wrap the forced-colours hover rule in `@media (hover: hover)` too (nested inside the forced-colors block), and add a unit assertion next to the one for Highlight."
+  - id: "card-qa-25"
+    type: "improvement"
+    category: "ux"
+    source: "judgement; AC card-int-4 (\"only a clickable card reacts\")"
+    where:
+      story: "Clickable"
+      mode: "light"
+      device: "desktop"
+      file: "packages/core/src/card/ds-card.ts:309"
+    observed: "syncHover counts any `a[href]` in the title, hidden or not. A title with `<a href hidden>` plus plain text hovers the whole card (run5-probe2.txt N3 'a hidden link in the title': link-hover), though no link can be activated. Same family as card-qa-23(c) (a link that is not stretched also hovers the card). Reachable only by hiding the link on purpose."
+    expected: "card-int-4: the hover marks a card a press will follow."
+    fix: "Ignore a link that is `hidden` or whose box is empty, or leave it and add one line to the docs recipe next to card-qa-23(c). No action needed if neither case is supported."
+  - id: "card-qa-26"
+    type: "improvement"
+    category: "content"
+    source: "SC 2.4.4 Link Purpose (In Context) (judgement; demo content)"
+    where:
+      story: "Clickable"
+      mode: "light"
+      device: "desktop"
+      file: "packages/core/src/card/card.stories.ts:97"
+    observed: "The Clickable story now holds two cards with the same title link text 'Kindling Pro' pointing to different places (#kindling-pro-outlined, #kindling-pro-elevated); the AX tree has two links named 'Kindling Pro' and two articles with the same name (run5-ax-diff.txt, ax-tree of the story). Only the visual look differs between the two. axe is 0."
+    expected: "Two links to different destinations have different names in a demo that others will copy (SC 2.4.4 is met in context only when the context differs)."
+    fix: "Name the variant in the title, for example 'Kindling Pro, outlined' and 'Kindling Pro, elevated', or use two different plan names."
 ---
 
 # Card: QA report
+
+## Run 5 · 2026-12-02T22:30:00Z · trigger change (QA of card-log-10, commit 08b9568 on main, nothing pushed; the hover now computed by syncHover) · verdict pass-with-improvements
+
+**Run line.** Commit 08b9568. Same side builds as the Link run 5: HEAD on port 6115, a build of 94db293 on 6116 for comparison, both stopped at the end; `apps/storybook/storybook-static` not touched. Chromium (Playwright) only, real pointer input (mouse, a CDP pen, touch). **VoiceOver was not started.** Figma was not read.
+
+**Verdict: pass-with-improvements.** card-qa-21, -22 and -23 (a and b) are fixed and checked in a real browser; every case of the earlier probes (H1 to H10) still holds or improved; no leak of listeners or observers; no regression in the AX tree. card-qa-20 is **still open, on purpose** (a designer judgement). Two new improvements (card-qa-25, -26), small.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. As Link run 5: 20/20 tasks, core 1328/1328 (Card 32, +3 for this change), react 16, theme 55, motion 15, docs-kit 24, figma 92 = 1530/1530; `bun run typecheck` 14/14. Schemas valid (spec, ACs, 10 mini-logs, this report). Figma not read live; the recording is 2026-12-02. |
+| 2 AX tree and behaviour | **pass**. `verify-card-browser.mjs` 44/44; `verify-story-runtime.mjs` 239 entries, 0 failures; axe 0 on 9 stories x 2 modes (`run5-ax-diff.txt`); the AX tree, host attributes and Tab path are identical to 94db293 for 8 of 9 stories; the 9th, Clickable, differs only because it now has two cards (two links 'Kindling Pro', two Tab stops each for link and button). Keyboard path unchanged (the change is pointer only). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs card` 9/9 clear (re-taken in place); Playground at 320 px looked at (no clipping); the Clickable story hovered and captured in light and dark (below). |
+| 4 Screen reader | **not run (VoiceOver not started; pointer-only change; no card.sr.json)** |
+| 5 Live site | **not run (commit not pushed)** |
+
+### The earlier probes H1 to H10 (`run5-probe.txt`, the same script as run 3, `run5/*.png`)
+
+H1 Clickable hover light and dark: outlined border rgb(226,229,232) to rgb(87,91,97) (6.54:1 on the card) and rgb(66,69,74) to rgb(201,204,209) (8.13:1), on title, media, description and footer button. H2 120 ms, 0 ms under reduced motion. H4 pen hovers, touch does not (events `pointerenter:touch`, state unchanged). H5 nested, below. H6 cards in a list item, a sweep from one to the next: one at a time. H7 forced colours: both variants step from CanvasText to Highlight, 1 px. **H8 now: a link removed under a resting pointer clears the hover, a link added is picked up without moving the pointer, `<a>` without href does not react, a title with a button and no link does not, a card moved in the DOM while hovered ends clean.** H9 focus ring and hover together. H10 no layout shift. (H3 of the run 3 script did not take its media emulation: `(hover: hover)` stayed true. It is redone properly in N5 below.)
+
+### The new hover logic, attacked (`run5-probe2.txt`)
+
+- **Nested cards, all three combinations (N1).** Clickable in clickable: only the card under the pointer reacts (outer title strip: outer; inner body: inner only; outer padding: outer; left to the page: none; jumped from outside straight onto the inner: inner only); the press goes to the inner link. Clickable in plain: only the inner. **Plain in clickable: the outer does not react over the inner card, and a press there does nothing** (the inner card sits above the stretched link), which is what run 3 asked for. An inner card in the footer slot behaves the same; three deep (clickable, plain, clickable) reacts only at the card under the pointer.
+- **Stale state (N2).** An inner card removed, hidden (`display: none`) or moved away under a resting pointer: the outer card shows its hover at once (no move needed; Chromium sends the pointer event), and after a 1 px move.
+- **href (N3).** `a[href]` reacts; href removed under the resting pointer: off; set again: on; changed value: on; anchor replaced by a span: off; `<a>` without href: no; href added: on; removed again: off; `<a href="">` counts (a link to the page); a link only in the description: no; a slot="title" element that is itself the `<a>`: no (as before). A hidden link counts: card-qa-25.
+- **Leaks (N4).** Counting wrappers on `MutationObserver` and on `ds-card` listeners: 100 cards add exactly 100 observers and 5 listeners each; 2000 remove-and-append moves add nothing (no duplicates, no growth); removing the 100 cards returns the counts to the baseline (`run5-leak-control.mjs`: 0, 1, 100 cards leave +0, +1, +100 live and 0 after). A hovered card removed, its link changed while detached, then re-attached under the same pointer: state reset on removal (pointerIn, overInner, linkHover all false), hover back after re-attach, no error.
+- **A real hover:none device (N5, mobile emulation).** `(hover: hover)` false. A mouse event sets the class but the CSS is gated by `(hover: hover)`: border and shadow unchanged, outlined and elevated. A tap sets nothing. Fine, and the same shape as card-qa-24.
+- **Pointer sequences (N6).** Touch tap, then mouse over, then a touch while the mouse rests, then leave: off, on, off, off.
+- **Forced colours on the real Clickable story (N7).** Light and dark, outlined and elevated: CanvasText to Highlight.
+- **The Clickable story (N8).** Two cards side by side, Outlined and Elevated, each linking to its own anchor; hovering each in light and dark gives the expected state. Looked at `run5/clickable-light-hover-first.png` (outlined: a strong border, clear), `clickable-dark-hover-second.png`.
+
+### card-qa-20 is still open
+
+The dark Elevated hover is still faint: largest channel step between rest and hover 6 of 255 (light 16 of 255), a shadow of 0.32 against 0.24 black on #1e1f22 (`run5-probe2.txt` N8, `run5/clickable-dark-hover-second.png`: the halo is slightly wider and darker at the bottom, nothing else). Outlined is clear (step 139 and 135). Not changed, as asked; the designer's glance is the decision.
+
+### Findings
+
+card-qa-21 (nested clickable cards): **resolved**. card-qa-22 (no story shows Elevated): **resolved** (Clickable shows both). card-qa-23 (a): **resolved**; (b): **resolved**; (c) (a link that is not stretched also hovers the card) unchanged and documented as inherent. card-qa-20: **open** (designer). card-qa-24 (forced-colours hover outside `@media (hover: hover)`): **open**, unchanged. New: card-qa-25 (a hidden link counts), card-qa-26 (two links with the same name in the story).
+
+### Left for the designer
+
+card-qa-20 (look at `run5/clickable-dark-hover-second.png`), card-qa-14, -15, -16, -10 as before; `visual-matrix` and `screen-reader`.
+
+### Not checked
+
+VoiceOver, NVDA, Firefox, Safari, real Windows High Contrast (Chromium emulation only), the live site, a live Figma read, React 19 (no React change).
 
 ## Run 4 · 2026-11-26 · trigger change (narrow re-verification of card-qa-17, -18, -19 in commit e6b11cf on main; nothing pushed) · verdict pass-with-improvements
 

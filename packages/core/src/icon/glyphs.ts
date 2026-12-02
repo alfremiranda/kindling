@@ -4,7 +4,9 @@
  * Each entry is the *inner* markup of a Lucide 24×24 SVG (the <path>/<circle>/<rect>/<line>
  * children only — the wrapping <svg> element, its viewBox and stroke attributes are owned by
  * ds-icon.ts so every glyph renders through one consistent host). Verbatim from `lucide-static`
- * v1.43.0 — never hand-edited (icon.spec.json content.note, flags[].icon-set-subset).
+ * v1.43.0 — never hand-edited (icon.spec.json content.note, flags[].icon-set-subset). The exception is sun, moon and download (2026-12-02):
+ * their geometry was taken from the Figma vectors (480:3, 480:5, 484:2351), which are Lucide's shapes; moon is the classic crescent
+ * (`M12 3a6 6 0 0 0 9 9 …`), which newer Lucide releases redraw (icon-qa-8).
  *
  * 26 of ~1500 Lucide glyphs are shipped. To add one: copy the new icon's path data here under
  * its Lucide id, add the id to icon.spec.json props[].values, and add a matching Figma variant
