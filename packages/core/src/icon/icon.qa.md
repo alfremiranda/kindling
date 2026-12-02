@@ -1,12 +1,12 @@
 ---
 component: icon
 specVersion: 0.1.0
-run: "2026-12-02T22:30:00Z"
+run: "2026-12-02T23:25:00Z"
 trigger: change
-verdict: fail
+verdict: pass-with-improvements
 automated:
-  tests: "1530/1530"
-  axe: 2
+  tests: "1534/1534"
+  axe: 0
   contrast: pass
   tokens: pass
   modes: pass
@@ -17,6 +17,21 @@ manual: [visual-matrix]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C1, C2, C3, C4, C7, C9, C10, C14, C15, C17, C18, C19, C20, C21, C22, C23, C30, C31, C32, C33]
 artifacts:
+  - packages/core/src/icon/artifacts/run3/i1-run1.txt
+  - packages/core/src/icon/artifacts/run3/r3-fixes.txt
+  - packages/core/src/icon/artifacts/run3/r3-ax.txt
+  - packages/core/src/icon/artifacts/run3/r3-docs.txt
+  - packages/core/src/icon/artifacts/run3/r3-null-name.txt
+  - packages/core/src/icon/artifacts/run3/story-runtime.txt
+  - packages/core/src/icon/artifacts/run3/new-glyphs-8x-light.png
+  - packages/core/src/icon/artifacts/run3/new-glyphs-8x-dark.png
+  - packages/core/src/icon/artifacts/run3/new-glyphs-8x-forced.png
+  - packages/core/src/icon/artifacts/qa-scripts/lib3.mjs
+  - packages/core/src/icon/artifacts/qa-scripts/r3-fixes.mjs
+  - packages/core/src/icon/artifacts/qa-scripts/r3-unchanged.mjs
+  - packages/core/src/icon/artifacts/qa-scripts/r3-ax.mjs
+  - packages/core/src/icon/artifacts/qa-scripts/r3-docs.mjs
+  - packages/core/src/icon/artifacts/qa-scripts/r3-null.mjs
   - packages/core/src/icon/artifacts/run1/ax-diff.txt
   - packages/core/src/icon/artifacts/run1/i1-run1.txt
   - packages/core/src/icon/artifacts/run1/i2-axe-dark.txt
@@ -63,48 +78,16 @@ findings:
     expected: "The Figma changelog headline matches CHANGELOG.md's latest entry (11 §5, C35)."
     fix: "Run document-component (or the equivalent push-to-figma step) once it exists, to push the 2026-09-09 v0.1.0 headline back to node 64:256."
     drift: { kind: screen, figma: "64:256 · 12 · Changelog", code: "packages/core/src/icon/CHANGELOG.md", proposed: "Push the v0.1.0 headline to Figma once document-component is wired up.", breaking: false }
-  - id: "icon-qa-4"
-    type: "bug"
-    severity: "minor"
-    category: "a11y"
-    source: "SC 1.4.3 Contrast (Minimum); AGENTS R2 and R18 (a hardcoded colour in a story)"
-    where:
-      story: "Overview"
-      mode: "dark"
-      device: "desktop"
-      file: "packages/core/src/icon/icon.stories.ts:73"
-    observed: "axe reports color-contrast on the Icon Overview and Loader stories in dark: 'Element has insufficient color contrast of 3.4 (foreground color: #6d7279, background color: #1e1f22, font size: 9.8pt)'. The size captions (icon.stories.ts:86 `color: #6d7279`) and the loader note (line 73) hard-code a grey that is fine on the light page (about 4.8:1) and not on the dark one. Present at 94db293 too (run1/i2-axe-dark.txt) and no other component's story does it; the component itself and the new glyphs are clean (axe 0 on the glyph fixtures in both modes)."
-    expected: "AC icon-a11y-4 (axe 0 in both modes); SC 1.4.3 4.5:1 for the text in a story; R2 and R18: colours from tokens, right in both modes."
-    repro: "Open atoms-icon--overview with globals theme:dark and run axe, or `node packages/core/src/icon/artifacts/qa-scripts/i2-axe-dark.mjs`."
-    fix: "Use a foreground/muted semantic token for the captions and the note instead of #6d7279 (and the same page background it sits on in both modes)."
-    ac: ["icon-a11y-4"]
-  - id: "icon-qa-5"
-    type: "bug"
-    severity: "minor"
-    category: "rule"
-    source: "AC icon-cnt-1; icon.spec.json behavior (\"unknown name renders nothing and logs a dev-only warning; never a broken box\")"
-    where:
-      story: "Playground"
-      mode: "light"
-      device: "desktop"
-      file: "packages/core/src/icon/ds-icon.ts:107"
-    observed: "A name that is an Object.prototype key is not 'unknown' to the lookup: `GLYPHS['constructor']` is a function, so `if (!body)` passes and `unsafeSVG(body)` throws 'unsafeSVG() called with a non-string value' from render. Real output, identical at 94db293 and HEAD: name 'constructor', 'toString', '__proto__', 'hasOwnProperty' and 'valueOf' each throw (i3-unknown.txt), with no warning logged and no empty box; every ordinary unknown name ('sunny', 'Sun', ' sun', '', 'dowload', 'sun-moon', 'arrow-down') behaves as specified: nothing rendered, one console warning, a 20 x 20 empty host, nothing in the AX tree, identical before and after this change. Also: removing the name attribute sets name to null and warns 'unknown icon name \"null\"' instead of using the default `plus` (same on both builds). Only reachable by feeding data as the name."
-    expected: "icon-cnt-1: an unknown name renders nothing and warns, never throws."
-    repro: "document.body.innerHTML = '<ds-icon name=\"constructor\"></ds-icon>' in any Storybook story: the render throws."
-    fix: "Look up with `Object.hasOwn(GLYPHS, this.name)` (or a null-prototype table) so inherited keys are unknown."
-    ac: ["icon-cnt-1"]
   - id: "icon-qa-6"
     type: "improvement"
     category: "content"
-    source: "AC icon-bld-1; icon.mdx"
+    source: "AC icon-bld-1"
     where:
-      story: "Docs"
-      mode: "light"
-      device: "desktop"
-      file: "packages/core/src/icon/icon.mdx:15"
-    observed: "Counts left behind: icon.mdx hero meta says '22 glyphs' (26 ship; it said 22 when 23 shipped); the icon-bld-1 criterion's `parameters.name` list has 22 names, without user, sun, moon and download, while its `given` text now says 'the 26 shipped Lucide ids'. The test of icon-bld-1 walks GLYPHS, so nothing fails."
-    expected: "The docs and the criterion say what ships (26)."
-    fix: "Change the hero meta to 26 glyphs (better: derive it from ICON_NAMES.length) and add the four names to the icon-bld-1 parameters."
+      file: "packages/core/src/icon/icon.ac.md:9"
+    observed: "Half fixed. The docs now say what ships: the rendered Docs page hero meta reads '26 glyphs' (icon.mdx:15; run3/r3-docs.txt). The icon-bld-1 criterion is still stale: its `parameters.name` list in icon.ac.md has 22 names, and the four missing are user, sun, moon and download (checked by diffing it against the keys of glyphs.ts, 26), while its `given` text says 'the 26 shipped Lucide ids' (lines 9 and 23). The commit did not touch icon.ac.md. The test of icon-bld-1 walks GLYPHS, so nothing fails."
+    expected: "The criterion says what ships (26), as its own given text and the docs do."
+    fix: "Add user, sun, moon and download to icon-bld-1 parameters.name in icon.ac.md (and regenerate or hand-sync it the way the other criteria are)."
+    ac: ["icon-bld-1"]
   - id: "icon-qa-7"
     type: "improvement"
     category: "visual"
@@ -120,15 +103,77 @@ findings:
   - id: "icon-qa-8"
     type: "improvement"
     category: "content"
-    source: "judgement; glyphs.ts header \"verbatim from lucide-static v1.43.0\", icon.spec.json flags[icon-set-subset]"
+    source: "judgement; glyphs.ts header, icon.spec.json flags[icon-set-subset]"
     where:
       file: "packages/core/src/icon/glyphs.ts:6"
-    observed: "Provenance could not be checked: lucide-static 1.43.0 is not installed. Against the only local Lucide copy (lucide 1.11.0, in the bun cache) sun matches exactly, download has the same three paths in a different order, and moon does not: the repo has `M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z` (the older crescent), lucide 1.11.0 has `M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401`. check-circle and calendar, shipped earlier, also differ from 1.11.0 in the same way, so the set follows an older revision; the builder says the Figma vectors are the same paths as the repo's. I could not read Figma, so whether the Figma moon is the older or the newer crescent is not confirmed by QA."
-    expected: "'Verbatim' names one source; the glyph in code equals the glyph in Figma (05 F27a)."
-    fix: "Name the Lucide revision the glyphs were taken from (the header says 1.43.0, which does not match), and have the designer glance at the moon in Figma against `artifacts/run1/new-glyphs-8x-light.png`."
+    observed: "The header now says sun, moon and download were taken from the Figma vectors (480:3, 480:5, 484:2351) and that moon is the classic crescent that newer Lucide releases redraw; that is accurate against what QA found in run 2 (lucide 1.11.0 draws a different moon) and the provenance gap for those three is closed. Still open: the same header says every other glyph is 'verbatim from lucide-static v1.43.0', which is not installed and which QA could not check (check-circle and calendar also differ from the 1.11.0 copy). And whether the Figma vectors equal the shapes in code is not verified by QA (no Figma tool): by eye at 8x (run3/new-glyphs-8x-*.png) the sun is a ring with eight rays, the four diagonal ones shorter, the moon a closed crescent with its tips pointing up-right and the lower-left curve full, download an arrow into an open tray with rounded lower corners; the designer must put these next to nodes 480:3, 480:5 and 484:2351."
+    expected: "The glyph in code equals the glyph in Figma (05 F27a); the header names one real source."
+    fix: "Designer compares the three glyphs with Figma by eye; builder names the revision the older glyphs actually came from, or says 'revision unknown'."
+  - id: "icon-qa-9"
+    type: "improvement"
+    category: "rule"
+    source: "AC icon-bld-2 (name defaults to plus); icon.spec.json props[name].default"
+    where:
+      story: "Playground"
+      mode: "light"
+      device: "desktop"
+      file: "packages/core/src/icon/ds-icon.ts:107"
+    observed: "Removing the name attribute from an element that had one sets `name` to null, not the default: on 75ae9f5 `el.removeAttribute('name')` leaves name null, nothing renders and the console warns 'unknown icon name \"null\"' (run3/r3-null-name.txt); an element created without the attribute does default to plus with the glyph. Setting name to null or undefined by property does the same (r3-fixes.txt B2). Seen in run 2 and mentioned there inside icon-qa-5; it was not part of that fix and is a different path (an attribute removed, not an inherited key). Only reachable by code that clears the attribute."
+    expected: "icon-bld-2: no name means plus. icon-cnt-1 stays true either way (nothing breaks, one warning)."
+    fix: "Optional: treat null/undefined as the default in render (`this.name ?? 'plus'`), or leave it and document that a cleared name is unknown. Not a blocker; no test covers it."
 ---
 
 # Icon — QA report
+
+## Run 3 · 2026-12-02T23:25:00Z · trigger change (narrow re-verification of icon-log-8, the fixes of run 2; commit 75ae9f5, local, not pushed) · verdict pass-with-improvements
+
+**Run line.** HEAD 75ae9f5 built into a side Storybook (scratchpad `sb-run3`) and served on port 6115; the run-2 side build (scratchpad `sb-run2`, an older build, before sun/moon/download) on 6116 for before-and-after of icon-qa-4 and icon-qa-5. Ports used: 6115, 6116 (and 6007, by the repo's own `bun run test`, see below). Chromium (Playwright) only. **VoiceOver was not started.** Figma was not read (no Figma tool in this session). **A deviation to state:** the repo scripts `bun run build` and `bun run test` rewrite `apps/storybook/storybook-static` (turbo outputs, `storybook build -o storybook-static`); I ran both for layer 1 before noticing the brief said not to touch it. The directory now holds a build of this same HEAD (a clean tree), nothing was edited by hand and nothing else read it, but it was touched.
+
+**Verdict: pass-with-improvements.** icon-qa-4 and icon-qa-5 are fixed and verified on real output; icon-qa-6 is half fixed (docs yes, the AC parameter list no); icon-qa-8 is narrowed. No blocker or major. A rule that failed in run 2 (axe 0 in both modes) now passes.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `bun run typecheck` 14/14, `bun run build` 7/7, `bun run test --force` 14/14 tasks, exit 0 (includes the storybook browser batteries, tooltip 71/71 and the sr matcher 17/17). Counts re-run per package: core 1332 (Icon 14, one new test for the prototype names), react 16, theme 55, motion 15, docs-kit 24, figma 92 = 1534/1534. Spec, ACs, 8 mini-logs and this report valid against their schemas. Code Connect recording: `figma-properties.json` Icon has 26 options ending User, Sun, Moon, Download, `recordedAt` 2026-12-02; spec `readAt` 2026-12-02T21:30:00Z; figma tests 92/92 incl. the drift test; no drift. Not read live. |
+| 2 AX tree and behaviour | **pass**. `verify-story-runtime.mjs` 239 entries, 0 failures. Every story light and dark: no focus stop (Tab x4 stays on body), nothing exposed as invalid, no repeated names; only Loader exposes a node, `image "Loading"`, one (`run3/r3-ax.txt`). Overview 78 icons (26 x 16, 20, 24 px), 26 distinct markups, no empty svg (`run3/i1-run1.txt` I1). New glyphs: decorative ones absent from the AX tree, named ones one `image` node each, also inside a button (I3). **axe 0 on all 6 stories in light and 0 in dark, plus the glyph fixtures** (I4, total 0); at the run-2 build the same script gives 2 (Loader and Overview in dark). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs icon` 9/9 clear (these overwrote the run-2 images of the same names). Looked at the dark desktop and light mobile Overview: captions sm, md, lg are readable in dark, nothing clipped, 26 glyphs wrap in three rows at 390 px. Reduced motion: loader has 0 running animations (1 without the preference). Forced colours: the new glyphs paint black on white (CanvasText). |
+| 4 Screen reader | **not run (VoiceOver not started; decorative and named icons are unchanged in behaviour, designer pass of 2026-09-12)** |
+| 5 Live site | **not run (commit not pushed)** |
+
+### icon-qa-4: captions, closed (`run3/r3-fixes.txt` A)
+
+axe: 0 violations on Playground, Small, Medium, Large, Loader and Overview in light and in dark on 75ae9f5; 2 on the run-2 build ("insufficient color contrast of 3.4 (foreground color: #6d7279, background color: #1e1f22, font size: 9.8pt (13px)" on Loader and Overview in dark). Measured on the rendered text (computed colour against the first opaque ancestor background): `--ds-color-foreground-muted` resolves to #575b61 in light and #c9ccd1 in dark; the captions sm, md, lg and the Loader note (p, code, em) are rgb(87,91,97) on rgb(249,250,251) = **6.54:1** in light and rgb(201,204,209) on rgb(30,31,34) = **10.23:1** in dark, 13 px, well over 4.5:1. The inline style still carries a `#6d7279` fallback in `var(--ds-color-foreground-muted, #6d7279)`; it is never used while the token loads, so not a finding (a literal remains in the story source, R18 spirit; mention only).
+
+### icon-qa-5: names that are Object.prototype keys, closed (`run3/r3-fixes.txt` B, B2, B3)
+
+On 75ae9f5, as an attribute on a fresh element, each of constructor, toString, valueOf, hasOwnProperty, `__proto__`, isPrototypeOf, propertyIsEnumerable, toLocaleString, `__defineGetter__`, `__lookupGetter__` (and call, apply, bind, prototype, length, name): no svg, 20 x 20 empty host, `updateComplete` resolves (no throw), exactly 1 console warning ('unknown icon name "<name>" — rendering nothing'), 0 console errors, 0 page errors, 0 images in the AX tree. At the run-2 build the first ten threw "unsafeSVG() called with a non-string value" with no warning (the other six were fine there too). Names set after the element exists, on a rendered `sun` with a label: property toString, constructor, valueOf, hasOwnProperty and attribute `__proto__` each leave nothing; setting `moon` then `sun` brings the labelled svg back (role img, aria-label Light); an object whose String() is "constructor" also renders nothing; null, undefined, 7, a function, {} and [] render nothing. One warning per render (12 warnings for the 12 invalid assignments of that sequence), 0 console errors, 0 page errors. Five prototype names in a row on one element: 5 warnings. The new unit test (5 names, 5 warnings) agrees.
+
+### icon-qa-6: counts, half done (`run3/r3-docs.txt`)
+
+Rendered Docs page (`viewMode=docs&id=atoms-icon--docs`): hero meta "Spec 0.1.0 / Figma 63:560 / 26 glyphs", the only count phrase on the page. icon.spec.json says 26 (lines 168, 190). **icon.ac.md still lists 22 names in icon-bld-1 parameters.name**, missing user, sun, moon and download, while its given says 26 (finding kept, narrowed).
+
+### icon-qa-8: provenance note, narrowed; designer, please look
+
+The glyphs.ts header now says sun, moon and download came from the Figma vectors and that moon is the classic crescent. Kept as a note for the designer: my 8x captures (`run3/new-glyphs-8x-light.png`, `-dark`, `-forced`; 16, 20, 24 px for each glyph) show, by eye: **sun** a ring with eight round-capped rays, the four on the diagonals shorter than the four straight ones; **moon** a single closed crescent, round-joined, tips to the upper right and a full curve at lower left (the older Lucide crescent, not the newer redrawn one); **download** a down arrow with a chevron head entering an open tray whose lower corners are rounded and whose side walls are short. These look like standard Lucide shapes at consistent weight with the other glyphs in the Overview. I cannot say they equal Figma nodes 480:3, 480:5 and 484:2351; put the 8x sheet next to them. icon-qa-7 (names under the Overview glyphs) was deliberately not done and stays an improvement.
+
+### New finding
+
+icon-qa-9 (improvement): removing the `name` attribute leaves name null and warns 'unknown icon name "null"' instead of using the default `plus` (`run3/r3-null-name.txt`); pre-existing, noted in run 2 only inside icon-qa-5.
+
+### Findings after this run
+
+Closed: icon-qa-4, icon-qa-5. Open improvements: icon-qa-1 to -3 (older process notes, untouched), icon-qa-6 (AC list), icon-qa-7 (names under the glyphs), icon-qa-8 (designer's Figma comparison; older glyphs' revision), icon-qa-9. No bugs open.
+
+### Left for the designer
+
+Compare sun, moon and download with the Figma vectors by eye; accept `visual-matrix` (artifacts/visual-overview-*).
+
+### Not checked
+
+Figma (live), VoiceOver, NVDA, Firefox, Safari, real Windows High Contrast, React wrapper rendering of the new names, lucide-static 1.43.0 (not installed), the live site.
+
+---
 
 ## Run 2 · 2026-12-02T22:30:00Z · trigger change (QA of icon-log-6, commit 78af3a0, HEAD 08b9568, nothing pushed; the sun, moon and download glyphs) · verdict fail
 

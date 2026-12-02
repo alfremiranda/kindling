@@ -1,3 +1,15 @@
+## 2026-12-02 · v0.3.3 · QA run 3 of icon-log-8 (the run-2 fixes)
+
+<!-- {"id": "icon-log-9", "date": "2026-12-02", "version": "0.3.3", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "63:560", "stories": ["Overview", "Loader"], "answers": [{"entry": "icon-log-8", "answer": "QA run 3 done, verdict pass-with-improvements. icon-qa-4 closed: axe 0 on all 6 Icon stories in light and dark (the run-2 build gives 2); measured caption contrast 6.54:1 light and 10.23:1 dark with --ds-color-foreground-muted. icon-qa-5 closed: constructor, toString, valueOf, hasOwnProperty, __proto__ and five more inherited keys, as an attribute or set after the element exists, render nothing, one warning each, no throw, no console error. icon-qa-6 half done: the Docs page says 26 glyphs, but icon.ac.md icon-bld-1 parameters.name still lists 22 names (user, sun, moon, download missing). icon-qa-8: the header note is accurate for sun, moon and download; whether they equal the Figma vectors is for the designer to compare by eye (8x sheets in artifacts/run3); the lucide-static 1.43.0 claim for the older glyphs is still unverifiable. New: icon-qa-9 (removing the name attribute warns 'unknown icon name null' instead of defaulting to plus, improvement). icon-qa-7 left as the improvement it is. 1534/1534 tests forced, typecheck and build clean, story runtime 239/0, visual 9/9, Code Connect recording 26 names, no drift. VoiceOver and the live site did not run. Note: bun run build and bun run test rewrite apps/storybook/storybook-static; QA ran them."}], "decisions": [], "open": ["builder: icon-qa-6 (add user, sun, moon, download to the icon-bld-1 parameters in icon.ac.md), icon-qa-9 (optional), icon-qa-7", "designer: compare sun, moon and download with Figma 480:3, 480:5, 484:2351 by eye; accept the visual matrix"]} -->
+
+**What changed.** Nothing in the component: the QA run 3 report (`icon.qa.md`), its artefacts (`artifacts/run3/`, `artifacts/qa-scripts/r3-*.mjs`) and the refreshed visual matrix images.
+
+**Why.** icon-log-8 fixed the findings of run 2; this checks them on real output.
+
+**Look at.** `artifacts/run3/new-glyphs-8x-light.png` (sun, moon, download at 16, 20, 24 px) against Figma 480:3, 480:5 and 484:2351; `artifacts/visual-overview-dark-desktop.png` for the captions.
+
+**QA.** pass-with-improvements: icon-qa-4 and icon-qa-5 closed, icon-qa-6 half done (AC parameter list), 1 new improvement (icon-qa-9).
+
 ## 2026-12-02 · v0.3.2 · Icon: the fixes of the 2026-12-02 QA run
 
 <!-- {"id": "icon-log-8", "date": "2026-12-02", "version": "0.3.2", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "63:560", "stories": [], "decisions": [], "open": ["QA pending"]} -->

@@ -623,6 +623,7 @@ export class DsTooltip extends LitElement {
     this.anchor();
     this.place();
     this.lastKey = '';
+    this.settle = 0;
     this.track();
   }
 
@@ -649,6 +650,8 @@ export class DsTooltip extends LitElement {
   }
 
   private lastKey = '';
+  /** Frames left to place again after the trigger moved: anchor positioning applies a jump in scroll a frame later than the rect shows it. */
+  private settle = 0;
 
   /**
    * While it is open, once a frame: if the trigger or the viewport moved, place the bubble again (a script-placed bubble does not follow
@@ -663,6 +666,10 @@ export class DsTooltip extends LitElement {
         const key = `${r.left}|${r.top}|${r.width}|${r.height}|${document.documentElement.clientWidth}|${document.documentElement.clientHeight}`;
         if (key !== this.lastKey) {
           this.lastKey = key;
+          this.settle = 2;
+          this.place();
+        } else if (this.settle > 0) {
+          this.settle--;
           this.place();
         }
       }
@@ -750,12 +757,13 @@ export class DsTooltip extends LitElement {
     return order.find((s) => room[s] >= 0) ?? order.reduce((a, b) => (room[b] > room[a] ? b : a));
   }
 
-  /** Which side of the trigger the bubble is on now. */
-  private sideOf(r: DOMRect, b: DOMRect): Side {
+  /** Which side of the trigger the bubble is on now, or none when it lies over the trigger (a trigger as tall as the viewport, say). */
+  private sideOf(r: DOMRect, b: DOMRect): Side | null {
     if (b.bottom <= r.top + 1) return 'top';
     if (b.top >= r.bottom - 1) return 'bottom';
     if (b.right <= r.left + 1) return 'left';
-    return 'right';
+    if (b.left >= r.right - 1) return 'right';
+    return null;
   }
 
   /**
@@ -778,6 +786,7 @@ export class DsTooltip extends LitElement {
     const vw = document.documentElement.clientWidth;
     const vh = document.documentElement.clientHeight;
     const side = this.sideOf(r, b);
+    if (!side) return;
     const alongX = side === 'top' || side === 'bottom';
     const dx = !alongX ? 0 : b.left < MARGIN ? MARGIN - b.left : b.right > vw - MARGIN ? vw - MARGIN - b.right : 0;
     const dy = alongX ? 0 : b.top < MARGIN ? MARGIN - b.top : b.bottom > vh - MARGIN ? vh - MARGIN - b.bottom : 0;
@@ -816,6 +825,10 @@ export class DsTooltip extends LitElement {
     const r = t.getBoundingClientRect();
     const b = this.getBoundingClientRect();
     const side = this.sideOf(r, b);
+    if (!side) {
+      delete arrow.dataset.side; // over the trigger there is nowhere for it to point from
+      return;
+    }
     const vertical = side === 'top' || side === 'bottom';
     const centre = vertical ? r.left + r.width / 2 - b.left : r.top + r.height / 2 - b.top;
     const extent = vertical ? b.width : b.height;

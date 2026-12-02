@@ -1,11 +1,11 @@
 ---
 component: tooltip
 specVersion: 0.3.0
-run: "2026-12-02T22:42:58Z"
+run: "2026-12-02T23:50:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1325/1325
+  tests: 1332/1332
   axe: 0
   contrast: pass
   tokens: pass
@@ -31,135 +31,194 @@ dod:
   - C27
   - C28
 artifacts:
-  - packages/core/src/tooltip/artifacts/run3/visual-overview-light-desktop.png
-  - packages/core/src/tooltip/artifacts/run3/visual-overview-light-tablet.png
-  - packages/core/src/tooltip/artifacts/run3/visual-overview-light-mobile.png
-  - packages/core/src/tooltip/artifacts/run3/visual-overview-dark-desktop.png
-  - packages/core/src/tooltip/artifacts/run3/visual-overview-dark-tablet.png
-  - packages/core/src/tooltip/artifacts/run3/visual-overview-dark-mobile.png
-  - packages/core/src/tooltip/artifacts/run3/qa-overview-open-light-desktop.png
-  - packages/core/src/tooltip/artifacts/run3/qa-overview-open-dark-desktop.png
-  - packages/core/src/tooltip/artifacts/run3/qa-overview-open-dark-mobile.png
-  - packages/core/src/tooltip/artifacts/run3/visual-playground-zoom200.png
-  - packages/core/src/tooltip/artifacts/run3/visual-playground-zoom400.png
-  - packages/core/src/tooltip/artifacts/run3/visual-playground-320.png
-  - packages/core/src/tooltip/artifacts/run3/visual-overview-reduced-motion.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-arrow-top-anchor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-arrow-bottom-anchor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-arrow-start-script.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-arrow-end-script.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-arrow-start-anchor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-arrow-end-anchor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-arrow-top-script.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-arrow-bottom-script.png
-  - packages/core/src/tooltip/artifacts/run3/qa-edgeband-anchor-k41.png
-  - packages/core/src/tooltip/artifacts/run3/qa-edgeband-anchor-k44.png
-  - packages/core/src/tooltip/artifacts/run3/qa-edgeband-anchor-k49.png
-  - packages/core/src/tooltip/artifacts/run3/qa-edgeband-script-k44.png
-  - packages/core/src/tooltip/artifacts/run3/qa-overview-390-You_can_rena.png
-  - packages/core/src/tooltip/artifacts/run3/qa-overview-320-Markdown_wor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-near-the-edge-320-Left_no_roo.png
-  - packages/core/src/tooltip/artifacts/run3/qa-near-the-edge-390-Right_no_ro.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-scroller-clipped-anchor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-scroller-clipped-script.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-scroller-back-script.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-open-exempt-anchor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-tabs-anchor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-dialog-anchor.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-text200-1200-overview-checkbox.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-text400-1200-overview-checkbox.png
-  - packages/core/src/tooltip/artifacts/run3/qa-r3-text400-390-overview-checkbox.png
-  - packages/core/src/tooltip/artifacts/run3/qa-forced-colors-light-0.png
-  - packages/core/src/tooltip/artifacts/run3/qa-forced-colors-dark-3.png
-  - packages/core/src/tooltip/artifacts/run3/tooltip-battery.txt
-  - packages/core/src/tooltip/artifacts/run3/story-runtime.txt
-  - packages/core/src/tooltip/artifacts/run3/ax-tree-all-stories.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-geometry.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-grid.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-grid-control-run2build-320.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-sweep.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-edgeband.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-edgeband-run2build-6114.txt
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-shadow-noarrow-dark-open.png
-  - packages/core/src/tooltip/artifacts/run3/qa-ring-shadow-noarrow-dark-closed.png
-  - packages/core/src/tooltip/artifacts/run3/r3-stories-geo.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-scroller.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-contexts.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-idswap-6112.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-idswap-6114.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-contents-6112.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-contents-6114.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-observers-6112.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-observers-6114.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-gc-6112.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-gc-6114.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-textzoom.txt
-  - packages/core/src/tooltip/artifacts/run3/r3-form.txt
-  - packages/core/src/tooltip/artifacts/run3/q10-mixin-compare.txt
-  - packages/core/src/tooltip/artifacts/run3/q17-field2.txt
-  - packages/core/src/tooltip/artifacts/run3/q16-order.txt
-  - packages/core/src/tooltip/artifacts/run3/q18-order2.txt
-  - packages/core/src/tooltip/artifacts/run3/q6-behaviour.txt
-  - packages/core/src/tooltip/artifacts/run3/q19-lifecycle.txt
-  - packages/core/src/tooltip/artifacts/run3/q21-regress-press.txt
-  - packages/core/src/tooltip/artifacts/run3/q21-regress-shadow.txt
-  - packages/core/src/tooltip/artifacts/run3/q21-regress-view.txt
-  - packages/core/src/tooltip/artifacts/run3/q23-fallback.txt
-  - packages/core/src/tooltip/artifacts/run3/q11-forced-docs.txt
-  - packages/core/src/tooltip/artifacts/run3/react19.txt
+  - packages/core/src/tooltip/artifacts/run4/visual-overview-light-desktop.png
+  - packages/core/src/tooltip/artifacts/run4/visual-overview-light-tablet.png
+  - packages/core/src/tooltip/artifacts/run4/visual-overview-light-mobile.png
+  - packages/core/src/tooltip/artifacts/run4/visual-overview-dark-desktop.png
+  - packages/core/src/tooltip/artifacts/run4/visual-overview-dark-tablet.png
+  - packages/core/src/tooltip/artifacts/run4/visual-overview-dark-mobile.png
+  - packages/core/src/tooltip/artifacts/run4/visual-playground-zoom200.png
+  - packages/core/src/tooltip/artifacts/run4/visual-playground-zoom400.png
+  - packages/core/src/tooltip/artifacts/run4/visual-playground-320.png
+  - packages/core/src/tooltip/artifacts/run4/visual-overview-reduced-motion.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-anchor-top-one-k41.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-anchor-top-one-k44.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-anchor-top-one-k47.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-script-top-one-k44.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-anchor-top-three-k86.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-anchor-top-three-k89.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-script-top-three-k86.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-anchor-bottom-one-k44.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-edgeband-anchor-top-six-k126.png
+  - packages/core/src/tooltip/artifacts/run4/qa-ring-arrow-top-anchor.png
+  - packages/core/src/tooltip/artifacts/run4/qa-ring-arrow-bottom-anchor.png
+  - packages/core/src/tooltip/artifacts/run4/qa-ring-arrow-start-script.png
+  - packages/core/src/tooltip/artifacts/run4/qa-ring-arrow-end-script.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-overview-6112-390-You_can_rena.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-overview-6112-320-Markdown_wor.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-overview-6113-390-You_can_rena.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-overview-6113-320-Markdown_wor.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-scroll-arrow-anchor-60.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-scroll-arrow-script-60.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-tall-anchor-over-trigger.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-tall-script-beside-trigger.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-contents-span-focus.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-tabs-anchor.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-dialog-anchor.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-scroller-clipped-script.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-open-exempt-anchor.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-text400-1200-overview-checkbox.png
+  - packages/core/src/tooltip/artifacts/run4/qa-r4-text400-390-overview-checkbox.png
+  - packages/core/src/tooltip/artifacts/run4/tooltip-battery.txt
+  - packages/core/src/tooltip/artifacts/run4/story-runtime.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-static.txt
+  - packages/core/src/tooltip/artifacts/run4/ax-tree-all-stories.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-grid-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-sweep-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-sweep-6113.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-tiny-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-tiny-reflow-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-edgeband-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-edgeband-6113.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-override-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-dynamic-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-idswap-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-idswap-6113.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-idswap-6114.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-contents-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-contents-6113.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-contents-6114.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-labels-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-labels-6113.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-docs-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-scroll-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-scroll-6113.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-scroll-6114.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-scrollstep-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-tall-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-tall-6113.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-geometry.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-stories-geo.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-scroller.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-contexts.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-textzoom.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-observers-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-observers-6113.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-observers-repeat.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-gc-6112.txt
+  - packages/core/src/tooltip/artifacts/run4/r4-form.txt
+  - packages/core/src/tooltip/artifacts/run4/react19.txt
+  - packages/core/src/tooltip/artifacts/run4/q16-order.txt
+  - packages/core/src/tooltip/artifacts/run4/q18-order2.txt
+  - packages/core/src/tooltip/artifacts/run4/q6-behaviour.txt
+  - packages/core/src/tooltip/artifacts/run4/q8-dynamic.txt
+  - packages/core/src/tooltip/artifacts/run4/q19-lifecycle.txt
+  - packages/core/src/tooltip/artifacts/run4/q1-visual.txt
+  - packages/core/src/tooltip/artifacts/run4/q13-textzoom.txt
 findings:
   - id: tooltip-qa-14
     type: improvement
     category: visual
     source: "judgement (the story must show the tooltip next to its trigger without hiding the text it explains)"
     where: { story: Overview, mode: light, device: mobile, file: packages/core/src/tooltip/tooltip.stories.ts }
-    observed: "Still open, narrower than in run 2. Fixed: the first bubble no longer lies on the 'As a description' caption (visual-overview-*.png: 36 px section padding, the bubble ends well above the caption). Open: at 390 px the 'You can rename it later' field tooltip (end, no room, so it goes above the input) lies on the 'Project name' label and on the line above it (qa-overview-390-You_can_rena.png: bubble y 376 to 404, label y 388 to 404); at 320 px the 'Markdown works here' bubble hides most of the 'Notes' label (qa-overview-320-Markdown_wor.png). The extra 5 px of the new offset moves the bubble up onto the label where run 2 had it over the helper text. No tooltip covers its own trigger or ring (r3-stories-geo.txt: 72 of 72 story, width, direction, mode combinations clean)."
-    expected: "The matrix and the story show the tooltip next to its trigger without hiding the label of the field it describes."
-    fix: "Give the field examples room above each field (a 28 px top margin on the three ds-field rows) so the flipped bubble lands on empty space, and add a one-line caption saying a start or end tooltip leaves its side on a narrow screen; or use placement bottom for the first two and keep end for the select. The accessibility result does not depend on the position."
-  - id: tooltip-qa-24
+    observed: "Narrowed again (runs 2 and 3 as filed below). Fixed: no bubble lies on the label of the field it describes. r4-labels-6112.txt: 'Project name', 'Notes' and 'Plan' are clear at 320, 390, 834 and 1440 px, LTR and RTL; the run-3 build covers 'Project name' (203 px2 at 390, 623 at 320) and 'Notes' (r4-labels-6113.txt, qa-r4-overview-6113-390-You_can_rena.png). Open: the three field tooltips are now placement bottom, and a field's helper text sits right under its input, so the open bubble lies on the helper at every width: 'Shown on invoices.' 742 px2 at 390, 1197 at 320; 'Only your team sees these.' 1390 at 390, 1845 at 320; 'Billed monthly.' 537 at 834 (qa-r4-overview-6112-390-You_can_rena.png: 'Shown on' is all that is left of the helper; qa-r4-overview-6112-320-Markdown_wor.png). The section caption says the helper text stays, and while the tooltip is open it cannot be read. This is the trade run 2 pointed at when it flagged placement bottom: at 390 px next to a field, top covers the label, bottom the helper, end has no room, so no placement covers nothing. Every other Overview bubble covers its neighbours' text the way a tooltip always does ('Remember me', 'Team plan', 'As a description'; identical on the run-3 build), which is not counted here."
+    expected: "The matrix and the story show the tooltip next to its trigger without hiding the text the story is explaining."
+    fix: "Composition, not the component: narrow the two input and textarea rows (a 160 px field leaves room for `end` at 390 px), or say in the section caption that the bubble covers the helper while open, or accept it. The accessibility result does not depend on it; the designer's call."
+  - id: tooltip-qa-35
     type: bug
     severity: minor
     category: visual
-    source: "Cowork ruling 2026-12-02 (offset to the arrow tip, the arrow never notches the ring), AC tooltip-a11y-5, tooltip-bld-3"
-    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:719 }
-    observed: "With CSS anchor positioning (Chromium), a trigger that is 41 to 48 px below the top edge of the viewport (a one-line bubble: the 8 px band just short of the room it needs, 13 + 28 + 8 margin = 49; a 3-line bubble: 101 to 108) keeps its top placement and is then pushed toward the trigger by keepInView(), because the browser's own flip test ignores the 8 px viewport margin. Measured with a real ds-button and keyboard focus: trigger top 41 px, bubble gap 5, arrow tip 0 (the tip touches the trigger and lies inside the ring), the bubble itself touches the 6 px ring zone (qa-edgeband-anchor-k41.png); 44 px: gap 8, tip 3, arrow notches the ring (qa-edgeband-anchor-k44.png); 47 px: tip 6. The same band at the bottom edge for placement bottom. 64 of 3872 edge-sweep cases (r3-sweep.txt: top and bottom, short and long text, LTR and RTL, anchor only). Script mode is clean in every case (it uses its own room test: at the same positions the bubble goes to the other side with gap 13, qa-edgeband-script-k44.png) and so is start/end in both modes (the data-override rule checks the margin). The code path did not change since run 2: the run-2 build shows the same shifts (r3-edgeband-run2build-6114.txt: trigger top 41, bubble gap 5; 38, gap 2) on top of its own 3 px arrow tip, so the band was latent behind the old notch and is now the one place the ruling does not hold."
-    expected: "Ruling 1 of 2026-12-02: the arrow never notches the focus ring; AC tooltip-a11y-5: the arrow tip is 8 px from the trigger and the arrow and bubble are further still, on every placement."
-    repro: "Playground fixture, 800 x 500 viewport, `<ds-button id=t style='position:fixed;left:350px;top:41px'>` + `<ds-tooltip for=t placement=top>`, Tab to the button. r3-edgeband.mjs prints the numbers for 38 to 52 px; r3-grid.mjs with MODE=sweep sweeps 0 to 120."
-    fix: "In placeAnchored(), apply the margin to the placement axis the way the script path does: if the bubble would have to move toward the trigger (b.top < MARGIN for a top placement, b.bottom > vh - MARGIN for bottom), set data-override to the opposite side instead of translating, or compute room with the same formula as placeByScript and pick the side before the browser does. keepInView() should only slide along the edge, never along the placement axis."
-    ac: [tooltip-a11y-5, tooltip-bld-3, tooltip-bld-5]
-  - id: tooltip-qa-25
+    source: "AC tooltip-bld-4 (the arrow points at the trigger on every placement), tooltip-bld-5 (the arrow keeps pointing at the trigger), tooltip-qa-24 (the side rule's own result)"
+    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:765 }
+    observed: "Chromium (anchor positioning) only; present on the run-2 and run-3 builds too, found now because earlier probes scrolled a few pixels at a time or looked at the bubble only. placeAnchored() and aimArrow() read the bubble's rect in the same frame as the trigger's, but after a scroll the bubble's rect is still the pre-scroll one (anchor positioning applies the scroll adjustment a frame later), so the side and the arrow come from two scroll positions. After ONE instant scroll step larger than the 14 px of gap while a tooltip is open (a mouse-wheel notch with smooth scrolling off, scrollBy / scrollTo / scrollIntoView from code, an anchor jump) the bubble is on the right side at gap 13 but the arrow is drawn on the wrong edge, pointing away: 14 px and under is right; 16 to 60 px gives arrow data-side 'right' (arrow beside the bubble); 100 px and over gives 'bottom' (arrow above a bubble that is itself above the trigger, tip 67 px away) (r4-scrollstep-6112.txt; qa-r4-scroll-arrow-anchor-60.png against -script-60.png; r4-scroll-6112.txt: wheel 100 px, instant scrollBy 340 and 4 wheel notches of 85 px all BAD, smooth scrollBy 340 fine because its last frames are small). The same stale read means a trigger that an instant scroll lands 41 to 48 px under the top edge keeps its bubble above it (y 0 to 28, outside the 8 px margin, arrow off screen) instead of going below. Text, side and gap stay right and any further movement of the trigger, or closing and reopening, re-aims it. Script mode places from the trigger's rect only and is always right (all 9 cases ok). Same states on the run-3 build (r4-scroll-6113.txt: 8 of 9 anchor cases) and the run-2 build (r4-scroll-6114.txt)."
+    expected: "AC tooltip-bld-4 and tooltip-bld-5: the arrow points at the trigger."
+    repro: "node qa-scripts/r4-scrollstep.mjs (STORYBOOK_URL on any build): Playground fixture, 3000 px page, trigger at y 700, scroll to 300, Tab to the trigger so its tooltip opens, then window.scrollBy({ top: 60, behavior: 'instant' }); read the arrow's data-side."
+    fix: "Take the side from chooseSide() alone (it needs only the trigger's rect and the bubble's size) and aim the arrow from that side instead of re-deriving it from a bubble rect that may be a frame behind; and run place() once more on the frame after the trigger's rect last changed (a settle pass in track())."
+    ac: [tooltip-bld-4, tooltip-bld-5]
+  - id: tooltip-qa-36
     type: bug
     severity: minor
-    category: a11y
-    source: "AC tooltip-a11y-1 (the trigger is described), tooltip-int-1; run 2 behaviour (tooltip-qa-4)"
-    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:374 }
-    observed: "The shared observer's callback now returns at once while the current trigger is connected (`if (this.trigger?.isConnected) return;`). Run 2 compared the element that holds the id with the current trigger. Case: the id moves from one connected element to another, then any DOM change follows (a recycled list row, a React keyless reorder that updates id in place). Two buttons A (id x) and B, tooltip for=x; A gets another id, B gets x, a span is appended: run-2 build (6114): A aria-describedby null, B aria-describedby ta. New build (6112): A still aria-describedby ta, B null, so the tooltip describes the element that no longer has the id and does not describe the one that has (r3-idswap-6112.txt against r3-idswap-6114.txt: cases 'swap ids', 'A loses the id, B gets it'). Removed-then-replaced, removed, moved and put back, new element with the id: all still correct on both builds (q19, r3-idswap), and React 19 plain and StrictMode R9 is unchanged."
-    expected: "Run 2 behaviour (tooltip-qa-4): the tooltip follows the element that holds its `for` id."
-    repro: "node r3-idswap.mjs with STORYBOOK_URL on each build."
-    fix: "Make the cheap early exit compare the id too: `if (this.trigger?.isConnected && this.trigger.id === this.for) return;` (one property read per tooltip per batch, so the cost stays flat), and fall through to find() otherwise."
-    ac: [tooltip-a11y-1, tooltip-int-1]
-  - id: tooltip-qa-26
-    type: bug
-    severity: minor
-    category: a11y
-    source: "AC tooltip-int-2, tooltip-int-3 (hover and keyboard focus open the tooltip), SC 1.4.13"
-    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:403 }
-    observed: "The IntersectionObserver treats a trigger that has no layout box as outside the viewport for ever. A trigger whose host is `display: contents` (a ds-button host with display: contents, or a wrapper span with the id and display: contents around the button) reports isIntersecting false, so viewExited stays true and the tooltip never opens, on keyboard focus or on hover, and nothing says why. Run-2 build (6114): the tooltip opens on keyboard focus in both cases; new build (6112): shown false in both (r3-contents-6112.txt against r3-contents-6114.txt: 'ds-button host display:contents' and 'span wrapper display:contents around the button, id on the span'). Normal triggers, a svg with tabindex and a 0 x 0 focusable anchor still work."
-    expected: "A trigger that is on screen but has no box of its own (display: contents) behaves as in run 2: the tooltip opens."
-    repro: "node r3-contents.mjs with STORYBOOK_URL on each build."
-    fix: "In onVisibility(), ignore the observer when getComputedStyle(trigger).display === 'contents' (it has no box to observe; the focused or hovered descendant is what the user sees), or observe the first child box. Keep closing for display: none, which the observer does report."
-    ac: [tooltip-int-2, tooltip-int-3]
-  - id: tooltip-qa-27
+    category: responsive
+    source: "AC tooltip-bld-5 (when neither side of its own axis has room it goes above, below or across instead of onto the trigger), tooltip-log-7 (one side rule for both ways of placing)"
+    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:754 }
+    observed: "A trigger as tall as the viewport (a full-height panel or sidebar item: 60 x 700 in a 1000 x 720 viewport, 40 x 660 at 390 x 700, 60 x 236 at 320 x 256) with placement top or bottom and room only to its right. Script mode puts the bubble to the right of it (the rule: preferred, opposite, across). Anchor mode leaves the bubble on top of the trigger in the viewport's top-left (or bottom-left) corner, no data-override, translate 0px 8px: 12 of 36 cases, LTR and RTL (r4-tall-6112.txt; qa-r4-tall-anchor-over-trigger.png against qa-r4-tall-script-beside-trigger.png). When the rule's answer is left it works (the run-3 build fails those as well: 18 of 36, r4-tall-6113.txt). Cause: sideOf() ends with `return 'right'`, so a bubble that overlaps the trigger is reported as being on its right; when chooseSide() also says 'right' the two compare equal and no override is set. The 4032-case grid and the 3872-case sweep never have a trigger this tall, so they are clean."
+    expected: "AC tooltip-bld-5 and the builder's own rule in tooltip-log-7: the anchored bubble goes where the side rule says, as the script path does."
+    repro: "node qa-scripts/r4-tall.mjs; or `<button style='position:fixed;left:4px;top:10px;width:60px;height:700px'>` + `<ds-tooltip for placement=top open>` in a 1000 x 720 viewport."
+    fix: "Make sideOf() return 'none' for a bubble that overlaps the trigger (test the overlap before the last branch) so any chosen side differs and sets data-override; give keepInView() the chosen side instead of recomputing it."
+    ac: [tooltip-bld-5]
+  - id: tooltip-qa-37
     type: improvement
-    category: content
-    source: "judgement (R13: docs describe what the component does)"
-    where: { story: Placement, mode: light, device: desktop, file: packages/core/src/tooltip/tooltip.stories.ts:60 }
-    observed: "Three strings still describe the old offset or omit the new rules: the Placement story description (tooltip.stories.ts:60, shown on the Docs page and in the story panel) says 'the tooltip sits `tooltip/offset` (8 px) away, so a focus ring is never covered'; the @cssprop line in ds-tooltip.ts:95 says '--ds-tooltip-offset - Gap between the trigger and the bubble' (it is now the gap to the arrow tip; the bubble is 5 px further when the arrow is on); the placement argTypes description in tooltip.stories.ts:30, the Near The Edge story comment (:97) and the class docblock in ds-tooltip.ts:70 say 'flips to the opposite side, then shifts' without the across-axis step. The spec, the ACs and tooltip.mdx are right."
-    expected: "Docs match the block (08 · Spec, 2026-12-02): offset to the arrow tip, bubble 8 + 5 px, across-axis step."
-    fix: "Reword the three strings (the Storybook controls table and Docs page are generated from them)."
+    category: ux
+    source: "tooltip-qa-26 (a display: contents trigger opens, as in run 2), AC tooltip-bld-5 (the bubble stays tied to its trigger)"
+    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:435 }
+    observed: "The qa-26 fix does what was asked: a ds-button host with display: contents and a span wrapper with display: contents around a button both open on keyboard focus and after 700 ms of hover, Escape closes them, in anchor and script mode (r4-contents-6112.txt; the run-3 build never opens, the run-2 build opens). What the user sees: a box-less element has a 0 x 0 rect at the page origin, so the bubble opens in the viewport's top-left corner (x 8, y 0 in anchor mode, y 13 in script mode) far from the button, with its arrow on nothing (qa-r4-contents-span-focus.png); the run-2 build did the same at y 8. And the IntersectionObserver cannot see a box-less element, so a display: contents trigger that is scrolled 2000 px away keeps its tooltip open (shown true) while every normal trigger closes (native button, ds-button, display:block wrapper: closed at 2 frames, reopened with focus). A native <button> with display: contents is not focusable in Chromium, so it never opens. The description reaches assistive technology either way."
+    expected: "tooltip-qa-26 is met (opens). A bubble that points at nothing is the same state tooltip-bld-5 and the 2026-12-02 ruling on scrolling out were written to avoid."
+    fix: "For a trigger with display: contents use its first element child's box (or the focused or hovered descendant) as the anchor and as the observed target; if it has none, do not show the bubble visually."
+    ac: [tooltip-bld-5]
 ---
 
 # Tooltip QA report
+
+## Run 4 · 2026-12-02 · commit 75ae9f5 (local, not pushed) · trigger `change` · verdict **pass-with-improvements**
+
+Narrow re-verification of tooltip-log-7 (the builder's answer to run 3), run on macOS with headless Chromium (Playwright 1.63, Chromium 153) against side builds served on ports 6112 (75ae9f5), 6113 (14d8cf5, the run-3 build, as control: the same probes on it show what the fixes changed) and 6114 (c8770b4, the run-2 build, as A/B for ids and display: contents). `apps/storybook/storybook-static` was not touched. VoiceOver was not started and nothing in macOS was touched. Verdict: 0 blocker, 0 major, 2 minor bugs (qa-35, qa-36), 2 improvements (qa-14 narrowed again, qa-37 new). All four run-3 bugs and strings are fixed on real rendered output (qa-24 to qa-27), the regressions the refactor could cause were looked for and none was found; the two new bugs are not caused by the fixes (qa-35 is on the run-2 and run-3 builds as well, qa-36 is the same gap in the anchored path that the unified rule was meant to close, now closed for 'left' but not for 'right').
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: `turbo run typecheck build test --force` on every package except the Storybook app (20 of 20 tasks, 41 s, nothing cached): core 1332/1332 (run 3: 1328 at HEAD), react 16, theme 55, figma 92, docs-kit 24, motion 15; spec, AC and all seven mini-log entries valid against their schemas (ajv 2020, date formats not checked, the module is not installed); spec, ACs and tooltip.mdx are unchanged since run 3 (`git diff 14d8cf5 75ae9f5` does not list them), figma.readAt 2026-12-02T21:30:00Z against figma-properties.json recordedAt 2026-12-02: no drift visible, no live Figma read |
+| 2 Accessibility tree and behaviour | pass: builder battery 71/71 (run 3: 67; the four new checks are qa-24 in both modes, qa-25, qa-26), story runtime 239 entries 0 failures, full AX tree of the six stories from the root down **byte-identical to run 3** (81 lines, `diff` empty, not even the Overview spacing shows: one focusable named node per control, one tooltip node while open, nothing invalid before submit), Tab path through every story at 320, 390 and 1440, LTR and RTL, anchor and script: 72 of 72 clean (r4-stories-geo.txt), keys Tab, Shift+Tab, Escape (battery, q6, q7: identical to run 3 apart from milliseconds), axe 0 on six stories in light and dark (battery) |
+| 3 Visual matrix, zoom and reflow | pass-with-improvements: Overview x {light, dark} x {desktop, tablet, mobile} (6 captures, the first tooltip open, every one looked at: nothing clipped, nothing under a bubble but the story's own space), Playground at 200 %, 400 % and 320 px, reduced motion (animation 0 s, none running), text size 100, 200 and 400 % (below), forced colours (q11 unchanged). tooltip-qa-14 (narrowed) |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (macOS permission, as in runs 1 to 3: nothing here is ours to grant, and a start speaks aloud and takes the screen). Alfredo's per-release spot check covers it; scenarios stay in artifacts/qa-scripts/tooltip.sr.json. NVDA and Firefox: not run (platform) |
+| 5 Live site smoke | not run (75ae9f5 is not pushed: origin/main is c63ed7b, local main is 4 ahead; the Chrome tools are present but storybook-deploy for this commit does not exist) |
+
+### The run-3 findings, on real output
+
+| Finding | Result | Evidence |
+|---|---|---|
+| tooltip-qa-24 (the edge band: arrow tip inside the ring, anchor mode) | **fixed** | Real ds-button, real Tab focus (the 3 px ring at 3 px offset is drawn), placement top and bottom, 1-line (28 px), 3-line (68 px) and 6-line (108 px) bubbles, trigger k px from the edge through the whole band (30 to 60 for one line, 74 to 104 for three, 114 to 144 for six; one line: the old failures at 41 to 48), anchor and script, LTR and RTL: **744 of 744 clean** (r4-edgeband-6112.txt): arrow tip 8.00 px and bubble 13.00 px from the trigger on whichever side the rule picks, bubble and arrow clear of the ring box, ring pixels with the tooltip open against the same frame with it hidden: 0 changed in all 744, translate only along the edge. The same probe on the run-3 build: **96 of 744 fail** (tip 0 to 7 px, ring pixels changed up to 1686: r4-edgeband-6113.txt), so it has teeth. Looked at: qa-r4-edgeband-anchor-top-one-k44.png (bubble below the trigger, arrow tip clear of the ring), -three-k86.png, -script-top-one-k44.png, -six-k126.png. The 3872-case sweep of run 3 (trigger 0 to 120 px from the edge, 4 placements, short and long text, LTR and RTL, both modes) with the stronger oracle below: **3872 of 3872 clean** (r4-sweep-6112.txt; the run-3 build: 64 pairs fail, r4-sweep-6113.txt, the same 64). The data-override rules: top, bottom, left, right each put the bubble on exactly that side, gap 13, centred on the trigger, `position-try-fallbacks: none` and `position-area` equal to the side, 32 of 32 combinations with every preferred placement, LTR and RTL (r4-override-6112.txt; the arrow is aimed by place(), which this probe bypasses). keepInView slides along the edge only: a translate along the placement axis in 0 of 7 840 anchored cases of the grids, the sweep and the small-viewport runs, and 0 of 744 in the edge band. Side effect found: tooltip-qa-35 and -36 |
+| tooltip-qa-25 (an id that moves between two connected elements) | **fixed** | r4-idswap-6112.txt, both modes: A to B, B back to A, three hops in a row (A, B, A), swap through a temporary id, A loses the id and B gets it, A removed and B gets it, A removed and put back: every case describes the element that holds the id and lets go of the other, each after the DOM change that wakes the observer. Hover and Tab on the new holder open the tooltip over B (bubble centre 512, trigger centre 512); the old A opens nothing. 6112 and the run-2 build (6114) are identical line for line; the run-3 build (6113) is wrong in 5 of 8 cases (A keeps `aria-describedby`, B has none). A move with no DOM change afterwards is not noticed on any build (nothing wakes the observer; id changes are not observed by design) |
+| tooltip-qa-26 (a display: contents trigger never opened) | **fixed**, one improvement: tooltip-qa-37 | r4-contents-6112.txt: ds-button host with display: contents and a span wrapper with display: contents around a button open on keyboard focus and after 700 ms of hover (150 ms closed), Escape closes, anchor and script. The run-3 build never opens them (shown false everywhere), the run-2 build does. Controls (native button, ds-button, span display:block): open next to the button; scrolled 2000 px away they close (2 frames) and reopen with focus; a trigger genuinely scrolled out of its scroller or the page still closes (r4-scroller.txt S2, S5, S6, r4-contexts.txt T3: same as run 3). What a box-less trigger shows and that it cannot close on scroll-out: tooltip-qa-37 |
+| tooltip-qa-27 (the strings) | **fixed** | In source (tooltip.stories.ts:30, :60, :97; ds-tooltip.ts:70, :95), in the built Storybook (the Placement description reads 'the arrow's tip is `tooltip/offset` (8 px) from the button (the bubble 5 px further)', the placement control 'goes above or below when there is none on either side of its own axis'; the old 'sits `tooltip/offset` (8 px) away' is gone from the build) and on the rendered Docs page (r4-docs-6112.txt: no console message; the old @cssprop and Placement strings absent; the controls row and tooltip.mdx carry the across-axis step and the offset to the arrow tip). Nothing else in the repository says the old text. Left as is: the `@attr placement` line (ds-tooltip.ts:82, 'flips and shifts to stay in the viewport') is shorter than the rule, not wrong |
+| tooltip-qa-14 (Overview bubbles over a label, 390 and 320) | **narrowed**, still open as an improvement | The label of the described field is clear at 320, 390, 834 and 1440, LTR and RTL (r4-labels-6112.txt). The bubble now lies on the field's helper text instead (qa-r4-overview-6112-390-You_can_rena.png, -320-Markdown_wor.png). See the finding |
+
+### The side rule against a derived oracle (full grids and regressions)
+
+- **4032-case grid, both modes on every case** (r4-grid-6112.txt): widths 280, 320, 360, 390, 480; narrow, input-sized and full-width triggers; medium and long labels; start, end, top, bottom; nine positions; LTR and RTL; script and anchor on each case. The oracle is derived from the rule, not from the code: preferred side, then the opposite, then across (above, then below; left, then right), then the roomiest, each needing 13 px of gap, the bubble and the 8 px viewport margin, with the bubble's natural size measured by the script path at the corner; the position is centred on the trigger and clamped along the edge. Result: 2016 of 2016 pairs clean, **4032 of 4032 mode runs on the oracle's side and within 1 px of its position**, the anchored side equals the script side in 2016 of 2016, the anchored bubble is never squeezed to a different size, 0 translate along the placement axis; 792 pairs on the preferred side, 444 flipped, **780 across** (the 1560 across-axis mode runs of run 3, all clean: never over the trigger or its ring, gap 13, arrow tip 8, inside the margin, arrow centre on the trigger).
+- **Nothing fits** (viewports from 200 x 120 to 320 x 90, and the WCAG reflow sizes 320 x 256, 360 x 256, 320 x 320, 390 x 300, with narrow, wide and tall triggers): 2160 and 1728 pairs, the roomiest side by the rule in every case where the bubble is on a side (r4-tiny-6112.txt, r4-tiny-reflow-6112.txt); where nothing fits the bubble covers the trigger in both modes, as it must. The one disagreement between the modes in this tail is tooltip-qa-36.
+- **RTL**: every grid, the sweep, the edge band and the tall-trigger probe run in both directions; every story at 320, 390 and 1440 in both (72 of 72 clean, gap at least 13, arrow tip at least 7.4 px, arrow and bubble clear of the ring zone).
+- **While open**: trigger moved to and from the band (41, 49, 48, 300, 44, 47, 300 px), viewport resized 900, 330, 280, 900 px, placement changed five times, text grown so that it no longer fits above: side, tip 8, margin, override and translate follow every step (r4-dynamic-6112.txt, both modes; the page-scroll part found tooltip-qa-35). One probe line reads side `top` at trigger top 48: that trigger's top is 48.5 px (a 21 px button in a div), inside the rule's half pixel; both modes agree.
+- **Ring and arrow geometry**: r4-geometry.txt (64 cases, light and dark, LTR and RTL, anchor and script, arrow on and off, four placements, real focus) is identical to run 3 line for line: with the arrow, tip 8.00 (8.01 on start and end) and bubble 13.00 px in anchor mode, 7.62 to 8.00 and 12.62 to 13.00 in script mode (left and top rounded to whole pixels, note qa-28), 0 ring pixels changed in all 32 arrow-on cases; the 12 arrow-off cases with the bubble's elevation shadow dimming the outer ring rows are note qa-29, unchanged.
+- **Tabs row and dialog**: r4-contexts.txt (T1 to T3, D1 to D3, V1, M1) and r4-scroller.txt (S1 to S8) match run 3 apart from milliseconds, except M1 (an id moved between two buttons now follows the new holder: qa-25) and S3 (note qa-39). ArrowRight to a tab that scrolls into view opens in 2 frames, gap 13; the dialog's tooltip is above the modal, the first Escape closes the tooltip only.
+- **Text size** 100, 200, 400 % at 1200 and 390 px: computed max-inline-size 240, 480, 960 px (capped at viewport minus 16), widest Overview bubble 238, 460, 903 px, overlap with trigger, ring zone and arrow 0, no sideways scroll, inside the viewport (r4-textzoom.txt, q13: 15 of 15 ok; qa-r4-text400-1200-overview-checkbox.png).
+- **Leaks and cost**: 200 open/close from code plus 100 Tab cycles: no observer made or left, 0 callbacks; 400 of 400 tooltips and triggers collected in every one of six scenarios (native trigger never opened or opened by focus, ds-button, hover-open then removed while open, tooltip in a shadow root; 200 of 200 without a `for`); 200 of 200 replaced triggers wired, 1 live IntersectionObserver at the end; 1 MutationObserver per tree (1 live for 100 to 4000 tooltips, 4 for three shadow roots plus the document, 0 after removal); idle with a tooltip open: 0 callbacks; open-idle cost 4 ms of script in 3 s, 60 rAF per second, 0 layouts (q19); scrolling 1500 rows: mean frame 16.59 ms with a tooltip per row against 16.57 without. Cost per DOM batch: note qa-38.
+- **Also identical to run 3**: React 19 plain and StrictMode R1 to R14 (react19.txt, no console errors), definition order (q16, q18), Field's Form Submit stories with and without a tooltip (r4-form.txt), press windows and hover timing (q6, q7), moved trigger, transformed ancestor, sticky header, shadow root (q8, q9, q19), forced colours and the Docs page (q11: the only difference is the new placement sentence). The mixin and every control file are untouched by the commit (`git diff 14d8cf5 75ae9f5` lists Tooltip, Icon, Link, Card, Avatar and Tabs), so q10 was not re-run.
+
+### New findings and notes
+
+- **tooltip-qa-35** (bug, minor, anchor mode): after one instant scroll step above 14 px while a tooltip is open the arrow is drawn on the wrong edge of the bubble, pointing away from the trigger (qa-r4-scroll-arrow-anchor-60.png). Not a regression: the run-2 and run-3 builds do the same. It is also why a trigger that an instant scroll lands in the 41 to 48 px band keeps its bubble above it. **Severity is a call for you:** it breaks AC tooltip-bld-4 and tooltip-bld-5 on a visible detail in the main engine, but the tooltip's text, side and gap are right, an animated scroll ends right (its last frames are small), and moving the trigger again or reopening re-aims it, so I filed it as `minor` (Q7: cosmetic or edge-case); rated `major` it would turn the verdict to `fail`.
+- **tooltip-qa-36** (bug, minor, anchor mode): a trigger as tall as the viewport with placement top or bottom and room only on its right: anchor mode leaves the bubble over the trigger, script mode goes to the side. `sideOf()` falls through to 'right'.
+- **tooltip-qa-37** (improvement): a display: contents trigger now opens, but its bubble sits in the viewport's top-left corner and never closes on scroll-out.
+- **tooltip-qa-14** stays open, narrowed to the helper text.
+- Notes (no action needed):
+  - **tooltip-qa-38**: the id test added to the shared observer's early exit (`this.trigger.id === this.for`) costs 2 to 3 times what run 3 measured, same machine, same minutes, two runs each (r4-observers-repeat.txt): per DOM batch 0.011 / 0.024 / 0.057 / 0.12 ms at 100 / 500 / 1500 / 4000 tooltips against 0.007 / 0.013 / 0.025 / 0.041 ms for the run-3 build, 200 churns at 4000 tooltips 24 ms against 8 ms. Still linear, still 7 to 9 times below the run-2 build (0.40 and 1.02 ms at 1500 and 4000), and one observer per tree with 0 idle callbacks as before. `root.getElementById(this.for) === this.trigger` is a hash lookup and would likely be cheaper.
+  - **tooltip-qa-39**: `open` from code with the trigger scrolled out of its scroller: in anchor mode the bubble now leaves with the trigger (y -46 to -18, nothing on screen, because keepInView no longer slides along the placement axis); script mode still pins it at the margin (y 8 to 36). In run 3 both modes pinned it (qa-32). The ruled exemption (stays shown) holds; the two modes now differ (r4-scroller.txt S3).
+  - **tooltip-qa-40**: where nothing fits (below the 320 x 256 reflow size, or a trigger as tall as the viewport) the anchored bubble also sits at x 0 or y 4, outside the 8 px margin, where script mode keeps 8. Nothing to do at supported sizes.
+  - Carried unchanged: qa-28 (script rounding), qa-29 (arrow off: shadow on the ring), qa-30 (one IntersectionObserver per tooltip: 1500 rows, 191 ms against 62 ms task time over 240 frames), qa-31, qa-33, the arrow is `pointer-events: none`, `ds-link` without `href`, the Escape rule, the builder's `raw-arrow` flag.
+- Not checked: WebKit and Firefox engines (not installed for Playwright here; anchor positioning, IntersectionObserver and display: contents may behave differently, and qa-35 is a Chromium behaviour of anchor positioning that Safari 26 may not share), real touch devices, the deployed site, a live comparison with the Figma node, VoiceOver.
+
+### For the designer
+
+1. `visual-matrix` acceptance: artifacts/run4/visual-overview-*.png (six captures, the first tooltip open), qa-r4-edgeband-anchor-top-one-k44.png and -three-k86.png (the band that notched the ring in run 3, now below the trigger with the arrow tip clear), qa-r4-overview-6112-390-You_can_rena.png and -320-Markdown_wor.png (label clear, helper covered: tooltip-qa-14).
+2. A severity call on tooltip-qa-35 (see above): minor as filed, major turns the verdict to fail. It needs a single instant scroll step over 14 px with a tooltip open in Chromium.
+3. tooltip-qa-14: whether a bubble over a field's helper text while it is open is acceptable in the Overview, or the field rows should change.
+4. screen-reader: VoiceOver (Safari and Chrome) still not run; ds-field with a tooltip is the case to listen to: label, helper text, then the tooltip text, once each.
+
+Scripts and raw outputs: artifacts/qa-scripts/ (r4-* and the r3-* copies, README) and artifacts/run4/. artifacts/tooltip-battery.txt and story-runtime.txt hold run 3's output; run 4's are in run4/.
+
+---
+
 
 ## Run 3 · 2026-12-02 · commit 14d8cf5 (local, not pushed) · trigger `change` · verdict **pass-with-improvements**
 
@@ -215,6 +274,61 @@ Answer to tooltip-log-5 (Cowork's rulings of 2026-12-02 on the final report). Ru
 3. screen-reader: VoiceOver (Safari and Chrome) still not run; ds-field with a tooltip is the case to listen to: label, helper text, then the tooltip text, once each.
 
 Scripts and raw outputs: artifacts/qa-scripts/ (r3-* and q1 to q29, README) and artifacts/run3/. artifacts/tooltip-battery.txt and story-runtime.txt now hold run 3's output.
+
+### Run 3 findings as filed (front matter of run 3, kept verbatim; qa-24, -25, -26 and -27 are fixed in run 4, qa-14 continues in the front matter above)
+
+```yaml
+findings:
+  - id: tooltip-qa-14
+    type: improvement
+    category: visual
+    source: "judgement (the story must show the tooltip next to its trigger without hiding the text it explains)"
+    where: { story: Overview, mode: light, device: mobile, file: packages/core/src/tooltip/tooltip.stories.ts }
+    observed: "Still open, narrower than in run 2. Fixed: the first bubble no longer lies on the 'As a description' caption (visual-overview-*.png: 36 px section padding, the bubble ends well above the caption). Open: at 390 px the 'You can rename it later' field tooltip (end, no room, so it goes above the input) lies on the 'Project name' label and on the line above it (qa-overview-390-You_can_rena.png: bubble y 376 to 404, label y 388 to 404); at 320 px the 'Markdown works here' bubble hides most of the 'Notes' label (qa-overview-320-Markdown_wor.png). The extra 5 px of the new offset moves the bubble up onto the label where run 2 had it over the helper text. No tooltip covers its own trigger or ring (r3-stories-geo.txt: 72 of 72 story, width, direction, mode combinations clean)."
+    expected: "The matrix and the story show the tooltip next to its trigger without hiding the label of the field it describes."
+    fix: "Give the field examples room above each field (a 28 px top margin on the three ds-field rows) so the flipped bubble lands on empty space, and add a one-line caption saying a start or end tooltip leaves its side on a narrow screen; or use placement bottom for the first two and keep end for the select. The accessibility result does not depend on the position."
+  - id: tooltip-qa-24
+    type: bug
+    severity: minor
+    category: visual
+    source: "Cowork ruling 2026-12-02 (offset to the arrow tip, the arrow never notches the ring), AC tooltip-a11y-5, tooltip-bld-3"
+    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:719 }
+    observed: "With CSS anchor positioning (Chromium), a trigger that is 41 to 48 px below the top edge of the viewport (a one-line bubble: the 8 px band just short of the room it needs, 13 + 28 + 8 margin = 49; a 3-line bubble: 101 to 108) keeps its top placement and is then pushed toward the trigger by keepInView(), because the browser's own flip test ignores the 8 px viewport margin. Measured with a real ds-button and keyboard focus: trigger top 41 px, bubble gap 5, arrow tip 0 (the tip touches the trigger and lies inside the ring), the bubble itself touches the 6 px ring zone (qa-edgeband-anchor-k41.png); 44 px: gap 8, tip 3, arrow notches the ring (qa-edgeband-anchor-k44.png); 47 px: tip 6. The same band at the bottom edge for placement bottom. 64 of 3872 edge-sweep cases (r3-sweep.txt: top and bottom, short and long text, LTR and RTL, anchor only). Script mode is clean in every case (it uses its own room test: at the same positions the bubble goes to the other side with gap 13, qa-edgeband-script-k44.png) and so is start/end in both modes (the data-override rule checks the margin). The code path did not change since run 2: the run-2 build shows the same shifts (r3-edgeband-run2build-6114.txt: trigger top 41, bubble gap 5; 38, gap 2) on top of its own 3 px arrow tip, so the band was latent behind the old notch and is now the one place the ruling does not hold."
+    expected: "Ruling 1 of 2026-12-02: the arrow never notches the focus ring; AC tooltip-a11y-5: the arrow tip is 8 px from the trigger and the arrow and bubble are further still, on every placement."
+    repro: "Playground fixture, 800 x 500 viewport, `<ds-button id=t style='position:fixed;left:350px;top:41px'>` + `<ds-tooltip for=t placement=top>`, Tab to the button. r3-edgeband.mjs prints the numbers for 38 to 52 px; r3-grid.mjs with MODE=sweep sweeps 0 to 120."
+    fix: "In placeAnchored(), apply the margin to the placement axis the way the script path does: if the bubble would have to move toward the trigger (b.top < MARGIN for a top placement, b.bottom > vh - MARGIN for bottom), set data-override to the opposite side instead of translating, or compute room with the same formula as placeByScript and pick the side before the browser does. keepInView() should only slide along the edge, never along the placement axis."
+    ac: [tooltip-a11y-5, tooltip-bld-3, tooltip-bld-5]
+  - id: tooltip-qa-25
+    type: bug
+    severity: minor
+    category: a11y
+    source: "AC tooltip-a11y-1 (the trigger is described), tooltip-int-1; run 2 behaviour (tooltip-qa-4)"
+    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:374 }
+    observed: "The shared observer's callback now returns at once while the current trigger is connected (`if (this.trigger?.isConnected) return;`). Run 2 compared the element that holds the id with the current trigger. Case: the id moves from one connected element to another, then any DOM change follows (a recycled list row, a React keyless reorder that updates id in place). Two buttons A (id x) and B, tooltip for=x; A gets another id, B gets x, a span is appended: run-2 build (6114): A aria-describedby null, B aria-describedby ta. New build (6112): A still aria-describedby ta, B null, so the tooltip describes the element that no longer has the id and does not describe the one that has (r3-idswap-6112.txt against r3-idswap-6114.txt: cases 'swap ids', 'A loses the id, B gets it'). Removed-then-replaced, removed, moved and put back, new element with the id: all still correct on both builds (q19, r3-idswap), and React 19 plain and StrictMode R9 is unchanged."
+    expected: "Run 2 behaviour (tooltip-qa-4): the tooltip follows the element that holds its `for` id."
+    repro: "node r3-idswap.mjs with STORYBOOK_URL on each build."
+    fix: "Make the cheap early exit compare the id too: `if (this.trigger?.isConnected && this.trigger.id === this.for) return;` (one property read per tooltip per batch, so the cost stays flat), and fall through to find() otherwise."
+    ac: [tooltip-a11y-1, tooltip-int-1]
+  - id: tooltip-qa-26
+    type: bug
+    severity: minor
+    category: a11y
+    source: "AC tooltip-int-2, tooltip-int-3 (hover and keyboard focus open the tooltip), SC 1.4.13"
+    where: { story: Playground, mode: light, device: desktop, file: packages/core/src/tooltip/ds-tooltip.ts:403 }
+    observed: "The IntersectionObserver treats a trigger that has no layout box as outside the viewport for ever. A trigger whose host is `display: contents` (a ds-button host with display: contents, or a wrapper span with the id and display: contents around the button) reports isIntersecting false, so viewExited stays true and the tooltip never opens, on keyboard focus or on hover, and nothing says why. Run-2 build (6114): the tooltip opens on keyboard focus in both cases; new build (6112): shown false in both (r3-contents-6112.txt against r3-contents-6114.txt: 'ds-button host display:contents' and 'span wrapper display:contents around the button, id on the span'). Normal triggers, a svg with tabindex and a 0 x 0 focusable anchor still work."
+    expected: "A trigger that is on screen but has no box of its own (display: contents) behaves as in run 2: the tooltip opens."
+    repro: "node r3-contents.mjs with STORYBOOK_URL on each build."
+    fix: "In onVisibility(), ignore the observer when getComputedStyle(trigger).display === 'contents' (it has no box to observe; the focused or hovered descendant is what the user sees), or observe the first child box. Keep closing for display: none, which the observer does report."
+    ac: [tooltip-int-2, tooltip-int-3]
+  - id: tooltip-qa-27
+    type: improvement
+    category: content
+    source: "judgement (R13: docs describe what the component does)"
+    where: { story: Placement, mode: light, device: desktop, file: packages/core/src/tooltip/tooltip.stories.ts:60 }
+    observed: "Three strings still describe the old offset or omit the new rules: the Placement story description (tooltip.stories.ts:60, shown on the Docs page and in the story panel) says 'the tooltip sits `tooltip/offset` (8 px) away, so a focus ring is never covered'; the @cssprop line in ds-tooltip.ts:95 says '--ds-tooltip-offset - Gap between the trigger and the bubble' (it is now the gap to the arrow tip; the bubble is 5 px further when the arrow is on); the placement argTypes description in tooltip.stories.ts:30, the Near The Edge story comment (:97) and the class docblock in ds-tooltip.ts:70 say 'flips to the opposite side, then shifts' without the across-axis step. The spec, the ACs and tooltip.mdx are right."
+    expected: "Docs match the block (08 · Spec, 2026-12-02): offset to the arrow tip, bubble 8 + 5 px, across-axis step."
+    fix: "Reword the three strings (the Storybook controls table and Docs page are generated from them)."
+```
 
 ---
 

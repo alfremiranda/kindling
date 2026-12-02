@@ -493,6 +493,31 @@ for (const anchored of [true, false]) {
   check('tooltip-qa-26: a trigger with display: contents (no box of its own) still opens on keyboard focus', await shown(), '');
 }
 
+// ---- 7d. QA run 4: a jump in scroll, and a trigger as tall as the viewport ------------------------------------------------------------------------------------------------
+for (const anchored of [true, false]) {
+  const bad = [];
+  for (const jump of [20, 60, 140]) {
+    await fixture(`<div style="height:3000px"></div>${BTN('t', 'left:600px;top:500px')}<ds-tooltip id="tip" for="t">Copy link</ds-tooltip>`, { anchored });
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.evaluate(() => document.getElementById('before').focus());
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(80);
+    await page.evaluate((n) => window.scrollBy({ top: n, behavior: 'instant' }), jump);
+    await page.waitForTimeout(150);
+    const g = await geo();
+    const tip = g.side === 'top' ? g.t.t - g.a.b : g.side === 'bottom' ? g.a.t - g.t.b : NaN;
+    if (!(g.side === 'top' && tip >= 7 && tip <= 9 && near(g.a.cx, g.t.cx, 2))) bad.push(`jump ${jump}: side ${g.side}, tip ${tip}`);
+  }
+  check(`tooltip-qa-35 (${anchored ? 'anchor positioning' : 'script'}): after a sudden scroll jump of 20, 60 or 140 px the arrow points from the right side, 8 px from the trigger`, bad.length === 0, bad.join(' | '));
+}
+for (const anchored of [true, false]) {
+  await page.setViewportSize({ width: 1000, height: 720 });
+  await fixture(`<button id="t" style="position:absolute;left:300px;top:10px;width:60px;height:700px">Tall</button><ds-tooltip id="tip" for="t" placement="top" open>Copy link</ds-tooltip>`, { width: 1000, anchored });
+  const g = await geo();
+  const overlap = !(g.b.r <= g.t.l || g.b.l >= g.t.r || g.b.b <= g.t.t || g.b.t >= g.t.b);
+  check(`tooltip-qa-36 (${anchored ? 'anchor positioning' : 'script'}): beside a trigger as tall as the viewport the bubble goes beside it, not onto it`, !overlap, JSON.stringify({ b: g.b, t: g.t, side: g.side }));
+}
+
 // ---- 8. the focus ring is never covered; the gap on every placement --------------------------------------------------------------------------------------------------
 {
   const bad = [];
