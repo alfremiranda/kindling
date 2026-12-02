@@ -10,7 +10,7 @@
     "node": "63:560",
     "frame": "64:256",
     "version": "0.1.0",
-    "readAt": "2026-11-09T14:58:59Z",
+    "readAt": "2026-12-02T21:30:00Z",
     "auditedAt": "2026-09-08T00:00:00Z",
     "auditScore": 91
   },
@@ -21,7 +21,7 @@
     {
       "name": "name",
       "type": "enum",
-      "values": ["plus", "minus", "x", "check", "chevron-down", "chevron-up", "chevron-left", "chevron-right", "arrow-left", "arrow-right", "search", "info", "alert-circle", "alert-triangle", "check-circle", "loader", "eye", "calendar", "trash", "external-link", "copy", "more-horizontal", "user"],
+      "values": ["plus", "minus", "x", "check", "chevron-down", "chevron-up", "chevron-left", "chevron-right", "arrow-left", "arrow-right", "search", "info", "alert-circle", "alert-triangle", "check-circle", "loader", "eye", "calendar", "trash", "external-link", "copy", "more-horizontal", "user", "sun", "moon", "download"],
       "default": "plus",
       "note": "glyph set = Lucide, MIT; add by adding a Figma variant named after the Lucide id",
       "figmaProperty": "Name"
@@ -68,7 +68,10 @@
     { "variant": "external-link", "state": "default", "figmaNode": "63:545" },
     { "variant": "copy", "state": "default", "figmaNode": "63:551" },
     { "variant": "more-horizontal", "state": "default", "figmaNode": "63:558" },
-    { "variant": "user", "state": "default", "figmaNode": "395:2" }
+    { "variant": "user", "state": "default", "figmaNode": "395:2" },
+    { "variant": "sun", "state": "default", "figmaNode": "480:3" },
+    { "variant": "moon", "state": "default", "figmaNode": "480:5" },
+    { "variant": "download", "state": "default", "figmaNode": "484:2351" }
   ],
   "anatomy": [
     { "part": "root", "role": "root" },
@@ -162,7 +165,7 @@
     "unknown name renders nothing and logs a dev-only warning; never a broken box"
   ],
   "content": {
-    "note": "glyph set = Lucide, MIT; 23 shipped; add by adding a variant named after the Lucide id. Source: https://lucide.dev/icons/"
+    "note": "glyph set = Lucide, MIT; 26 shipped; add by adding a variant named after the Lucide id. Source: https://lucide.dev/icons/"
   },
   "motion": [],
   "links": {
@@ -184,7 +187,7 @@
     {
       "severity": "info",
       "code": "icon-set-subset",
-      "detail": "23 of ~1500 Lucide glyphs shipped; the kickoff interview can replace the set (icons: lucide|phosphor|custom)."
+      "detail": "26 of ~1500 Lucide glyphs shipped; the kickoff interview can replace the set (icons: lucide|phosphor|custom)."
     },
     {
       "severity": "info",

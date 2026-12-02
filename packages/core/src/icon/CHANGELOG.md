@@ -1,3 +1,15 @@
+## 2026-12-02 · v0.3.0 · The sun, moon and download glyphs
+
+<!-- {"id": "icon-log-6", "date": "2026-12-02", "version": "0.3.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "63:560", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Sun, Moon and Download join the set (Lucide sun, moon, download, verbatim geometry; Figma Icon variants 480:3, 480:5, 484:2351), added for the Studio (Cowork, 2026-12-02)"}], "open": ["QA pending"]} -->
+
+**What changed.** `ds-icon name="sun"`, `"moon"` and `"download"` (Lucide, ISC; 26 of ~1500), three Figma Icon variants, three Icon Code Connect entries (`Sun`, `Moon`, `Download`). The geometry was compared with the Figma vectors: the same paths.
+
+**Why.** The Studio needs a theme toggle and a download action; Cowork added the three variants in Figma.
+
+**Look at.** The Icon Overview story.
+
+**QA.** Not run yet.
+
 ## 2026-11-09 · v0.2.0 · The user glyph
 
 <!-- {"id":"icon-log-5","date":"2026-11-09","version":"0.2.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"not-run","breaking":false,"figma":"63:560","stories":[],"decisions":[{"kind":"rule","status":"unreviewed","summary":"the 23rd glyph is Lucide user, verbatim (a circle and a shoulder path): Avatar's fallback glyph, Figma Icon 395:2. Added before Avatar in its own commit, as ordered"}],"open":["the Icon QA report predates this glyph; the added entry is one path in glyphs.ts and one Figma variant"]} -->

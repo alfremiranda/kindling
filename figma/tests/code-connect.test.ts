@@ -616,7 +616,7 @@ describe('the drift test itself: each broken template must be caught', () => {
       change: (s) => s.replace(/^ {2}'([^']+)': '([^']+)',$/gm, (_, _key: string, value: string) => `  '${value}': '${value}',`),
       expect: /not Figma values|no entry for Figma value/,
     },
-    { name: 'Icon without one of its 23 entries', component: 'Icon', change: (s) => s.replace("  'More horizontal': 'more-horizontal',\n", ''), expect: /no entry for Figma value\(s\) "More horizontal"/ },
+    { name: 'Icon without one of its 26 entries', component: 'Icon', change: (s) => s.replace("  'More horizontal': 'more-horizontal',\n", ''), expect: /no entry for Figma value\(s\) "More horizontal"/ },
     { name: 'Icon mapping X to a glyph that does not exist', component: 'Icon', change: (s) => s.replace("'X': 'x'", "'X': 'close'"), expect: /"X" maps to "close"/ },
     { name: 'Button with its label hard-coded', component: 'Button', change: (s) => s.replace("instance.getString('Label')", "'Save changes'"), expect: /Label|children/ },
     { name: 'Button reading "Leading Icon" (wrong case)', component: 'Button', change: (s) => s.replaceAll("'Leading icon'", "'Leading Icon'"), expect: /Figma does not have/ },

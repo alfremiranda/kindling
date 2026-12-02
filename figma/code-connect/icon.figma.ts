@@ -42,6 +42,9 @@ const name = instance.getEnum('Name', {
   'Copy': 'copy',
   'More horizontal': 'more-horizontal',
   'User': 'user',
+  'Sun': 'sun',
+  'Moon': 'moon',
+  'Download': 'download',
 })
 
 export default {
