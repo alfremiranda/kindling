@@ -239,6 +239,7 @@ export class DsCard extends LitElement {
       n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '').trim() !== '' : n instanceof Element && !n.hasAttribute('slot'),
     );
     this.syncSemantics();
+    this.syncHover();
   };
 
   /** Article named by its title when it stands alone; no role inside a list item. */
@@ -265,10 +266,11 @@ export class DsCard extends LitElement {
     this.addEventListener('focusout', this.onFocusChange);
     this.addEventListener('pointerenter', this.onPointerEnter);
     this.addEventListener('pointerleave', this.onPointerLeave);
+    this.addEventListener('pointerover', this.onPointerOver);
     // slotchange does not fire when the text of a slotted element is cleared or filled (a framework updating a string): watch for it (card-qa-4)
     if (typeof MutationObserver !== 'undefined') {
       this.watcher = new MutationObserver(this.syncSlots);
-      this.watcher.observe(this, { childList: true, characterData: true, subtree: true });
+      this.watcher.observe(this, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['href'] });
     }
   }
 
@@ -278,6 +280,8 @@ export class DsCard extends LitElement {
     this.removeEventListener('focusout', this.onFocusChange);
     this.removeEventListener('pointerenter', this.onPointerEnter);
     this.removeEventListener('pointerleave', this.onPointerLeave);
+    this.removeEventListener('pointerover', this.onPointerOver);
+    this.pointerIn = this.overInner = false;
     this.linkHover = false;
     this.watcher?.disconnect();
     this.watcher = undefined;
@@ -292,11 +296,29 @@ export class DsCard extends LitElement {
   };
 
   /** A card answers the pointer only when it is clickable (its own title holds the stretched link) and the pointer is a mouse or a pen. */
+  private pointerIn = false;
+  private overInner = false;
+
+  /**
+   * Hover is shown while a mouse or pen is over this card, the card is clickable (its own title holds the stretched link, an `<a href>`:
+   * an anchor with no href is not a link) and the pointer is not over a card inside it, where a press goes to the inner one (card-qa-21,
+   * -23). It is worked out again whenever the content changes, so a link added or removed under a resting pointer is picked up.
+   */
+  private syncHover = (): void => {
+    this.linkHover = this.pointerIn && !this.overInner && !!this.querySelector(':scope > [slot="title"] a[href]');
+  };
   private onPointerEnter = (e: PointerEvent): void => {
-    this.linkHover = e.pointerType !== 'touch' && !!this.querySelector(':scope > [slot="title"] a');
+    this.pointerIn = e.pointerType !== 'touch';
+    this.syncHover();
+  };
+  private onPointerOver = (e: PointerEvent): void => {
+    this.overInner = (e.target as Element).closest?.('ds-card') !== this;
+    this.syncHover();
   };
   private onPointerLeave = (): void => {
-    this.linkHover = false;
+    this.pointerIn = false;
+    this.overInner = false;
+    this.syncHover();
   };
 
   protected override render(): TemplateResult {

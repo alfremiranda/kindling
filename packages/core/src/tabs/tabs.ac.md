@@ -2,7 +2,7 @@
 component: tabs
 spec: tabs.spec.json
 specVersion: 0.2.0
-generated: "2026-11-26"
+generated: "2026-12-02"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 26, testable: 25, manual: 1 }
 criteria:

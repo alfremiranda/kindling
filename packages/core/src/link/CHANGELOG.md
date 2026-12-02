@@ -1,3 +1,15 @@
+## 2026-12-02 · v0.1.7 · Link: the flex and grid note, and the contrast number
+
+<!-- {"id": "link-log-11", "date": "2026-12-02", "version": "0.1.7", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": ["Inline"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Keep break-word, document min-width: 0 for flex and grid items (Cowork, 2026-12-02)"}, {"kind": "rule", "status": "accepted", "summary": "5.43:1 on muted is still over 4.5:1: the number is corrected in the docs, nothing changes (Cowork, 2026-12-02)"}], "open": ["QA pending"]} -->
+
+**What changed.** link.mdx documents the cost of overflow-wrap: break-word (a flex or grid item with an unbroken string overflows until it has min-width: 0) and states the contrast as 5.43:1 or more; the battery has the flex-item case as a documented exception; the spec has an info flag that the block's 5.45 is 5.43 on muted.
+
+**Why.** Cowork's rulings on link-qa-18 and link-qa-16 (2026-12-02). No component behaviour changed.
+
+**Look at.** The Docs page, section Long text and layout.
+
+**QA.** Not run yet.
+
 ## 2026-11-26 · v0.1.6 · Link: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "link-log-10", "date": "2026-11-26", "version": "0.1.6", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

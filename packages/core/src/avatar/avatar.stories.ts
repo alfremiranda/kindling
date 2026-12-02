@@ -102,7 +102,7 @@ export const Group: Story = {
 
 const caption = 'font: 12px/16px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-muted);';
 
-/** Every type at every size, as a circle and a square, with a status. */
+/** Every type at every size, as a circle and a square; the four statuses at every size; and the group at every size. */
 export const Overview: Story = {
   render: () => html`
     <div style="display: grid; gap: 24px;">
@@ -121,6 +121,28 @@ export const Overview: Story = {
           </div>
         </section>`,
       )}
+      <section>
+        <div style="${caption} margin-bottom: 8px;">status, at every size: the name carries it, the dot only shows it</div>
+        <div style="display: grid; gap: 12px;">
+          ${(['online', 'away', 'busy', 'offline'] as const).map(
+            (status) => html`<div style="display: flex; gap: 16px; align-items: center;">
+              <span style="${caption} width: 56px;">${status}</span>
+              ${(['xs', 'sm', 'md', 'lg'] as const).map((size) => avatar({ size, shape: 'circle', name: 'Alfredo Miranda', status }))}
+            </div>`,
+          )}
+        </div>
+      </section>
+      <section>
+        <div style="${caption} margin-bottom: 8px;">group, at every size</div>
+        <div style="display: grid; gap: 12px;">
+          ${(['xs', 'sm', 'md', 'lg'] as const).map(
+            (size) => html`<div style="display: flex; gap: 16px; align-items: center;">
+              <span style="${caption} width: 56px;">${size}</span>
+              <ds-avatar-group size=${size} max="4">${PEOPLE.map((name, i) => html`<ds-avatar name=${name} src=${i % 2 === 0 ? '' : PICS[i % PICS.length]!}></ds-avatar>`)}</ds-avatar-group>
+            </div>`,
+          )}
+        </div>
+      </section>
     </div>
   `,
 };

@@ -1,3 +1,15 @@
+## 2026-12-02 · v0.1.6 · Avatar: the Overview shows the four statuses and the Group at every size
+
+<!-- {"id": "avatar-log-11", "date": "2026-12-02", "version": "0.1.6", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Overview"], "decisions": [], "open": ["QA pending"]} -->
+
+**What changed.** The Overview story has a status row for online, away, busy and offline at every size, and the Group at xs, sm, md and lg. No component change.
+
+**Why.** Cowork reviewed the live Overview and asked for it (to-code, 2026-12-02).
+
+**Look at.** The Overview story.
+
+**QA.** Not run yet.
+
 ## 2026-11-26 · v0.1.5 · Avatar: a unit test for direct children only
 
 <!-- {"id": "avatar-log-10", "date": "2026-11-26", "version": "0.1.5", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Group"], "decisions": [], "open": ["QA pending"]} -->

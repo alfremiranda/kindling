@@ -1,3 +1,15 @@
+## 2026-12-02 · v0.1.5 · Card: the hover answers only to a real link, and only to the card under the pointer
+
+<!-- {"id": "card-log-10", "date": "2026-12-02", "version": "0.1.5", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Fix the cheap card-qa findings; leave card-qa-20 to a design glance (Cowork, 2026-12-02)"}], "open": ["QA pending"]} -->
+
+**What changed.** An anchor with no href is not a link, so it no longer starts the hover (card-qa-23); a link added or removed under a resting pointer is picked up (the observer watches href); over a card inside it the outer card does not react (card-qa-21); the Clickable story shows Outlined and Elevated side by side (card-qa-22). Three unit tests.
+
+**Why.** Cowork, 2026-12-02: fix the cheap ones. card-qa-20 (the dark Elevated hover is faint) is a judgement for the designer and is not changed.
+
+**Look at.** The Clickable story, hovered in light and dark.
+
+**QA.** Not run yet.
+
 ## 2026-11-26 · v0.1.4 · Card: QA run 4 fix (forced-colours hover only where there is hover)
 
 <!-- {"id": "card-log-9", "date": "2026-11-26", "version": "0.1.4", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "decisions": [], "open": ["QA pending"]} -->

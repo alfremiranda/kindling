@@ -51,6 +51,12 @@ import { Link } from '@kindling-ds/react';
 <Story of={LinkStories.Inline} />
 <Story of={LinkStories.Standalone} />
 
+<ds-doc-section id="wrapping" heading="Long text and layout">
+  A link wraps with the text around it, and a string with no spaces (a long URL) breaks rather than making the page scroll sideways. Short links keep their word whole beside wider content, in a table row or a flex row, as plain
+  text and a native anchor do. The cost is the one every browser has: a link that is itself a <strong>flex or grid item</strong> and holds an unbroken string longer than the space overflows its track until the item
+  is allowed to shrink. When the text can be a long unbroken string, give that flex or grid item <code>min-width: 0</code>.
+</ds-doc-section>
+
 <ds-doc-section id="external" heading="External links">
   <code>external</code> opens the link in a new tab (<code>target="_blank"</code> with <code>rel="noopener"</code>), shows the external-link icon and adds the hidden words <em>(opens in a new tab)</em> to the accessible
   name, so the new tab is announced in text, not by an icon alone. Translate those words with <code>external-label</code>; give the words only, without brackets, because the component draws them. <code>download</code> is passed to the native anchor.
@@ -60,7 +66,7 @@ import { Link } from '@kindling-ds/react';
 <Story of={LinkStories.WithIcon} />
 
 <ds-doc-section id="accessibility" heading="Accessibility">
-  The link is focused by <kbd>Tab</kbd> and followed by <kbd>Enter</kbd>; <kbd>Space</kbd> is a button's key and does nothing here. The focus ring is the 3 px double ring, drawn for keyboard focus only. Visited and active links use the link colour: one colour, no separate token (ruled 2026-11-10); an inline link is underlined, so the state is never colour alone. An inline link is exempt from the 24 px target size (the inline exception of SC 2.5.8); a standalone link in a list is at least 24 px tall.
+  The link is focused by <kbd>Tab</kbd> and followed by <kbd>Enter</kbd>; <kbd>Space</kbd> is a button's key and does nothing here. The focus ring is the 3 px double ring, drawn for keyboard focus only. Visited and active links use the link colour: one colour, no separate token (ruled 2026-11-10); an inline link is underlined, so the state is never colour alone. The link colour is at least 5.43:1 on every surface it sits on (page, raised, subtle, muted and the status surfaces; the lowest is muted, light) and 7.59:1 or more hovered, always over the 4.5:1 text needs. An inline link is exempt from the 24 px target size (the inline exception of SC 2.5.8); a standalone link in a list is at least 24 px tall.
 </ds-doc-section>
 
 <Story of={LinkStories.Overview} />

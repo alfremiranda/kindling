@@ -317,6 +317,53 @@ describe('card-cmp-1', () => {
   });
 });
 
+describe('card-qa-21, -23 (what the hover answers to)', () => {
+  const card = async (html: string): Promise<HTMLElement & { updateComplete: Promise<unknown> }> => {
+    const el = document.createElement('ds-card') as HTMLElement & { updateComplete: Promise<unknown> };
+    el.innerHTML = html;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    return el;
+  };
+  const enter = (el: Element) => el.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }));
+  const over = (el: Element, target: Element) => target.dispatchEvent(new Event('pointerover', { bubbles: true, composed: true })) && el;
+  const hovering = (el: HTMLElement) => el.shadowRoot!.querySelector('.root')!.classList.contains('link-hover');
+  it('an anchor with no href is not a link: the card does not react (card-qa-23)', async () => {
+    const el = await card('<h3 slot="title"><a>Title</a></h3>');
+    enter(el);
+    await el.updateComplete;
+    expect(hovering(el)).toBe(false);
+  });
+  it('a link added under a resting pointer starts the hover, and one taken away stops it, without leaving and entering again (card-qa-23)', async () => {
+    const el = await card('<h3 slot="title">Title</h3>');
+    enter(el);
+    await el.updateComplete;
+    expect(hovering(el)).toBe(false);
+    el.querySelector('h3')!.innerHTML = '<a href="#x">Title</a>';
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(hovering(el)).toBe(true);
+    el.querySelector('h3')!.innerHTML = 'Title';
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(hovering(el)).toBe(false);
+  });
+  it('over a card inside it the outer card does not react, and it does again once the pointer is back on the outer one (card-qa-21)', async () => {
+    const outer = await card('<h3 slot="title"><a href="#o">Outer</a></h3><ds-card id="in"><h3 slot="title"><a href="#i">Inner</a></h3></ds-card>');
+    const inner = outer.querySelector('#in') as HTMLElement;
+    enter(outer);
+    over(outer, outer.querySelector('h3')!);
+    await outer.updateComplete;
+    expect(hovering(outer)).toBe(true);
+    over(outer, inner.querySelector('a')!);
+    await outer.updateComplete;
+    expect(hovering(outer)).toBe(false);
+    over(outer, outer.querySelector('h3')!);
+    await outer.updateComplete;
+    expect(hovering(outer)).toBe(true);
+  });
+});
+
 describe('card-int-4 (a clickable card answers the pointer)', () => {
   it('the Outlined border steps to card/border/hover and the Elevated shadow up to elevation/3, only where there is hover, with no pressed state', () => {
     const hover = css.slice(css.indexOf('@media (hover: hover)'));

@@ -86,17 +86,21 @@ export const WithoutMedia: Story = {
 export const OneAction: Story = { name: 'One Action', args: { footer: 1 }, render: (args) => wrap(card(args)) };
 
 /**
- * A clickable card is one link stretched over it: the `a` sits inside the title, and two lines of CSS (the `::after` here) cover the card.
+ * A clickable card is one link stretched over it: the `a` sits inside the title, and two lines of CSS (the `::after` here) cover the card. Both variants are shown: hover each one (the Outlined border steps to the stronger one, the Elevated shadow steps up).
  * The footer sits above the link, so its button stays clickable. The card draws a ring around itself while the link has keyboard focus.
  */
 export const Clickable: Story = {
-  render: () => html`${STRETCH}<div class="stretch" style="max-width: 360px;">
-    <ds-card>
-      <img slot="media" src=${PICTURE} alt="" />
-      <h3 slot="title"><a href="#kindling-pro" @click=${(e: Event) => e.preventDefault()}>Kindling Pro</a></h3>
-      <p slot="description">Every component, the theme engine and Figma sync for your team.</p>
-      <ds-button slot="footer" size="sm" variant="secondary" @click=${(e: Event) => e.preventDefault()}>Compare plans</ds-button>
-    </ds-card>
+  render: () => html`${STRETCH}<div class="stretch" style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+    ${(['outlined', 'elevated'] as const).map(
+      (variant) => html`<div style="flex: 1 1 280px; max-width: 360px;">
+        <ds-card variant=${variant}>
+          <img slot="media" src=${PICTURE} alt="" />
+          <h3 slot="title"><a href="#kindling-pro-${variant}" @click=${(e: Event) => e.preventDefault()}>Kindling Pro</a></h3>
+          <p slot="description">Every component, the theme engine and Figma sync for your team.</p>
+          <ds-button slot="footer" size="sm" variant="secondary" @click=${(e: Event) => e.preventDefault()}>Compare plans</ds-button>
+        </ds-card>
+      </div>`,
+    )}
   </div>`,
 };
 

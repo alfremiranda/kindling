@@ -128,6 +128,14 @@ const mixed = await page.evaluate(() => { const a = document.getElementById('m')
 const plain = await page.evaluate(() => { const s = document.createElement('span'); s.style.cssText = 'font: 500 14px system-ui; white-space: pre; position:absolute'; s.innerHTML = 'View <strong>all</strong> invoices'; document.body.appendChild(s); return s.getBoundingClientRect().width; });
 check('mixed content in a standalone link keeps the spaces around the inline element (link-qa-3)', await page.evaluate(() => { const l = document.getElementById('m'); return l.shadowRoot.querySelector('a').textContent === '' && l.textContent.replace(/\s+/g, ' ') === 'View all invoices'; }) && mixed > 60, JSON.stringify({ mixed, plain }));
 
+// the documented cost of break-word (link-qa-18): a link that is a flex or grid item with an unbroken string overflows its track until the item may shrink,
+// and min-width: 0 on the item is the documented fix
+await fixture(`<div id="row" style="display:flex;width:224px"><div id="item"><ds-link href="#u">https://example.com/a/very/long/unbroken/url/that/has/no/spaces/at/all/0123456789012345678901234567890</ds-link></div></div>`, 'light', 320);
+const flexBefore = await page.evaluate(() => document.getElementById('row').scrollWidth - document.getElementById('row').clientWidth);
+await page.evaluate(() => { document.getElementById('item').style.minWidth = '0'; });
+const flexAfter = await page.evaluate(() => document.getElementById('row').scrollWidth - document.getElementById('row').clientWidth);
+check('a link in a flex item overflows with an unbroken string and does not once the item has min-width: 0 (the documented exception, link-qa-18)', flexBefore > 0 && flexAfter <= 0, JSON.stringify({ flexBefore, flexAfter }));
+
 // an external icon never wraps onto a line of its own (link-qa-4), and a link keeps its whole word in a table cell (link-qa-13)
 const orphan = [];
 for (const w of [238, 244, 250, 257]) {
