@@ -16,9 +16,35 @@ const PRESS_WINDOW = 150;
 const MARGIN = 8;
 /** The arrow keeps this far from the bubble's corners (radius 4 + half the arrow's base). */
 const ARROW_INSET = 12;
+/** The arrow's height: the bubble sits tooltip/offset + this from the trigger. */
+const ARROW_HEIGHT = 5;
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
 const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+
+/**
+ * One MutationObserver per tree (the document or a shadow root), however many tooltips look in it: each DOM change calls every
+ * subscriber once, and a subscriber that is happy with its trigger returns at once.
+ */
+const watched = new WeakMap<Node, { observer: MutationObserver; subscribers: Set<() => void> }>();
+const watchTree = (root: Node, subscriber: () => void): (() => void) => {
+  let entry = watched.get(root);
+  if (!entry) {
+    const subscribers = new Set<() => void>();
+    const observer = new MutationObserver(() => subscribers.forEach((fn) => fn()));
+    observer.observe(root, { childList: true, subtree: true });
+    watched.set(root, (entry = { observer, subscribers }));
+  }
+  entry.subscribers.add(subscriber);
+  const mine = entry;
+  return () => {
+    mine.subscribers.delete(subscriber);
+    if (mine.subscribers.size === 0) {
+      mine.observer.disconnect();
+      watched.delete(root);
+    }
+  };
+};
 
 /** The tooltip that is showing: one at a time. */
 let current: DsTooltip | null = null;
@@ -79,7 +105,10 @@ export class DsTooltip extends LitElement {
 
   static override styles = css`
     :host {
-      --_gap: calc(var(--ds-tooltip-offset, 8) * 1px);
+      /* tooltip/offset is measured from the trigger edge to the arrow's tip, so the bubble is the offset plus the arrow's height away
+         and the arrow never notches the focus ring (ruled 2026-12-02). Without an arrow it is the offset. */
+      --_arrow-h: 5px;
+      --_gap: calc(var(--ds-tooltip-offset, 8) * 1px + var(--_arrow-h));
       --_pad-b: calc(var(--ds-spacing-inline-xs, 4) * 1px);
       --_pad-i: calc(var(--ds-spacing-inline-sm, 8) * 1px);
       --_rad: calc(var(--ds-radius-indicator, 4) * 1px);
@@ -95,8 +124,12 @@ export class DsTooltip extends LitElement {
       background: transparent;
       overflow: visible;
       inline-size: max-content;
-      max-inline-size: min(calc(var(--ds-tooltip-max-width, 240) * 1px), calc(100vw - 2 * ${MARGIN}px));
+      /* the token is 240 px: in rem (15rem at 16 px) so the bubble grows with the text size */
+      max-inline-size: min(calc(var(--ds-tooltip-max-width, 240) / 16 * 1rem), calc(100vw - 2 * ${MARGIN}px));
       color: var(--ds-tooltip-foreground, #f9fafb);
+    }
+    :host([data-no-arrow]) {
+      --_arrow-h: 0px;
     }
     :host([data-shown]) {
       display: block;
@@ -259,7 +292,10 @@ export class DsTooltip extends LitElement {
   private dismissed = false;
   private openTimer?: ReturnType<typeof setTimeout>;
   private closeTimer?: ReturnType<typeof setTimeout>;
-  private watcher?: MutationObserver;
+  private unwatch?: () => void;
+  private visibility?: IntersectionObserver;
+  /** The trigger is out of the viewport: the tooltip is closed, and comes back with the trigger if it still has keyboard focus. */
+  private viewExited = false;
   private frame = 0;
   private anchorName = '';
   private savedAnchor = { value: '', priority: '' };
@@ -287,7 +323,9 @@ export class DsTooltip extends LitElement {
     this.removeEventListener('pointerenter', this.onTipEnter);
     this.removeEventListener('pointerleave', this.onTipLeave);
     document.removeEventListener('keydown', this.onKeydown, true);
-    this.watcher?.disconnect();
+    this.unwatch?.();
+    this.unwatch = undefined;
+    this.resolvedRoot = null;
     this.hideNow();
     this.detach();
     clearTimeout(this.openTimer);
@@ -304,15 +342,24 @@ export class DsTooltip extends LitElement {
       if (this.open) this.dismissed = false;
       this.reconcile();
     }
+    if (changed.has('arrow')) this.toggleAttribute('data-no-arrow', !this.arrow);
     if ((changed.has('placement') || changed.has('arrow')) && this.shown) this.place();
   }
 
   // --- the trigger -----------------------------------------------------------------------------------------------------------
 
   /** Finds the trigger by id in the tooltip's own tree; watches the tree until it appears (frameworks render in any order). */
+  private resolvedFor = '';
+  private resolvedRoot: Node | null = null;
+
   private resolve(): void {
+    // Connecting and the first update both ask: the second finds the first's work done.
+    if (this.unwatch && this.resolvedFor === this.for && this.resolvedRoot === this.getRootNode()) return;
+    this.resolvedFor = this.for;
+    this.resolvedRoot = this.getRootNode();
     this.detach();
-    this.watcher?.disconnect();
+    this.unwatch?.();
+    this.unwatch = undefined;
     if (!this.for || !this.isConnected) return;
     const root = this.getRootNode() as Document | ShadowRoot;
     const find = (): HTMLElement | null => {
@@ -324,13 +371,12 @@ export class DsTooltip extends LitElement {
     else this.warnLater();
     // Frameworks render in any order and replace elements (a React key change makes a new button with the same id): keep looking for
     // as long as the tooltip has a `for`, let go of a trigger that left the tree and take up the one that took its id.
-    this.watcher = new MutationObserver(() => {
-      const found = find();
-      if (found === this.trigger) return;
+    this.unwatch = watchTree(root, () => {
+      if (this.trigger?.isConnected) return;
       if (this.trigger) this.detach();
+      const found = find();
       if (found) this.attach(found);
     });
-    this.watcher.observe(root, { childList: true, subtree: true });
   }
 
   private warned = false;
@@ -354,7 +400,23 @@ export class DsTooltip extends LitElement {
     el.addEventListener('focusin', this.onFocusIn);
     el.addEventListener('focusout', this.onFocusOut);
     this.wire();
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.visibility = new IntersectionObserver((entries) => this.onVisibility(entries[entries.length - 1]?.isIntersecting ?? true));
+      this.visibility.observe(el);
+    }
     if (this.open) this.reconcile();
+  }
+
+  /**
+   * The trigger left the viewport (or was scrolled out of the scroller that holds it): close, so the tooltip is never left pointing at
+   * nothing. One opened from code stays. If the trigger comes back and still has keyboard focus the tooltip comes back with it; a
+   * tooltip that hover opened does not (ruled 2026-12-02).
+   */
+  private onVisibility(visible: boolean): void {
+    if (visible === !this.viewExited) return;
+    this.viewExited = !visible;
+    if (!visible) this.hoverShown = false;
+    this.reconcile();
   }
 
   private detach(): void {
@@ -363,6 +425,9 @@ export class DsTooltip extends LitElement {
     this.hideNow();
     el.removeEventListener('pointerenter', this.onTriggerEnter);
     el.removeEventListener('pointerleave', this.onTriggerLeave);
+    this.visibility?.disconnect();
+    this.visibility = undefined;
+    this.viewExited = false;
     el.removeEventListener('pointerdown', this.onPress, true);
     el.removeEventListener('focusin', this.onFocusIn);
     el.removeEventListener('focusout', this.onFocusOut);
@@ -518,7 +583,7 @@ export class DsTooltip extends LitElement {
 
   /** Shows or hides it according to what is holding it open. */
   private reconcile(): void {
-    const want = !this.dismissed && (this.open || this.focusShown || this.hoverShown);
+    const want = !this.dismissed && (this.open || (!this.viewExited && (this.focusShown || this.hoverShown)));
     if (want) this.showNow();
     else this.hideNow();
   }
@@ -565,8 +630,7 @@ export class DsTooltip extends LitElement {
 
   /**
    * While it is open, once a frame: if the trigger or the viewport moved, place the bubble again (a script-placed bubble does not follow
-   * on its own, and the arrow of an anchored one has to be aimed again); if the trigger has scrolled out of view altogether, close,
-   * because a tooltip pinned at the edge and pointing at nothing is worse than none. One opened from code stays.
+   * on its own, and the arrow of an anchored one has to be aimed again). Leaving the viewport is the IntersectionObserver's.
    */
   private track = (): void => {
     this.frame = requestAnimationFrame(() => {
@@ -574,15 +638,7 @@ export class DsTooltip extends LitElement {
       const t = this.trigger;
       if (t) {
         const r = t.getBoundingClientRect();
-        const vw = document.documentElement.clientWidth;
-        const vh = document.documentElement.clientHeight;
-        const laidOut = r.width > 0 || r.height > 0;
-        if (laidOut && !this.open && (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw)) {
-          this.hoverShown = this.focusShown = false;
-          this.hideNow();
-          return;
-        }
-        const key = `${r.left}|${r.top}|${r.width}|${r.height}|${vw}|${vh}`;
+        const key = `${r.left}|${r.top}|${r.width}|${r.height}|${document.documentElement.clientWidth}|${document.documentElement.clientHeight}`;
         if (key !== this.lastKey) {
           this.lastKey = key;
           this.place();
@@ -670,7 +726,7 @@ export class DsTooltip extends LitElement {
   }
 
   private placeByScript(t: HTMLElement): void {
-    const gap = parseFloat(getComputedStyle(this).getPropertyValue('--ds-tooltip-offset')) || 8;
+    const gap = (parseFloat(getComputedStyle(this).getPropertyValue('--ds-tooltip-offset')) || 8) + (this.arrow ? ARROW_HEIGHT : 0);
     // Measure at the corner, where the bubble has the whole viewport to size itself in.
     this.style.left = '0px';
     this.style.top = '0px';

@@ -49,8 +49,7 @@ import { Button, Icon, Tooltip } from '@kindling-ds/react';
 
 <ds-doc-section id="placement" heading="Placement">
   <code>placement</code> is the preferred side: <code>top</code> (default), <code>bottom</code>, <code>start</code> or <code>end</code>; the last two follow the writing direction, so <code>start</code> is the right side in a right-to-left page.
-  When there is no room on that side the tooltip flips to the opposite one; when there is none on either side of its own axis (a long label on a narrow screen with <code>start</code> or <code>end</code>) it goes above the trigger, or below it, rather than onto it; then it shifts along the edge. It never leaves the viewport; the arrow keeps pointing at the trigger. The gap to the trigger is <code>tooltip/offset</code> (8 px),
-  larger than the 6 px a focus ring reaches, so the ring is never covered. <code>arrow="false"</code> removes the arrow.
+  When there is no room on that side the tooltip flips to the opposite one; when there is none on either side of its own axis (a long label on a narrow screen with <code>start</code> or <code>end</code>) it goes above the trigger, or below it, rather than onto it; then it shifts along the edge. It never leaves the viewport; the arrow keeps pointing at the trigger. <code>tooltip/offset</code> (8 px) is measured from the trigger's edge to the arrow's tip, so the bubble itself is 8 + 5 px away (8 px with no arrow): more than the 6 px a focus ring reaches, so the arrow never notches the ring. <code>arrow="false"</code> removes the arrow.
 </ds-doc-section>
 
 <Story of={TooltipStories.Placement} />
@@ -63,7 +62,7 @@ import { Button, Icon, Tooltip } from '@kindling-ds/react';
     <li><strong>Keyboard focus</strong> opens it at once. A press with the mouse focuses a button too but does not open it by focus alone.</li>
     <li><strong>Mouse-out</strong> closes it after a 100 ms grace, so the pointer can cross the gap and rest on the tooltip itself (hoverable). Blur closes it too.</li>
     <li><kbd>Escape</kbd> closes it and focus stays on the trigger (dismissible). The key does nothing else, so it does not close a dialog the tooltip is inside.</li>
-    <li>It stays open until blur, mouse-out or Escape (persistent), and one tooltip is open at a time. It also closes when its trigger scrolls out of the viewport altogether, so it is never left pointing at nothing; a tooltip opened with <code>open</code> stays.</li>
+    <li>It stays open until blur, mouse-out or Escape (persistent), and one tooltip is open at a time. It also closes when its trigger leaves the viewport (or the scroller that holds it) altogether, so it is never left pointing at nothing, and it comes back when the trigger does if the trigger still has keyboard focus (not if hover had opened it); a tooltip opened with <code>open</code> stays.</li>
     <li><code>open</code> shows it from code; hover and focus then do not close it, and Escape still does.</li>
     <li>Touch has no hover: a tap does not open it. Never put essential information only in a tooltip.</li>
   </ul>

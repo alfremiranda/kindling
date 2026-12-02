@@ -10,7 +10,7 @@
     "node": "378:7284",
     "frame": "383:7226",
     "version": "0.3.0",
-    "readAt": "2026-11-26T18:30:00Z"
+    "readAt": "2026-12-02T21:30:00Z"
   },
   "specVersion": "0.3.0",
   "status": "in-review",
@@ -247,6 +247,10 @@
   },
   "events": [],
   "behavior": [
+    "offset: tooltip/offset (8) is measured from the trigger edge to the ARROW TIP (bubble edge at 8 + 5), so the arrow never notches the 6px focus ring",
+    "no room on either side of its own axis (start/end at 320px): it goes above or below the trigger, then shifts along the edge",
+    "closes when its trigger leaves the viewport (open attribute excepted); reopens when the trigger returns while it still has keyboard focus, not on hover",
+    "max-width tooltip/max-width (240) is applied in rem (15rem at 16px) so the bubble grows with text size",
     "relationship, three tiers: (1) a native trigger in the same tree gets aria-describedby = the tooltip id; (2) a <prefix>-* trigger gets trigger.ariaDescribedByElements = [tooltip] on its host, and every <prefix>-* control forwards that property to its native element (shared mixin); (3) where element reflection is missing, the tooltip text is mirrored as aria-description on the trigger (fallback only)",
     "hover opens after 500ms; skip the delay if another tooltip closed within 300ms",
     "focus-visible opens at once; mouse-out closes after a 100ms grace so the pointer can reach the tooltip",
@@ -271,11 +275,6 @@
       "code": "anchor-positioning",
       "severity": "info",
       "detail": "CSS anchor positioning: Chromium; check Safari/Firefox support at build time and keep the JS fallback"
-    },
-    {
-      "code": "across-axis-and-viewport-exit",
-      "severity": "info",
-      "detail": "Two behaviours beyond the block, from the first QA run (tooltip-qa-3, -12): when the bubble fits on neither side of its own axis it goes above or below the trigger before it is shifted, and it closes when its trigger leaves the viewport altogether (one opened with open stays). Both need a ruling to become part of the block."
     },
     {
       "code": "raw-arrow",
@@ -328,13 +327,13 @@
       "section": "building",
       "id": "tooltip-bld-2",
       "source": "typography · tokens",
-      "hint": "the text is `typography/body/sm`; the bubble is at most `tooltip/max-width` (240 px) wide and a longer label wraps inside it"
+      "hint": "the text is `typography/body/sm`; the bubble is at most `tooltip/max-width` wide, applied in rem (15rem, 240 px at 16 px) so it grows with the text size, and a longer label wraps inside it"
     },
     {
       "section": "building",
       "id": "tooltip-bld-3",
       "source": "props[placement]",
-      "hint": "the bubble sits on that side of the trigger, centred on it, `tooltip/offset` away, with the arrow pointing at the trigger"
+      "hint": "the bubble sits on that side of the trigger, centred on it, with the arrow pointing at the trigger; `tooltip/offset` (8 px) is measured from the trigger edge to the arrow tip, so the bubble edge is 8 + 5 px away (8 px with no arrow)"
     },
     {
       "section": "building",
@@ -394,7 +393,7 @@
       "section": "interaction",
       "id": "tooltip-int-6",
       "source": "a11y.wcag",
-      "hint": "it stays open until blur, mouse-out or Escape and never closes by itself, except that it closes when its trigger scrolls out of the viewport altogether (one opened from code stays)"
+      "hint": "it stays open until blur, mouse-out or Escape and never closes by itself, except that it closes when its trigger leaves the viewport (or the scroller that holds it) altogether, and comes back when the trigger does if the trigger still has keyboard focus, not if hover had opened it (one opened from code stays)"
     },
     {
       "section": "interaction",
@@ -442,7 +441,7 @@
       "section": "accessibility",
       "id": "tooltip-a11y-5",
       "source": "a11y.focus.ring",
-      "hint": "the bubble is `tooltip/offset` (8 px) from the trigger, more than the 6 px the focus ring reaches, so the ring stays fully visible"
+      "hint": "the arrow tip is `tooltip/offset` (8 px) from the trigger, more than the 6 px the focus ring reaches, and the arrow and the bubble are further still, so the ring stays fully visible and the arrow never notches it"
     },
     {
       "section": "accessibility",

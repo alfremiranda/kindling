@@ -2,13 +2,13 @@
 component: tooltip
 spec: tooltip.spec.json
 specVersion: 0.3.0
-generated: "2026-11-26"
+generated: "2026-12-02"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 27, testable: 25, manual: 2 }
 criteria:
   - { id: tooltip-bld-1, section: building, title: "the bubble uses component tokens", given: "a tooltip, in light and dark", when: "it is open", then: "the background is `tooltip/background` and the text `tooltip/foreground` (the inverse pair, so it flips with the mode), the radius `radius/indicator`, the padding `spacing/inline/xs` by `spacing/inline/sm`, the shadow `elevation/2`", source: "tokens · 05 F3", testable: true, stories: ["Overview"], wcag: ["1.4.3"] }
-  - { id: tooltip-bld-2, section: building, title: "the text style and width", given: "a short and a long label", when: "the tooltip is open", then: "the text is `typography/body/sm`; the bubble is at most `tooltip/max-width` (240 px) wide and a longer label wraps inside it", source: "typography · tokens", testable: true, stories: ["Playground"], wcag: ["1.4.10"] }
-  - { id: tooltip-bld-3, section: building, title: "placement", given: "`placement` top, bottom, start and end", when: "the tooltip is open next to a trigger", then: "the bubble sits on that side of the trigger, centred on it, `tooltip/offset` away, with the arrow pointing at the trigger", source: "props[placement]", testable: true, stories: ["Placement"] }
+  - { id: tooltip-bld-2, section: building, title: "the text style and width", given: "a short and a long label", when: "the tooltip is open", then: "the text is `typography/body/sm`; the bubble is at most `tooltip/max-width` wide, applied in rem (15rem, 240 px at 16 px) so it grows with the text size, and a longer label wraps inside it", source: "typography · tokens", testable: true, stories: ["Playground"], wcag: ["1.4.10"] }
+  - { id: tooltip-bld-3, section: building, title: "placement", given: "`placement` top, bottom, start and end", when: "the tooltip is open next to a trigger", then: "the bubble sits on that side of the trigger, centred on it, with the arrow pointing at the trigger; `tooltip/offset` (8 px) is measured from the trigger edge to the arrow tip, so the bubble edge is 8 + 5 px away (8 px with no arrow)", source: "props[placement]", testable: true, stories: ["Placement"] }
   - { id: tooltip-bld-4, section: building, title: "the arrow", given: "`arrow` on, then off", when: "the tooltip is open", then: "the arrow is shown by default, points at the trigger on every placement and is aria-hidden; with `arrow` off the bubble has none", source: "props[arrow]", testable: true, stories: ["Without Arrow"] }
   - { id: tooltip-bld-5, section: building, title: "it stays in view", given: "a trigger at the top edge, at the bottom edge and at the side edge of the viewport", when: "the tooltip is open with its preferred placement", then: "it flips to the opposite side when there is no room; when neither side of its own axis has room it goes above (or below) the trigger instead of onto it; then it shifts along the edge, and never leaves the viewport; the arrow keeps pointing at the trigger", source: "stateModel.precedence", testable: true, stories: ["Near The Edge"], wcag: ["1.4.13"] }
   - { id: tooltip-bld-6, section: building, title: "top layer", given: "a trigger inside an `overflow: hidden` container", when: "the tooltip is open", then: "the bubble is drawn in the top layer (`popover=\"manual\"`), so no ancestor clips it", source: "behavior", testable: true, stories: ["Near The Edge"] }
@@ -18,7 +18,7 @@ criteria:
   - { id: tooltip-int-3, section: interaction, title: "focus opens at once", given: "the trigger is focused with the keyboard (focus-visible)", when: "focus lands", then: "the tooltip opens at once, with no delay; a mouse press that focuses the trigger does not open it by focus alone", source: "behavior · a11y.keyboard", testable: true, stories: ["Playground"], wcag: ["1.4.13"] }
   - { id: tooltip-int-4, section: interaction, title: "hoverable", given: "the tooltip is open from hover and the pointer moves from the trigger onto the tooltip", when: "the pointer crosses the gap", then: "the tooltip stays open (a 100 ms grace covers the gap) and closes 100 ms after the pointer leaves both", source: "behavior", testable: true, stories: ["Playground"], wcag: ["1.4.13"] }
   - { id: tooltip-int-5, section: interaction, title: "dismissible", given: "the tooltip is open and the trigger has focus", when: "Escape is pressed", then: "the tooltip closes, focus stays on the trigger and the page behind does not react to the key; it opens again on the next hover or focus", source: "a11y.keyboard", testable: true, stories: ["Playground"], wcag: ["1.4.13"] }
-  - { id: tooltip-int-6, section: interaction, title: "persistent", given: "the tooltip is open", when: "time passes with the pointer still on the trigger or the focus still there", then: "it stays open until blur, mouse-out or Escape and never closes by itself, except that it closes when its trigger scrolls out of the viewport altogether (one opened from code stays)", source: "a11y.wcag", testable: true, stories: ["Playground"], wcag: ["1.4.13"] }
+  - { id: tooltip-int-6, section: interaction, title: "persistent", given: "the tooltip is open", when: "time passes with the pointer still on the trigger or the focus still there", then: "it stays open until blur, mouse-out or Escape and never closes by itself, except that it closes when its trigger leaves the viewport (or the scroller that holds it) altogether, and comes back when the trigger does if the trigger still has keyboard focus, not if hover had opened it (one opened from code stays)", source: "a11y.wcag", testable: true, stories: ["Playground"], wcag: ["1.4.13"] }
   - { id: tooltip-int-7, section: interaction, title: "one at a time", given: "two triggers, each with a tooltip", when: "the second tooltip opens while the first is open", then: "the first closes: one tooltip is open at any time", source: "behavior", testable: true, stories: ["Overview"] }
   - { id: tooltip-int-8, section: interaction, title: "open from code", given: "`open` set from code, then removed", when: "the property changes", then: "the tooltip shows and hides with it, the attribute reflects, and hover or focus no longer closes a tooltip that was opened from code until `open` is removed", source: "props[open]", testable: true, stories: ["Playground"] }
   - { id: tooltip-int-9, section: interaction, title: "touch", given: "a touch press on the trigger", when: "the press ends", then: "no tooltip opens on hover (touch has none); the tooltip is never the only place an essential fact lives", source: "a11y.touch", testable: true, stories: ["Playground"] }
@@ -26,7 +26,7 @@ criteria:
   - { id: tooltip-a11y-2, section: accessibility, title: "a name for an icon-only trigger", given: "`purpose=\"label\"` on an icon-only button", when: "the accessibility tree is read", then: "the button is named by the tooltip text through `aria-labelledby` (`ariaLabelledByElements` on a `ds-*` trigger) and is not also described by it", source: "props[purpose]", testable: true, stories: ["Icon Button"], wcag: ["4.1.2", "2.5.3"] }
   - { id: tooltip-a11y-3, section: accessibility, title: "every control forwards the relationship", given: "a Button, Link, Input, Textarea, Select, Checkbox, Radio and Switch each with a tooltip", when: "the accessibility tree is read", then: "the native element inside each one is described (or named) by the tooltip, next to the description or label the control already gives itself", source: "behavior", testable: true, stories: ["Overview"], wcag: ["4.1.2"] }
   - { id: tooltip-a11y-4, section: accessibility, title: "no element reflection", given: "a browser without `ariaDescribedByElements`", when: "the tooltip is attached to a trigger", then: "the tooltip text is mirrored as `aria-description` on the trigger (fallback only) and removed with the tooltip", source: "behavior", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
-  - { id: tooltip-a11y-5, section: accessibility, title: "the focus ring is never covered", given: "a focused trigger with the tooltip open on every placement", when: "the tooltip is drawn", then: "the bubble is `tooltip/offset` (8 px) from the trigger, more than the 6 px the focus ring reaches, so the ring stays fully visible", source: "a11y.focus.ring", testable: true, stories: ["Placement"], wcag: ["2.4.11"] }
+  - { id: tooltip-a11y-5, section: accessibility, title: "the focus ring is never covered", given: "a focused trigger with the tooltip open on every placement", when: "the tooltip is drawn", then: "the arrow tip is `tooltip/offset` (8 px) from the trigger, more than the 6 px the focus ring reaches, and the arrow and the bubble are further still, so the ring stays fully visible and the arrow never notches it", source: "a11y.focus.ring", testable: true, stories: ["Placement"], wcag: ["2.4.11"] }
   - { id: tooltip-a11y-6, section: accessibility, title: "no automated violations", given: "every story in light and dark", when: "axe runs", then: "there are no violations, including the 15.75:1 contrast of the label on the bubble", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3"] }
   - { id: tooltip-a11y-7, section: accessibility, title: "forced colours", given: "a tooltip in Windows High Contrast", when: "it is open", then: "the bubble keeps a visible `CanvasText` border and the text takes `CanvasText` on `Canvas`", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.11"] }
   - { id: tooltip-a11y-8, section: accessibility, title: "reduced motion", given: "`prefers-reduced-motion: reduce`", when: "the tooltip opens and closes", then: "it appears and disappears with no fade; otherwise it fades over `duration/fast`", source: "a11y.reducedMotion", testable: true, stories: ["Playground"], wcag: ["2.3.3"] }
@@ -47,7 +47,7 @@ Then the background is `tooltip/background` and the text `tooltip/foreground` (t
 ### tooltip-bld-2 — the text style and width
 Given a short and a long label
 When the tooltip is open
-Then the text is `typography/body/sm`; the bubble is at most `tooltip/max-width` (240 px) wide and a longer label wraps inside it
+Then the text is `typography/body/sm`; the bubble is at most `tooltip/max-width` wide, applied in rem (15rem, 240 px at 16 px) so it grows with the text size, and a longer label wraps inside it
 - source: typography · tokens
 - testable: true
 - stories: [Playground]
@@ -56,7 +56,7 @@ Then the text is `typography/body/sm`; the bubble is at most `tooltip/max-width`
 ### tooltip-bld-3 — placement
 Given `placement` top, bottom, start and end
 When the tooltip is open next to a trigger
-Then the bubble sits on that side of the trigger, centred on it, `tooltip/offset` away, with the arrow pointing at the trigger
+Then the bubble sits on that side of the trigger, centred on it, with the arrow pointing at the trigger; `tooltip/offset` (8 px) is measured from the trigger edge to the arrow tip, so the bubble edge is 8 + 5 px away (8 px with no arrow)
 - source: props[placement]
 - testable: true
 - stories: [Placement]
@@ -142,7 +142,7 @@ Then the tooltip closes, focus stays on the trigger and the page behind does not
 ### tooltip-int-6 — persistent
 Given the tooltip is open
 When time passes with the pointer still on the trigger or the focus still there
-Then it stays open until blur, mouse-out or Escape and never closes by itself, except that it closes when its trigger scrolls out of the viewport altogether (one opened from code stays)
+Then it stays open until blur, mouse-out or Escape and never closes by itself, except that it closes when its trigger leaves the viewport (or the scroller that holds it) altogether, and comes back when the trigger does if the trigger still has keyboard focus, not if hover had opened it (one opened from code stays)
 - source: a11y.wcag
 - testable: true
 - stories: [Playground]
@@ -211,7 +211,7 @@ Then the tooltip text is mirrored as `aria-description` on the trigger (fallback
 ### tooltip-a11y-5 — the focus ring is never covered
 Given a focused trigger with the tooltip open on every placement
 When the tooltip is drawn
-Then the bubble is `tooltip/offset` (8 px) from the trigger, more than the 6 px the focus ring reaches, so the ring stays fully visible
+Then the arrow tip is `tooltip/offset` (8 px) from the trigger, more than the 6 px the focus ring reaches, and the arrow and the bubble are further still, so the ring stays fully visible and the arrow never notches it
 - source: a11y.focus.ring
 - testable: true
 - stories: [Placement]

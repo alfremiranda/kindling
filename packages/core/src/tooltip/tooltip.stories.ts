@@ -135,7 +135,7 @@ export const Overview: Story = {
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">${icon('copy', 'Copy link')}${icon('trash', 'Delete draft')}${icon('search', 'Search')}${icon('more-horizontal', 'More actions')}</div>
       </section>
       <section>
-        <div style="${caption} margin-bottom: 8px;">a description</div>
+        <div style="${caption} margin-bottom: 8px;">As a description</div>
         <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
           ${described((id) => html`<ds-button id=${id}>Publish</ds-button>`, 'Publishing makes the page public')}
           ${described((id) => html`<ds-link id=${id} variant="standalone" href="#plans" @click=${(e: Event) => e.preventDefault()}>Compare plans</ds-link>`, 'Opens the pricing page')}

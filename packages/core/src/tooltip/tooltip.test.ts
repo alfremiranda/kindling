@@ -121,6 +121,34 @@ const escape = (): KeyboardEvent => {
   return e;
 };
 
+// happy-dom has no IntersectionObserver, and a MutationObserver that cannot be counted: stand-ins that record what was observed.
+type FakeEntry = { isIntersecting: boolean; target: Element };
+const fakeObservers: { callback: (e: FakeEntry[]) => void; targets: Element[]; disconnected: boolean }[] = [];
+class FakeIntersectionObserver {
+  record = { callback: (_: FakeEntry[]) => {}, targets: [] as Element[], disconnected: false };
+  constructor(callback: (e: FakeEntry[]) => void) {
+    this.record.callback = callback;
+    fakeObservers.push(this.record);
+  }
+  observe(el: Element) { this.record.targets.push(el); }
+  disconnect() { this.record.disconnected = true; }
+}
+(globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = FakeIntersectionObserver;
+const mutationObservers: { target: Node; disconnected: boolean }[] = [];
+const RealMutationObserver = globalThis.MutationObserver;
+(globalThis as unknown as { MutationObserver: unknown }).MutationObserver = class extends RealMutationObserver {
+  private rec = { target: null as unknown as Node, disconnected: false };
+  override observe(target: Node, options?: MutationObserverInit) {
+    this.rec.target = target;
+    mutationObservers.push(this.rec);
+    super.observe(target, options);
+  }
+  override disconnect() {
+    this.rec.disconnected = true;
+    super.disconnect();
+  }
+};
+
 // One fake clock for the whole file, so the 300 ms rule (which reads the clock) never sees time go backwards between tests.
 beforeAll(() => {
   defineReflection();
@@ -670,19 +698,24 @@ describe('tooltip-a11y-4 (no element reflection)', () => {
 });
 
 describe('tooltip-a11y-5 (the focus ring is never covered)', () => {
-  it('the gap is the tooltip/offset token, which must stay larger than the 6 px the ring reaches', () => {
-    expect(css).toContain('--_gap: calc(var(--ds-tooltip-offset, 8) * 1px)');
+  it('the offset is measured to the arrow tip: the bubble is tooltip/offset plus the arrow height from the trigger, and the offset alone is more than the 6 px the ring reaches', () => {
+    expect(css).toContain('--_arrow-h: 5px;');
+    expect(css).toContain('--_gap: calc(var(--ds-tooltip-offset, 8) * 1px + var(--_arrow-h));');
+    expect(css).toMatch(/:host\(\[data-no-arrow\]\)\s*\{\s*--_arrow-h: 0px;/);
     const offset = Number(/--ds-tooltip-offset:\s*(\d+)/.exec(tokensCss)![1]);
     expect(offset).toBeGreaterThan(6);
   });
-  it('the script positions with that gap too', async () => {
-    const { tip, trigger } = await mount();
-    trigger.getBoundingClientRect = () => ({ left: 300, top: 300, right: 360, bottom: 330, width: 60, height: 30, x: 300, y: 300, toJSON() {} }) as DOMRect;
-    tip.getBoundingClientRect = () => ({ left: 0, top: 0, right: 80, bottom: 28, width: 80, height: 28, x: 0, y: 0, toJSON() {} }) as DOMRect;
-    tip.open = true;
-    await tip.updateComplete;
-    // top placement: the bubble's bottom edge is 8 px above the trigger's top edge
-    expect(parseInt(tip.style.top, 10) + 28).toBe(300 - 8);
+  it('the script positions with the same gap: 8 + 5 with an arrow, 8 without', async () => {
+    for (const [attrs, gap] of [[{}, 13], [{ arrow: 'false' }, 8]] as const) {
+      const { tip, trigger } = await mount({ ...attrs });
+      trigger.getBoundingClientRect = () => ({ left: 300, top: 300, right: 360, bottom: 330, width: 60, height: 30, x: 300, y: 300, toJSON() {} }) as DOMRect;
+      tip.getBoundingClientRect = () => ({ left: 0, top: 0, right: 80, bottom: 28, width: 80, height: 28, x: 0, y: 0, toJSON() {} }) as DOMRect;
+      tip.open = true;
+      await tip.updateComplete;
+      expect(parseInt(tip.style.top, 10) + 28).toBe(300 - gap);
+      expect(tip.hasAttribute('data-no-arrow')).toBe(gap === 8);
+      document.body.innerHTML = '';
+    }
   });
 });
 
@@ -714,8 +747,8 @@ describe('tooltip-a11y-8 (reduced motion)', () => {
 });
 
 describe('tooltip-rsp-1 (a narrow viewport)', () => {
-  it('the width is capped by the viewport as well as by the token', () => {
-    expect(css).toMatch(/max-inline-size:\s*min\(calc\(var\(--ds-tooltip-max-width, 240\) \* 1px\), calc\(100vw - 2 \* 8px\)\)/);
+  it('the width is the token in rem (15rem at 16 px, so it grows with the text size), and capped by the viewport', () => {
+    expect(css).toMatch(/max-inline-size:\s*min\(calc\(var\(--ds-tooltip-max-width, 240\) \/ 16 \* 1rem\), calc\(100vw - 2 \* 8px\)\)/);
   });
 });
 
@@ -735,7 +768,7 @@ describe('tooltip-rsp-2 (RTL)', () => {
       rtl.mockRestore();
     }
     // the bubble sits to the right of the trigger (its left edge is 8 px past the trigger's right edge)
-    expect(parseInt(tip.style.left, 10)).toBe(460 + 8);
+    expect(parseInt(tip.style.left, 10)).toBe(460 + 13);
   });
 });
 
@@ -789,7 +822,7 @@ describe('tooltip-qa-3 (no room on either side of its own axis)', () => {
     tip.open = true;
     await tip.updateComplete;
     // above: the bubble's bottom edge is 8 px over the trigger's top edge
-    expect(parseInt(tip.style.top, 10) + 28).toBe(400 - 8);
+    expect(parseInt(tip.style.top, 10) + 28).toBe(400 - 13);
   });
   it('with room on the opposite side it still flips there first', async () => {
     const { tip, trigger } = await mount({ placement: 'start' });
@@ -797,7 +830,7 @@ describe('tooltip-qa-3 (no room on either side of its own axis)', () => {
     tip.getBoundingClientRect = () => ({ left: 0, top: 0, right: 80, bottom: 28, width: 80, height: 28, x: 0, y: 0, toJSON() {} }) as DOMRect;
     tip.open = true;
     await tip.updateComplete;
-    expect(parseInt(tip.style.left, 10)).toBe(64 + 8);
+    expect(parseInt(tip.style.left, 10)).toBe(64 + 13);
   });
 });
 
@@ -839,7 +872,7 @@ describe('tooltip-qa-6 (a press is not keyboard focus)', () => {
 });
 
 describe('tooltip-qa-7 (it follows the trigger)', () => {
-  it('a script-placed bubble moves when the trigger does, and closes when the trigger leaves the viewport', async () => {
+  it('a script-placed bubble moves when the trigger does', async () => {
     const { tip, trigger } = await mount();
     let rect = { left: 300, top: 300, right: 360, bottom: 330, width: 60, height: 30, x: 300, y: 300, toJSON() {} };
     trigger.getBoundingClientRect = () => rect as DOMRect;
@@ -849,16 +882,63 @@ describe('tooltip-qa-7 (it follows the trigger)', () => {
     rect = { ...rect, left: 600, right: 660, x: 600 };
     vi.advanceTimersByTime(50);
     expect(tip.style.left).not.toBe(before);
-    rect = { left: 600, top: -400, right: 660, bottom: -370, width: 60, height: 30, x: 600, y: -400, toJSON() {} };
-    vi.advanceTimersByTime(50);
+  });
+});
+
+// The trigger leaving the viewport, or the scroller that holds it, is the browser's IntersectionObserver; a stand-in that the tests drive.
+describe('tooltip-qa-12 (the trigger leaves the viewport and comes back)', () => {
+  const seen = (trigger: Element) => fakeObservers.filter((o) => o.targets.includes(trigger));
+  const view = (trigger: Element, isIntersecting: boolean) => seen(trigger).forEach((o) => o.callback([{ isIntersecting, target: trigger }]));
+  it('closes when the trigger leaves the viewport, and a tooltip that hover opened does not come back with it', async () => {
+    const { tip, trigger } = await mount();
+    pointer(trigger, 'pointerenter');
+    vi.advanceTimersByTime(HOVER);
+    expect(tip.shown).toBe(true);
+    view(trigger, false);
+    expect(tip.shown).toBe(false);
+    view(trigger, true);
     expect(tip.shown).toBe(false);
   });
-  it('one opened from code stays when the trigger is out of view', async () => {
-    const { tip, trigger } = await mount({ open: '' });
-    trigger.getBoundingClientRect = () => ({ left: 600, top: -400, right: 660, bottom: -370, width: 60, height: 30, x: 600, y: -400, toJSON() {} }) as DOMRect;
-    await tip.updateComplete;
-    vi.advanceTimersByTime(100);
+  it('reopens when the trigger comes back while it still has keyboard focus', async () => {
+    const { tip, trigger } = await mount();
+    focusIn(trigger);
     expect(tip.shown).toBe(true);
+    view(trigger, false);
+    expect(tip.shown).toBe(false);
+    view(trigger, true);
+    expect(tip.shown).toBe(true);
+  });
+  it('does not reopen if the focus left while the trigger was away', async () => {
+    const { tip, trigger } = await mount();
+    focusIn(trigger);
+    view(trigger, false);
+    focusOut(trigger);
+    view(trigger, true);
+    expect(tip.shown).toBe(false);
+  });
+  it('one opened with open stays, whatever the trigger does', async () => {
+    const { tip, trigger } = await mount({ open: '' });
+    await tip.updateComplete;
+    view(trigger, false);
+    expect(tip.shown).toBe(true);
+  });
+  it('stops watching the trigger when it lets go of it', async () => {
+    const { tip, trigger } = await mount();
+    expect(seen(trigger).some((o) => !o.disconnected)).toBe(true);
+    tip.remove();
+    expect(seen(trigger).every((o) => o.disconnected)).toBe(true);
+  });
+});
+
+describe('tooltip-qa-17 (one observer per tree)', () => {
+  it('any number of tooltips in one document share a single MutationObserver, and it goes with the last of them', async () => {
+    const before = mutationObservers.length;
+    const tips: DsTooltip[] = [];
+    for (let i = 0; i < 25; i++) tips.push((await mount({}, { trigger: `<button id="t${i}">${i}</button>` })).tip);
+    const doc = mutationObservers.slice(before).filter((o) => o.target === document);
+    expect(doc.length).toBeLessThanOrEqual(1);
+    document.body.innerHTML = '';
+    expect(mutationObservers.slice(before).filter((o) => o.target === document).every((o) => o.disconnected)).toBe(true);
   });
 });
 

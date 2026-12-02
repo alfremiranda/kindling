@@ -109,16 +109,30 @@ for (const anchored of [true, false]) {
     const g = await geo();
     const expectSide = { top: 'top', bottom: 'bottom', start: 'left', end: 'right' }[placement];
     const ok = {
-      top: near(g.b.b, g.t.t - 8) && near(g.b.cx, g.t.cx),
-      bottom: near(g.b.t, g.t.b + 8) && near(g.b.cx, g.t.cx),
-      start: near(g.b.r, g.t.l - 8) && near(g.b.cy, g.t.cy),
-      end: near(g.b.l, g.t.r + 8) && near(g.b.cy, g.t.cy),
+      top: near(g.b.b, g.t.t - 13) && near(g.b.cx, g.t.cx) && near(g.a.t + g.a.h, g.b.b + 5) && near(g.t.t - (g.a.b), 8),
+      bottom: near(g.b.t, g.t.b + 13) && near(g.b.cx, g.t.cx) && near(g.a.t - g.t.b, 8),
+      start: near(g.b.r, g.t.l - 13) && near(g.b.cy, g.t.cy) && near(g.t.l - g.a.r, 8),
+      end: near(g.b.l, g.t.r + 13) && near(g.b.cy, g.t.cy) && near(g.a.l - g.t.r, 8),
     }[placement];
     const arrowAimed = g.side === expectSide && (placement === 'top' || placement === 'bottom' ? near(g.a.cx, g.t.cx) : near(g.a.cy, g.t.cy));
     const hasAnchored = anchored && supportsAnchor ? g.anchored : !g.anchored;
     if (!ok || !arrowAimed || !hasAnchored) bad.push(`${placement}: ${JSON.stringify({ ok, arrowAimed, hasAnchored, b: g.b, t: g.t, a: g.a, side: g.side })}`);
   }
-  check(`${mode}: all four placements put the bubble 8 px (tooltip/offset) from the trigger, centred, with the arrow pointing at it`, bad.length === 0, bad[0] ?? '');
+  check(`${mode}: all four placements put the arrow tip 8 px (tooltip/offset) from the trigger and the bubble 8 + 5 px, centred, with the arrow pointing at it`, bad.length === 0, bad[0] ?? '');
+}
+
+{
+  await fixture(`${BTN('t', 'left:600px;top:400px')}<ds-tooltip id="tip" for="t" arrow="false" open>Copy link</ds-tooltip>`);
+  const g = await geo();
+  check('with no arrow the bubble is tooltip/offset (8 px) from the trigger, and there is no arrow', near(g.b.b, g.t.t - 8) && g.a === undefined, JSON.stringify({ b: g.b.b, t: g.t.t, a: g.a }));
+}
+{
+  await fixture(`${BTN('t', 'left:300px;top:400px')}<ds-tooltip id="tip" for="t" open>A hint long enough to wrap onto several lines at the default size and fit on fewer when the text is larger</ds-tooltip>`);
+  const w16 = (await geo()).b.w;
+  await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; });
+  await page.waitForTimeout(150);
+  const w32 = (await geo()).b.w;
+  check('max-width is in rem: the bubble is 240 px at 16 px text and 480 px at 32 px (200%), never wider than the viewport', near(w16, 240, 1) && near(w32, 480, 1), JSON.stringify({ w16, w32 }));
 }
 
 // ---- 3. flip and shift at every edge, anchored and script -----------------------------------------------------------------------------------------------
@@ -417,6 +431,24 @@ for (const anchored of [true, false]) {
   await page.evaluate(() => window.scrollTo(0, 2000));
   await page.waitForTimeout(150);
   check('tooltip-qa-12: when the trigger scrolls out of the viewport the tooltip closes instead of staying pinned at the edge', openFirst && !(await shown()), String(openFirst));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(250);
+  check('tooltip-qa-12: …and it comes back with the trigger while the trigger still has keyboard focus', await shown(), '');
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await page.waitForTimeout(150);
+  await page.evaluate(() => document.activeElement.blur());
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(250);
+  check('…but not if the focus left while it was away', !(await shown()), '');
+  await page.hover('#t');
+  await page.waitForTimeout(700);
+  const hoverOpened = await shown();
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await page.waitForTimeout(200);
+  await page.mouse.move(5, 300); // the pointer is somewhere else when the trigger comes back: a pointer resting on it would be a new hover
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(250);
+  check('…and a tooltip that hover opened does not come back on its own', hoverOpened && !(await shown()), String(hoverOpened));
 }
 {
   await fixture(`${BTN('t', 'left:600px;top:400px')}<ds-tooltip id="tip" for="t" open>Copy link</ds-tooltip>`);
@@ -444,10 +476,11 @@ for (const anchored of [true, false]) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(40);
     const g = await geo();
-    const gap = { top: g.t.t - g.b.b, bottom: g.b.t - g.t.b, start: g.t.l - g.b.r, end: g.b.l - g.t.r }[placement];
-    if (!(gap > 6)) bad.push(`${placement}: gap ${gap}`);
+    const gap = { top: g.t.t - g.a.b, bottom: g.a.t - g.t.b, start: g.t.l - g.a.r, end: g.a.l - g.t.r }[placement];
+    const bubble = { top: g.t.t - g.b.b, bottom: g.b.t - g.t.b, start: g.t.l - g.b.r, end: g.b.l - g.t.r }[placement];
+    if (!(gap > 6 && bubble > gap)) bad.push(`${placement}: arrow tip ${gap}, bubble ${bubble}`);
   }
-  check('with the trigger focused the gap to the bubble is more than 6 px on every placement, so the ring is never covered', bad.length === 0, bad.join(' | '));
+  check('with the trigger focused the arrow tip is more than 6 px from it (and the bubble further) on every placement, so the arrow never notches the ring', bad.length === 0, bad.join(' | '));
 }
 
 // ---- 9. the anchor-name is put back; nothing is left behind -------------------------------------------------------------------------------------------------------
@@ -472,7 +505,7 @@ for (const anchored of [true, false]) {
   for (const placement of ['start', 'end']) {
     await fixture(`${BTN('t', 'left:600px;top:400px')}<ds-tooltip id="tip" for="t" placement="${placement}" open>Copy link</ds-tooltip>`, { dir: 'rtl', anchored });
     const g = await geo();
-    const ok = placement === 'start' ? near(g.b.l, g.t.r + 8) && g.side === 'right' : near(g.b.r, g.t.l - 8) && g.side === 'left';
+    const ok = placement === 'start' ? near(g.b.l, g.t.r + 13) && g.side === 'right' : near(g.b.r, g.t.l - 13) && g.side === 'left';
     if (!ok) bad.push(`${placement}: ${JSON.stringify({ b: g.b, t: g.t, side: g.side })}`);
   }
   check(`RTL (${anchored ? 'anchor positioning' : 'script'}): start is the right side of the trigger and end the left`, bad.length === 0, bad[0] ?? '');
