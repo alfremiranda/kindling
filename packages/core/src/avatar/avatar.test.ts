@@ -290,7 +290,7 @@ describe('avatar-cmp-1 (group)', () => {
 });
 
 describe('avatar-cmp-2 (a group as a list)', () => {
-  it('the group is a list; each avatar a listitem that keeps its name; the tile is a listitem named "N more"', async () => {
+  it('the group is a list; each avatar a listitem holding a named image; the tile is a listitem holding an image named "N more"', async () => {
     const el = document.createElement('ds-avatar-group') as DsAvatarGroup;
     el.setAttribute('max', '1');
     el.innerHTML = '<ds-avatar name="Ana Souza"></ds-avatar><ds-avatar name="Rui Costa"></ds-avatar><ds-avatar name="Eva Nunes"></ds-avatar>';
@@ -299,10 +299,16 @@ describe('avatar-cmp-2 (a group as a list)', () => {
     await Promise.all(el.avatars.map((a) => a.updateComplete));
     expect(internalsOf.get(el)!.role).toBe('list');
     expect(info(el.avatars[0]!).role).toBe('listitem');
-    expect(info(el.avatars[0]!).ariaLabel).toBe('Ana Souza');
+    // the name is on the image inside the list item, not on the item (an item with a name and no image read as an empty group)
+    expect(info(el.avatars[0]!).ariaLabel).toBeFalsy();
+    const inner = q(el.avatars[0]!, '.root')!;
+    expect(inner.getAttribute('role')).toBe('img');
+    expect(inner.getAttribute('aria-label')).toBe('Ana Souza');
     const tile = q(el, '.overflow')!;
     expect(tile.getAttribute('role')).toBe('listitem');
-    expect(tile.getAttribute('aria-label')).toBe('2 more');
+    expect(tile.hasAttribute('aria-label')).toBe(false);
+    const tileImg = tile.querySelector('[role="img"]')!;
+    expect(tileImg.getAttribute('aria-label')).toBe('2 more');
   });
 });
 
@@ -346,11 +352,13 @@ describe('avatar-qa fixes (run 1)', () => {
     await el.updateComplete;
     await lone.updateComplete;
     expect(info(lone).role).toBe('listitem');
+    expect(q(lone, '.root')!.getAttribute('role')).toBe('img');
     document.body.appendChild(lone);
     await new Promise((r) => setTimeout(r, 0));
     await lone.updateComplete;
     expect(lone.grouped).toBe(false);
     expect(info(lone).role).toBe('img');
+    expect(q(lone, '.root')!.hasAttribute('role')).toBe(false);
     expect(lone.style.getPropertyValue('--ds-avatar-z')).toBe('');
   });
   it('avatar-qa-5: the group is its own stacking context and a hidden avatar stays hidden', async () => {

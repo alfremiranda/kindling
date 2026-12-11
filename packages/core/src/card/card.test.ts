@@ -57,7 +57,7 @@ describe('card-bld-1', () => {
   });
   it('elevated has the elevation/2 shadow and no border', () => {
     const block = rule(":host([variant='elevated']) .root");
-    expect(block).toContain('box-shadow: var(--ds-elevation-2)');
+    expect(block).toContain('box-shadow: 0 0 0 var(--_bw) transparent, var(--ds-elevation-2)');
     expect(block).toContain('border-width: 0');
   });
   it('every component token in the spec exists in tokens.css, as the CSS variable the styles use', () => {
@@ -365,11 +365,11 @@ describe('card-qa-21, -23 (what the hover answers to)', () => {
 });
 
 describe('card-int-4 (a clickable card answers the pointer)', () => {
-  it('the Outlined border steps to card/border/hover and the Elevated shadow up to elevation/3, only where there is hover, with no pressed state', () => {
+  it('the Outlined border steps to card/border/hover and the Elevated shadow up to elevation/3 with a 1px card/border/hover ring (card-qa-20), only where there is hover, with no pressed state', () => {
     const hover = css.slice(css.indexOf('@media (hover: hover)'));
     expect(hover).toContain('.root.link-hover');
     expect(hover).toContain('border-color: var(--ds-card-border-hover)');
-    expect(hover).toContain('box-shadow: var(--ds-elevation-3)');
+    expect(hover).toContain('box-shadow: 0 0 0 var(--_bw) var(--ds-card-border-hover), var(--ds-elevation-3)');
     expect(css).not.toContain(':active');
     expect(rule('.root')).toContain('transition-property: border-color, box-shadow');
     expect(tokensCss).toContain('--ds-card-border-hover:');

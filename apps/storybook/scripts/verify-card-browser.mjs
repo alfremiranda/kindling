@@ -144,18 +144,18 @@ check('a footer button sits above the stretched link: it is clicked, the link is
 // ---- 5b. a clickable card answers the pointer (ruled 2026-11-10): the Outlined border steps up, the Elevated shadow steps up, no pressed state --------------------------
 for (const variant of ['outlined', 'elevated']) {
   await fixture(CLICKABLE.replace('<ds-card id="c">', `<ds-card id="c" variant="${variant}">`));
-  const rest = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('c').shadowRoot.querySelector('.root')); return { border: c.borderTopColor, shadow: c.boxShadow }; });
+  const rest = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('c').shadowRoot.querySelector('.root')); return { border: c.borderTopColor, shadow: c.boxShadow, box: JSON.stringify(document.getElementById('c').shadowRoot.querySelector('.root').getBoundingClientRect().toJSON()) }; });
   const b2 = await page.evaluate(() => { const r = document.getElementById('c').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 20 }; });
   await page.mouse.move(b2.x, b2.y);
   await page.waitForTimeout(300);
-  const hovered = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('c').shadowRoot.querySelector('.root')); const probe = document.createElement('div'); document.body.appendChild(probe); const toRgb = (v) => { probe.style.color = v; return getComputedStyle(probe).color; }; const t = getComputedStyle(document.documentElement); return { border: c.borderTopColor, shadow: c.boxShadow, hoverToken: toRgb(t.getPropertyValue('--ds-card-border-hover').trim()) }; });
+  const hovered = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('c').shadowRoot.querySelector('.root')); const probe = document.createElement('div'); document.body.appendChild(probe); const toRgb = (v) => { probe.style.color = v; return getComputedStyle(probe).color; }; const t = getComputedStyle(document.documentElement); return { border: c.borderTopColor, shadow: c.boxShadow, box: JSON.stringify(document.getElementById('c').shadowRoot.querySelector('.root').getBoundingClientRect().toJSON()), hoverToken: toRgb(t.getPropertyValue('--ds-card-border-hover').trim()) }; });
   await page.mouse.down();
   await page.waitForTimeout(300);
   const pressed = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('c').shadowRoot.querySelector('.root')); return { border: c.borderTopColor, shadow: c.boxShadow }; });
   await page.mouse.up();
   await page.mouse.move(2, 2);
   if (variant === 'outlined') check('hovering a clickable Outlined card steps its border to card/border/hover (and a press adds nothing)', norm(hovered.border) === norm(hovered.hoverToken) && hovered.border !== rest.border && pressed.border === hovered.border, JSON.stringify({ rest, hovered, pressed }));
-  else check('hovering a clickable Elevated card steps its shadow up (elevation/3) and keeps no border (and a press adds nothing)', hovered.shadow !== rest.shadow && hovered.shadow !== 'none' && pressed.shadow === hovered.shadow, JSON.stringify({ rest, hovered, pressed }));
+  else check('hovering a clickable Elevated card steps its shadow up (elevation/3), adds a 1px card/border/hover ring painted first (so the shadow does not tint it), grows nothing (and a press adds nothing)', hovered.shadow !== rest.shadow && hovered.shadow.includes('0px 0px 0px 1px') && hovered.shadow.startsWith(hovered.hoverToken) && hovered.box === rest.box && pressed.shadow === hovered.shadow, JSON.stringify({ rest, hovered, pressed }));
 }
 await page.evaluate(() => { location.hash = ''; });
 await fixture(`<ds-card id="plain"><h3 slot="title">No link</h3></ds-card>`);

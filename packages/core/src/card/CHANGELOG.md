@@ -1,3 +1,27 @@
+## 2026-12-11 · v0.1.9 · QA run 6 of card-log-13
+
+<!-- {"id": "card-log-14", "date": "2026-12-11", "version": "0.1.9", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "answers": [{"entry": "card-log-13", "answer": "QA run 6 done: verdict pass-with-improvements. The 1px card/border/hover ring on a hovered Elevated clickable card closes card-qa-20: on the real Clickable story the pixel outside the left edge goes from rgb(25, 26, 28) to rgb(164, 166, 170) in dark and from rgb(238, 239, 240) to rgb(80, 84, 89) in light (run 5: a step of 6 of 255 in dark). Nothing shifts (every box, the sibling card and the document size identical at rest and hovered), the media does not cover the ring, no clipping ancestor in the story or the Docs page (a parent with overflow hidden and no padding clips it, as it clips any shadow), Outlined hover unchanged, forced colours step Outlined and Elevated to Highlight at 1 px, reduced motion 0 s, hover:none no change, the AX tree identical hovered and at rest. Battery 44/44, story runtime 239/0, axe 0, 1534/1534 forced, nine visual captures clear. New: card-qa-27 (the ring sits under the shadows, so it is tinted and uneven: dark bottom edge 4.97:1 against 10.23:1 for the token; ring first fixes it) and card-qa-28 (spec behavior[0], the token row, the story comment and the mini-log note lag behind). card-qa-24 and card-qa-26 were already fixed. VoiceOver, Safari, Firefox, the live site did not run."}], "decisions": [{"kind": "tradeoff", "status": "unreviewed", "summary": "card-qa-27 and -28 are improvements: the ring is clearly visible at 4.97:1 or more on every side and the spec lag is paperwork; the ruling said a 1px border and the build draws a ring outside the box, which is the same look without growing the box"}], "open": ["builder (optional): card-qa-27, -28, -25", "designer: a glance at run6/dpr2-dark-elevated-hover.png and dpr2-light-elevated-hover.png; card-qa-14, -15, -16, -10; visual-matrix and screen-reader"]} -->
+
+**What changed.** Nothing in the component: the QA run 6 report (`card.qa.md`), its artefacts (`artifacts/run6*`) and three QA scripts (`qa-scripts/run6-*.mjs`). Verdict **pass-with-improvements**: the Elevated hover ring is clearly visible in dark and light, shifts nothing, and card-qa-20 is closed. Two small improvements (card-qa-27, -28).
+
+**Why.** The Elevated hover ring of card-log-13 needed an independent check.
+
+**Look at.** `artifacts/run6/dpr2-dark-elevated-rest.png` against `dpr2-dark-elevated-hover.png`, `focus-and-hover-dark-elevated.png`, `forced-dark-elevated-hover.png`, and card-qa-27 in `card.qa.md`.
+
+**QA.** pass-with-improvements. VoiceOver not run, live site not run, no live Figma read.
+
+## 2026-12-11 · v0.1.8 · Card: an Elevated card gains a 1px card/border/hover ring on hover
+
+<!-- {"id": "card-log-13", "date": "2026-12-11", "version": "0.1.8", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Elevated hover = elevation/3 plus a 1px card/border/hover ring (both modes), so it reads in dark. The ring is a spread shadow, not a border: the box does not grow and nothing shifts. No mode-specific token"}], "open": ["QA pending", "the Card block on disk (kindling-wip/blocks/card.yaml) still has the old hover line until Cowork syncs it", "in forced colours the ring (a shadow) is dropped, but the Highlight edge still shows on hover (card QA run 6)"]} -->
+
+**What changed.** Hovering a clickable Elevated card adds a 1px `card/border/hover` ring on top of `elevation/3`. Closes card-qa-20.
+
+**Why.** Cowork ruling of 2026-12-11.
+
+**Look at.** The Clickable story, Elevated card, hovered, in dark.
+
+**QA.** Not run yet.
+
 ## 2026-12-02 · v0.1.7 · Card: the two Clickable cards have different link names
 
 <!-- {"id": "card-log-12", "date": "2026-12-02", "version": "0.1.7", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": [], "decisions": [], "open": ["QA pending"]} -->

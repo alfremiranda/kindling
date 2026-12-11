@@ -2,11 +2,11 @@
 {
   "component": "avatar",
   "specVersion": "0.2.0",
-  "run": "2026-11-26T18:21:02Z",
+  "run": "2026-12-11T15:22:00Z",
   "trigger": "change",
   "verdict": "pass-with-improvements",
   "automated": {
-    "tests": "28/28",
+    "tests": "29/29",
     "axe": 0,
     "contrast": "pass",
     "tokens": "pass",
@@ -17,8 +17,7 @@
   },
   "manual": [
     "screen-reader",
-    "visual-matrix",
-    "zoom-review"
+    "visual-matrix"
   ],
   "aiLook": {
     "hits": 0,
@@ -223,7 +222,25 @@
     "packages/core/src/avatar/artifacts/qa-scripts/run4/q11.mjs",
     "packages/core/src/avatar/artifacts/qa-scripts/run4/q12-px-initials.mjs",
     "packages/core/src/avatar/artifacts/qa-scripts/run4/q13-wrapped-ax.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run4/q4-stories.mjs"
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q4-stories.mjs",
+    "packages/core/src/avatar/artifacts/run5-avatar-battery.txt",
+    "packages/core/src/avatar/artifacts/run5-ax-tree-all-stories.txt",
+    "packages/core/src/avatar/artifacts/run5-q11-rtl-shots.txt",
+    "packages/core/src/avatar/artifacts/run5-q14-group-ax.txt",
+    "packages/core/src/avatar/artifacts/run5-q4-stories.txt",
+    "packages/core/src/avatar/artifacts/run5-qa-story-group-dark-ltr.png",
+    "packages/core/src/avatar/artifacts/run5-qa-story-group-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run5-qa-story-group-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run5-qa-story-group-light-rtl.png",
+    "packages/core/src/avatar/artifacts/run5-static.txt",
+    "packages/core/src/avatar/artifacts/run5-story-runtime.txt",
+    "packages/core/src/avatar/artifacts/run5-visual.txt",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/lib.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/q11-rtl-shots.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/q14-group-ax.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/q4-stories.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/validate.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5"
   ],
   "findings": [
     {
@@ -456,7 +473,7 @@
         "mode": "dark",
         "device": "desktop"
       },
-      "observed": "RUN 3 (commit 2a31613): unchanged, still open (not touched by this commit). || OPEN in run 2 (not claimed). Run 1: The group ring is `avatar/group/ring`, the page colour. On a raised or muted surface (Card, Dialog) the rings read as a dark gap that does not match the surface (artifacts/qa-group-on-raised-and-muted-dark.png). The component allows overriding the token on the group, but nothing says so. Also: the avatars lose their `img` role in a group (open designer question, needsHumanReview); the tree is a list of named list items (run1-q4 ax-tree-all-stories.txt) but I could not check what VoiceOver says for a list item with a name and no text content.",
+      "observed": "RUN 5: the role question at the end of this finding is answered and fixed (Cowork's VoiceOver spot check of 2026-12-10 and avatar-log-12: the item is a listitem that holds a named image; verified in the tree, see avatar-qa-23 for what is still unheard). The ring on a raised or muted surface is unchanged and still open. || RUN 3 (commit 2a31613): unchanged, still open (not touched by this commit). || OPEN in run 2 (not claimed). Run 1: The group ring is `avatar/group/ring`, the page colour. On a raised or muted surface (Card, Dialog) the rings read as a dark gap that does not match the surface (artifacts/qa-group-on-raised-and-muted-dark.png). The component allows overriding the token on the group, but nothing says so. Also: the avatars lose their `img` role in a group (open designer question, needsHumanReview); the tree is a list of named list items (run1-q4 ax-tree-all-stories.txt) but I could not check what VoiceOver says for a list item with a name and no text content.",
       "expected": "The ring matches the surface the group sits on, and the docs say how to set it.",
       "fix": "Document `--ds-avatar-group-ring` (or a `ring` custom property) for non-page surfaces; get the VoiceOver reading of a list item whose only content is its aria-label from the designer's Guidepup run before ruling on the role question."
     },
@@ -560,7 +577,7 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/avatar.test.ts"
       },
-      "observed": "avatar-cmp-4 (\"a group takes direct children only\") is marked testable with story Group, but nothing checks it: no case in avatar.test.ts (28/28, same count as before the commit), no check in verify-avatar-browser.mjs (the only new check is 3b, initials in px) and the Group story has no wrapped avatar (grep for wrapped / direct / cmp-4 in the three files: no hits). The behaviour itself is right (avatar-qa-7). The initials-in-px criterion (avatar-bld-3) is covered by the battery only, not by a unit test.",
+      "observed": "RUN 5 (working tree on 457a8df): RESOLVED. avatar.test.ts:261 now pins it (\"avatar-cmp-4: direct children only ...\": max 2 with a wrapped avatar gives 3 direct avatars, the wrapped one not in `avatars`, no `grouped` attribute, tile \"+1\"); avatar tests are 29/29 (run 4: 28). The Group story still has no wrapped case; the unit test is enough for a testable AC. Q13 (run4-q13-wrapped-ax.txt) and this run's q14 section E show the same tree: the wrapped avatar is `link \"B Two\"` > `image \"B Two\"` inside the list, outside the group's listitems. || avatar-cmp-4 (\"a group takes direct children only\") is marked testable with story Group, but nothing checks it: no case in avatar.test.ts (28/28, same count as before the commit), no check in verify-avatar-browser.mjs (the only new check is 3b, initials in px) and the Group story has no wrapped avatar (grep for wrapped / direct / cmp-4 in the three files: no hits). The behaviour itself is right (avatar-qa-7). The initials-in-px criterion (avatar-bld-3) is covered by the battery only, not by a unit test.",
       "expected": "Each testable AC has a check; a documented limitation has a pinned test so a later change to the group does not silently start wrapping or counting links.",
       "repro": "node artifacts/qa-scripts/run3/q12-px-initials.mjs (WRAPPED) shows the behaviour a test would pin.",
       "fix": "Add a case to avatar.test.ts or the battery: <ds-avatar-group max=\"3\"> with an <a><ds-avatar></a> child: the inner avatar has no grouped attribute and role img, the tile counts direct avatars only. Optionally add the wrapped case to the Group story with a caption.",
@@ -625,12 +642,147 @@
       },
       "repro": "cd figma && bunx vitest run --no-cache tests/code-connect.test.ts (2 failures listing Avatar, Card, Dialog, Link, Tabs, Toast).",
       "ac": []
+    },
+    {
+      "id": "avatar-qa-23",
+      "type": "improvement",
+      "category": "a11y",
+      "source": "SC 4.1.2 Name, Role, Value; designer VoiceOver spot check 2026-12-10 (expected: \"the counter '2 more'\")",
+      "link": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+      "where": {
+        "story": "Group",
+        "mode": "light",
+        "device": "desktop",
+        "file": "packages/core/src/avatar/ds-avatar-group.ts:206"
+      },
+      "observed": "UNVERIFIED RISK, needs VoiceOver. The \"N more\" tile has exactly the tree shape that VoiceOver read as \"empty group\" before avatar-log-12: `<span class=\"overflow\" role=\"listitem\" aria-label=\"2 more\"><span aria-hidden=\"true\">+2</span></span>`, which Chromium exposes as `listitem \"2 more\"` with no child node (run5-ax-tree-all-stories.txt, Group: `listitem \"2 more\"` after the four `listitem` > `image` pairs; q14 \"5 tiles named N more, no child node, no image\" PASS in all four theme/direction cases). In the 2026-12-10 spot check the tile \"was not reached\", so nobody has heard it. If VoiceOver treats it like the old avatar items it will say \"2 more, empty group, (5 of 5)\"; I could not check (VoiceOver not run, Playwright WebKit not installed).",
+      "expected": "The counter is spoken as \"2 more\" with a role a listener understands, the same way the avatars now say \"Marta Lima, image, 3 of 5\" (designer spot check, expected phrases).",
+      "fix": "Check the tile in the next VoiceOver pass first (it is the one item of the Group story nobody has heard). If it says \"empty group\", give it the same shape as the avatars: keep `role=listitem` on the tile and put the name on an inner `role=\"img\"` (or visible text) instead of `aria-label` on the item, e.g. `<span class=\"overflow\" role=\"listitem\"><span role=\"img\" aria-label=\"2 more\"><span aria-hidden=\"true\">+2</span></span></span>`."
+    },
+    {
+      "id": "avatar-qa-24",
+      "type": "bug",
+      "severity": "minor",
+      "category": "content",
+      "source": "AC avatar-cmp-2 (the item holds an img that carries the name); docs accuracy; 06 spec consistency",
+      "where": {
+        "story": "Group",
+        "mode": "light",
+        "device": "desktop",
+        "file": "packages/core/src/avatar/avatar.mdx:75"
+      },
+      "observed": "Four places still say the old thing, \"each avatar is a list item that keeps its name\": avatar.mdx:75 (shown on the Docs page), ds-avatar-group.ts:8 (the element's doc comment, which also feeds the API docs), avatar.spec.json:558 (`behavior`: \"each avatar role=listitem (wrapper) keeps its name\", which now contradicts spec.behavior line 554 written by the same change: \"role=listitem with no name ... the .root inside is the img that carries the name\"), and the title of the unit test at avatar.test.ts:293 (\"each avatar a listitem that keeps its name\"; its body is right). avatar.mdx:66 (\"The avatar is role=img, named by name and the status\") also has no word about the group, where the host is not the image any more.",
+      "expected": "Docs, spec and comments say what the tree shows: in a group each avatar is a list item that holds an image carrying the name; the host has no name of its own.",
+      "fix": "Reword the four lines (the spec line through the Figma 08 block, see avatar-qa-25); add one sentence to the Accessibility section of avatar.mdx: \"in a group the image is inside the list item\".",
+      "repro": "grep -n -i \"keeps its name\" packages/core/src/avatar/{avatar.mdx,ds-avatar-group.ts,avatar.spec.json,avatar.test.ts}",
+      "ac": [
+        "avatar-cmp-2"
+      ]
+    },
+    {
+      "id": "avatar-qa-25",
+      "type": "improvement",
+      "category": "drift",
+      "source": "QA layer 1: the spec is a parse of the Figma 08 · Spec block, not a hand edit (08 §3 Static); AGENTS R13a",
+      "where": {
+        "file": "packages/core/src/avatar/avatar.spec.json:554"
+      },
+      "observed": "avatar-log-12 edits avatar.spec.json (`behavior` line 554 and the avatar-cmp-2 hint) while `figma.readAt` stays 2026-11-26T17:28:00Z. The recording in figma/code-connect/figma-properties.json (recordedAt 2026-12-02) is newer than readAt, so there is no timestamp drift and the `figma` vitest is 92/92. Whether the Figma 08 block (396:8344) carries the same sentence I could not check: no Figma tool in this run. The mini log says `figma: 396:8344` and lists no push-to-figma step.",
+      "expected": "Figma's 08 block says the same, and readAt moves to the read that proves it, or the sentence is logged as code-side and pushed (push-to-figma, 04 W16).",
+      "fix": "Cowork or the designer adds the sentence to the Avatar 08 block and a read-figma-component re-read sets readAt; or push-to-figma carries it. The same as for the Card block (\"Card 08 block updated\" in the 2026-12-11 ruling).",
+      "drift": {
+        "kind": "behaviour",
+        "figma": "unknown: not read in this run",
+        "code": "spec behavior[4]: listitem with no name, .root is the named img",
+        "proposed": "write the same line in the 08 block, re-read",
+        "breaking": false
+      }
+    },
+    {
+      "id": "avatar-qa-26",
+      "type": "improvement",
+      "category": "a11y",
+      "source": "SC 4.1.2 Name, Role, Value; judgement",
+      "link": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+      "where": {
+        "story": "Group",
+        "mode": "light",
+        "device": "desktop"
+      },
+      "observed": "A consumer `aria-label` or `aria-labelledby` on a grouped `ds-avatar` now gives two names: `listitem \"Consumer Label\"` holding `image \"Real Name\"`, and `listitem \"Labelled by\"` holding `image \"Second\"` (run5-q14-group-ax.txt, D). Before avatar-log-12 the override replaced the name on the one node (run 1: the consumer label won on the host). No ancestor repeats a name, so the tree check passes; a screen reader will say both. Edge case, nobody does this in a group on purpose.",
+      "expected": "Judgement: one name per avatar, whichever the author chose.",
+      "fix": "Accept and document (\"in a group name the avatar with `name`, not with aria-label\"), or when the host has its own aria-label / aria-labelledby, leave the inner image unnamed (`decorative`-like). No change needed if accepted."
+    },
+    {
+      "id": "avatar-qa-27",
+      "type": "improvement",
+      "category": "a11y",
+      "source": "08 §5 and §7 (screen-reader layer runs a <name>.sr.json scenario); judgement",
+      "where": {
+        "file": "packages/core/src/avatar/avatar.sr.json"
+      },
+      "observed": "There is no avatar.sr.json, so the real-VoiceOver layer can never run for Avatar and the failure of 2026-12-10 (\"empty group\", anonymous image avatar), which only a screen reader could hear, has no guard of its own: the new battery checks the Chromium tree, not what VoiceOver says. Alfredo's hand spot check is the only VoiceOver coverage Avatar has had in five QA runs.",
+      "expected": "A scenario for Group (and Status) in the shape of Field's, so `verify-sr.mjs avatar` can run on the designer's Mac.",
+      "fix": "Add avatar.sr.json: Group, steps to move onto the first, third and last item; `must` \"Marta Lima\" then \"image\" once each, `mustNot` \"empty group\" and \"group\"; the tile \"2 more\" once, `mustNot` \"empty group\"; Status \"Alfredo Miranda, online\" once. Validate with `verify-sr.mjs avatar --dry-run`."
     }
   ]
 }
 ---
 
 # Avatar: QA report
+
+## Run 5 · 2026-12-11T15:22:00Z · trigger change (QA of avatar-log-12, the uncommitted working tree on top of 457a8df: inside a group the image carries the name; nothing pushed) · verdict pass-with-improvements
+
+**Run line.** Working tree on 457a8df (uncommitted: ds-avatar.ts, avatar.test.ts, avatar.spec.json, avatar.ac.md, CHANGELOG.md, verify-avatar-browser.mjs, plus Card files that are not part of this run). A fresh Storybook build of that tree went to a side directory (`storybook build -o <scratchpad>/sb-static5`, the built chunk contains the new `inGroup?null:this.accessibleName`) and was served by QA on port 6118 with `npx http-server`; I stopped it at the end (nothing listens on 6118). `storybook-static` was not touched and not served. No component code, story, test, spec, token, CI or kickoff file was edited. VoiceOver did not run and was not started: nothing was spoken aloud and the screen was not taken. No browser tab was opened. Figma was not read.
+
+**Verdict: pass-with-improvements.** The fix does what avatar-log-12 says and nothing else changed. In every Group tree I read (the Group story, light and dark, LTR and RTL; every type, size and shape in fixtures) each avatar is a `listitem` with no name that holds exactly one `image` carrying the name, the tile is `listitem "N more"`, nothing repeats a name, nothing is focusable, axe is 0. A standalone avatar is untouched (same tree as run 4 in every story that has no group; the host is the `img`, the `.root` has no role). One minor bug (avatar-qa-24: docs, spec and a test title still say "keeps its name") and five improvements, of which **avatar-qa-23 is the one to hear first**: the "N more" tile has the same tree shape as the old failing items and has never been heard in VoiceOver.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `bun run typecheck -- --force` (turbo, 14 tasks, 0 cached) 14/14. `vitest run --no-cache`: packages/core 18 files, 1332/1332 (avatar 29/29, run 4: 28), packages/react 16/16, figma 92/92. The root `bun run test` and `bun run build` were not run as wholes because their storybook tasks write `apps/storybook/storybook-static`; the equivalents ran: typecheck builds core and react (`tsc`), and `storybook build` went to the side directory (completed). Spec, ACs, mini-log entries avatar-log-1 to -12 and this report validate against the schemas (ajv 2020; `qa-scripts/run5/validate.mjs`). Spec against Figma: not read (no Figma tool); no timestamp drift (spec readAt 2026-11-26T17:28Z, recording 2026-12-02), but the spec was edited by hand again (avatar-qa-25). |
+| 2 AX tree and behaviour | **pass**. `verify-avatar-browser.mjs` 42/42 (run 4: 40; the two new checks are the listitem > image ones, which PASS: names "Person 1".. and "Marta Lima", "Alfredo Miranda, online", "Avatar"). `verify-story-runtime.mjs` 239 entries, 0 failures. axe: 0 violations on all 8 Avatar stories, light and dark (battery); my whole-page run reports only Storybook's own `landmark-one-main`, `page-has-heading-one`, `region`, and with those three disabled it is 0 on the Group story (4 theme x direction cases), on the type/size fixtures (4 cases) and on the wrapped and link fixtures. Keyboard: Tab path is body in every story, 0 tabindexed avatars, 0 inner focusables (`a11y.keyboard` is empty, so no key to press). Full AX tree from the root for every story: `run5-ax-tree-all-stories.txt`. Diff against run 4: only (a) the Group lists, `listitem "Alfredo Miranda"` became `listitem` > `image "Alfredo Miranda"` in every list, and (b) Overview rows that did not exist in run 4 (four statuses, group at every size; avatar-log-11, first QA of it). Every other story is line-for-line identical. My probe `q14-group-ax.mjs`: 52 PASS, 0 FAIL (details below). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs avatar` 9/9 clear (Overview x light/dark x 1440/834/390, Playground at 200 % and 320 px, reduced motion: no sideways scroll, no running animation). I looked at: Overview light desktop, dark desktop, light mobile, dark tablet, dark mobile (all circle/square, three types, four sizes, four statuses, the group at four sizes: nothing clipped, nothing overlapped wrongly, dot on the bottom end, tokens right in both modes, no anti-"AI look" hit); Playground at 200 % and 320 px (one "AM" avatar, no overflow); the Group story light LTR, dark LTR and dark RTL (stack overlaps from the left, from the right in RTL, first on top, the tile reads "+2" and "+1" in both directions, rings in the page colour). The fix changed no pixel: attribute-only change on `.root`. The light tablet and reduced-motion images passed the overflow check and I did not open them. |
+| 4 Screen reader (VoiceOver, Safari + Chrome) | **not run**: the caller said not to start it; there is also no `avatar.sr.json` (avatar-qa-27). Listed under `manual`. NVDA and Firefox: not run (platform). Playwright WebKit and Firefox are not installed here, so I have no second engine's tree either. |
+| 5 Live site smoke | **not run (not pushed)**: the fix is uncommitted, so storybook-deploy has not run for it (the Chrome tools are present). |
+
+### The Group story's tree, as asked
+
+Every list in the story (4 sizes with `max` 4, one with `max` 2; 18 avatar items and 5 tiles), all four of light/dark x LTR/RTL:
+
+- 18 of 18 avatar items: `listitem` with an empty name, exactly one child, an `image` with the person's name ("Alfredo Miranda", "Ana Souza", "Marta Lima", "Joao Pires", "Rui Costa" ...), no other child. Initials avatars and picture avatars alike (the picture ones were the anonymous case).
+- 5 of 5 tiles: `listitem "2 more"` x4 and `listitem "1 more"`, no child node (avatar-qa-23).
+- 5 lists, each list's children are all `listitem`.
+- No ancestor repeats a name (`repeatedByAncestor` empty). No named focusable node. Scoped axe 0.
+- Shadow DOM facts: every grouped host has `grouped`, no `aria-label`, no `role` attribute (the role is in ElementInternals); `.root` has `role="img"` and `aria-label` = the name.
+
+Fixtures, each of four sizes, LTR and RTL, light and dark (16 cases, every one PASS): picture avatar "Marta Lima"; initials with status "Alfredo Miranda, online"; no name "Avatar"; status only "busy"; square "Ana Souza, away"; a picture that fails to load "Bad Src"; whitespace name "Avatar"; punctuation "Li, Wei (Ops)"; `initials` override with status "Joao Pires, offline"; a decorative avatar is not in the tree at all (no item, no image); each is a nameless `listitem` > one named `image`.
+
+Dynamic changes (all PASS): rename and status change while grouped updates the image name ("Uno Renamed, online"); `decorative` on removes the item and off restores `listitem` > `image`; raising `max` shows the folded avatars with their images; a standalone avatar moved into a group becomes `listitem` > `image` (`.root` gets the role and label); moved out it is a plain `image` again with no inner role or label and `grouped` false; an avatar taken out of a folded group likewise; an avatar appended later and a `src` set on a grouped avatar keep the named image; no ancestor repeats a name at the end.
+
+Wrapped and standalone: a standalone avatar beside a group is exactly one `image "Ana Souza, busy"` outside any list, its `.root` has no role and no label. An avatar wrapped in a link inside a group is still left out of the group as documented (`link "B Two"` > `image "B Two"`, one name, the tile counts direct avatars, "1 more"); a link or a button holding an avatar is named by the avatar ("Link Person, online", "Button Person").
+
+### Findings
+
+- **avatar-qa-23 (improvement, a11y)**: the "N more" tile has the shape that was read as "empty group" (listitem, `aria-label`, only aria-hidden content); unverified, hear it first.
+- **avatar-qa-24 (minor bug, content)**: avatar.mdx:75, ds-avatar-group.ts:8, avatar.spec.json:558 and a test title still say "keeps its name"; the spec contradicts its own line 554.
+- **avatar-qa-25 (improvement, drift)**: the spec was hand-edited again while `figma.readAt` did not move; Figma not read.
+- **avatar-qa-26 (improvement, a11y)**: a consumer `aria-label` on a grouped host now gives two names.
+- **avatar-qa-27 (improvement, a11y)**: no `avatar.sr.json`, so no VoiceOver guard for the exact failure that was just fixed.
+- Resolved: **avatar-qa-19** (cmp-4 is pinned by avatar.test.ts:261). Updated: avatar-qa-13 (the role question is closed; the ring part is open).
+- Open, unchanged: avatar-qa-9 (accepted for launch), -10, -11, -12, -13 (ring), -14, -15, -21.
+
+### For the designer
+
+- Alfredo's re-listen of `atoms-avatar--group` after the push: listen to the last item of each row first ("2 more"); if it says "empty group" that is avatar-qa-23 and the fix is a one-line change of the same pattern as the avatars. Expected for the avatars from this build: nameless list item holding "Marta Lima", image, "3 of 5".
+- Glance at the matrix in `artifacts/visual-overview-*.png` (regenerated) and `artifacts/run5-qa-story-group-*.png`.
+- Nothing in this run needs a new ruling; avatar-qa-25 needs the Figma 08 block to carry the new line.
+
+### Not checked
+VoiceOver, NVDA, Safari, Firefox, WebKit; the live site; Figma (spec against the 08 block); the React wrapper in a real React 19 bundle (nothing in packages/react changed; its 16 tests pass; the React Group is the same element, but I did not re-run the run 3 bundle scripts); the full root `bun run test` / `bun run build` (they rebuild storybook-static); the Card changes in the same working tree.
+
+---
 
 ## Run 4 · 2026-11-26T18:21:02Z · trigger change (narrow re-verification of commit e6b11cf: Code Connect re-recording and the Avatar docs line; nothing pushed) · verdict pass-with-improvements
 

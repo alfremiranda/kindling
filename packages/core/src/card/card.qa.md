@@ -1,11 +1,11 @@
 ---
 component: card
 specVersion: 0.2.0
-run: "2026-12-02T22:30:00Z"
+run: "2026-12-11T15:21:00Z"
 trigger: "change"
 verdict: "pass-with-improvements"
 automated:
-  tests: "1530/1530"
+  tests: "1534/1534"
   axe: 0
   contrast: pass
   tokens: pass
@@ -181,6 +181,47 @@ artifacts:
   - packages/core/src/card/artifacts/qa-scripts/run5-probe2.mjs
   - packages/core/src/card/artifacts/qa-scripts/run5-ax-diff.mjs
   - packages/core/src/card/artifacts/qa-scripts/run5-leak-control.mjs
+  - packages/core/src/card/artifacts/run6-card-battery.txt
+  - packages/core/src/card/artifacts/run6-story-runtime.txt
+  - packages/core/src/card/artifacts/run6-probe.txt
+  - packages/core/src/card/artifacts/run6-order.txt
+  - packages/core/src/card/artifacts/run6-forced-nohover.txt
+  - packages/core/src/card/artifacts/qa-scripts/run6-probe.mjs
+  - packages/core/src/card/artifacts/qa-scripts/run6-order.mjs
+  - packages/core/src/card/artifacts/qa-scripts/run6-forced-nohover.mjs
+  - packages/core/src/card/artifacts/run6/ax-clickable-rest.txt
+  - packages/core/src/card/artifacts/run6/ax-clickable-hover.txt
+  - packages/core/src/card/artifacts/run6/clickable-light-outlined-rest.png
+  - packages/core/src/card/artifacts/run6/clickable-light-outlined-hover.png
+  - packages/core/src/card/artifacts/run6/clickable-light-elevated-rest.png
+  - packages/core/src/card/artifacts/run6/clickable-light-elevated-hover.png
+  - packages/core/src/card/artifacts/run6/clickable-dark-outlined-rest.png
+  - packages/core/src/card/artifacts/run6/clickable-dark-outlined-hover.png
+  - packages/core/src/card/artifacts/run6/clickable-dark-elevated-rest.png
+  - packages/core/src/card/artifacts/run6/clickable-dark-elevated-hover.png
+  - packages/core/src/card/artifacts/run6/dpr2-light-outlined-rest.png
+  - packages/core/src/card/artifacts/run6/dpr2-light-outlined-hover.png
+  - packages/core/src/card/artifacts/run6/dpr2-light-elevated-rest.png
+  - packages/core/src/card/artifacts/run6/dpr2-light-elevated-hover.png
+  - packages/core/src/card/artifacts/run6/dpr2-dark-outlined-rest.png
+  - packages/core/src/card/artifacts/run6/dpr2-dark-outlined-hover.png
+  - packages/core/src/card/artifacts/run6/dpr2-dark-elevated-rest.png
+  - packages/core/src/card/artifacts/run6/dpr2-dark-elevated-hover.png
+  - packages/core/src/card/artifacts/run6/dpr2-light-elevated-hover-corner.png
+  - packages/core/src/card/artifacts/run6/focus-and-hover-light-elevated.png
+  - packages/core/src/card/artifacts/run6/forced-light-outlined-hover.png
+  - packages/core/src/card/artifacts/run6/forced-light-elevated-hover.png
+  - packages/core/src/card/artifacts/run6/dpr2-dark-elevated-hover-corner.png
+  - packages/core/src/card/artifacts/run6/focus-and-hover-dark-elevated.png
+  - packages/core/src/card/artifacts/run6/forced-dark-outlined-hover.png
+  - packages/core/src/card/artifacts/run6/forced-dark-elevated-hover.png
+  - packages/core/src/card/artifacts/run6/clip-pad0-auto.png
+  - packages/core/src/card/artifacts/run6/clip-pad0-hidden.png
+  - packages/core/src/card/artifacts/run6/clip-pad2-hidden.png
+  - packages/core/src/card/artifacts/run6/clip-pad24-hidden.png
+  - packages/core/src/card/artifacts/run6/docs-dark-elevated-hover.png
+  - packages/core/src/card/artifacts/run6/zoom200-dark-elevated-hover.png
+  - packages/core/src/card/artifacts/run6/320-dark-elevated-hover.png
 findings:
   - id: card-qa-1
     type: bug
@@ -453,7 +494,7 @@ findings:
       story: Clickable
       mode: dark
       device: desktop
-    observed: "In dark mode the Elevated hover is faint. `elevation/3` is a dark shadow (0.32 and 0.24 black) on a #1e1f22 page, so the change is a slightly wider dark halo: the largest channel step between the rest and hover captures is 6 of 255 (light: 16 of 255) (run3-probe.txt H1b; look at run3/hover-elevated-dark-rest.png against run3/hover-elevated-dark-hover.png: the halo is a little wider and darker at the bottom, nothing else changes). Outlined is clear in both modes: light rgb(226, 229, 232) to rgb(87, 91, 97), 6.54:1 on the card; dark rgb(66, 69, 74) to rgb(201, 204, 209), 8.13:1 on the card; 120 ms eased, 0 ms under reduced motion (H2)."
+    observed: "RESOLVED (run 6, card-log-13, ruled 2026-12-11). The Elevated hover now adds a 1 px card/border/hover ring (a spread box-shadow) to elevation/3. On the real Clickable story, dark: the pixel just outside the left edge goes from rgb(25, 26, 28) at rest to rgb(164, 166, 170) hovered (run 5 step: 6 of 255; now about 140), light: rgb(238, 239, 240) to rgb(80, 84, 89); looked at run6/dpr2-dark-elevated-rest.png against dpr2-dark-elevated-hover.png: a clear light edge around the whole card (run6-probe.txt P1). The ring is not exactly the token colour, see card-qa-27. Run 5 text follows. In dark mode the Elevated hover is faint. `elevation/3` is a dark shadow (0.32 and 0.24 black) on a #1e1f22 page, so the change is a slightly wider dark halo: the largest channel step between the rest and hover captures is 6 of 255 (light: 16 of 255) (run3-probe.txt H1b; look at run3/hover-elevated-dark-rest.png against run3/hover-elevated-dark-hover.png: the halo is a little wider and darker at the bottom, nothing else changes). Outlined is clear in both modes: light rgb(226, 229, 232) to rgb(87, 91, 97), 6.54:1 on the card; dark rgb(66, 69, 74) to rgb(201, 204, 209), 8.13:1 on the card; 120 ms eased, 0 ms under reduced motion (H2)."
     expected: "Judgement: a hover that says \"this is a link\" should be seen; the ruling named the token, so this is the designer's to judge."
     fix: "Designer glance at the two dark captures. If too quiet: in dark only, step Elevated to `card/border/hover` as a border too, or lighten the surface a step; otherwise accept."
   - id: card-qa-21
@@ -501,7 +542,7 @@ findings:
       mode: light
       device: mobile
       file: packages/core/src/card/ds-card.ts:194
-    observed: "The new forced-colours hover rule sits in `@media (forced-colors: active)` only; the normal rule is inside `@media (hover: hover)`. On a device that cannot hover (emulated mobile, hover: none) in forced colours, a pen or mouse `pointerenter` still sets `link-hover` and the border turns Highlight (run4-probe.txt D0: hover:hover false, hover:none true, forced-colors true; D1: `root link-hover`, border rgba(5, 0, 73, 0.8)). Touch is excluded by the handler, and pen contact on such a device ends with a pointerleave, so the effect is brief and hardly reachable; it is only the two rules disagreeing."
+    observed: "RESOLVED (seen in run 6; the gate was added in a5e74ed, before run 5 read 08b9568, so run 5 reported it open by mistake). ds-card.ts:195-200 nests the Highlight hover rule in `@media (hover: hover)` inside the forced-colors block. Emulated mobile with forced colours (hover: none, forced-colors: active): a mouse event sets `root link-hover` and the border stays CanvasText (rgb(0, 0, 0) light, rgb(255, 255, 255) dark) (run6-forced-nohover.txt). Earlier text follows. The new forced-colours hover rule sits in `@media (forced-colors: active)` only; the normal rule is inside `@media (hover: hover)`. On a device that cannot hover (emulated mobile, hover: none) in forced colours, a pen or mouse `pointerenter` still sets `link-hover` and the border turns Highlight (run4-probe.txt D0: hover:hover false, hover:none true, forced-colors true; D1: `root link-hover`, border rgba(5, 0, 73, 0.8)). Touch is excluded by the handler, and pen contact on such a device ends with a pointerleave, so the effect is brief and hardly reachable; it is only the two rules disagreeing."
     expected: "Judgement: the same condition for the hover in both colour modes (card-int-4: hover only where a pointer can hover)."
     fix: "Wrap the forced-colours hover rule in `@media (hover: hover)` too (nested inside the forced-colors block), and add a unit assertion next to the one for Highlight."
   - id: "card-qa-25"
@@ -525,12 +566,83 @@ findings:
       mode: "light"
       device: "desktop"
       file: "packages/core/src/card/card.stories.ts:97"
-    observed: "The Clickable story now holds two cards with the same title link text 'Kindling Pro' pointing to different places (#kindling-pro-outlined, #kindling-pro-elevated); the AX tree has two links named 'Kindling Pro' and two articles with the same name (run5-ax-diff.txt, ax-tree of the story). Only the visual look differs between the two. axe is 0."
+    observed: "RESOLVED (card-log-12, seen in run 6). The AX tree of Clickable has link \"Kindling Pro\" and link \"Kindling Team\", article \"Kindling Pro\" and article \"Kindling Team\" (run6/ax-clickable-rest.txt). Earlier text follows. The Clickable story now holds two cards with the same title link text 'Kindling Pro' pointing to different places (#kindling-pro-outlined, #kindling-pro-elevated); the AX tree has two links named 'Kindling Pro' and two articles with the same name (run5-ax-diff.txt, ax-tree of the story). Only the visual look differs between the two. axe is 0."
     expected: "Two links to different destinations have different names in a demo that others will copy (SC 2.4.4 is met in context only when the context differs)."
     fix: "Name the variant in the title, for example 'Kindling Pro, outlined' and 'Kindling Pro, elevated', or use two different plan names."
+  - id: "card-qa-27"
+    type: "improvement"
+    category: "visual"
+    source: "judgement; AC card-int-4 (the ring is `card/border/hover`); AGENTS.md R4 (the component draws with its tokens)"
+    where:
+      story: "Clickable"
+      mode: "dark"
+      device: "desktop"
+      file: "packages/core/src/card/ds-card.ts:93"
+    observed: "The ring is painted under the shadows, so it is not the token colour and it is uneven around the card. `box-shadow: var(--ds-elevation-3), 0 0 0 var(--_bw) var(--ds-card-border-hover)` lists the ring last, and the first shadow in a list paints on top, so elevation/3 (black, 0.32 and 0.24 alpha, 8 px down) tints it. Pixels of the 1 px ring on the real Clickable story, hovered (run6-order.txt): dark token rgb(201, 204, 209) (10.23:1 on the page rgb(30, 31, 34)) but left and right rgb(164, 166, 170) (6.76:1), top rgb(184, 187, 192) (8.56:1), bottom rgb(140, 141, 145) (4.97:1); light token rgb(87, 91, 97) (6.54:1 on rgb(249, 250, 251)) but rgb(80, 84, 89) left and right, rgb(84, 88, 94) top, rgb(76, 80, 85) bottom (7.3 to 7.8:1). Always well above 3:1 and clearly visible (run6/dpr2-dark-elevated-hover.png: the edge is a bit dimmer along the bottom), so it does what the ruling wanted; it is only not the colour the spec names. The Outlined border, a real border, is exactly the token."
+    expected: "card-int-4 / spec: the ring is `card/border/hover`; the same colour on all four sides."
+    fix: "Put the ring first in the hover list (`0 0 0 var(--_bw) var(--ds-card-border-hover), var(--ds-elevation-3)`): with that order the same four pixels are exactly the token on every side (run6-order.txt, \"ring first\", checked by injecting the rule into the shadow root; nothing in the repo changed). The rest shadow then needs a transparent ring in the first slot (`0 0 0 var(--_bw) transparent, var(--ds-elevation-2)`) so the 120 ms transition still pairs each shadow with its own."
+  - id: "card-qa-28"
+    type: "improvement"
+    category: "rule"
+    source: "AGENTS.md R1 / R13a (the spec is a parse of the Figma block, and lists every token the component reads); R21"
+    where:
+      file: "packages/core/src/card/card.spec.json:299"
+    observed: "The change is carried by the AC (card-int-4) and by the spec `hint` of card-int-4 only, by hand: `behavior[0]` (spec line 299) still says \"elevation/3 on Elevated\" with no ring, the `tokens` row `card/border/hover` (lines 153-160) still says variant `outlined`, property `border`, although Elevated now consumes it as a ring (a box-shadow), and `figma.readAt` is unchanged (2026-11-26T17:27:48Z). The Figma block on disk (kindling-wip/blocks/card.yaml, 26 Nov) still has the old line too, as the mini-log notes (card-log-13 open[1]); Cowork says the Card block in Figma was updated, so the next Figma read should bring all three back in line. Also: the Clickable story comment (card.stories.ts:89) says \"the Elevated shadow steps up\" with no ring. The mini-log open note \"in forced colours ... the card has no Elevated border there on hover\" is not what the build does: in forced colours the Elevated card keeps its 1 px CanvasText border and it steps to Highlight on hover (run6-probe.txt P4: Elevated rest rgb(0, 0, 0) / hover rgba(5, 0, 73, 0.8), dark rgb(255, 255, 255) / rgba(26, 235, 255, 0.8), 1 px both, no shift; run6/forced-dark-elevated-hover.png), the shadow and the ring are dropped by the browser. The ruling said a 1px border; the build draws a ring outside the box (so nothing grows): same look, worth one line for the designer."
+    expected: "Every token the component reads is in the spec (R1, K2); the spec follows the block it was read from (R13a)."
+    fix: "At the next Figma read (or push-to-figma), make the block, the spec `behavior[0]` and the `card/border/hover` token row (add variant elevated, property shadow ring) say the same as the AC; update the story comment; correct the mini-log open note."
 ---
 
 # Card: QA report
+
+## Run 6 · 2026-12-11T15:21:00Z · trigger change (QA of card-log-13, the working tree on top of 457a8df, uncommitted; an Elevated clickable card gains a 1px card/border/hover ring on hover) · verdict pass-with-improvements
+
+**Run line.** Working tree on 457a8df (uncommitted: `ds-card.ts`, `card.ac.md`, `card.spec.json`, `card.mdx`, `card.test.ts`, `CHANGELOG.md` and `verify-card-browser.mjs` modified). A side build of Storybook (`storybook build -o <scratchpad>/sb-static`, 239 entries, the ring present in the built bundle) served by QA on port 6131 and stopped at the end; `apps/storybook/storybook-static` was not touched, so I ran `typecheck` and turbo `build` and `test` with `--force --filter='!@kindling-ds/storybook'`. Headless Chromium (Playwright) with real pointer input; pixels read back from screenshots. **VoiceOver was not started**, nothing spoke aloud. Figma was not read.
+
+**Verdict: pass-with-improvements.** The ring works as ruled and closes card-qa-20: the dark Elevated hover is now plainly visible, nothing shifts, nothing is clipped inside Storybook, the Outlined hover is untouched, forced colours and reduced motion behave, and the AX tree is identical hovered and at rest. Two small improvements: the ring is tinted by the shadows painted over it and is uneven around the card (card-qa-27), and the spec, the story comment and the mini-log note lag behind the change (card-qa-28). No bug. Two earlier findings were found already fixed (card-qa-24, -26).
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `bun run typecheck` 14/14. `build` (without Storybook) 6/6, forced. `test` forced, 10/10 tasks: core 18 files 1332/1332 (Card 32), react 16, theme 55, motion 15, docs-kit 24, figma 92, tokens 0 failures = 1534/1534. Schemas: spec, ACs, mini-logs and this report validated (`qa-scripts/validate.mjs card`). `figma.readAt` 2026-11-26T17:27:48Z, not newer than the recording (`recordedAt` 2026-12-02): no drift. Spec vs the Figma block: not compared live; the AC and the spec hint carry the new line, `behavior[0]`, the token row and the block on disk do not (card-qa-28). |
+| 2 AX tree and behaviour | **pass**. `verify-card-browser.mjs` 44/44 (the Elevated hover check now asserts the 1px ring, the token colour, an unchanged box and an unchanged press); `verify-story-runtime.mjs` 239 entries, 0 failures; axe 0 on 9 stories x light and dark in the battery, and 0 on the Clickable story with the Elevated card hovered, light and dark (page-level rules off, as the battery does). Full tree from the story root of Clickable at rest and hovered: identical, 25 nodes, one focusable named node per control (link, button, link, button), nothing invalid (`run6/ax-clickable-rest.txt`, `-hover.txt`). Tab path: link "Kindling Pro", button, link "Kindling Team", button, then out; the card is never a stop (`run6-probe.txt` P7). |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs card` 9/9 clear (Overview x light/dark x desktop/tablet/mobile, Playground 200 % and 320 px, reduced motion; re-taken in place). Hovered Clickable at 640 px wide at dpr 2 (200 %) and at 320 px: no sideways scroll (scrollWidth equals clientWidth), ring intact. Every image looked at, listed below. |
+| 4 Screen reader | **not run (VoiceOver not started; styling-only change, the AX tree is identical hovered and at rest; no card.sr.json)** |
+| 5 Live site | **not run (no Chrome tools used; the change is not pushed, so storybook-deploy has not run for it)** |
+
+### The ring, as attacked (`run6-probe.txt`, `run6-order.txt`, `run6/*.png`)
+
+| Check | Result |
+|---|---|
+| Real Clickable story, Elevated, light and dark, pointer on media, title, description, footer button, card padding | `root link-hover`; shadow `elevation/3` plus `0 0 0 1px` ring: light `rgb(87, 91, 97)`, dark `rgb(201, 204, 209)`; border stays transparent, 0 px; same on all five spots |
+| No layout shift | Bounding boxes of the host, the root, media, title, description, footer button, the sibling card and the document scroll size are identical at rest and hovered, at every spot, both modes and both variants. The battery asserts the same box. |
+| Visible step (the point of card-qa-20) | Pixel just outside the left edge at the media row: dark rest rgb(25, 26, 28), hover rgb(164, 166, 170); light rest rgb(238, 239, 240), hover rgb(80, 84, 89). 3 px away the shadow only differs by 1 to 9 channel steps, so it is the ring that reads. Looked at: dark `dpr2-dark-elevated-rest.png` against `-hover.png`, light likewise, and the zoomed corner `dpr2-dark-elevated-hover-corner.png`: a thin light edge that follows the 16 px radius. |
+| Ring not covered by the media, not clipped by the card | The ring is outside the border box (the root has `overflow: hidden`, which clips inside the box only): at the media rows the column just outside the edge is ring colour and the column inside is the media colour; the same on the right, top and bottom, and at the rounded corner. The media does not paint over it. |
+| Ring and ancestors | In the Clickable story and the Docs page the card has no clipping ancestor (`clippingAncestors: []`); ring pixels on all four sides in the Docs page. An `overflow: hidden` parent with 24 px or 2 px padding shows the ring on all four sides; with **0 px padding the parent clips it** (and clips the elevation shadow the same way: `run6/clip-pad0-hidden.png`), with `overflow: auto` and 0 px padding it clips too and the card gains no scrollbar. That is how any outside shadow behaves, not a card defect; it needs 1 px of room. |
+| Ring only where it should be | An Elevated card with no link, and one with a link only in the description: no change on hover (P9). A hover:none device (mobile emulation): a mouse event sets the class and the shadow is unchanged (P5). |
+| Outlined hover unchanged | Light rgb(226, 229, 232) to rgb(87, 91, 97), dark rgb(66, 69, 74) to rgb(201, 204, 209), 1 px, shadow none: the same numbers as run 5 (P3, P1). |
+| Motion | 40 ms into the hover the shadow list is interpolated (blur 20.7 px, ring spread 0.82 px, ring alpha 0.816), `transition-duration` 0.12 s; after leaving, the shadow equals the rest value. Under `prefers-reduced-motion: reduce`: 0 s, the hover value 20 ms after entering, no running animation (P2). |
+| Forced colours (emulated), light and dark, real story | Outlined and Elevated both 1 px; rest CanvasText (black, white), hover Highlight (rgba(5, 0, 73, 0.8) light, rgba(26, 235, 255, 0.8) dark); box identical; the shadow and ring are dropped by the browser (P4). Looked at `run6/forced-dark-elevated-hover.png`: a cyan edge, clear. The mini-log note that the Elevated card has no border there on hover is wrong (card-qa-28). Forced colours on a hover:none device: no step (card-qa-24 is fixed). |
+| Keyboard focus and hover together (Elevated) | `root link-focus link-hover`: the 3 px focus outline with its 3 px gap and the 1 px hover ring inside the gap (outline 3px solid rgb(17, 90, 169) light, rgb(179, 212, 255) dark). Looked at `run6/focus-and-hover-*-elevated.png`: both readable, a hairline inside the gap of the double ring; nothing collides. |
+
+### What I looked at in the screenshots
+
+`visual-overview-dark-desktop.png`, `visual-overview-light-mobile.png`, `visual-playground-320.png`: as run 5, nothing clipped or overlapping, the Overview has no clickable card so it shows no hover, the amber-to-violet placeholder is still the A6 hit (card-qa-14). `run6/dpr2-*-elevated-*`, `run6/docs-dark-elevated-hover.png`, `run6/zoom200-dark-elevated-hover.png`, `run6/320-dark-elevated-hover.png`: the ring is a crisp 1 px edge all round, brighter at the top than at the bottom in dark (card-qa-27). `run6/clip-pad*.png`: see above. `run6/forced-*-hover.png`: Highlight edge visible in both variants and modes.
+
+### Findings
+
+- **card-qa-20: resolved.** The dark Elevated hover is clear.
+- **card-qa-27 (improvement): the ring is not the token colour.** Painted under the shadows, so dark `#c9ccd1` shows as rgb(164, 166, 170) left and right and rgb(140, 141, 145) at the bottom (4.97:1 on the page against 10.23:1 for the token); light is darkened a little. Fix: ring first in the list (verified to give the exact token on all four sides), with a transparent ring in the rest shadow so the transition pairs correctly.
+- **card-qa-28 (improvement): spec, story comment and mini-log note lag.** `behavior[0]` and the `card/border/hover` token row (variant outlined only) do not mention the ring; `figma.readAt` not bumped; the block on disk is old; the open note about forced colours is incorrect.
+- **card-qa-24 (was open): resolved**, gate present since a5e74ed. **card-qa-26 (was open): resolved** (Kindling Team). Still open as before: card-qa-25, -23(c), -16, -15, -14, -10, -8 (accepted), -6 (accepted).
+
+### Left for the designer
+
+Glance at `run6/dpr2-dark-elevated-hover.png` and `dpr2-light-elevated-hover.png` (is the ring what you meant?), and note that the ruling said "1px border" while the build draws a ring outside the box, so the box does not grow (same look). `visual-matrix` and `screen-reader` as before; card-qa-14, -15, -16, -10.
+
+### Not checked
+
+VoiceOver, NVDA, Firefox, Safari (the ring relies on `@media (hover: hover)` and a spread shadow, both standard), real Windows High Contrast (Chromium emulation only), the live site, a live Figma read, a fractional device pixel ratio (1.25 or 1.5), React (no React change), print.
 
 ## Run 5 · 2026-12-02T22:30:00Z · trigger change (QA of card-log-10, commit 08b9568 on main, nothing pushed; the hover now computed by syncHover) · verdict pass-with-improvements
 

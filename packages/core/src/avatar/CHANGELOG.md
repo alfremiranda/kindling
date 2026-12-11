@@ -1,3 +1,27 @@
+## 2026-12-11 · v0.1.7 · QA run 5 of the Group accessibility fix (avatar-log-12, uncommitted tree on 457a8df)
+
+<!-- {"id": "avatar-log-13", "date": "2026-12-11", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": ["Group", "Overview"], "answers": [{"entry": "avatar-log-12", "answer": "QA run 5 done: verdict pass-with-improvements. In every Group tree (the story, light and dark, LTR and RTL, every type, size and shape) each avatar is a nameless listitem holding one image that carries the name, picture avatars included; the tile is listitem \"N more\"; nothing repeats a name; axe 0; a standalone avatar is unchanged. One minor bug (docs, spec and a test title still say the item keeps its name) and five improvements. The tile \"N more\" has the tree shape that VoiceOver read as an empty group and nobody has heard it: listen to it first."}], "decisions": [], "open": ["avatar-qa-24 (minor: avatar.mdx:75, ds-avatar-group.ts:8, avatar.spec.json:558 and a test title still say 'keeps its name')", "avatar-qa-23 (hear the '2 more' tile in VoiceOver), -25 (spec hand edit, Figma 08 block), -26, -27 (no avatar.sr.json)", "avatar-qa-9 to -15 and -21 stay open; avatar-qa-19 resolved", "VoiceOver, NVDA and the live site did not run"]} -->
+
+**What changed.** Nothing in the component: independent QA of avatar-log-12 (trigger change, nothing pushed), verdict **pass-with-improvements**. Checked against a side build served on port 6118 (storybook-static untouched): typecheck 14/14 forced, core 1332/1332 (avatar 29/29), react 16/16, figma 92/92, Avatar battery 42/42, story runtime 239 entries and 0 failures, axe 0 on all 8 Avatar stories in light and dark, visual matrix 9/9. The Group story's tree from the root: 18 of 18 avatar items are a nameless list item holding one image with the name (picture, initials, icon, status-only, square, failed picture), the 5 tiles are list items named "N more", no ancestor repeats a name, nothing is focusable. 52 probe checks (types, sizes, LTR and RTL, light and dark, moves in and out, rename, decorative, max) all pass. A standalone avatar is unchanged (same tree as run 4 in every story without a group).
+
+**Why.** Independent QA after the VoiceOver spot check of 2026-12-10 (Avatar Group, major) and its fix.
+
+**Look at.** `avatar.qa.md` (Run 5), `artifacts/run5-ax-tree-all-stories.txt` (Group section), `artifacts/run5-qa-story-group-dark-rtl.png`, `artifacts/visual-*.png` for the matrix, scripts in `artifacts/qa-scripts/run5/`.
+
+**QA.** Verdict pass-with-improvements. Open: avatar-qa-24 (minor, docs and spec wording), avatar-qa-23 (the "N more" tile is unheard in VoiceOver), -25 to -27, and the older improvements. VoiceOver, NVDA, Firefox and the live site did not run; I did not read Figma.
+
+## 2026-12-11 · v0.1.7 · Avatar: inside a group the image carries the name, the item is a plain list item
+
+<!-- {"id": "avatar-log-12", "date": "2026-12-11", "version": "0.1.7", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Group"], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "In a group the host stays role=listitem with no name of its own; the .root inside takes role=img and aria-label = name (+ \", status\"), never aria-hidden, for image, initials and icon types alike. A decorative avatar stays hidden"}], "open": ["QA pending", "Alfredo re-listens to atoms-avatar--group in VoiceOver after the push"]} -->
+
+**What changed.** A screen reader read each avatar in a group as an "empty group" (a list item with a name and no image inside), and an image avatar had no name at all. The list item now holds an image that carries the name: "Marta Lima, image, 3 of 5". The "+N" tile has the same shape (an item holding an image named "2 more"), done now so it is not read as an empty group either (avatar-qa-23). Standing alone an avatar is unchanged. The battery reads the real accessibility tree: every list item holds one named image, including an image avatar, an initials avatar with a status and an icon avatar.
+
+**Why.** Cowork, VoiceOver spot check of 2026-12-10 (Avatar Group, major).
+
+**Look at.** The Group story with VoiceOver in Safari.
+
+**QA.** Not run yet.
+
 ## 2026-12-02 · v0.1.6 · Avatar: the Overview shows the four statuses and the Group at every size
 
 <!-- {"id": "avatar-log-11", "date": "2026-12-02", "version": "0.1.6", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Overview"], "decisions": [], "open": ["QA pending"]} -->

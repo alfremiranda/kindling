@@ -86,7 +86,7 @@ export const WithoutMedia: Story = {
 export const OneAction: Story = { name: 'One Action', args: { footer: 1 }, render: (args) => wrap(card(args)) };
 
 /**
- * A clickable card is one link stretched over it: the `a` sits inside the title, and two lines of CSS (the `::after` here) cover the card. Both variants are shown: hover each one (the Outlined border steps to the stronger one, the Elevated shadow steps up).
+ * A clickable card is one link stretched over it: the `a` sits inside the title, and two lines of CSS (the `::after` here) cover the card. Both variants are shown: hover each one (the Outlined border steps to the stronger one, the Elevated shadow steps up and gains a thin ring in the same colour, so it reads in dark).
  * The footer sits above the link, so its button stays clickable. The card draws a ring around itself while the link has keyboard focus.
  */
 export const Clickable: Story = {

@@ -71,7 +71,7 @@ ds-card [slot='title'] a:focus-visible { outline: none; } /* the card draws the 
 ```
 
   The card is the positioning context, so the link covers all of it. The footer's buttons sit above the link, so they stay clickable (the empty part of the footer still follows it); put any other control in the body
-  above the link with <code>position: relative</code>. While the link has keyboard focus the card draws the double focus ring around itself; a footer button draws its own. <strong>Hovering</strong> a clickable card steps the Outlined border to <code>card/border/hover</code> and the Elevated shadow up to <code>elevation/3</code>; there is no pressed state. The card's own edge is decorative (1.2 to 1.7:1): a card groups, it is not a control, and the title link carries the target.
+  above the link with <code>position: relative</code>. While the link has keyboard focus the card draws the double focus ring around itself; a footer button draws its own. <strong>Hovering</strong> a clickable card steps the Outlined border to <code>card/border/hover</code> and the Elevated shadow up to <code>elevation/3</code> with a 1px <code>card/border/hover</code> ring (in dark the shadow alone is almost invisible); there is no pressed state. The card's own edge is decorative (1.2 to 1.7:1): a card groups, it is not a control, and the title link carries the target.
 </ds-doc-section>
 
 <Story of={CardStories.Clickable} />

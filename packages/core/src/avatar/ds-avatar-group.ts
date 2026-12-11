@@ -5,7 +5,7 @@ import './ds-avatar.js';
 
 /**
  * `<ds-avatar-group>` — a stack of avatars that overlap, with the ones past `max` folded into a "+N" tile. It is a list: each `<ds-avatar>`
- * in it is a list item that keeps its name, and the tile reads "N more". It sets `size` on every avatar and rings each one in the page colour
+ * in it is a list item holding an image that carries its name, and the tile reads "N more" the same way. It sets `size` on every avatar and rings each one in the page colour
  * so the overlap reads as a stack; the first is on top, and in right-to-left the stack overlaps from the right.
  * Generated from avatar.spec.json (0.2.0) · Figma 399:8376.
  *
@@ -203,7 +203,7 @@ export class DsAvatarGroup extends LitElement {
   protected override render(): TemplateResult {
     const hidden = this.hiddenCount;
     return html`<slot @slotchange=${this.sync}></slot>${hidden > 0
-        ? html`<span class="overflow" part="overflow" role="listitem" aria-label=${`${hidden} more`}><span aria-hidden="true">+${hidden}</span></span>`
+        ? html`<span class="overflow" part="overflow" role="listitem"><span role="img" aria-label=${`${hidden} more`}>+${hidden}</span></span>`
         : nothing}`;
   }
 }

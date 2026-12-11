@@ -551,11 +551,11 @@
   "behavior": [
     "initials scale with the box, not with text zoom (they are aria-hidden decoration; the accessible name carries the person)",
     "group children: direct <prefix>-avatar children only; an avatar wrapped in a link is not part of the group (documented)",
-    "inside a group the avatar itself takes role=listitem (a slotted element cannot be wrapped)",
+    "inside a group the avatar itself takes role=listitem with no name (a slotted element cannot be wrapped); the .root inside is the img that carries the name, so a screen reader never meets an empty group (2026-12-10)",
     "status in forced colours is the same shape for all four; the name carries it (logged improvement: a glyph in the dot at lg)",
     "load the image lazily (loading=lazy, decoding=async); keep initials visible until it loads; no layout shift",
     "RTL: the status dot moves to bottom-left; the group overlaps from the right",
-    "group (ds-avatar-group): role=list; each avatar role=listitem (wrapper) keeps its name; overflow reads 'N more'",
+    "group (ds-avatar-group): role=list; each avatar role=listitem holding an img that carries the name; overflow is a listitem holding an img named 'N more'",
     "group overlap: margin-inline-start: calc(-1 * var(--avatar-group-overlap-<size>)) on every avatar after the first; first on top (z-index descending)",
     "group ring: box-shadow 0 0 0 size/border/strong avatar/group/ring",
     "group props: size (sets size on every avatar), max (default 4, the avatars shown before the +N tile)"
@@ -723,7 +723,7 @@
       "section": "composition",
       "id": "avatar-cmp-2",
       "source": "group.roles",
-      "hint": "it is a `list`, each avatar a `listitem` that keeps its name, and the tile a `listitem` named \"2 more\""
+      "hint": "it is a `list`, each avatar a `listitem` holding an `img` that carries its name (an image avatar too), and the tile a `listitem` named \"2 more\""
     },
     {
       "section": "composition",

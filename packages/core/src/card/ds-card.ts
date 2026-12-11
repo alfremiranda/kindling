@@ -77,18 +77,21 @@ export class DsCard extends LitElement {
     :host([variant='elevated']) .root {
       border-color: transparent;
       border-width: 0;
-      box-shadow: var(--ds-elevation-2);
+      /* a clear ring first, so the hover steps the ring in and the two lists pair up in the transition; the ring is first so the shadow never tints it (card-qa-27) */
+      box-shadow: 0 0 0 var(--_bw) transparent, var(--ds-elevation-2);
     }
 
     /* A clickable card (a stretched link in the title) answers the pointer: the Outlined border steps to card/border/hover and the Elevated shadow
-       up to elevation/3. There is no pressed state (ruled 2026-11-10). Only where a pointer can hover. */
+       up to elevation/3 with a card/border/hover ring. There is no pressed state (ruled 2026-11-10). Only where a pointer can hover. */
     @media (hover: hover) {
       .root.link-hover {
         border-color: var(--ds-card-border-hover);
       }
+      /* Elevated: elevation/3 plus a one-pixel card/border/hover ring (ruled 2026-12-11: the shadow alone is invisible in dark). The ring is a spread shadow,
+         not a border, so the box does not grow and nothing shifts; it is outside the box, so the media does not paint over it. */
       :host([variant='elevated']) .root.link-hover {
         border-color: transparent;
-        box-shadow: var(--ds-elevation-3);
+        box-shadow: 0 0 0 var(--_bw) var(--ds-card-border-hover), var(--ds-elevation-3);
       }
     }
 

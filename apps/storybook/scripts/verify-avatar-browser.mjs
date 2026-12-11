@@ -158,7 +158,17 @@ check('a group of six shows four avatars and a +2 tile, the group sets the size,
 check('each avatar overlaps the one before by avatar/group/overlap-<size> (4, 6, 8, 10), and the first is on top', Object.values(grp).every((g) => g.overlaps.every((o) => o === g.want) && g.firstOnTop), JSON.stringify(Object.entries(grp).map(([s, g]) => [s, g.overlaps, g.want, g.firstOnTop])));
 const gtree = await readTree(cdp);
 const lists = gtree.filter((n) => !n.ignored && n.role === 'list'); const items = gtree.filter((n) => !n.ignored && n.role === 'listitem');
-check('a group is a list whose items are the avatars, each keeping its name, and the tile named "2 more"', lists.length >= 4 && items.some((n) => n.name === 'Person 1') && items.filter((n) => n.name === '2 more').length === 4, JSON.stringify({ lists: lists.length, items: items.slice(0, 6).map((n) => n.name) }));
+const byParent = (id) => gtree.filter((n) => !n.ignored && n.parentId === id);
+const tileItems = items.filter((n) => byParent(n.id).some((c) => (c.role === 'image' || c.role === 'img') && c.name.endsWith(' more')));
+const avatarItems = items.filter((n) => !tileItems.includes(n));
+const imgsInItems = avatarItems.map((it) => byParent(it.id).find((c) => c.role === 'image' || c.role === 'img'));
+check('a group is a list whose items are the avatars, the tile an image named "2 more"', lists.length >= 4 && avatarItems.length >= 16 && tileItems.filter((n) => byParent(n.id).some((c) => c.name === '2 more')).length === 4, JSON.stringify({ lists: lists.length, items: items.length }));
+// 2026-12-10 VoiceOver spot check: an item that held only a name read as an "empty group", and an image avatar had no name at all. Every item holds an image that carries the name.
+check('every avatar list item holds one image that carries the name ("Person 1", never an empty group)', imgsInItems.every((c) => c && c.name !== '') && imgsInItems.some((c) => c.name === 'Person 1'), JSON.stringify(imgsInItems.slice(0, 5).map((c) => c && c.name)));
+await fixture('<ds-avatar-group id="gi"><ds-avatar name="Marta Lima" src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs="></ds-avatar><ds-avatar name="Alfredo Miranda" status="online"></ds-avatar><ds-avatar></ds-avatar></ds-avatar-group>');
+await page.waitForTimeout(300);
+{ const t = await readTree(cdp); const its = t.filter((n) => !n.ignored && n.role === 'listitem'); const kids = its.map((it) => t.find((c) => !c.ignored && c.parentId === it.id && (c.role === 'image' || c.role === 'img'))?.name);
+  check('in a group an image avatar, an initials avatar with a status and an icon avatar are each an image with a name (image type is not anonymous)', JSON.stringify(kids) === JSON.stringify(['Marta Lima', 'Alfredo Miranda, online', 'Avatar']), JSON.stringify(kids)); }
 await fixture('<div dir="rtl">' + G('md') + '</div>');
 const rtlGroup = await page.evaluate(() => { const g = document.getElementById('g-md'); const avs = [...g.querySelectorAll('ds-avatar')].filter((a) => a.getBoundingClientRect().width > 0); const r = avs.map((a) => a.getBoundingClientRect()); const p = document.elementFromPoint(r[1].right - 1, r[1].top + r[1].height / 2); return { fromRight: r[0].left > r[1].left, firstOnTop: p === avs[0] || p?.closest?.('ds-avatar') === avs[0] }; });
 check('in right-to-left the stack overlaps from the right and the first avatar is still on top', rtlGroup.fromRight && rtlGroup.firstOnTop, JSON.stringify(rtlGroup));

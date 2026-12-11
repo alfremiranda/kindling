@@ -19,7 +19,7 @@ criteria:
   - { id: avatar-a11y-5, section: accessibility, title: "no automated violations and forced colours", given: "every story in light and dark, and in Windows High Contrast", when: "axe runs and the avatars are rendered", then: "there are no violations; in forced colours the avatar keeps a border and the dot a system colour", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
   - { id: avatar-cmp-1, section: composition, title: "a group", given: "an avatar group of six at each size with `max` 4", when: "it is rendered", then: "four avatars show and a \"+2\" tile after them; each avatar overlaps the one before it by `avatar/group/overlap-<size>`, has a `size/border/strong` ring in `avatar/group/ring`, and the first is on top; the group sets `size` on every avatar", source: "group", testable: true, stories: ["Group"] }
   - { id: avatar-cmp-4, section: composition, title: "a group takes direct children only", given: "an `ds-avatar` wrapped in a link inside a group", when: "it is rendered", then: "it is not part of the group (no overlap, ring or +N tile); this is documented", source: "group · ruled 2026-11-10", testable: true, stories: ["Group"] }
-  - { id: avatar-cmp-2, section: composition, title: "a group as a list", given: "an avatar group", when: "the accessibility tree is read", then: "it is a `list`, each avatar a `listitem` that keeps its name, and the tile a `listitem` named \"2 more\"", source: "group.roles", testable: true, stories: ["Group"], wcag: ["1.3.1"] }
+  - { id: avatar-cmp-2, section: composition, title: "a group as a list", given: "an avatar group", when: "the accessibility tree is read", then: "it is a `list`, each avatar a `listitem` holding an `img` that carries its name (an image avatar too), and the tile a `listitem` named \"2 more\"", source: "group.roles", testable: true, stories: ["Group"], wcag: ["1.3.1"] }
   - { id: avatar-cmp-3, section: composition, title: "a group in right-to-left", given: "an avatar group in a right-to-left page", when: "it is rendered", then: "the stack overlaps from the right and the first avatar is still on top", source: "group.overlap · behavior[1]", testable: true, stories: ["Group"], wcag: ["1.3.2"] }
   - { id: avatar-rsp-1, section: responsive, title: "it never shrinks", given: "an avatar in a narrow flex row with a long neighbour", when: "it is rendered", then: "it keeps its size", source: "behavior", testable: true, stories: ["Playground"], wcag: ["1.4.10"] }
 ---
@@ -137,7 +137,7 @@ Then it is not part of the group (no overlap, ring or +N tile); this is document
 ### avatar-cmp-2 — a group as a list
 Given an avatar group
 When the accessibility tree is read
-Then it is a `list`, each avatar a `listitem` that keeps its name, and the tile a `listitem` named "2 more"
+Then it is a `list`, each avatar a `listitem` holding an `img` that carries its name (an image avatar too), and the tile a `listitem` named "2 more"
 - source: group.roles
 - testable: true
 - stories: [Group]

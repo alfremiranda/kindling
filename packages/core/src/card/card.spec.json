@@ -296,7 +296,7 @@
   },
   "events": [],
   "behavior": [
-    "clickable card (stretched title link): hover shows card/border/hover (color/border/strong) on Outlined and elevation/3 on Elevated; the focus ring is drawn on the card while the title link has keyboard focus; no pressed state",
+    "clickable card (stretched title link): hover shows card/border/hover (color/border/strong) on Outlined and elevation/3 plus a 1px card/border/hover ring on Elevated; the focus ring is drawn on the card while the title link has keyboard focus; no pressed state",
     "the card edge is decorative (1.2–1.7:1): a card is a grouping, not a control; the title link carries the target",
     "fills its container; content defines its height; media keeps 16:9 (object-fit: cover)",
     "whole-card link pattern: one <a> on the title with ::after inset 0; other controls position: relative so they stay clickable; focus ring drawn around the card via :focus-within on the link",
@@ -432,7 +432,7 @@
       "section": "interaction",
       "id": "card-int-4",
       "source": "behavior[0] · ruled 2026-11-10",
-      "hint": "the Outlined border steps to `card/border/hover` and the Elevated shadow up to `elevation/3`, only where there is hover; there is no pressed state; a card with no stretched link does not react"
+      "hint": "the Outlined border steps to `card/border/hover`; the Elevated shadow steps up to `elevation/3` and gains a 1px `card/border/hover` ring (in both modes), only where there is hover; there is no pressed state; a card with no stretched link does not react"
     },
     {
       "section": "accessibility",

@@ -301,10 +301,11 @@ export class DsAvatar extends LitElement {
       i.ariaHidden = 'true';
       i.ariaLabel = null;
     } else {
-      // standing alone it is an image with a name; in a group it is a list item that keeps the name (ds-avatar-group is the list)
+      // standing alone it is an image with a name. In a group the host is the list item and carries no name of its own: the image inside
+      // (.root, role=img) is named, so a screen reader says "Marta Lima, image, 3 of 5", never "empty group" (ruled 2026-12-10).
       i.role = inGroup ? 'listitem' : 'img';
       i.ariaHidden = null;
-      i.ariaLabel = this.accessibleName;
+      i.ariaLabel = inGroup ? null : this.accessibleName;
     }
   }
 
@@ -317,7 +318,8 @@ export class DsAvatar extends LitElement {
 
   protected override render(): TemplateResult {
     const type = this.type;
-    return html`<span class="root" part="root">
+    const named = this.grouped && !this.decorative;
+    return html`<span class="root" part="root" role=${named ? 'img' : nothing} aria-label=${named ? this.accessibleName : nothing}>
       ${this.src
         ? html`<img class=${this.loaded ? 'image loaded' : 'image'} part="image" alt="" src=${this.src} loading="lazy" decoding="async" @load=${this.onLoad} @error=${this.onError} />`
         : nothing}
