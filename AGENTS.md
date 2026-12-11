@@ -3,7 +3,7 @@
 > You are reading the entry point of **Kindling**, a design-system kickoff kit owned by designers and built with AI agents.
 > Read this file completely before touching anything. It tells you what Kindling is, what you may and may not do, and which document to open for each kind of task.
 
-**Version:** 0.1.24 · **Project phase:** 0 — Kickoff documentation (see `kickoff/00-KICKOFF-PLAN.md` §4)
+**Version:** 0.1.25 · **Project phase:** 0 — Kickoff documentation (see `kickoff/00-KICKOFF-PLAN.md` §4)
 **License:** MIT · **Repo:** github.com/alfremiranda/kindling
 
 ---
@@ -36,6 +36,8 @@ Read in this order the first time you work in the repo. Afterwards, open only wh
 | 5 | `kickoff/03-naming-conventions.md` | Every name you will ever write: tokens, components, props, stories, files, commits. |
 | 6 | `kickoff/05-foundations.md` | Token tiers, atomic taxonomy, modes, breakpoints, type, spacing, elevation, motion. |
 | 7 | `kickoff/12-definition-of-done.md` | The checklist every piece of work is judged against. |
+| 8 | `docs/cowork-handoff.md` | Kindling's own repo only: roles after the Cowork handoff, Figma ids, Studio state, cloud notes. |
+| 9 | `docs/rulings.md` | Binding rulings (design, a11y, tokens). Read before any design or QA call. |
 
 The remaining kickoff documents (`04`, `06`–`11`, `13`) are task-specific; §6 tells you when to open them.
 
@@ -157,4 +159,17 @@ When a task produces one of these, produce it in this shape and validate it befo
 - Two documents in `kickoff/` contradict each other — report both, do not pick one.
 - You are about to delete or overwrite anything not created in the current task.
 
+"The designer" here means **design-reviewer** for the first, second and fourth cases (a rule that conflicts with the Figma spec, a missing token or variant, two kickoff documents that contradict): it decides, and the ruling goes in `docs/rulings.md`. It means **the designer (Alfredo)** for breaking changes (R22), deleting or overwriting what you did not create, and the §10 list. A subagent's verdict is never the designer's word. (Agreed by Alfredo, 2026-12-11.)
+
 Everything else: decide, do it, log it.
+
+## 10. Working without Cowork (from 2026-12-11)
+
+*(Kindling's own repo; remove this section in a fork.)* Cowork (the design reviewer in a separate chat) handed over to you — see `docs/cowork-handoff.md`. The designer (Alfredo) manages the project from one Claude Code chat. To keep his questions few:
+
+- **Second pair of eyes:** before acting on a design / a11y / token / naming ruling, after any Figma change, and before asking Alfredo anything, run the **design-reviewer** subagent (`.claude/agents/design-reviewer.md`). Apply its ruling; ask Alfredo only what it escalates, or when you and it still disagree after one round. A subagent's verdict is never "Alfredo's word in your session". After every build or fix, run **component-qa** as before; a `fail` means fix and re-run (ask design-reviewer if a finding is contested), and push only after a pass.
+- **Pushing and merging:** you may commit and push to `main` after a component-qa pass. Merging any PR (including the Changesets "Version Packages" PR) is Alfredo's.
+- **Ask Alfredo only for:** direction and taste with no precedent, launch scope, breaking changes (R22), deleting what you did not create, merges, gh account switches, publishing.
+- **Rulings log:** binding rulings live in `docs/rulings.md` (committed), one line each, newest last: `YYYY-MM-DD · <area> · <ruling> · (design-reviewer | Alfredo | Cowork)`. Only reusable rulings, added once applied; the builder commits it. `.bus/` is retired.
+- **Standing rules from Alfredo:** small steps — propose, do, verify; flag, don't guess; show reasoning and cite trusted references (MDN, W3C, WAI-ARIA APG, official docs); in Figma, turn clip content off wherever shadows, blurs or focus rings would be cut; never publish to npm; never merge a PR or switch the gh account without Alfredo's word in your session; never change macOS permissions; never delete nodes or files you did not create.
+- **Cloud sessions:** only committed, pushed work exists there (no `.bus/`, no `../kindling-wip/`, no QA `artifacts/`). VoiceOver checks stay manual on Alfredo's Mac. Details in `docs/cowork-handoff.md` §7.

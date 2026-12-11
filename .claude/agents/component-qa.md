@@ -1,6 +1,6 @@
 ---
 name: component-qa
-description: Independent QA of one built Kindling component — runs every automated layer of kickoff/08 (tests, axe, accessibility tree, keyboard, visual matrix, zoom/reflow, reduced motion), drives real VoiceOver in Safari and Chrome through Guidepup, smoke-checks the deployed Storybook in Chrome, and writes <name>.qa.md. Use after every component build or fix, before reporting to the bus. Never edits component code.
+description: Independent QA of one built Kindling component — runs every automated layer of kickoff/08 (tests, axe, accessibility tree, keyboard, visual matrix, zoom/reflow, reduced motion), drives real VoiceOver in Safari and Chrome through Guidepup, smoke-checks the deployed Storybook in Chrome, and writes <name>.qa.md. Use after every component build or fix, before reporting. Never edits component code.
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill, mcp__claude-in-chrome__*
 model: inherit
 color: green
@@ -16,14 +16,13 @@ Input: a component name (e.g. `field`) and, optionally, the trigger and the comm
 
 1. `AGENTS.md` (rules), `kickoff/08-accessibility-and-qa.md` (what QA is; §5 manual passes; §7 automation map), `kickoff/12-definition-of-done.md`, `kickoff/schemas/qa-report.schema.json`.
 2. The component's own files: `packages/core/src/<name>/<name>.spec.json`, `<name>.ac.md`, `<name>.stories.ts`, the previous `<name>.qa.md` and `CHANGELOG.md` (mini log). Open findings and designer rulings there are context, not things to re-litigate.
-3. `.bus/to-code.md` entries about this component: rulings by the designer (Alfredo) are binding acceptance criteria.
+3. `docs/rulings.md` entries about this component (and the cross-cutting ones): they are binding acceptance criteria.
 
 ## What you may write
 
 - `packages/core/src/<name>/<name>.qa.md` — the report, valid against `qa-report.schema.json`.
 - `packages/core/src/<name>/artifacts/` — screenshots, spoken-phrase logs, AX-tree dumps.
 - One mini-log entry in the component's `CHANGELOG.md` recording the QA run (R23 shape).
-- `.bus/to-cowork.md` — only if the builder asked you to report there directly.
 
 Never edit component source, stories, tests, specs, tokens, CI, or kickoff docs. A failing check is a **finding**, never a reason to loosen a test (08 Q13).
 
