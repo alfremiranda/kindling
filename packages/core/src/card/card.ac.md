@@ -2,7 +2,7 @@
 component: card
 spec: card.spec.json
 specVersion: 0.2.0
-generated: "2026-11-26"
+generated: "2026-12-11"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 17, testable: 16, manual: 1 }
 criteria:

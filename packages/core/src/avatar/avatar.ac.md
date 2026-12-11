@@ -1,8 +1,8 @@
 ---
 component: avatar
 spec: avatar.spec.json
-specVersion: 0.2.0
-generated: "2026-11-26"
+specVersion: 0.3.0
+generated: "2026-12-11"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 16, testable: 16, manual: 0 }
 criteria:

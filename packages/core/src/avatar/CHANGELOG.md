@@ -1,3 +1,15 @@
+## 2026-12-11 · v0.1.7 · Avatar: spec re-read from Figma (block 0.3.0)
+
+<!-- {"id": "avatar-log-15", "date": "2026-12-11", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": []} -->
+
+**What changed.** `avatar.spec.json` and `avatar.ac.md` regenerated from the Figma 08 block (now 0.3.0, read 2026-12-11; 3944 characters, 62 lines, checked against Figma). The group lines now come from Figma, not from hand edits, and say the same thing as the code. No component change. Closes avatar-qa-25.
+
+**Why.** Cowork, 2026-12-11: the blocks on disk were stale.
+
+**Look at.** `avatar.spec.json` `behavior` and `group`.
+
+**QA.** Not needed (paperwork only).
+
 ## 2026-12-11 · v0.1.7 · Avatar: a VoiceOver scenario guards the Group
 
 <!-- {"id": "avatar-log-14", "date": "2026-12-11", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Group", "Status"], "decisions": [], "open": ["the step counts are an assumption until the first real VoiceOver run on Alfredo's Mac calibrates them"]} -->

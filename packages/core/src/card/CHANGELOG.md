@@ -1,3 +1,15 @@
+## 2026-12-11 · v0.1.8 · Card: spec re-read from Figma
+
+<!-- {"id": "card-log-15", "date": "2026-12-11", "version": "0.1.8", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": [], "decisions": [], "open": []} -->
+
+**What changed.** `card.spec.json` and `card.ac.md` regenerated from the Figma 08 block (read 2026-12-11; 3154 characters, 62 lines, checked against Figma). The hover line now comes from Figma: both variants take `card/border/hover`, Elevated as a 1px ring on top of `elevation/3`. No component change. Closes the paperwork half of card-qa-28.
+
+**Why.** Cowork, 2026-12-11: the blocks on disk were stale.
+
+**Look at.** `card.spec.json` `behavior[0]`.
+
+**QA.** Not needed (paperwork only).
+
 ## 2026-12-11 · v0.1.9 · QA run 6 of card-log-13
 
 <!-- {"id": "card-log-14", "date": "2026-12-11", "version": "0.1.9", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "366:6223", "stories": ["Clickable"], "answers": [{"entry": "card-log-13", "answer": "QA run 6 done: verdict pass-with-improvements. The 1px card/border/hover ring on a hovered Elevated clickable card closes card-qa-20: on the real Clickable story the pixel outside the left edge goes from rgb(25, 26, 28) to rgb(164, 166, 170) in dark and from rgb(238, 239, 240) to rgb(80, 84, 89) in light (run 5: a step of 6 of 255 in dark). Nothing shifts (every box, the sibling card and the document size identical at rest and hovered), the media does not cover the ring, no clipping ancestor in the story or the Docs page (a parent with overflow hidden and no padding clips it, as it clips any shadow), Outlined hover unchanged, forced colours step Outlined and Elevated to Highlight at 1 px, reduced motion 0 s, hover:none no change, the AX tree identical hovered and at rest. Battery 44/44, story runtime 239/0, axe 0, 1534/1534 forced, nine visual captures clear. New: card-qa-27 (the ring sits under the shadows, so it is tinted and uneven: dark bottom edge 4.97:1 against 10.23:1 for the token; ring first fixes it) and card-qa-28 (spec behavior[0], the token row, the story comment and the mini-log note lag behind). card-qa-24 and card-qa-26 were already fixed. VoiceOver, Safari, Firefox, the live site did not run."}], "decisions": [{"kind": "tradeoff", "status": "unreviewed", "summary": "card-qa-27 and -28 are improvements: the ring is clearly visible at 4.97:1 or more on every side and the spec lag is paperwork; the ruling said a 1px border and the build draws a ring outside the box, which is the same look without growing the box"}], "open": ["builder (optional): card-qa-27, -28, -25", "designer: a glance at run6/dpr2-dark-elevated-hover.png and dpr2-light-elevated-hover.png; card-qa-14, -15, -16, -10; visual-matrix and screen-reader"]} -->

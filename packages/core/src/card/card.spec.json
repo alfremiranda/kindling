@@ -10,7 +10,7 @@
     "node": "366:6223",
     "frame": "368:6369",
     "version": "0.2.0",
-    "readAt": "2026-11-26T17:27:48Z"
+    "readAt": "2026-12-11T16:05:51Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -296,7 +296,7 @@
   },
   "events": [],
   "behavior": [
-    "clickable card (stretched title link): hover shows card/border/hover (color/border/strong) on Outlined and elevation/3 plus a 1px card/border/hover ring on Elevated; the focus ring is drawn on the card while the title link has keyboard focus; no pressed state",
+    "clickable card (stretched title link): hover shows card/border/hover (color/border/strong) on BOTH variants — Outlined swaps its border, Elevated adds a 1px border and steps up to elevation/3 (the shadow alone is invisible in dark, card-qa-20); the focus ring is drawn on the card while the title link has keyboard focus; no pressed state",
     "the card edge is decorative (1.2–1.7:1): a card is a grouping, not a control; the title link carries the target",
     "fills its container; content defines its height; media keeps 16:9 (object-fit: cover)",
     "whole-card link pattern: one <a> on the title with ::after inset 0; other controls position: relative so they stay clickable; focus ring drawn around the card via :focus-within on the link",
