@@ -1,0 +1,62 @@
+name: Card
+tag: <prefix>-card
+specVersion: 0.2.0
+status: in-review
+figmaNode: "366:6223"
+
+props:
+  - { name: variant, figmaProperty: Variant, type: enum, values: [outlined, elevated], default: outlined }
+
+parts:
+  - { name: root,    role: root,    public: true, reason: "the surface consumers place; <article> when it stands alone, <div> inside a list item" }
+  - { name: media,   role: media,   public: true, reason: "16:9 slot, clipped to the corners" }
+  - { name: header,  role: header,  public: true, reason: "title + description" }
+  - { name: body,    role: body,    public: true, reason: "any content" }
+  - { name: footer,  role: footer,  public: true, reason: "actions" }
+
+slots:
+  - { name: media,       accepts: "img / picture / video", note: "Figma Media" }
+  - { name: title,       accepts: "a heading element at the page's level (h2–h4)", note: "Figma Title text" }
+  - { name: description, accepts: "short text", note: "Figma Description" }
+  - { name: default,     accepts: "anything", note: "Figma Body" }
+  - { name: footer,      accepts: "1–2 <prefix>-button size=sm", note: "Figma Footer + Second action" }
+
+stateModel:
+  variant: { name: variant, values: [outlined, elevated] }
+  booleans: [media, description, body, footer, second-action]
+  precedence: []
+
+a11y:
+  pattern: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/article
+  role: "article when standalone; none inside a list"
+  accessibleName: "the title heading"
+  keyboard:
+    - { keys: "Tab", action: "reaches the card's links and buttons in order; the card itself is not focusable" }
+  focus: { model: none, initial: n/a, ring: "on the card's controls only" }
+  targetSize: { min: null, note: "the card is not a target; a stretched-link card's whole surface becomes one" }
+  states: "none"
+  reducedMotion: "no motion"
+
+events: []
+
+behavior:
+  - "clickable card (stretched title link): hover shows card/border/hover (color/border/strong) on BOTH variants — Outlined swaps its border, Elevated adds a 1px border and steps up to elevation/3 (the shadow alone is invisible in dark, card-qa-20); the focus ring is drawn on the card while the title link has keyboard focus; no pressed state"
+  - "the card edge is decorative (1.2–1.7:1): a card is a grouping, not a control; the title link carries the target"
+  - "fills its container; content defines its height; media keeps 16:9 (object-fit: cover)"
+  - "whole-card link pattern: one <a> on the title with ::after inset 0; other controls position: relative so they stay clickable; focus ring drawn around the card via :focus-within on the link"
+  - "never wraps itself in <a> or <button>"
+  - "corners follow radius/surface; padding spacing/inset/md"
+
+content:
+  note: "Title names the thing in a few words. Description adds one useful fact. One primary action; a second only if it is a real alternative (\"Compare plans\")."
+
+typography:
+  strategy: text-style
+  styles: { title: typography/heading/sm, description: typography/body/sm }
+
+flags:
+  - { code: no-interactive-variant, severity: info, detail: "clickable cards use the stretched-link pattern at launch" }
+
+links:
+  storybook: pending
+  docs: pending

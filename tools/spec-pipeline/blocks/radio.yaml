@@ -1,0 +1,73 @@
+name: Radio
+tag: <prefix>-radio
+specVersion: 0.2.0
+status: in-review
+figmaNode: "327:3663"
+
+props:
+  - { name: size,        figmaProperty: Size,             type: enum,    values: [sm, md], default: md, note: "usually set once on the group (ds-field) and forwarded" }
+  - { name: checked,     figmaProperty: Checked,          type: boolean, default: false }
+  - { name: label,       figmaProperty: Label,            type: string,  default: "" }
+  - { name: description, figmaProperty: Description text, type: string,  default: "", note: "Figma Description toggles it; aria-describedby" }
+  - { name: value,       type: string,  default: "",    note: "code-only; required for a meaningful submission" }
+  - { name: name,        type: string,  default: "",    note: "code-only; shared by the set — ds-field group mode assigns it when missing" }
+  - { name: disabled,    type: boolean, default: false, note: "code-only; aria-disabled (R8); a disabled option is skipped by arrow keys" }
+  - { name: invalid,     type: boolean, default: false, note: "code-only; set on every radio of the group by ds-field" }
+
+parts:
+  - { name: root,        role: root,        public: true,  reason: "the <label>: the whole row is the hit area" }
+  - { name: circle,      role: control,     public: true,  reason: "drawn circle over a visually hidden native input" }
+  - { name: dot,         role: icon,        public: false, reason: "decorative; state is the input's checked" }
+  - { name: label,       role: label,       public: true,  reason: "the visible label" }
+  - { name: description, role: description, public: true,  reason: "aria-describedby" }
+
+slots:
+  - { name: default,     accepts: "label text" }
+  - { name: description, accepts: "description text" }
+
+stateModel:
+  variant: { name: state, values: [default, hover, focus, disabled, error] }
+  booleans: [description]
+  documentationAxes:
+    - { name: checked, figmaProperty: Checked, values: [false, true] }
+  precedence:
+    - { when: disabled, renders: "disabled over every other state", note: "aria-disabled; skipped by arrow keys" }
+    - { when: "error AND checked", renders: "checked fill; the group message carries the error" }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/radio/
+  role: radio (native <input type=radio>), grouped by <fieldset> in ds-field group mode
+  accessibleName: "the label slot; the group's name is the legend"
+  keyboard:
+    - { keys: "Tab, Shift+Tab", action: "enter or leave the set; lands on the checked radio, or the first when none is" }
+    - { keys: "ArrowDown, ArrowRight", action: "move to the next radio and select it (wraps)" }
+    - { keys: "ArrowUp, ArrowLeft", action: "move to the previous radio and select it (wraps)" }
+    - { keys: "Space", action: "select the focused radio if not selected" }
+  focus: { model: roving (native radio group), initial: "checked radio, else first", ring: "05 F13a ring around the circle" }
+  targetSize: { min: 44, note: "each label row is the hit area; extender to 44 below 1280px (05 F28)" }
+  states: "checked -> checked; disabled -> aria-disabled=true; invalid -> aria-invalid=true on each radio and the ds-field message on the fieldset"
+  reducedMotion: "the dot appears without animation"
+
+events:
+  - { name: <prefix>-change, detail: "{ value: string }", when: "the user selects this radio" }
+
+behavior:
+  - "renders a visually hidden native <input type=radio> inside <label part=root>; native name grouping gives single selection, arrow-key roving and form submission"
+  - "a radio cannot be unchecked by clicking it; the set needs a default or a required message"
+  - "used only inside ds-field group mode: fieldset + legend, one message for the set"
+  - "the circle stays on the label's first line when the label wraps"
+
+content:
+  note: "Labels are parallel, mutually exclusive and short; order them logically (time, price, likelihood). Pre-select the safest or most common option unless choosing must be deliberate. The legend asks the question: \"Delivery speed\"."
+
+typography:
+  strategy: text-style
+  styles: { sm: typography/body/sm, md: typography/body/md, description: typography/body/sm }
+
+flags:
+  - { code: primitive-justified, severity: info, detail: "radio/dot/size-md aliases size/10 (new primitive), radio/dot/size-sm aliases spacing/8; the dot is half the circle" }
+  - { code: field-group, severity: info, detail: "requires ds-field group mode (Field Group=true)" }
+
+links:
+  storybook: pending
+  docs: pending

@@ -1,0 +1,76 @@
+name: Checkbox
+tag: <prefix>-checkbox
+specVersion: 0.2.0
+status: in-review
+figmaNode: "320:3003"
+
+props:
+  - { name: size,          figmaProperty: Size,             type: enum,    values: [sm, md], default: md }
+  - { name: checked,       figmaProperty: Checked,          type: boolean, default: false, note: "Figma Checked=true" }
+  - { name: indeterminate, figmaProperty: Checked,          type: boolean, default: false, note: "Figma Checked=mixed; sets the input's indeterminate property, reported as aria-checked=mixed; cleared by the next activation, which checks" }
+  - { name: label,         figmaProperty: Label,            type: string,  default: "", note: "slot text; the visible label" }
+  - { name: hide-label,    figmaProperty: Show label,       type: boolean, default: false, note: "inverse of Show label; requires aria-label (dev warning when missing)" }
+  - { name: description,   figmaProperty: Description text, type: string,  default: "", note: "Figma Description toggles it; wired as aria-describedby" }
+  - { name: value,         type: string,  default: "on", note: "code-only; submitted when checked" }
+  - { name: name,          type: string,  default: "",   note: "code-only" }
+  - { name: required,      type: boolean, default: false, note: "code-only; e.g. consent" }
+  - { name: disabled,      type: boolean, default: false, note: "code-only; aria-disabled, not the native attribute (R8)" }
+  - { name: invalid,       type: boolean, default: false, note: "code-only; red border, set by ds-field" }
+
+parts:
+  - { name: root,        role: root,    public: true,  reason: "the <label> wrapping box and text: the whole row is the hit area" }
+  - { name: box,         role: control, public: true,  reason: "the styled box over a visually hidden native input" }
+  - { name: mark,        role: icon,    public: false, reason: "check or minus; decorative, state is on the input" }
+  - { name: label,       role: label,   public: true,  reason: "the visible label" }
+  - { name: description, role: description, public: true, reason: "secondary text; aria-describedby" }
+
+slots:
+  - { name: default,     accepts: "label text (inline content only)" }
+  - { name: description, accepts: "description text" }
+
+stateModel:
+  variant: { name: state, values: [default, hover, focus, disabled, error] }
+  booleans: [show-label, description]
+  documentationAxes:
+    - { name: checked, figmaProperty: Checked, values: [false, true, mixed], note: "maps to checked + indeterminate in code" }
+  precedence:
+    - { when: disabled, renders: "disabled over every other state", note: "aria-disabled=true; keeps keyboard focus; activation ignored" }
+    - { when: "error AND checked", renders: "checked fill, red border only when unchecked", note: "error is about the requirement; the message carries it" }
+    - { when: "mixed AND activated", renders: checked, note: "indeterminate clears; a parent then checks all its children" }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/
+  role: checkbox (native <input type=checkbox>, no role attribute)
+  accessibleName: "the label slot; aria-label when the label is hidden"
+  keyboard:
+    - { keys: "Tab", action: "focus the checkbox" }
+    - { keys: "Space", action: "toggle; on mixed, check" }
+  focus: { model: single, initial: n/a, ring: "05 F13a ring around the box via :focus-visible on the input" }
+  targetSize: { min: 44, note: "the whole label row is clickable; below 1280px a transparent extender makes the row at least 44 tall (05 F28). A label-less checkbox keeps a 24x24 minimum (2.5.8)" }
+  states: "checked -> checked; mixed -> indeterminate (aria-checked=mixed); disabled -> aria-disabled=true; invalid -> aria-invalid=true and aria-describedby the ds-field message"
+  reducedMotion: "the mark appears without animation"
+
+events:
+  - { name: <prefix>-change, detail: "{ checked: boolean, indeterminate: boolean, value: string }", when: "the user toggles it" }
+
+behavior:
+  - "renders a visually hidden native <input type=checkbox> inside a <label part=root>; the box is drawn over it, so form submission, autofill-free reset and validation are native"
+  - "hover darkens the border (unchecked) or the fill (checked); focus shows the ring around the box only"
+  - "Enter does not toggle (native behaviour); only Space does"
+  - "a group is ds-field with group: fieldset + legend from the field's label, one message for the group, required means at least one"
+  - "the box never changes size with the label; the label wraps beside it and the box stays on line one"
+
+content:
+  note: "Label states what happens when checked, positively: \"Email me about orders\", not \"Don't email me\". Sentence case, no trailing punctuation. Description adds detail, not a second instruction. Consent labels name what is agreed to and link the terms."
+
+typography:
+  strategy: text-style
+  styles: { sm: typography/body/sm, md: typography/body/md, description: typography/body/sm }
+
+flags:
+  - { code: new-semantic, severity: info, detail: "radius/indicator (= radius/4) added 2026-10-27; the theme engine maps Corners none -> 0, otherwise 2-4" }
+  - { code: field-group, severity: info, detail: "groups use ds-field group mode (Field Group=true); ds-field must render fieldset + legend when it holds several controls" }
+
+links:
+  storybook: pending
+  docs: pending

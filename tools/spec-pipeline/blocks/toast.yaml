@@ -1,0 +1,72 @@
+name: Toast
+tag: <prefix>-toast
+specVersion: 0.2.0
+status: in-review
+figmaNode: "359:5719"
+
+props:
+  - { name: tone,     figmaProperty: Tone,    type: enum,    values: [neutral, info, success, warning, danger], default: neutral }
+  - { name: icon,     figmaProperty: Icon,    type: boolean, default: true }
+  - { name: closable, figmaProperty: Close,   type: boolean, default: true, note: "false only for brief, action-free confirmations" }
+  - { name: duration, type: number, default: 5000, note: "code-only; 8000 when an action is slotted; 0 = stays until dismissed (errors whose fix is the action)" }
+
+parts:
+  - { name: root,    role: root,    public: true,  reason: "the card" }
+  - { name: icon,    role: icon,    public: false, reason: "decorative, per tone" }
+  - { name: title,   role: title,   public: true,  reason: "what happened" }
+  - { name: message, role: body,    public: true,  reason: "optional detail" }
+  - { name: action,  role: action,  public: true,  reason: "slot for one <prefix>-button size=sm variant=ghost" }
+  - { name: close,   role: button,  public: true,  reason: "<button aria-label=Dismiss>" }
+
+slots:
+  - { name: title,   accepts: "short text" }
+  - { name: default, accepts: "message text" }
+  - { name: action,  accepts: "one <prefix>-button size=sm variant=ghost" }
+
+stateModel:
+  variant: { name: tone, values: [neutral, info, success, warning, danger] }
+  booleans: [icon, title, message, action, close]
+  precedence: []
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/alert/
+  role: "the toaster region is role=region aria-label=Notifications with aria-live=polite; toasts are announced once, never steal focus. danger + duration 0 uses role=alert"
+  accessibleName: "region: Notifications"
+  keyboard:
+    - { keys: "landmark navigation (screen reader rotor/regions)", action: "reach the Notifications region" }
+    - { keys: "Tab", action: "inside a toast: action, then close" }
+    - { keys: "Escape", action: "with focus inside, dismiss the toast and return focus to where it was" }
+  focus: { model: none, initial: n/a, ring: "on the action and close buttons (05 F13a)" }
+  targetSize: { min: 24, note: "close 24x24 (2.5.8); action Button carries its own 44px extender" }
+  states: "dismissed -> removed; the timer pauses on hover, focus-within and document.hidden (2.2.1)"
+  reducedMotion: "slides and fades in over duration/fast; under reduced motion it only fades"
+
+events:
+  - { name: <prefix>-dismiss, detail: "{ reason: 'timeout' | 'close' | 'escape' | 'action' }", when: "the toast leaves" }
+
+behavior:
+  - "in the narrow layout Tab order stays action then close; the action box aligns with the text edge"
+  - "narrow (card under 320px, e.g. a 320 viewport where the card is 288): the action moves under the text, start-aligned with it; the close button stays top-right"
+  - "inside an open modal dialog the page toaster is inert: the dialog hosts its own toaster (launch: documented pattern; Batch C: <prefix>-dialog registers as a toast host, toast() uses the topmost host, live toasts move to the next host when the dialog closes)"
+  - "only <prefix>-dismiss exits return focus; removing a toast from code (remove(), an unmount) does not"
+  - "shown through a toaster API (toast({ tone, title, message, action, duration })); the toaster owns placement and stacking"
+  - "width toast/width (360, size/360, primitive-justified), clamped to the viewport minus 32px; toaster edge offset spacing/inset/md (16); gap between toasts spacing/stack/xs (8); title-to-message gap spacing/stack/2xs (2)"
+  - "max 3 visible, newest on top; a fourth pushes the oldest visible one back (hidden, timer paused) until there is room"
+  - "bottom-right at >= 768px, bottom-centre below; max 3 visible, newest on top; older ones queue"
+  - "auto-dismiss 5 s, 8 s with an action, paused on hover / focus-within / hidden tab; duration 0 never auto-dismisses"
+  - "never moves focus; every action must also be available elsewhere"
+
+content:
+  note: "Title in a few words, past tense for done things: \"Message sent\", \"Item deleted\". Message only if it adds something. One action, a verb: \"Undo\", \"Retry\", \"View\". No \"Success!\"."
+
+typography:
+  strategy: text-style
+  styles: { title: typography/label/md, message: typography/body/sm }
+
+flags:
+  - { code: new-semantic, severity: info, detail: "color/background/raised added 2026-10-29 (gray/50 light, gray/900 dark); reuse for Dialog, Tooltip, popovers" }
+  - { code: needs-toaster, severity: info, detail: "build a <prefix>-toaster region + toast() helper with the component" }
+
+links:
+  storybook: pending
+  docs: pending

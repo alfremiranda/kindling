@@ -1,0 +1,62 @@
+name: Avatar
+tag: <prefix>-avatar
+related: [<prefix>-avatar-group]
+specVersion: 0.3.0
+status: in-review
+figmaNode: "396:8344"
+figmaNodes: { status: "396:8223", group: "399:8376", userIcon: "395:2" }
+
+props:
+  - { name: src,    type: string, note: "code-only; image URL" }
+  - { name: name,   type: string, note: "code-only; the person or team; used for alt, initials and the accessible name" }
+  - { name: initials, figmaProperty: Initials, type: string, note: "optional override; default derived from name: first letters of the first and last word, uppercase; one letter at xs" }
+  - { name: size,   figmaProperty: Size,  type: enum, values: [xs, sm, md, lg], default: md }
+  - { name: shape,  figmaProperty: Shape, type: enum, values: [circle, square], default: circle }
+  - { name: status, figmaProperty: Status, type: enum, values: [none, online, away, busy, offline], default: none }
+  - { name: decorative, type: boolean, default: false, note: "true when the name is already next to the avatar; then alt='' / aria-hidden" }
+
+stateModel:
+  variant: { name: type, values: [image, initials, icon], figmaProperty: Type, note: "derived in code, not a prop: image if src loads, else initials if name, else icon" }
+  precedence:
+    - { when: "image fails or is loading", renders: initials }
+    - { when: "no name", renders: icon }
+
+parts:
+  - { name: root,   role: img, public: true, reason: "role=img with aria-label = name + status, unless decorative" }
+  - { name: image,  role: img, public: true, reason: "<img alt=''>; the root carries the name" }
+  - { name: status, role: decoration, public: true, reason: "aria-hidden; the status lives in the root's name" }
+
+group:
+  tag: <prefix>-avatar-group
+  props:
+    - { name: size, type: enum, values: [xs, sm, md, lg], default: md, note: "sets size on every child" }
+    - { name: max,  type: number, default: 4, note: "avatars shown before the +N overflow" }
+  roles: "role=list; each avatar a listitem holding an img that carries its name; overflow reads 'N more'"
+  overlap: "margin-inline-start: calc(-1 * var(--avatar-group-overlap-<size>)) on every avatar after the first; first on top (z-index descending)"
+  ring: "box-shadow 0 0 0 size/border/strong avatar/group/ring"
+
+a11y:
+  name: "'Alfredo Miranda' or 'Alfredo Miranda, online'; never colour alone for status (1.4.1)"
+  focus: "never focusable itself; wrap in a link or button when it does something"
+  contrast: "initials 4.5:1 on avatar/background; status dot 3:1 against the page (1.4.11)"
+
+behavior:
+  - "initials scale with the box, not with text zoom (they are aria-hidden decoration; the accessible name carries the person)"
+  - "group children: direct <prefix>-avatar children only; an avatar wrapped in a link is not part of the group (documented)"
+  - "inside a group each avatar is a listitem (no name of its own) holding an img that carries its name (+ \", status\"), for image, initials and icon alike; the +N tile is a listitem holding an img named \"N more\" (VoiceOver: \"Marta Lima, image, 3 of 5\")"
+  - "status in forced colours is the same shape for all four; the name carries it (logged improvement: a glyph in the dot at lg)"
+  - "load the image lazily (loading=lazy, decoding=async); keep initials visible until it loads; no layout shift"
+  - "RTL: the status dot moves to bottom-left; the group overlaps from the right"
+
+typography:
+  strategy: text-style
+  styles: { xs: typography/label/sm, sm: typography/label/sm, md: typography/label/md, lg: typography/heading/sm }
+
+flags:
+  - { code: primitive-justified, severity: info, detail: "status sizes and group overlaps alias primitives" }
+  - { code: new-icon, severity: action, detail: "add the User glyph (Figma 395:2, Lucide 'user' geometry) to the icon package before building" }
+  - { code: negative-gap, severity: info, detail: "Figma uses raw negative gap; code applies the token as a negative margin" }
+
+links:
+  storybook: pending
+  docs: pending

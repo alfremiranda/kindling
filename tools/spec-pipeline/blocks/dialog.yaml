@@ -1,0 +1,76 @@
+name: Dialog
+tag: <prefix>-dialog
+specVersion: 0.2.0
+status: in-review
+figmaNode: "372:6735"
+
+props:
+  - { name: size,     figmaProperty: Size,         type: enum,    values: [sm, md, lg], default: md }
+  - { name: intent,   figmaProperty: Intent,       type: enum,    values: [default, destructive], default: default, note: "destructive: backdrop click does not close; initial focus on the cancel action" }
+  - { name: open,     type: boolean, default: false, note: "code-only; reflects; opens with showModal()" }
+  - { name: closable, figmaProperty: Close button, type: boolean, default: true, note: "the x button; Escape still closes when false" }
+
+parts:
+  - { name: root,   role: dialog, public: true, reason: "native <dialog part=root>" }
+  - { name: header, role: header, public: true, reason: "title + close" }
+  - { name: title,  role: heading, public: true, reason: "h2; the accessible name via aria-labelledby" }
+  - { name: close,  role: button, public: true, reason: "<button aria-label=Close>" }
+  - { name: body,   role: body,   public: true, reason: "scrolls; contains the description (aria-describedby) and any content" }
+  - { name: footer, role: footer, public: true, reason: "actions" }
+
+slots:
+  - { name: title,   accepts: "short text", note: "Figma Title text" }
+  - { name: default, accepts: "description and any content", note: "Figma Description + Body" }
+  - { name: footer,  accepts: "1–2 <prefix>-button size=md; primary last", note: "Figma Footer + Secondary action" }
+
+stateModel:
+  variant: { name: intent, values: [default, destructive] }
+  booleans: [description, body, footer, secondary-action, close-button]
+  documentationAxes:
+    - { name: scrolling, figmaProperty: Scrolling, values: [false, true], note: "Figma-only; code shows the dividers when the body is scrollable and not at its end" }
+  precedence:
+    - { when: destructive, renders: "scrim click ignored; initial focus on the first (cancel) action" }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+  role: "dialog (native <dialog> opened with showModal(): aria-modal implied, everything outside is inert)"
+  accessibleName: "the title (aria-labelledby); the description is aria-describedby"
+  keyboard:
+    - { keys: "Tab, Shift+Tab", action: "cycle through the dialog's focusable elements only; the page behind is inert" }
+    - { keys: "Escape", action: "close (cancel)" }
+    - { keys: "Enter in a form field", action: "submits the dialog's form like any form; it never triggers a destructive action by itself" }
+  focus: { model: "trapped", initial: "the first focusable element in the body; for destructive, the cancel action; never the close button unless nothing else exists", ring: "05 F13a on every control", return: "to the element that opened it" }
+  targetSize: { min: 32, note: "close 32x32; footer Buttons md carry their own extender" }
+  states: "open -> showModal(); closed -> close() with returnValue; the page scroll is locked while open"
+  reducedMotion: "fade and slight scale over duration/fast; reduced motion fades only"
+
+events:
+  - { name: <prefix>-close, detail: "{ reason: 'escape' | 'close-button' | 'backdrop' | 'action', returnValue: string }", when: "the dialog closes; cancellable" }
+
+behavior:
+  - "an action closes the dialog with data-<prefix>-close=\"value\" (reason action, value = returnValue); close(value) from code. <form method=dialog> cannot cross the shadow boundary"
+  - "the description is the first body element when it is a <p>"
+  - "a scrolling body takes a tab stop (scrollable-region-focusable)"
+  - "toast placement: below 600px the dialog's toaster sits at the top of the viewport so a toast never covers the footer actions; from 600px bottom-end as usual"
+  - "React Dialog is controlled (always cancels <prefix>-close; open is the state) — R6 behaviour exception, like Alert and Toast"
+  - "toast host: on open the dialog registers itself as the topmost toast host (a <prefix>-toaster inside it, popover=manual so a transformed dialog does not trap it); toast() targets the topmost host; on close the dialog unregisters and hands its live toasts to the next host or the page toaster (toast-qa-1)"
+  - "opens with showModal(); closes with close(); never display:none toggling"
+  - "focus moves in on open and returns to the opener on close"
+  - "Default closes on scrim click; Destructive never does"
+  - "header and footer fixed; only the body scrolls; dividers show while scrolled content remains"
+  - "never open a dialog from a dialog; use a step inside the same dialog"
+
+content:
+  note: "Title asks the question or names the task (\"Delete project?\", \"Invite people\"). Description says what happens, including consequences. Buttons name the action (\"Delete project\", not \"OK\"); Cancel is the safe way out."
+
+typography:
+  strategy: text-style
+  styles: { title: typography/heading/sm, description: typography/body/md }
+
+flags:
+  - { code: primitive-justified, severity: info, detail: "dialog/width/* alias new size/400, 560, 720" }
+  - { code: native-dialog, severity: info, detail: "rely on <dialog>.showModal() for inertness and top layer; test Safari 15.4+ and the focus return" }
+
+links:
+  storybook: pending
+  docs: pending

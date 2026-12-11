@@ -1,0 +1,66 @@
+name: Tooltip
+tag: <prefix>-tooltip
+specVersion: 0.3.0
+status: in-review
+figmaNode: "378:7284"
+
+props:
+  - { name: for,       type: string, required: true, note: "code-only; id of the trigger in the same tree" }
+  - { name: placement, figmaProperty: Placement, type: enum, values: [top, bottom, start, end], default: top, note: "preferred side; flips and shifts to stay in the viewport" }
+  - { name: arrow,     figmaProperty: Arrow, type: boolean, default: true }
+  - { name: open,      type: boolean, default: false, note: "code-only; reflects; controlled by hover/focus unless set" }
+  - { name: purpose,   type: enum, values: [description, label], default: description, note: "code-only; label for icon-only triggers: the tooltip becomes the trigger's name (aria-labelledby / ariaLabelledByElements)" }
+
+parts:
+  - { name: bubble, role: tooltip, public: true, reason: "the host is role=tooltip with an id; the label text lives in its light DOM" }
+  - { name: arrow,  role: decoration, public: true, reason: "aria-hidden" }
+
+slots:
+  - { name: default, accepts: "plain text only", note: "Figma Label; no links, buttons or other interactive content" }
+
+stateModel:
+  booleans: [arrow]
+  documentationAxes:
+    - { name: placement, figmaProperty: Placement, values: [top, bottom, start, end] }
+  precedence:
+    - { when: "no room on the preferred side", renders: "the opposite side, then shifted along the edge" }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/
+  role: tooltip
+  relationship: "the trigger gets aria-describedby = tooltip id; for icon-only triggers with no other name use aria-labelledby"
+  keyboard:
+    - { keys: "Tab to the trigger", action: "shows the tooltip at once" }
+    - { keys: "Escape", action: "hides it; focus stays on the trigger" }
+    - { keys: "Tab away / Shift+Tab", action: "hides it" }
+  focus: { model: "never focusable; focus stays on the trigger", ring: "05 F13a on the trigger, never covered (tooltip/offset 8 > ring reach 6)" }
+  wcag: ["1.4.13 content on hover or focus: dismissible (Escape), hoverable (pointer can move onto it), persistent (stays until blur, mouse-out or Escape)", "1.4.3 label contrast", "2.4.11 focus not obscured"]
+  touch: "no hover on touch; never the only place for essential information"
+  reducedMotion: "fade over duration/fast; reduced motion shows without animation"
+
+behavior:
+  - "offset: tooltip/offset (8) is measured from the trigger edge to the ARROW TIP (bubble edge at 8 + 5), so the arrow never notches the 6px focus ring"
+  - "no room on either side of its own axis (start/end at 320px): it goes above or below the trigger, then shifts along the edge"
+  - "closes when its trigger leaves the viewport (open attribute excepted); reopens when the trigger returns while it still has keyboard focus, not on hover"
+  - "max-width tooltip/max-width (240) is applied in rem (15rem at 16px) so the bubble grows with text size"
+  - "relationship, three tiers: (1) a native trigger in the same tree gets aria-describedby = the tooltip id; (2) a <prefix>-* trigger gets trigger.ariaDescribedByElements = [tooltip] on its host, and every <prefix>-* control forwards that property to its native element (shared mixin); (3) where element reflection is missing, the tooltip text is mirrored as aria-description on the trigger (fallback only)"
+  - "hover opens after 500ms; skip the delay if another tooltip closed within 300ms"
+  - "focus-visible opens at once; mouse-out closes after a 100ms grace so the pointer can reach the tooltip"
+  - "rendered in the top layer (popover=manual) so overflow:hidden ancestors never clip it"
+  - "positioning: CSS anchor positioning with position-try fallbacks (flip-block, flip-inline); JS fallback where unsupported"
+  - "one tooltip open at a time"
+
+content:
+  note: "A few words, sentence case, no full stop on fragments (\"Copy link\"). Add what the visible label doesn't say; never repeat it."
+
+typography:
+  strategy: text-style
+  styles: { label: typography/body/sm }
+
+flags:
+  - { code: primitive-justified, severity: info, detail: "tooltip/max-width aliases new primitive size/240" }
+  - { code: anchor-positioning, severity: info, detail: "CSS anchor positioning: Chromium; check Safari/Firefox support at build time and keep the JS fallback" }
+
+links:
+  storybook: pending
+  docs: pending

@@ -1,0 +1,60 @@
+name: Badge
+tag: <prefix>-badge
+specVersion: 0.2.0
+status: in-review
+figmaNode: "342:4568"
+
+props:
+  - { name: tone,     figmaProperty: Tone,     type: enum,    values: [neutral, info, success, warning, danger], default: neutral }
+  - { name: emphasis, figmaProperty: Emphasis, type: enum,    values: [subtle, solid], default: subtle }
+  - { name: label,    figmaProperty: Label,    type: string,  default: "", note: "slot text; one line" }
+  - { name: icon,     figmaProperty: Icon,     type: boolean, default: false, note: "shows the leading slot; default glyph per tone (info, info, check-circle, alert-triangle, alert-circle)" }
+
+parts:
+  - { name: root,  role: root,  public: true,  reason: "the inline element consumers place and style" }
+  - { name: icon,  role: icon,  public: true,  reason: "decorative; aria-hidden" }
+  - { name: label, role: label, public: true,  reason: "the status text" }
+
+slots:
+  - { name: default, accepts: "short text" }
+  - { name: icon,    accepts: "one <prefix>-icon" }
+
+stateModel:
+  variant: { name: tone, values: [neutral, info, success, warning, danger] }
+  booleans: [icon]
+  documentationAxes:
+    - { name: emphasis, figmaProperty: Emphasis, values: [subtle, solid], note: "a real prop" }
+  precedence: []
+
+a11y:
+  pattern: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/span
+  role: none (plain inline text; not a button, not a status live region)
+  accessibleName: "its text content"
+  keyboard: []
+  focus: { model: none, initial: n/a, ring: "none — not focusable" }
+  targetSize: { min: null, note: "not interactive" }
+  states: "none. If the badge changes after load and the change matters, the consumer announces it (role=status on a container), not the badge"
+  reducedMotion: "no motion"
+
+events: []
+
+behavior:
+  - "renders <span part=root> with an optional icon slot and the label; never focusable, never clickable"
+  - "the label stays on one line (white-space: nowrap); the badge grows with it"
+  - "colour is never the only cue: the label always states the status, the icon is optional reinforcement (1.4.1)"
+  - "corners follow radius/control"
+
+content:
+  note: "One to three words or a number, sentence case: \"In stock\", \"Low stock\", \"12\". Name the status, not an action. Don't rely on the tone colour to carry meaning the text doesn't say."
+
+typography:
+  strategy: text-style
+  styles: { label: typography/label/sm }
+
+flags:
+  - { code: no-accent-tone, severity: info, detail: "no brand-coloured tone at launch; would need a pale accent token" }
+  - { code: one-size, severity: info, detail: "24px only at launch" }
+
+links:
+  storybook: pending
+  docs: pending

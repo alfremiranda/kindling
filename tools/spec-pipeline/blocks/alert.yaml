@@ -1,0 +1,64 @@
+name: Alert
+tag: <prefix>-alert
+specVersion: 0.2.0
+status: in-review
+figmaNode: "348:5185"
+
+props:
+  - { name: tone,        figmaProperty: Tone,        type: enum,    values: [neutral, info, success, warning, danger], default: neutral }
+  - { name: dismissible, figmaProperty: Dismissible, type: boolean, default: false, note: "renders the close button; fires <prefix>-dismiss and removes itself unless the event is cancelled" }
+  - { name: live,        type: enum, values: [none, polite, assertive], default: none, note: "code-only; none for alerts present at load; polite (role=status) when inserted after an action; assertive (role=alert) only for a Danger that blocks the task" }
+
+parts:
+  - { name: root,    role: root,    public: true,  reason: "the box consumers place" }
+  - { name: icon,    role: icon,    public: false, reason: "decorative, per tone" }
+  - { name: title,   role: heading, public: true,  reason: "optional; plain text, not a heading element by default" }
+  - { name: body,    role: body,    public: true,  reason: "the message" }
+  - { name: actions, role: actions, public: true,  reason: "slot for up to two <prefix>-button size=sm" }
+  - { name: close,   role: button,  public: true,  reason: "<button aria-label=Dismiss>" }
+
+slots:
+  - { name: title,   accepts: "short text",  note: "Figma Title + Title text" }
+  - { name: default, accepts: "body text and inline links", note: "Figma Body text" }
+  - { name: actions, accepts: "1–2 <prefix>-button size=sm (outline, ghost)", note: "Figma Actions + Second action" }
+
+stateModel:
+  variant: { name: tone, values: [neutral, info, success, warning, danger] }
+  booleans: [title, actions, second-action, dismissible]
+  precedence: []
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/alert/
+  role: "none at load; status (polite) or alert (assertive) when inserted, set by live"
+  accessibleName: "n/a — content is read in order"
+  keyboard:
+    - { keys: "Tab", action: "reaches the actions, then the close button, in reading order" }
+    - { keys: "Enter / Space on close", action: "dismiss; focus moves to the next sensible element, never <body>" }
+  focus: { model: none, initial: n/a, ring: "on the buttons only (05 F13a)" }
+  targetSize: { min: 24, note: "close is 24x24 (2.5.8); action Buttons carry their own 44px extender below 1280px" }
+  states: "dismissed -> removed from the DOM"
+  reducedMotion: "appears and disappears without motion; no auto-dismiss — that is Toast"
+
+events:
+  - { name: <prefix>-dismiss, detail: "{}", when: "the close button is activated; cancellable" }
+
+behavior:
+  - "fills its container; text wraps; the icon box is one line tall of the FIRST line (title: typography/line-height/label-md, 17; no title: body/sm, 20) and centred in it, so the icon centres on the first line either way"
+  - "never auto-dismisses and never steals focus on appearing"
+  - "Danger and Warning bodies say what happened and what to do; the primary action does it"
+  - "corners follow radius/container"
+
+content:
+  note: "Title: what happened, in a few words (\"Payment failed\"). Body: why or what it means, then what to do (\"Your bank declined the card. Try another payment method.\"). Actions are verbs (\"Try again\", \"View details\"). Don't repeat the title in the body."
+
+typography:
+  strategy: text-style
+  styles: { title: typography/label/md, body: typography/body/sm }
+
+flags:
+  - { code: new-semantic, severity: info, detail: "color/status/<tone>/surface added 2026-10-28 (light tint, dark <tone>/950)" }
+  - { code: composes-button, severity: info, detail: "actions are ds-button size=sm; build after Button stays stable" }
+
+links:
+  storybook: pending
+  docs: pending

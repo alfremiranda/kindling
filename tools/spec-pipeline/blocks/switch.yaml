@@ -1,0 +1,73 @@
+name: Switch
+tag: <prefix>-switch
+specVersion: 0.2.0
+status: in-review
+figmaNode: "333:4257"
+
+props:
+  - { name: size,           figmaProperty: Size,             type: enum,    values: [sm, md], default: md }
+  - { name: checked,        figmaProperty: Checked,          type: boolean, default: false }
+  - { name: label,          figmaProperty: Label,            type: string,  default: "" }
+  - { name: label-position, figmaProperty: Label position,   type: enum,    values: [end, start], default: end, note: "start = settings row: label first, switch at the far end, fills its container" }
+  - { name: hide-label,     figmaProperty: Show label,       type: boolean, default: false, note: "inverse of Show label; requires aria-label" }
+  - { name: description,    figmaProperty: Description text, type: string,  default: "", note: "Figma Description toggles it; aria-describedby" }
+  - { name: name,           type: string,  default: "",   note: "code-only" }
+  - { name: value,          type: string,  default: "on", note: "code-only; submitted when on" }
+  - { name: disabled,       type: boolean, default: false, note: "code-only; aria-disabled (R8)" }
+
+parts:
+  - { name: root,        role: root,        public: true,  reason: "the <label>: the whole row is the hit area" }
+  - { name: track,       role: control,     public: true,  reason: "drawn track over a visually hidden native input" }
+  - { name: thumb,       role: indicator,   public: true,  reason: "moves to show the state" }
+  - { name: label,       role: label,       public: true,  reason: "the visible label" }
+  - { name: description, role: description, public: true,  reason: "aria-describedby" }
+
+slots:
+  - { name: default,     accepts: "label text" }
+  - { name: description, accepts: "description text" }
+
+stateModel:
+  variant: { name: state, values: [default, hover, focus, disabled] }
+  booleans: [show-label, description]
+  documentationAxes:
+    - { name: checked, figmaProperty: Checked, values: [false, true] }
+    - { name: label-position, figmaProperty: Label position, values: [end, start], note: "a real prop" }
+  precedence:
+    - { when: disabled, renders: "disabled over every other state", note: "aria-disabled; keeps focus; activation ignored" }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/switch/
+  role: switch (native <input type=checkbox role=switch>; aria-checked comes from checked)
+  accessibleName: "the label slot; aria-label when hidden. The label names the setting, never the state"
+  keyboard:
+    - { keys: "Tab", action: "focus the switch" }
+    - { keys: "Space", action: "toggle" }
+    - { keys: "Enter", action: "toggle (APG allows it; matches user expectation for switches)" }
+  focus: { model: single, initial: n/a, ring: "05 F13a ring around the track" }
+  targetSize: { min: 44, note: "the label row is the hit area; extender to 44 below 1280px (05 F28). A label-less switch keeps the 40x24 / 32x20 track, above the 24x24 minimum (2.5.8)" }
+  states: "on -> checked (announced as on/off by role=switch); disabled -> aria-disabled=true"
+  reducedMotion: "thumb slides and the track colour transitions over duration/fast with easing/standard; 0ms under reduced motion"
+
+events:
+  - { name: <prefix>-change, detail: "{ checked: boolean }", when: "the user toggles it; apply the setting immediately" }
+
+behavior:
+  - "renders a visually hidden native <input type=checkbox role=switch> inside <label part=root>; the track and thumb are drawn"
+  - "applies immediately: no pending state, no Save. If the change can fail, revert the switch and say why"
+  - "the thumb moves on toggle; in RTL off is right, on is left"
+  - "label-position=start fills its container with the switch at the far end"
+
+content:
+  note: "The label names the setting, not the action or the state: \"Dark mode\", not \"Turn on dark mode\" or \"Dark mode: off\". Don't add On/Off text inside or beside the track; role=switch already announces it."
+
+typography:
+  strategy: text-style
+  styles: { sm: typography/body/sm, md: typography/body/md, description: typography/body/sm }
+
+flags:
+  - { code: primitive-justified, severity: info, detail: "seven geometry tokens alias size primitives; no semantic size describes a track" }
+  - { code: no-error-state, severity: info, detail: "switches apply immediately, so there is nothing to validate; forms that need validation use Checkbox" }
+
+links:
+  storybook: pending
+  docs: pending

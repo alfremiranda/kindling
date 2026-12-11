@@ -1,0 +1,69 @@
+name: Tabs
+tag: <prefix>-tabs
+elements: [<prefix>-tabs, <prefix>-tab, <prefix>-tab-panel]
+specVersion: 0.2.0
+status: in-review
+figmaNode: "387:7586"
+figmaNodes: { tab: "387:7526" }
+
+props:
+  - { name: variant,    figmaProperty: Style, type: enum, values: [line, pill, segmented], default: line, note: "not 'style' — that collides with the HTML attribute" }
+  - { name: size,       figmaProperty: Size,  type: enum, values: [md, sm], default: md }
+  - { name: value,      type: string, note: "code-only; reflects; the selected tab's value. Defaults to the first enabled tab" }
+  - { name: activation, type: enum, values: [automatic, manual], default: automatic, note: "manual when showing a panel is slow (fetch); then Enter/Space selects" }
+  - { name: controlled-react, type: note, note: "React Tabs is controlled like Alert, Toast and Dialog (R6 behaviour exception)" }
+  - { name: label,      type: string, note: "code-only; aria-label for the tablist when no visible heading names it" }
+
+children:
+  - { tag: <prefix>-tab, props: [ { name: value, type: string, required: true }, { name: disabled, type: boolean, note: "aria-disabled; focusable, arrow keys land on it but never select it" } ], slots: [ { name: default, accepts: "label text" }, { name: icon, accepts: "<prefix>-icon", note: "Figma Icon + Glyph" } ] }
+  - { tag: <prefix>-tab-panel, props: [ { name: value, type: string, required: true } ], slots: [ { name: default, accepts: "any content" } ] }
+
+parts:
+  - { name: list,      role: tablist, public: true }
+  - { name: tab,       role: tab, public: true, reason: "on <prefix>-tab via ElementInternals.role, so aria-controls / aria-labelledby stay in the light DOM" }
+  - { name: indicator, role: decoration, public: true, reason: "Line only" }
+  - { name: panel,     role: tabpanel, public: true }
+
+stateModel:
+  variant: { name: variant, values: [line, pill, segmented] }
+  interaction: [default, hover, focus, disabled]
+  selection: "exactly one selected tab (aria-selected=true, tabindex=0); all others aria-selected=false, tabindex=-1"
+  precedence:
+    - { when: disabled, renders: "label disabled; no hover; cannot be selected" }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
+  roles: "tablist > tab (aria-selected, aria-controls -> panel); tabpanel (aria-labelledby -> tab, tabindex=0 when it has no focusable content)"
+  keyboard:
+    - { keys: "Left / Right Arrow", action: "previous / next tab, disabled included; wraps; selects it when activation=automatic and it is enabled. Mirrored in RTL" }
+    - { keys: "Home / End", action: "first / last enabled tab" }
+    - { keys: "Enter / Space", action: "selects the focused tab (activation=manual)" }
+    - { keys: "Tab", action: "leaves the tablist for the selected panel" }
+  focus: { model: "roving tabindex", ring: "05 F13a inset inside the tab (3px), never clipped by the list" }
+  contrast: "selected state 3:1 against neighbours in every style: Line indicator, Pill fill, Segmented border"
+  reducedMotion: "Line indicator slides between tabs over duration/fast; reduced motion: no slide"
+
+events:
+  - { name: <prefix>-change, detail: "{ value: string }", when: "the selected tab changes by user action; not when value is set from code" }
+
+behavior:
+  - "overflow (all three styles): the row scrolls horizontally inside itself and keeps the selected tab fully in view; the page never scrolls sideways; no scroll-snap. Segmented is best for 2–4 short options"
+  - "disabled tabs use aria-disabled and stay focusable (R8): arrow keys land on them but never select them; a disabled tab is never the selected one"
+  - "tablet and mobile: tabs get the 44px touch extender, like Button"
+  - "focus on a filled Pill: double ring (focus colour outside, a gap in the label colour inside)"
+  - "only the selected panel is shown; others are hidden (hidden attribute)"
+  - "never mix styles in one tablist"
+
+content:
+  note: "One or two words, sentence case, nouns (\"Overview\", \"Members\"). No counts in the label — use a Badge (post-launch slot)."
+
+typography:
+  strategy: text-style
+  styles: { md: typography/label/md, sm: typography/label/sm }
+
+flags:
+  - { code: two-sets, severity: info, detail: "Figma has Tab (atom) and Tabs (list); code has tabs, tab and tab-panel" }
+
+links:
+  storybook: pending
+  docs: pending
