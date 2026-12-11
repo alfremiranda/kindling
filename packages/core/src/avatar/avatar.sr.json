@@ -1,0 +1,53 @@
+{
+  "component": "avatar",
+  "browsers": ["Safari", "Google Chrome"],
+  "note": "Guards the VoiceOver failure of 2026-12-10 (Alfredo, Safari): avatars in a group read as 'empty group' and a picture avatar had no name (avatar-qa-27). Avatars are not focusable, so the scenarios move with VoiceOver's own next (VO-Right), not Tab. Phrases are matched as whole comma-separated parts, ignoring case, each the stated number of times. Nobody has run these steps yet: how many VO-Right presses reach the first item (one for the list, or straight onto 'Alfredo Miranda') is an assumption, so the first real run calibrates the step counts; the mustNot 'empty group' is the part that must never change. Expected after the fix (f08536c): 'Marta Lima, image, 3 of 5' and the tile '2 more, image'.",
+  "scenarios": [
+    {
+      "id": "group-first-row",
+      "story": "group",
+      "steps": [
+        { "wait": 1500 },
+        { "next": true },
+        { "next": true },
+        { "next": true },
+        { "next": true },
+        { "next": true },
+        { "wait": 800 },
+        { "mark": "avatars" },
+        { "next": true },
+        { "wait": 800 },
+        { "mark": "tile" }
+      ],
+      "checks": {
+        "avatars": {
+          "must": ["Alfredo Miranda", "Ana Souza", "Marta Lima", "Joao Pires", { "text": "image", "count": 4 }],
+          "mustNot": ["empty group", "group"]
+        },
+        "tile": {
+          "must": ["2 more"],
+          "mustNot": ["empty group", "group"]
+        }
+      }
+    },
+    {
+      "id": "status",
+      "story": "status",
+      "steps": [
+        { "wait": 1500 },
+        { "next": true },
+        { "next": true },
+        { "next": true },
+        { "next": true },
+        { "wait": 800 },
+        { "mark": "statuses" }
+      ],
+      "checks": {
+        "statuses": {
+          "must": ["online", "away", "busy", "offline", { "text": "Alfredo Miranda", "count": 4 }],
+          "mustNot": ["empty group"]
+        }
+      }
+    }
+  ]
+}

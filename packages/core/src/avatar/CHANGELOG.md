@@ -1,3 +1,15 @@
+## 2026-12-11 · v0.1.7 · Avatar: a VoiceOver scenario guards the Group
+
+<!-- {"id": "avatar-log-14", "date": "2026-12-11", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": ["Group", "Status"], "decisions": [], "open": ["the step counts are an assumption until the first real VoiceOver run on Alfredo's Mac calibrates them"]} -->
+
+**What changed.** `avatar.sr.json`: two scenarios for `verify-sr.mjs avatar` (real VoiceOver in Safari and Chrome, local only). Group: the first row's four avatars are each named and spoken as an image, the tile is "2 more", and "empty group" or "group" is never heard. Status: the four statuses are spoken with the name. The dry run passes.
+
+**Why.** avatar-qa-27: the 2026-12-10 failure ("empty group", an anonymous picture avatar) could only be heard, so it needed a guard of its own.
+
+**Look at.** `packages/core/src/avatar/avatar.sr.json`.
+
+**QA.** Not run (VoiceOver is on Alfredo's Mac).
+
 ## 2026-12-11 · v0.1.7 · QA run 5 of the Group accessibility fix (avatar-log-12, uncommitted tree on 457a8df)
 
 <!-- {"id": "avatar-log-13", "date": "2026-12-11", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": ["Group", "Overview"], "answers": [{"entry": "avatar-log-12", "answer": "QA run 5 done: verdict pass-with-improvements. In every Group tree (the story, light and dark, LTR and RTL, every type, size and shape) each avatar is a nameless listitem holding one image that carries the name, picture avatars included; the tile is listitem \"N more\"; nothing repeats a name; axe 0; a standalone avatar is unchanged. One minor bug (docs, spec and a test title still say the item keeps its name) and five improvements. The tile \"N more\" has the tree shape that VoiceOver read as an empty group and nobody has heard it: listen to it first."}], "decisions": [], "open": ["avatar-qa-24 (minor: avatar.mdx:75, ds-avatar-group.ts:8, avatar.spec.json:558 and a test title still say 'keeps its name')", "avatar-qa-23 (hear the '2 more' tile in VoiceOver), -25 (spec hand edit, Figma 08 block), -26, -27 (no avatar.sr.json)", "avatar-qa-9 to -15 and -21 stay open; avatar-qa-19 resolved", "VoiceOver, NVDA and the live site did not run"]} -->
