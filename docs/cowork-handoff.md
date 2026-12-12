@@ -70,7 +70,7 @@ Collections: Primitives, Semantic `VariableCollectionId:5:10` (light/dark), Layo
 **Built:**
 - `Studio · Design` `481:4` (1440×900) and `Studio · Export` `484:1426`.
 - Artboard components: Checkout `482:212`, Dashboard `482:301`, Settings `482:546`, Components `483:491`.
-- Studio-only components (section `480:7`): Color Field `480:8`, Neutral Chip `480:25` (now unused), Preset Card `480:47`, Stepper `480:51`, Check Row `480:72` (Result=Pass|Fail, booleans Light fails / Dark fails), **Swatch Select `533:2414`** and **Swatch Menu `533:2509`** (both Preview=Palette|Font), **Mode Switch `538:7445`** (Pressed=Light|Dark).
+- Studio-only components (section `480:7`): Color Field `480:8`, Neutral Chip `480:25` (now unused), Preset Card `480:47`, Stepper `480:51`, Check Row `480:72` (Result=Pass|Fail, booleans Light fails / Dark fails), **Swatch Select `533:2414`** and **Swatch Menu `533:2509`** (both Preview=Palette|Font), **Mode Switch `538:7445`** (Pressed=Light|Dark; every preview switch on the page is an instance, the Design and Export ones `539:7462` / `539:7469` since 2026-12-11).
 - `Studio · States` section `533:2520` (2026-12-11, Claude Code, reviewed twice by design-reviewer): accent too light `533:2524`, check fails (defensive) `533:2636`, font select open `533:2748`, preview dark `533:2860`, paste rejected `533:2972`, Neutral select open `533:7414`. Each has a note above it. Rulings: `docs/rulings.md` Log, 2026-12-11 · Studio.
 - Icons added for the Studio: Sun, Moon, Download (in code since `78af3a0`).
 
@@ -87,7 +87,6 @@ Collections: Primitives, Semantic `VariableCollectionId:5:10` (light/dark), Layo
 - Copy has an icon and Paste does not (no paste glyph; no new glyphs before launch): drop Copy's icon or accept the mismatch.
 - Undo after a paste (it replaces the autosaved theme): a "Theme loaded" Toast with an Undo action.
 - The open Headings/Neutral triggers show no open state (Select is native, no precedent): say so in the handoff sheet.
-- The two original preview switches (`481:344`, `484:1535`) were fixed in place, not swapped for Mode Switch instances (they are Cowork's nodes); swap them when Alfredo agrees.
 - **For Alfredo, later:** Corners and Shadows (and Design/Export) are drawn with Segmented Tabs but choose a value with no panels, so they behave as a radio group. If that needs a new segmented-radio component, it is a scope question for Alfredo.
 
 Product plan and decisions: `kindling-v0.1-launch-plan.md`, a doc in Alfredo's Claude Project "Design System" (not a repo path; the untracked `claude/` folder holds the Studio prototype and briefs and is not committed); prototype https://claude.ai/artifact/D2daj9fygNB1NroWR3H7g8.
