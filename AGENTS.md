@@ -108,6 +108,7 @@ packages/core             ← Lit Web Components (<prefix>-*)
 packages/react            ← React wrappers
 packages/motion           ← motion tokens + helpers
 apps/storybook            ← Foundations · Atoms · Molecules · Organisms · Templates · Examples
+apps/studio               ← Kindling Studio: pick a theme, check contrast, export (Kindling's own repo; remove in a fork)
 examples/lumen            ← the fictional product; delete or replace in your own copy
 figma/                    ← Code Connect mappings + Figma file structure
 ```
