@@ -264,3 +264,6 @@ button,input,textarea{font:inherit;color:inherit}
 .mstage{min-height:128px;padding:12px}
 .mstage ds-badge{border-radius:999px}
 .mdp{font-size:12px;line-height:16px}
+.mdisc{padding:0;overflow:hidden;align-items:stretch}
+.mdisc ds-button{--ds-button-radius:0}
+.mdp{padding:4px 12px 12px}
