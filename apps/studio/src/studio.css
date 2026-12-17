@@ -252,3 +252,10 @@ button,input,textarea{font:inherit;color:inherit}
 .mseg button:focus-visible{outline:2px solid var(--ds-color-focus-ring,#2563eb);outline-offset:1px}
 .mbadge{font:11px var(--t-mono);padding:2px 8px;border-radius:999px;background:var(--ds-color-background-muted);color:var(--ds-color-foreground-muted)}
 .mfoot{align-items:center;gap:12px}
+
+.mstage{min-height:92px;padding:8px}
+.mstage ds-badge{display:inline-flex}
+.mdisc{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:var(--ds-color-background-default);border:1px solid var(--ds-color-border-subtle);border-radius:calc(var(--ds-radius-control)*1px);padding:2px 4px}
+.mdisc ds-icon{transition:transform var(--ds-duration-base) var(--ds-easing-standard)}
+.mdisc ds-icon.flip{transform:rotate(-90deg)}
+.mdp{margin:0;padding:2px 8px 8px;font-size:11px;line-height:15px;color:var(--ds-color-foreground-muted)}

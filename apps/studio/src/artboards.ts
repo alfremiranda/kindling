@@ -97,8 +97,8 @@ export const motionBoard=()=>`<div class="ab mot">
     <div class="mpre">
       <div class="mtile"><div class="mstage"><div class="mchip" data-pre="enter">enter</div></div><ds-button size="sm" variant="outline" data-play="enter">Enter</ds-button></div>
       <div class="mtile"><div class="mstage"><div class="mchip" data-pre="exit">exit</div></div><ds-button size="sm" variant="outline" data-play="exit">Exit</ds-button></div>
-      <div class="mtile"><div class="mstage"><div class="mchip" data-pre="emphasis">emphasis</div></div><ds-button size="sm" variant="outline" data-play="emphasis">Emphasis</ds-button></div>
-      <div class="mtile"><div class="mstage"><div class="mexp" id="mexp"><div class="mexpi"><div class="mchip">expand</div></div></div></div><ds-button size="sm" variant="outline" data-play="expand">Expand</ds-button></div>
+      <div class="mtile"><div class="mstage"><ds-badge data-pre="emphasis" tone="success" label="New" icon></ds-badge></div><ds-button size="sm" variant="outline" data-play="emphasis">Emphasis</ds-button></div>
+      <div class="mtile"><div class="mstage"><div class="mdisc"><ds-button size="sm" variant="ghost" id="mdBtn" trailing-icon aria-expanded="true" aria-controls="mexp">Details<ds-icon slot="trailing" name="chevron-down" id="mdIcon"></ds-icon></ds-button><div class="mexp" id="mexp"><div class="mexpi"><p class="mdp">Ships in 2 days. Free returns.</p></div></div></div></div><ds-button size="sm" variant="outline" data-play="expand">Expand</ds-button></div>
     </div>
   </section>
   <div class="mfoot"><span class="muted" id="loopState" role="status"></span><ds-button size="sm" variant="primary" id="mLoop">Pause</ds-button></div>

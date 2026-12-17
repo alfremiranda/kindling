@@ -51,9 +51,10 @@ export function initMotionDemo(board: HTMLElement) {
       else { const a = lively(el, 'exit'); await a; el.getAnimations().forEach((x) => x.cancel()); await lively(el, 'enter'); }
     },
     emphasis: () => scheme === 'steady' ? emphasis(q('[data-pre=emphasis]')) : lively(q('[data-pre=emphasis]'), 'emphasis'),
-    expand: async () => { open = !open; q('#mexp').classList.toggle('shut', !open); },
+    expand: async () => { open = !open; q('#mexp').classList.toggle('shut', !open); q('#mdBtn').setAttribute('aria-expanded', String(open)); q('#mdIcon').classList.toggle('flip', !open); },
   };
   addEventListener('unhandledrejection', (e) => { if (e.reason instanceof DOMException && e.reason.name === 'AbortError') e.preventDefault(); });
+  q('#mdBtn').addEventListener('click', () => presets.expand());
   for (const b of all('[data-play]')) b.addEventListener('click', () => presets[b.dataset.play!]());
   // loop: one cycle replays every token bar, the stagger and each preset; Pause stops scheduling (WCAG 2.2.2)
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
