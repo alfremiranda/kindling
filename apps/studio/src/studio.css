@@ -196,3 +196,13 @@ button,input,textarea{font:inherit;color:inherit}
   body:not([data-editor]) .shell{display:none}
   body:not([data-editor]) .gate{display:block}
 }
+
+/* collapsible sections */
+.sec-t{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;border-radius:6px;font:inherit;color:inherit}
+.sec-t:focus-visible{outline:2px solid var(--ds-color-focus-ring,#2563eb);outline-offset:2px}
+.sec-t .chev{flex:none;color:var(--t-fg2);transition:transform .15s}
+.sec.closed .chev{transform:rotate(-90deg)}
+.sec-b{display:flex;flex-direction:column;gap:8px}
+.sec-b[hidden]{display:none}
+.sec.closed{padding-bottom:12px}
+@media (prefers-reduced-motion:reduce){.sec-t .chev{transition:none}}

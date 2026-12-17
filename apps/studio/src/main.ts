@@ -1,4 +1,5 @@
 import { initViewport } from './viewport';
+import { initCollapsibles } from './collapse';
 // Free variable fonts (kickoff decision: Inter Variable + Geist Mono), registered under the names the tokens use.
 import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import geistMonoUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
@@ -69,6 +70,7 @@ const presetOf = () => PRESET_IDS.find((id) => sameConfig(S.config, PRESETS[id])
 
 /* ===== artboards ===== */
 $('world').innerHTML = BOARDS.map(([n, id, x, y, f]) => `<section class="board" style="left:${x}px;top:${y}px" aria-label="${n} artboard"><div class="board-name">${n} <span class="bm">light</span></div><div class="frame" id="${id}">${f()}</div></section>`).join('');
+initCollapsibles();
 initViewport($('canvas'), $('world'), $('zoomHud'));
 document.querySelectorAll<HTMLElement>('[data-al]').forEach((e) => { (e as any).ariaLabel = e.dataset.al; });
 
