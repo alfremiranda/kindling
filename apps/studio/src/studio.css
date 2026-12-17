@@ -28,7 +28,7 @@ button,input,textarea{font:inherit;color:inherit}
 /* canvas: the same arrangement as the Figma Design frame (boards at 344/844 × 64/780) */
 .canvas{position:absolute;inset:0;overflow:hidden;touch-action:none;background-color:var(--t-canvas);
   background-image:radial-gradient(var(--t-grid) 1px,transparent 1.2px);background-size:16px 16px}
-.world{position:relative;width:2224px;height:2720px;transform-origin:0 0;will-change:transform}
+.world{position:relative;width:2224px;height:2720px;transform-origin:0 0}
 .canvas.pan-ready,.canvas.pan-ready *{cursor:grab!important}
 .canvas.panning,.canvas.panning *{cursor:grabbing!important;user-select:none}
 .zoom-hud{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:var(--t-panel);color:var(--t-fg2);font:11px var(--t-mono);box-shadow:0 0 0 .5px color-mix(in srgb,#000 22%,transparent);pointer-events:none;z-index:1}
