@@ -20,5 +20,6 @@ export { Tabs, Tab, TabPanel } from './Tabs/Tabs.js';
 export { Avatar, AvatarGroup } from './Avatar/Avatar.js';
 export { Link } from './Link/Link.js';
 export { Tooltip } from './Tooltip/Tooltip.js';
+export { Accordion, AccordionItem } from './Accordion/Accordion.js';
 export { Toast, Toaster, toast } from './Toast/Toast.js';
 export type { ToastOptions, ToastAction, ToastHandle } from './Toast/Toast.js';

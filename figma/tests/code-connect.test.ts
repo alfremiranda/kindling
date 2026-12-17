@@ -130,6 +130,11 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Accordion: {
+    variantValue: { Style: (v) => v.toLowerCase(), Size: (v) => ({ Medium: 'md', Small: 'sm' })[v] ?? `<no entry for ${v}>` },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
   Dialog: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, Intent: (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
