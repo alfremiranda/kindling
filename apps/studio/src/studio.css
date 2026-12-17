@@ -210,3 +210,27 @@ button,input,textarea{font:inherit;color:inherit}
 /* paired controls: side by side when they fit, full width when they don't */
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px 8px}
 .brow.fill{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+
+/* Motion artboard */
+.mot{width:720px;background:var(--ds-color-background-subtle)}
+.mot .mhead{display:flex;justify-content:space-between;align-items:center}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.mrow{display:grid;grid-template-columns:76px 52px 1fr;align-items:center;gap:8px;font-size:12px}
+.mgrid .cell:nth-child(2) .mrow{grid-template-columns:76px 1fr}
+.mn{color:var(--ds-color-foreground-default)}
+.mv{font-family:var(--t-mono);font-size:11px;color:var(--ds-color-foreground-muted)}
+.mbar,.mtrack{height:10px;border-radius:999px;background:var(--ds-color-background-muted);position:relative;overflow:hidden;display:block}
+.mb{position:absolute;inset:0;border-radius:inherit;background:var(--ds-color-background-brand,#2171cc);transform:scaleX(0);transform-origin:left;transition:transform var(--d) var(--ds-easing-standard)}
+.mb.go{transform:scaleX(1)}
+.mtrack{overflow:visible}
+.md{position:absolute;top:-3px;left:0;width:16px;height:16px;border-radius:50%;background:var(--ds-color-background-brand,#2171cc);transition:left var(--ds-duration-deliberate) var(--e)}
+.md.go{left:calc(100% - 16px)}
+.mseq{display:flex;gap:6px}
+.mseq i{width:10px;height:10px;border-radius:50%;background:var(--ds-color-background-brand,#2171cc)}
+.mpre{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mtile{display:flex;flex-direction:column;gap:10px;align-items:center}
+.mstage{height:72px;width:100%;display:grid;place-items:center;background:var(--ds-color-background-muted);border-radius:8px;overflow:hidden}
+.mchip{padding:6px 12px;border-radius:calc(var(--ds-radius-control)*1px);background:var(--ds-color-background-brand,#2171cc);color:var(--ds-color-foreground-on-brand,#fff);font-size:12px}
+.mexp{display:grid;grid-template-rows:1fr}
+.mexpi{min-height:0;overflow:hidden}
+.mfoot{display:flex;justify-content:flex-end}

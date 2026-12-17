@@ -79,4 +79,29 @@ export const components=()=>`<div class="comps">
 </div>`;
 
 
-export const BOARDS: [string, string, number, number, () => string][] = [["Checkout", "fCk", 344, 64, checkout], ["Dashboard", "fDash", 844, 64, dashboard], ["Settings", "fSet", 344, 780, settings], ["Components", "fComp", 1104, 780, components]];
+export const DURATIONS = ['instant', 'fast', 'base', 'slow', 'deliberate'];
+export const EASINGS = ['standard', 'enter', 'exit', 'emphasis', 'linear'];
+export const motionBoard=()=>`<div class="ab mot">
+  <div class="mhead"><h2 class="ah2">Motion</h2><span style="margin-left:auto"><ds-switch id="redSw" label="Reduced motion" label-position="start"></ds-switch></span></div>
+  <p class="ap" style="margin-top:-8px">Every duration, easing and preset reads the live tokens. Turn on reduced motion and they all resolve to 0 ms.</p>
+  <div class="mgrid">
+    <section class="cell"><h4>Duration<code>--ds-duration-*</code></h4>
+      ${DURATIONS.map(d=>`<div class="mrow"><span class="mn">${d}</span><span class="mv" data-dv="${d}"></span><span class="mbar"><i class="mb" style="--d:var(--ds-duration-${d})"></i></span></div>`).join('')}
+      <div class="mrow"><span class="mn">stagger</span><span class="mv" data-dv="stagger"></span><span class="mseq" id="stag"><i></i><i></i><i></i><i></i><i></i></span></div>
+    </section>
+    <section class="cell"><h4>Easing<code>--ds-easing-*</code></h4>
+      ${EASINGS.map(e=>`<div class="mrow"><span class="mn">${e}</span><span class="mtrack"><i class="md" style="--e:var(--ds-easing-${e})"></i></span></div>`).join('')}
+    </section>
+  </div>
+  <section class="cell"><h4>Presets<code>@kindling-ds/motion</code></h4>
+    <div class="mpre">
+      <div class="mtile"><div class="mstage"><div class="mchip" data-pre="enter">enter</div></div><ds-button size="sm" variant="outline" data-play="enter">Enter</ds-button></div>
+      <div class="mtile"><div class="mstage"><div class="mchip" data-pre="exit">exit</div></div><ds-button size="sm" variant="outline" data-play="exit">Exit</ds-button></div>
+      <div class="mtile"><div class="mstage"><div class="mchip" data-pre="emphasis">emphasis</div></div><ds-button size="sm" variant="outline" data-play="emphasis">Emphasis</ds-button></div>
+      <div class="mtile"><div class="mstage"><div class="mexp" id="mexp"><div class="mexpi"><div class="mchip">expand</div></div></div></div><ds-button size="sm" variant="outline" data-play="expand">Expand</ds-button></div>
+    </div>
+  </section>
+  <div class="mfoot"><ds-button size="sm" variant="primary" id="mReplay">Replay all</ds-button></div>
+</div>`;
+
+export const BOARDS: [string, string, number, number, () => string][] = [["Checkout", "fCk", 344, 64, checkout], ["Dashboard", "fDash", 844, 64, dashboard], ["Settings", "fSet", 344, 780, settings], ["Components", "fComp", 1104, 780, components], ["Motion", "fMot", 344, 1460, motionBoard]];

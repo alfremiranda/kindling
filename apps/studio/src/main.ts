@@ -12,6 +12,7 @@ import '@kindling-ds/core';
 import { generateTheme, toCSS, toThemeCode, PRESETS, PRESET_IDS, RADII, RADIUS_IDS, SHADOW_IDS, NEUTRAL_IDS, FONTS, STATUS_IDS } from '@kindling-ds/theme';
 import type { PartialThemeConfig, Theme, StatusId } from '@kindling-ds/theme';
 import { BOARDS } from './artboards';
+import { initMotionDemo } from './motion-demo';
 import { contrast } from './contrast';
 import { themeProps } from './css-blocks';
 import type { Props } from './css-blocks';
@@ -71,6 +72,7 @@ const presetOf = () => PRESET_IDS.find((id) => sameConfig(S.config, PRESETS[id])
 /* ===== artboards ===== */
 $('world').innerHTML = BOARDS.map(([n, id, x, y, f]) => `<section class="board" style="left:${x}px;top:${y}px" aria-label="${n} artboard"><div class="board-name">${n} <span class="bm">light</span></div><div class="frame" id="${id}">${f()}</div></section>`).join('');
 initCollapsibles();
+initMotionDemo($('fMot'));
 initViewport($('canvas'), $('world'), $('zoomHud'));
 document.querySelectorAll<HTMLElement>('[data-al]').forEach((e) => { (e as any).ariaLabel = e.dataset.al; });
 

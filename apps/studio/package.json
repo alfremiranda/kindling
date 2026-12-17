@@ -17,6 +17,7 @@
     "@fontsource-variable/geist-mono": "^5.2.0",
     "@fontsource-variable/inter": "^5.2.0",
     "@kindling-ds/core": "workspace:*",
+    "@kindling-ds/motion": "workspace:*",
     "@kindling-ds/theme": "workspace:*",
     "@kindling-ds/tokens": "workspace:*"
   },
