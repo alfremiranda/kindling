@@ -53,21 +53,35 @@ export function initMotionDemo(board: HTMLElement) {
     emphasis: () => scheme === 'steady' ? emphasis(q('[data-pre=emphasis]')) : lively(q('[data-pre=emphasis]'), 'emphasis'),
     expand: async () => { open = !open; q('#mexp').classList.toggle('shut', !open); },
   };
+  addEventListener('unhandledrejection', (e) => { if (e.reason instanceof DOMException && e.reason.name === 'AbortError') e.preventDefault(); });
   for (const b of all('[data-play]')) b.addEventListener('click', () => presets[b.dataset.play!]());
   // loop: one cycle replays every token bar, the stagger and each preset; Pause stops scheduling (WCAG 2.2.2)
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let timer = 0;
+  let timers: number[] = [];
   const loopBtn = q('#mLoop');
-  const cycle = async () => {
-    tokenRun(); stagger();
+  // the tokens bars sweep out and back (no reset frame), the presets take turns, and the next cycle starts as soon as this one's
+  // slowest part is done, so the loop never sits still between rounds
+  const sweep = () => { for (const el of all('.mb, .md')) el.classList.toggle('go'); };
+  const cycle = () => {
+    const d = ms('deliberate');
+    const period = Math.max(1600, d + 1100);
+    readouts(); sweep(); stagger();
     presets.enter(); presets.emphasis();
-    setTimeout(() => { if (playing) presets.exit(); }, ms('deliberate') + 200);
-    setTimeout(() => { if (playing) presets.expand(); }, ms('deliberate') + 700);
-    timer = window.setTimeout(() => { if (playing) cycle(); }, Math.max(2600, ms('deliberate') * 2 + 1600));
+    const later = (at: number, fn: () => void) => { timers.push(window.setTimeout(() => { if (playing) fn(); }, at)); };
+    later(period * 0.45, () => { sweep(); presets.exit(); });
+    later(period * 0.8, () => presets.expand());
+    timers.push(window.setTimeout(() => { if (playing) cycle(); }, period));
   };
   const setPlaying = (on: boolean) => {
     playing = on;
-    clearTimeout(timer);
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (!on) {
+      // stop means stop: end anything still moving at once, back at rest
+      for (const a of board.getAnimations({ subtree: true })) a.cancel();
+      for (const el of all('[data-pre]')) el.removeAttribute('style'); // an interrupted exit leaves its last frame inline
+      for (const el of all('.mb, .md')) { el.style.transition = 'none'; void el.offsetWidth; el.style.removeProperty('transition'); }
+    }
     loopBtn.textContent = on ? 'Pause' : 'Play';
     q('#loopState').textContent = on ? 'Looping' : 'Paused';
     if (on) cycle();
