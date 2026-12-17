@@ -11,7 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo 'lint: Phase 4' && exit 0",
-    "test:browser": "vite build && start-server-and-test \"vite preview --port 5175 --strictPort\" http://127.0.0.1:5175 \"node scripts/verify-studio-browser.mjs\""
+    "test:browser": "vite build && start-server-and-test \"vite preview --host 127.0.0.1 --port 5175 --strictPort\" http://127.0.0.1:5175 \"node scripts/verify-studio-browser.mjs\""
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "^5.2.0",
