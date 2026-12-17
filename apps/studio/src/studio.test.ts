@@ -58,3 +58,16 @@ describe('theme code', () => {
     expect(fromHash('')).toBeNull();
   });
 });
+
+import { zoomAt, clampZoom, MIN_ZOOM, MAX_ZOOM } from './viewport';
+describe('viewport', () => {
+  it('keeps the point under the cursor fixed while zooming', () => {
+    const v = zoomAt({ x: 40, y: -20, z: 1 }, 2, 300, 200);
+    expect((300 - v.x) / v.z).toBeCloseTo(300 - 40);
+    expect((200 - v.y) / v.z).toBeCloseTo(200 + 20);
+  });
+  it('clamps the zoom range', () => {
+    expect(clampZoom(100)).toBe(MAX_ZOOM);
+    expect(clampZoom(0)).toBe(MIN_ZOOM);
+  });
+});
