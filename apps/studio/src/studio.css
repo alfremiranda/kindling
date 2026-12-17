@@ -234,3 +234,19 @@ button,input,textarea{font:inherit;color:inherit}
 .mexp{display:grid;grid-template-rows:1fr}
 .mexpi{min-height:0;overflow:hidden}
 .mfoot{display:flex;justify-content:flex-end}
+
+.mctl{margin-left:auto;display:flex;align-items:center;gap:16px}
+/* motion schemes: Steady is the shared token set; Lively overrides it for this artboard with longer, springier values */
+.mot[data-scheme="lively"]{
+  --ds-duration-fast:180ms;--ds-duration-base:300ms;--ds-duration-slow:460ms;--ds-duration-deliberate:700ms;--ds-duration-stagger:50ms;
+  --ds-easing-standard:cubic-bezier(.3,0,.1,1.15);--ds-easing-enter:cubic-bezier(.2,1.35,.4,1);--ds-easing-exit:cubic-bezier(.6,-.3,.9,.4);--ds-easing-emphasis:cubic-bezier(.34,1.8,.64,1)}
+[data-motion="reduced"] .mot[data-scheme]{
+  --ds-duration-fast:0ms;--ds-duration-base:0ms;--ds-duration-slow:0ms;--ds-duration-deliberate:0ms;--ds-duration-stagger:0ms;
+  --ds-easing-standard:linear;--ds-easing-enter:linear;--ds-easing-exit:linear;--ds-easing-emphasis:linear}
+.mexp{transition:grid-template-rows var(--ds-duration-slow) var(--ds-easing-standard)}
+.mexp.shut{grid-template-rows:0fr}
+
+.mseg{display:inline-flex;gap:2px;padding:2px;border-radius:calc(var(--ds-radius-control)*1px);background:var(--ds-color-background-muted)}
+.mseg button{border:0;background:transparent;border-radius:calc(var(--ds-radius-control)*1px - 2px);padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--ds-color-foreground-default)}
+.mseg button[aria-pressed="true"]{background:var(--ds-color-background-default);box-shadow:0 0 0 1px var(--ds-color-border-default);font-weight:600}
+.mseg button:focus-visible{outline:2px solid var(--ds-color-focus-ring,#2563eb);outline-offset:1px}

@@ -82,8 +82,8 @@ export const components=()=>`<div class="comps">
 export const DURATIONS = ['instant', 'fast', 'base', 'slow', 'deliberate'];
 export const EASINGS = ['standard', 'enter', 'exit', 'emphasis', 'linear'];
 export const motionBoard=()=>`<div class="ab mot">
-  <div class="mhead"><h2 class="ah2">Motion</h2><span style="margin-left:auto"><ds-switch id="redSw" label="Reduced motion" label-position="start"></ds-switch></span></div>
-  <p class="ap" style="margin-top:-8px">Every duration, easing and preset reads the live tokens. Turn on reduced motion and they all resolve to 0 ms.</p>
+  <div class="mhead"><h2 class="ah2">Motion</h2><div class="mctl"><div class="mseg" id="scheme" role="group" aria-label="Motion scheme"><button type="button" data-scheme="steady" aria-pressed="true">Steady</button><button type="button" data-scheme="lively" aria-pressed="false">Lively</button></div><ds-switch id="redSw" label="Reduced motion" label-position="start"></ds-switch></div></div>
+  <p class="ap" id="schemeNote" style="margin-top:-8px"></p>
   <div class="mgrid">
     <section class="cell"><h4>Duration<code>--ds-duration-*</code></h4>
       ${DURATIONS.map(d=>`<div class="mrow"><span class="mn">${d}</span><span class="mv" data-dv="${d}"></span><span class="mbar"><i class="mb" style="--d:var(--ds-duration-${d})"></i></span></div>`).join('')}

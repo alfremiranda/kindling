@@ -1,12 +1,18 @@
 /* The Motion artboard: duration and easing tokens, and the @kindling-ds/motion presets, driven by the live tokens. */
-import { enter, exit, emphasis, expand, collapse, sequence, cssValue } from '@kindling-ds/motion';
+import { enter, exit, emphasis, sequence } from '@kindling-ds/motion';
+
+export type Scheme = 'steady' | 'lively';
+export const NOTES: Record<Scheme, string> = {
+  steady: 'Steady: calm, functional motion. Short durations, smooth curves, small moves and no overshoot. For tools, forms and dense screens.',
+  lively: 'Lively: expressive motion. Longer durations, springy curves that overshoot, bigger moves and a pop of scale. For moments of delight.',
+};
 
 export function initMotionDemo(board: HTMLElement) {
   const q = <T extends Element = HTMLElement>(s: string) => board.querySelector<T>(s)!;
   const all = <T extends Element = HTMLElement>(s: string) => [...board.querySelectorAll<T>(s)];
 
   const readouts = () => {
-    for (const el of all('[data-dv]')) el.textContent = cssValue(`--ds-duration-${el.dataset.dv}`) || '0ms';
+    for (const el of all('[data-dv]')) el.textContent = getComputedStyle(mot).getPropertyValue(`--ds-duration-${el.dataset.dv}`).trim() || '0ms';
   };
   const tokenRun = () => {
     readouts();
@@ -16,24 +22,54 @@ export function initMotionDemo(board: HTMLElement) {
     for (const el of els) el.style.removeProperty('transition');
     setTimeout(() => { for (const el of els) el.classList.add('go'); }, 40);
   };
-  const stagger = () => sequence(all('#stag i'), { from: 'bottom' });
+
+  let scheme: Scheme = 'steady';
+  const mot = q('.mot');
+  const T = (name: string) => getComputedStyle(mot).getPropertyValue(name).trim();
+  const ms = (n: string) => parseFloat(T(`--ds-duration-${n}`)) || 0;
+  const reducedNow = () => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Lively's own recipes (our design, not the shared presets): travel + a pop of scale, on the spring and overshoot curves. */
+  const lively = (el: HTMLElement, kind: 'enter' | 'exit' | 'emphasis') => {
+    if (reducedNow()) return el.animate([{ opacity: kind === 'exit' ? 1 : 0 }, { opacity: kind === 'exit' ? 0 : 1 }], { duration: 0 }).finished;
+    const k = {
+      enter: { f: [{ opacity: 0, transform: 'translateY(28px) scale(.86)' }, { opacity: 1, transform: 'none' }], d: ms('slow'), e: T('--ds-easing-enter') },
+      exit: { f: [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-20px) scale(.9)' }], d: ms('base'), e: T('--ds-easing-exit') },
+      emphasis: { f: [{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-3deg)' }, { transform: 'scale(1)' }], d: ms('deliberate'), e: T('--ds-easing-emphasis') },
+    }[kind];
+    return el.animate(k.f, { duration: k.d, easing: k.e, fill: kind === 'exit' ? 'forwards' : 'none' }).finished;
+  };
+  const stagger = () => scheme === 'steady'
+    ? sequence(all('#stag i'), { from: 'bottom' })
+    : Promise.all(all('#stag i').map((el, i) => (el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.5)', offset: .6 }, { transform: 'scale(1)' }], { duration: ms('deliberate'), delay: i * (ms('stagger') * 2 + 20), easing: T('--ds-easing-emphasis'), fill: 'backwards' })).finished));
 
   let open = true;
   const presets: Record<string, () => unknown> = {
-    enter: () => enter(q('[data-pre=enter]'), { from: 'bottom' }),
-    exit: async () => { await exit(q('[data-pre=exit]'), { to: 'bottom' }); await enter(q('[data-pre=exit]'), { from: 'bottom' }); },
-    emphasis: () => emphasis(q('[data-pre=emphasis]')),
-    expand: async () => { const e = q('#mexp'); if (open) await collapse(e); else await expand(e); open = !open; },
+    enter: () => scheme === 'steady' ? enter(q('[data-pre=enter]'), { from: 'bottom' }) : lively(q('[data-pre=enter]'), 'enter'),
+    exit: async () => {
+      const el = q('[data-pre=exit]');
+      if (scheme === 'steady') { await exit(el, { to: 'bottom' }); await enter(el, { from: 'bottom' }); }
+      else { const a = lively(el, 'exit'); await a; el.getAnimations().forEach((x) => x.cancel()); await lively(el, 'enter'); }
+    },
+    emphasis: () => scheme === 'steady' ? emphasis(q('[data-pre=emphasis]')) : lively(q('[data-pre=emphasis]'), 'emphasis'),
+    expand: async () => { open = !open; q('#mexp').classList.toggle('shut', !open); },
   };
   for (const b of all('[data-play]')) b.addEventListener('click', () => presets[b.dataset.play!]());
   q('#mReplay').addEventListener('click', () => { tokenRun(); stagger(); presets.enter(); presets.emphasis(); });
 
+  const setScheme = (n: Scheme) => {
+    scheme = n;
+    mot.dataset.scheme = n;
+    for (const b of all('#scheme button')) b.setAttribute('aria-pressed', String(b.dataset.scheme === n));
+    q('#schemeNote').textContent = NOTES[n];
+    tokenRun();
+    stagger();
+  };
+  for (const b of all('#scheme button')) b.addEventListener('click', () => setScheme(b.dataset.scheme as Scheme));
   q('#redSw').addEventListener('ds-change', (e) => {
     const on = (e as CustomEvent<{ checked: boolean }>).detail.checked;
     if (on) document.documentElement.dataset.motion = 'reduced';
     else delete document.documentElement.dataset.motion;
     tokenRun();
   });
-  tokenRun();
-  stagger();
+  setScheme('steady');
 }
