@@ -72,7 +72,8 @@ const presetOf = () => PRESET_IDS.find((id) => sameConfig(S.config, PRESETS[id])
 /* ===== artboards ===== */
 $('world').innerHTML = BOARDS.map(([n, id, x, y, f]) => `<section class="board" style="left:${x}px;top:${y}px" aria-label="${n} artboard"><div class="board-name">${n} <span class="bm">light</span></div><div class="frame" id="${id}">${f()}</div></section>`).join('');
 initCollapsibles();
-initMotionDemo($('fMot'));
+const motionDemo = initMotionDemo($('fMot'));
+document.querySelectorAll<HTMLElement>('#motionScheme button').forEach((b) => b.addEventListener('click', () => motionDemo.setScheme(b.dataset.scheme as 'steady' | 'lively')));
 initViewport($('canvas'), $('world'), $('zoomHud'));
 document.querySelectorAll<HTMLElement>('[data-al]').forEach((e) => { (e as any).ariaLabel = e.dataset.al; });
 

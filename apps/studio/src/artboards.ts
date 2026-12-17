@@ -82,7 +82,7 @@ export const components=()=>`<div class="comps">
 export const DURATIONS = ['instant', 'fast', 'base', 'slow', 'deliberate'];
 export const EASINGS = ['standard', 'enter', 'exit', 'emphasis', 'linear'];
 export const motionBoard=()=>`<div class="ab mot">
-  <div class="mhead"><h2 class="ah2">Motion</h2><div class="mctl"><div class="mseg" id="scheme" role="group" aria-label="Motion scheme"><button type="button" data-scheme="steady" aria-pressed="true">Steady</button><button type="button" data-scheme="lively" aria-pressed="false">Lively</button></div><ds-switch id="redSw" label="Reduced motion" label-position="start"></ds-switch></div></div>
+  <div class="mhead"><h2 class="ah2">Motion</h2><div class="mctl"><span class="mbadge" id="schemeBadge"></span><ds-switch id="redSw" label="Reduced motion" label-position="start"></ds-switch></div></div>
   <p class="ap" id="schemeNote" style="margin-top:-8px"></p>
   <div class="mgrid">
     <section class="cell"><h4>Duration<code>--ds-duration-*</code></h4>
@@ -101,7 +101,7 @@ export const motionBoard=()=>`<div class="ab mot">
       <div class="mtile"><div class="mstage"><div class="mexp" id="mexp"><div class="mexpi"><div class="mchip">expand</div></div></div></div><ds-button size="sm" variant="outline" data-play="expand">Expand</ds-button></div>
     </div>
   </section>
-  <div class="mfoot"><ds-button size="sm" variant="primary" id="mReplay">Replay all</ds-button></div>
+  <div class="mfoot"><span class="muted" id="loopState" role="status"></span><ds-button size="sm" variant="primary" id="mLoop">Pause</ds-button></div>
 </div>`;
 
 export const BOARDS: [string, string, number, number, () => string][] = [["Checkout", "fCk", 344, 64, checkout], ["Dashboard", "fDash", 844, 64, dashboard], ["Settings", "fSet", 344, 780, settings], ["Components", "fComp", 1104, 780, components], ["Motion", "fMot", 344, 1460, motionBoard]];

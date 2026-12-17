@@ -250,3 +250,5 @@ button,input,textarea{font:inherit;color:inherit}
 .mseg button{border:0;background:transparent;border-radius:calc(var(--ds-radius-control)*1px - 2px);padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--ds-color-foreground-default)}
 .mseg button[aria-pressed="true"]{background:var(--ds-color-background-default);box-shadow:0 0 0 1px var(--ds-color-border-default);font-weight:600}
 .mseg button:focus-visible{outline:2px solid var(--ds-color-focus-ring,#2563eb);outline-offset:1px}
+.mbadge{font:11px var(--t-mono);padding:2px 8px;border-radius:999px;background:var(--ds-color-background-muted);color:var(--ds-color-foreground-muted)}
+.mfoot{align-items:center;gap:12px}

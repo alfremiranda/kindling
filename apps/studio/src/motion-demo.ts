@@ -54,17 +54,37 @@ export function initMotionDemo(board: HTMLElement) {
     expand: async () => { open = !open; q('#mexp').classList.toggle('shut', !open); },
   };
   for (const b of all('[data-play]')) b.addEventListener('click', () => presets[b.dataset.play!]());
-  q('#mReplay').addEventListener('click', () => { tokenRun(); stagger(); presets.enter(); presets.emphasis(); });
+  // loop: one cycle replays every token bar, the stagger and each preset; Pause stops scheduling (WCAG 2.2.2)
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer = 0;
+  const loopBtn = q('#mLoop');
+  const cycle = async () => {
+    tokenRun(); stagger();
+    presets.enter(); presets.emphasis();
+    setTimeout(() => { if (playing) presets.exit(); }, ms('deliberate') + 200);
+    setTimeout(() => { if (playing) presets.expand(); }, ms('deliberate') + 700);
+    timer = window.setTimeout(() => { if (playing) cycle(); }, Math.max(2600, ms('deliberate') * 2 + 1600));
+  };
+  const setPlaying = (on: boolean) => {
+    playing = on;
+    clearTimeout(timer);
+    loopBtn.textContent = on ? 'Pause' : 'Play';
+    q('#loopState').textContent = on ? 'Looping' : 'Paused';
+    if (on) cycle();
+  };
+  loopBtn.addEventListener('click', () => setPlaying(!playing));
 
   const setScheme = (n: Scheme) => {
     scheme = n;
     mot.dataset.scheme = n;
-    for (const b of all('#scheme button')) b.setAttribute('aria-pressed', String(b.dataset.scheme === n));
     q('#schemeNote').textContent = NOTES[n];
+    q('#schemeBadge').textContent = n === 'steady' ? 'Steady' : 'Lively';
+    for (const b of document.querySelectorAll<HTMLElement>('#motionScheme button')) b.setAttribute('aria-pressed', String(b.dataset.scheme === n));
+    const pn = document.getElementById('motionNote'); if (pn) pn.textContent = NOTES[n];
+    document.documentElement.dataset.motionScheme = n;
     tokenRun();
     stagger();
   };
-  for (const b of all('#scheme button')) b.addEventListener('click', () => setScheme(b.dataset.scheme as Scheme));
   q('#redSw').addEventListener('ds-change', (e) => {
     const on = (e as CustomEvent<{ checked: boolean }>).detail.checked;
     if (on) document.documentElement.dataset.motion = 'reduced';
@@ -72,4 +92,6 @@ export function initMotionDemo(board: HTMLElement) {
     tokenRun();
   });
   setScheme('steady');
+  setPlaying(playing);
+  return { setScheme };
 }
