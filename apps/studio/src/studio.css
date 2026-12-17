@@ -206,3 +206,6 @@ button,input,textarea{font:inherit;color:inherit}
 .sec-b[hidden]{display:none}
 .sec.closed{padding-bottom:12px}
 @media (prefers-reduced-motion:reduce){.sec-t .chev{transition:none}}
+
+/* paired controls: side by side when they fit, full width when they don't */
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px 8px}
