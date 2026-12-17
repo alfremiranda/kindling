@@ -1,0 +1,62 @@
+name: Accordion
+tag: <prefix>-accordion
+elements: [<prefix>-accordion, <prefix>-accordion-item]
+specVersion: 0.1.0
+status: in-review
+figmaNode: "573:275"
+figmaNodes: { item: "573:202" }
+
+props:
+  - { name: variant,  figmaProperty: Style, type: enum, values: [divided, contained], default: divided, note: "not 'style' — that collides with the HTML attribute" }
+  - { name: size,     figmaProperty: Size,  type: enum, values: [md, sm], default: md }
+  - { name: multiple, type: boolean, default: false, note: "code-only; false: opening an item closes the others; true: any number stay open" }
+
+children:
+  - { tag: <prefix>-accordion-item, props: [ { name: open, figmaProperty: Expanded, type: boolean, default: false, note: "reflects; set from code without an event" }, { name: disabled, type: boolean, note: "aria-disabled; focusable (R8), never toggles" }, { name: heading-level, type: number, default: 3, note: "code-only; 2–6, the level of the heading that wraps the header button" } ], slots: [ { name: heading, accepts: "title text" }, { name: default, accepts: "any content" } ] }
+
+parts:
+  - { name: item,    role: group, public: true }
+  - { name: header,  role: button, public: true, reason: "a native button inside a heading, in the item's shadow root" }
+  - { name: chevron, role: decoration, public: true }
+  - { name: panel,   role: region, public: true }
+
+stateModel:
+  variant: { name: variant, values: [divided, contained] }
+  interaction: [default, hover, focus, disabled]
+  expansion: "boolean open (Figma Expanded); co-occurs with every interaction state"
+  precedence:
+    - { when: disabled, renders: "label and chevron disabled; no hover fill; cannot toggle" }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/accordion/
+  roles: "heading (aria-level) > button (aria-expanded, aria-controls -> panel); panel role=region with aria-labelledby -> button when the accordion has six items or fewer"
+  keyboard:
+    - { keys: "Enter / Space", action: "toggles the focused header" }
+    - { keys: "Tab / Shift+Tab", action: "moves between headers and into open panels" }
+    - { keys: "Down / Up Arrow", action: "focus the next / previous header; wraps (optional in APG, built)" }
+    - { keys: "Home / End", action: "focus the first / last header" }
+  focus: { model: "every header is a tab stop (no roving)", ring: "05 F13a inset inside the header (3px), never clipped" }
+  contrast: "label 4.5:1 and chevron 3:1 on every surface in both modes; hover and Contained surfaces checked; focus ring 3:1"
+  reducedMotion: "expand and collapse use the reduced contract: no height animation, fade over duration/fast; the chevron swaps without turning"
+
+events:
+  - { name: <prefix>-toggle, detail: "{ open: boolean }", when: "the user toggles an item; not when open is set from code" }
+
+behavior:
+  - "motion: expand and collapse presets, height by grid-template-rows 0fr to 1fr plus opacity, duration/base and easing/standard (09 §3); re-triggering cancels the running animation"
+  - "a closed panel is hidden from the accessibility tree and the tab order once the collapse ends, and is shown before the expand starts, so content is never focusable while invisible"
+  - "initial render never animates (09 M17)"
+  - "multiple=false: opening an item closes the open one in the same accordion; both animate together"
+  - "tablet and mobile: headers get the 44px touch extender, like Button"
+  - "headers are one line when possible; long titles wrap and the chevron stays centred on the row"
+
+content:
+  note: "Title: a short noun phrase, sentence case. Panel: the answer first, short paragraphs; links and form fields are allowed."
+
+links:
+  storybook: pending
+  docs: pending
+
+flags:
+  - { code: react-uncontrolled, severity: info, detail: "The React wrapper keeps open state in the element and forwards ds-toggle as onDsToggle; no controlled mode until a consumer needs it (R6)" }
+  - { code: master-location, severity: info, detail: "Both component sets stay on the Molecules page; the sheet shows instances because the Item set is 3840 wide" }
