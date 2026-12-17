@@ -259,3 +259,8 @@ button,input,textarea{font:inherit;color:inherit}
 .mdisc ds-icon{transition:transform var(--ds-duration-base) var(--ds-easing-standard)}
 .mdisc ds-icon.flip{transform:rotate(-90deg)}
 .mdp{margin:0;padding:2px 8px 8px;font-size:11px;line-height:15px;color:var(--ds-color-foreground-muted)}
+
+.mpre{grid-template-columns:1fr 1fr;gap:16px}
+.mstage{min-height:128px;padding:12px}
+.mstage ds-badge{border-radius:999px}
+.mdp{font-size:12px;line-height:16px}

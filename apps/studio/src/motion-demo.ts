@@ -38,6 +38,15 @@ export function initMotionDemo(board: HTMLElement) {
     }[kind];
     return el.animate(k.f, { duration: k.d, easing: k.e, fill: kind === 'exit' ? 'forwards' : 'none' }).finished;
   };
+  /** Steady's emphasis: one clear but calm pulse, a 14% swell with a soft ring in the accent that fades out. */
+  const steadyEmphasis = (el: HTMLElement) => {
+    if (reducedNow()) return emphasis(el); // the shared preset owns the reduced contract (one opacity blink)
+    return el.animate([
+      { transform: 'scale(1)', boxShadow: '0 0 0 0 color-mix(in srgb, var(--ds-button-background-primary-default) 45%, transparent)' },
+      { transform: 'scale(1.14)', boxShadow: '0 0 0 6px color-mix(in srgb, var(--ds-button-background-primary-default) 22%, transparent)', offset: .45 },
+      { transform: 'scale(1)', boxShadow: '0 0 0 12px color-mix(in srgb, var(--ds-button-background-primary-default) 0%, transparent)' },
+    ], { duration: ms('slow') + ms('base'), easing: T('--ds-easing-standard') }).finished;
+  };
   const stagger = () => scheme === 'steady'
     ? sequence(all('#stag i'), { from: 'bottom' })
     : Promise.all(all('#stag i').map((el, i) => (el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.5)', offset: .6 }, { transform: 'scale(1)' }], { duration: ms('deliberate'), delay: i * (ms('stagger') * 2 + 20), easing: T('--ds-easing-emphasis'), fill: 'backwards' })).finished));
@@ -50,7 +59,7 @@ export function initMotionDemo(board: HTMLElement) {
       if (scheme === 'steady') { await exit(el, { to: 'bottom' }); await enter(el, { from: 'bottom' }); }
       else { const a = lively(el, 'exit'); await a; el.getAnimations().forEach((x) => x.cancel()); await lively(el, 'enter'); }
     },
-    emphasis: () => scheme === 'steady' ? emphasis(q('[data-pre=emphasis]')) : lively(q('[data-pre=emphasis]'), 'emphasis'),
+    emphasis: () => scheme === 'steady' ? steadyEmphasis(q('[data-pre=emphasis]')) : lively(q('[data-pre=emphasis]'), 'emphasis'),
     expand: async () => { open = !open; q('#mexp').classList.toggle('shut', !open); q('#mdBtn').setAttribute('aria-expanded', String(open)); q('#mdIcon').classList.toggle('flip', !open); },
   };
   addEventListener('unhandledrejection', (e) => { if (e.reason instanceof DOMException && e.reason.name === 'AbortError') e.preventDefault(); });
