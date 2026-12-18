@@ -13,7 +13,7 @@ export const splitParts = (phrases) =>
 const norm = (s) => s.trim().toLowerCase();
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // A `within` entry with no count means "at least once": a screen reader repeats a control's words as focus moves, and which words come first is not what is asserted.
-const entry = (e) => (typeof e === 'string' ? { text: e, count: 1 } : { text: e.text, count: e.count ?? (e.within === true ? null : 1), within: e.within === true });
+const entry = (e) => (typeof e === 'string' ? { text: e, count: 1 } : { text: e.text, anyOf: e.anyOf, count: e.count ?? (e.within === true || e.anyOf ? null : 1), within: e.within === true || Array.isArray(e.anyOf) });
 const wholeWord = (text) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(text.trim())}($|[^\\p{L}\\p{N}])`, 'iu');
 
 /**
@@ -26,13 +26,14 @@ export function checkSegment(phrases, { must = [], mustNot = [] } = {}) {
   const problems = [];
   let last = -1;
   for (const raw of must) {
-    const { text, count, within } = entry(raw);
+    const { text: single, anyOf, count, within } = entry(raw);
+    const text = anyOf ? anyOf.join(' / ') : single;
     // `within`: VoiceOver reads a web control as one run of words ("Shipping expanded button"), not comma-separated parts, so the entry may sit inside a part as a whole word or phrase.
-    const hit = within ? (p) => wholeWord(text).test(p) : (p) => norm(p) === norm(text);
+    const hit = anyOf ? (p) => anyOf.some((t) => wholeWord(t).test(p)) : within ? (p) => wholeWord(text).test(p) : (p) => norm(p) === norm(text);
     const at = parts.map((p, i) => (hit(p) ? i : -1)).filter((i) => i >= 0);
     if (count === null ? at.length < 1 : at.length !== count) problems.push(count === null ? `expected "${text}" at least once, heard it 0 times` : `expected "${text}" ${count} time${count === 1 ? '' : 's'}, heard it ${at.length}`);
-    else if (at[0] < last) problems.push(`"${text}" was heard before the entry listed ahead of it (the order is part of the expectation)`);
-    if (at.length) last = Math.max(last, at[0]);
+    else if (!within && at[0] < last) problems.push(`"${text}" was heard before the entry listed ahead of it (the order is part of the expectation)`);
+    if (at.length && !within) last = Math.max(last, at[0]);
   }
   for (const text of mustNot) {
     const re = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(text.trim())}($|[^\\p{L}\\p{N}])`, 'iu');
