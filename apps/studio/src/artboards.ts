@@ -98,7 +98,7 @@ export const motionBoard=()=>`<div class="ab mot">
       <div class="mtile"><div class="mstage"><div class="mchip" data-pre="enter">enter</div></div><ds-button size="sm" variant="outline" data-play="enter">Enter</ds-button></div>
       <div class="mtile"><div class="mstage"><div class="mchip" data-pre="exit">exit</div></div><ds-button size="sm" variant="outline" data-play="exit">Exit</ds-button></div>
       <div class="mtile"><div class="mstage"><ds-badge data-pre="emphasis" tone="success" label="New" icon></ds-badge></div><ds-button size="sm" variant="outline" data-play="emphasis">Emphasis</ds-button></div>
-      <div class="mtile"><div class="mstage"><div class="mdisc"><ds-button size="sm" variant="ghost" full-width id="mdBtn" trailing-icon aria-expanded="true" aria-controls="mexp">Details<ds-icon slot="trailing" name="chevron-down" id="mdIcon"></ds-icon></ds-button><div class="mexp" id="mexp"><div class="mexpi"><p class="mdp">Ships in 2 days. Free returns.</p></div></div></div></div><ds-button size="sm" variant="outline" data-play="expand">Expand</ds-button></div>
+      <div class="mtile"><div class="mstage"><ds-accordion id="mAcc" variant="contained" size="sm" style="width:100%"><ds-accordion-item id="mItem" open><span slot="heading">Details</span>Ships in 2 days. Free returns.</ds-accordion-item></ds-accordion></div><ds-button size="sm" variant="outline" data-play="expand">Expand</ds-button></div>
     </div>
   </section>
   <div class="mfoot"><span class="muted" id="loopState" role="status"></span><ds-button size="sm" variant="primary" id="mLoop">Pause</ds-button></div>

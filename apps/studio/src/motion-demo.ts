@@ -51,7 +51,6 @@ export function initMotionDemo(board: HTMLElement) {
     ? sequence(all('#stag i'), { from: 'bottom' })
     : Promise.all(all('#stag i').map((el, i) => (el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.5)', offset: .6 }, { transform: 'scale(1)' }], { duration: ms('deliberate'), delay: i * (ms('stagger') * 2 + 20), easing: T('--ds-easing-emphasis'), fill: 'backwards' })).finished));
 
-  let open = true;
   const presets: Record<string, () => unknown> = {
     enter: () => scheme === 'steady' ? enter(q('[data-pre=enter]'), { from: 'bottom' }) : lively(q('[data-pre=enter]'), 'enter'),
     exit: async () => {
@@ -60,10 +59,9 @@ export function initMotionDemo(board: HTMLElement) {
       else { const a = lively(el, 'exit'); await a; el.getAnimations().forEach((x) => x.cancel()); await lively(el, 'enter'); }
     },
     emphasis: () => scheme === 'steady' ? steadyEmphasis(q('[data-pre=emphasis]')) : lively(q('[data-pre=emphasis]'), 'emphasis'),
-    expand: async () => { open = !open; q('#mexp').classList.toggle('shut', !open); q('#mdBtn').setAttribute('aria-expanded', String(open)); q('#mdIcon').classList.toggle('flip', !open); },
+    expand: async () => { const it = q<HTMLElement & { open: boolean }>('#mItem'); it.open = !it.open; },
   };
   addEventListener('unhandledrejection', (e) => { if (e.reason instanceof DOMException && e.reason.name === 'AbortError') e.preventDefault(); });
-  q('#mdBtn').addEventListener('click', () => presets.expand());
   for (const b of all('[data-play]')) b.addEventListener('click', () => presets[b.dataset.play!]());
   // loop: one cycle replays every token bar, the stagger and each preset; Pause stops scheduling (WCAG 2.2.2)
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;

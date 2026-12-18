@@ -198,14 +198,7 @@ button,input,textarea{font:inherit;color:inherit}
 }
 
 /* collapsible sections */
-.sec-t{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;border-radius:6px;font:inherit;color:inherit}
-.sec-t:focus-visible{outline:2px solid var(--ds-color-focus-ring,#2563eb);outline-offset:2px}
-.sec-t .chev{flex:none;color:var(--t-fg2);transition:transform .15s}
-.sec.closed .chev{transform:rotate(-90deg)}
 .sec-b{display:flex;flex-direction:column;gap:8px}
-.sec-b[hidden]{display:none}
-.sec.closed{padding-bottom:12px}
-@media (prefers-reduced-motion:reduce){.sec-t .chev{transition:none}}
 
 /* paired controls: side by side when they fit, full width when they don't */
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px 8px}
@@ -231,8 +224,6 @@ button,input,textarea{font:inherit;color:inherit}
 .mtile{display:flex;flex-direction:column;gap:10px;align-items:center}
 .mstage{height:72px;width:100%;display:grid;place-items:center;background:var(--ds-color-background-muted);border-radius:8px;overflow:hidden}
 .mchip{padding:6px 12px;border-radius:calc(var(--ds-radius-control)*1px);background:var(--ds-button-background-primary-default);color:var(--ds-button-foreground-primary-default);font-size:12px}
-.mexp{display:grid;grid-template-rows:1fr}
-.mexpi{min-height:0;overflow:hidden}
 .mfoot{display:flex;justify-content:flex-end}
 
 .mctl{margin-left:auto;display:flex;align-items:center;gap:16px}
@@ -243,8 +234,6 @@ button,input,textarea{font:inherit;color:inherit}
 [data-motion="reduced"] .mot[data-scheme]{
   --ds-duration-fast:0ms;--ds-duration-base:0ms;--ds-duration-slow:0ms;--ds-duration-deliberate:0ms;--ds-duration-stagger:0ms;
   --ds-easing-standard:linear;--ds-easing-enter:linear;--ds-easing-exit:linear;--ds-easing-emphasis:linear}
-.mexp{transition:grid-template-rows var(--ds-duration-slow) var(--ds-easing-standard)}
-.mexp.shut{grid-template-rows:0fr}
 
 .mseg{display:inline-flex;gap:2px;padding:2px;border-radius:calc(var(--ds-radius-control)*1px);background:var(--ds-color-background-muted)}
 .mseg button{border:0;background:transparent;border-radius:calc(var(--ds-radius-control)*1px - 2px);padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--ds-color-foreground-default)}
@@ -255,15 +244,9 @@ button,input,textarea{font:inherit;color:inherit}
 
 .mstage{min-height:92px;padding:8px}
 .mstage ds-badge{display:inline-flex}
-.mdisc{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:var(--ds-color-background-default);border:1px solid var(--ds-color-border-subtle);border-radius:calc(var(--ds-radius-control)*1px);padding:2px 4px}
-.mdisc ds-icon{transition:transform var(--ds-duration-base) var(--ds-easing-standard)}
-.mdisc ds-icon.flip{transform:rotate(-90deg)}
-.mdp{margin:0;padding:2px 8px 8px;font-size:11px;line-height:15px;color:var(--ds-color-foreground-muted)}
 
 .mpre{grid-template-columns:1fr 1fr;gap:16px}
 .mstage{min-height:128px;padding:12px}
 .mstage ds-badge{border-radius:999px}
-.mdp{font-size:12px;line-height:16px}
-.mdisc{padding:0;overflow:hidden;align-items:stretch}
-.mdisc ds-button{--ds-button-radius:0}
-.mdp{padding:4px 12px 12px}
+
+.sec-acc{display:block}
