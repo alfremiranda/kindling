@@ -135,3 +135,38 @@ describe('springOptions()', () => {
     expect(o.bounce).toBe(0.25);
   });
 });
+
+describe('Lively scheme', () => {
+  const LIVELY: Record<string, string> = { ...TOKENS, '--ds-duration-base': '300ms', '--ds-duration-slow': '460ms', '--ds-duration-deliberate': '700ms', '--ds-easing-enter': 'cubic-bezier(0.2, 1.35, 0.4, 1)', '--ds-easing-emphasis': 'cubic-bezier(0.34, 1.8, 0.64, 1)' };
+  const lively = () => { const el = document.createElement('div'); el.dataset.motionScheme = 'lively'; document.body.append(el); return el; };
+  beforeEach(() => { document.documentElement.removeAttribute('data-motion-scheme'); installTokens(LIVELY); });
+
+  it('enter travels further, pops scale, and uses the scheme durations and curves', () => {
+    const el = lively();
+    const r = recipe('enter', { edge: 'bottom', scope: el });
+    expect(r.keyframes.transform).toEqual(['translateY(28px) scale(0.86)', 'none']);
+    expect(r.duration).toBe(460);
+    expect(r.easing).toBe('cubic-bezier(0.2, 1.35, 0.4, 1)');
+  });
+  it('emphasis swells to 1.28 and tilts', () => {
+    expect(recipe('emphasis', { scope: lively() }).keyframes.transform).toEqual(['scale(1)', 'scale(1.28) rotate(-3deg)', 'scale(1)']);
+  });
+  it('without the attribute it stays Steady', () => {
+    const el = document.createElement('div'); document.body.append(el);
+    expect(recipe('enter', { edge: 'bottom', scope: el }).keyframes.transform).toEqual(['translateY(12px)', 'none']);
+  });
+  it('reduced motion wins inside a Lively subtree: fade only, no overshoot, no move', () => {
+    document.documentElement.dataset.motion = 'reduced';
+    installTokens({ ...LIVELY, '--ds-duration-fast': '0ms', '--ds-duration-base': '0ms', '--ds-duration-slow': '0ms', '--ds-duration-deliberate': '0ms' });
+    const el = lively();
+    for (const n of ['enter', 'exit', 'emphasis'] as const) {
+      const r = recipe(n, { edge: 'bottom', scope: el });
+      expect(Object.keys(r.keyframes)).toEqual(['opacity']);
+      expect(r.easing).toBe('linear');
+    }
+  });
+  it('enter() reads the scheme from the element it animates', async () => {
+    await enter(lively(), { from: 'bottom' });
+    expect(calls.at(-1)!.keyframes.transform).toEqual(['translateY(28px) scale(0.86)', 'none']);
+  });
+});

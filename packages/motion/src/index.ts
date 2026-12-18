@@ -33,13 +33,23 @@ export function reduced(): boolean {
 }
 
 /** Live value of a CSS custom property on <html> (empty string when unavailable). */
-export const cssValue = (name: string): string => {
-  const r = root();
+export const cssValue = (name: string, scope?: Element | null): string => {
+  const r = scope ?? root();
   return r ? getComputedStyle(r).getPropertyValue(name).trim() : '';
 };
-const ms = (token: DurationToken): number => parseFloat(cssValue(`--${P}-duration-${token}`)) || 0;
-const ease = (token: EasingToken): string => cssValue(`--${P}-easing-${token}`) || 'ease';
-const px = (path: string): number => parseFloat(cssValue(`--${P}-${path}`)) || 0;
+
+/** The motion scheme in force for `scope`: the nearest `data-motion-scheme` ancestor, else <html>, else `steady`. */
+export type Scheme = 'steady' | 'lively';
+export function scheme(scope?: Element | null): Scheme {
+  const v = (scope?.closest?.('[data-motion-scheme]') as HTMLElement | null)?.dataset.motionScheme ?? root()?.dataset.motionScheme;
+  return v === 'lively' ? 'lively' : 'steady';
+}
+// tokens are read where the animation runs, so a scheme set on a subtree (`data-motion-scheme`) is honoured
+const msIn = (token: DurationToken, scope?: Element | null): number => parseFloat(cssValue(`--${P}-duration-${token}`, scope)) || 0;
+const easeIn = (token: EasingToken, scope?: Element | null): string => cssValue(`--${P}-easing-${token}`, scope) || 'ease';
+const ms = (token: DurationToken): number => msIn(token);
+const ease = (token: EasingToken): string => easeIn(token);
+const px = (path: string, scope?: Element | null): number => parseFloat(cssValue(`--${P}-${path}`, scope)) || 0;
 
 /**
  * Transition string for `static styles` (M1): `state(['color','background-color'])` →
@@ -68,6 +78,8 @@ export function springOptions(token: SpringToken = 'gentle') {
 // ---------------------------------------------------------------------------------------------------------------
 type Recipe = { keyframes: Record<string, Array<string | number>>; duration: number; easing: string; delay?: number };
 
+/** Lively's travel distance in px (Steady uses spacing/inline/md). A preset design constant, documented in 09 §3. */
+const LIVELY_TRAVEL = 28;
 const offset = (edge: Edge, dist: number): string => {
   switch (edge) {
     case 'top': return `translateY(${-dist}px)`;
@@ -78,10 +90,21 @@ const offset = (edge: Edge, dist: number): string => {
   }
 };
 
-export function recipe(name: 'enter' | 'exit' | 'emphasis' | 'expand' | 'collapse' | 'overlay-in' | 'overlay-out', opts: { edge?: Edge; reduced?: boolean } = {}): Recipe {
+export function recipe(name: 'enter' | 'exit' | 'emphasis' | 'expand' | 'collapse' | 'overlay-in' | 'overlay-out', opts: { edge?: Edge; reduced?: boolean; scope?: Element | null } = {}): Recipe {
   const r = opts.reduced ?? reduced();
+  const sc = opts.scope;
+  const ms = (t: DurationToken) => msIn(t, sc);
+  const ease = (t: EasingToken) => easeIn(t, sc);
+  const lively = !r && scheme(sc) === 'lively';
   const edge = opts.edge ?? 'center';
-  const dist = px('spacing-inline-md'); // 12 — 09 M8: small moves use a small token distance
+  const dist = px('spacing-inline-md', sc); // 12 — 09 M8: small moves use a small token distance
+  if (lively && (name === 'enter' || name === 'exit' || name === 'emphasis')) {
+    // Lively (our own recipes): a bigger move plus a pop of scale, on the overshooting curves. Never under reduced motion.
+    const move = (d: number) => (edge === 'center' ? '' : offset(edge, d) + ' ');
+    if (name === 'enter') return { keyframes: { opacity: [0, 1], transform: [`${move(LIVELY_TRAVEL)}scale(0.86)`, 'none'] }, duration: ms('slow'), easing: ease('enter') };
+    if (name === 'exit') return { keyframes: { opacity: [1, 0], transform: ['none', `${move(LIVELY_TRAVEL * 0.7)}scale(0.9)`] }, duration: ms('base'), easing: ease('exit') };
+    return { keyframes: { transform: ['scale(1)', 'scale(1.28) rotate(-3deg)', 'scale(1)'] }, duration: ms('deliberate'), easing: ease('emphasis') };
+  }
   switch (name) {
     case 'enter':
       return r
@@ -146,17 +169,17 @@ const clear = (el: Element, props: string[]) => { for (const p of props) (el as 
 // Presets (09 §3)
 // ---------------------------------------------------------------------------------------------------------------
 /** Fade + small move in from an edge (`center` = scale). Reduced: fade only. Clears inline styles on finish. */
-export const enter = (el: Element, opts: { from?: Edge } = {}) => play(el, recipe('enter', { edge: opts.from }));
+export const enter = (el: Element, opts: { from?: Edge } = {}) => play(el, recipe('enter', { edge: opts.from, scope: el }));
 /** Inverse of enter. Leaves the element at its final (hidden) frame so the caller can remove or hide it. */
-export const exit = (el: Element, opts: { to?: Edge } = {}) => play(el, recipe('exit', { edge: opts.to }), { keep: true });
+export const exit = (el: Element, opts: { to?: Edge } = {}) => play(el, recipe('exit', { edge: opts.to, scope: el }), { keep: true });
 /** One short scale pulse to draw attention. Reduced: one opacity blink. */
-export const emphasis = (el: Element) => play(el, recipe('emphasis'));
+export const emphasis = (el: Element) => play(el, recipe('emphasis', { scope: el }));
 /**
  * Height via `grid-template-rows` 0fr → 1fr (M6): `el` must be `display: grid` with a single child that has
  * `min-height: 0; overflow: hidden`. Reduced: instant height, opacity fade.
  */
-export const expand = (el: Element) => play(el, recipe('expand'));
-export const collapse = (el: Element) => play(el, recipe('collapse'), { keep: true });
+export const expand = (el: Element) => play(el, recipe('expand', { scope: el }));
+export const collapse = (el: Element) => play(el, recipe('collapse', { scope: el }), { keep: true });
 /** Dialog / sheet / drawer: scrim fades, surface enters from `from`. Focus management stays with the component. */
 export async function overlay(scrim: Element, surface: Element, dir: 'in' | 'out', opts: { from?: Edge } = {}): Promise<void> {
   const r = reduced();
@@ -181,9 +204,9 @@ export async function indicator(el: Element, target: Element): Promise<void> {
 export async function sequence(els: Element[], opts: { from?: Edge } = {}): Promise<void> {
   const list = els.slice(0, 8);
   const r = reduced();
-  const gap = r ? 0 : ms('stagger');
-  await Promise.all(list.map((el, i) => play(el, { ...recipe('enter', { edge: opts.from, reduced: r }), delay: i * gap })));
-  if (els.length > 8) await Promise.all(els.slice(8).map((el) => play(el, { ...recipe('enter', { edge: opts.from, reduced: r }), delay: 8 * gap })));
+  const gap = r ? 0 : msIn('stagger', els[0]);
+  await Promise.all(list.map((el, i) => play(el, { ...recipe('enter', { edge: opts.from, reduced: r, scope: el }), delay: i * gap })));
+  if (els.length > 8) await Promise.all(els.slice(8).map((el) => play(el, { ...recipe('enter', { edge: opts.from, reduced: r, scope: el }), delay: 8 * gap })));
 }
 /** Loading shimmer on `overlay/skeleton`; reduced: slow opacity pulse. Returns a stop function. */
 export function skeleton(el: Element): () => void {
