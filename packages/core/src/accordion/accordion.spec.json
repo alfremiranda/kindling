@@ -317,11 +317,6 @@
       "code": "native-css-motion",
       "severity": "info",
       "detail": "The expand and collapse are the presets' recipe written as CSS transitions in static styles (native-first, 09 M1/M2), so @kindling-ds/core does not import @kindling-ds/motion; reduced motion comes from the duration tokens"
-    },
-    {
-      "code": "master-location",
-      "severity": "info",
-      "detail": "Both Figma sets stay on the Molecules page; the handoff sheet shows instances because the Item set is 3840 wide"
     }
   ],
   "needsToken": [],

@@ -60,4 +60,3 @@ links:
 
 flags:
   - { code: react-uncontrolled, severity: info, detail: "The React wrapper keeps open state in the element and forwards ds-toggle as onDsToggle; no controlled mode until a consumer needs it (R6)" }
-  - { code: master-location, severity: info, detail: "Both component sets stay on the Molecules page; the sheet shows instances because the Item set is 3840 wide" }
