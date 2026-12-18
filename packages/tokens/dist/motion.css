@@ -17,8 +17,26 @@
   --ds-spring-snappy-duration: 200ms;
   --ds-spring-snappy-easing: linear(0, 0.7556, 1.1085, 1.0291, 0.9883, 0.9965, 1);
 }
+[data-motion-scheme="lively"] {
+  --ds-duration-instant: 0ms;
+  --ds-duration-fast: 180ms;
+  --ds-duration-base: 300ms;
+  --ds-duration-slow: 460ms;
+  --ds-duration-deliberate: 700ms;
+  --ds-duration-stagger: 50ms;
+  --ds-duration-loop: 1000ms;
+  --ds-easing-standard: cubic-bezier(0.3, 0, 0.1, 1.15);
+  --ds-easing-enter: cubic-bezier(0.2, 1.35, 0.4, 1);
+  --ds-easing-exit: cubic-bezier(0.6, -0.3, 0.9, 0.4);
+  --ds-easing-emphasis: cubic-bezier(0.34, 1.8, 0.64, 1);
+  --ds-easing-linear: cubic-bezier(0, 0, 1, 1);
+  --ds-spring-gentle-duration: 500ms;
+  --ds-spring-gentle-easing: linear(0, 0.1465, 0.4186, 0.6702, 0.8503, 0.9574, 1.0094, 1.027, 1.0269, 1.0201, 1.0124, 1.0063, 1.0024, 1.0002, 0.9994, 1, 1);
+  --ds-spring-snappy-duration: 300ms;
+  --ds-spring-snappy-easing: linear(0, 0.4599, 0.9652, 1.1085, 1.0618, 1.0054, 0.9883, 0.9929, 0.9992, 1);
+}
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root, [data-motion-scheme] {
     --ds-duration-instant: 0ms;
     --ds-duration-fast: 0ms;
     --ds-duration-base: 0ms;
@@ -37,7 +55,7 @@
     --ds-spring-snappy-easing: linear;
   }
 }
-[data-motion="reduced"] {
+[data-motion="reduced"], [data-motion="reduced"] [data-motion-scheme] {
   --ds-duration-instant: 0ms;
   --ds-duration-fast: 0ms;
   --ds-duration-base: 0ms;

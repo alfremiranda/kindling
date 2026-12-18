@@ -2,7 +2,7 @@
 export const prefix = "ds";
 /** The npm scope the packages live under, without the @ (kindling.config.json scope, or the prefix). */
 export const scope = "kindling-ds";
-/** Token map: every semantic, component, layout and motion token → its CSS custom property name and its light/desktop/default value. */
+/** Token map: every semantic, component, layout and motion token → its CSS custom property name and its light/desktop/steady value. */
 export const tokens = {
     "color": {
         "background": {

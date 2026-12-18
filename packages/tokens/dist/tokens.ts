@@ -4,7 +4,7 @@ export const prefix = "ds" as const;
 export const scope = "kindling-ds" as const;
 export type Mode = "light" | "dark";
 export type Device = "desktop" | "tablet" | "mobile";
-/** Token map: every semantic, component, layout and motion token → its CSS custom property name and its light/desktop/default value. */
+/** Token map: every semantic, component, layout and motion token → its CSS custom property name and its light/desktop/steady value. */
 export const tokens = {
   "color": {
     "background": {

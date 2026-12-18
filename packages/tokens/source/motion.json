@@ -4,8 +4,9 @@
     "kindling": {
       "collection": "Motion",
       "modes": [
-        "default",
-        "reduced"
+        "steady",
+        "reduced",
+        "lively"
       ]
     }
   },
@@ -17,8 +18,9 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": "0ms",
-            "reduced": "0ms"
+            "steady": "0ms",
+            "reduced": "0ms",
+            "lively": "0ms"
           }
         }
       }
@@ -30,8 +32,9 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": "120ms",
-            "reduced": "0ms"
+            "steady": "120ms",
+            "reduced": "0ms",
+            "lively": "180ms"
           }
         }
       }
@@ -43,8 +46,9 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": "200ms",
-            "reduced": "0ms"
+            "steady": "200ms",
+            "reduced": "0ms",
+            "lively": "300ms"
           }
         }
       }
@@ -56,8 +60,9 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": "320ms",
-            "reduced": "0ms"
+            "steady": "320ms",
+            "reduced": "0ms",
+            "lively": "460ms"
           }
         }
       }
@@ -69,8 +74,9 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": "480ms",
-            "reduced": "0ms"
+            "steady": "480ms",
+            "reduced": "0ms",
+            "lively": "700ms"
           }
         }
       }
@@ -82,8 +88,9 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": "30ms",
-            "reduced": "0ms"
+            "steady": "30ms",
+            "reduced": "0ms",
+            "lively": "50ms"
           }
         }
       }
@@ -95,8 +102,9 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": "1000ms",
-            "reduced": "0ms"
+            "steady": "1000ms",
+            "reduced": "0ms",
+            "lively": "1000ms"
           }
         }
       }
@@ -114,7 +122,7 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": [
+            "steady": [
               0.2,
               0,
               0,
@@ -125,6 +133,12 @@
               0,
               1,
               1
+            ],
+            "lively": [
+              0.3,
+              0,
+              0.1,
+              1.15
             ]
           }
         }
@@ -141,7 +155,7 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": [
+            "steady": [
               0,
               0,
               0,
@@ -151,6 +165,12 @@
               0,
               0,
               1,
+              1
+            ],
+            "lively": [
+              0.2,
+              1.35,
+              0.4,
               1
             ]
           }
@@ -168,7 +188,7 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": [
+            "steady": [
               0.3,
               0,
               1,
@@ -179,6 +199,12 @@
               0,
               1,
               1
+            ],
+            "lively": [
+              0.6,
+              -0.3,
+              0.9,
+              0.4
             ]
           }
         }
@@ -195,7 +221,7 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": [
+            "steady": [
               0.2,
               0,
               0,
@@ -205,6 +231,12 @@
               0,
               0,
               1,
+              1
+            ],
+            "lively": [
+              0.34,
+              1.8,
+              0.64,
               1
             ]
           }
@@ -223,13 +255,19 @@
       "$extensions": {
         "kindling": {
           "modes": {
-            "default": [
+            "steady": [
               0,
               0,
               1,
               1
             ],
             "reduced": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "lively": [
               0,
               0,
               1,
@@ -254,13 +292,17 @@
             "spring": "GENTLE"
           },
           "modes": {
-            "default": {
+            "steady": {
               "bounce": 0.25,
               "duration": "{duration.slow}"
             },
             "reduced": {
               "bounce": 0,
               "duration": "{duration.instant}"
+            },
+            "lively": {
+              "bounce": 0.25,
+              "duration": "{duration.slow}"
             }
           }
         }
@@ -279,13 +321,17 @@
             "spring": "QUICK"
           },
           "modes": {
-            "default": {
+            "steady": {
               "bounce": 0.423,
               "duration": "{duration.base}"
             },
             "reduced": {
               "bounce": 0,
               "duration": "{duration.instant}"
+            },
+            "lively": {
+              "bounce": 0.423,
+              "duration": "{duration.base}"
             }
           }
         }
