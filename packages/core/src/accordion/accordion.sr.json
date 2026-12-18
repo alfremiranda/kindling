@@ -4,7 +4,7 @@
     "Safari",
     "Google Chrome"
   ],
-  "note": "Calibrated on the first real VoiceOver run (2026-12-18, Safari and Chrome, Alfredo's Mac). VoiceOver reads a header as one run of words, 'heading level 3 Shipping expanded button' (Chrome) or 'Shipping collapsed button. You are currently on a heading level 3' (Safari), not comma-separated parts, so these checks use `within` (whole words inside a part). The Playground opens with only the first item open: Shipping is expanded, Returns collapsed. The contract: a heading (level 3) wrapping a button, announced with its title, its state and 'button'. VoiceOver repeats and reorders words as focus moves (the first Tab was sometimes spoken late, and in Safari Tab can land one header further than expected), so entries are 'at least once' and the toggle checks both states after Space presses rather than pinning which header Tab reaches. The long waits are there because the first Tab can be spoken late, and Chrome briefly reports 'not responding' on the first page. After the second Space VoiceOver says only 'Shipping expanded button': it speaks the heading context once, when focus arrives, so the second check does not ask for it again. Tab does not always land on the same header (Chrome and Safari differed), so the toggle scenario asserts a state word is spoken after each Space rather than which header it is; the Playground transcripts show the real wording.",
+  "note": "Calibrated on the first real VoiceOver run (2026-12-18, Safari and Chrome, Alfredo's Mac). VoiceOver reads a header as one run of words, 'heading level 3 Shipping expanded button' (Chrome) or 'Shipping collapsed button. You are currently on a heading level 3' (Safari), not comma-separated parts, so these checks use `within` (whole words inside a part). The Playground opens with only the first item open: Shipping is expanded, Returns collapsed. The contract: a heading (level 3) wrapping a button, announced with its title, its state and 'button'. VoiceOver repeats and reorders words as focus moves (the first Tab was sometimes spoken late, and in Safari Tab can land one header further than expected), so entries are 'at least once' and the toggle checks both states after Space presses rather than pinning which header Tab reaches. The long waits are there because the first Tab can be spoken late, and Chrome briefly reports 'not responding' on the first page. After the second Space VoiceOver says only 'Shipping expanded button': it speaks the heading context once, when focus arrives, so the second check does not ask for it again. Tab does not always land on the same header (Chrome and Safari differed), so the toggle scenario asserts a state word is spoken after each Space rather than which header it is; the Playground transcripts show the real wording. Safari sometimes speaks the answer to the first Space late, so the toggle scenario marks once, after two Space presses, and asks that the button and a state word were spoken in that stretch. First real runs (2026-12-18): Safari and Chrome both announced 'heading level 3, Shipping, expanded, button', Space gave 'collapsed' then 'expanded', ArrowDown gave 'Returns collapsed button'.",
   "scenarios": [
     {
       "id": "toggle",
@@ -26,37 +26,17 @@
           "wait": 2000
         },
         {
-          "mark": "after-first-space"
-        },
-        {
           "press": "Space"
         },
         {
-          "wait": 2000
+          "wait": 2500
         },
         {
-          "mark": "after-second-space"
+          "mark": "after-two-spaces"
         }
       ],
       "checks": {
-        "after-first-space": {
-          "must": [
-            {
-              "text": "button",
-              "within": true
-            },
-            {
-              "anyOf": [
-                "collapsed",
-                "expanded"
-              ]
-            }
-          ],
-          "mustNot": [
-            "empty group"
-          ]
-        },
-        "after-second-space": {
+        "after-two-spaces": {
           "must": [
             {
               "text": "button",

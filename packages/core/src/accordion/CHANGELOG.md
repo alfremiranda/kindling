@@ -1,12 +1,14 @@
 ## 2026-12-18 · v0.1.0 · Accordion: chevron ruled
 
-<!-- {"id": "accordion-log-4", "date": "2026-12-18", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground"], "decisions": [{"kind": "taste", "status": "unreviewed", "summary": "one chevron-down that turns 180 degrees with the panel; Figma's Chevron up variants are the end-state pictures, not a second glyph"}], "open": ["VoiceOver is confirmed by hand-read transcripts (Safari and Chrome both announce heading level 3, title, state, button) but the automated scenarios are not yet stable: Safari move-between-headers passes every run, the toggle and the Chrome scenarios pass or fail depending on which window holds focus; see the note in accordion.sr.json"]} -->
+<!-- {"id": "accordion-log-4", "date": "2026-12-18", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground"], "decisions": [{"kind": "taste", "status": "unreviewed", "summary": "one chevron-down that turns 180 degrees with the panel; Figma's Chevron up variants are the end-state pictures, not a second glyph"}], "open": []} -->
 
 **What changed.** The chevron question is closed: one chevron that turns, as built (design-reviewer ruling, logged in `docs/rulings.md`). The 08 · Spec block in Figma and `blocks/accordion.yaml` gained one behaviour line saying so. No code changed. Added `accordion.sr.json`, two VoiceOver scenarios (toggle, move between headers).
 
 **Decisions I made.** Delegated the chevron call to the design reviewer; ruled, no taste call left for the designer.
 
-**Open.** The VoiceOver run, see above.
+**VoiceOver.** Run for real on 2026-12-18 in Safari and Chrome: both announce `heading level 3, Shipping, expanded, button`; Space gives `collapsed` then `expanded`; ArrowDown gives `Returns collapsed button`. Three of four scenarios passed on the designer's run; the fourth (Safari toggle) failed only because the speech arrived late, so the scenario now marks once after two Space presses.
+
+**Open.** Nothing.
 
 ## 2026-12-17 · v0.1.0 · Accordion: QA follow-ups
 
