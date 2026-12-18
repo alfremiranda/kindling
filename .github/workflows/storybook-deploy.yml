@@ -5,7 +5,7 @@ on:
 permissions: { contents: read, pages: write, id-token: write }
 jobs:
   deploy:
-    name: storybook · GitHub Pages
+    name: storybook + studio · GitHub Pages
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -15,7 +15,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: "1.4.2" }
       - run: bun install --frozen-lockfile
+      - run: bun run build --filter='./packages/*'
       - run: bun run storybook:build
+      # Kindling Studio is served from the same Pages site, under /studio/.
+      - run: bun run --filter @kindling-ds/studio build
+      - run: mkdir -p apps/storybook/storybook-static/studio && cp -R apps/studio/dist/. apps/storybook/storybook-static/studio/
       - uses: actions/upload-pages-artifact@v3
         with: { path: apps/storybook/storybook-static }
       - id: deployment

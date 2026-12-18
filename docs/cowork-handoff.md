@@ -76,9 +76,9 @@ Collections: Primitives, Semantic `VariableCollectionId:5:10` (light/dark), Layo
 
 **Still to design (in this order):**
 1. ~~States~~ done 2026-12-11 (see above). Inspector density settled: Kindling Small, 32 px (rulings, 2026-12-11 · Studio).
-2. The "open on a larger screen" page (< 1024 px).
-3. A Studio handoff sheet like the component ones (behaviour of the inspector, theme code `theme/1`, paste and its messages, export formats, share link = theme in the URL, autosave per browser, checks list and how they are computed, the pickers as an APG select-only combobox, the preview switch).
-4. Then build `apps/studio` (GitHub Pages) from Kindling components.
+2. ~~The "open on a larger screen" page (< 1024 px).~~ done 2026-12-16: `Studio · Small screen` `553:7470` (Mobile `553:7471`, Tablet `553:8471`, Dark `556:19772`), with an "Open the editor anyway" Link (rulings, 2026-12-16 · Studio).
+3. ~~A Studio handoff sheet like the component ones~~ done 2026-12-16: `DS · Studio · Handoff` `554:8769` on the Atoms page (sections 00–14, open items in 13). It covers (behaviour of the inspector, theme code `theme/1`, paste and its messages, export formats, share link = theme in the URL, autosave per browser, checks list and how they are computed, the pickers as an APG select-only combobox, the preview switch).
+4. ~~Then build `apps/studio` (GitHub Pages) from Kindling components.~~ built 2026-12-16 in `apps/studio` (Vite + TypeScript on `@kindling-ds/theme` and `@kindling-ds/core`); deployed under `/studio/` of the Storybook Pages site. See `apps/studio/README.md`.
 
 **Open from the second review (do with step 3):**
 - A Design screen frame with Semantic dark on the whole frame (the Studio chrome follows the OS): check menu elevation, fail icons, info helper and the paste error there.

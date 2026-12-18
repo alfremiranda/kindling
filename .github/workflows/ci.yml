@@ -26,6 +26,21 @@ jobs:
       - run: bun run build --filter='./packages/*'
       - run: bun run typecheck
       - run: bun run test --filter='./packages/*'
+  studio:
+    name: studio · typecheck + unit + browser checks (Studio handoff sheet, rulings 2026-12-11 · Studio)
+    runs-on: ubuntu-latest
+    needs: tokens
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: "1.4.2" }
+      - run: bun install --frozen-lockfile
+      - run: bun run build --filter='./packages/*'
+      - run: bun run --filter @kindling-ds/studio typecheck
+      - run: bun run --filter @kindling-ds/studio test
+      - run: bunx playwright install --with-deps chromium
+        working-directory: apps/studio
+      - run: bun run --filter @kindling-ds/studio test:browser
   figma:
     # Tier 1 of the Code Connect check (04 W14): tokenless, so it runs on forks too. Parses the v2
     # templates with the real CLI (`figma connect parse`, no token) and runs the drift test against

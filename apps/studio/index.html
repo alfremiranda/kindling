@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kindling Studio</title>
+<meta name="description" content="Pick an accent, neutral, shape and fonts, check the contrast, and export the theme for Kindling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- The font pickers preview real families, so the curated eight load from Google Fonts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Lora:wght@500;600;700&display=swap">
+</head>
+<body>
+<div class="shell" id="shell">
+  <main class="canvas" id="canvas" aria-label="Canvas"><div class="world" id="world"></div></main>
+  <div class="zoom-hud" id="zoomHud" aria-hidden="true">100%</div>
+
+  <aside class="float insp" id="insp" popover="manual" aria-label="Kindling Studio panel">
+    <div class="ihead">
+      <div class="trow"><div class="mark"><span class="logo" aria-hidden="true"></span>Kindling Studio</div><ds-button size="sm" variant="primary" id="exportBtn">Export</ds-button></div>
+      <input class="tname" id="tname" aria-label="Theme name" maxlength="40" placeholder="Untitled theme">
+      <ds-tabs id="itabs" variant="segmented" size="sm" full-width label="Panel" value="design"><ds-tab value="design">Design</ds-tab><ds-tab value="export">Export</ds-tab></ds-tabs>
+    </div>
+    <div class="iscroll" id="design">
+      <div class="sec"><div class="sec-h">Presets</div><div class="presets" id="presets" role="group" aria-label="Presets"></div></div>
+      <div class="sec">
+        <div class="sec-h">Colour</div>
+        <div class="grp"><label class="lab" for="hex">Accent</label>
+          <div class="cf"><span class="sw"><i id="swFill"></i><input type="color" id="pick" aria-label="Pick accent"></span><input type="text" id="hex" maxlength="7" spellcheck="false" aria-describedby="flag"></div>
+          <div class="flag" id="flag"></div></div>
+        <div class="grp"><span class="lab" id="lNeut">Neutral</span><div id="neutral"></div></div>
+      </div>
+      <div class="sec">
+        <div class="sec-h">Status</div>
+        <div class="g2" id="status"></div>
+        <div class="flag" id="statusFlag"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-h">Shape</div>
+        <div class="grp"><span class="lab">Corners</span><div class="seg" id="radii" role="group" aria-label="Corners"></div></div>
+        <div class="pair"><div class="grp"><span class="lab">Shadows</span><div class="seg" id="shadows" role="group" aria-label="Shadows"></div></div>
+        <div class="grp"><span class="lab">Scale</span><div class="step"><button id="sDown" aria-label="Smaller"><ds-icon name="minus" size="sm"></ds-icon></button><output id="sVal" aria-live="polite"></output><button id="sUp" aria-label="Larger"><ds-icon name="plus" size="sm"></ds-icon></button></div></div></div>
+      </div>
+      <div class="sec">
+        <div class="sec-h">Typography</div>
+<div class="pair">
+        <div class="grp"><span class="lab" id="lHead">Headings</span><div id="fHead"></div></div>
+        <div class="grp"><span class="lab" id="lBody">Body</span><div id="fBody"></div></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-h">Motion</div>
+        <div class="grp"><span class="lab" id="lMotion">Scheme</span><div class="seg" id="motionScheme" role="group" aria-labelledby="lMotion"><button type="button" data-scheme="steady" aria-pressed="true">Steady</button><button type="button" data-scheme="lively" aria-pressed="false">Lively</button></div></div>
+        <div class="muted" id="motionNote"></div>
+      </div>
+    </div>
+    <div class="iscroll" id="export" hidden>
+      <div class="sec">
+        <div class="sec-h">Theme code</div>
+        <div class="muted">Your whole theme in one line. Paste it into the Kindling Figma plugin, or back into the Studio to keep editing.</div>
+        <pre class="code" id="tcode" tabindex="0" aria-label="Theme code"></pre>
+        <div class="brow fill"><ds-button size="sm" variant="secondary" full-width id="copyCode" leading-icon><ds-icon slot="leading" name="copy"></ds-icon>Copy theme code</ds-button><ds-button size="sm" variant="secondary" full-width id="pasteCode">Paste theme code</ds-button></div>
+        <div class="perr" id="pasteErr" role="status"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-h">Code</div>
+        <div class="muted">Install the packages, then load your theme.</div>
+        <div class="seg" id="exT" role="group" aria-label="Framework"></div>
+        <pre class="code" id="cInstall"></pre>
+        <pre class="code" id="cImport"></pre>
+        <div class="brow"><ds-button size="sm" variant="ghost" id="dlCss" leading-icon><ds-icon slot="leading" name="download"></ds-icon>theme.css</ds-button><ds-button size="sm" variant="ghost" id="dlJson" leading-icon><ds-icon slot="leading" name="download"></ds-icon>tokens.json</ds-button></div>
+      </div>
+      <div class="sec">
+        <div class="sec-h">Figma</div>
+        <ol class="ol"><li>Duplicate the Kindling library from the Figma Community.</li><li>Run the Kindling Theme plugin in your copy.</li><li>Paste the theme code. Every component restyles.</li></ol>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="float checks" id="checks" popover="manual" aria-label="Checks">
+    <div class="ihead"><b>Checks</b><span class="cksum" id="ckSum"></span></div>
+    <div class="ckb">
+      <div class="sec-h" style="margin-bottom:8px">Contrast <span class="muted" style="font-weight:400">WCAG 2.2 AA</span></div>
+      <div class="ck"><span></span><span class="h" style="text-align:left">Pair</span><span class="h">Light</span><span class="h">Dark</span></div>
+      <div id="ckRows"></div>
+    </div>
+  </aside>
+
+  <div class="float modesw" id="modesw" popover="manual" role="group" aria-label="Artboard preview">
+    <button type="button" data-mode="light" aria-label="Light artboards"><ds-icon name="sun" size="sm"></ds-icon></button>
+    <button type="button" data-mode="dark" aria-label="Dark artboards"><ds-icon name="moon" size="sm"></ds-icon></button>
+  </div>
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+
+
+<main class="gate" id="gate" aria-labelledby="gateTitle">
+  <div class="gate-in">
+    <div class="mark"><span class="logo" aria-hidden="true"></span>Kindling Studio</div>
+    <div class="gate-msg">
+      <h1 id="gateTitle">Open Kindling Studio on a larger screen</h1>
+      <p>The editor needs a screen at least 1024 px wide. Open this page on a laptop or desktop to design your theme. Your theme is saved in the link, so you pick up where you left off.</p>
+    </div>
+    <figure class="gate-pv"><img src="./preview.png" alt="" width="1440" height="900"><figcaption>Preview of Studio on a desktop screen.</figcaption></figure>
+    <div class="gate-act">
+      <ds-button size="lg" variant="primary" id="copyLink">Copy link to this page</ds-button>
+      <p class="muted">Paste it into a browser on a larger screen.</p>
+      <div class="perr" id="gateMsgStatus" role="status"></div>
+      <ds-link href="#" variant="standalone" id="openAnyway">Open the editor anyway</ds-link>
+    </div>
+  </div>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>
