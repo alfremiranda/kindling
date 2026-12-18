@@ -25,6 +25,8 @@ check('matching ignores case and space', checkSegment(['  CHOOSE A COUNTRY ,  Re
 check('a count other than one is stated, and enforced', checkSegment(['x, y, x'], { must: [{ text: 'x', count: 2 }] }).ok && !checkSegment(['x, y'], { must: [{ text: 'x', count: 2 }] }).ok);
 check('each must is exactly once: a repeat fails', !checkSegment(['x, x'], { must: ['x'] }).ok);
 check('the order of must entries is part of the expectation', checkSegment(['a, b'], { must: ['a', 'b'] }).ok && !checkSegment(['b, a'], { must: ['a', 'b'] }).ok);
+check('a `within` entry matches a whole word inside a part, and not inside a longer word', checkSegment(['Shipping expanded button. You are on a heading level 3'], { must: [{ text: 'expanded', within: true }, { text: 'heading level 3', within: true }] }).ok && !checkSegment(['unexpanded'], { must: [{ text: 'expanded', within: true }] }).ok);
+check('a `within` entry with no count passes when heard twice', checkSegment(['a button', 'b button'], { must: [{ text: 'button', within: true }] }).ok);
 check('mustNot matches a whole word inside a part, not a longer word', !checkSegment(['a group, b'], { mustNot: ['group'] }).ok && checkSegment(['grouped, b'], { mustNot: ['group'] }).ok);
 check('an empty segment fails a must and passes a mustNot', !checkSegment([], { must: ['x'] }).ok && checkSegment([], { mustNot: ['x'] }).ok);
 

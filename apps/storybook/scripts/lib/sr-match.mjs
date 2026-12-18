@@ -12,7 +12,9 @@ export const splitParts = (phrases) =>
 
 const norm = (s) => s.trim().toLowerCase();
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const entry = (e) => (typeof e === 'string' ? { text: e, count: 1 } : { text: e.text, count: e.count ?? 1 });
+// A `within` entry with no count means "at least once": a screen reader repeats a control's words as focus moves, and which words come first is not what is asserted.
+const entry = (e) => (typeof e === 'string' ? { text: e, count: 1 } : { text: e.text, count: e.count ?? (e.within === true ? null : 1), within: e.within === true });
+const wholeWord = (text) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(text.trim())}($|[^\\p{L}\\p{N}])`, 'iu');
 
 /**
  * `must`: every entry appears exactly `count` times (default 1) as a whole part, and the first occurrences are in the
@@ -24,9 +26,11 @@ export function checkSegment(phrases, { must = [], mustNot = [] } = {}) {
   const problems = [];
   let last = -1;
   for (const raw of must) {
-    const { text, count } = entry(raw);
-    const at = parts.map((p, i) => (norm(p) === norm(text) ? i : -1)).filter((i) => i >= 0);
-    if (at.length !== count) problems.push(`expected "${text}" ${count} time${count === 1 ? '' : 's'}, heard it ${at.length}`);
+    const { text, count, within } = entry(raw);
+    // `within`: VoiceOver reads a web control as one run of words ("Shipping expanded button"), not comma-separated parts, so the entry may sit inside a part as a whole word or phrase.
+    const hit = within ? (p) => wholeWord(text).test(p) : (p) => norm(p) === norm(text);
+    const at = parts.map((p, i) => (hit(p) ? i : -1)).filter((i) => i >= 0);
+    if (count === null ? at.length < 1 : at.length !== count) problems.push(count === null ? `expected "${text}" at least once, heard it 0 times` : `expected "${text}" ${count} time${count === 1 ? '' : 's'}, heard it ${at.length}`);
     else if (at[0] < last) problems.push(`"${text}" was heard before the entry listed ahead of it (the order is part of the expectation)`);
     if (at.length) last = Math.max(last, at[0]);
   }

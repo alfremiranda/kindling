@@ -1,6 +1,6 @@
 ## 2026-12-18 · v0.1.0 · Accordion: chevron ruled
 
-<!-- {"id": "accordion-log-4", "date": "2026-12-18", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground"], "decisions": [{"kind": "taste", "status": "unreviewed", "summary": "one chevron-down that turns 180 degrees with the panel; Figma's Chevron up variants are the end-state pictures, not a second glyph"}], "open": ["VoiceOver pass: accordion.sr.json is written, but the run was blocked by macOS permissions for the app that started it; run `node apps/storybook/scripts/verify-sr.mjs accordion` from Terminal"]} -->
+<!-- {"id": "accordion-log-4", "date": "2026-12-18", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground"], "decisions": [{"kind": "taste", "status": "unreviewed", "summary": "one chevron-down that turns 180 degrees with the panel; Figma's Chevron up variants are the end-state pictures, not a second glyph"}], "open": []} -->
 
 **What changed.** The chevron question is closed: one chevron that turns, as built (design-reviewer ruling, logged in `docs/rulings.md`). The 08 · Spec block in Figma and `blocks/accordion.yaml` gained one behaviour line saying so. No code changed. Added `accordion.sr.json`, two VoiceOver scenarios (toggle, move between headers).
 
