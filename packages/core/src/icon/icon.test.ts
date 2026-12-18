@@ -76,7 +76,7 @@ describe('icon-trn-1', () => {
     // process.cwd() is this package's root (packages/core) under vitest.
     const motionCssPath = resolve(process.cwd(), '../tokens/dist/motion.css');
     const css = readFileSync(motionCssPath, 'utf8');
-    expect(css).toMatch(/prefers-reduced-motion:\s*reduce\)\s*{\s*:root\s*{[^}]*--ds-duration-loop:\s*0ms/);
+    expect(css).toMatch(/prefers-reduced-motion:\s*reduce\)\s*{\s*:root(?:,\s*\[data-motion-scheme\])?\s*{[^}]*--ds-duration-loop:\s*0ms/);
   });
 });
 

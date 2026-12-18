@@ -247,14 +247,19 @@ export function renderCss(src: TokenSources, options: CssOptions): string {
     for (const t of byMode[mode]!) if (varies.has(t.name)) lines.push(...css(t));
     lines.push(`}`);
   }
-  // reduced motion
-  for (const mode of motionModes.slice(1)) {
-    const all = resolve({ motion: mode });
-    const diff = changed(all, 'motion');
-    lines.push(`\n@media (prefers-reduced-motion: reduce) {\n  :root {`);
+  // motion schemes (opt-in, data-motion-scheme), then reduced motion after them so it always wins
+  for (const mode of motionModes.slice(1).filter((m) => m !== 'reduced')) {
+    const diff = changed(resolve({ motion: mode }), 'motion');
+    lines.push(`\n[data-motion-scheme="${mode}"] {`);
+    for (const t of diff) lines.push(...css(t));
+    lines.push(`}`);
+  }
+  if (motionModes.includes('reduced')) {
+    const diff = changed(resolve({ motion: 'reduced' }), 'motion');
+    lines.push(`\n@media (prefers-reduced-motion: reduce) {\n  :root, [data-motion-scheme] {`);
     for (const t of diff) lines.push(...css(t, '    '));
     lines.push(`  }\n}`);
-    lines.push(`[data-motion="${mode}"] {`);
+    lines.push(`[data-motion="reduced"], [data-motion="reduced"] [data-motion-scheme] {`);
     for (const t of diff) lines.push(...css(t));
     lines.push(`}`);
   }
