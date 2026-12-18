@@ -2240,6 +2240,58 @@ export const tokens = {
       }
     }
   },
+  "accordion": {
+    "header": {
+      "foreground": {
+        "default": {
+          "css": "--ds-accordion-header-foreground-default",
+          "value": "#0e0f11"
+        },
+        "disabled": {
+          "css": "--ds-accordion-header-foreground-disabled",
+          "value": "#adb1b8"
+        }
+      },
+      "background": {
+        "hover": {
+          "css": "--ds-accordion-header-background-hover",
+          "value": "#0000000a"
+        }
+      }
+    },
+    "chevron": {
+      "foreground": {
+        "default": {
+          "css": "--ds-accordion-chevron-foreground-default",
+          "value": "#575b61"
+        },
+        "disabled": {
+          "css": "--ds-accordion-chevron-foreground-disabled",
+          "value": "#adb1b8"
+        }
+      }
+    },
+    "panel": {
+      "foreground": {
+        "css": "--ds-accordion-panel-foreground",
+        "value": "#2e3134"
+      }
+    },
+    "divider": {
+      "css": "--ds-accordion-divider",
+      "value": "#e2e5e8"
+    },
+    "contained": {
+      "background": {
+        "css": "--ds-accordion-contained-background",
+        "value": "#f9fafb"
+      },
+      "border": {
+        "css": "--ds-accordion-contained-border",
+        "value": "#e2e5e8"
+      }
+    }
+  },
   "layout": {
     "gutter": {
       "css": "--ds-layout-gutter",

@@ -93,6 +93,8 @@ try {
       try {
         execFileSync('open', ['-a', browser, url]);
         await sleep(3000);
+        execFileSync('open', ['-a', browser]); // bring the browser to the front (a second plain open needs no extra macOS permission), so VoiceOver reads it, not the app that ran this
+        await sleep(1500);
         await voiceOver.start({ capture: true });
         running = true;
         await voiceOver.clearSpokenPhraseLog();

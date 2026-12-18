@@ -1,0 +1,503 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Accordion",
+  "tag": "ds-accordion",
+  "className": "DsAccordion",
+  "folder": "accordion",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "573:275",
+    "frame": "574:90",
+    "version": "0.1.0",
+    "readAt": "2026-12-17T22:00:23Z"
+  },
+  "specVersion": "0.1.0",
+  "status": "in-review",
+  "description": "Accordion: a stack of headers that each show or hide their own panel, in two looks (divided, contained) and two sizes. ds-accordion holds ds-accordion-item; it follows the WAI-ARIA accordion pattern (a button in a heading, aria-expanded, a named region) and animates the panel with the expand and collapse presets, reduced under prefers-reduced-motion.",
+  "props": [
+    {
+      "name": "variant",
+      "figmaProperty": "Style",
+      "type": "enum",
+      "values": [
+        "divided",
+        "contained"
+      ],
+      "default": "divided",
+      "note": "not 'style' — that collides with the HTML attribute"
+    },
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "md"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only; false: opening an item closes the others; true: any number stay open"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": false,
+      "note": "on ds-accordion-item; Figma Expanded on the Accordion Item set; reflects; set from code without an event"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "on ds-accordion-item; aria-disabled; focusable (R8), never toggles"
+    },
+    {
+      "name": "heading-level",
+      "type": "number",
+      "default": 3,
+      "note": "on ds-accordion-item; code-only; 2 to 6, the level of the heading around the header button"
+    }
+  ],
+  "parts": [
+    {
+      "name": "item",
+      "public": true
+    },
+    {
+      "name": "header",
+      "public": true,
+      "reason": "a native button inside a heading, in the item's shadow root; exposed as part=header"
+    },
+    {
+      "name": "chevron",
+      "public": false,
+      "reason": "decoration, aria-hidden"
+    },
+    {
+      "name": "panel",
+      "public": true
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "disabled"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "open",
+        "note": "Figma Expanded on the Item set; co-occurs with every interaction state"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled",
+        "renders": "label and chevron disabled; no hover fill; cannot toggle"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "variant": "divided",
+      "size": "md",
+      "state": "default"
+    },
+    {
+      "variant": "divided",
+      "size": "sm",
+      "state": "default"
+    },
+    {
+      "variant": "contained",
+      "size": "md",
+      "state": "default"
+    },
+    {
+      "variant": "contained",
+      "size": "sm",
+      "state": "default"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "item",
+      "role": "group"
+    },
+    {
+      "part": "header",
+      "role": "button"
+    },
+    {
+      "part": "chevron",
+      "role": "decoration"
+    },
+    {
+      "part": "panel",
+      "role": "region",
+      "slot": "default"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "header",
+      "property": "foreground",
+      "path": "accordion/header/foreground/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/strong",
+      "modeInvariant": false
+    },
+    {
+      "part": "header",
+      "property": "foreground",
+      "path": "accordion/header/foreground/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "header",
+      "property": "background",
+      "path": "accordion/header/background/hover",
+      "tier": "component",
+      "aliasOf": "color/overlay/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "chevron",
+      "property": "foreground",
+      "path": "accordion/chevron/foreground/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    },
+    {
+      "part": "chevron",
+      "property": "foreground",
+      "path": "accordion/chevron/foreground/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "panel",
+      "property": "foreground",
+      "path": "accordion/panel/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "item",
+      "property": "border",
+      "path": "accordion/divider",
+      "tier": "component",
+      "aliasOf": "color/border/subtle",
+      "modeInvariant": false
+    },
+    {
+      "part": "item",
+      "property": "background",
+      "path": "accordion/contained/background",
+      "tier": "component",
+      "aliasOf": "color/background/raised",
+      "modeInvariant": false
+    },
+    {
+      "part": "item",
+      "property": "border",
+      "path": "accordion/contained/border",
+      "tier": "component",
+      "aliasOf": "color/border/subtle",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "md": "typography/label/md",
+      "sm": "typography/label/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/",
+    "role": "heading > button (aria-expanded, aria-controls -> panel); panel role=region with aria-labelledby -> button when the accordion has six items or fewer",
+    "accessibleName": "the header button by its heading slot text; the panel by its header",
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "action": "toggles the focused header"
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "action": "moves between headers and into open panels"
+      },
+      {
+        "keys": "Down / Up Arrow",
+        "action": "focus the next / previous header; wraps (optional in APG, built)"
+      },
+      {
+        "keys": "Home / End",
+        "action": "focus the first / last header"
+      }
+    ],
+    "focus": {
+      "model": "none",
+      "ring": "05 F13a inset inside the header (3px), never clipped",
+      "note": "Every header is its own tab stop (no roving). Contrast: label 4.5:1, chevron and focus ring 3:1 on every surface in both modes (Figma 09 · Accessibility)"
+    },
+    "reducedMotion": "expand and collapse use the reduced contract: no height animation, instant (the duration tokens are 0); the chevron swaps without turning"
+  },
+  "events": [
+    {
+      "name": "ds-toggle",
+      "detail": "{ open: boolean }",
+      "when": "the person opens or closes an item; not when open is set from code"
+    }
+  ],
+  "behavior": [
+    "motion: expand and collapse presets (09 §3), native CSS per 09 M1: height by grid-template-rows 0fr to 1fr plus opacity, duration/base and easing/standard; the chevron turns 180 degrees over the same duration",
+    "a closed panel is visibility:hidden once the collapse ends, so it leaves the accessibility tree and the tab order, and is visible before the expand starts",
+    "initial render never animates (09 M17)",
+    "multiple=false: opening an item closes the open one in the same accordion; both animate together",
+    "tablet and mobile: headers get the 44px touch extender, like Button",
+    "more than six items: the panels lose role=region (APG)"
+  ],
+  "content": {
+    "note": "Title: a short noun phrase, sentence case. Panel: the answer first, short paragraphs; links and form fields are allowed."
+  },
+  "motion": [
+    {
+      "from": "closed",
+      "to": "open",
+      "preset": "expand",
+      "duration": "duration/base",
+      "easing": "easing/standard",
+      "properties": [
+        "grid-template-rows",
+        "opacity"
+      ]
+    },
+    {
+      "from": "open",
+      "to": "closed",
+      "preset": "collapse",
+      "duration": "duration/base",
+      "easing": "easing/standard",
+      "properties": [
+        "grid-template-rows",
+        "opacity"
+      ]
+    }
+  ],
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "two-sets",
+      "severity": "info",
+      "detail": "Figma has Accordion Item (573:202, 32 variants) and Accordion (573:275, 4 variants); code has ds-accordion-item and ds-accordion"
+    },
+    {
+      "code": "react-uncontrolled",
+      "severity": "info",
+      "detail": "The React wrappers keep open state in the element and pass ds-toggle as onDsToggle; no controlled mode until a consumer needs one (R6)"
+    },
+    {
+      "code": "native-css-motion",
+      "severity": "info",
+      "detail": "The expand and collapse are the presets' recipe written as CSS transitions in static styles (native-first, 09 M1/M2), so @kindling-ds/core does not import @kindling-ds/motion; reduced motion comes from the duration tokens"
+    },
+    {
+      "code": "master-location",
+      "severity": "info",
+      "detail": "Both Figma sets stay on the Molecules page; the handoff sheet shows instances because the Item set is 3840 wide"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "part-visibility",
+      "where": "chevron",
+      "question": "Figma draws Chevron down (closed) and Chevron up (open) as two glyphs; built: one chevron-down that turns 180 degrees over duration/base so it animates with the panel. Right?",
+      "options": [
+        "as built",
+        "two glyphs swapped, no turn"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Divided",
+      "kind": "variant",
+      "args": {
+        "variant": "divided"
+      }
+    },
+    {
+      "name": "Contained",
+      "kind": "variant",
+      "args": {
+        "variant": "contained"
+      }
+    },
+    {
+      "name": "Sizes",
+      "kind": "variant"
+    },
+    {
+      "name": "Multiple",
+      "kind": "composition"
+    },
+    {
+      "name": "Disabled Item",
+      "kind": "variant"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "accordion-bld-1",
+      "source": "tokens colours",
+      "hint": "the header label is `accordion/header/foreground/default` (`…/disabled` when disabled), the chevron `accordion/chevron/foreground/default` (`…/disabled`), a hovered header fills with `accordion/header/background/hover`, the panel text is `accordion/panel/foreground`, a Divided item has an `accordion/divider` bottom edge, a Contained item `accordion/contained/background` with an `accordion/contained/border` outline"
+    },
+    {
+      "section": "building",
+      "id": "accordion-bld-2",
+      "source": "tokens · sizes",
+      "hint": "the header is at least `size/component/md` (40) tall at md and `size/component/sm` (32) at sm, with `spacing/inline/md` padding and `spacing/inline/sm` gap; the chevron is `size/icon/md` or `size/icon/sm`; the Contained radius is `radius/container`"
+    },
+    {
+      "section": "building",
+      "id": "accordion-bld-3",
+      "source": "typography",
+      "hint": "the header uses `typography/label/md` at md and `typography/label/sm` at sm; the panel `typography/body/md` and `typography/body/sm`"
+    },
+    {
+      "section": "building",
+      "id": "accordion-bld-4",
+      "source": "props",
+      "hint": "`variant` is `divided`, `size` is `md`, `multiple` is off; every item takes the accordion's `variant` and `size`, also items added later"
+    },
+    {
+      "section": "interaction",
+      "id": "accordion-int-1",
+      "source": "events[ds-toggle]",
+      "hint": "the item opens or closes, `open` follows, `aria-expanded` follows, and `ds-toggle` fires once with `{ open }`"
+    },
+    {
+      "section": "interaction",
+      "id": "accordion-int-2",
+      "source": "a11y.keyboard",
+      "hint": "the item toggles and `ds-toggle` fires (the header is a native button)"
+    },
+    {
+      "section": "interaction",
+      "id": "accordion-int-3",
+      "source": "a11y.keyboard",
+      "hint": "focus moves to the next, previous, first or last header, wrapping at the ends; arrow keys inside an open panel are left to its content"
+    },
+    {
+      "section": "interaction",
+      "id": "accordion-int-4",
+      "source": "props[multiple]",
+      "hint": "the first closes and the second opens, and `ds-toggle` fires once, for the item the person used"
+    },
+    {
+      "section": "interaction",
+      "id": "accordion-int-5",
+      "source": "props[multiple]",
+      "hint": "every opened item stays open"
+    },
+    {
+      "section": "interaction",
+      "id": "accordion-int-6",
+      "source": "props[disabled]",
+      "hint": "it does not toggle, fires no event, shows the disabled colours and no hover fill, and its header stays focusable with `aria-disabled=\"true\"`"
+    },
+    {
+      "section": "interaction",
+      "id": "accordion-int-7",
+      "source": "events[ds-toggle]",
+      "hint": "the panel opens or closes and `ds-toggle` does not fire"
+    },
+    {
+      "section": "transition",
+      "id": "accordion-trn-1",
+      "source": "behavior[0] · motion",
+      "hint": "the panel's height runs 0fr to 1fr (and back) with an opacity fade over `duration/base` and `easing/standard`, the chevron turns 180 degrees over the same duration, and nothing animates on first render"
+    },
+    {
+      "section": "transition",
+      "id": "accordion-trn-2",
+      "source": "a11y.reducedMotion",
+      "hint": "the panel appears or disappears at once (every duration token is 0) and the chevron swaps without turning; the result of the toggle is never removed"
+    },
+    {
+      "section": "transition",
+      "id": "accordion-trn-3",
+      "source": "behavior[1]",
+      "hint": "the panel is `visibility: hidden`, so the link cannot be focused and the text is not read; it is visible again before the expand starts"
+    },
+    {
+      "section": "responsive",
+      "id": "accordion-rsp-1",
+      "source": "behavior[4]",
+      "hint": "each header has a transparent extender up to `size/touch/target` (44) tall, like Button; desktop removes it"
+    },
+    {
+      "section": "accessibility",
+      "id": "accordion-a11y-1",
+      "source": "a11y.role",
+      "hint": "each header is a `button` with `aria-expanded` and `aria-controls` inside a `heading` of the given `heading-level` (default 3); each panel is a `region` named by its header; `disabled` sets `aria-disabled`"
+    },
+    {
+      "section": "accessibility",
+      "id": "accordion-a11y-2",
+      "source": "a11y.contrast",
+      "hint": "there are no violations, including colour contrast of every header label and panel text"
+    },
+    {
+      "section": "accessibility",
+      "id": "accordion-a11y-3",
+      "source": "a11y.focus",
+      "hint": "a 3 px `size/border/focus` ring in `color/action/primary/focus` is drawn inside the header (05 F13a), never clipped, and it is not drawn on a mouse click"
+    },
+    {
+      "section": "accessibility",
+      "id": "accordion-a11y-4",
+      "source": "behavior[5]",
+      "hint": "the panels have no `region` role (six or fewer keep it)"
+    },
+    {
+      "section": "content",
+      "id": "accordion-cnt-1",
+      "source": "content.note",
+      "hint": "each title is a short noun phrase in sentence case; the panel gives the answer first"
+    },
+    {
+      "section": "composition",
+      "id": "accordion-cmp-1",
+      "source": "events[ds-toggle]",
+      "hint": "`onDsToggle` is called with `{ open }`; the wrappers add nothing visual"
+    }
+  ]
+}

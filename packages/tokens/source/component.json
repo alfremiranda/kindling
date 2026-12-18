@@ -1512,5 +1512,66 @@
         "$value": "{color.action.primary.active}"
       }
     }
+  },
+  "accordion": {
+    "header": {
+      "foreground": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.strong}",
+          "$description": "Accordion header label colour."
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.disabled}",
+          "$description": "Accordion header label colour when disabled."
+        }
+      },
+      "background": {
+        "hover": {
+          "$type": "color",
+          "$value": "{color.overlay.hover}",
+          "$description": "Header fill on hover; the whole header row is the target."
+        }
+      }
+    },
+    "chevron": {
+      "foreground": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.muted}",
+          "$description": "Chevron stroke."
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.disabled}",
+          "$description": "Chevron stroke when disabled."
+        }
+      }
+    },
+    "panel": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.default}",
+        "$description": "Panel body text colour."
+      }
+    },
+    "divider": {
+      "$type": "color",
+      "$value": "{color.border.subtle}",
+      "$description": "Line between items (Divided) and under the header of an open item."
+    },
+    "contained": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.background.raised}",
+        "$description": "Surface of a Contained item."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.subtle}",
+        "$description": "Outline of a Contained item."
+      }
+    }
   }
 }
