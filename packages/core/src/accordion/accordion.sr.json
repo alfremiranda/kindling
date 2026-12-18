@@ -1,0 +1,47 @@
+{
+  "component": "accordion",
+  "browsers": ["Safari", "Google Chrome"],
+  "note": "First VoiceOver scenarios for the Accordion (accordion-qa-1). The a11y contract: each header is a button inside a heading, announced with its title, its expanded or collapsed state and 'button'; the panel is a region named by its header. Phrases are matched as whole comma-separated parts, ignoring case. Nobody has run these steps yet, so the first real run calibrates the exact words VoiceOver uses for the state ('collapsed'/'expanded'); the Playground opens with only the first item open, so Shipping is expanded and Returns collapsed. The mustNot 'empty group' and the title-heard-once checks are the parts that must not change.",
+  "scenarios": [
+    {
+      "id": "toggle",
+      "story": "playground",
+      "steps": [
+        { "wait": 1500 },
+        { "press": "Tab" },
+        { "wait": 800 },
+        { "mark": "first-header" },
+        { "press": "Space" },
+        { "wait": 900 },
+        { "mark": "after-toggle" }
+      ],
+      "checks": {
+        "first-header": {
+          "must": ["Shipping", "expanded", "button"],
+          "mustNot": ["empty group"]
+        },
+        "after-toggle": {
+          "must": ["collapsed"],
+          "mustNot": ["empty group"]
+        }
+      }
+    },
+    {
+      "id": "move-between-headers",
+      "story": "playground",
+      "steps": [
+        { "wait": 1500 },
+        { "press": "Tab" },
+        { "press": "ArrowDown" },
+        { "wait": 800 },
+        { "mark": "second-header" }
+      ],
+      "checks": {
+        "second-header": {
+          "must": ["Returns", "collapsed", "button"],
+          "mustNot": ["empty group"]
+        }
+      }
+    }
+  ]
+}
