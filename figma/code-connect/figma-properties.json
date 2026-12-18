@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-11",
+  "recordedAt": "2026-12-17",
   "fileKey": "llucUVF9uhsKKOhCMVuSpx",
   "recordedBy": "use_figma read of componentPropertyDefinitions on each component set (see README.md, \"figma-properties.json is a recording\")",
   "note": "A recording of Figma's values, not a live read. Nothing in CI can refresh it (no token, no seat on this plan): re-record it whenever a component set's properties change in Figma, or the drift test is comparing the templates against a stale copy.",
@@ -200,6 +200,13 @@
         { "name": "Arrow", "figmaKey": "Arrow#378:2", "type": "BOOLEAN", "default": true },
         { "name": "Label", "figmaKey": "Label#378:7", "type": "TEXT", "default": "Copy link" },
         { "name": "Placement", "figmaKey": "Placement", "type": "VARIANT", "default": "Top", "options": ["Top", "Bottom", "Start", "End"] }
+      ]
+    },
+    "Accordion": {
+      "node": "573:275",
+      "properties": [
+        { "name": "Style", "figmaKey": "Style", "type": "VARIANT", "default": "Divided", "options": ["Divided", "Contained"] },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] }
       ]
     }
   }

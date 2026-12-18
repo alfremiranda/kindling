@@ -1,0 +1,89 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as AccordionStories from './accordion.stories';
+import '@kindling-ds/docs-kit';
+
+<Meta of={AccordionStories} />
+
+<ds-doc-hero eyebrow="Molecules" heading="Accordion">
+  <p>
+    A stack of headers that each show or hide their own panel, in two looks (divided, contained) and two sizes. It follows the WAI-ARIA
+    accordion pattern: every header is a button inside a heading, and the panel opens and closes with a short height and fade animation.
+  </p>
+  <span slot="meta">Spec 0.1.0</span>
+  <span slot="meta">Figma 573:275</span>
+  <span slot="meta">2 looks · 2 sizes</span>
+</ds-doc-hero>
+
+<Canvas of={AccordionStories.Playground} />
+<Controls of={AccordionStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-accordion variant="divided">
+  <ds-accordion-item open>
+    <span slot="heading">Shipping</span>
+    Orders leave the warehouse within two working days.
+  </ds-accordion-item>
+  <ds-accordion-item>
+    <span slot="heading">Returns</span>
+    Return anything unused within 30 days.
+  </ds-accordion-item>
+</ds-accordion>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Accordion, AccordionItem } from '@kindling-ds/react';
+
+<Accordion variant="divided">
+  <AccordionItem open onDsToggle={(e) => console.log(e.detail.open)}>
+    <span slot="heading">Shipping</span>
+    Orders leave the warehouse within two working days.
+  </AccordionItem>
+</Accordion>;
+```
+
+  </ds-doc-code>
+  The title is the <code>heading</code> slot; everything else in the item is the panel. <code>open</code> is the item's state and reflects.
+  <code>ds-toggle</code> (<code>onDsToggle</code>) carries <code>{'{ open }'}</code> when the <em>person</em> opens or closes an item; it does not fire when you set <code>open</code> from code.
+  By default opening an item closes the others; add <code>multiple</code> to let any number stay open.
+</ds-doc-section>
+
+<ds-doc-section id="looks" heading="Looks and sizes">
+  <strong>Divided</strong> separates the items with a hairline. <strong>Contained</strong> draws each item as an outlined surface with a small gap between them.
+  <code>md</code> (header 40) and <code>sm</code> (header 32) change the header height and the text styles. Never mix looks in one accordion.
+</ds-doc-section>
+
+<Story of={AccordionStories.Divided} />
+<Story of={AccordionStories.Contained} />
+<Story of={AccordionStories.Sizes} />
+<Story of={AccordionStories.Multiple} />
+
+<ds-doc-section id="motion" heading="Motion">
+  The panel opens and closes with the <code>expand</code> and <code>collapse</code> recipe: its height runs from 0 to its content over <code>duration/base</code> with <code>easing/standard</code>, with a fade,
+  and the chevron turns a half turn at the same time. Nothing animates when the page first renders. Under reduced motion every duration is 0, so the panel appears and disappears at once and the chevron swaps without turning.
+  A closed panel is hidden from the accessibility tree and the tab order once it has collapsed.
+</ds-doc-section>
+
+<ds-doc-section id="keyboard" heading="Keyboard">
+  Every header is a tab stop. <kbd>Enter</kbd> or <kbd>Space</kbd> opens or closes it. <kbd>↓</kbd> and <kbd>↑</kbd> move to the next and previous header and wrap; <kbd>Home</kbd> and <kbd>End</kbd> go to the first and last.
+  A disabled item (<code>aria-disabled</code>) <strong>stays focusable</strong> so its title can be read, but it never opens.
+</ds-doc-section>
+
+<Story of={AccordionStories.DisabledItem} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  Each header is a <code>button</code> with <code>aria-expanded</code> and <code>aria-controls</code>, inside a heading whose level you set with <code>heading-level</code> (default 3; pick the level that fits the page outline).
+  Each panel is a <code>region</code> named by its header; with more than six items the regions are dropped so the page is not full of landmarks. The focus ring is 3 px, drawn <strong>inside</strong> the header.
+  The label is at least 4.5:1 and the chevron and focus ring at least 3:1 on every surface in light and dark.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  Titles are short noun phrases in sentence case (<em>Shipping</em>, <em>Return policy</em>). Put the answer first in the panel. Do not hide required fields or the only way to finish a task inside a closed item.
+</ds-doc-section>
+
+<Story of={AccordionStories.Overview} />

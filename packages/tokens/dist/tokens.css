@@ -602,6 +602,15 @@
   --ds-avatar-group-ring: #f9fafb;
   --ds-link-foreground-default: #115aa9;
   --ds-link-foreground-hover: #0a4483;
+  --ds-accordion-header-foreground-default: #0e0f11;
+  --ds-accordion-header-foreground-disabled: #adb1b8;
+  --ds-accordion-header-background-hover: #0000000a;
+  --ds-accordion-chevron-foreground-default: #575b61;
+  --ds-accordion-chevron-foreground-disabled: #adb1b8;
+  --ds-accordion-panel-foreground: #2e3134;
+  --ds-accordion-divider: #e2e5e8;
+  --ds-accordion-contained-background: #f9fafb;
+  --ds-accordion-contained-border: #e2e5e8;
   /* layout — mobile (base); tablet and desktop add with @media (min-width) below */
   --ds-spacing-stack-xs: 8;
   --ds-spacing-stack-sm: 12;
@@ -1021,6 +1030,15 @@
   --ds-avatar-group-ring: #1e1f22;
   --ds-link-foreground-default: #b3d4ff;
   --ds-link-foreground-hover: #d4e6fe;
+  --ds-accordion-header-foreground-default: #f9fafb;
+  --ds-accordion-header-foreground-disabled: #62666c;
+  --ds-accordion-header-background-hover: #ffffff14;
+  --ds-accordion-chevron-foreground-default: #c9ccd1;
+  --ds-accordion-chevron-foreground-disabled: #62666c;
+  --ds-accordion-panel-foreground: #f0f2f3;
+  --ds-accordion-divider: #42454a;
+  --ds-accordion-contained-background: #2e3134;
+  --ds-accordion-contained-border: #42454a;
   color-scheme: dark;
 }
 
@@ -1368,6 +1386,15 @@
   --ds-avatar-group-ring: #f9fafb;
   --ds-link-foreground-default: #115aa9;
   --ds-link-foreground-hover: #0a4483;
+  --ds-accordion-header-foreground-default: #0e0f11;
+  --ds-accordion-header-foreground-disabled: #adb1b8;
+  --ds-accordion-header-background-hover: #0000000a;
+  --ds-accordion-chevron-foreground-default: #575b61;
+  --ds-accordion-chevron-foreground-disabled: #adb1b8;
+  --ds-accordion-panel-foreground: #2e3134;
+  --ds-accordion-divider: #e2e5e8;
+  --ds-accordion-contained-background: #f9fafb;
+  --ds-accordion-contained-border: #e2e5e8;
   color-scheme: light;
 }
 

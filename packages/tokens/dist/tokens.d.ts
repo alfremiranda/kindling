@@ -2239,6 +2239,58 @@ export declare const tokens: {
             };
         };
     };
+    readonly accordion: {
+        readonly header: {
+            readonly foreground: {
+                readonly default: {
+                    readonly css: "--ds-accordion-header-foreground-default";
+                    readonly value: "#0e0f11";
+                };
+                readonly disabled: {
+                    readonly css: "--ds-accordion-header-foreground-disabled";
+                    readonly value: "#adb1b8";
+                };
+            };
+            readonly background: {
+                readonly hover: {
+                    readonly css: "--ds-accordion-header-background-hover";
+                    readonly value: "#0000000a";
+                };
+            };
+        };
+        readonly chevron: {
+            readonly foreground: {
+                readonly default: {
+                    readonly css: "--ds-accordion-chevron-foreground-default";
+                    readonly value: "#575b61";
+                };
+                readonly disabled: {
+                    readonly css: "--ds-accordion-chevron-foreground-disabled";
+                    readonly value: "#adb1b8";
+                };
+            };
+        };
+        readonly panel: {
+            readonly foreground: {
+                readonly css: "--ds-accordion-panel-foreground";
+                readonly value: "#2e3134";
+            };
+        };
+        readonly divider: {
+            readonly css: "--ds-accordion-divider";
+            readonly value: "#e2e5e8";
+        };
+        readonly contained: {
+            readonly background: {
+                readonly css: "--ds-accordion-contained-background";
+                readonly value: "#f9fafb";
+            };
+            readonly border: {
+                readonly css: "--ds-accordion-contained-border";
+                readonly value: "#e2e5e8";
+            };
+        };
+    };
     readonly layout: {
         readonly gutter: {
             readonly css: "--ds-layout-gutter";

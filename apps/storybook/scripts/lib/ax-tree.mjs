@@ -43,6 +43,8 @@ export function repeatedByAncestor(tree) {
   for (const n of exposed(tree)) {
     for (let a = byId.get(n.parentId); a; a = byId.get(a.parentId)) {
       if (a.ignored || TEXT_ROLES.has(a.role)) continue;
+      // A heading that wraps a button is named from its content: the required Accordion (APG) structure, announced once as "heading level N, button".
+      if (a.role === 'heading' && n.role === 'button') continue;
       if (n.name && a.name === n.name) problems.push(`${a.role} "${a.name}" repeats the name of its descendant ${n.role}`);
       if (n.desc && a.desc === n.desc) problems.push(`${a.role} repeats the description "${n.desc}" of its descendant ${n.role}`);
     }
@@ -52,7 +54,7 @@ export function repeatedByAncestor(tree) {
 
 /**
  * Both rules at once. `expectedFocusable` is how many controls the page holds (selects, buttons, inputs), counted by the
- * caller from the DOM. Also fails any exposed node that is not focusable but is named like a control's own name, which is
+ * caller from the DOM. Also fails any exposed node (a heading or a region is exempt: the Accordion's heading wraps its button and its region is named by it, as the APG pattern requires) that is not focusable but is named like a control's own name, which is
  * the second named node a host makes.
  */
 export function singleAnnouncementProblems(tree, expectedFocusable) {
@@ -60,7 +62,7 @@ export function singleAnnouncementProblems(tree, expectedFocusable) {
   const focusable = focusableNamed(tree);
   if (focusable.length !== expectedFocusable) problems.push(`${focusable.length} focusable named nodes, expected ${expectedFocusable} (${focusable.map((n) => `${n.role}:${n.name}`).join(' | ')})`);
   const names = new Set(focusable.map((n) => n.name));
-  for (const n of named(tree)) if (!n.focusable && names.has(n.name) && !problems.some((p) => p.includes(n.name))) problems.push(`a non-focusable ${n.role} is also named "${n.name}", a second node for the same control`);
+  for (const n of named(tree)) if (!n.focusable && !['heading', 'region'].includes(n.role) && names.has(n.name) && !problems.some((p) => p.includes(n.name))) problems.push(`a non-focusable ${n.role} is also named "${n.name}", a second node for the same control`);
   return problems;
 }
 

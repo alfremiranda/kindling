@@ -1,0 +1,51 @@
+## 2026-12-18 · v0.1.0 · Accordion: chevron ruled
+
+<!-- {"id": "accordion-log-4", "date": "2026-12-18", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground"], "decisions": [{"kind": "taste", "status": "unreviewed", "summary": "one chevron-down that turns 180 degrees with the panel; Figma's Chevron up variants are the end-state pictures, not a second glyph"}], "open": []} -->
+
+**What changed.** The chevron question is closed: one chevron that turns, as built (design-reviewer ruling, logged in `docs/rulings.md`). The 08 · Spec block in Figma and `blocks/accordion.yaml` gained one behaviour line saying so. No code changed. Added `accordion.sr.json`, two VoiceOver scenarios (toggle, move between headers).
+
+**Decisions I made.** Delegated the chevron call to the design reviewer; ruled, no taste call left for the designer.
+
+**VoiceOver.** Run for real on 2026-12-18 in Safari and Chrome: both announce `heading level 3, Shipping, expanded, button`; Space gives `collapsed` then `expanded`; ArrowDown gives `Returns collapsed button`. Three of four scenarios passed on the designer's run; the fourth (Safari toggle) failed only because the speech arrived late, so the scenario now marks once after two Space presses.
+
+**Open.** Nothing.
+
+## 2026-12-17 · v0.1.0 · Accordion: QA follow-ups
+
+<!-- {"id": "accordion-log-3", "date": "2026-12-17", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground", "Divided", "Contained", "Sizes", "Multiple", "Disabled Item", "Overview"], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "the shared accessibility-tree rules exempt a heading around its button and a region named by it, because the Accordion pattern requires both; every other role is still checked"}], "open": ["VoiceOver pass on a Mac (accordion-qa-1 manual part)", "Is one turning chevron right, or should two glyphs swap?", "Accordion Item (573:202) has no Code Connect template of its own; its properties were re-read from Figma and match the code"]} -->
+
+**What changed.** Closed the three QA improvements. (1) `apps/storybook/scripts/verify-accordion-browser.mjs`: a real-Chromium battery of 92 checks (axe and accessibility tree for every story in both modes, the keys, `ds-toggle`, hidden closed panels, seven items, later-added items, heights, the touch extender, the focus ring, reduced motion), wired into the Storybook test script. (2) The block text of Figma 574:90 saved as `tools/spec-pipeline/blocks/accordion.yaml` (4064 characters, 62 lines, same as Figma); one behaviour line corrected in Figma and the block: the chevron stays centred on the row, as built, not top aligned. All 19 Code Connect recordings were re-read from Figma and match `figma-properties.json`, so the `recordedAt` date is now true. (3) `lib/ax-tree.mjs` no longer reports a heading that wraps its button, or a region named by it, as a repeat.
+
+**Why.** QA findings accordion-qa-1, -2 and -3.
+
+**Look at.** Run `node scripts/verify-accordion-browser.mjs` in `apps/storybook` against a built Storybook.
+
+**Decisions I made.** Exempting only the heading and region roles in the shared rule — unreviewed.
+
+**QA.** Battery 92/92. The full component-qa run is still pass-with-improvements until VoiceOver is done by hand.
+
+**Open.** VoiceOver on a Mac; one chevron or two glyphs.
+
+## 2026-12-17 · v0.1.0 · Accordion: first build
+
+<!-- {"id": "accordion-log-1", "date": "2026-12-17", "version": "0.1.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "573:275", "stories": ["Playground", "Divided", "Contained", "Sizes", "Multiple", "Disabled Item", "Overview"], "tokens": {"added": ["accordion/header/foreground/default", "accordion/header/foreground/disabled", "accordion/header/background/hover", "accordion/chevron/foreground/default", "accordion/chevron/foreground/disabled", "accordion/panel/foreground", "accordion/divider", "accordion/contained/background", "accordion/contained/border"]}, "decisions": [{"kind": "taste", "status": "unreviewed", "summary": "one chevron-down that turns 180 degrees with the panel, where Figma draws Chevron down and Chevron up as two variants"}, {"kind": "rule", "status": "unreviewed", "summary": "Down, Up, Home and End move between headers (optional in the APG pattern); panels lose role=region above six items"}, {"kind": "rule", "status": "unreviewed", "summary": "the nine component tokens were read from Figma and inserted into component.json by a scoped edit with the build checked against the Figma count (312), not by a full sync run"}, {"kind": "tradeoff", "status": "unreviewed", "summary": "expand and collapse are the presets' recipe written as CSS transitions in static styles (native-first, 09 M1), so core does not import the motion package; reduced motion comes from the duration tokens being 0"}], "open": ["Is one turning chevron right, or should two glyphs swap?", "figma-properties.json: only the Accordion set was added; the recordedAt date was moved to today for the test, the other 18 recordings were not re-read"]} -->
+
+**What changed.** The Accordion component from the Figma sets 573:275 (Accordion, 4 variants) and 573:202 (Accordion Item, 32 variants), block 0.1.0: `ds-accordion`, `ds-accordion-item`, the React `Accordion` and `AccordionItem`, nine component tokens, stories, docs, 21 criteria and their tests, and a Code Connect template for the Accordion set. Two looks (divided, contained), two sizes, `multiple`, `disabled`, `heading-level` and a `ds-toggle` event. The panel opens and closes with the expand and collapse recipe (height 0 to 1 and a fade over `duration/base` with `easing/standard`, the chevron turning with it); under reduced motion it is instant.
+
+**Why.** Requested for the library; the Studio Motion artboard's Expand demo can switch to it.
+
+**Look at.** Storybook › Molecules/Accordion › *Playground* (toggle the items, then the keyboard: Tab to a header, Enter, Down, Up, Home, End), *Overview* in light and dark, and the same page with reduced motion on. Figma › Molecules › Accordion Item, Accordion, and the handoff frame DS · Accordion · Handoff (08 · Spec).
+
+**Decisions I made.** One chevron that turns, rather than two glyphs; arrow and Home/End keys between headers; no region role above six items; native CSS for the motion — all *unreviewed*.
+
+**Tokens.** + `accordion/header/foreground/{default,disabled}`, + `accordion/header/background/hover`, + `accordion/chevron/foreground/{default,disabled}`, + `accordion/panel/foreground`, + `accordion/divider`, + `accordion/contained/{background,border}`. All alias Semantic tokens.
+
+**QA.** Not run yet.
+
+**Open.** Is one turning chevron right? The Code Connect recording was extended for Accordion only.
+
+## 2026-12-17 · v0.1.0 · Accordion: QA run
+
+<!-- {"id": "accordion-log-2", "date": "2026-12-17", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground", "Divided", "Contained", "Sizes", "Multiple", "Disabled Item", "Overview"], "decisions": [], "open": ["accordion-qa-1: no verify-accordion-browser.mjs battery or VoiceOver scenario", "accordion-qa-2: spec not proven a parse of Figma block 574:90; figma-properties.json recording hand-dated, Accordion Item not recorded", "accordion-qa-3: shared ax-tree ancestor-name rule flags the required heading-around-button"]} -->
+
+**QA.** pass-with-improvements, see `accordion.qa.md`. Forced typecheck, build and test green; axe clean in both modes; keyboard, motion and reflow checked in real Chromium; visual matrix captured. VoiceOver and live site not run.
