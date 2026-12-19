@@ -1,3 +1,13 @@
+## 2026-12-18 · v0.1.0 · Accordion: handoff sheet rebuilt like the others
+
+<!-- {"id": "accordion-log-5", "date": "2026-12-18", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground"], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Accordion Item and Accordion masters live inside 01 · Component in a Sets frame like every other sheet; Item variants repacked into two columns (collapsed | expanded) so the set fits the sheet"}], "open": []} -->
+
+**What changed.** Figma only, no code. (1) Both component sets moved into `01 · Component` inside a `Sets` frame, as in the other handoff sheets (rubric A10); the redundant instance demo was removed and the section description updated. (2) The Focus ring was cut off and overflowed its cell: the `focus-ring` rectangle now stretches horizontally with the item, and the States cells fill the row equally with no clipping. (3) Every swatch in `07 · Tokens` was bound to the same placeholder blue; each now binds its own `accordion/*` token with the Light and Dark Semantic mode set on the swatch. (4) The stale `master-location` flag is gone from the 08 · Spec text, `blocks/accordion.yaml` and `accordion.spec.json`.
+
+**Look at.** The Molecules page in Figma: `DS · Accordion · Handoff`, sections 01, 06 and 07.
+
+**Open.** Nothing.
+
 ## 2026-12-18 · v0.1.0 · Accordion: chevron ruled
 
 <!-- {"id": "accordion-log-4", "date": "2026-12-18", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground"], "decisions": [{"kind": "taste", "status": "unreviewed", "summary": "one chevron-down that turns 180 degrees with the panel; Figma's Chevron up variants are the end-state pictures, not a second glyph"}], "open": []} -->
