@@ -2,11 +2,11 @@
 {
   "component": "avatar",
   "specVersion": "0.2.0",
-  "run": "2026-12-11T15:22:00Z",
+  "run": "2026-12-19T17:50:00Z",
   "trigger": "change",
   "verdict": "pass-with-improvements",
   "automated": {
-    "tests": "29/29",
+    "tests": "1355/1355",
     "axe": 0,
     "contrast": "pass",
     "tokens": "pass",
@@ -240,7 +240,20 @@
     "packages/core/src/avatar/artifacts/qa-scripts/run5/q14-group-ax.mjs",
     "packages/core/src/avatar/artifacts/qa-scripts/run5/q4-stories.mjs",
     "packages/core/src/avatar/artifacts/qa-scripts/run5/validate.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run5"
+    "packages/core/src/avatar/artifacts/qa-scripts/run5",
+    "packages/core/src/avatar/artifacts/run6-probe-cached-initials.mjs",
+    "packages/core/src/avatar/artifacts/run6-probe-cached-initials.txt",
+    "packages/core/src/avatar/artifacts/run6-bun-test-loose-env.txt",
+    "packages/core/src/avatar/artifacts/visual-overview-light-desktop.png",
+    "packages/core/src/avatar/artifacts/visual-overview-light-tablet.png",
+    "packages/core/src/avatar/artifacts/visual-overview-light-mobile.png",
+    "packages/core/src/avatar/artifacts/visual-overview-dark-desktop.png",
+    "packages/core/src/avatar/artifacts/visual-overview-dark-tablet.png",
+    "packages/core/src/avatar/artifacts/visual-overview-dark-mobile.png",
+    "packages/core/src/avatar/artifacts/visual-playground-zoom200.png",
+    "packages/core/src/avatar/artifacts/visual-playground-320.png",
+    "packages/core/src/avatar/artifacts/visual-overview-reduced-motion.png",
+    "packages/core/src/avatar/artifacts/visual-summary.json"
   ],
   "findings": [
     {
@@ -724,12 +737,50 @@
       "observed": "There is no avatar.sr.json, so the real-VoiceOver layer can never run for Avatar and the failure of 2026-12-10 (\"empty group\", anonymous image avatar), which only a screen reader could hear, has no guard of its own: the new battery checks the Chromium tree, not what VoiceOver says. Alfredo's hand spot check is the only VoiceOver coverage Avatar has had in five QA runs.",
       "expected": "A scenario for Group (and Status) in the shape of Field's, so `verify-sr.mjs avatar` can run on the designer's Mac.",
       "fix": "Add avatar.sr.json: Group, steps to move onto the first, third and last item; `must` \"Marta Lima\" then \"image\" once each, `mustNot` \"empty group\" and \"group\"; the tile \"2 more\" once, `mustNot` \"empty group\"; Status \"Alfredo Miranda, online\" once. Validate with `verify-sr.mjs avatar --dry-run`."
+    },
+    {
+      "id": "avatar-qa-28",
+      "type": "improvement",
+      "category": "rule",
+      "source": "AGENTS.md R23; kickoff/schemas/mini-log.schema.json",
+      "where": {
+        "file": "packages/core/src/avatar/CHANGELOG.md:181"
+      },
+      "observed": "The builder's entry '2026-12-19 · v0.1.0 · Avatar: cached image, initials' has no mini-log JSON comment (no id, date, type, qa, decisions), sits at the bottom of the file after avatar-log-1 although the log is newest-first (the top entry is avatar-log-15, v0.1.7), and is headed v0.1.0 although the component is at 0.1.7.",
+      "expected": "R23: every change appends a mini-log entry valid against mini-log.schema.json, newest first, with the right version.",
+      "fix": "Move the entry to the top, add the <!-- {\"id\":\"avatar-log-16\", ...} --> comment (type fix, requestedBy qa, answers avatar-qa-10 and avatar-qa-11) and use the real version."
+    },
+    {
+      "id": "avatar-qa-29",
+      "type": "improvement",
+      "category": "ac",
+      "source": "judgement; avatar-qa-10 fix",
+      "where": {
+        "file": "packages/core/src/avatar/ds-avatar.ts:307-309, packages/core/src/avatar/avatar.test.ts:388-393"
+      },
+      "observed": "The cached-image check in updated() is not covered by any test: the new test covers only punctuation and the initials cap. I probed it in real Chromium (run6-probe-cached-initials.txt): with the image already cached, loaded is true after the first updateComplete, so it works. It sets a reactive property inside updated(), which makes Lit schedule a second update (and warn 'change-in-update' in a dev build).",
+      "expected": "Each fix has a test that fails without it (R-tests); no avoidable second render.",
+      "fix": "Add a browser-battery check (a pre-loaded image: loaded at first paint) and consider setting the state in willUpdate or from the img's ref after first render instead of updated()."
     }
   ]
 }
 ---
 
 # Avatar: QA report
+
+## Run 6 · 2026-12-19T17:50:00Z · trigger change (QA of the working tree on b742ea6 on claude/project-thread-vx6qjn: cached-image check in updated(), deriveInitials skips punctuation, explicit initials capped) · verdict pass-with-improvements
+
+**Run line.** Headless Chromium on Linux, Playwright. No VoiceOver was started. A fresh Storybook build of the tree was served locally.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. typecheck 15/15, build 8/8, core vitest 1355/1355 (avatar 30), figma 92/92 and Storybook 29 suites / 227 tests on a re-run. Spec validates against component-spec.schema.json; no Figma drift (spec readAt 2026-12-11 is older than the recording of 2026-12-17). Not validated: ACs, the previous qa.md and the mini-log comments against their schemas (tools/spec-pipeline/validate.mjs needs the missing `yaml` package); the new entry has no mini-log comment at all (avatar-qa-28). A plain forced `bun run test` fails in this sandbox for environment reasons only: turbo strips PLAYWRIGHT_BROWSERS_PATH (browsers not found), and a leftover server held port 6007. With `--env-mode=loose` all Storybook parts pass; the figma suite then timed out on two 5 s limits under CPU load and passes alone (92/92 in 171 s). |
+| 2 AX tree and behaviour | **pass**. verify-avatar-browser 42/42, verify-story-runtime 247 entries 0 failures, axe 0 on all 8 stories in light and dark, full-tree checks in the battery unchanged. Probe: a cached image is loaded at first update; initials of '(Acme) @team' are 'AT'; 'ABCDEFG' at xs shows 'A'; a name of only punctuation falls to the icon. |
+| 3 Visual, zoom, reflow | **pass**. verify-visual 9/9 clear. I looked at Overview light desktop: circle/square x image/initials/icon, four statuses, groups xs to lg, nothing clipped, no overlap, status dots visible. |
+| 4 Screen reader | **not run (VoiceOver and Guidepup are not available on this host)**. |
+| 5 Live site | **not run (no chrome tools in this run)**. |
+
+Findings: avatar-qa-28 (improvement, log hygiene), avatar-qa-29 (improvement). avatar-qa-10 and avatar-qa-11 behave as the builder says. avatar-qa-9 (status is colour only) is still open and needs the designer.
 
 ## Run 5 · 2026-12-11T15:22:00Z · trigger change (QA of avatar-log-12, the uncommitted working tree on top of 457a8df: inside a group the image carries the name; nothing pushed) · verdict pass-with-improvements
 

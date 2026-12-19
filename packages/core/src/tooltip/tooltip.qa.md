@@ -1,11 +1,11 @@
 ---
 component: tooltip
 specVersion: 0.3.0
-run: "2026-12-02T23:50:00Z"
+run: "2026-12-19T17:50:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1332/1332
+  tests: 1355/1355
   axe: 0
   contrast: pass
   tokens: pass
@@ -116,6 +116,14 @@ artifacts:
   - packages/core/src/tooltip/artifacts/run4/q1-visual.txt
   - packages/core/src/tooltip/artifacts/run4/q13-textzoom.txt
 findings:
+  - id: tooltip-qa-41
+    type: improvement
+    category: rule
+    source: "AGENTS.md R23; kickoff/schemas/mini-log.schema.json"
+    where: { file: packages/core/src/tooltip/CHANGELOG.md:109 }
+    observed: "The builder's entry '2026-12-19 - v0.1.0 - Tooltip: no hardcoded colour fallbacks' has no mini-log JSON comment, sits at the bottom of the file after tooltip-log-1 although the log is newest-first (top entry tooltip-log-9, v0.1.4), and is headed v0.1.0."
+    expected: "R23: a mini-log entry valid against mini-log.schema.json, newest first, right version."
+    fix: "Move it to the top, add the comment (id tooltip-log-10, type fix) and the real version."
   - id: tooltip-qa-14
     type: improvement
     category: visual

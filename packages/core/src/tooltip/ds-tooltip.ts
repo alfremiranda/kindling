@@ -126,7 +126,7 @@ export class DsTooltip extends LitElement {
       inline-size: max-content;
       /* the token is 240 px: in rem (15rem at 16 px) so the bubble grows with the text size */
       max-inline-size: min(calc(var(--ds-tooltip-max-width, 240) / 16 * 1rem), calc(100vw - 2 * ${MARGIN}px));
-      color: var(--ds-tooltip-foreground, #f9fafb);
+      color: var(--ds-tooltip-foreground);
     }
     :host([data-no-arrow]) {
       --_arrow-h: 0px;
@@ -214,7 +214,7 @@ export class DsTooltip extends LitElement {
       box-sizing: border-box;
       padding: var(--_pad-b) var(--_pad-i);
       border-radius: var(--_rad);
-      background: var(--ds-tooltip-background, #1e1f22);
+      background: var(--ds-tooltip-background);
       box-shadow: var(--ds-elevation-2);
       /* typography/body/sm — mirrors .ds-type-body-sm in typography.css */
       font-family: var(--ds-typography-family-sans), system-ui, sans-serif;
@@ -228,7 +228,7 @@ export class DsTooltip extends LitElement {
        trigger the bubble is on; --_ap is how far along the bubble's edge the arrow sits. */
     .arrow {
       position: absolute;
-      background: var(--ds-tooltip-background, #1e1f22);
+      background: var(--ds-tooltip-background);
       pointer-events: none;
     }
     .arrow:not([data-side]) {
