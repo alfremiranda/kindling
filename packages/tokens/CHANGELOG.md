@@ -1,5 +1,21 @@
 # @ds/tokens
 
+## 0.5.0
+
+### Minor Changes
+
+- 77b983b: Accordion: `ds-accordion` and `ds-accordion-item` and the React `Accordion` and `AccordionItem`. Two looks (divided, contained) in two sizes; the WAI-ARIA accordion pattern (a button in a heading, `aria-expanded`, a named region, Down, Up, Home and End between headers), `multiple`, `disabled`, `heading-level` and `ds-toggle`; the panel opens and closes with the expand and collapse recipe (height and fade over `duration/base`, a turning chevron) and is instant under reduced motion. Tokens: nine `accordion/*` component tokens.
+- 584de12: Lively has its own springs. `spring/gentle` bounces 0.4 (was 0.25) and `spring/snappy` bounces 0.6 (was 0.42) under the Lively motion mode, so springy animations visibly overshoot more than in Steady. Steady and Reduced are unchanged; reduced motion still resolves to an instant, bounce-free spring. The token sync now keeps the duration of a custom spring.
+- 429a5ff: Motion schemes. The Motion collection now has three modes: `steady` (renamed from `default`; the base, unchanged values), `reduced` and the new `lively` (longer durations, springy overshooting curves). `motion.css` and `tokens.css` add a `[data-motion-scheme="lively"]` block; reduced motion still zeroes every duration and flattens every curve, including inside a scheme element.
+- bce0195: `kindling.config.json` has a `scope` key: the npm scope the packages live under, which falls back to the prefix. `@kindling-ds/tokens` exports a generated `scope` constant next to `prefix`, and the generated file headers name `@<scope>/tokens`; `toCSS` takes an optional `scope` for the same header. Nothing changes today (the scope is still `ds`). `scripts/apply-scope.mjs` renames the packages when the organisation is confirmed.
+- 4ae3b86: Token re-sync from Figma. New: `spacing/stack/2xs` (2 px, all Layout modes), the primitive `size/360` and `toast/width`, and the nine primitive-justified Tooltip and Avatar tokens (`tooltip/max-width`, `avatar/status/size-*`, `avatar/group/overlap-*`). Changed: `switch/track/off-hover` now aliases `color/border/strong` (gray/700 light, gray/300 dark) instead of `color/foreground/strong`, so the hover track no longer turns black or white.
+- 6111b73: Token sync of 2026-11-10 (Cowork's Batch D rulings). `link/foreground/default` is now `color/action/primary/hover` and `link/foreground/hover` is `color/action/primary/active`, so link text reads at 5.45:1 or more on the page and on every raised, subtle, muted and status surface in light and dark (Primary Button untouched). New `card/border/hover` (`color/border/strong`) for the hover of a clickable Outlined card. The converter now turns a variable that is also the prefix of another (`card/border` and `card/border/hover`) into a hyphenated sibling (`card.border-hover`), which compiles to the same CSS name.
+- 4b8221e: Synced from Figma: 99 new component tokens for the components of the next batches (25 `badge/*`, 18 `alert/*`, 10 `toast/*`, 5 `card/*`, 10 `dialog/*`, 3 `tooltip/*` without `max-width`, 17 `tabs/*`, 9 `avatar/*` (the status and group sizes wait for their "primitive-justified" descriptions), 2 `link/*`), the semantic `color/background/raised` and the five `color/status/*/surface`, and the primitives `size/240`, `size/400`, `size/560` and `size/720`. Nothing existing changed.
+
+### Patch Changes
+
+- a481156: The device-cascade check now forbids a `max-width` media query, not the text `max-width`: a token may be named after a width cap (`tooltip/max-width`, which produces `--ds-tooltip-max-width`).
+
 ## 0.4.0
 
 ### Minor Changes

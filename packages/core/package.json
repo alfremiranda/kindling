@@ -1,6 +1,6 @@
 {
   "name": "@kindling-ds/core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Kindling Web Components (Lit). Built from Figma specs by build-figma-component; component runtime consumes @kindling-ds/tokens only, docs pages (<name>.mdx) consume @kindling-ds/docs-kit.",
   "license": "MIT",
   "type": "module",
