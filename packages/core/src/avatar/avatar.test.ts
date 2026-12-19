@@ -391,4 +391,18 @@ describe('avatar-qa fixes (run 1)', () => {
     const el = await mount({ initials: 'ABCDEFG' });
     expect(q(el, '.initials')!.textContent).toBe('AB');
   });
+  it('avatar-qa-10: an image already complete in the cache shows at once', async () => {
+    const complete = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete');
+    const width = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'naturalWidth');
+    Object.defineProperty(HTMLImageElement.prototype, 'complete', { configurable: true, get: () => true });
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', { configurable: true, get: () => 10 });
+    try {
+      const el = await mount({ name: 'Alfredo Miranda', src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' });
+      await el.updateComplete;
+      expect(el.type).toBe('image');
+    } finally {
+      if (complete) Object.defineProperty(HTMLImageElement.prototype, 'complete', complete); else delete (HTMLImageElement.prototype as unknown as Record<string, unknown>).complete;
+      if (width) Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', width); else delete (HTMLImageElement.prototype as unknown as Record<string, unknown>).naturalWidth;
+    }
+  });
 });

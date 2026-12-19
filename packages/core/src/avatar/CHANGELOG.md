@@ -1,3 +1,25 @@
+## 2026-12-19 · v0.1.7 · QA run 6 of Avatar (cached image, initials)
+
+<!-- {"id": "avatar-log-16", "date": "2026-12-19", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": ["avatar-qa-28 (mini-log entry malformed) and avatar-qa-29 (no test for the cached path) to fix; avatar-qa-9 needs the designer", "VoiceOver and the live site did not run"]} -->
+
+**What changed.** Nothing in the component: independent QA (trigger change, working tree on b742ea6). Verdict pass-with-improvements. Cached image, punctuation-skipping initials and the two-character cap behave as described (real Chromium probe). Battery 42/42, story runtime 247/0, axe 0, visual 9/9, core 1355/1355. 2 findings in `avatar.qa.md`: avatar-qa-28 and avatar-qa-29, both improvements improvement.
+
+**Why.** Independent QA of the builder's fix.
+
+**Look at.** `avatar.qa.md` run 6; `artifacts/visual-overview-*.png`.
+
+**QA.** pass-with-improvements. VoiceOver and the live site not run.
+
+## 2026-12-19 · v0.1.7 · Avatar: cached image, initials (avatar-qa-10, avatar-qa-11)
+
+<!-- {"id": "avatar-log-15", "date": "2026-12-19", "version": "0.1.7", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": ["avatar-qa-9 status dot is colour only (designer)"]} -->
+
+**What changed.** An image already complete in the cache shows at once (no frame of initials). Initials skip leading punctuation; an explicit `initials` is capped at two whole characters (one at xs).
+
+**Still open.** The status dot is colour-only (avatar-qa-9): needs a design decision from Alfredo.
+
+**QA.** Unit tests pass (core 1355/1355). Full component-qa: see the PR.
+
 ## 2026-12-11 · v0.1.7 · Avatar: spec re-read from Figma (block 0.3.0)
 
 <!-- {"id": "avatar-log-15", "date": "2026-12-11", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": []} -->
@@ -177,11 +199,3 @@
 **Look at.** The Overview, the Status story with a screen reader, and the Group in a right-to-left page.
 
 **QA.** Not run yet.
-
-## 2026-12-19 · v0.1.0 · Avatar: cached image, initials (avatar-qa-10, avatar-qa-11)
-
-**What changed.** An image already complete in the cache shows at once (no frame of initials). Initials skip leading punctuation; an explicit `initials` is capped at two whole characters (one at xs).
-
-**Still open.** The status dot is colour-only (avatar-qa-9): needs a design decision from Alfredo.
-
-**QA.** Unit tests pass (core 1355/1355). Full component-qa: see the PR.

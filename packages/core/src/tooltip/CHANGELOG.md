@@ -1,3 +1,23 @@
+## 2026-12-19 · v0.1.4 · QA run 5 of Tooltip (no colour fallbacks)
+
+<!-- {"id": "tooltip-log-10", "date": "2026-12-19", "version": "0.1.4", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "378:7284", "stories": [], "decisions": [], "open": ["tooltip-qa-41 (mini-log entry malformed) to fix", "VoiceOver and the live site did not run"]} -->
+
+**What changed.** Nothing in the component: independent QA (trigger change, working tree on b742ea6). Verdict pass-with-improvements. Fallbacks gone, tokens resolve, no visual change. Battery 75/75, story runtime 247/0, axe 0, visual 9/9. 1 finding: tooltip-qa-41 (improvement).
+
+**Why.** Independent QA of the builder's fix.
+
+**Look at.** `tooltip.qa.md` run 5; `artifacts/visual-overview-dark-desktop.png`.
+
+**QA.** pass-with-improvements. VoiceOver and the live site not run.
+
+## 2026-12-19 · v0.1.4 · Tooltip: no hardcoded colour fallbacks
+
+<!-- {"id": "tooltip-log-9", "date": "2026-12-19", "version": "0.1.4", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "378:7284", "stories": [], "decisions": [], "open": []} -->
+
+**What changed.** The `#f9fafb` and `#1e1f22` fallbacks inside `var(--ds-tooltip-foreground)` and `var(--ds-tooltip-background)` are removed (R2, R4 audit finding).
+
+**QA.** Unit tests pass (core 1355/1355). Full component-qa: see the PR.
+
 ## 2026-12-02 · v0.1.4 · Tooltip: the fixes of QA run 4
 
 <!-- {"id": "tooltip-log-9", "date": "2026-12-02", "version": "0.1.4", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "378:7284", "stories": ["Placement", "Near The Edge"], "answers": [{"entry": "tooltip-log-8", "answer": "Run 4 (pass-with-improvements): fixed both minor bugs. tooltip-qa-35: anchor positioning applies a jump in scroll a frame after the trigger's rect shows it, so the tooltip now places again for two more frames after the trigger moves (the arrow was drawn on the wrong edge after a sudden scroll of more than 14 px). tooltip-qa-36: a bubble that lies over its trigger is on no side (sideOf returned right), so a trigger as tall as the viewport now gets the chosen side forced and no arrow is drawn while it overlaps. 2 battery checks (3 jump sizes, tall trigger, both modes). Left: tooltip-qa-37 (a display: contents trigger has no box to point at), the observer cost note qa-38, and tooltip-qa-14, for the designer: in the Overview the bubble under a field's input lies on the field's helper text."}], "decisions": [], "open": ["designer: tooltip-qa-14 (a bubble over a field's helper text in the Overview)", "QA pending: none needed for these two (narrow, covered by the battery)"]} -->
@@ -105,9 +125,3 @@
 **Look at.** Placement, Near The Edge and Icon Button stories, then the Docs page for the three tiers.
 
 **QA.** Not run yet.
-
-## 2026-12-19 · v0.1.0 · Tooltip: no hardcoded colour fallbacks
-
-**What changed.** The `#f9fafb` and `#1e1f22` fallbacks inside `var(--ds-tooltip-foreground)` and `var(--ds-tooltip-background)` are removed (R2, R4 audit finding).
-
-**QA.** Unit tests pass (core 1355/1355). Full component-qa: see the PR.
