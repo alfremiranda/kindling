@@ -28,7 +28,7 @@ export function initMotionDemo(board: HTMLElement) {
   const T = (name: string) => getComputedStyle(mot).getPropertyValue(name).trim();
   const ms = (n: string) => parseFloat(T(`--ds-duration-${n}`)) || 0;
   const reducedNow = () => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /** Lively's own recipes (our design, not the shared presets): travel + a pop of scale, on the spring and overshoot curves. */
+  /** Lively's own recipes (our design, not the shared presets; timing and curves come from the Lively token mode): travel + a pop of scale, on the spring and overshoot curves. */
   const lively = (el: HTMLElement, kind: 'enter' | 'exit' | 'emphasis') => {
     if (reducedNow()) return el.animate([{ opacity: kind === 'exit' ? 1 : 0 }, { opacity: kind === 'exit' ? 0 : 1 }], { duration: 0 }).finished;
     const k = {
@@ -98,12 +98,11 @@ export function initMotionDemo(board: HTMLElement) {
 
   const setScheme = (n: Scheme) => {
     scheme = n;
-    mot.dataset.scheme = n;
+    mot.dataset.motionScheme = n; // scoped to the artboard; the values come from the real token modes
     q('#schemeNote').textContent = NOTES[n];
     q('#schemeBadge').textContent = n === 'steady' ? 'Steady' : 'Lively';
     for (const b of document.querySelectorAll<HTMLElement>('#motionScheme button')) b.setAttribute('aria-pressed', String(b.dataset.scheme === n));
     const pn = document.getElementById('motionNote'); if (pn) pn.textContent = NOTES[n];
-    document.documentElement.dataset.motionScheme = n;
     tokenRun();
     stagger();
   };

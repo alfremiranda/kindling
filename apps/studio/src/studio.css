@@ -227,13 +227,7 @@ button,input,textarea{font:inherit;color:inherit}
 .mfoot{display:flex;justify-content:flex-end}
 
 .mctl{margin-left:auto;display:flex;align-items:center;gap:16px}
-/* motion schemes: Steady is the shared token set; Lively overrides it for this artboard with longer, springier values */
-.mot[data-scheme="lively"]{
-  --ds-duration-fast:180ms;--ds-duration-base:300ms;--ds-duration-slow:460ms;--ds-duration-deliberate:700ms;--ds-duration-stagger:50ms;
-  --ds-easing-standard:cubic-bezier(.3,0,.1,1.15);--ds-easing-enter:cubic-bezier(.2,1.35,.4,1);--ds-easing-exit:cubic-bezier(.6,-.3,.9,.4);--ds-easing-emphasis:cubic-bezier(.34,1.8,.64,1)}
-[data-motion="reduced"] .mot[data-scheme]{
-  --ds-duration-fast:0ms;--ds-duration-base:0ms;--ds-duration-slow:0ms;--ds-duration-deliberate:0ms;--ds-duration-stagger:0ms;
-  --ds-easing-standard:linear;--ds-easing-enter:linear;--ds-easing-exit:linear;--ds-easing-emphasis:linear}
+/* motion schemes: the real tokens do this. [data-motion-scheme] (Steady is the default, Lively overrides) and the reduced-motion rules come from @kindling-ds/tokens/motion.css. */
 
 .mseg{display:inline-flex;gap:2px;padding:2px;border-radius:calc(var(--ds-radius-control)*1px);background:var(--ds-color-background-muted)}
 .mseg button{border:0;background:transparent;border-radius:calc(var(--ds-radius-control)*1px - 2px);padding:4px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--ds-color-foreground-default)}
