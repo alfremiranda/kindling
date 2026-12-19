@@ -301,7 +301,7 @@
               "duration": "{duration.instant}"
             },
             "lively": {
-              "bounce": 0.25,
+              "bounce": 0.4,
               "duration": "{duration.slow}"
             }
           }
@@ -330,7 +330,7 @@
               "duration": "{duration.instant}"
             },
             "lively": {
-              "bounce": 0.423,
+              "bounce": 0.6,
               "duration": "{duration.base}"
             }
           }
