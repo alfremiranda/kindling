@@ -1,0 +1,44 @@
+{
+  "component": "toast",
+  "browsers": [
+    "Safari",
+    "Google Chrome"
+  ],
+  "note": "Written without a VoiceOver run (cloud audit, 2026-12-19): the phrases come from the roles and names the component exposes, not from a real caption. The first real run calibrates them and the step counts. Phrases are matched as whole comma-separated parts, ignoring case.",
+  "scenarios": [
+    {
+      "id": "first-pass",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "next": true
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "mark": "read"
+        }
+      ],
+      "checks": {
+        "read": {
+          "must": [
+            "Message sent"
+          ],
+          "mustNot": [
+            "empty group"
+          ]
+        }
+      }
+    }
+  ]
+}
