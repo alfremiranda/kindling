@@ -385,4 +385,10 @@ describe('avatar-qa fixes (run 1)', () => {
     expect(deriveInitials('👨‍👩‍👧 Smith')).toBe('👨‍👩‍👧S');
     expect(deriveInitials('🇵🇹 Equipa')).toBe('🇵🇹E');
   });
+  it('avatar-qa-11: punctuation is skipped, and an explicit initials string is capped', async () => {
+    expect(deriveInitials('(Acme) Team')).toBe('AT');
+    expect(deriveInitials('@alfredo')).toBe('A');
+    const el = await mount({ initials: 'ABCDEFG' });
+    expect(q(el, '.initials')!.textContent).toBe('AB');
+  });
 });

@@ -14,20 +14,32 @@ const ICON_SIZE: Record<DsAvatarSize, 'sm' | 'md' | 'lg'> = { xs: 'sm', sm: 'sm'
  * at `xs`, which has room for one.
  */
 export function deriveInitials(name: string | null | undefined, size: DsAvatarSize = 'md'): string {
-  const words = String(name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '';
-  const first = firstGrapheme(words[0]!);
-  const last = words.length > 1 ? firstGrapheme(words[words.length - 1]!) : '';
+  // Words that start with punctuation ("(Acme)", "@alfredo") count from their first letter, number or emoji; words with none are skipped.
+  const marks = String(name ?? '').trim().split(/\s+/).map(firstMark).filter(Boolean);
+  if (marks.length === 0) return '';
+  const first = marks[0]!;
+  const last = marks.length > 1 ? marks[marks.length - 1]! : '';
   return (size === 'xs' ? first : first + last).toLocaleUpperCase();
 }
 
-/** The first user-perceived character: a letter with its accent, an emoji with its modifiers, not half of either (avatar-qa-11). */
-function firstGrapheme(word: string): string {
+/** The first user-perceived letter, number or emoji of a word, skipping leading punctuation: a letter with its accent, an emoji with its modifiers, not half of either (avatar-qa-11). */
+function firstMark(word: string): string {
+  const wanted = /[\p{L}\p{N}\p{Extended_Pictographic}\p{Regional_Indicator}]/u;
   if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
     const segmenter = new (Intl as unknown as { Segmenter: new (l?: string, o?: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter(undefined, { granularity: 'grapheme' });
-    for (const part of segmenter.segment(word)) return part.segment;
+    for (const part of segmenter.segment(word)) if (wanted.test(part.segment)) return part.segment;
+    return '';
   }
-  return Array.from(word)[0] ?? '';
+  return Array.from(word).find((c) => wanted.test(c)) ?? '';
+}
+
+/** An explicit `initials` shows at most two whole characters (one at xs), never a clipped string (avatar-qa-11). */
+function capMarks(text: string, max: number): string {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const segmenter = new (Intl as unknown as { Segmenter: new (l?: string, o?: object) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter(undefined, { granularity: 'grapheme' });
+    return Array.from(segmenter.segment(text), (p) => p.segment).slice(0, max).join('');
+  }
+  return Array.from(text).slice(0, max).join('');
 }
 
 const STATUSES: readonly DsAvatarStatus[] = ['none', 'online', 'away', 'busy', 'offline'];
@@ -274,7 +286,7 @@ export class DsAvatar extends LitElement {
 
   private get shownInitials(): string {
     const own = String(this.initials ?? '').trim();
-    return own !== '' ? own : deriveInitials(this.name, this.size);
+    return own !== '' ? capMarks(own, this.size === 'xs' ? 1 : 2) : deriveInitials(this.name, this.size);
   }
 
   /** The status the avatar shows: one of the four, or none. A missing or unknown value (React `status={undefined}`) is none, never a green dot (avatar-qa-2). */
@@ -293,6 +305,9 @@ export class DsAvatar extends LitElement {
   }
 
   protected override updated(): void {
+    // An image already in the cache is complete before its load event: show it at once instead of one frame of initials (avatar-qa-10).
+    const img = this.renderRoot.querySelector<HTMLImageElement>('img.image');
+    if (img && !this.loaded && img.complete && img.naturalWidth > 0) this.loaded = true;
     const i = this.internals;
     if (!i) return;
     const inGroup = this.grouped;

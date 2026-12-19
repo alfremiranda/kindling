@@ -1,0 +1,16 @@
+{
+  "component": "switch",
+  "browsers": ["Safari", "Google Chrome"],
+  "note": "Written without a VoiceOver run (cloud audit, 2026-12-19): the phrases come from the roles and names the component exposes, not from a real caption. The first real run calibrates them; the mustNot entries are the part that must not change. Phrases are matched as whole comma-separated parts, ignoring case.",
+  "scenarios": [
+    {
+      "id": "off-then-on",
+      "story": "playground",
+      "steps": [{ "wait": 1500 }, { "press": "Tab" }, { "wait": 1000 }, { "mark": "tab-in" }, { "press": "Space" }, { "wait": 800 }, { "mark": "toggled" }],
+      "checks": {
+        "tab-in": { "must": ["Dark mode", "switch"], "mustNot": ["dimmed", "group"] },
+        "toggled": { "must": ["on"], "mustNot": ["dimmed"] }
+      }
+    }
+  ]
+}

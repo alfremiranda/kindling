@@ -177,3 +177,11 @@
 **Look at.** The Overview, the Status story with a screen reader, and the Group in a right-to-left page.
 
 **QA.** Not run yet.
+
+## 2026-12-19 · v0.1.0 · Avatar: cached image, initials (avatar-qa-10, avatar-qa-11)
+
+**What changed.** An image already complete in the cache shows at once (no frame of initials). Initials skip leading punctuation; an explicit `initials` is capped at two whole characters (one at xs).
+
+**Still open.** The status dot is colour-only (avatar-qa-9): needs a design decision from Alfredo.
+
+**QA.** Unit tests pass (core 1355/1355). Full component-qa: see the PR.

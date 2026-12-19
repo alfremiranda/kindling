@@ -105,3 +105,9 @@
 **Look at.** Placement, Near The Edge and Icon Button stories, then the Docs page for the three tiers.
 
 **QA.** Not run yet.
+
+## 2026-12-19 · v0.1.0 · Tooltip: no hardcoded colour fallbacks
+
+**What changed.** The `#f9fafb` and `#1e1f22` fallbacks inside `var(--ds-tooltip-foreground)` and `var(--ds-tooltip-background)` are removed (R2, R4 audit finding).
+
+**QA.** Unit tests pass (core 1355/1355). Full component-qa: see the PR.
