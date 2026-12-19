@@ -2,7 +2,7 @@
   "name": "@kindling-ds/studio",
   "private": true,
   "version": "0.0.0",
-  "description": "Kindling Studio \u2014 pick an accent, neutral, shape and fonts, check the contrast, export the theme. Desktop web app (1024 px and wider). Never published; deployed to GitHub Pages.",
+  "description": "Kindling Studio — pick an accent, neutral, shape and fonts, check the contrast, export the theme. Desktop web app (1024 px and wider). Never published; deployed to GitHub Pages.",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5174",
