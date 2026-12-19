@@ -13,11 +13,11 @@ From today Claude Code runs Kindling end to end: design in Figma, build, QA, and
 
 **Question budget:** the single source is `AGENTS.md` §9 and §10 (who decides what, and when to ask Alfredo). In short: Alfredo for direction/taste, launch, breaking changes, deletions, merges, account switches and publishing; design-reviewer for everything else, logged in `docs/rulings.md`.
 
-**Pushing:** Claude Code commits and pushes to `main` after a component-qa pass (as for all 18 components). Merging any PR (including the Changesets "Version Packages" PR) is Alfredo's.
+**Pushing:** Claude Code commits and pushes to `main` after a component-qa pass (as for all 19 components). Merging: Alfredo's standing rule (2026-12-19) is that Claude merges a PR once every check passes and there are no conflicts; the Changesets "Version Packages" PR and anything that publishes to npm stay his.
 
 ## 2. Where things stand
 
-- **Components:** all 18 built, QA'd, pushed (head `f08536c`, 2026-12-11): Icon, Button, Select, Field, Input, Textarea, Checkbox, Radio, Switch, Badge, Alert, Toast, Card, Dialog, Tooltip, Tabs, Avatar, Link. npm scope `@kindling-ds` applied (element prefix stays `ds-`). Nothing published.
+- **Components:** all 19 built (the 18 below plus Accordion, 2026-12-17), QA'd, pushed (head `f08536c`, 2026-12-11): Icon, Button, Select, Field, Input, Textarea, Checkbox, Radio, Switch, Badge, Alert, Toast, Card, Dialog, Tooltip, Tabs, Avatar, Link. npm scope `@kindling-ds` applied (element prefix stays `ds-`). Nothing published.
 - **Open on components:**
   - storybook-deploy red on `f08536c` (GitHub "No artifacts named github-pages"; three attempts). The previous red, on 2026-11-27, cleared on the next push.
   - After the deploy is green: Alfredo re-listens to **Avatar · Group** with VoiceOver (expect "Marta Lima, image, 3 of 5", "2 more, image"). All other screen-reader checks for this release passed on 2026-12-10.
@@ -49,6 +49,7 @@ Pages: Atoms `5:3` (all components + handoff sheets), `_docs-kit` `87:5`, **Stud
 | Tab / Tabs | 387:7526 / 387:7586 | 391:7727 |
 | Avatar / Status / Group | 396:8344 / 396:8223 / 399:8376 | 400:8365 |
 | Link | 403:8598 | 406:8571 |
+| Accordion / Accordion Item | 573:275 / 573:202 | 574:90 |
 
 The table lists the handoff **sheets** (outer frames). In `packages/core/src/<name>/<name>.spec.json`, `figma.frame` is the sheet for 13 components and the 08 · Spec text node for five: Card 368:6369, Dialog 373:6712, Tabs 391:7848, Avatar 400:8732, Link 406:8830 (checked 2026-12-11). Both are correct; do not "fix" one into the other without changing the Read step.
 
