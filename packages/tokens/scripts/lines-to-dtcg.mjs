@@ -103,6 +103,8 @@ for (const file of inputs) {
     const segs = (col === 'Primitives' ? 'primitive/' + path : path).split('/'); let node = root; for (const s of segs.slice(0, -1)) { node[s] = node[s] || {}; node = node[s]; }
     const ext = {}; const perMode = {}; for (let i = 0; i < modes.length; i++) perMode[modes[i]] = value(kind, path, vals[i], ext);
     if (ext.isSpring) { delete ext.isSpring; for (const m of modes) if (Array.isArray(perMode[m])) perMode[m] = { ...SPRING_REDUCED }; }
+    // A CUSTOM_SPRING mode (Lively's own bounce) has no preset to look a duration up by: it keeps the first mode's duration.
+    if (kind === 'e') for (const m of modes) if (perMode[m] && typeof perMode[m] === 'object' && 'bounce' in perMode[m] && perMode[m].duration === SPRING_DURATION.GENTLE && perMode[modes[0]]?.duration) { const raw = JSON.parse(vals[modes.indexOf(m)]); if (raw.type === 'CUSTOM_SPRING') perMode[m].duration = perMode[modes[0]].duration; }
     const token = { $type: typeof perMode[modes[0]] === 'object' && 'bounce' in perMode[modes[0]] ? 'spring' : typeFor(path, kind), $value: perMode[modes[0]] };
     if (desc) token.$description = desc;
     if (modes.length > 1) ext.modes = perMode;
