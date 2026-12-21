@@ -1,0 +1,30 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as MenuStories from './menu.stories';
+import '@kindling-ds/docs-kit';
+
+<Meta of={MenuStories} />
+
+<ds-doc-hero eyebrow="Molecules" heading="Menu">
+  <p>A popover list of actions opened from a trigger button. Arrow keys move, typeahead jumps, Escape closes and returns focus to the trigger. Checkbox and radio rows keep it open; action rows close it.</p>
+  <span slot="meta">Spec 0.1.0</span>
+  <span slot="meta">Figma 597:11980</span>
+</ds-doc-hero>
+
+<Canvas of={MenuStories.Playground} />
+<Controls of={MenuStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-menu>
+  <button slot="trigger">Actions</button>
+  <ds-menu-item>Edit</ds-menu-item>
+  <ds-menu-item show-shortcut shortcut="⌘D">Duplicate</ds-menu-item>
+  <ds-divider></ds-divider>
+  <ds-menu-item type="danger">Delete</ds-menu-item>
+</ds-menu>
+```
+
+  </ds-doc-code>
+</ds-doc-section>
