@@ -402,3 +402,8 @@ Newest first, appended, never rewritten. One row per change, with the reason:
 
 The reason is the point. A changelog of *what* without *why* is a diff, and Figma already
 has one.
+
+
+## Kindling layout standard (2026-12-21, see docs/rulings.md)
+
+Root 1280 (radius 28, clip on), content 1152. Five `group · X` chapters (Overview, Structure, Contract, Usage, History), each starting with a `_docs/Group Header`. 00 Header: large component name, tag line, Status Badge, description, 9 `_docs/Meta Row`s (320 wide, height hugs). Sets sit directly under 01 (clip off, 24px or more free around rings and shadows); 06 is clip off. Every kit instance is named `_docs/<Name>`.
