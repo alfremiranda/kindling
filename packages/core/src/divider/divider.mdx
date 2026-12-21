@@ -1,0 +1,86 @@
+import { Meta, Canvas, Controls, Story } from '@storybook/addon-docs/blocks';
+import * as DividerStories from './divider.stories';
+import '@kindling-ds/docs-kit';
+
+<Meta of={DividerStories} />
+
+<ds-doc-hero eyebrow="Atoms" heading="Divider">
+  <p>
+    A thin rule that separates groups of content or controls, horizontal or vertical. It is a native <code>hr</code>: decorative,
+    never focusable, with no name and no events.
+  </p>
+  <span slot="meta">Spec 0.1.0</span>
+  <span slot="meta">Figma 600:11133</span>
+  <span slot="meta">2 orientations</span>
+</ds-doc-hero>
+
+<Canvas of={DividerStories.Playground} />
+<Controls of={DividerStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-divider></ds-divider>
+<ds-divider orientation="vertical"></ds-divider>
+```
+
+  </ds-doc-code>
+  <ds-doc-code label="React">
+
+```tsx
+import { Divider } from '@kindling-ds/react';
+
+<Divider />;
+<Divider orientation="vertical" />;
+```
+
+  </ds-doc-code>
+  The length always comes from the container: a horizontal divider fills the width, and a vertical one fills the height of its row
+  (a flex or grid row stretches it; in any other container give the container a height). The thickness is one token,
+  <code>divider/thickness</code>, and the colour is <code>divider/color</code>.
+</ds-doc-section>
+
+<Story of={DividerStories.Horizontal} />
+<Story of={DividerStories.Vertical} />
+
+<ds-doc-section id="in-context" heading="In context">
+  Use it between groups of related items, such as the sections of a menu, or between the buttons of a toolbar. The heading or label
+  names each group; the line only marks where one ends.
+</ds-doc-section>
+
+<Story of={DividerStories.InContext} />
+
+<ds-doc-section id="accessibility" heading="Accessibility">
+  The divider is a native <code>hr</code>, which browsers and screen readers expose as a <code>separator</code>; a vertical divider
+  sets <code>aria-orientation="vertical"</code>, because horizontal is the default of a separator. It takes no focus and has no name.
+  At about 1.3:1 (light) and 1.7:1 (dark) it is decorative and exempt from SC 1.4.11, <strong>only while it is never the only cue for
+  a group</strong>. A divider that bounds an interactive region needs a border colour of at least 3:1 (<code>color/border/default</code>)
+  instead. In forced colours the rule is drawn in a system colour. There is no motion.
+</ds-doc-section>
+
+<ds-doc-section id="content" heading="Content">
+  No text and no slot. If a group needs a name, put a heading or a label next to the divider. There is no mirroring in right-to-left
+  layouts.
+</ds-doc-section>
+
+<ds-doc-section id="do-dont" heading="Do / Don't">
+  <ds-doc-dos-donts>
+    <ul slot="do">
+      <li>use it between groups of related items, such as menu sections</li>
+      <li>give each group a heading or a label as well</li>
+      <li>let the container decide the length</li>
+    </ul>
+    <ul slot="dont">
+      <li>make it the only cue for a group</li>
+      <li>draw a 1 px rectangle by hand: use the divider, so the token stays bound</li>
+      <li>use it to outline an interactive region: that needs a border at 3:1 or more</li>
+    </ul>
+  </ds-doc-dos-donts>
+</ds-doc-section>
+
+<Story of={DividerStories.Overview} />
+
+## Changelog
+
+Full history in `CHANGELOG.md` next to this file (L1–L8, `kickoff/11-mini-log-template.md`).

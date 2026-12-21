@@ -1,0 +1,49 @@
+component: ds-divider
+figmaNode: "600:11133"
+version: 0.1.0
+status: in-review
+owner: Alfredo Miranda
+
+props:
+  - name: orientation
+    type: string
+    values: [horizontal, vertical]
+    default: horizontal
+    note: Figma property "Orientation" (Horizontal | Vertical) is a structural axis; code values are lowercase.
+
+parts: []
+
+stateModel:
+  variant: { name: orientation, values: [horizontal, vertical], note: Structural axis, not a state. }
+  booleans: []
+  precedence: []
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/separator/
+  role: separator
+  accessibleName: none. Decorative; a group that needs a name gets a heading or label.
+  note: Native <hr> exposes role=separator. A standalone divider with no semantic need may use role=presentation; a divider inside a menu stays role=separator.
+  requiredAttrs:
+    - aria-orientation="vertical" when vertical (horizontal is the implicit default)
+  keyboard: []
+  focus: { model: none, note: Not focusable. }
+  reducedMotion: No motion.
+
+events: []
+
+behavior:
+  - Renders a native <hr>.
+  - Fills the cross axis of its container; length comes from layout.
+  - Decorative and exempt from 1.4.11 at about 1.3:1 light and 1.7:1 dark, only while it is never the only cue for a group.
+
+content:
+  note: No text.
+  rtl: No mirroring needed.
+
+links:
+  storybook: pending
+  source: packages/core/src/divider/ds-divider.ts
+  codeConnect: not mapped
+
+flags:
+  - { severity: info, code: decision, detail: "dialog/divider stays on color/border/subtle (region edge, not a separator)." }

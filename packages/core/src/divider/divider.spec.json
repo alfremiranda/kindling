@@ -1,0 +1,266 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Divider",
+  "tag": "ds-divider",
+  "className": "DsDivider",
+  "folder": "divider",
+  "layer": "atom",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "node": "600:11133",
+    "frame": "602:11129",
+    "version": "0.1.0",
+    "readAt": "2026-12-21T23:30:00Z"
+  },
+  "specVersion": "0.1.0",
+  "status": "in-review",
+  "description": "Divider: a thin rule that separates groups of content or controls, horizontal or vertical. A native <hr>: decorative, no name, not focusable, no events. Thickness is one token (divider/thickness); length comes from layout.",
+  "props": [
+    {
+      "name": "orientation",
+      "figmaProperty": "Orientation",
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "note": "structural axis, not a state; vertical sets aria-orientation=\"vertical\" on the rule"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the native <hr>"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "horizontal",
+      "state": "default",
+      "figmaNode": "600:11131"
+    },
+    {
+      "variant": "vertical",
+      "state": "default",
+      "figmaNode": "600:11132"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "horizontal",
+      "path": "divider/color",
+      "tier": "component",
+      "aliasOf": "color/overlay/divider",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "horizontal",
+      "path": "divider/thickness",
+      "tier": "component",
+      "aliasOf": "size/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "variant": "vertical",
+      "path": "divider/thickness",
+      "tier": "component",
+      "aliasOf": "size/border/default",
+      "modeInvariant": false
+    }
+  ],
+  "a11y": {
+    "pattern": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/hr",
+    "role": "separator (the native <hr>'s implicit role)",
+    "accessibleName": "none; decorative. A group that needs a name gets a heading or a label",
+    "requiredAttrs": [
+      "aria-orientation=\"vertical\" when vertical (horizontal is the implicit default)"
+    ],
+    "keyboard": [],
+    "focus": {
+      "model": "none",
+      "initial": "n/a",
+      "ring": "none: not focusable"
+    },
+    "states": "none",
+    "reducedMotion": "no motion"
+  },
+  "events": [],
+  "behavior": [
+    "renders a native <hr part=root>; never focusable, never clickable",
+    "fills the cross axis of its container; length comes from layout",
+    "decorative and exempt from SC 1.4.11 at about 1.3:1 light and 1.7:1 dark, only while it is never the only cue for a group; a divider that bounds an interactive region uses color/border/default instead"
+  ],
+  "content": {
+    "note": "No text. Never carries a label; if a group needs a name, use a heading or a label next to it. No mirroring in RTL."
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "orientation-axis",
+      "severity": "info",
+      "detail": "Orientation (Horizontal, Vertical) is a structural axis, not a state; the schema's stateModel.variant is for states, so the spec has only the default state and the two orientations are the matrix"
+    },
+    {
+      "code": "apg-pattern",
+      "severity": "info",
+      "detail": "the sheet's a11y.pattern points at an APG 'separator' pattern URL; APG has no such pattern (it has Window Splitter for the focusable kind), so the spec points at MDN's hr element, as the schema allows for native elements"
+    },
+    {
+      "code": "presentation-role",
+      "severity": "info",
+      "detail": "the sheet says a standalone divider with no semantic need may use role=presentation, but lists no prop for it; not built, so every divider is role=separator"
+    },
+    {
+      "code": "not-interactive",
+      "severity": "info",
+      "detail": "a divider is never focusable or clickable, so it has no target size"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [
+    {
+      "code": "a11y-pattern-unclear",
+      "where": "a11y.note",
+      "question": "The sheet allows role=presentation for a standalone divider but gives no prop. Built: always role=separator (the native hr). Add a decorative prop?",
+      "options": [
+        "as built",
+        "add a `decorative` boolean that renders role=presentation"
+      ]
+    }
+  ],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Horizontal",
+      "kind": "variant",
+      "args": {
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "name": "Vertical",
+      "kind": "variant",
+      "args": {
+        "orientation": "vertical"
+      }
+    },
+    {
+      "name": "In Context",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "divider-bld-1",
+      "source": "matrix · tokens",
+      "hint": "the rule's background equals `divider/color` (an alias of `color/overlay/divider`) in both modes"
+    },
+    {
+      "section": "building",
+      "id": "divider-bld-2",
+      "source": "tokens",
+      "hint": "the horizontal rule is `divider/thickness` (`size/border/default`, 1) tall and the vertical rule is that wide, and nothing else about its size is fixed"
+    },
+    {
+      "section": "building",
+      "id": "divider-bld-3",
+      "source": "props · a11y",
+      "hint": "`orientation` is `horizontal`, the shadow root holds one native `<hr part=\"root\">` with no `aria-orientation`, no `tabindex` and no name, and any other `orientation` value draws as horizontal"
+    },
+    {
+      "section": "building",
+      "id": "divider-bld-4",
+      "source": "props · a11y.requiredAttrs",
+      "hint": "the rule is `divider/thickness` wide, stretches the full height of the row, and the `<hr>` carries `aria-orientation=\"vertical\"`"
+    },
+    {
+      "section": "interaction",
+      "id": "divider-int-1",
+      "source": "a11y.keyboard · events",
+      "hint": "it is never a tab stop, never takes focus, never handles a click or a key, and fires no event"
+    },
+    {
+      "section": "transition",
+      "id": "divider-trn-1",
+      "source": "a11y.reducedMotion",
+      "hint": "nothing is animated or transitioned, with or without reduced motion"
+    },
+    {
+      "section": "responsive",
+      "id": "divider-rsp-1",
+      "source": "behavior[1]",
+      "hint": "the horizontal rule fills the container width and never overflows it, and the vertical rule matches each row's height"
+    },
+    {
+      "section": "accessibility",
+      "id": "divider-a11y-1",
+      "source": "a11y.role",
+      "hint": "it is exposed as one `separator` with no name and no children, and a vertical one is exposed with orientation vertical"
+    },
+    {
+      "section": "accessibility",
+      "id": "divider-a11y-2",
+      "source": "behavior[2] · SC 1.4.11",
+      "hint": "each group still has a heading or a label of its own, so the divider is decoration only; a divider that bounds an interactive region uses `color/border/default` instead"
+    },
+    {
+      "section": "accessibility",
+      "id": "divider-a11y-3",
+      "source": "a11y",
+      "hint": "the rule is drawn in a system colour and stays visible"
+    },
+    {
+      "section": "accessibility",
+      "id": "divider-a11y-4",
+      "source": "a11y",
+      "hint": "there are no violations"
+    },
+    {
+      "section": "content",
+      "id": "divider-cnt-1",
+      "source": "content.note",
+      "hint": "it has no text and no slot, and never carries a label"
+    },
+    {
+      "section": "composition",
+      "id": "divider-cmp-1",
+      "source": "behavior · composition",
+      "hint": "the horizontal rule separates the groups across the full width and the vertical rule separates the buttons at the full height of the toolbar, with the same colour and thickness"
+    }
+  ]
+}
