@@ -11,3 +11,17 @@
 **QA.** Not run yet for this build. Unit tests, typecheck and the figma suite pass.
 
 **Open.** Whether a standalone divider needs a `decorative` prop that renders `role="presentation"`; see the decisions.
+
+## 2026-12-21 · v0.1.0 · QA run for Divider
+
+<!-- {"id": "divider-log-2", "date": "2026-12-21", "version": "0.1.0", "type": "a11y", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "stories": ["Playground", "Horizontal", "Vertical", "In Context", "Overview"], "decisions": [], "open": ["divider-qa-1: add verify-divider-browser.mjs and wire it into the storybook test script", "divider-qa-2: figma-properties.json recordedAt is date-only, so readAt drift cannot be compared", "VoiceOver (Guidepup) and the deployed-site smoke check not run"]} -->
+
+**What changed.** Nothing in the component: QA run (component-qa, trigger build). Verdict pass-with-improvements: tests 1373/1373, axe 0 on 5 stories in both modes, one unnamed separator per divider in the full tree, never focusable, visual matrix, 200% zoom, 320 px, forced colours and reduced motion clear.
+
+**Why.** The first build had `qa: not-run`.
+
+**Look at.** `artifacts/` and `divider.qa.md`.
+
+**QA.** pass-with-improvements; two improvements (no browser battery in the repo; Figma recording timestamp precision). VoiceOver and live-site smoke: not run.
+
+**Open.** See the entry's open list.
