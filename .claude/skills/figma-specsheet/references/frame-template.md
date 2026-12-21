@@ -29,7 +29,7 @@ parent. Either hold `content` fixed and grow the sheet, or build tables that FIL
 than clipping or scaling it:
 
 ```
-width = max(1280, subject + rootPad × 2 + heroPad × 2)
+width = max(1280, subject + rootPad × 2)   (no hero panel in Kindling sheets)
 ```
 
 Both paddings count. Sizing for the subject plus root padding alone silently clips it by the
@@ -134,13 +134,13 @@ blockers.
 the component's home: one place to find the thing and its documentation, and no way for
 the two to drift apart or for someone to edit a master they can't see the spec for.
 
-Move it in with `hero.appendChild(component)`. Instances elsewhere in the file are
+Move it in with `sets.appendChild(component)` (a plain `Sets` frame: no fill, no padding, no panel — match the Accordion sheet). Instances elsewhere in the file are
 unaffected — they reference by ID, not by location. Any superseded standalone doc frame
 is renamed with the `⚠️ deprecated · ` prefix, never deleted.
 
-Sit it on a neutral surface at 1×, with no annotations.
+Show it on the plain page background at 1×, with no annotations and no gray hero panel (Kindling ruling 2026-12-21).
 
-Below it, a **property table** — `_docs/Property Row`, one `kind=header` plus one
+The **property table** goes in `04 · Variants` in Kindling sheets (Accordion layout), not here. It is a table: — `_docs/Property Row`, one `kind=header` plus one
 `kind=body` per property. Never a prose list or a formatted text blob: a table has
 columns that stay aligned, cells that can be read individually, and a shape that maps
 directly onto the props table in the generated docs page.
@@ -177,7 +177,9 @@ and an unmentioned one look identical.
 
 ## 02 · Anatomy
 
-An instance with `_docs/Callout Pin` instances **in a left gutter**, each joined to its
+> **Kindling override (2026-12-21, fix-log #1):** the sheets use plain `_docs/Anatomy Row`s, full width, no pinned figure and no numbers, exactly like the Accordion sheet. The pin/gutter wording below is the upstream default and is not used here; add pins only with Alfredo's approval.
+
+Upstream default: an instance with `_docs/Callout Pin` instances **in a left gutter**, each joined to its
 part by a leader line, plus a numbered legend beside the artwork.
 
 **The pins are the whole point.** A numbered legend with no pins is a labelled list — the
