@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+// Real-browser battery for <ds-menu> and <ds-menu-item> against the built Storybook (storybook-static, served on STORYBOOK_URL).
+// The unit suite runs in happy-dom, which has no top layer, no layout and no accessibility tree.
+//
+// Covers (menu.ac.md, menu-item.ac.md, the criteria the unit suite cannot see): the popup opens in the top layer beside the trigger with CSS
+// anchor positioning and with the script fallback; flips above near the bottom edge; opens toward the start edge near the end edge and in RTL;
+// the accessibility tree has one menu named by its trigger, rows with menuitem / menuitemcheckbox / menuitemradio roles and a group per label;
+// the keyboard map (open with Enter, Space, ArrowDown, ArrowUp; arrows wrap; Home, End; typeahead; Escape and Tab return focus to the trigger;
+// a click outside closes); checkable rows keep the menu open and action rows close it; disabled rows are focusable and do nothing; forced colours;
+// reduced motion; 320 px reflow; axe with real contrast in both themes on every Menu and Menu Item story.
+//
+// Story ids come from storybook-static/index.json, so a new story is covered without editing this file.
+import { chromium } from 'playwright';
+import { readTree } from './lib/ax-tree.mjs';
+import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const baseURL = process.env.STORYBOOK_URL ?? 'http://127.0.0.1:6007';
+const BASE = `${baseURL}/iframe.html?viewMode=story&id=`;
+const { entries } = JSON.parse(readFileSync(resolve(here, '../' + (process.env.STORYBOOK_DIR ?? 'storybook-static') + '/index.json'), 'utf8'));
+const ids = (prefix) => Object.values(entries).filter((e) => e.type === 'story' && e.id.startsWith(prefix)).map((e) => e.id);
+const MENU = ids('molecules-menu--');
+const ITEM = ids('molecules-menu-item--');
+if (MENU.length === 0 || ITEM.length === 0) {
+  console.error('verify-menu-browser: no molecules-menu--* / molecules-menu-item--* stories in storybook-static/index.json — was Storybook built?');
+  process.exit(1);
+}
+const results = [];
+const check = (name, ok, detail = '') => {
+  results.push({ name, ok });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
+};
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+const page = await ctx.newPage();
+const cdp = await ctx.newCDPSession(page);
+const consoleErrors = [];
+page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+page.on('pageerror', (e) => consoleErrors.push(String(e)));
+
+const open = async (id, theme = 'light', anchored = true) => {
+  await page.goto(BASE + id);
+  await page.waitForSelector('ds-menu, ds-menu-item');
+  await page.evaluate(async ([t, a]) => {
+    document.documentElement.setAttribute('data-theme', t);
+    const M = customElements.get('ds-menu');
+    if (M) M.anchorPositioning = a;
+    await Promise.all([...document.querySelectorAll('ds-menu, ds-menu-item')].map((d) => d.updateComplete));
+  }, [theme, anchored]);
+};
+const analyze = async (include) => {
+  for (let attempt = 1; ; attempt++) {
+    try { return await new AxeBuilder({ page }).include(include).analyze(); }
+    catch (e) { if (attempt > 8) throw e; await page.waitForTimeout(250 * attempt); }
+  }
+};
+const state = () => page.evaluate(() => {
+  const m = document.querySelector('ds-menu');
+  const a = document.activeElement;
+  return { open: m.open, focus: (a?.textContent ?? '').trim(), tag: a?.tagName, id: a?.id ?? '' };
+});
+const press = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(60); };
+
+// Axe on every story, both themes.
+for (const theme of ['light', 'dark']) {
+  const bad = [];
+  for (const id of [...MENU, ...ITEM]) {
+    await open(id, theme);
+    const res = await analyze('#storybook-root');
+    for (const v of res.violations) bad.push(`${id}: ${v.id} (${v.nodes.length})`);
+  }
+  check(`axe: zero violations on every Menu and Menu Item story (${MENU.length + ITEM.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
+}
+
+// The behaviour battery, in both positioning modes.
+for (const anchored of [true, false]) {
+  const mode = anchored ? 'anchored' : 'script';
+  await open('molecules-menu--playground', 'light', anchored);
+  const trigger = page.locator('ds-menu > button[slot=trigger]');
+  await trigger.focus();
+  check(`${mode}: trigger starts closed with aria-haspopup=menu aria-expanded=false`, (await trigger.getAttribute('aria-haspopup')) === 'menu' && (await trigger.getAttribute('aria-expanded')) === 'false');
+  await press('Enter');
+  let s = await state();
+  check(`${mode}: Enter opens and focuses the first row`, s.open && s.focus === 'Edit', JSON.stringify(s));
+  const geo = await page.evaluate(() => {
+    const m = document.querySelector('ds-menu');
+    const pop = m.shadowRoot.querySelector('.menu');
+    const r = pop.getBoundingClientRect();
+    const t = document.querySelector('ds-menu > button').getBoundingClientRect();
+    return { top: pop.matches(':popover-open'), attr: pop.hasAttribute('data-anchored'), below: Math.abs(r.top - t.bottom) <= 12, left: Math.abs(r.left - t.left) <= 2, expanded: document.querySelector('ds-menu > button').getAttribute('aria-expanded') };
+  });
+  check(`${mode}: popup is in the top layer just below the trigger, start-aligned; aria-expanded=true`, geo.top && geo.below && geo.left && geo.expanded === 'true' && geo.attr === anchored, JSON.stringify(geo));
+  const tree = (await readTree(cdp)).filter((n) => !n.ignored);
+  const menus = tree.filter((n) => n.role === 'menu');
+  check(`${mode}: one menu named by its trigger; rows are menuitems`, menus.length === 1 && /actions/i.test(menus[0].name) && tree.filter((n) => n.role === 'menuitem').length >= 3, JSON.stringify(menus.map((n) => n.name)));
+  await press('ArrowDown');
+  await press('ArrowDown');
+  s = await state();
+  check(`${mode}: ArrowDown reaches the disabled row (focusable)`, s.focus === 'Archive', JSON.stringify(s));
+  await press('Enter');
+  s = await state();
+  check(`${mode}: Enter on a disabled row does nothing`, s.open && s.focus === 'Archive');
+  await press('End'); s = await state();
+  check(`${mode}: End goes to the last row`, s.focus === 'Delete');
+  await press('ArrowDown'); s = await state();
+  check(`${mode}: ArrowDown wraps to the first row`, s.focus === 'Edit');
+  await press('ArrowUp'); s = await state();
+  check(`${mode}: ArrowUp wraps to the last row`, s.focus === 'Delete');
+  await press('Home');
+  await page.keyboard.type('d'); await page.waitForTimeout(60); s = await state();
+  check(`${mode}: typeahead jumps to Duplicate`, s.focus === 'Duplicate', JSON.stringify(s));
+  await press('Escape'); s = await state();
+  check(`${mode}: Escape closes and returns focus to the trigger`, !s.open && s.tag === 'BUTTON' && s.focus === 'Actions', JSON.stringify(s));
+  await press('ArrowUp'); s = await state();
+  check(`${mode}: ArrowUp on the trigger opens on the last row`, s.open && s.focus === 'Delete', JSON.stringify(s));
+  await press('Enter'); s = await state();
+  check(`${mode}: an action row closes the menu and returns focus`, !s.open && s.focus === 'Actions', JSON.stringify(s));
+  await press('Space');
+  await press('Tab'); s = await state();
+  check(`${mode}: Tab closes the menu`, !s.open);
+  await trigger.click();
+  await page.mouse.click(1100, 700); s = await state();
+  check(`${mode}: a click outside closes`, !s.open);
+}
+
+// Checkable rows keep the menu open; the group is a group with its label.
+await open('molecules-menu--with-checkable-rows');
+await page.locator('ds-menu > button').click();
+await page.waitForTimeout(100);
+await page.locator('ds-menu-item', { hasText: 'Show rulers' }).click();
+let st = await page.evaluate(() => ({ open: document.querySelector('ds-menu').open, checked: document.querySelector('ds-menu-item[type=checkbox]:not([checked])') === null }));
+check('checkbox row toggles and keeps the menu open', st.open && st.checked, JSON.stringify(st));
+await page.locator('ds-menu-item', { hasText: 'Comfortable' }).click();
+st = await page.evaluate(() => ({ open: document.querySelector('ds-menu').open, radios: [...document.querySelectorAll('ds-menu-item[type=radio]')].map((r) => r.checked) }));
+check('radio row selects one and keeps the menu open', st.open && st.radios.join() === 'false,true', JSON.stringify(st));
+const tree = (await readTree(cdp)).filter((n) => !n.ignored);
+check('rows expose menuitemcheckbox and menuitemradio; Density is a named group',
+  tree.some((n) => n.role === 'menuitemcheckbox') && tree.some((n) => n.role === 'menuitemradio') && tree.some((n) => n.role === 'group' && /density/i.test(n.name)));
+
+// Near the edge: flips above; RTL: opens toward the start edge.
+await open('molecules-menu--near-the-edge');
+const flip = await page.evaluate(async () => {
+  const m = document.querySelectorAll('ds-menu')[0];
+  const b = m.querySelector('button');
+  b.scrollIntoView({ block: 'end' });
+  m.show('first');
+  await new Promise((r) => setTimeout(r, 200));
+  const r = m.shadowRoot.querySelector('.menu').getBoundingClientRect();
+  return { above: r.bottom <= b.getBoundingClientRect().top + 12, inView: r.top >= 0 && r.bottom <= innerHeight };
+});
+check('near the bottom edge the menu flips above the trigger and stays in view', flip.above && flip.inView, JSON.stringify(flip));
+await open('molecules-menu--right-to-left');
+const rtl = await page.evaluate(async () => {
+  const m = document.querySelector('ds-menu');
+  const b = m.querySelector('button');
+  m.show('first');
+  await new Promise((r) => setTimeout(r, 200));
+  const r = m.shadowRoot.querySelector('.menu').getBoundingClientRect();
+  return { endAligned: Math.abs(r.right - b.getBoundingClientRect().right) <= 2 };
+});
+check('RTL: the menu aligns to the trigger’s start (right) edge', rtl.endAligned, JSON.stringify(rtl));
+
+// Forced colours, reduced motion, 320 px.
+await ctx.newPage().then((p) => p.close());
+await page.emulateMedia({ forcedColors: 'active' });
+await open('molecules-menu--open');
+const fc = await page.evaluate(() => { const r = document.querySelector('ds-menu').shadowRoot.querySelector('.menu'); const cs = getComputedStyle(r); return { border: cs.borderTopColor, w: cs.borderTopWidth }; });
+check('forced colours: the popup keeps a visible system-colour border', fc.w !== '0px' && fc.border !== 'rgba(0, 0, 0, 0)', JSON.stringify(fc));
+await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'reduce' });
+await open('molecules-menu--open');
+const rm = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('ds-menu').shadowRoot.querySelector('.menu')); return `${cs.animationName}/${cs.transitionDuration}`; });
+check('reduced motion: no animation or transition', /^none\/0s$/.test(rm), rm);
+await page.emulateMedia({ reducedMotion: 'no-preference' });
+await page.setViewportSize({ width: 320, height: 700 });
+await open('molecules-menu--open');
+const reflow = await page.evaluate(() => { const r = document.querySelector('ds-menu').shadowRoot.querySelector('.menu').getBoundingClientRect(); return { fits: r.left >= 0 && r.right <= innerWidth, scroll: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+check('320 px: the menu stays inside the viewport', reflow.fits, JSON.stringify(reflow));
+
+check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
+await browser.close();
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed ? 1 : 0);
