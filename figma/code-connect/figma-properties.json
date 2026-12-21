@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-17",
+  "recordedAt": "2026-12-21",
   "fileKey": "llucUVF9uhsKKOhCMVuSpx",
   "recordedBy": "use_figma read of componentPropertyDefinitions on each component set (see README.md, \"figma-properties.json is a recording\")",
   "note": "A recording of Figma's values, not a live read. Nothing in CI can refresh it (no token, no seat on this plan): re-record it whenever a component set's properties change in Figma, or the drift test is comparing the templates against a stale copy.",
@@ -207,6 +207,12 @@
       "properties": [
         { "name": "Style", "figmaKey": "Style", "type": "VARIANT", "default": "Divided", "options": ["Divided", "Contained"] },
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "Medium", "options": ["Medium", "Small"] }
+      ]
+    },
+    "Divider": {
+      "node": "600:11133",
+      "properties": [
+        { "name": "Orientation", "figmaKey": "Orientation", "type": "VARIANT", "default": "Horizontal", "options": ["Horizontal", "Vertical"] }
       ]
     }
   }

@@ -135,6 +135,11 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Divider: {
+    variantValue: { Orientation: (v) => v.toLowerCase() },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
   Dialog: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, Intent: (v) => v.toLowerCase() },
     deliberatelyUnmapped: {
