@@ -1,0 +1,662 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "MenuItem",
+  "tag": "ds-menu-item",
+  "className": "DsMenuItem",
+  "folder": "menu-item",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "version": "0.1.0",
+    "readAt": "2026-12-21T23:50:00Z",
+    "node": "597:792",
+    "frame": "602:12160"
+  },
+  "specVersion": "0.1.0",
+  "status": "in-review",
+  "description": "Menu Item: one row of a Menu. Action, danger, checkbox or radio; md or sm; default, hover, focus, active, disabled. Role menuitem, menuitemcheckbox or menuitemradio through ElementInternals; roving tabindex is kept by the menu; fires ds-activate.",
+  "props": [
+    {
+      "name": "type",
+      "figmaProperty": "Type",
+      "type": "enum",
+      "values": [
+        "action",
+        "danger",
+        "checkbox",
+        "radio"
+      ],
+      "default": "action",
+      "note": "sets the role: menuitem, menuitem, menuitemcheckbox, menuitemradio"
+    },
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "md",
+      "note": "the menu sets it on every row"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "",
+      "note": "code-only: what ds-activate reports; the label text when empty"
+    },
+    {
+      "name": "shortcut",
+      "figmaProperty": "Shortcut",
+      "type": "string",
+      "default": "",
+      "note": "a visual hint only"
+    },
+    {
+      "name": "show-shortcut",
+      "figmaProperty": "Show shortcut",
+      "type": "boolean",
+      "default": false,
+      "note": "shows the shortcut hint; both this and shortcut are needed"
+    },
+    {
+      "name": "checked",
+      "figmaProperty": "Checked",
+      "type": "boolean",
+      "default": false,
+      "note": "checkbox and radio only; the Figma default is true so the indicator shows on the canvas, the code default is false"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only: aria-disabled, focusable, blocks activation (R8); Figma draws it as State=Disabled"
+    },
+    {
+      "name": "reserve-indicator-space",
+      "figmaProperty": "Reserve indicator space",
+      "type": "boolean",
+      "default": false,
+      "note": "action and danger rows keep the indicator gutter; the menu sets it when any row is checkable"
+    }
+  ],
+  "parts": [
+    {
+      "name": "root",
+      "public": true,
+      "reason": "the host: carries the role, tabindex, fill and focus stroke"
+    },
+    {
+      "name": "indicator",
+      "public": true,
+      "reason": "the 16 px check or dot slot, aria-hidden"
+    },
+    {
+      "name": "label",
+      "public": true,
+      "reason": "the row text, one line with an ellipsis"
+    },
+    {
+      "name": "shortcut",
+      "public": true,
+      "reason": "the optional hint at the end edge, aria-hidden"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "active",
+        "disabled"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "checked",
+        "note": "co-occurs with every state"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled AND any",
+        "renders": "disabled",
+        "note": "disabled wins; hover and pressed are not shown on a disabled row"
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "variant": "action/md",
+      "state": "default",
+      "figmaNode": "597:632"
+    },
+    {
+      "variant": "action/md",
+      "state": "hover",
+      "figmaNode": "597:635"
+    },
+    {
+      "variant": "action/md",
+      "state": "focus",
+      "figmaNode": "597:641"
+    },
+    {
+      "variant": "action/md",
+      "state": "active",
+      "figmaNode": "597:638"
+    },
+    {
+      "variant": "action/md",
+      "state": "disabled",
+      "figmaNode": "597:644"
+    },
+    {
+      "variant": "action/sm",
+      "state": "default",
+      "figmaNode": "597:712"
+    },
+    {
+      "variant": "action/sm",
+      "state": "hover",
+      "figmaNode": "597:715"
+    },
+    {
+      "variant": "action/sm",
+      "state": "focus",
+      "figmaNode": "597:721"
+    },
+    {
+      "variant": "action/sm",
+      "state": "active",
+      "figmaNode": "597:718"
+    },
+    {
+      "variant": "action/sm",
+      "state": "disabled",
+      "figmaNode": "597:724"
+    },
+    {
+      "variant": "danger/md",
+      "state": "default",
+      "figmaNode": "597:647"
+    },
+    {
+      "variant": "danger/md",
+      "state": "hover",
+      "figmaNode": "597:650"
+    },
+    {
+      "variant": "danger/md",
+      "state": "focus",
+      "figmaNode": "597:656"
+    },
+    {
+      "variant": "danger/md",
+      "state": "active",
+      "figmaNode": "597:653"
+    },
+    {
+      "variant": "danger/md",
+      "state": "disabled",
+      "figmaNode": "597:659"
+    },
+    {
+      "variant": "danger/sm",
+      "state": "default",
+      "figmaNode": "597:727"
+    },
+    {
+      "variant": "danger/sm",
+      "state": "hover",
+      "figmaNode": "597:730"
+    },
+    {
+      "variant": "danger/sm",
+      "state": "focus",
+      "figmaNode": "597:736"
+    },
+    {
+      "variant": "danger/sm",
+      "state": "active",
+      "figmaNode": "597:733"
+    },
+    {
+      "variant": "danger/sm",
+      "state": "disabled",
+      "figmaNode": "597:739"
+    },
+    {
+      "variant": "checkbox/md",
+      "state": "default",
+      "figmaNode": "597:662"
+    },
+    {
+      "variant": "checkbox/md",
+      "state": "hover",
+      "figmaNode": "597:667"
+    },
+    {
+      "variant": "checkbox/md",
+      "state": "focus",
+      "figmaNode": "597:677"
+    },
+    {
+      "variant": "checkbox/md",
+      "state": "active",
+      "figmaNode": "597:672"
+    },
+    {
+      "variant": "checkbox/md",
+      "state": "disabled",
+      "figmaNode": "597:682"
+    },
+    {
+      "variant": "checkbox/sm",
+      "state": "default",
+      "figmaNode": "597:742"
+    },
+    {
+      "variant": "checkbox/sm",
+      "state": "hover",
+      "figmaNode": "597:747"
+    },
+    {
+      "variant": "checkbox/sm",
+      "state": "focus",
+      "figmaNode": "597:757"
+    },
+    {
+      "variant": "checkbox/sm",
+      "state": "active",
+      "figmaNode": "597:752"
+    },
+    {
+      "variant": "checkbox/sm",
+      "state": "disabled",
+      "figmaNode": "597:762"
+    },
+    {
+      "variant": "radio/md",
+      "state": "default",
+      "figmaNode": "597:687"
+    },
+    {
+      "variant": "radio/md",
+      "state": "hover",
+      "figmaNode": "597:692"
+    },
+    {
+      "variant": "radio/md",
+      "state": "focus",
+      "figmaNode": "597:702"
+    },
+    {
+      "variant": "radio/md",
+      "state": "active",
+      "figmaNode": "597:697"
+    },
+    {
+      "variant": "radio/md",
+      "state": "disabled",
+      "figmaNode": "597:707"
+    },
+    {
+      "variant": "radio/sm",
+      "state": "default",
+      "figmaNode": "597:767"
+    },
+    {
+      "variant": "radio/sm",
+      "state": "hover",
+      "figmaNode": "597:772"
+    },
+    {
+      "variant": "radio/sm",
+      "state": "focus",
+      "figmaNode": "597:782"
+    },
+    {
+      "variant": "radio/sm",
+      "state": "active",
+      "figmaNode": "597:777"
+    },
+    {
+      "variant": "radio/sm",
+      "state": "disabled",
+      "figmaNode": "597:787"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "indicator",
+      "role": "icon"
+    },
+    {
+      "part": "label",
+      "role": "label"
+    },
+    {
+      "part": "shortcut",
+      "role": "label"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "foreground",
+      "variant": "action",
+      "path": "menu/item/foreground/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "variant": "danger",
+      "path": "menu/item/foreground/danger",
+      "tier": "component",
+      "aliasOf": "color/status/danger/foreground",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "foreground",
+      "variant": "disabled",
+      "path": "menu/item/foreground/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "hover",
+      "path": "menu/item/background/hover",
+      "tier": "component",
+      "aliasOf": "color/overlay/hover",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "variant": "active",
+      "path": "menu/item/background/active",
+      "tier": "component",
+      "aliasOf": "color/overlay/pressed",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "md",
+      "path": "menu/item/height/md",
+      "tier": "component",
+      "aliasOf": "size/component/sm",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "variant": "sm",
+      "path": "menu/item/height/sm",
+      "tier": "component",
+      "aliasOf": "size/component/xs",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "variant": "all",
+      "path": "menu/item/padding-x",
+      "tier": "component",
+      "aliasOf": "spacing/inline/md",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "variant": "all",
+      "path": "menu/item/gap",
+      "tier": "component",
+      "aliasOf": "spacing/inline/sm",
+      "modeInvariant": false
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "variant": "all",
+      "path": "menu/item/radius",
+      "tier": "component",
+      "aliasOf": "radius/control",
+      "modeInvariant": false
+    },
+    {
+      "part": "indicator",
+      "property": "foreground",
+      "variant": "checkbox",
+      "path": "menu/item/indicator/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "shortcut",
+      "property": "foreground",
+      "variant": "all",
+      "path": "menu/item/shortcut/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "md": "typography/label/md",
+      "sm": "typography/label/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+    "role": "menuitem | menuitemcheckbox | menuitemradio",
+    "accessibleName": "the label text; no icon-only rows in v1",
+    "requiredAttrs": [
+      "aria-checked on checkbox and radio rows",
+      "aria-disabled on disabled rows"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "action": "activate the row (toggle a checkbox, select a radio)"
+      }
+    ],
+    "focus": {
+      "model": "roving-tabindex",
+      "initial": "first enabled row (last when the menu is opened with Arrow Up)",
+      "ring": "hover fill plus an inset size/border/focus stroke in color/action/primary/focus; no outer ring and no layout shift"
+    },
+    "states": "default, hover, focus, active, disabled",
+    "targetSize": {
+      "min": 24,
+      "note": "24 (sm) and 32 (md) tall, the full menu width"
+    },
+    "reducedMotion": "no motion"
+  },
+  "events": [
+    {
+      "name": "ds-activate",
+      "detail": "{ value: string, checked?: boolean }",
+      "when": "the row is activated by click, Enter or Space"
+    }
+  ],
+  "behavior": [
+    "hover and focus share one fill; the inset stroke tells them apart",
+    "focus changes no layout: the stroke is an inset box-shadow",
+    "a disabled row is reachable by arrow keys, skipped by typeahead, and blocks activation (R8)",
+    "the shortcut text is a hint; it never registers a key binding"
+  ],
+  "content": {
+    "note": "Labels stay on one line and end in an ellipsis; the full label is the accessible name.",
+    "rtl": "the indicator moves to the right edge and the shortcut to the left"
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "primitive-justified",
+      "severity": "info",
+      "detail": "menu/min-width aliases primitive size/240 (no semantic size names a menu width; same as tooltip/max-width)"
+    },
+    {
+      "code": "gap",
+      "severity": "info",
+      "detail": "no leading icon slot (INSTANCE_SWAP) and no submenus in v1"
+    },
+    {
+      "code": "redundant-prop",
+      "severity": "info",
+      "detail": "the sheet lists both shortcut and show-shortcut; the hint shows only when both are set"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Types",
+      "kind": "variant"
+    },
+    {
+      "name": "Sizes",
+      "kind": "variant"
+    },
+    {
+      "name": "States",
+      "kind": "state"
+    },
+    {
+      "name": "With Checkable Rows",
+      "kind": "composition"
+    },
+    {
+      "name": "Long Label",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "menu-item-bld-1",
+      "source": "tokens",
+      "hint": "the label is `menu/item/foreground/default` (danger rows `menu/item/foreground/danger`, disabled rows `menu/item/foreground/disabled`), the hover fill is `menu/item/background/hover`, the pressed fill `menu/item/background/active`, the shortcut `menu/item/shortcut/foreground`, and the check or dot `menu/item/indicator/foreground`"
+    },
+    {
+      "section": "building",
+      "id": "menu-item-bld-2",
+      "source": "tokens",
+      "hint": "the row is `menu/item/height/md` (32) or `menu/item/height/sm` (24) tall at least, `menu/item/padding-x` inside, `menu/item/gap` between parts and `menu/item/radius` round; the label is `typography/label/md` or `typography/label/sm`"
+    },
+    {
+      "section": "building",
+      "id": "menu-item-bld-3",
+      "source": "props[type] · a11y.role",
+      "hint": "action and danger are `menuitem`, checkbox is `menuitemcheckbox` and radio is `menuitemradio`, with `aria-checked` on the last two and none on the first two"
+    },
+    {
+      "section": "building",
+      "id": "menu-item-bld-4",
+      "source": "props[checked]",
+      "hint": "a checked checkbox shows a check and a checked radio a dot in the 16 px indicator slot; unchecked rows show nothing there; the slot is `aria-hidden`"
+    },
+    {
+      "section": "building",
+      "id": "menu-item-bld-5",
+      "source": "props[reserve-indicator-space]",
+      "hint": "its label starts at the same x as the checkbox row's label; without the attribute it starts at the row padding"
+    },
+    {
+      "section": "building",
+      "id": "menu-item-bld-6",
+      "source": "props[shortcut] · props[show-shortcut]",
+      "hint": "the hint shows at the end edge only when both are set, is `aria-hidden` and registers no key"
+    },
+    {
+      "section": "building",
+      "id": "menu-item-bld-7",
+      "source": "content.note",
+      "hint": "it stays on one line and ends in an ellipsis; the row does not grow or wrap"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-item-int-1",
+      "source": "events[ds-activate]",
+      "hint": "`ds-activate` fires with `{ value }` (the `value` attribute, else the label text); Enter and Space do not scroll the page"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-item-int-2",
+      "source": "props[checked]",
+      "hint": "the checkbox toggles `checked`; a radio becomes checked and clears the other radios of its group only; the event carries the new `checked`"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-item-int-3",
+      "source": "props[disabled]",
+      "hint": "it keeps `aria-disabled=\"true\"`, stays focusable, fires no event, does not toggle, and shows no hover or pressed fill"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-item-int-4",
+      "source": "a11y.focus",
+      "hint": "it shows the hover fill and a `size/border/focus` inset stroke in `color/action/primary/focus`, with no outer ring and no change in its size or the label's position"
+    },
+    {
+      "section": "accessibility",
+      "id": "menu-item-a11y-1",
+      "source": "a11y.accessibleName",
+      "hint": "it is one node named by its label text, with no named ancestor repeating it"
+    },
+    {
+      "section": "accessibility",
+      "id": "menu-item-a11y-2",
+      "source": "a11y",
+      "hint": "label, danger and shortcut text keep 4.5:1; the focus stroke keeps 3:1 against the hover fill it touches"
+    },
+    {
+      "section": "accessibility",
+      "id": "menu-item-a11y-3",
+      "source": "a11y",
+      "hint": "the focus shows a `Highlight` outline and a disabled row uses `GrayText`"
+    },
+    {
+      "section": "transition",
+      "id": "menu-item-trn-1",
+      "source": "a11y.reducedMotion",
+      "hint": "nothing is animated; reduced motion changes nothing"
+    },
+    {
+      "section": "content",
+      "id": "menu-item-cnt-1",
+      "source": "content.note",
+      "hint": "it is a short verb phrase in sentence case with no full stop, one line; the shortcut is a hint, never the only way to a command"
+    }
+  ]
+}
