@@ -174,3 +174,13 @@ Everything else: decide, do it, log it.
 - **Rulings log:** binding rulings live in `docs/rulings.md` (committed), one line each, newest last: `YYYY-MM-DD · <area> · <ruling> · (design-reviewer | Alfredo | Cowork)`. Only reusable rulings, added once applied; the builder commits it. `.bus/` is retired.
 - **Standing rules from Alfredo:** small steps — propose, do, verify; flag, don't guess; show reasoning and cite trusted references (MDN, W3C, WAI-ARIA APG, official docs); in Figma, turn clip content off wherever shadows, blurs or focus rings would be cut; never publish to npm; never merge a PR or switch the gh account without Alfredo's word in your session; never change macOS permissions; never delete nodes or files you did not create.
 - **Cloud sessions:** only committed, pushed work exists there (no `.bus/`, no `../kindling-wip/`, no QA `artifacts/`). VoiceOver checks stay manual on Alfredo's Mac. Details in `docs/cowork-handoff.md` §7.
+
+### Fix log (Dec 21 to Jan 4)
+
+*(Kindling's own repo; remove in a fork.)* A two-week experiment, tracked in `docs/fix-log.md`: every time Alfredo asks for a correction, record whether the agent broke a rule that already existed (tag `agent`) or followed the rules and the rules were wrong or missing (tag `system`).
+
+- **When a row is written:** only when Alfredo asks for a correction to something an agent produced (Figma, code, handoff sheet, docs). Fixes that component-qa or design-reviewer catch on their own get no row.
+- **Classify before fixing:** search AGENTS.md, `kickoff/`, `docs/rulings.md`, the component's `spec.json` and its Figma description for the rule. If you can quote it, tag `agent` and quote it in Rule. If you can't, tag `system` and propose the rule that would have prevented it. If unsure, ask Alfredo in one line.
+- **Show the row** in your fix report. Alfredo confirms or flips the tag in one word. Commit the row together with the fix.
+- **System rows feed back** through the normal path: design-reviewer, then a `docs/rulings.md` line; changes to AGENTS.md or `kickoff/` need Alfredo's yes. Mark the row `applied` with the date and commit.
+- **Repeat breaks:** if the same rule is broken a second time, say so in the row. A rule that exists but keeps getting missed may be a system problem too (too buried, too vague).
