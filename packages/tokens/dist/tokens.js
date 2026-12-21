@@ -2290,6 +2290,108 @@ export const tokens = {
             }
         }
     },
+    "menu": {
+        "background": {
+            "css": "--ds-menu-background",
+            "value": "#f9fafb"
+        },
+        "border": {
+            "css": "--ds-menu-border",
+            "value": "#6d7279"
+        },
+        "minWidth": {
+            "css": "--ds-menu-min-width",
+            "value": 240
+        },
+        "padding": {
+            "css": "--ds-menu-padding",
+            "value": 4
+        },
+        "gap": {
+            "css": "--ds-menu-gap",
+            "value": 2
+        },
+        "radius": {
+            "css": "--ds-menu-radius",
+            "value": 16
+        },
+        "item": {
+            "height": {
+                "md": {
+                    "css": "--ds-menu-item-height-md",
+                    "value": 32
+                },
+                "sm": {
+                    "css": "--ds-menu-item-height-sm",
+                    "value": 24
+                }
+            },
+            "radius": {
+                "css": "--ds-menu-item-radius",
+                "value": 6
+            },
+            "paddingX": {
+                "css": "--ds-menu-item-padding-x",
+                "value": 12
+            },
+            "gap": {
+                "css": "--ds-menu-item-gap",
+                "value": 8
+            },
+            "foreground": {
+                "default": {
+                    "css": "--ds-menu-item-foreground-default",
+                    "value": "#2e3134"
+                },
+                "disabled": {
+                    "css": "--ds-menu-item-foreground-disabled",
+                    "value": "#adb1b8"
+                },
+                "danger": {
+                    "css": "--ds-menu-item-foreground-danger",
+                    "value": "#a9131f"
+                }
+            },
+            "background": {
+                "hover": {
+                    "css": "--ds-menu-item-background-hover",
+                    "value": "#0000000a"
+                },
+                "active": {
+                    "css": "--ds-menu-item-background-active",
+                    "value": "#00000014"
+                }
+            },
+            "indicator": {
+                "foreground": {
+                    "css": "--ds-menu-item-indicator-foreground",
+                    "value": "#2e3134"
+                }
+            },
+            "shortcut": {
+                "foreground": {
+                    "css": "--ds-menu-item-shortcut-foreground",
+                    "value": "#575b61"
+                }
+            }
+        },
+        "groupLabel": {
+            "foreground": {
+                "css": "--ds-menu-group-label-foreground",
+                "value": "#6a6f76"
+            }
+        }
+    },
+    "divider": {
+        "color": {
+            "css": "--ds-divider-color",
+            "value": "#0000001f"
+        },
+        "thickness": {
+            "css": "--ds-divider-thickness",
+            "value": 1
+        }
+    },
     "layout": {
         "gutter": {
             "css": "--ds-layout-gutter",

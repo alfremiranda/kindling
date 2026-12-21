@@ -2291,6 +2291,108 @@ export declare const tokens: {
             };
         };
     };
+    readonly menu: {
+        readonly background: {
+            readonly css: "--ds-menu-background";
+            readonly value: "#f9fafb";
+        };
+        readonly border: {
+            readonly css: "--ds-menu-border";
+            readonly value: "#6d7279";
+        };
+        readonly minWidth: {
+            readonly css: "--ds-menu-min-width";
+            readonly value: 240;
+        };
+        readonly padding: {
+            readonly css: "--ds-menu-padding";
+            readonly value: 4;
+        };
+        readonly gap: {
+            readonly css: "--ds-menu-gap";
+            readonly value: 2;
+        };
+        readonly radius: {
+            readonly css: "--ds-menu-radius";
+            readonly value: 16;
+        };
+        readonly item: {
+            readonly height: {
+                readonly md: {
+                    readonly css: "--ds-menu-item-height-md";
+                    readonly value: 32;
+                };
+                readonly sm: {
+                    readonly css: "--ds-menu-item-height-sm";
+                    readonly value: 24;
+                };
+            };
+            readonly radius: {
+                readonly css: "--ds-menu-item-radius";
+                readonly value: 6;
+            };
+            readonly paddingX: {
+                readonly css: "--ds-menu-item-padding-x";
+                readonly value: 12;
+            };
+            readonly gap: {
+                readonly css: "--ds-menu-item-gap";
+                readonly value: 8;
+            };
+            readonly foreground: {
+                readonly default: {
+                    readonly css: "--ds-menu-item-foreground-default";
+                    readonly value: "#2e3134";
+                };
+                readonly disabled: {
+                    readonly css: "--ds-menu-item-foreground-disabled";
+                    readonly value: "#adb1b8";
+                };
+                readonly danger: {
+                    readonly css: "--ds-menu-item-foreground-danger";
+                    readonly value: "#a9131f";
+                };
+            };
+            readonly background: {
+                readonly hover: {
+                    readonly css: "--ds-menu-item-background-hover";
+                    readonly value: "#0000000a";
+                };
+                readonly active: {
+                    readonly css: "--ds-menu-item-background-active";
+                    readonly value: "#00000014";
+                };
+            };
+            readonly indicator: {
+                readonly foreground: {
+                    readonly css: "--ds-menu-item-indicator-foreground";
+                    readonly value: "#2e3134";
+                };
+            };
+            readonly shortcut: {
+                readonly foreground: {
+                    readonly css: "--ds-menu-item-shortcut-foreground";
+                    readonly value: "#575b61";
+                };
+            };
+        };
+        readonly groupLabel: {
+            readonly foreground: {
+                readonly css: "--ds-menu-group-label-foreground";
+                readonly value: "#6a6f76";
+            };
+        };
+    };
+    readonly divider: {
+        readonly color: {
+            readonly css: "--ds-divider-color";
+            readonly value: "#0000001f";
+        };
+        readonly thickness: {
+            readonly css: "--ds-divider-thickness";
+            readonly value: 1;
+        };
+    };
     readonly layout: {
         readonly gutter: {
             readonly css: "--ds-layout-gutter";
