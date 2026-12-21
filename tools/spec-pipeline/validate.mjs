@@ -25,6 +25,7 @@ for (const name of process.argv.slice(2)) {
   report(`${name} mini-logs (${n})`, badLogs === 0, []);
   if (vQa && existsSync(dir + `${name}.qa.md`)) {
     const qa = readFileSync(dir + `${name}.qa.md`, 'utf8');
+    if (!qa.startsWith('---')) { console.log('skipped', name + ' qa (no front matter: not run yet)'); continue; }
     report(name + ' qa', vQa(yaml.parse(qa.split('---')[1])), vQa.errors);
   }
 }

@@ -20,6 +20,7 @@
  *   export * from './toast/index.js';
  *   export * from './tooltip/index.js';
  *   export * from './accordion/index.js';
+ *   export * from './divider/index.js';
  * Nothing is hand-written before its Figma spec exists (AGENTS.md R13a).
  */
 export * from './icon/index.js';
@@ -41,5 +42,6 @@ export * from './link/index.js';
 export * from './toast/index.js';
 export * from './tooltip/index.js';
 export * from './accordion/index.js';
+export * from './divider/index.js';
 export { prefix, tokens, cssVar, px } from '@kindling-ds/tokens';
 export const KINDLING_CORE_VERSION = '0.1.0';

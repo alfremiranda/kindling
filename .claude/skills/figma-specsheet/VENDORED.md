@@ -13,3 +13,6 @@ This copy is behind two rulings the designer made for Select (`kickoff-log-16`).
 
 A `figma-specsheet` audit that flags Select for either is this copy being stale, not Select being wrong.
 
+
+## Kindling overrides
+- 2026-12-21 (fix-log #1): `references/frame-template.md` follows the Accordion sheet (plain Sets frame in 01, property table in 04, plain Anatomy Rows in 02, bare Geist Mono 12 spec text in 08, 12px gaps in 07 to 12). See `docs/rulings.md`, 2026-12-21 · Handoff sheets.

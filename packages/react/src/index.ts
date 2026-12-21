@@ -23,3 +23,4 @@ export { Tooltip } from './Tooltip/Tooltip.js';
 export { Accordion, AccordionItem } from './Accordion/Accordion.js';
 export { Toast, Toaster, toast } from './Toast/Toast.js';
 export type { ToastOptions, ToastAction, ToastHandle } from './Toast/Toast.js';
+export { Divider } from './Divider/Divider.js';

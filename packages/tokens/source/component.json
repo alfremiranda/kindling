@@ -1573,5 +1573,110 @@
         "$description": "Outline of a Contained item."
       }
     }
+  },
+  "menu": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.background.raised}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.default}"
+    },
+    "min-width": {
+      "$type": "number",
+      "$value": "{primitive.size.240}",
+      "$description": "primitive-justified: no semantic size names a menu width; 240 matches tooltip/max-width."
+    },
+    "padding": {
+      "$type": "number",
+      "$value": "{spacing.inline.xs}"
+    },
+    "gap": {
+      "$type": "number",
+      "$value": "{spacing.stack.2xs}"
+    },
+    "radius": {
+      "$type": "number",
+      "$value": "{radius.surface}"
+    },
+    "item": {
+      "height": {
+        "md": {
+          "$type": "number",
+          "$value": "{size.component.sm}"
+        },
+        "sm": {
+          "$type": "number",
+          "$value": "{size.component.xs}"
+        }
+      },
+      "radius": {
+        "$type": "number",
+        "$value": "{radius.control}"
+      },
+      "padding-x": {
+        "$type": "number",
+        "$value": "{spacing.inline.md}"
+      },
+      "gap": {
+        "$type": "number",
+        "$value": "{spacing.inline.sm}"
+      },
+      "foreground": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.disabled}"
+        },
+        "danger": {
+          "$type": "color",
+          "$value": "{color.status.danger.foreground}",
+          "$description": "Contrast on menu/background: 7.18:1 light, 8.33:1 dark."
+        }
+      },
+      "background": {
+        "hover": {
+          "$type": "color",
+          "$value": "{color.overlay.hover}"
+        },
+        "active": {
+          "$type": "color",
+          "$value": "{color.overlay.pressed}"
+        }
+      },
+      "indicator": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        }
+      },
+      "shortcut": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.foreground.muted}",
+          "$description": "Contrast on menu/background: 6.54:1 light, 8.13:1 dark."
+        }
+      }
+    },
+    "group-label": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.subtle}"
+      }
+    }
+  },
+  "divider": {
+    "color": {
+      "$type": "color",
+      "$value": "{color.overlay.divider}"
+    },
+    "thickness": {
+      "$type": "number",
+      "$value": "{size.border.default}"
+    }
   }
 }
