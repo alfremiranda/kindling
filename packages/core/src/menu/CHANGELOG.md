@@ -33,3 +33,13 @@
 **QA.** Not re-run yet; component-qa runs again after this change.
 
 **Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.0 · QA re-run on Menu after the fixes
+
+<!-- {"id": "menu-log-4", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "605:1335", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-3 improvement: the two forced-open Overview menus overlap each other (story layout)", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** QA run only; no component code touched. menu-qa-1 and menu-qa-2 verified fixed. Verdict pass-with-improvements: one story-layout improvement (menu-qa-3). Report in menu.qa.md; the earlier fail verdict (menu-log-2) is replaced.
+
+**Look at.** Overview: popups sit under their triggers but the Small menu still covers the right half of the Actions menu.
+
+- menu-log-5 · 2026-12-22 · Overview story laid out in a grid so the two forced-open popups never overlap (menu-qa-3); verify-menu-browser checks it at desktop, tablet and mobile widths. No component code changed.

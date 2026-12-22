@@ -107,5 +107,9 @@ export const InContext: Story = {
 };
 
 export const Overview: Story = {
-  render: () => html`<div style="display:flex;gap:48px;flex-wrap:wrap;align-items:flex-start;min-block-size:420px">${basic({ open: true })}${basic({ open: true, size: 'sm' }, 'Small')}</div>`,
+  // Each forced-open popup is 240px wide and about 240px tall, so every cell gets a 280px column and a 260px row; narrow viewports wrap into rows.
+  render: () => html`<div class="overview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start">
+    <div style="min-block-size:260px">${basic({ open: true })}</div>
+    <div style="min-block-size:260px">${basic({ open: true, size: 'sm' }, 'Small')}</div>
+  </div>`,
 };

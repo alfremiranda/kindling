@@ -200,6 +200,17 @@ const stretched = await page.evaluate(async () => {
 });
 check('menu-qa-1: in a stretching flex parent the host still hugs the trigger and the popup opens right below it', stretched.hostH <= stretched.triggerH + 2 && stretched.gap >= 0 && stretched.gap <= 12, JSON.stringify(stretched));
 
+// menu-qa-3: the two forced-open popups in Overview must not overlap, on desktop, tablet and mobile widths.
+for (const [label, w, h] of [['desktop', 1200, 800], ['tablet', 768, 1024], ['mobile', 390, 844]]) {
+  await page.setViewportSize({ width: w, height: h });
+  await open('molecules-menu--overview');
+  await page.waitForTimeout(250);
+  const rects = await page.evaluate(() => [...document.querySelectorAll('ds-menu')].map((m) => { const r = m.shadowRoot.querySelector('.menu').getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+  const [a, b] = rects;
+  const overlap = rects.length === 2 && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  check(`menu-qa-3: Overview popups do not overlap · ${label} ${w}px`, rects.length === 2 && !overlap, JSON.stringify(rects.map((r) => ({ l: Math.round(r.l), t: Math.round(r.t), r: Math.round(r.r), b: Math.round(r.b) }))));
+}
+
 check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 await browser.close();
 const failed = results.filter((r) => !r.ok).length;
