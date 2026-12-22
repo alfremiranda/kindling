@@ -152,6 +152,26 @@ const expectations: Record<string, Expectation> = {
     },
     swaps: {},
   },
+  Combobox: {
+    variantValue: { Size: (v) => v },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover and focus are CSS states, open is runtime, disabled and invalid are booleans (combobox.spec.json stateModel)',
+      'Has value': 'Figma-only documentation axis: code derives it from `value` (combobox.spec.json stateModel.booleans[has-value])',
+    },
+    swaps: {},
+  },
+  Listbox: {
+    variantValue: { Size: (v) => v },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
+  ListboxOption: {
+    variantValue: { Size: (v) => v },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover and active are runtime, disabled is a boolean in code (listbox-option.spec.json stateModel)',
+    },
+    swaps: {},
+  },
   Dialog: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, Intent: (v) => v.toLowerCase() },
     deliberatelyUnmapped: {

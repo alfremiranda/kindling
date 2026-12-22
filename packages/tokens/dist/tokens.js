@@ -2392,6 +2392,88 @@ export const tokens = {
             "value": 1
         }
     },
+    "listbox": {
+        "background": {
+            "css": "--ds-listbox-background",
+            "value": "#f9fafb"
+        },
+        "border": {
+            "css": "--ds-listbox-border",
+            "value": "#6d7279"
+        },
+        "minWidth": {
+            "css": "--ds-listbox-min-width",
+            "value": 240
+        },
+        "maxHeight": {
+            "css": "--ds-listbox-max-height",
+            "value": 360
+        },
+        "padding": {
+            "css": "--ds-listbox-padding",
+            "value": 4
+        },
+        "gap": {
+            "css": "--ds-listbox-gap",
+            "value": 2
+        },
+        "radius": {
+            "css": "--ds-listbox-radius",
+            "value": 16
+        },
+        "option": {
+            "height": {
+                "md": {
+                    "css": "--ds-listbox-option-height-md",
+                    "value": 32
+                },
+                "sm": {
+                    "css": "--ds-listbox-option-height-sm",
+                    "value": 24
+                }
+            },
+            "radius": {
+                "css": "--ds-listbox-option-radius",
+                "value": 6
+            },
+            "paddingX": {
+                "css": "--ds-listbox-option-padding-x",
+                "value": 12
+            },
+            "gap": {
+                "css": "--ds-listbox-option-gap",
+                "value": 8
+            },
+            "foreground": {
+                "default": {
+                    "css": "--ds-listbox-option-foreground-default",
+                    "value": "#2e3134"
+                },
+                "disabled": {
+                    "css": "--ds-listbox-option-foreground-disabled",
+                    "value": "#adb1b8"
+                }
+            },
+            "background": {
+                "active": {
+                    "css": "--ds-listbox-option-background-active",
+                    "value": "#0000000a"
+                }
+            },
+            "indicator": {
+                "foreground": {
+                    "css": "--ds-listbox-option-indicator-foreground",
+                    "value": "#2e3134"
+                }
+            }
+        },
+        "groupLabel": {
+            "foreground": {
+                "css": "--ds-listbox-group-label-foreground",
+                "value": "#6a6f76"
+            }
+        }
+    },
     "layout": {
         "gutter": {
             "css": "--ds-layout-gutter",

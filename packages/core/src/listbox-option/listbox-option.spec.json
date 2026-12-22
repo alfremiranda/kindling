@@ -1,0 +1,265 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "ListboxOption",
+  "tag": "ds-listbox-option",
+  "className": "DsListboxOption",
+  "folder": "listbox-option",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "version": "0.1.0",
+    "readAt": "2026-12-22T16:10:00Z",
+    "node": "647:1900",
+    "frame": "654:2668"
+  },
+  "specVersion": "0.1.0",
+  "status": "in-review",
+  "description": "Listbox Option: one option row of a Listbox or Combobox. Role option through ElementInternals; aria-selected shows a trailing check; disabled stays reachable by arrows. Never takes DOM focus: the combobox points at it with aria-activedescendant. Active draws the hover fill plus an inset stroke.",
+  "props": [
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "md",
+      "note": "row height; the listbox and combobox set it"
+    },
+    {
+      "name": "label",
+      "figmaProperty": "Label",
+      "type": "string",
+      "default": "",
+      "note": "the default slot; Figma Label is the option text"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "",
+      "note": "code-only: what the combobox reports; the label text when empty"
+    },
+    {
+      "name": "selected",
+      "figmaProperty": "Selected",
+      "type": "boolean",
+      "default": false,
+      "note": "aria-selected; shows the trailing check"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only: aria-disabled, reachable by arrows, cannot be selected; Figma draws it as State=Disabled"
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "default": false,
+      "note": "set by the combobox: the option aria-activedescendant points at; Figma draws it as State=Active"
+    }
+  ],
+  "parts": [],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "active",
+        "disabled"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "selected",
+        "note": "co-occurs with every state"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled AND active",
+        "renders": "active disabled",
+        "note": "keeps the hover fill and inset stroke with the disabled label"
+      }
+    ]
+  },
+  "matrix": [],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "label",
+      "role": "label"
+    },
+    {
+      "part": "indicator",
+      "role": "icon"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "height",
+      "path": "listbox/option/height/md",
+      "tier": "component",
+      "aliasOf": "size/component/sm",
+      "modeInvariant": true,
+      "variant": "md",
+      "justification": "a size or spacing value, the same in light and dark"
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "listbox/option/height/sm",
+      "tier": "component",
+      "aliasOf": "size/component/xs",
+      "modeInvariant": true,
+      "variant": "sm",
+      "justification": "a size or spacing value, the same in light and dark"
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "listbox/option/radius",
+      "tier": "component",
+      "aliasOf": "radius/control",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark",
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "listbox/option/padding-x",
+      "tier": "component",
+      "aliasOf": "spacing/inline/md",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark",
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "listbox/option/gap",
+      "tier": "component",
+      "aliasOf": "spacing/inline/sm",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark",
+      "variant": "all"
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "path": "listbox/option/foreground/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "label",
+      "property": "foreground",
+      "path": "listbox/option/foreground/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "background",
+      "path": "listbox/option/background/active",
+      "tier": "component",
+      "aliasOf": "color/overlay/hover",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "indicator",
+      "property": "foreground",
+      "path": "listbox/option/indicator/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false,
+      "variant": "all"
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "md": "typography/label/md",
+      "sm": "typography/label/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/",
+    "role": "option",
+    "accessibleName": "the label text",
+    "requiredAttrs": [
+      "a unique id",
+      "aria-selected on the selected option",
+      "aria-disabled on a disabled option"
+    ],
+    "keyboard": [],
+    "focus": {
+      "model": "single",
+      "initial": "DOM focus stays on the combobox and the active option is exposed through aria-activedescendant; set by the combobox",
+      "ring": "hover fill plus an inset size/border/focus stroke in color/action/primary/focus; no outer ring and no layout shift"
+    },
+    "states": "default, hover, active, disabled, active disabled",
+    "targetSize": {
+      "min": 24,
+      "note": "24 (sm) and 32 (md) tall, the full listbox width"
+    },
+    "reducedMotion": "no motion"
+  },
+  "events": [
+    {
+      "name": "ds-activate",
+      "detail": "{ value: string }",
+      "when": "the option is clicked and is not disabled"
+    }
+  ],
+  "behavior": [
+    "The check trails the label (select convention); Menu check and radio rows lead.",
+    "The option never takes DOM focus.",
+    "Hover and the active option look the same.",
+    "Disabled options are skipped by type-ahead and cannot be selected."
+  ],
+  "content": {
+    "note": "One line, sentence case, no icons or secondary text in v1.",
+    "rtl": "the check moves to the start side"
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "decision",
+      "severity": "info",
+      "detail": "Disabled label contrast is inside the 1.5 to 3:1 band for inactive options (exempt); the row keeps its focus fill when keyboard-active."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "States",
+      "kind": "variant"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": []
+}

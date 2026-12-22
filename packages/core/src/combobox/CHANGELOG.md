@@ -1,0 +1,41 @@
+## 2026-12-22 · v0.1.0 · First build of Combobox
+
+<!-- {"id": "combobox-log-1", "date": "2026-12-22", "version": "0.1.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Small", "Groups", "Preselected", "Disabled Option", "Disabled", "Invalid", "Open", "Long List", "Right To Left", "Near The Edge", "In A Field", "Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "activedescendant focus: DOM focus stays on the combobox, the one deliberate difference from Menu (design-reviewer 2026-12-22)"}, {"kind": "rule", "status": "unreviewed", "summary": "outside click or blur closes without changing the value, Tab commits (deviates from the APG blur-commits example)"}, {"kind": "rule", "status": "unreviewed", "summary": "aria-activedescendant uses ARIA element reflection across the shadow boundary; flag element-reflection"}], "open": ["QA not run", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** First build of `ds-combobox` (React `Combobox`), the select-only combobox: activedescendant focus model, script-managed popover with close reasons escape, outside, select, tab and trigger, type-ahead, CSS anchor positioning with a script fallback, `ds-change`, `ds-open` and `ds-close`, and form value.
+
+**Why.** Public DS component per Alfredo (2026-12-22); the Combobox, Listbox and Listbox Option sheets (652:1934, 653:2350, 654:2668) were reviewed.
+
+**Look at.** The Overview and Open stories, light and dark, and RTL.
+
+**QA.** Not run yet for this build (component-qa is run by the parent session).
+
+**Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.0 · QA run (build)
+
+<!-- {"id": "combobox-log-2", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "652:1934", "stories": ["Overview", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-1 major: In A Field host keeps aria-label and aria-description beside the inner combobox (duplicate name and description)", "combobox-qa-2 major: combobox, listbox and listbox-option specs and ACs fail schema validation", "combobox-qa-3 improvement: four Overview comboboxes all named Fruit", "combobox-qa-4 improvement: battery lacks ArrowUp, closed Home/End, Page keys, Tab-commits value", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA run only (verdict fail, see combobox.qa.md).
+
+**Why.** Trigger build.
+
+**Look at.** In A Field accessibility tree; schema validation output.
+
+**QA.** fail: two major, two improvements.
+
+**Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.0 · QA re-run (change)
+
+<!-- {"id": "combobox-log-4", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "652:1934", "stories": ["Overview", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA re-run only on c717459 (verdict pass).
+
+**Why.** Trigger change: combobox-qa-1 to 4 were fixed.
+
+**Look at.** combobox.qa.md; the visual matrix in artifacts.
+
+**QA.** pass: all four earlier findings resolved, no new ones.
+
+**Open.** VoiceOver and live-site layers not run.

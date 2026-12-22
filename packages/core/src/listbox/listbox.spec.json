@@ -1,0 +1,206 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Listbox",
+  "tag": "ds-listbox",
+  "className": "DsListbox",
+  "folder": "listbox",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "version": "0.1.0",
+    "readAt": "2026-12-22T16:10:00Z",
+    "node": "647:1947",
+    "frame": "653:2350"
+  },
+  "specVersion": "0.1.0",
+  "status": "in-review",
+  "description": "Listbox: the popup surface of a Combobox. Role listbox through ElementInternals; holds Listbox Option rows and optional groups; scrolls past listbox/max-height. Never focused: the combobox keeps DOM focus.",
+  "props": [
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "md",
+      "note": "sets the height of every option"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Listbox Option",
+      "public": true,
+      "figmaNode": "647:1900",
+      "reason": "every row is an instance with its own state"
+    },
+    {
+      "name": "Listbox Group",
+      "public": true,
+      "reason": "the ds-listbox-group element: role=group and the group label (props: label)"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [],
+    "precedence": []
+  },
+  "matrix": [],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "group-label",
+      "role": "label"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "root",
+      "property": "background",
+      "path": "listbox/background",
+      "tier": "component",
+      "aliasOf": "color/background/raised",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "border",
+      "path": "listbox/border",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "width",
+      "path": "listbox/min-width",
+      "tier": "component",
+      "aliasOf": "size/240",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark",
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "height",
+      "path": "listbox/max-height",
+      "tier": "component",
+      "aliasOf": "size/360",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark",
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "padding",
+      "path": "listbox/padding",
+      "tier": "component",
+      "aliasOf": "spacing/inline/xs",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark",
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "gap",
+      "path": "listbox/gap",
+      "tier": "component",
+      "aliasOf": "spacing/stack/2xs",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark",
+      "variant": "all"
+    },
+    {
+      "part": "root",
+      "property": "radius",
+      "path": "listbox/radius",
+      "tier": "component",
+      "aliasOf": "radius/surface",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark",
+      "variant": "all"
+    },
+    {
+      "part": "group-label",
+      "property": "foreground",
+      "path": "listbox/group-label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/subtle",
+      "modeInvariant": false,
+      "variant": "all"
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "groupLabel": "typography/label/sm",
+      "rows": "see Listbox Option"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/",
+    "role": "listbox",
+    "accessibleName": "the combobox label",
+    "requiredAttrs": [
+      "role=listbox on the popup, role=option on rows",
+      "role=group with aria-labelledby on a labelled group"
+    ],
+    "keyboard": [],
+    "focus": {
+      "model": "single",
+      "initial": "DOM focus stays on the combobox and the active option is exposed through aria-activedescendant; n/a: the listbox is never focused",
+      "ring": "on the options: hover fill plus an inset stroke"
+    },
+    "states": "default",
+    "targetSize": {
+      "min": 24,
+      "note": "24 (sm) and 32 (md) rows"
+    },
+    "reducedMotion": "the combobox fades the popup in 120 ms; 0 under reduced motion"
+  },
+  "events": [],
+  "behavior": [
+    "Owned by a combobox; used alone it is a plain surface with no open or close logic.",
+    "Clips its content, so option focus is an inset stroke.",
+    "Min-width is the floor; the combobox raises it to the trigger width."
+  ],
+  "content": {
+    "note": "Option labels are short and one line; group labels are optional.",
+    "rtl": "the popup aligns to the trigger start edge; the check mirrors"
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "primitive-justified",
+      "severity": "info",
+      "detail": "listbox/min-width aliases size/240 and listbox/max-height aliases size/360 (no semantic size names a popup)."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": []
+}
