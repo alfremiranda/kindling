@@ -23,6 +23,21 @@ const accentOnArtboard = () => page.evaluate(() => getComputedStyle(document.get
 ok('opens on Kindling default: 22 of 22 pass', (await txt('#ckSum')) === '22 of 22 pass', await txt('#ckSum'));
 const before = await accentOnArtboard();
 
+// pickers: Neutral, Headings and Body are ds-combobox; choosing an option changes the theme
+ok('Neutral, Headings and Body are three ds-combobox', (await page.locator('#neutral ds-combobox, #fHead ds-combobox, #fBody ds-combobox').count()) === 3);
+await page.locator('#neutral ds-combobox .trigger').focus();
+await page.keyboard.press('Enter');
+await page.keyboard.press('ArrowDown');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(250);
+const picked = await page.evaluate(() => ({ v: document.querySelector('#neutral ds-combobox').value, hash: location.hash.length > 0, focusOnPicker: document.activeElement === document.querySelector('#neutral ds-combobox') }));
+ok('choosing a Neutral option with the keyboard updates the theme and keeps focus on the picker', picked.v !== 'kindling' && picked.focusOnPicker, JSON.stringify(picked));
+await page.locator('#neutral ds-combobox .trigger').focus();
+await page.keyboard.press('Enter');
+await page.keyboard.press('Home');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(250);
+
 // accent
 await page.fill('#hex', 'E11D48');
 await page.waitForTimeout(200);

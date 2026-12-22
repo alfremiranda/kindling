@@ -63,6 +63,9 @@ const fixture = async (html, theme = 'light', width = 1400, boxWidth = 480) => {
   await upd();
   await page.waitForTimeout(50);
 };
+// Focus the close button itself: counting Tab presses from #before depends on how many stops the actions have rendered by then, and one stop too many
+// leaves Enter on the button after the alert, so nothing is dismissed (seen once on main in CI: alert still present, focus on #after).
+const focusClose = () => page.evaluate(() => document.getElementById('al').shadowRoot.querySelector('.close').focus());
 const focusName = () =>
   page.evaluate(() => {
     const a = document.activeElement;
@@ -164,8 +167,7 @@ for (const key of ['Enter', 'Space', 'click']) {
 
 await fixture(FULL('dismissible'));
 await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => e.preventDefault()));
-await page.focus('#before');
-for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+await focusClose();
 await page.keyboard.press('Enter');
 check('a cancelled ds-dismiss keeps the alert and focus stays on the close button', (await page.evaluate(() => !!document.getElementById('al'))) && (await focusName()) === 'alert:close', await focusName());
 
@@ -202,24 +204,21 @@ check('the temporary tabindex is removed when the region loses focus', (await pa
 // a consumer that cancels ds-dismiss and removes the alert itself, later, like a React commit
 await fixture(FULL('dismissible'));
 await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => { e.preventDefault(); setTimeout(() => document.getElementById('al').remove(), 30); }));
-await page.focus('#before');
-for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+await focusClose();
 await page.keyboard.press('Enter');
 await page.waitForTimeout(150);
-check('a consumer that cancels ds-dismiss and removes the alert a moment later still gets focus on the next element, not <body>', (await page.evaluate(() => !document.getElementById('al'))) && (await focusName()) === 'after', await focusName());
+{ const gone = await page.evaluate(() => !document.getElementById('al')); check('a consumer that cancels ds-dismiss and removes the alert a moment later still gets focus on the next element, not <body>', gone && (await focusName()) === 'after', `alert removed: ${gone}; focus: ${await focusName()}`); }
 // the same, removing it inside the listener
 await fixture(FULL('dismissible'));
 await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => { e.preventDefault(); e.target.remove(); }));
-await page.focus('#before');
-for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+await focusClose();
 await page.keyboard.press('Enter');
 await page.waitForTimeout(100);
 check('and when the listener removes it on the spot', (await focusName()) === 'after', await focusName());
 // a cancelled dismissal that is never followed by a removal leaves focus alone, even if the alert goes much later
 await fixture(FULL('dismissible'));
 await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => e.preventDefault()));
-await page.focus('#before');
-for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+await focusClose();
 await page.keyboard.press('Enter');
 await page.waitForTimeout(1200);
 await page.focus('#before');
