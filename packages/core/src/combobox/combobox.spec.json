@@ -1,0 +1,411 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Combobox",
+  "tag": "ds-combobox",
+  "className": "DsCombobox",
+  "folder": "combobox",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "version": "0.1.0",
+    "readAt": "2026-12-22T16:10:00Z",
+    "node": "647:11741",
+    "frame": "652:1934"
+  },
+  "specVersion": "0.1.0",
+  "status": "in-review",
+  "description": "Combobox: the select-only combobox (APG). A trigger that opens a Listbox of Listbox Options to choose one value; no filtering. DOM focus stays on the combobox and the active option is exposed with aria-activedescendant. Popup is script-managed (popover=manual) with exact close reasons.",
+  "props": [
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "md",
+      "note": "sets the trigger height and the row height of the popup"
+    },
+    {
+      "name": "placeholder",
+      "figmaProperty": "Label",
+      "type": "string",
+      "default": "Choose an option",
+      "note": "the text shown until an option is chosen; Figma Label is the placeholder or value text (ds-select calls the same thing label)"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "",
+      "note": "code-only: the accessible name when no ds-field label is wired"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "default": "",
+      "note": "code-only: the selected option's value; empty shows the placeholder"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "",
+      "note": "code-only: form field name"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only: aria-disabled, stays focusable, does not open (R8); Figma draws it as State=Disabled"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": false,
+      "note": "code-only: the error border and aria-invalid, set by ds-field; Figma draws it as State=Error"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": false,
+      "note": "runtime state of the popup; Figma draws it as State=Open"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Listbox",
+      "public": true,
+      "figmaNode": "647:1947",
+      "reason": "the popup container (role=listbox)"
+    },
+    {
+      "name": "Listbox Option",
+      "public": true,
+      "figmaNode": "647:1900",
+      "reason": "every row is an instance with its own state"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default",
+        "hover",
+        "focus",
+        "open",
+        "error",
+        "disabled"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "has-value",
+        "note": "Figma-only documentation axis (Has value): code derives it from value; orthogonal to state"
+      }
+    ],
+    "precedence": [
+      {
+        "when": "disabled",
+        "renders": "disabled over every other state",
+        "note": "aria-disabled=true; keeps keyboard focus; does not open"
+      },
+      {
+        "when": "error AND focus",
+        "renders": "focus",
+        "note": "the focus ring wins visually; the error border stays beneath it"
+      }
+    ]
+  },
+  "matrix": [],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "root"
+    },
+    {
+      "part": "trigger",
+      "role": "root"
+    },
+    {
+      "part": "value",
+      "role": "label"
+    },
+    {
+      "part": "chevron",
+      "role": "icon"
+    },
+    {
+      "part": "focus-ring",
+      "role": "ring"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "trigger",
+      "property": "background",
+      "path": "select/background/default",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "trigger",
+      "property": "background",
+      "path": "select/background/disabled",
+      "tier": "component",
+      "aliasOf": "color/background/muted",
+      "modeInvariant": false,
+      "variant": "disabled"
+    },
+    {
+      "part": "trigger",
+      "property": "border",
+      "path": "select/border/default",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "trigger",
+      "property": "border",
+      "path": "select/border/filled",
+      "tier": "component",
+      "aliasOf": "color/border/emphasis",
+      "modeInvariant": false,
+      "variant": "filled"
+    },
+    {
+      "part": "trigger",
+      "property": "border",
+      "path": "select/border/hover",
+      "tier": "component",
+      "aliasOf": "color/foreground/strong",
+      "modeInvariant": false,
+      "variant": "hover"
+    },
+    {
+      "part": "trigger",
+      "property": "border",
+      "path": "select/border/focus",
+      "tier": "component",
+      "aliasOf": "color/action/primary/focus",
+      "modeInvariant": false,
+      "variant": "open"
+    },
+    {
+      "part": "trigger",
+      "property": "border",
+      "path": "select/border/error",
+      "tier": "component",
+      "aliasOf": "color/status/danger/border-strong",
+      "modeInvariant": false,
+      "variant": "error"
+    },
+    {
+      "part": "trigger",
+      "property": "border",
+      "path": "select/border/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false,
+      "variant": "disabled"
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "path": "select/foreground/value",
+      "tier": "component",
+      "aliasOf": "color/foreground/default",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "path": "select/foreground/placeholder",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "value",
+      "property": "foreground",
+      "path": "select/foreground/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false,
+      "variant": "disabled"
+    },
+    {
+      "part": "chevron",
+      "property": "foreground",
+      "path": "select/icon/default",
+      "tier": "component",
+      "aliasOf": "color/foreground/muted",
+      "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "chevron",
+      "property": "foreground",
+      "path": "select/icon/disabled",
+      "tier": "component",
+      "aliasOf": "color/foreground/disabled",
+      "modeInvariant": false,
+      "variant": "disabled"
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "md": "typography/body/md",
+      "sm": "typography/body/sm"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/",
+    "role": "combobox (popup: listbox, rows: option)",
+    "accessibleName": "aria-label from ds-field, or the label prop",
+    "requiredAttrs": [
+      "role=combobox with aria-haspopup=listbox, aria-expanded, aria-controls",
+      "aria-activedescendant while open",
+      "aria-disabled when disabled, aria-invalid when invalid"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space / Arrow Down on the trigger",
+        "action": "open with the selected option (or the first) active"
+      },
+      {
+        "keys": "Arrow Up on the trigger",
+        "action": "open with the selected option (or the last) active"
+      },
+      {
+        "keys": "Home / End on the trigger",
+        "action": "open with the first or last option active"
+      },
+      {
+        "keys": "Printable characters",
+        "action": "open and type-ahead to the next matching option"
+      },
+      {
+        "keys": "Arrow Down / Arrow Up (open)",
+        "action": "move the active option; clamps at the ends"
+      },
+      {
+        "keys": "Home / End (open)",
+        "action": "first or last option"
+      },
+      {
+        "keys": "Page Up / Page Down (open)",
+        "action": "move by 10"
+      },
+      {
+        "keys": "Enter / Space (open)",
+        "action": "select the active option and close"
+      },
+      {
+        "keys": "Escape",
+        "action": "close without changing the value"
+      },
+      {
+        "keys": "Tab",
+        "action": "select the active option, close and move focus on"
+      }
+    ],
+    "focus": {
+      "model": "activedescendant",
+      "initial": "the selected option, else the first",
+      "ring": "trigger: double ring in color/action/primary/focus; options: hover fill plus an inset stroke"
+    },
+    "states": "default, hover, focus, open, error, disabled",
+    "targetSize": {
+      "min": 24,
+      "note": "trigger 32 (sm) and 40 (md); rows 24 and 32"
+    },
+    "reducedMotion": "open and close fade is 0 ms under prefers-reduced-motion"
+  },
+  "events": [
+    {
+      "name": "ds-change",
+      "detail": "{ value: string }",
+      "when": "the user selects a different option"
+    },
+    {
+      "name": "ds-open",
+      "detail": "{}",
+      "when": "the popup opens"
+    },
+    {
+      "name": "ds-close",
+      "detail": "{ reason: escape | outside | select | tab | trigger }",
+      "when": "the popup closes"
+    }
+  ],
+  "behavior": [
+    "Select-only: no text entry and no filtering; type-ahead jumps to the next enabled option that starts with the typed text.",
+    "Dismissal is script-managed (popover=manual) so a trigger click toggles. Close reasons: escape, outside, select, tab, trigger. An outside click or blur closes without changing the value (deviates from the APG example, which commits on blur); Tab commits the active option.",
+    "Focus never leaves the combobox, so there is no focus return.",
+    "Disabled options are reachable by arrow keys, cannot be selected and are skipped by type-ahead.",
+    "The popup sits spacing/inline/sm (8px) below the trigger, at least as wide as the trigger, placed with CSS anchor positioning (script fallback) and flipped when there is no room.",
+    "An empty list does not open the popup.",
+    "The selected option shows a trailing check."
+  ],
+  "content": {
+    "note": "Option labels are short and one line; the placeholder says what to choose.",
+    "rtl": "the popup aligns to the trigger start edge; the check and chevron mirror"
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "decision",
+      "severity": "info",
+      "detail": "Public component per Alfredo 2026-12-22; supersedes the Studio-only ruling. Trigger reuses select/* tokens; popup uses listbox/*."
+    },
+    {
+      "code": "gap",
+      "severity": "info",
+      "detail": "No multi-select, no filter-as-you-type, no virtual scroll in v1."
+    },
+    {
+      "code": "element-reflection",
+      "severity": "info",
+      "detail": "aria-activedescendant uses ARIA element reflection (ariaActiveDescendantElement) because the options live in the light DOM and the trigger in the shadow root; browsers without it do not expose the active option."
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Small",
+      "kind": "variant"
+    },
+    {
+      "name": "Groups",
+      "kind": "variant"
+    },
+    {
+      "name": "Preselected",
+      "kind": "variant"
+    },
+    {
+      "name": "Open",
+      "kind": "state"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": []
+}

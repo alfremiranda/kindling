@@ -1,0 +1,13 @@
+## 2026-12-22 · v0.1.0 · First build of Listbox Option
+
+<!-- {"id": "listbox-option-log-1", "date": "2026-12-22", "version": "0.1.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "654:2668", "stories": ["Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "the option never takes DOM focus; active is an attribute set by the combobox"}, {"kind": "rule", "status": "unreviewed", "summary": "a keyboard-active disabled option keeps the fill and stroke with the disabled label"}], "open": ["QA not run", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** First build of `ds-listbox-option` (React `ListboxOption`): role option through ElementInternals, aria-selected with a trailing check, disabled reachable by arrows, active drawn as hover fill plus inset stroke, `ds-activate`.
+
+**Why.** The Listbox Option sheet (654:2668) was reviewed.
+
+**Look at.** The Overview and Open stories, light and dark, and RTL.
+
+**QA.** Not run yet for this build (component-qa is run by the parent session).
+
+**Open.** See the entry's open list.

@@ -1,0 +1,13 @@
+## 2026-12-22 · v0.1.0 · First build of Combobox
+
+<!-- {"id": "combobox-log-1", "date": "2026-12-22", "version": "0.1.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Small", "Groups", "Preselected", "Disabled Option", "Disabled", "Invalid", "Open", "Long List", "Right To Left", "Near The Edge", "In A Field", "Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "activedescendant focus: DOM focus stays on the combobox, the one deliberate difference from Menu (design-reviewer 2026-12-22)"}, {"kind": "rule", "status": "unreviewed", "summary": "outside click or blur closes without changing the value, Tab commits (deviates from the APG blur-commits example)"}, {"kind": "rule", "status": "unreviewed", "summary": "aria-activedescendant uses ARIA element reflection across the shadow boundary; flag element-reflection"}], "open": ["QA not run", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** First build of `ds-combobox` (React `Combobox`), the select-only combobox: activedescendant focus model, script-managed popover with close reasons escape, outside, select, tab and trigger, type-ahead, CSS anchor positioning with a script fallback, `ds-change`, `ds-open` and `ds-close`, and form value.
+
+**Why.** Public DS component per Alfredo (2026-12-22); the Combobox, Listbox and Listbox Option sheets (652:1934, 653:2350, 654:2668) were reviewed.
+
+**Look at.** The Overview and Open stories, light and dark, and RTL.
+
+**QA.** Not run yet for this build (component-qa is run by the parent session).
+
+**Open.** See the entry's open list.

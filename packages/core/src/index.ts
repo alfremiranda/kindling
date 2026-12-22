@@ -47,5 +47,8 @@ export * from './accordion/index.js';
 export * from './divider/index.js';
 export * from './menu/index.js';
 export * from './menu-item/index.js';
+export * from './listbox-option/index.js';
+export * from './listbox/index.js';
+export * from './combobox/index.js';
 export { prefix, tokens, cssVar, px } from '@kindling-ds/tokens';
 export const KINDLING_CORE_VERSION = '0.1.0';

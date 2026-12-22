@@ -26,3 +26,5 @@ export type { ToastOptions, ToastAction, ToastHandle } from './Toast/Toast.js';
 export { Divider } from './Divider/Divider.js';
 export { Menu, MenuGroup } from './Menu/Menu.js';
 export { MenuItem } from './MenuItem/MenuItem.js';
+export { Combobox, Listbox, ListboxGroup } from './Combobox/Combobox.js';
+export { ListboxOption } from './ListboxOption/ListboxOption.js';
