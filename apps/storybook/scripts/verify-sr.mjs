@@ -125,8 +125,8 @@ try {
           // `npx @guidepup/setup` grants (to the app it was run from). Not a finding about the component, and not ours to grant.
           notSetUpCause = 'macOS blocked Guidepup from writing VoiceOver preferences (EPERM): the app running this command lacks the permission the Guidepup setup granted to the app it was run from. Run this command from that app (usually Terminal), or the designer grants this one';
         } else if (/Failed to mount Guidepup preferences|npx @guidepup\/setup/.test(String(error?.cause?.message ?? ''))) notSetUpCause = String(error.cause.message).split('\n')[0];
-        verdicts.push({ mark: '(run)', ok: false, problems: [`VoiceOver or Guidepup errored: ${error?.message ?? error}${error?.cause?.message ? ` (cause: ${String(error.cause.message).split('\n')[0]})` : ''}`] });
-        lines.push(`## ERROR: ${error?.message ?? error}`);
+        verdicts.push({ mark: '(run)', ok: false, problems: [`VoiceOver or Guidepup errored: ${error?.message ?? error}${chain.length ? ` (cause: ${chain.join(' < ')})` : ''}`] });
+        lines.push(`## ERROR: ${[error?.message ?? error, ...chain].join(' < ')}`);
       } finally {
         await stopVoiceOver();
       }
