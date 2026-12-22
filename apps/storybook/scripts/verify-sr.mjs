@@ -95,7 +95,8 @@ try {
         await sleep(3000);
         execFileSync('open', ['-a', browser]); // bring the browser to the front (a second plain open needs no extra macOS permission), so VoiceOver reads it, not the app that ran this
         await sleep(1500);
-        await voiceOver.start({ capture: true });
+        // On macOS 27 VoiceOver can take about 11 s to answer its first AppleEvent; Guidepup's default is 5 s (guidepup issue 177).
+        await voiceOver.start({ capture: true, timeout: 30000 });
         running = true;
         await voiceOver.clearSpokenPhraseLog();
         let from = 0;
