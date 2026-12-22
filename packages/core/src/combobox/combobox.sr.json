@@ -1,0 +1,262 @@
+{
+  "component": "combobox",
+  "browsers": [
+    "Safari",
+    "Google Chrome"
+  ],
+  "note": "Written from the roles, names and states the component exposes, before its first VoiceOver run; that run calibrates the wording and the waits. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part, at least once). Focus stays on the trigger, so what is spoken for an option comes from aria-activedescendant. The disabled option (Cherry) is reached and said as dimmed.",
+  "scenarios": [
+    {
+      "id": "open-move-choose",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "closed"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "second-option"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "chosen"
+        }
+      ],
+      "checks": {
+        "closed": {
+          "must": [
+            {
+              "text": "Fruit",
+              "within": true
+            },
+            {
+              "text": "Choose a fruit",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group",
+            "dimmed"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Apple",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "second-option": {
+          "must": [
+            {
+              "text": "Banana",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "chosen": {
+          "must": [
+            {
+              "text": "Banana",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "escape-keeps-value",
+      "story": "preselected",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "closed"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "press": "Escape"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "after-escape"
+        }
+      ],
+      "checks": {
+        "closed": {
+          "must": [
+            {
+              "text": "Fruit",
+              "within": true
+            },
+            {
+              "text": "Banana",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "after-escape": {
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "in-a-field",
+      "story": "in-a-field",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "mark": "read"
+        }
+      ],
+      "checks": {
+        "read": {
+          "must": [
+            {
+              "text": "Favourite fruit",
+              "within": true
+            },
+            {
+              "text": "Pick one",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "preview-is-silent",
+      "story": "preview",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "closed"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "open"
+        }
+      ],
+      "checks": {
+        "closed": {
+          "must": [
+            {
+              "text": "Neutral",
+              "within": true
+            },
+            {
+              "text": "Slate",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group",
+            "image"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Slate",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group",
+            "image"
+          ]
+        }
+      }
+    }
+  ]
+}

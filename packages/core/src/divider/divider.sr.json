@@ -1,0 +1,59 @@
+{
+  "component": "divider",
+  "browsers": [
+    "Safari",
+    "Google Chrome"
+  ],
+  "note": "Written from the roles, names and states the component exposes, before its first VoiceOver run; that run calibrates the wording and the waits. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part, at least once). The rule is never focusable, so the VoiceOver cursor walks over it.",
+  "scenarios": [
+    {
+      "id": "walk-past",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "walk"
+        }
+      ],
+      "checks": {
+        "walk": {
+          "must": [
+            {
+              "text": "Below",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "empty group"
+          ]
+        }
+      }
+    }
+  ]
+}
