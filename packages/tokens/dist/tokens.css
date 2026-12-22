@@ -632,6 +632,23 @@
   --ds-menu-group-label-foreground: #6a6f76;
   --ds-divider-color: #0000001f;
   --ds-divider-thickness: 1;
+  --ds-listbox-background: #f9fafb;
+  --ds-listbox-border: #6d7279;
+  --ds-listbox-min-width: 240;
+  --ds-listbox-max-height: 360;
+  --ds-listbox-padding: 4;
+  --ds-listbox-gap: 2;
+  --ds-listbox-radius: 16;
+  --ds-listbox-option-height-md: 32;
+  --ds-listbox-option-height-sm: 24;
+  --ds-listbox-option-radius: 6;
+  --ds-listbox-option-padding-x: 12;
+  --ds-listbox-option-gap: 8;
+  --ds-listbox-option-foreground-default: #2e3134;
+  --ds-listbox-option-foreground-disabled: #adb1b8;
+  --ds-listbox-option-background-active: #0000000a;
+  --ds-listbox-option-indicator-foreground: #2e3134;
+  --ds-listbox-group-label-foreground: #6a6f76;
   /* layout — mobile (base); tablet and desktop add with @media (min-width) below */
   --ds-spacing-stack-xs: 8;
   --ds-spacing-stack-sm: 12;
@@ -1071,6 +1088,13 @@
   --ds-menu-item-shortcut-foreground: #c9ccd1;
   --ds-menu-group-label-foreground: #adb1b8;
   --ds-divider-color: #ffffff29;
+  --ds-listbox-background: #2e3134;
+  --ds-listbox-border: #adb1b8;
+  --ds-listbox-option-foreground-default: #f0f2f3;
+  --ds-listbox-option-foreground-disabled: #62666c;
+  --ds-listbox-option-background-active: #ffffff14;
+  --ds-listbox-option-indicator-foreground: #f0f2f3;
+  --ds-listbox-group-label-foreground: #adb1b8;
   color-scheme: dark;
 }
 
@@ -1438,6 +1462,13 @@
   --ds-menu-item-shortcut-foreground: #575b61;
   --ds-menu-group-label-foreground: #6a6f76;
   --ds-divider-color: #0000001f;
+  --ds-listbox-background: #f9fafb;
+  --ds-listbox-border: #6d7279;
+  --ds-listbox-option-foreground-default: #2e3134;
+  --ds-listbox-option-foreground-disabled: #adb1b8;
+  --ds-listbox-option-background-active: #0000000a;
+  --ds-listbox-option-indicator-foreground: #2e3134;
+  --ds-listbox-group-label-foreground: #6a6f76;
   color-scheme: light;
 }
 

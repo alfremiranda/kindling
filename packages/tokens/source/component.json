@@ -1678,5 +1678,89 @@
       "$type": "number",
       "$value": "{size.border.default}"
     }
+  },
+  "listbox": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.background.raised}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.default}"
+    },
+    "min-width": {
+      "$type": "number",
+      "$value": "{primitive.size.240}",
+      "$description": "primitive-justified: no semantic size names a listbox; matches menu/min-width"
+    },
+    "max-height": {
+      "$type": "number",
+      "$value": "{primitive.size.360}",
+      "$description": "primitive-justified: no semantic size names a popup height cap"
+    },
+    "padding": {
+      "$type": "number",
+      "$value": "{spacing.inline.xs}"
+    },
+    "gap": {
+      "$type": "number",
+      "$value": "{spacing.stack.2xs}"
+    },
+    "radius": {
+      "$type": "number",
+      "$value": "{radius.surface}"
+    },
+    "option": {
+      "height": {
+        "md": {
+          "$type": "number",
+          "$value": "{size.component.sm}"
+        },
+        "sm": {
+          "$type": "number",
+          "$value": "{size.component.xs}"
+        }
+      },
+      "radius": {
+        "$type": "number",
+        "$value": "{radius.control}"
+      },
+      "padding-x": {
+        "$type": "number",
+        "$value": "{spacing.inline.md}"
+      },
+      "gap": {
+        "$type": "number",
+        "$value": "{spacing.inline.sm}"
+      },
+      "foreground": {
+        "default": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        },
+        "disabled": {
+          "$type": "color",
+          "$value": "{color.foreground.disabled}"
+        }
+      },
+      "background": {
+        "active": {
+          "$type": "color",
+          "$value": "{color.overlay.hover}"
+        }
+      },
+      "indicator": {
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.foreground.default}"
+        }
+      }
+    },
+    "group-label": {
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground.subtle}"
+      }
+    }
   }
 }

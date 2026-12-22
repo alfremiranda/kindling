@@ -2393,6 +2393,88 @@ export declare const tokens: {
             readonly value: 1;
         };
     };
+    readonly listbox: {
+        readonly background: {
+            readonly css: "--ds-listbox-background";
+            readonly value: "#f9fafb";
+        };
+        readonly border: {
+            readonly css: "--ds-listbox-border";
+            readonly value: "#6d7279";
+        };
+        readonly minWidth: {
+            readonly css: "--ds-listbox-min-width";
+            readonly value: 240;
+        };
+        readonly maxHeight: {
+            readonly css: "--ds-listbox-max-height";
+            readonly value: 360;
+        };
+        readonly padding: {
+            readonly css: "--ds-listbox-padding";
+            readonly value: 4;
+        };
+        readonly gap: {
+            readonly css: "--ds-listbox-gap";
+            readonly value: 2;
+        };
+        readonly radius: {
+            readonly css: "--ds-listbox-radius";
+            readonly value: 16;
+        };
+        readonly option: {
+            readonly height: {
+                readonly md: {
+                    readonly css: "--ds-listbox-option-height-md";
+                    readonly value: 32;
+                };
+                readonly sm: {
+                    readonly css: "--ds-listbox-option-height-sm";
+                    readonly value: 24;
+                };
+            };
+            readonly radius: {
+                readonly css: "--ds-listbox-option-radius";
+                readonly value: 6;
+            };
+            readonly paddingX: {
+                readonly css: "--ds-listbox-option-padding-x";
+                readonly value: 12;
+            };
+            readonly gap: {
+                readonly css: "--ds-listbox-option-gap";
+                readonly value: 8;
+            };
+            readonly foreground: {
+                readonly default: {
+                    readonly css: "--ds-listbox-option-foreground-default";
+                    readonly value: "#2e3134";
+                };
+                readonly disabled: {
+                    readonly css: "--ds-listbox-option-foreground-disabled";
+                    readonly value: "#adb1b8";
+                };
+            };
+            readonly background: {
+                readonly active: {
+                    readonly css: "--ds-listbox-option-background-active";
+                    readonly value: "#0000000a";
+                };
+            };
+            readonly indicator: {
+                readonly foreground: {
+                    readonly css: "--ds-listbox-option-indicator-foreground";
+                    readonly value: "#2e3134";
+                };
+            };
+        };
+        readonly groupLabel: {
+            readonly foreground: {
+                readonly css: "--ds-listbox-group-label-foreground";
+                readonly value: "#6a6f76";
+            };
+        };
+    };
     readonly layout: {
         readonly gutter: {
             readonly css: "--ds-layout-gutter";
