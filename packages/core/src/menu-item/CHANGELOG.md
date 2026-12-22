@@ -25,3 +25,31 @@
 **QA.** Not run yet for Menu Item.
 
 **Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.0 · QA run for Menu Item
+
+<!-- {"id": "menu-item-log-3", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "stories": ["Playground", "Types", "Sizes", "States", "With Checkable Rows", "Long Label", "Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-item-qa-1: disabled indicator keeps its colour in forced colours (minor)", "menu-item-qa-2: Overview Small surface stretches (story layout)", "menu-item-qa-3: designer ruling on a focused disabled row's fill versus menu-item-int-3", "VoiceOver and live-site smoke not run"]} -->
+
+**What changed.** No component change. QA report written (menu-item.qa.md, artifacts/).
+
+**Why.** QA component Menu Item, commit 6eb323a.
+
+**Look at.** menu-item.qa.md and artifacts/focus-*.png, forced-colors-states.png.
+
+**QA.** pass-with-improvements: tests 1409/1409, axe 0 on the component, tree, R8, reserve alignment, focus without layout shift, zoom, reflow, reduced motion and contrast pass. One minor bug, two improvements. VoiceOver and live smoke not run.
+
+**Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.0 · Fix the Menu Item QA findings
+
+<!-- {"id": "menu-item-log-4", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "602:12160", "stories": ["States", "Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": ["A keyboard-focused disabled row keeps the hover fill plus the inset focus stroke (stays focusable per R8); pointer hover and pressed fills stay absent on disabled rows. Builder call, design-reviewer pending."], "open": ["VoiceOver and live-site smoke not run", "no menu-item.sr.json scenario file"]} -->
+
+**What changed.** menu-item-qa-1: in forced colours a disabled row's check and dot now use GrayText like its label. menu-item-qa-2: the Overview story wrapper aligns to the start, so the Small surface hugs its rows. menu-item-qa-3: AC menu-item-int-3 now says pointer hover and pressed fills are absent on a disabled row, while a keyboard-focused one keeps the focus fill and inset stroke (WCAG 2.4.7).
+
+**Why.** QA component Menu Item, commit 6eb323a.
+
+**Look at.** The States story (disabled checked row in forced colours) and Overview.
+
+**QA.** Verdict stays pass-with-improvements. Not re-run by component-qa: the battery covers the three fixes (verify-menu-browser.mjs).
+
+**Open.** VoiceOver, live-site smoke, and a `menu-item.sr.json` scenario file.

@@ -170,6 +170,14 @@ await page.emulateMedia({ forcedColors: 'active' });
 await open('molecules-menu--open');
 const fc = await page.evaluate(() => { const r = document.querySelector('ds-menu').shadowRoot.querySelector('.menu'); const cs = getComputedStyle(r); return { border: cs.borderTopColor, w: cs.borderTopWidth }; });
 check('forced colours: the popup keeps a visible system-colour border', fc.w !== '0px' && fc.border !== 'rgba(0, 0, 0, 0)', JSON.stringify(fc));
+// menu-item-qa-1: in forced colours a disabled checked row draws its check in GrayText, like its label.
+await open('molecules-menu-item--states');
+const fcItem = await page.evaluate(() => {
+  const row = [...document.querySelectorAll('ds-menu-item')].find((r) => r.hasAttribute('disabled') && r.getAttribute('type') === 'checkbox' && r.hasAttribute('checked'));
+  if (!row) return null;
+  return { label: getComputedStyle(row).color, check: getComputedStyle(row.shadowRoot.querySelector('.indicator')).color };
+});
+check('menu-item-qa-1: forced colours: a disabled checked row draws its check in the label colour (GrayText)', !!fcItem && fcItem.check === fcItem.label, JSON.stringify(fcItem));
 await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'reduce' });
 await open('molecules-menu--open');
 const rm = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('ds-menu').shadowRoot.querySelector('.menu')); return `${cs.animationName}/${cs.transitionDuration}`; });
@@ -210,6 +218,23 @@ for (const [label, w, h] of [['desktop', 1200, 800], ['tablet', 768, 1024], ['mo
   const overlap = rects.length === 2 && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   check(`menu-qa-3: Overview popups do not overlap · ${label} ${w}px`, rects.length === 2 && !overlap, JSON.stringify(rects.map((r) => ({ l: Math.round(r.l), t: Math.round(r.t), r: Math.round(r.r), b: Math.round(r.b) }))));
 }
+
+// menu-item-qa-3 (ruled 2026-12-22): a keyboard-focused disabled row keeps the focus fill and inset stroke; the pointer fills stay absent.
+await page.setViewportSize({ width: 1200, height: 800 });
+await open('molecules-menu-item--states');
+const dis = await page.evaluate(() => {
+  const row = [...document.querySelectorAll('ds-menu-item')].find((r) => r.hasAttribute('disabled'));
+  row.setAttribute('tabindex', '0');
+  return { ok: !!row };
+});
+await page.keyboard.press('Tab');
+await page.evaluate(() => [...document.querySelectorAll('ds-menu-item')].find((r) => r.hasAttribute('disabled')).focus());
+const focusedDisabled = await page.evaluate(() => {
+  const row = document.activeElement;
+  const cs = getComputedStyle(row);
+  return { disabled: row.hasAttribute('disabled'), bg: cs.backgroundColor, shadow: cs.boxShadow };
+});
+check('menu-item-qa-3: a focused disabled row keeps the hover fill and the inset focus stroke', dis.ok && focusedDisabled.disabled && focusedDisabled.bg !== 'rgba(0, 0, 0, 0)' && /inset/.test(focusedDisabled.shadow), JSON.stringify(focusedDisabled));
 
 check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 await browser.close();

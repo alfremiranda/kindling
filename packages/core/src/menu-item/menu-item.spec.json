@@ -622,7 +622,7 @@
       "section": "interaction",
       "id": "menu-item-int-3",
       "source": "props[disabled]",
-      "hint": "it keeps `aria-disabled=\"true\"`, stays focusable, fires no event, does not toggle, and shows no hover or pressed fill"
+      "hint": "it keeps `aria-disabled=\"true\"`, stays focusable, fires no event, does not toggle, and shows no pointer hover or pressed fill; a keyboard-focused disabled row still shows the focus fill and inset stroke (WCAG 2.4.7)"
     },
     {
       "section": "interaction",

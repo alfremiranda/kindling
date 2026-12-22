@@ -171,6 +171,9 @@ export class DsMenuItem extends LitElement {
       :host([disabled]) {
         color: GrayText;
       }
+      :host([disabled]) .indicator {
+        color: GrayText;
+      }
     }
   `;
 

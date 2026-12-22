@@ -111,7 +111,7 @@ export const LongLabel: Story = {
 
 export const Overview: Story = {
   render: () =>
-    html`<div style="display:flex;gap:24px;flex-wrap:wrap">
+    html`<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
       ${['md', 'sm'].map(
         (size) =>
           menuSurface([

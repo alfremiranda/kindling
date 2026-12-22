@@ -15,7 +15,7 @@ criteria:
   - { id: menu-item-bld-7, section: building, title: "a long label", given: "a label longer than the menu", when: "the row is rendered", then: "it stays on one line and ends in an ellipsis; the row does not grow or wrap", source: "content.note", testable: true, stories: ["Long Label"] }
   - { id: menu-item-int-1, section: interaction, title: "activation", given: "a row", when: "it is clicked, or Enter or Space is pressed on it", then: "`ds-activate` fires with `{ value }` (the `value` attribute, else the label text); Enter and Space do not scroll the page", source: "events[ds-activate]", testable: true, stories: ["Playground"], wcag: ["2.1.1"] }
   - { id: menu-item-int-2, section: interaction, title: "checkbox and radio", given: "a checkbox row and two radio rows in one group", when: "they are activated", then: "the checkbox toggles `checked`; a radio becomes checked and clears the other radios of its group only; the event carries the new `checked`", source: "props[checked]", testable: true, stories: ["Types"] }
-  - { id: menu-item-int-3, section: interaction, title: "disabled rows (R8)", given: "a disabled row", when: "it is focused and activated", then: "it keeps `aria-disabled=\"true\"`, stays focusable, fires no event, does not toggle, and shows no hover or pressed fill", source: "props[disabled]", testable: true, stories: ["States"], wcag: ["4.1.2"] }
+  - { id: menu-item-int-3, section: interaction, title: "disabled rows (R8)", given: "a disabled row", when: "it is focused and activated", then: "it keeps `aria-disabled=\"true\"`, stays focusable, fires no event, does not toggle, and shows no pointer hover or pressed fill; a keyboard-focused disabled row still shows the focus fill and inset stroke (WCAG 2.4.7)", source: "props[disabled]", testable: true, stories: ["States"], wcag: ["4.1.2"] }
   - { id: menu-item-int-4, section: interaction, title: "focus is the hover fill plus an inset stroke", given: "a focused row", when: "it is drawn", then: "it shows the hover fill and a `size/border/focus` inset stroke in `color/action/primary/focus`, with no outer ring and no change in its size or the label's position", source: "a11y.focus", testable: true, stories: ["States"], wcag: ["2.4.7", "2.4.11"] }
   - { id: menu-item-a11y-1, section: accessibility, title: "name and no extra nodes", given: "a row", when: "the accessibility tree is read", then: "it is one node named by its label text, with no named ancestor repeating it", source: "a11y.accessibleName", testable: true, stories: ["Overview"], wcag: ["4.1.2"] }
   - { id: menu-item-a11y-2, section: accessibility, title: "contrast on every fill", given: "each row type on the menu surface, the hover fill and the pressed fill, in light and dark", when: "axe runs", then: "label, danger and shortcut text keep 4.5:1; the focus stroke keeps 3:1 against the hover fill it touches", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
@@ -102,7 +102,7 @@ Then the checkbox toggles `checked`; a radio becomes checked and clears the othe
 ### menu-item-int-3 — disabled rows (R8)
 Given a disabled row
 When it is focused and activated
-Then it keeps `aria-disabled="true"`, stays focusable, fires no event, does not toggle, and shows no hover or pressed fill
+Then it keeps `aria-disabled="true"`, stays focusable, fires no event, does not toggle, and shows no pointer hover or pressed fill; a keyboard-focused disabled row still shows the focus fill and inset stroke (WCAG 2.4.7)
 - source: props[disabled]
 - testable: true
 - stories: [States]
