@@ -325,6 +325,13 @@ describe('option', () => {
 });
 
 describe('preview slot', () => {
+  it('comment nodes (a framework\'s markers) are not part of the label, the trigger text or type-ahead', async () => {
+    const { box, opts } = await build('preview value="a"', '<ds-listbox-option value="a"><!--?lit$123$-->Apple</ds-listbox-option><ds-listbox-option value="b"><!--?lit$456$--><span slot="preview">x</span>Banana</ds-listbox-option>');
+    expect(opts[0]!.label).toBe('Apple');
+    expect(opts[1]!.label).toBe('Banana');
+    await box.updateComplete;
+    expect(box.shadowRoot!.querySelector('.value')!.textContent!.trim()).toBe('Apple');
+  });
   const PV = `<ds-listbox-option value="a"><span slot="preview" id="pa" class="strip">A</span>Apple</ds-listbox-option>
     <ds-listbox-option value="b">Banana</ds-listbox-option>`;
   it('off by default: no preview area in the trigger or the options', async () => {

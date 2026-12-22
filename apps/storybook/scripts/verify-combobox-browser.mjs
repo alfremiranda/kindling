@@ -181,6 +181,10 @@ const pv = await page.evaluate(async () => {
   return { w: Math.round(r.width), h: Math.round(r.height), copy, hidden: box.getAttribute('aria-hidden'), ids, trH: Math.round(tr.height), startGap: Math.round(val.left - r.right), optArea: [Math.round(area.width), Math.round(area.height)], emptyKept: [Math.round(empty.width), Math.round(empty.height)], reservedAligned: Math.abs(label) < 1, noPvBox: Math.round(noPv.width), disabledPv };
 });
 check('preview: 36 by 12, mirrored into the trigger, aria-hidden, no ids, 40 px tall', pv.w === 36 && pv.h === 12 && pv.copy === 1 && pv.hidden === 'true' && pv.ids === 0 && pv.trH === 40, JSON.stringify(pv));
+const shown = await page.evaluate(() => { const c = document.querySelector('ds-combobox'); return { trigger: c.shadowRoot.querySelector('.value').textContent.trim(), labels: [...c.querySelectorAll('ds-listbox-option')].map((o) => o.label) }; });
+check('preview: the trigger text and every option label are plain text (no framework comment markers)', !/lit\$/.test(JSON.stringify(shown)) && shown.labels[0] === 'Kindling', JSON.stringify(shown));
+const axName = (await readTree(cdp)).filter((n) => !n.ignored && n.role === 'combobox');
+check('preview: the combobox value in the accessibility tree has no marker text', !axName.some((n) => /lit\$/.test(JSON.stringify(n))), JSON.stringify(axName.map((n) => n.value ?? n.name)));
 check('preview: options reserve the area even without content, so labels line up', pv.optArea[0] === 36 && pv.noPvBox === 36 && pv.reservedAligned, JSON.stringify(pv));
 check('preview: the area stays reserved with no selection; a disabled option keeps full colour', pv.emptyKept[0] === 36 && pv.emptyKept[1] === 12 && pv.disabledPv === '1', JSON.stringify(pv));
 const pvTree = (await readTree(cdp)).filter((n) => !n.ignored);

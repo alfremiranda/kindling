@@ -186,8 +186,9 @@ export class DsListboxOption extends LitElement {
   get label(): string {
     let text = '';
     for (const node of Array.from(this.childNodes)) {
-      if (node instanceof Element && node.getAttribute('slot') === 'preview') continue; // the preview is decoration, never part of the name
-      text += node.textContent ?? '';
+      if (node.nodeType === Node.ELEMENT_NODE && (node as Element).getAttribute('slot') === 'preview') continue; // the preview is decoration, never part of the name
+      // Text and elements only: a comment's textContent is its data, and a framework's marker comments (Lit's `?lit$…`) are not words.
+      if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) text += node.textContent ?? '';
     }
     return text.replace(/\s+/g, ' ').trim();
   }

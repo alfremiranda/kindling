@@ -67,3 +67,17 @@
 **QA.** Browser battery 48/48; component-qa run after this entry.
 
 **Open.** None.
+
+## 2026-12-22 · v0.2.0 · QA run for Preview
+
+<!-- {"id": "combobox-log-7", "date": "2026-12-22", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "647:11741", "stories": ["Preview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["label getter includes Lit comment markers (combobox-qa-5)", "Kindling swatch uses non-existent tokens (combobox-qa-6)", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on f4f67a9.
+
+**Why.** Trigger change: optional preview.
+
+**Look at.** artifacts/preview-open-light.png (trigger reads '?lit$...$Slate').
+
+**QA.** fail: battery 48/48, axe 0, tests green, but the option label picks up Lit comment markers: trigger text and combobox AX value are wrong in the Preview story (combobox-qa-5, major); Kindling swatch is empty (combobox-qa-6, minor).
+
+**Open.** Fix the label getter; VoiceOver and live-site layers not run.
