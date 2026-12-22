@@ -17,7 +17,7 @@ bun run --filter @kindling-ds/studio test:browser # build + Playwright + axe (li
 - `theme-state.ts`: the theme code. Copy and Paste exchange the short flat `theme/1`; the engine's full form is accepted on paste; the share link carries the short code in the URL fragment (`#theme=`); the last theme is also saved in `localStorage`.
 - `css-blocks.ts`: reads the engine's `toCSS` output into custom-property maps, applied inline on each artboard. The Studio chrome keeps Kindling's own tokens and follows the OS colour scheme; the Light/Dark switch changes only the artboards.
 - `contrast.ts`: WCAG ratios, alpha composited on the real surface, for the Checks panel.
-- `artboards.ts`: the four artboards. `swatch-select.ts`: the select-only combobox used for Neutral, Headings and Body.
+- `artboards.ts`: the four artboards. `swatch-select.ts`: wraps the Kindling `ds-combobox` for Neutral, Headings and Body and adds only the preview.
 
 ## Deploy
 

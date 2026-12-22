@@ -63,6 +63,8 @@ const fixture = async (html, theme = 'light', width = 1400, boxWidth = 480) => {
   await upd();
   await page.waitForTimeout(50);
 };
+// Focus the close button itself rather than counting Tab presses from #before, so the setup does not depend on how many stops the actions render.
+const focusClose = () => page.evaluate(() => document.getElementById('al').shadowRoot.querySelector('.close').focus());
 const focusName = () =>
   page.evaluate(() => {
     const a = document.activeElement;
@@ -164,8 +166,7 @@ for (const key of ['Enter', 'Space', 'click']) {
 
 await fixture(FULL('dismissible'));
 await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => e.preventDefault()));
-await page.focus('#before');
-for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+await focusClose();
 await page.keyboard.press('Enter');
 check('a cancelled ds-dismiss keeps the alert and focus stays on the close button', (await page.evaluate(() => !!document.getElementById('al'))) && (await focusName()) === 'alert:close', await focusName());
 
@@ -201,25 +202,27 @@ check('the temporary tabindex is removed when the region loses focus', (await pa
 // ---- 4b. the hand-off in the hard cases (alert-qa-1, -3, -4, -5, -6) ----------------------------------------------------------------------
 // a consumer that cancels ds-dismiss and removes the alert itself, later, like a React commit
 await fixture(FULL('dismissible'));
-await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => { e.preventDefault(); setTimeout(() => document.getElementById('al').remove(), 30); }));
-await page.focus('#before');
-for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+// The consumer's 30 ms timer ran about 100 ms late even on an idle machine (traced), so a fixed 150 ms wait raced it: the removal and the hand-off landed
+// between two separate reads, which showed "alert still there" beside "focus already on the next button" (failed three times in CI).
+// Wait for the removal itself, then read the alert and the focus in one step.
+await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => { e.preventDefault(); setTimeout(() => document.getElementById('al')?.remove(), 30); }));
+await focusClose();
 await page.keyboard.press('Enter');
-await page.waitForTimeout(150);
-check('a consumer that cancels ds-dismiss and removes the alert a moment later still gets focus on the next element, not <body>', (await page.evaluate(() => !document.getElementById('al'))) && (await focusName()) === 'after', await focusName());
+await page.waitForFunction(() => !document.getElementById('al'), null, { timeout: 5000 }).catch(() => {});
+await page.waitForTimeout(50);
+const late = await page.evaluate(() => ({ gone: !document.getElementById('al'), focus: document.activeElement?.id || document.activeElement?.localName }));
+check('a consumer that cancels ds-dismiss and removes the alert a moment later still gets focus on the next element, not <body>', late.gone && late.focus === 'after', JSON.stringify(late));
 // the same, removing it inside the listener
 await fixture(FULL('dismissible'));
 await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => { e.preventDefault(); e.target.remove(); }));
-await page.focus('#before');
-for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+await focusClose();
 await page.keyboard.press('Enter');
 await page.waitForTimeout(100);
 check('and when the listener removes it on the spot', (await focusName()) === 'after', await focusName());
 // a cancelled dismissal that is never followed by a removal leaves focus alone, even if the alert goes much later
 await fixture(FULL('dismissible'));
 await page.evaluate(() => document.getElementById('al').addEventListener('ds-dismiss', (e) => e.preventDefault()));
-await page.focus('#before');
-for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+await focusClose();
 await page.keyboard.press('Enter');
 await page.waitForTimeout(1200);
 await page.focus('#before');
