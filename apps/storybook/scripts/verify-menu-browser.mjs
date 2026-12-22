@@ -180,6 +180,26 @@ await open('molecules-menu--open');
 const reflow = await page.evaluate(() => { const r = document.querySelector('ds-menu').shadowRoot.querySelector('.menu').getBoundingClientRect(); return { fits: r.left >= 0 && r.right <= innerWidth, scroll: document.documentElement.scrollWidth <= innerWidth + 1 }; });
 check('320 px: the menu stays inside the viewport', reflow.fits, JSON.stringify(reflow));
 
+// menu-qa-1: a stretching flex parent must not move the popup away from the trigger. menu-qa-2: a forced-open story must not take focus.
+await page.setViewportSize({ width: 1024, height: 800 });
+await open('molecules-menu--open');
+const noSteal = await page.evaluate(() => ({ tag: document.activeElement?.tagName, inMenu: !!document.activeElement?.closest?.('ds-menu') }));
+check('menu-qa-2: a story with the menu forced open does not move focus into it', !noSteal.inMenu, JSON.stringify(noSteal));
+const stretched = await page.evaluate(async () => {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;gap:48px;min-block-size:420px';
+  wrap.innerHTML = '<ds-menu><button slot="trigger">Stretched</button><ds-menu-item>One</ds-menu-item><ds-menu-item>Two</ds-menu-item></ds-menu>';
+  document.body.appendChild(wrap);
+  const m = wrap.querySelector('ds-menu');
+  await new Promise((r) => setTimeout(r, 100));
+  m.open = true;
+  await new Promise((r) => setTimeout(r, 250));
+  const b = m.querySelector('button').getBoundingClientRect();
+  const p = m.shadowRoot.querySelector('.menu').getBoundingClientRect();
+  return { hostH: Math.round(m.getBoundingClientRect().height), triggerH: Math.round(b.height), gap: Math.round(p.top - b.bottom) };
+});
+check('menu-qa-1: in a stretching flex parent the host still hugs the trigger and the popup opens right below it', stretched.hostH <= stretched.triggerH + 2 && stretched.gap >= 0 && stretched.gap <= 12, JSON.stringify(stretched));
+
 check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 await browser.close();
 const failed = results.filter((r) => !r.ok).length;

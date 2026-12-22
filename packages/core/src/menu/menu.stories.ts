@@ -107,5 +107,5 @@ export const InContext: Story = {
 };
 
 export const Overview: Story = {
-  render: () => html`<div style="display:flex;gap:48px;flex-wrap:wrap;min-block-size:420px">${basic({ open: true })}${basic({ open: true, size: 'sm' }, 'Small')}</div>`,
+  render: () => html`<div style="display:flex;gap:48px;flex-wrap:wrap;align-items:flex-start;min-block-size:420px">${basic({ open: true })}${basic({ open: true, size: 'sm' }, 'Small')}</div>`,
 };

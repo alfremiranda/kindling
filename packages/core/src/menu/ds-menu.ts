@@ -22,6 +22,7 @@ const supportsAnchor = (): boolean =>
  * Escape (focus returns to the trigger), on a click outside, on Tab, and after an action row (checkbox and radio rows keep it open).
  * Focus moves into the rows with a roving tabindex: Arrow Down and Up wrap, Home and End jump, typing a letter goes to the next row that starts
  * with it.
+ * The host is `display: inline-block` and refuses to stretch (`block-size` and `inline-size: fit-content`), because the popup anchors to the host's box.
  * Generated from menu.spec.json (0.1.0) · Figma 597:11980.
  *
  * @element ds-menu
@@ -46,6 +47,10 @@ export class DsMenu extends LitElement {
   static override styles = css`
     :host {
       display: inline-block;
+      /* Never stretch: a flex or grid parent would otherwise make the host as tall or wide as its row, and the popup anchors to the host.
+         An explicit size switches off align-items: stretch while the parent's own alignment (start, end, center) still places the host. */
+      block-size: fit-content;
+      inline-size: fit-content;
       /* The host hugs the trigger, so its box is the trigger's box. The name is scoped to this shadow tree, so every menu can use the same one;
          it sits on the host because an anchor name in the page's tree is not visible to the popup inside the shadow tree. */
       anchor-name: --ds-menu-anchor;
@@ -187,7 +192,8 @@ export class DsMenu extends LitElement {
     this.open = false;
   }
 
-  private pendingFocus: 'first' | 'last' | 'none' = 'first';
+  /** Opened from code (the `open` attribute or property) means a display state: focus stays where it is. `show()` asks for a row. */
+  private pendingFocus: 'first' | 'last' | 'none' = 'none';
   private closeReason: DsMenuCloseReason = 'select';
   private shown = false;
 
@@ -214,8 +220,12 @@ export class DsMenu extends LitElement {
       const rows = this.items;
       const enabled = rows.filter((r) => !r.disabled);
       const target = this.pendingFocus === 'last' ? enabled[enabled.length - 1] : enabled[0];
-      if (this.pendingFocus !== 'none' && target) this.focusItem(target);
-      else popup.focus({ preventScroll: true });
+      if (this.pendingFocus !== 'none') {
+        // Every row disabled: focus goes to the menu itself (tabindex -1) so it is not lost.
+        if (target) this.focusItem(target);
+        else popup.focus({ preventScroll: true });
+      }
+      this.pendingFocus = 'none';
     } else if (!this.open && this.shown) {
       this.shown = false;
       const popup = this.popup!;
@@ -249,12 +259,24 @@ export class DsMenu extends LitElement {
     this.unwireTrigger();
     this.trigger = next;
     if (!next) return;
+    this.warnTrigger(next);
     next.setAttribute('aria-haspopup', 'menu');
     next.setAttribute('aria-expanded', String(this.open));
     next.addEventListener('click', this.onTriggerClick);
     next.addEventListener('keydown', this.onTriggerKeydown);
     this.nameMenu();
   };
+
+  private warnedTrigger = false;
+
+  /** Dev-mode hint: the trigger must be a native button or a ds-button (a div would not be keyboard operable). */
+  private warnTrigger(el: HTMLElement): void {
+    if (this.warnedTrigger || typeof console === 'undefined') return;
+    const tag = el.localName;
+    if (tag === 'button' || tag === 'ds-button') return;
+    this.warnedTrigger = true;
+    console.warn(`<ds-menu>: the trigger slot takes a native <button> or a <ds-button>, not <${tag}>. Other elements are not keyboard operable by default.`);
+  }
 
   private unwireTrigger(): void {
     const t = this.trigger;
@@ -263,6 +285,10 @@ export class DsMenu extends LitElement {
     t.removeEventListener('keydown', this.onTriggerKeydown);
     t.removeAttribute('aria-haspopup');
     t.removeAttribute('aria-expanded');
+    // A ds-* trigger keeps its native button in a shadow root: the menu set the state there too, so it clears it there.
+    const inner = t.shadowRoot?.querySelector('button');
+    inner?.removeAttribute('aria-haspopup');
+    inner?.removeAttribute('aria-expanded');
     this.trigger = null;
   }
 

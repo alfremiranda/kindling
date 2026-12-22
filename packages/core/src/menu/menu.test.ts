@@ -299,3 +299,93 @@ describe('menu-trn / tokens', () => {
     expect(JSON.stringify(spec.events)).toContain('ds-close');
   });
 });
+
+describe('menu-qa-1 / host never stretches', () => {
+  it('the host hugs the trigger: inline-block and fit-content size (a stretching flex parent must not size the anchor)', () => {
+    expect(css).toMatch(/:host\s*\{[^}]*display:\s*inline-block/);
+    expect(css).toMatch(/:host\s*\{[^}]*block-size:\s*fit-content/);
+    expect(css).toMatch(/:host\s*\{[^}]*inline-size:\s*fit-content/);
+    expect(css).not.toMatch(/:host\s*\{[^}]*align-self/); // the parent's own alignment (flex-end, center) must still place the host
+  });
+});
+
+describe('menu-qa-2 / opened from code does not steal focus', () => {
+  it('setting open from code shows the menu and leaves focus where it was', async () => {
+    const { menu, trigger } = build();
+    await tick(menu);
+    const other = document.createElement('input');
+    document.body.appendChild(other);
+    other.focus();
+    menu.open = true;
+    await tick(menu);
+    expect(menu.open).toBe(true);
+    expect(document.activeElement).toBe(other);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    other.remove();
+  });
+  it('a user open (trigger click) still focuses the first row', async () => {
+    const { menu, trigger } = build();
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    expect(active()).toBe('Edit');
+  });
+});
+
+describe('menu-rev-3 / the inner button of a ds-* trigger is cleaned up', () => {
+  it('aria-haspopup and aria-expanded leave the inner button when the menu disconnects', async () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<ds-menu><div id="dsbtn" slot="trigger">Actions</div><ds-menu-item>One</ds-menu-item></ds-menu>`,
+    );
+    const menu = document.body.lastElementChild as DsMenu;
+    const host = menu.querySelector('#dsbtn') as HTMLElement;
+    const root = host.attachShadow({ mode: 'open' });
+    const inner = document.createElement('button');
+    root.appendChild(inner);
+    await tick(menu);
+    (menu as unknown as { onTriggerSlot: () => void }).onTriggerSlot();
+    menu.show('none');
+    await tick(menu);
+    expect(inner.getAttribute('aria-haspopup')).toBe('menu');
+    expect(inner.getAttribute('aria-expanded')).toBe('true');
+    menu.remove();
+    expect(inner.hasAttribute('aria-haspopup')).toBe(false);
+    expect(inner.hasAttribute('aria-expanded')).toBe(false);
+    expect(host.hasAttribute('aria-expanded')).toBe(false);
+  });
+});
+
+describe('menu-rev-7 / every row disabled', () => {
+  it('focus goes to the menu itself (tabindex -1), not nowhere', async () => {
+    const { menu, trigger } = build(undefined, `<ds-menu-item disabled>One</ds-menu-item><ds-menu-item disabled>Two</ds-menu-item>`);
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    const popup = menu.shadowRoot!.querySelector('.menu') as HTMLElement;
+    expect(popup.getAttribute('tabindex')).toBe('-1');
+    expect(menu.shadowRoot!.activeElement).toBe(popup);
+  });
+});
+
+describe('menu-rev-9 / trigger type', () => {
+  it('warns once in dev when the trigger is not a button or ds-button', async () => {
+    const warns: string[] = [];
+    const orig = console.warn;
+    console.warn = (m: string) => warns.push(String(m));
+    document.body.insertAdjacentHTML('beforeend', `<ds-menu><div slot="trigger">Actions</div><ds-menu-item>One</ds-menu-item></ds-menu>`);
+    const menu = document.body.lastElementChild as DsMenu;
+    await tick(menu);
+    console.warn = orig;
+    expect(warns.some((w) => /trigger slot takes a native <button>/.test(w))).toBe(true);
+  });
+  it('no warning for a native button', async () => {
+    const warns: string[] = [];
+    const orig = console.warn;
+    console.warn = (m: string) => warns.push(String(m));
+    const { menu } = build();
+    await tick(menu);
+    console.warn = orig;
+    expect(warns.filter((w) => /<ds-menu>/.test(w))).toHaveLength(0);
+  });
+});
