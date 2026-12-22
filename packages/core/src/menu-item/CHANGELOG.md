@@ -53,3 +53,17 @@
 **QA.** Verdict stays pass-with-improvements. Not re-run by component-qa: the battery covers the three fixes (verify-menu-browser.mjs).
 
 **Open.** VoiceOver, live-site smoke, and a `menu-item.sr.json` scenario file.
+
+## 2026-12-22 · v0.1.0 · QA re-run for Menu Item
+
+<!-- {"id": "menu-item-log-5", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "stories": ["Playground", "Types", "Sizes", "States", "With Checkable Rows", "Long Label", "Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["VoiceOver and live-site smoke not run", "no menu-item.sr.json scenario file"]} -->
+
+**What changed.** No component change. QA re-run at 736368a; menu-item.qa.md replaced (verdict pass).
+
+**Why.** Confirm menu-item-qa-1, -2, -3 after 4af47aa.
+
+**Look at.** menu-item.qa.md, artifacts/forced-colors-states.png, overview-*.png.
+
+**QA.** pass: tests 1409/1409, menu battery 48/48, story runtime 0 failures, axe 0 component violations, all three findings fixed.
+
+**Open.** VoiceOver, live-site smoke, menu-item.sr.json.
