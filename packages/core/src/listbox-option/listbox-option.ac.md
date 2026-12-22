@@ -3,8 +3,8 @@ component: listbox-option
 spec: listbox-option.spec.json
 specVersion: 0.1.0
 generated: "2026-12-22"
-sections: [building, interaction, accessibility, transition]
-counts: { total: 10, testable: 10, manual: 0 }
+sections: [building, interaction, transition, responsive, accessibility, content, composition]
+counts: { total: 13, testable: 10, manual: 3 }
 criteria:
   - { id: listbox-option-bld-1, section: building, title: "colours come from listbox tokens", given: "an option in each state in light and dark", when: "it is rendered", then: "the label is `listbox/option/foreground/default` (disabled `listbox/option/foreground/disabled`), the active and hover fill is `listbox/option/background/active`, and the check is `listbox/option/indicator/foreground`", source: "tokens", testable: true, stories: ["Overview"], wcag: ["1.4.3"] }
   - { id: listbox-option-bld-2, section: building, title: "size and shape", given: "`size` md and sm", when: "an option is rendered", then: "it is `listbox/option/height/md` (32) or `listbox/option/height/sm` (24) tall at least, `listbox/option/padding-x` inside, `listbox/option/gap` between parts and `listbox/option/radius` round; the label is `typography/label/md` or `typography/label/sm`", source: "tokens", testable: true, stories: ["Overview"] }
@@ -16,6 +16,9 @@ criteria:
   - { id: listbox-option-a11y-2, section: accessibility, title: "contrast", given: "the label on the surface and on the active fill, the stroke and the check, in light and dark", when: "axe runs", then: "the label keeps 4.5:1, the stroke and the check 3:1; disabled labels are exempt", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
   - { id: listbox-option-a11y-3, section: accessibility, title: "forced colours", given: "Windows High Contrast", when: "an option is active", then: "the active option shows a `Highlight` outline and a disabled one uses `GrayText`", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.11"] }
   - { id: listbox-option-trn-1, section: transition, title: "no motion", given: "an option", when: "it is hovered or made active", then: "nothing is animated; reduced motion changes nothing", source: "a11y.reducedMotion", testable: true, stories: ["Overview"], wcag: ["2.3.3"] }
+  - { id: listbox-option-rsp-1, section: responsive, title: "not applicable", given: "this part is used", when: "the responsive rules are read", then: "the combobox owns placement and reflow", source: "behavior", testable: false, manual: "Not applicable: the combobox owns placement and reflow", stories: [Overview] }
+  - { id: listbox-option-cnt-1, section: content, title: "not applicable", given: "this part is used", when: "the content rules are read", then: "the combobox owns the wording rules", source: "behavior", testable: false, manual: "Not applicable: the combobox owns the wording rules", stories: [Overview] }
+  - { id: listbox-option-cmp-1, section: composition, title: "not applicable", given: "this part is used", when: "the composition rules are read", then: "the combobox owns composition", source: "behavior", testable: false, manual: "Not applicable: the combobox owns composition", stories: [Overview] }
 ---
 
 ### listbox-option-bld-1 — colours come from listbox tokens
@@ -103,3 +106,30 @@ Then nothing is animated; reduced motion changes nothing
 - testable: true
 - stories: [Overview]
 - wcag: 2.3.3
+
+### listbox-option-rsp-1 — not applicable
+Given this part is used
+When the responsive rules are read
+Then the combobox owns placement and reflow
+- source: behavior
+- testable: false
+- stories: [Overview]
+- manual: Not applicable: the combobox owns placement and reflow
+
+### listbox-option-cnt-1 — not applicable
+Given this part is used
+When the content rules are read
+Then the combobox owns the wording rules
+- source: behavior
+- testable: false
+- stories: [Overview]
+- manual: Not applicable: the combobox owns the wording rules
+
+### listbox-option-cmp-1 — not applicable
+Given this part is used
+When the composition rules are read
+Then the combobox owns composition
+- source: behavior
+- testable: false
+- stories: [Overview]
+- manual: Not applicable: the combobox owns composition

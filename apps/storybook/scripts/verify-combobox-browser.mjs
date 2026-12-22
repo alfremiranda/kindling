@@ -142,6 +142,23 @@ for (const anchored of [true, false]) {
   check(`${mode}: clicking an option selects it and closes`, !s.open && s.value === 'banana', JSON.stringify(s));
 }
 
+// combobox-qa-1: in a Field the host must not repeat the name or description around the combobox node.
+await open('molecules-combobox--in-a-field');
+const fieldTree = (await readTree(cdp)).filter((n) => !n.ignored);
+const named = fieldTree.filter((n) => /favourite fruit/i.test(n.name ?? '') && !['StaticText', 'InlineTextBox', 'LabelText'].includes(n.role));
+check('in a Field: exactly one node carries the name, and it is the combobox', named.length === 1 && named[0].role === 'combobox', JSON.stringify(named.map((n) => [n.role, n.name])));
+// combobox-qa-4: opening and moving keys the main run does not use.
+await open('molecules-combobox--preselected');
+await page.locator('ds-combobox .trigger').focus();
+await press('ArrowUp'); let k = await state();
+check('ArrowUp on the closed combobox opens on the selected option', k.open && k.active === 'Banana', JSON.stringify(k));
+await press('End'); await press('PageUp'); k = await state();
+check('PageUp moves toward the first option, clamped', k.active === 'Apple', JSON.stringify(k));
+await press('ArrowDown'); await press('Tab'); k = await state();
+check('Tab commits the active option and closes', !k.open && k.value === 'banana', JSON.stringify(k));
+await page.locator('ds-combobox .trigger').focus(); await press('Home'); k = await state();
+check('Home on the closed combobox opens on the first option', k.open && k.active === 'Apple', JSON.stringify(k));
+
 // Disabled combobox does not open.
 await open('molecules-combobox--disabled');
 await page.locator('ds-combobox .trigger').focus(); await press('Enter');

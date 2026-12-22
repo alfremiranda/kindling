@@ -112,15 +112,15 @@ export const NearTheEdge: Story = {
 export const InAField: Story = {
   name: 'In A Field',
   render: () =>
-    html`<div style="max-inline-size:320px;min-block-size:300px"><ds-field label="Favourite fruit" helper="Pick one.">${box({ label: 'Favourite fruit' })}</ds-field></div>`,
+    html`<div style="max-inline-size:320px;min-block-size:300px"><ds-field label="Favourite fruit" helper="Pick one.">${box({ label: '' })}</ds-field></div>`,
 };
 
 export const Overview: Story = {
   // Each forced-open popup is 240px wide and about 200px tall, so every cell gets a 300px column and a 280px row; narrow viewports wrap into rows.
   render: () => html`<div class="overview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;align-items:start">
-    <div style="min-block-size:280px">${box({ open: true, value: 'banana' })}</div>
-    <div style="min-block-size:240px">${box({ open: true, size: 'sm', value: 'apple' })}</div>
-    <div style="min-block-size:80px">${box({ invalid: true })}</div>
-    <div style="min-block-size:80px">${box({ disabled: true })}</div>
+    <div style="min-block-size:280px">${box({ open: true, value: 'banana', label: 'Fruit, open' })}</div>
+    <div style="min-block-size:240px">${box({ open: true, size: 'sm', value: 'apple', label: 'Fruit, small' })}</div>
+    <div style="min-block-size:80px">${box({ invalid: true, label: 'Fruit, invalid' })}</div>
+    <div style="min-block-size:80px">${box({ disabled: true, label: 'Fruit, disabled' })}</div>
   </div>`,
 };

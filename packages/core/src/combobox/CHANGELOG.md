@@ -11,3 +11,17 @@
 **QA.** Not run yet for this build (component-qa is run by the parent session).
 
 **Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.0 · QA run (build)
+
+<!-- {"id": "combobox-log-2", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "652:1934", "stories": ["Overview", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-1 major: In A Field host keeps aria-label and aria-description beside the inner combobox (duplicate name and description)", "combobox-qa-2 major: combobox, listbox and listbox-option specs and ACs fail schema validation", "combobox-qa-3 improvement: four Overview comboboxes all named Fruit", "combobox-qa-4 improvement: battery lacks ArrowUp, closed Home/End, Page keys, Tab-commits value", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA run only (verdict fail, see combobox.qa.md).
+
+**Why.** Trigger build.
+
+**Look at.** In A Field accessibility tree; schema validation output.
+
+**QA.** fail: two major, two improvements.
+
+**Open.** See the entry's open list.

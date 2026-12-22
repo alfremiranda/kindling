@@ -83,7 +83,7 @@
     },
     {
       "part": "root",
-      "property": "min-width",
+      "property": "width",
       "path": "listbox/min-width",
       "tier": "component",
       "aliasOf": "size/240",
@@ -93,7 +93,7 @@
     },
     {
       "part": "root",
-      "property": "max-height",
+      "property": "height",
       "path": "listbox/max-height",
       "tier": "component",
       "aliasOf": "size/360",
@@ -158,8 +158,8 @@
     ],
     "keyboard": [],
     "focus": {
-      "model": "activedescendant",
-      "initial": "n/a: the listbox is never focused",
+      "model": "single",
+      "initial": "DOM focus stays on the combobox and the active option is exposed through aria-activedescendant; n/a: the listbox is never focused",
       "ring": "on the options: hover fill plus an inset stroke"
     },
     "states": "default",

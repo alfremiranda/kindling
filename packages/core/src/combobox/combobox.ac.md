@@ -3,7 +3,7 @@ component: combobox
 spec: combobox.spec.json
 specVersion: 0.1.0
 generated: "2026-12-22"
-sections: [building, interaction, accessibility, transition, responsive, composition, content]
+sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 23, testable: 22, manual: 1 }
 criteria:
   - { id: combobox-bld-1, section: building, title: "trigger colours come from select tokens", given: "a combobox default, filled, hover, open, error and disabled in light and dark", when: "it is rendered", then: "the fill is `select/background/default` (disabled `select/background/disabled`), the border `select/border/default`, `select/border/filled` with a value, `select/border/hover`, `select/border/focus` when open, `select/border/error` or `select/border/disabled`; the text is `select/foreground/value`, `select/foreground/placeholder` or `select/foreground/disabled`; the chevron `select/icon/default` or `select/icon/disabled`", source: "tokens", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
@@ -26,7 +26,7 @@ criteria:
   - { id: combobox-a11y-5, section: accessibility, title: "forced colours", given: "Windows High Contrast", when: "the combobox is focused and open", then: "the focus shows a `Highlight` outline, the popup uses `Canvas` and `CanvasText`, and disabled uses `GrayText`", source: "a11y", testable: true, stories: ["Open"], wcag: ["1.4.11"] }
   - { id: combobox-a11y-6, section: accessibility, title: "reflow and zoom", given: "a 320 px viewport or 200% zoom", when: "the combobox is open", then: "it still opens inside the viewport, scrolls within `listbox/max-height` and loses no text", source: "a11y", testable: true, stories: ["Playground"], wcag: ["1.4.10"] }
   - { id: combobox-trn-1, section: transition, title: "motion", given: "a combobox that opens and closes", when: "it is shown", then: "the popup fades in over 120 ms and the chevron turns; under reduced motion both are instant", source: "a11y.reducedMotion", testable: true, stories: ["Open"], wcag: ["2.3.3"] }
-  - { id: combobox-res-1, section: responsive, title: "placement", given: "a combobox near the bottom or an edge of the viewport", when: "it opens", then: "the popup flips above or to the other edge instead of leaving the viewport; in RTL it aligns to the start edge", source: "behavior", testable: true, stories: ["Near The Edge", "Right To Left"] }
+  - { id: combobox-rsp-1, section: responsive, title: "placement", given: "a combobox near the bottom or an edge of the viewport", when: "it opens", then: "the popup flips above or to the other edge instead of leaving the viewport; in RTL it aligns to the start edge", source: "behavior", testable: true, stories: ["Near The Edge", "Right To Left"] }
   - { id: combobox-cmp-1, section: composition, title: "in a field", given: "a combobox inside `ds-field`", when: "the field sets its name and error state", then: "the label names the combobox, the helper and error text describe it, and `invalid` draws the error border", source: "props[invalid]", testable: true, stories: ["In A Field"] }
   - { id: combobox-cnt-1, section: content, title: "labels", given: "option labels and the placeholder are being written", when: "they are reviewed", then: "labels are short, one line and in sentence case; the placeholder says what to choose; nothing here is a command", source: "content.note", testable: false, manual: "Wording is a review of the product copy, not something a test can decide.", stories: ["Overview"] }
 ---
@@ -203,7 +203,7 @@ Then the popup fades in over 120 ms and the chevron turns; under reduced motion 
 - stories: [Open]
 - wcag: 2.3.3
 
-### combobox-res-1 — placement
+### combobox-rsp-1 — placement
 Given a combobox near the bottom or an edge of the viewport
 When it opens
 Then the popup flips above or to the other edge instead of leaving the viewport; in RTL it aligns to the start edge

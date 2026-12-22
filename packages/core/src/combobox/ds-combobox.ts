@@ -276,6 +276,14 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
   @property({ type: Boolean, reflect: true })
   open = false;
 
+  /** Accessible name, mirrored onto the trigger (the host itself has no role). `ds-field` sets it; otherwise `label` names it. */
+  @property({ attribute: 'aria-label' })
+  override ariaLabel: string | null = null;
+
+  /** Accessible description, mirrored onto the trigger. `ds-field` sets it to its message. */
+  @property({ attribute: 'aria-description' })
+  override ariaDescription: string | null = null;
+
   /** Bumped when the options change, so the trigger text follows. */
   @state()
   private optionsVersion = 0;
@@ -623,7 +631,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
 
   protected override render(): TemplateResult {
     const { text, filled } = this.displayText;
-    const name = this.getAttribute('aria-label') ?? (this.label || undefined);
+    const name = this.ariaLabel || this.label || undefined;
     return html`
       <div class="control">
         <div
@@ -638,6 +646,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
           aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
           aria-invalid=${ifDefined(this.invalid ? 'true' : undefined)}
           aria-label=${ifDefined(name)}
+          aria-description=${ifDefined(this.ariaDescription || undefined)}
           @click=${this.onTriggerClick}
           @keydown=${this.onKeydown}
         >
@@ -652,7 +661,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
           id="popup"
           popover="manual"
           size=${this.size}
-          aria-labelledby=${this.getAttribute('aria-label') || this.label ? nothing : 'trigger'}
+          aria-labelledby=${name ? nothing : 'trigger'}
           aria-label=${ifDefined(name)}
           @pointerdown=${this.onPopupPointerdown}
           @pointermove=${this.onPopupPointermove}

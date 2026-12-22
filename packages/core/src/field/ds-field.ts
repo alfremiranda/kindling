@@ -13,7 +13,7 @@ type AriaAttribute = keyof typeof ARIA_PROPERTY;
 const ANNOUNCE_DELAY = 1000;
 
 /** The elements a field wires (a group holds several of them). */
-const CONTROL_TAGS = new Set(['ds-checkbox', 'ds-radio', 'ds-switch', 'ds-input', 'ds-select', 'ds-textarea', 'input', 'select', 'textarea']);
+const CONTROL_TAGS = new Set(['ds-checkbox', 'ds-radio', 'ds-switch', 'ds-input', 'ds-select', 'ds-combobox', 'ds-textarea', 'input', 'select', 'textarea']);
 
 /** Controls that carry their own visible label: a field around one of them does not rename it (SC 2.5.3). */
 const SELF_LABELLED = new Set(['ds-checkbox', 'ds-radio', 'ds-switch']);

@@ -68,8 +68,7 @@
         "default",
         "hover",
         "active",
-        "disabled",
-        "active disabled"
+        "disabled"
       ]
     },
     "booleans": [
@@ -134,7 +133,7 @@
     },
     {
       "part": "root",
-      "property": "padding-x",
+      "property": "padding",
       "path": "listbox/option/padding-x",
       "tier": "component",
       "aliasOf": "spacing/inline/md",
@@ -207,8 +206,8 @@
     ],
     "keyboard": [],
     "focus": {
-      "model": "activedescendant",
-      "initial": "set by the combobox",
+      "model": "single",
+      "initial": "DOM focus stays on the combobox and the active option is exposed through aria-activedescendant; set by the combobox",
       "ring": "hover fill plus an inset size/border/focus stroke in color/action/primary/focus; no outer ring and no layout shift"
     },
     "states": "default, hover, active, disabled, active disabled",

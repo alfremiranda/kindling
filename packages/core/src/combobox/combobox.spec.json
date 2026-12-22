@@ -92,7 +92,6 @@
         "default",
         "hover",
         "focus",
-        "open",
         "error",
         "disabled"
       ]
@@ -317,8 +316,8 @@
       }
     ],
     "focus": {
-      "model": "activedescendant",
-      "initial": "the selected option, else the first",
+      "model": "single",
+      "initial": "DOM focus stays on the combobox and the active option is exposed through aria-activedescendant; the selected option, else the first",
       "ring": "trigger: double ring in color/action/primary/focus; options: hover fill plus an inset stroke"
     },
     "states": "default, hover, focus, open, error, disabled",
