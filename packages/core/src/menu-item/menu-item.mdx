@@ -1,0 +1,24 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as MenuItemStories from './menu-item.stories';
+import '@kindling-ds/docs-kit';
+
+<Meta of={MenuItemStories} />
+
+<ds-doc-hero eyebrow="Molecules" heading="Menu Item">
+  <p>One row of a Menu: action, danger, checkbox or radio. Disabled rows stay focusable and block activation; activating emits ds-activate.</p>
+  <span slot="meta">Spec 0.1.0</span>
+  <span slot="meta">Figma 597:792</span>
+</ds-doc-hero>
+
+<Canvas of={MenuItemStories.Playground} />
+<Controls of={MenuItemStories.Playground} />
+
+<ds-doc-section id="usage" heading="Usage">
+  <ds-doc-code label="HTML">
+
+```html
+<ds-menu-item type="checkbox" checked>Show grid</ds-menu-item>
+```
+
+  </ds-doc-code>
+</ds-doc-section>

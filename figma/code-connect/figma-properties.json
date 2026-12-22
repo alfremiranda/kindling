@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-21",
+  "recordedAt": "2026-12-22",
   "fileKey": "llucUVF9uhsKKOhCMVuSpx",
   "recordedBy": "use_figma read of componentPropertyDefinitions on each component set (see README.md, \"figma-properties.json is a recording\")",
   "note": "A recording of Figma's values, not a live read. Nothing in CI can refresh it (no token, no seat on this plan): re-record it whenever a component set's properties change in Figma, or the drift test is comparing the templates against a stale copy.",
@@ -213,6 +213,25 @@
       "node": "600:11133",
       "properties": [
         { "name": "Orientation", "figmaKey": "Orientation", "type": "VARIANT", "default": "Horizontal", "options": ["Horizontal", "Vertical"] }
+      ]
+    },
+    "Menu": {
+      "node": "597:11980",
+      "properties": [
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "md", "options": ["md", "sm"] }
+      ]
+    },
+    "MenuItem": {
+      "node": "597:792",
+      "properties": [
+        { "name": "Label", "figmaKey": "Label#597:0", "type": "TEXT", "default": "Menu item" },
+        { "name": "Shortcut", "figmaKey": "Shortcut#597:41", "type": "TEXT", "default": "⌘K" },
+        { "name": "Show shortcut", "figmaKey": "Show shortcut#597:82", "type": "BOOLEAN", "default": false },
+        { "name": "Checked", "figmaKey": "Checked#597:123", "type": "BOOLEAN", "default": true },
+        { "name": "Reserve indicator space", "figmaKey": "Reserve indicator space#598:0", "type": "BOOLEAN", "default": false },
+        { "name": "Type", "figmaKey": "Type", "type": "VARIANT", "default": "Action", "options": ["Action", "Danger", "Checkbox", "Radio"] },
+        { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "md", "options": ["md", "sm"] },
+        { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Active", "Focus", "Disabled"] }
       ]
     }
   }

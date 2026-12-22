@@ -140,6 +140,18 @@ const expectations: Record<string, Expectation> = {
     deliberatelyUnmapped: {},
     swaps: {},
   },
+  Menu: {
+    variantValue: { Size: (v) => v },
+    deliberatelyUnmapped: {},
+    swaps: {},
+  },
+  MenuItem: {
+    variantValue: { Type: (v) => v.toLowerCase(), Size: (v) => v },
+    deliberatelyUnmapped: {
+      State: 'documentation-only variant: hover, active and focus are CSS states, disabled is a boolean in code (menu-item.spec.json stateModel)',
+    },
+    swaps: {},
+  },
   Dialog: {
     variantValue: { Size: (v) => N8A_SIZE[v] ?? `<no N8a entry for ${v}>`, Intent: (v) => v.toLowerCase() },
     deliberatelyUnmapped: {

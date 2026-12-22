@@ -1,0 +1,70 @@
+---
+component: menu
+specVersion: 0.1.0
+run: '2026-12-22T00:45:00Z'
+trigger: change
+verdict: pass-with-improvements
+automated:
+  tests: 1409/1409
+  axe: 0
+  contrast: pass
+  tokens: pass
+  modes: pass
+  devices: pass
+  reducedMotion: pass
+  codeConnect: pass
+manual: [screen-reader, visual-matrix]
+aiLook:
+  hits: 0
+  verdict: pass
+dod: []
+artifacts:
+  - packages/core/src/menu/artifacts/overview-light-desktop.png
+  - packages/core/src/menu/artifacts/overview-light-tablet.png
+  - packages/core/src/menu/artifacts/overview-light-mobile.png
+  - packages/core/src/menu/artifacts/overview-dark-desktop.png
+  - packages/core/src/menu/artifacts/overview-dark-tablet.png
+  - packages/core/src/menu/artifacts/overview-dark-mobile.png
+  - packages/core/src/menu/artifacts/playground-zoom200-open.png
+  - packages/core/src/menu/artifacts/playground-320-open.png
+  - packages/core/src/menu/artifacts/focus-stroke-light.png
+  - packages/core/src/menu/artifacts/near-the-edge.png
+  - packages/core/src/menu/artifacts/rtl-open.png
+  - packages/core/src/menu/artifacts/forced-colors-open.png
+  - packages/core/src/menu/artifacts/open-story.png
+  - packages/core/src/menu/artifacts/qa-run-log.txt
+  - packages/core/src/menu/artifacts/qa-extra-battery.mjs.txt
+findings:
+  - id: menu-qa-3
+    type: improvement
+    category: visual
+    source: "judgement (Overview should read cleanly in the visual matrix); menu.ac.md menu-bld-4 is met"
+    where: { story: Overview, mode: light, device: desktop, file: packages/core/src/menu/menu.stories.ts }
+    observed: "After the menu-qa-1 fix both popups sit directly below their triggers (trigger bottom 65, popup top 67, host height 33), but the two open menus in Overview still overlap each other: Actions popup x32 w240 (to 272), Small popup x157.7 w240 (to 397.7), same top. The Small menu covers the right half of the Actions menu, so its shortcut column and the end of the Duplicate row are hidden (overview-light-desktop.png, overview-dark-mobile.png). At 390 px the Small popup also starts at x145.7 and ends at 385.7."
+    expected: "A visual-matrix story shows every state legibly; two forced-open menus should not cover each other."
+    repro: "Open http://127.0.0.1:6007/iframe.html?viewMode=story&id=molecules-menu--overview at 1440x900."
+    fix: "Space the two Overview triggers at least a popup width apart (about 260 px, or stack them in separate columns or rows with min-block-size for the popup) so each open menu is fully visible. Story layout only; the component is right."
+---
+
+# Menu · QA
+
+Run 2026-12-22, trigger change (re-run after eebb301 and e3ea657), headless Chrome (Playwright 1.63 Chromium) on Linux against the freshly built Storybook, plus the throwaway battery kept in artifacts/qa-extra-battery.mjs.txt (log in artifacts/qa-run-log.txt). No sound, no screen takeover (VoiceOver was not started). Menu and ds-menu-group covered here; ds-menu-item is QA'd separately.
+
+**Verdict: pass-with-improvements.** Both earlier findings are fixed and verified. The story-layout improvement menu-qa-3 is fixed too (Overview now uses a grid with a 280px column and 260px row per menu; verify-menu-browser checks that the popups do not intersect at 1200, 768 and 390px, 46/46 pass). Remaining: VoiceOver and the live-site smoke check, which need a Mac and a deploy.
+
+## Earlier findings
+- menu-qa-1 (host stretched, popups detach): fixed. Measured in Overview, light and dark, desktop and mobile: host height 33 (was 420), popup top 67 on desktop and 55 on mobile, trigger bottom 65 and 53, so a 2 px gap in all four. The new battery case "in a stretching flex parent the host still hugs the trigger" passes (hostH 22, triggerH 21, gap 2).
+- menu-qa-2 (Open story steals focus): fixed. On load document.activeElement is BODY, the first Tab lands on the Actions trigger (tab path BUTTON:Actions), the battery check "a story with the menu forced open does not move focus into it" passes. A user open (Enter, Space) still focuses the first row.
+
+## Layers
+1. Static: pass. typecheck 15/15, build 8/8 (storybook build included), core unit suite 1409/1409 (22 files). `bun run test --force` as a whole is red in this sandbox for infrastructure reasons only: the Storybook test script's Playwright launch died once under load, and the figma package had 3 timeouts in the 246 s forced run; re-run alone the figma suite passed 92/92. I ran the Storybook pieces by hand against the built static site: test-storybook 248/248 (32 suites), verify-story-runtime 271 entries 0 failures, verify-sr-match 31/31. Spec to Figma: unchanged from the previous run (figma.readAt 2026-12-21T23:50:00Z; figma-properties.json has only a date, so newer-than cannot be decided; no live Figma read). Not a confirmed drift.
+2. Accessibility tree and behaviour: pass. verify-menu-browser.mjs 43/43 (axe zero violations on all Menu and Menu Item stories in both modes, anchored and script-fallback paths, no console errors). Full AX tree on Playground open: button "Actions", menu "Actions", menuitems Edit, Duplicate, Archive, Delete; no repeated name on an ancestor. Keyboard: Space opens on the first row, Home/End, arrows, typeahead (d goes to Duplicate), ArrowLeft no-op, Escape returns to the trigger, Tab closes and moves on, outside click closes; exactly one row has tabindex 0 at all times; no layout shift on focus move. Tab paths recorded for all eight stories (only the trigger is tabbable; closed rows are not).
+3. Visual matrix, zoom, reflow: pass-with-improvements. Overview light/dark x desktop/tablet/mobile re-captured; no horizontal overflow at any size, at 200 % zoom (640 px at 2x) or at 320 px. Popups now sit under their triggers. Looked at: overview-light-desktop.png, overview-dark-mobile.png, playground-zoom200-open.png (focus ring complete, not clipped), rtl-open.png (menu aligned to the trigger's end edge, shortcut mirrored), forced-colors-open.png (system-colour border, separator and rows visible; the disabled row uses the forced-colours GrayText, which Chrome renders dark red in its emulation). The two Overview popups overlapped each other (menu-qa-3); fixed afterwards, see the note below. Near The Edge: the flip above and end-edge behaviour pass in the battery; the screenshot near-the-edge.png shows only the closed triggers because the stories open on user action. Reduced motion: no running animations. Anti-AI look: no hits.
+4. Screen reader (VoiceOver, Guidepup): not run (Linux, no macOS). NVDA, Firefox: not run (platform). Menu has no .sr.json scenario file yet; listed under manual.
+5. Live site smoke: not run (Claude in Chrome tools not used for this run; branch not confirmed deployed).
+
+## Findings
+- menu-qa-3 (improvement, visual): the two forced-open Overview menus overlapped each other. Fixed in the Overview story layout; guarded by a battery check.
+
+## For the designer
+Glance at the visual matrix (menu-qa-3 is tidied: the popups attach to their triggers and no longer overlap). Still open from the build entry: group-element and trigger-aria were ruled by design-reviewer on 2026-12-21; screen-reader pass with VoiceOver and a live-site check remain.

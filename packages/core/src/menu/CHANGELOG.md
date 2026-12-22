@@ -1,0 +1,45 @@
+## 2026-12-21 · v0.1.0 · First build of Menu
+
+<!-- {"id": "menu-log-1", "date": "2026-12-21", "version": "0.1.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground", "Small", "Groups", "With Checkable Rows", "Open", "Near The Edge", "Right To Left", "In Context", "Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "popover=manual with own light dismiss so close reasons (escape, outside, select, tab, trigger) are exact; the sheet says popover=auto and lists four reasons, 'trigger' is added"}, {"kind": "rule", "status": "unreviewed", "summary": "ds-menu-group element added to carry role=group and its label (the sheet's Group label is not a public part): flag group-element"}, {"kind": "tradeoff", "status": "unreviewed", "summary": "aria-haspopup and aria-expanded are set on the slotted trigger and on the inner button of a ds-* trigger: flag trigger-aria"}, {"kind": "rule", "status": "unreviewed", "summary": "anchor-name lives on the host (light-DOM anchor names are not visible inside the shadow tree), so the host must hug the trigger"}, {"kind": "rule", "status": "unreviewed", "summary": "disabled rows are reachable by arrows and skipped by typeahead; initial focus is the first (ArrowUp: last) enabled row"}], "open": ["QA not run", "group-element and trigger-aria need a human call"]} -->
+
+**What changed.** First build of Menu: `ds-menu` (React `Menu`), a popover list opened from a trigger (APG Menu Button) with roving tabindex, typeahead, wrap, Home/End, Escape/Tab/outside close, CSS anchor positioning with a script fallback that flips, plus `ds-menu-group`.
+
+**Why.** The Menu handoff sheets (605:1335, 602:12160) were accepted.
+
+**Look at.** The Groups, With Checkable Rows and Near The Edge stories, light and dark, and RTL.
+
+**QA.** Not run yet for this build (component-qa is run by the parent session).
+
+**Open.** See the entry's open list.
+
+## 2026-12-21 · v0.1.0 · QA run on Menu
+
+<!-- {"id": "menu-log-2", "date": "2026-12-21", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "605:1335", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-1 major: Overview popups detach from triggers (host stretched by flex parent, anchor on host)", "menu-qa-2 improvement: Open story takes focus on load", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** QA run only; no component code touched. Verdict fail: one major bug (menu-qa-1), one improvement (menu-qa-2). Report in menu.qa.md.
+
+**Look at.** Overview: both open popups sit 390 px below their triggers and overlap.
+
+## 2026-12-22 · v0.1.0 · Fix Menu QA findings and align the spec with the rulings
+
+<!-- {"id": "menu-log-3", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "popover=manual with script-managed dismissal; close reasons escape, outside, select, tab, trigger (design-reviewer 2026-12-21)"}, {"kind": "rule", "status": "unreviewed", "summary": "public ds-menu-group carries role=group and the label; the menu owns aria-haspopup and aria-expanded on the trigger, no expanded prop on ds-button (design-reviewer 2026-12-21)"}, {"kind": "rule", "status": "unreviewed", "summary": "host is inline-block with align-self start so a stretching parent cannot move the anchor; open from code does not move focus; all rows disabled focuses the menu itself"}], "open": ["menu-qa-1 and menu-qa-2 fixed, QA re-run pending", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** menu-qa-1: the host now refuses to stretch (`block-size` and `inline-size: fit-content`, which switch off `align-items: stretch` while the parent's own alignment still places it), the Overview story wrapper aligns to the start, and the browser battery has a stretching-parent case. menu-qa-2: opening from code (the `open` attribute) no longer moves focus; a user open still focuses the first row. The inner button of a ds-* trigger loses `aria-haspopup` and `aria-expanded` when the menu is unwired. When every row is disabled, focus goes to the menu itself. A dev warning names a trigger that is not a button or ds-button. The spec, ACs (bld-7, int-7, int-8, int-9) and the Figma 08 block now carry the design-reviewer rulings; `tools/spec-pipeline/blocks/menu.yaml` and `menu-item.yaml` are written from them.
+
+**Why.** QA failed the first build (menu-qa-1 major) and design-reviewer ruled on the ten build decisions.
+
+**Look at.** Overview in light and dark: both popups sit just below their triggers. Open: nothing takes focus on load.
+
+**QA.** Not re-run yet; component-qa runs again after this change.
+
+**Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.0 · QA re-run on Menu after the fixes
+
+<!-- {"id": "menu-log-4", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "605:1335", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-3 improvement: the two forced-open Overview menus overlap each other (story layout)", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** QA run only; no component code touched. menu-qa-1 and menu-qa-2 verified fixed. Verdict pass-with-improvements: one story-layout improvement (menu-qa-3). Report in menu.qa.md; the earlier fail verdict (menu-log-2) is replaced.
+
+**Look at.** Overview: popups sit under their triggers but the Small menu still covers the right half of the Actions menu.
+
+- menu-log-5 · 2026-12-22 · Overview story laid out in a grid so the two forced-open popups never overlap (menu-qa-3); verify-menu-browser checks it at desktop, tablet and mobile widths. No component code changed.

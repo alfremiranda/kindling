@@ -1,0 +1,468 @@
+{
+  "$schema": "https://kindling.dev/schemas/component-spec.schema.json",
+  "name": "Menu",
+  "tag": "ds-menu",
+  "className": "DsMenu",
+  "folder": "menu",
+  "layer": "molecule",
+  "figma": {
+    "fileKey": "llucUVF9uhsKKOhCMVuSpx",
+    "version": "0.1.0",
+    "readAt": "2026-12-22T00:10:54Z",
+    "node": "597:11980",
+    "frame": "605:1335"
+  },
+  "specVersion": "0.1.0",
+  "status": "in-review",
+  "description": "Menu: a popover list of actions opened from a trigger button (APG Menu Button). The popup is role=menu in the top layer, placed with CSS anchor positioning (script fallback), with a roving tabindex over its Menu Item rows, typeahead, and exact close reasons.",
+  "props": [
+    {
+      "name": "size",
+      "figmaProperty": "Size",
+      "type": "enum",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "default": "md",
+      "note": "sets the height of every row"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": false,
+      "note": "runtime state of the popover; not drawn in Figma"
+    }
+  ],
+  "parts": [
+    {
+      "name": "menu",
+      "public": true,
+      "reason": "the popup surface (role=menu)"
+    },
+    {
+      "name": "Menu Item",
+      "public": true,
+      "figmaNode": "597:792",
+      "reason": "every row is an instance, each with its own state and one tab stop at a time (roving)"
+    },
+    {
+      "name": "Divider",
+      "public": true,
+      "figmaNode": "600:11133",
+      "reason": "separates groups; shared with other components"
+    },
+    {
+      "name": "Menu Group",
+      "public": true,
+      "reason": "the ds-menu-group element: carries role=group and the group label (props: label); the label is a text row inside it"
+    }
+  ],
+  "stateModel": {
+    "variant": {
+      "name": "state",
+      "values": [
+        "default"
+      ]
+    },
+    "booleans": [
+      {
+        "name": "open",
+        "note": "popover visible; a closed menu is out of the tab order and the accessibility tree"
+      }
+    ],
+    "precedence": []
+  },
+  "matrix": [
+    {
+      "variant": "md",
+      "state": "open",
+      "figmaNode": "597:11926"
+    },
+    {
+      "variant": "sm",
+      "state": "open",
+      "figmaNode": "597:11953"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "menu",
+      "role": "root"
+    },
+    {
+      "part": "Menu Item",
+      "role": "container"
+    }
+  ],
+  "tokens": [
+    {
+      "part": "menu",
+      "property": "background",
+      "variant": "all",
+      "path": "menu/background",
+      "tier": "component",
+      "aliasOf": "color/background/raised",
+      "modeInvariant": false
+    },
+    {
+      "part": "menu",
+      "property": "border",
+      "variant": "all",
+      "path": "menu/border",
+      "tier": "component",
+      "aliasOf": "color/border/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "menu",
+      "property": "width",
+      "variant": "all",
+      "path": "menu/min-width",
+      "tier": "component",
+      "aliasOf": "size/240",
+      "modeInvariant": true,
+      "justification": "a size or spacing value, the same in light and dark"
+    },
+    {
+      "part": "menu",
+      "property": "padding",
+      "variant": "all",
+      "path": "menu/padding",
+      "tier": "component",
+      "aliasOf": "spacing/inline/xs",
+      "modeInvariant": false
+    },
+    {
+      "part": "menu",
+      "property": "gap",
+      "variant": "all",
+      "path": "menu/gap",
+      "tier": "component",
+      "aliasOf": "spacing/stack/2xs",
+      "modeInvariant": false
+    },
+    {
+      "part": "menu",
+      "property": "radius",
+      "variant": "all",
+      "path": "menu/radius",
+      "tier": "component",
+      "aliasOf": "radius/surface",
+      "modeInvariant": false
+    },
+    {
+      "part": "Group label",
+      "property": "foreground",
+      "variant": "all",
+      "path": "menu/group-label/foreground",
+      "tier": "component",
+      "aliasOf": "color/foreground/subtle",
+      "modeInvariant": false
+    }
+  ],
+  "typography": {
+    "strategy": "text-style",
+    "bindings": {
+      "groupLabel": "typography/label/sm",
+      "rows": "see Menu Item"
+    }
+  },
+  "a11y": {
+    "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+    "role": "menu (trigger: button with aria-haspopup=\"menu\" and aria-expanded)",
+    "accessibleName": "aria-labelledby the trigger button",
+    "requiredAttrs": [
+      "role=\"menu\" on the popup; menuitem, menuitemcheckbox or menuitemradio on rows",
+      "role=\"group\" with aria-labelledby on a ds-menu-group that has a label",
+      "aria-haspopup=\"menu\" and aria-expanded are owned by the menu: it sets them on the slotted trigger (and on the inner button of a ds-* trigger) and removes them when unwired; ds-button gets no expanded prop",
+      "the trigger slot takes a native button or ds-button only",
+      "role=\"separator\" on dividers",
+      "aria-checked on checkbox and radio rows"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space / Arrow Down on the trigger",
+        "action": "open the menu and focus the first item"
+      },
+      {
+        "keys": "Arrow Up on the trigger",
+        "action": "open the menu and focus the last item"
+      },
+      {
+        "keys": "Arrow Down / Arrow Up",
+        "action": "next or previous item, wrapping"
+      },
+      {
+        "keys": "Home / End",
+        "action": "first or last item"
+      },
+      {
+        "keys": "Printable characters",
+        "action": "typeahead to the next item starting with the typed text"
+      },
+      {
+        "keys": "Escape",
+        "action": "close the menu and return focus to the trigger"
+      },
+      {
+        "keys": "Tab",
+        "action": "close the menu and move focus on from the trigger"
+      },
+      {
+        "keys": "Enter / Space on an item",
+        "action": "activate it"
+      }
+    ],
+    "focus": {
+      "model": "roving-tabindex",
+      "initial": "first item (last when opened with Arrow Up)",
+      "ring": "DOM focus sits on the row; the row draws an inset stroke; focus returns to the trigger on close except after a click outside; when every row is disabled focus goes to the menu itself (tabindex -1); opening from code does not move focus"
+    },
+    "states": "closed, open",
+    "targetSize": {
+      "min": 24,
+      "note": "24 (sm) and 32 (md) per row"
+    },
+    "reducedMotion": "the open fade is 0 ms under prefers-reduced-motion"
+  },
+  "events": [
+    {
+      "name": "ds-open",
+      "detail": "{}",
+      "when": "the menu opens"
+    },
+    {
+      "name": "ds-close",
+      "detail": "{ reason: 'escape' | 'outside' | 'select' | 'tab' | 'trigger' }",
+      "when": "the menu closes (select = an action row)"
+    }
+  ],
+  "behavior": [
+    "action rows close the menu; checkbox and radio rows keep it open (APG allows either)",
+    "dismissal is script-managed (popover=manual), because popover=auto would reopen on the trigger click; close reasons: escape, outside, select, tab, trigger; focus returns to the trigger on all but outside",
+    "top-layer popover with CSS anchor positioning and flip; a script fallback places it where the browser has none",
+    "the host is display: inline-block and never stretches (block-size and inline-size: fit-content); do not stretch it, or the popup anchors to the wrong box",
+    "size is a Menu property: the menu sets it on every row; a row's own size only applies outside a menu",
+    "disabled rows take focus (arrow keys) but not activation; typeahead skips them; on open, focus goes to the first enabled row, or the last with Arrow Up",
+    "shortcut text is a visual hint only (aria-hidden); the consumer binds the key and sets aria-keyshortcuts on the row",
+    "clips its content (shadow and rounded corners), so row focus is an inset stroke, not an outer ring",
+    "when any row is a checkbox or radio, the menu sets reserve-indicator-space on action and danger rows"
+  ],
+  "content": {
+    "note": "Row labels are short and one line; group labels are optional.",
+    "rtl": "the menu aligns to the trigger's start edge; indicators and shortcuts mirror"
+  },
+  "links": {
+    "storybook": "pending",
+    "docs": "pending"
+  },
+  "flags": [
+    {
+      "code": "primitive-justified",
+      "severity": "info",
+      "detail": "menu/min-width aliases primitive size/240 (same as tooltip/max-width)"
+    },
+    {
+      "code": "gap",
+      "severity": "info",
+      "detail": "no submenus, no leading icons, no scrolling affordance beyond the native one in v1"
+    },
+    {
+      "code": "manual-popover",
+      "severity": "info",
+      "detail": "dismissal is script-managed (popover=manual): popover=auto would reopen on the trigger click; ruled by design-reviewer 2026-12-21"
+    },
+    {
+      "code": "close-reason-trigger",
+      "severity": "info",
+      "detail": "the sheet lists four close reasons; clicking the trigger while open closes it, reported as 'trigger'"
+    }
+  ],
+  "needsToken": [],
+  "needsHumanReview": [],
+  "storyPlan": [
+    {
+      "name": "Playground",
+      "kind": "playground"
+    },
+    {
+      "name": "Small",
+      "kind": "variant",
+      "args": {
+        "size": "sm"
+      }
+    },
+    {
+      "name": "Groups",
+      "kind": "composition"
+    },
+    {
+      "name": "With Checkable Rows",
+      "kind": "composition"
+    },
+    {
+      "name": "Open",
+      "kind": "state",
+      "args": {
+        "open": true
+      }
+    },
+    {
+      "name": "Near The Edge",
+      "kind": "composition"
+    },
+    {
+      "name": "Right To Left",
+      "kind": "composition"
+    },
+    {
+      "name": "In Context",
+      "kind": "composition"
+    },
+    {
+      "name": "Overview",
+      "kind": "overview"
+    }
+  ],
+  "acOutline": [
+    {
+      "section": "building",
+      "id": "menu-bld-1",
+      "source": "tokens",
+      "hint": "the surface is `menu/background`, the border `menu/border` at `size/border/default`, the radius `menu/radius`, the padding `menu/padding`, the gap between rows `menu/gap`, the width at least `menu/min-width` and the shadow `elevation/3`"
+    },
+    {
+      "section": "building",
+      "id": "menu-bld-2",
+      "source": "props[size]",
+      "hint": "every row, including rows added later, takes that size (32 or 24 px)"
+    },
+    {
+      "section": "building",
+      "id": "menu-bld-3",
+      "source": "a11y",
+      "hint": "the popup is `role=\"menu\"` in the top layer (`popover`), named by the trigger, and the trigger has `aria-haspopup=\"menu\"` and `aria-expanded` that follow the state; the closed menu is not in the tab order or the accessibility tree"
+    },
+    {
+      "section": "building",
+      "id": "menu-bld-4",
+      "source": "behavior",
+      "hint": "it sits below the trigger aligned to its start edge; above it when there is no room below; on the trigger's other edge when it would overflow the viewport; with and without CSS anchor positioning"
+    },
+    {
+      "section": "building",
+      "id": "menu-bld-5",
+      "source": "a11y.requiredAttrs",
+      "hint": "a labelled group is `group` named by its label, an unlabelled group is only a scope, and the divider is a `separator`"
+    },
+    {
+      "section": "building",
+      "id": "menu-bld-6",
+      "source": "behavior",
+      "hint": "the menu sets `reserve-indicator-space` on the action and danger rows so every label lines up, and clears it when no row is checkable"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-1",
+      "source": "a11y.keyboard",
+      "hint": "Enter, Space and a click open it with focus on the first enabled row; Arrow Down does the same; Arrow Up opens it with focus on the last enabled row; `ds-open` fires once"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-2",
+      "source": "a11y.keyboard · a11y.focus",
+      "hint": "focus moves to the next or previous row and wraps, Home and End go to the first and last row; disabled rows can be reached (R8); one row has `tabindex=\"0\"` at a time and DOM focus sits on it"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-3",
+      "source": "a11y.keyboard",
+      "hint": "focus goes to the next enabled row starting with the typed text; a repeated letter cycles; disabled rows are skipped"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-4",
+      "source": "a11y.keyboard · events[ds-close]",
+      "hint": "Escape closes it and focus returns to the trigger; a click outside closes it and focus stays where the click put it; Tab closes it and focus goes on from the trigger; an action row closes it and focus returns to the trigger; each fires `ds-close` once with the reason `escape`, `outside`, `tab`, `select` or `trigger`"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-5",
+      "source": "behavior",
+      "hint": "the row changes and the menu stays open and focused on it"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-6",
+      "source": "props[open]",
+      "hint": "the menu shows and hides with it, the attribute reflects and the trigger's `aria-expanded` follows"
+    },
+    {
+      "section": "building",
+      "id": "menu-bld-7",
+      "source": "behavior",
+      "hint": "the host stays as tall as the trigger (`block-size: fit-content`) and the popup opens directly below it"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-7",
+      "source": "behavior",
+      "hint": "focus stays where it was; only a user open (trigger click or key) moves focus to a row"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-8",
+      "source": "behavior",
+      "hint": "focus goes to the menu itself (`tabindex=\"-1\"`) so it is not lost"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-9",
+      "source": "behavior",
+      "hint": "`aria-haspopup` and `aria-expanded` leave the trigger and the inner button in its shadow root"
+    },
+    {
+      "section": "transition",
+      "id": "menu-trn-1",
+      "source": "a11y.reducedMotion",
+      "hint": "it fades in over `duration/fast`, and with reduced motion it appears with no fade"
+    },
+    {
+      "section": "responsive",
+      "id": "menu-rsp-1",
+      "source": "1.4.10",
+      "hint": "it stays inside the viewport with a margin and scrolls inside itself when taller; the page never scrolls sideways"
+    },
+    {
+      "section": "responsive",
+      "id": "menu-rsp-2",
+      "source": "content.rtl",
+      "hint": "it aligns to the trigger's start edge (the right), indicators sit at the right and shortcuts at the left"
+    },
+    {
+      "section": "accessibility",
+      "id": "menu-a11y-1",
+      "source": "a11y",
+      "hint": "there are no violations"
+    },
+    {
+      "section": "accessibility",
+      "id": "menu-a11y-2",
+      "source": "a11y",
+      "hint": "the surface has a `CanvasText` border on `Canvas` and no shadow"
+    },
+    {
+      "section": "content",
+      "id": "menu-cnt-1",
+      "source": "content.note",
+      "hint": "it holds actions, not navigation; rows are short verb phrases; related rows are grouped and separated; there are no submenus or icons in v1"
+    },
+    {
+      "section": "composition",
+      "id": "menu-cmp-1",
+      "source": "behavior · composition",
+      "hint": "the popup is not clipped by an `overflow: hidden` ancestor and the trigger keeps its own look"
+    }
+  ]
+}
