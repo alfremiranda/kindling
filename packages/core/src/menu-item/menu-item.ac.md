@@ -2,7 +2,7 @@
 component: menu-item
 spec: menu-item.spec.json
 specVersion: 0.1.0
-generated: "2026-12-21"
+generated: "2026-12-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 16, testable: 15, manual: 1 }
 criteria:

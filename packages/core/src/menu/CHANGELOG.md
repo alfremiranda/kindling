@@ -11,3 +11,25 @@
 **QA.** Not run yet for this build (component-qa is run by the parent session).
 
 **Open.** See the entry's open list.
+
+## 2026-12-21 · v0.1.0 · QA run on Menu
+
+<!-- {"id": "menu-log-2", "date": "2026-12-21", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "605:1335", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-1 major: Overview popups detach from triggers (host stretched by flex parent, anchor on host)", "menu-qa-2 improvement: Open story takes focus on load", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** QA run only; no component code touched. Verdict fail: one major bug (menu-qa-1), one improvement (menu-qa-2). Report in menu.qa.md.
+
+**Look at.** Overview: both open popups sit 390 px below their triggers and overlap.
+
+## 2026-12-22 · v0.1.0 · Fix Menu QA findings and align the spec with the rulings
+
+<!-- {"id": "menu-log-3", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "popover=manual with script-managed dismissal; close reasons escape, outside, select, tab, trigger (design-reviewer 2026-12-21)"}, {"kind": "rule", "status": "unreviewed", "summary": "public ds-menu-group carries role=group and the label; the menu owns aria-haspopup and aria-expanded on the trigger, no expanded prop on ds-button (design-reviewer 2026-12-21)"}, {"kind": "rule", "status": "unreviewed", "summary": "host is inline-block with align-self start so a stretching parent cannot move the anchor; open from code does not move focus; all rows disabled focuses the menu itself"}], "open": ["menu-qa-1 and menu-qa-2 fixed, QA re-run pending", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** menu-qa-1: the host now refuses to stretch (`block-size` and `inline-size: fit-content`, which switch off `align-items: stretch` while the parent's own alignment still places it), the Overview story wrapper aligns to the start, and the browser battery has a stretching-parent case. menu-qa-2: opening from code (the `open` attribute) no longer moves focus; a user open still focuses the first row. The inner button of a ds-* trigger loses `aria-haspopup` and `aria-expanded` when the menu is unwired. When every row is disabled, focus goes to the menu itself. A dev warning names a trigger that is not a button or ds-button. The spec, ACs (bld-7, int-7, int-8, int-9) and the Figma 08 block now carry the design-reviewer rulings; `tools/spec-pipeline/blocks/menu.yaml` and `menu-item.yaml` are written from them.
+
+**Why.** QA failed the first build (menu-qa-1 major) and design-reviewer ruled on the ten build decisions.
+
+**Look at.** Overview in light and dark: both popups sit just below their triggers. Open: nothing takes focus on load.
+
+**QA.** Not re-run yet; component-qa runs again after this change.
+
+**Open.** See the entry's open list.

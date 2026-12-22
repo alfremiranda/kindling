@@ -5,7 +5,7 @@ import '@kindling-ds/docs-kit';
 <Meta of={MenuStories} />
 
 <ds-doc-hero eyebrow="Molecules" heading="Menu">
-  <p>A popover list of actions opened from a trigger button. Arrow keys move, typeahead jumps, Escape closes and returns focus to the trigger. Checkbox and radio rows keep it open; action rows close it.</p>
+  <p>A popover list of actions opened from a trigger button. Arrow keys move, typeahead jumps, Escape closes and returns focus to the trigger. Checkbox and radio rows keep it open; action rows close it. The menu owns the trigger's `aria-haspopup` and `aria-expanded`; the trigger is a native button or `ds-button`, and the host never stretches. Group rows with `ds-menu-group`.</p>
   <span slot="meta">Spec 0.1.0</span>
   <span slot="meta">Figma 597:11980</span>
 </ds-doc-hero>

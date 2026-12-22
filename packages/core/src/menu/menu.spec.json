@@ -8,7 +8,7 @@
   "figma": {
     "fileKey": "llucUVF9uhsKKOhCMVuSpx",
     "version": "0.1.0",
-    "readAt": "2026-12-21T23:50:00Z",
+    "readAt": "2026-12-22T00:10:54Z",
     "node": "597:11980",
     "frame": "605:1335"
   },
@@ -53,9 +53,9 @@
       "reason": "separates groups; shared with other components"
     },
     {
-      "name": "Group label",
-      "public": false,
-      "reason": "a text row inside a ds-menu-group; promote if reused"
+      "name": "Menu Group",
+      "public": true,
+      "reason": "the ds-menu-group element: carries role=group and the group label (props: label); the label is a text row inside it"
     }
   ],
   "stateModel": {
@@ -174,7 +174,9 @@
     "accessibleName": "aria-labelledby the trigger button",
     "requiredAttrs": [
       "role=\"menu\" on the popup; menuitem, menuitemcheckbox or menuitemradio on rows",
-      "role=\"group\" with aria-labelledby on a labelled group",
+      "role=\"group\" with aria-labelledby on a ds-menu-group that has a label",
+      "aria-haspopup=\"menu\" and aria-expanded are owned by the menu: it sets them on the slotted trigger (and on the inner button of a ds-* trigger) and removes them when unwired; ds-button gets no expanded prop",
+      "the trigger slot takes a native button or ds-button only",
       "role=\"separator\" on dividers",
       "aria-checked on checkbox and radio rows"
     ],
@@ -215,7 +217,7 @@
     "focus": {
       "model": "roving-tabindex",
       "initial": "first item (last when opened with Arrow Up)",
-      "ring": "DOM focus sits on the row; the row draws an inset stroke; focus returns to the trigger on close"
+      "ring": "DOM focus sits on the row; the row draws an inset stroke; focus returns to the trigger on close except after a click outside; when every row is disabled focus goes to the menu itself (tabindex -1); opening from code does not move focus"
     },
     "states": "closed, open",
     "targetSize": {
@@ -238,8 +240,12 @@
   ],
   "behavior": [
     "action rows close the menu; checkbox and radio rows keep it open (APG allows either)",
+    "dismissal is script-managed (popover=manual), because popover=auto would reopen on the trigger click; close reasons: escape, outside, select, tab, trigger; focus returns to the trigger on all but outside",
     "top-layer popover with CSS anchor positioning and flip; a script fallback places it where the browser has none",
-    "a click outside and Escape close it; focus returns to the trigger except after a click elsewhere",
+    "the host is display: inline-block and never stretches (block-size and inline-size: fit-content); do not stretch it, or the popup anchors to the wrong box",
+    "size is a Menu property: the menu sets it on every row; a row's own size only applies outside a menu",
+    "disabled rows take focus (arrow keys) but not activation; typeahead skips them; on open, focus goes to the first enabled row, or the last with Arrow Up",
+    "shortcut text is a visual hint only (aria-hidden); the consumer binds the key and sets aria-keyshortcuts on the row",
     "clips its content (shadow and rounded corners), so row focus is an inset stroke, not an outer ring",
     "when any row is a checkbox or radio, the menu sets reserve-indicator-space on action and danger rows"
   ],
@@ -265,7 +271,7 @@
     {
       "code": "manual-popover",
       "severity": "info",
-      "detail": "the sheet says popover=auto; built as popover=manual with the menu's own light dismiss, so every close has an exact reason (escape, outside, select, tab, trigger)"
+      "detail": "dismissal is script-managed (popover=manual): popover=auto would reopen on the trigger click; ruled by design-reviewer 2026-12-21"
     },
     {
       "code": "close-reason-trigger",
@@ -274,26 +280,7 @@
     }
   ],
   "needsToken": [],
-  "needsHumanReview": [
-    {
-      "code": "part-visibility",
-      "where": "parts[Group label]",
-      "question": "A labelled group needs an element to carry role=group. Built: <ds-menu-group label=...> (public element, label optional). Keep it, or fold the label into ds-menu?",
-      "options": [
-        "as built",
-        "fold into ds-menu"
-      ]
-    },
-    {
-      "code": "a11y-pattern-unclear",
-      "where": "a11y",
-      "question": "aria-haspopup and aria-expanded are set on the slotted trigger and, for a ds-* trigger, also on the native button in its shadow root. Allowed, or should ds-button gain an expanded property?",
-      "options": [
-        "as built",
-        "add a ds-button property"
-      ]
-    }
-  ],
+  "needsHumanReview": [],
   "storyPlan": [
     {
       "name": "Playground",
@@ -410,6 +397,30 @@
       "id": "menu-int-6",
       "source": "props[open]",
       "hint": "the menu shows and hides with it, the attribute reflects and the trigger's `aria-expanded` follows"
+    },
+    {
+      "section": "building",
+      "id": "menu-bld-7",
+      "source": "behavior",
+      "hint": "the host stays as tall as the trigger (`block-size: fit-content`) and the popup opens directly below it"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-7",
+      "source": "behavior",
+      "hint": "focus stays where it was; only a user open (trigger click or key) moves focus to a row"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-8",
+      "source": "behavior",
+      "hint": "focus goes to the menu itself (`tabindex=\"-1\"`) so it is not lost"
+    },
+    {
+      "section": "interaction",
+      "id": "menu-int-9",
+      "source": "behavior",
+      "hint": "`aria-haspopup` and `aria-expanded` leave the trigger and the inner button in its shadow root"
     },
     {
       "section": "transition",

@@ -2,9 +2,9 @@
 component: menu
 spec: menu.spec.json
 specVersion: 0.1.0
-generated: "2026-12-21"
+generated: "2026-12-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 19, testable: 18, manual: 1 }
+counts: { total: 23, testable: 22, manual: 1 }
 criteria:
   - { id: menu-bld-1, section: building, title: "the surface uses menu tokens", given: "a menu in light and dark", when: "it is open", then: "the surface is `menu/background`, the border `menu/border` at `size/border/default`, the radius `menu/radius`, the padding `menu/padding`, the gap between rows `menu/gap`, the width at least `menu/min-width` and the shadow `elevation/3`", source: "tokens", testable: true, stories: ["Overview"], wcag: ["1.4.11"] }
   - { id: menu-bld-2, section: building, title: "size reaches every row", given: "`size` md and sm", when: "the menu is open", then: "every row, including rows added later, takes that size (32 or 24 px)", source: "props[size]", testable: true, stories: ["Small"] }
@@ -18,6 +18,10 @@ criteria:
   - { id: menu-int-4, section: interaction, title: "closing", given: "the menu open", when: "Escape; a click outside; Tab; an action row; the trigger again", then: "Escape closes it and focus returns to the trigger; a click outside closes it and focus stays where the click put it; Tab closes it and focus goes on from the trigger; an action row closes it and focus returns to the trigger; each fires `ds-close` once with the reason `escape`, `outside`, `tab`, `select` or `trigger`", source: "a11y.keyboard · events[ds-close]", testable: true, stories: ["Playground"], wcag: ["2.1.2"] }
   - { id: menu-int-5, section: interaction, title: "checkable rows keep it open", given: "a checkbox row and a radio row", when: "either is activated", then: "the row changes and the menu stays open and focused on it", source: "behavior", testable: true, stories: ["With Checkable Rows"] }
   - { id: menu-int-6, section: interaction, title: "open from code", given: "`open` set from code", when: "the property changes", then: "the menu shows and hides with it, the attribute reflects and the trigger's `aria-expanded` follows", source: "props[open]", testable: true, stories: ["Open"] }
+  - { id: menu-bld-7, section: building, title: "the host never stretches", given: "a menu inside a flex row taller than the trigger", when: "it is open", then: "the host stays as tall as the trigger (`block-size: fit-content`) and the popup opens directly below it", source: "behavior", testable: true, stories: ["Overview"] }
+  - { id: menu-int-7, section: interaction, title: "open from code does not move focus", given: "`open` set from code (a forced-open story, a controlled menu)", when: "the menu shows", then: "focus stays where it was; only a user open (trigger click or key) moves focus to a row", source: "behavior", testable: true, stories: ["Open"] }
+  - { id: menu-int-8, section: interaction, title: "every row disabled", given: "a menu whose rows are all disabled", when: "it opens from the keyboard", then: "focus goes to the menu itself (`tabindex=\"-1\"`) so it is not lost", source: "behavior", testable: true, stories: ["Playground"], wcag: ["2.4.3"] }
+  - { id: menu-int-9, section: interaction, title: "the trigger is cleaned up", given: "a menu with a ds-* trigger", when: "the menu is removed or the trigger is unwired", then: "`aria-haspopup` and `aria-expanded` leave the trigger and the inner button in its shadow root", source: "behavior", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
   - { id: menu-trn-1, section: transition, title: "fade and reduced motion", given: "the menu opens", when: "with and without `prefers-reduced-motion`", then: "it fades in over `duration/fast`, and with reduced motion it appears with no fade", source: "a11y.reducedMotion", testable: true, stories: ["Playground"], wcag: ["2.3.3"] }
   - { id: menu-rsp-1, section: responsive, title: "narrow viewport and zoom", given: "a menu at 320 px and at 200% zoom", when: "it opens", then: "it stays inside the viewport with a margin and scrolls inside itself when taller; the page never scrolls sideways", source: "1.4.10", testable: true, stories: ["Near The Edge"], wcag: ["1.4.10"] }
   - { id: menu-rsp-2, section: responsive, title: "RTL", given: "the page is right-to-left", when: "the menu opens", then: "it aligns to the trigger's start edge (the right), indicators sit at the right and shortcuts at the left", source: "content.rtl", testable: true, stories: ["Right To Left"] }
@@ -128,6 +132,40 @@ Then the menu shows and hides with it, the attribute reflects and the trigger's 
 - source: props[open]
 - testable: true
 - stories: [Open]
+
+### menu-bld-7 — the host never stretches
+Given a menu inside a flex row taller than the trigger
+When it is open
+Then the host stays as tall as the trigger (`block-size: fit-content`) and the popup opens directly below it
+- source: behavior
+- testable: true
+- stories: [Overview]
+
+### menu-int-7 — open from code does not move focus
+Given `open` set from code (a forced-open story, a controlled menu)
+When the menu shows
+Then focus stays where it was; only a user open (trigger click or key) moves focus to a row
+- source: behavior
+- testable: true
+- stories: [Open]
+
+### menu-int-8 — every row disabled
+Given a menu whose rows are all disabled
+When it opens from the keyboard
+Then focus goes to the menu itself (`tabindex="-1"`) so it is not lost
+- source: behavior
+- testable: true
+- stories: [Playground]
+- wcag: 2.4.3
+
+### menu-int-9 — the trigger is cleaned up
+Given a menu with a ds-* trigger
+When the menu is removed or the trigger is unwired
+Then `aria-haspopup` and `aria-expanded` leave the trigger and the inner button in its shadow root
+- source: behavior
+- testable: true
+- stories: [Playground]
+- wcag: 4.1.2
 
 ### menu-trn-1 — fade and reduced motion
 Given the menu opens

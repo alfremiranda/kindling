@@ -1,0 +1,70 @@
+component: ds-menu-item
+figmaNode: "597:792"
+version: 0.1.0
+status: in-review
+owner: Alfredo Miranda
+
+props:
+  - { name: type, type: string, values: [action, danger, checkbox, radio], default: action, note: Figma "Type". Maps to role menuitem | menuitem | menuitemcheckbox | menuitemradio. }
+  - { name: size, type: string, values: [md, sm], default: md }
+  - { name: label, type: string, default: "Menu item" }
+  - { name: shortcut, type: string, default: null, note: Visible hint only; the real shortcut is bound by the app. }
+  - { name: checked, type: boolean, default: false, note: Checkbox and radio only. Sets aria-checked. The Figma default is true so the indicator shows on the canvas; the code default is false. }
+  - { name: show-shortcut, type: boolean, default: false, note: Figma property "Show shortcut". Shows the shortcut hint. }
+  - { name: reserve-indicator-space, type: boolean, default: false, note: Action and danger only. The menu sets it on its items when any menuitemcheckbox or menuitemradio is present, so labels align. }
+  - { name: disabled, type: boolean, default: false, note: Renders aria-disabled="true"; stays focusable and blocks activation (R8). }
+
+parts:
+  - { name: Indicator, public: false, reason: check or dot slot, owned by this item, tokenNamespace: menu/item/indicator/* }
+
+stateModel:
+  variant: { name: state, values: [default, hover, focus, active, disabled] }
+  booleans:
+    - { name: checked, note: Co-occurs with every state. }
+  precedence:
+    - { when: disabled AND any, renders: disabled, note: Disabled wins; hover and active are not shown on disabled items. }
+
+typography:
+  strategy: text-style
+  bindings: { md: typography/label/md, sm: typography/label/sm }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
+  role: menuitem | menuitemcheckbox | menuitemradio
+  accessibleName: The label text. No icon-only items in v1.
+  requiredAttrs:
+    - aria-checked on checkbox and radio items
+    - aria-disabled on disabled items
+  keyboard:
+    - { keys: Enter / Space, action: Activate the item (toggle for checkbox, select for radio) }
+  focus:
+    model: roving-tabindex
+    initial: first enabled item (or last, when opened with Arrow Up)
+    note: DOM focus sits on the row; :focus-visible draws the hover fill plus an inset focus stroke. No outer ring, because the menu clips and its padding is 4px (design-reviewer, 2026-12-21).
+  targetSize: 24 (sm), 32 (md)
+  reducedMotion: No motion.
+
+events:
+  - { name: ds-activate, detail: "{ value: string, checked?: boolean }", when: The item is activated }
+
+behavior:
+  - Hover and focus share one fill; the inset stroke tells them apart.
+  - Focus changes no layout: use an inset outline or box-shadow so the label never shifts (the Figma Focus variant has no shift in code).
+  - Disabled items are skipped by typeahead but reachable by arrow keys (R8).
+  - Shortcut text is a visual hint only (aria-hidden); it does not register a key. The consumer binds the key and, if it is bound, sets aria-keyshortcuts on the row.
+  - Size is a Menu property: inside a menu the menu sets it on every row and overrides the row's own size; the row's own size only applies outside a menu.
+  - Disabled items take focus but not activation; typeahead skips them. The shortcut shows only when both show-shortcut and shortcut are set.
+
+content:
+  note: Labels stay on one line and truncate with an ellipsis; the full label is the accessible name.
+  rtl: Indicator moves to the right edge and the shortcut to the left; arrow-key semantics mirror with the layout.
+
+links:
+  storybook: pending
+  source: packages/core/src/menu-item/ds-menu-item.ts
+  codeConnect: not mapped
+
+flags:
+  - { severity: info, code: primitive-justified, detail: "menu/min-width aliases primitive size/240 (no semantic size names a menu width; same as tooltip/max-width)." }
+  - { severity: info, code: gap, detail: No leading icon slot (INSTANCE_SWAP) and no submenus in v1. }
+  - { severity: info, code: contrast, detail: "Danger text 7.18:1 light, 8.33:1 dark; shortcut 6.54:1 and 8.13:1; group label 4.85:1 and 6.13:1 on color/background/raised. Text and focus contrast on the hover and pressed fills is in 09." }

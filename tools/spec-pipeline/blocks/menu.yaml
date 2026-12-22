@@ -1,0 +1,81 @@
+component: ds-menu
+figmaNode: "597:11980"
+partSet: "597:792"
+version: 0.1.0
+status: in-review
+owner: Alfredo Miranda
+
+props:
+  - { name: size, type: string, values: [md, sm], default: md, note: Sets the height of every row. }
+  - { name: open, type: boolean, default: false, note: Runtime state of the popover; not drawn in Figma. }
+
+parts:
+  - { name: Menu Item, figmaNode: "597:792", public: true, reason: every row is an instance, each with its own state and one tab stop at a time (roving), tokenNamespace: menu/item/* }
+  - { name: Divider, figmaNode: "600:11133", public: true, reason: separates groups; shared with other components, tokenNamespace: divider/* }
+  - { name: Menu Group, public: true, element: ds-menu-group, reason: carries role=group and the group label (props: label); the label is a text row inside it, tokenNamespace: menu/group-label/* }
+
+stateModel:
+  variant: { name: size, values: [md, sm] }
+  booleans:
+    - { name: open, note: Popover visible. Closed menus are not in the DOM tab order. }
+  precedence: []
+
+typography:
+  strategy: text-style
+  bindings: { groupLabel: typography/label/sm, rows: "see Menu Item" }
+
+a11y:
+  pattern: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
+  role: menu (trigger: button with aria-haspopup="menu" and aria-expanded)
+  accessibleName: aria-labelledby the trigger button.
+  requiredAttrs:
+    - role="menu" on the popup, role="menuitem" | "menuitemcheckbox" | "menuitemradio" on rows
+    - role="group" with aria-labelledby on a ds-menu-group that has a label
+    - aria-haspopup="menu" and aria-expanded are owned by the menu: it sets them on the slotted trigger (and on the inner button of a ds-* trigger) and removes them when unwired; ds-button gets no expanded prop
+    - The trigger slot takes a native button or ds-button only
+    - role="separator" on dividers
+    - aria-checked on checkbox and radio rows
+  keyboard:
+    - { keys: Enter / Space / Arrow Down on the trigger, action: Open the menu and focus the first item }
+    - { keys: Arrow Up on the trigger, action: Open the menu and focus the last item }
+    - { keys: Arrow Down / Arrow Up, action: Move to the next or previous item, wrapping }
+    - { keys: Home / End, action: First or last item }
+    - { keys: Printable characters, action: Typeahead to the next item starting with the typed text }
+    - { keys: Escape, action: Close the menu and return focus to the trigger }
+    - { keys: Tab, action: Close the menu and move focus on }
+    - { keys: Enter / Space on an item, action: Activate it }
+  focus:
+    model: roving-tabindex
+    initial: first item (last when opened with Arrow Up)
+    note: DOM focus sits on the row; :focus-visible draws the inset stroke with no layout shift. Return focus to the trigger on close, except after a click outside. When every row is disabled, focus goes to the menu itself (tabindex -1). Opening from code (the open attribute) does not move focus.
+  targetSize: 24 (sm), 32 (md)
+  reducedMotion: Open and close fade is 0ms under prefers-reduced-motion.
+
+events:
+  - { name: ds-open, detail: "{}", when: The menu opens }
+  - { name: ds-close, detail: "{ reason: escape | outside | select | tab | trigger (select = an action row; trigger = the trigger pressed while open) }", when: The menu closes }
+
+behavior:
+  - Action rows close the menu; checkbox and radio rows keep it open (APG allows either).
+  - Dismissal is script-managed (popover=manual), because popover=auto would reopen on the trigger click. Close reasons: escape, outside, select, tab, trigger. Focus returns to the trigger on all but outside.
+  - Top-layer popover with CSS anchor positioning and flip; JS fallback.
+  - The host is display: inline-block and never stretches (block-size and inline-size: fit-content); do not stretch it, or the popup anchors to the wrong box.
+  - Size is a Menu property: the menu sets it on every row; a row's own size only applies outside a menu.
+  - Disabled rows take focus (arrow keys) but not activation; typeahead skips them. On open, focus goes to the first enabled row, or the last with Arrow Up.
+  - Shortcut text is a visual hint only (aria-hidden); the consumer binds the key and sets aria-keyshortcuts on the row.
+  - Clips its content (shadow and rounded corners), so row focus is an inset stroke, not an outer ring.
+  - When any row is a checkbox or radio, the menu sets reserve-indicator-space on action and danger rows.
+
+content:
+  note: Row labels are short and one line; group labels are optional.
+  rtl: Menu aligns to the trigger's start edge; indicators and shortcuts mirror; arrow-key semantics mirror.
+
+links:
+  storybook: pending
+  source: packages/core/src/menu/ds-menu.ts
+  codeConnect: not mapped
+
+flags:
+  - { severity: info, code: primitive-justified, detail: "menu/min-width aliases primitive size/240 (same as tooltip/max-width)." }
+  - { severity: info, code: gap, detail: No submenus, no leading icons, no scrolling for long menus in v1. }
+  - { severity: info, code: decision, detail: "Group label and separator contrast: group label 4.85:1 light, 6.13:1 dark; separator is decorative (exempt). In light, color/background/raised equals the page, so the border (4.64:1) carries the edge." }

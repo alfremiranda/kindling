@@ -8,7 +8,7 @@
   "figma": {
     "fileKey": "llucUVF9uhsKKOhCMVuSpx",
     "version": "0.1.0",
-    "readAt": "2026-12-21T23:50:00Z",
+    "readAt": "2026-12-22T00:10:54Z",
     "node": "597:792",
     "frame": "602:12160"
   },
@@ -502,7 +502,9 @@
     "hover and focus share one fill; the inset stroke tells them apart",
     "focus changes no layout: the stroke is an inset box-shadow",
     "a disabled row is reachable by arrow keys, skipped by typeahead, and blocks activation (R8)",
-    "the shortcut text is a hint; it never registers a key binding"
+    "the shortcut text is a visual hint only (aria-hidden); it never registers a key; the consumer binds the key and sets aria-keyshortcuts on the row",
+    "size is a Menu property: inside a menu the menu sets it on every row and overrides the row's own size; the row's own size only applies outside a menu",
+    "the shortcut shows only when both show-shortcut and shortcut are set"
   ],
   "content": {
     "note": "Labels stay on one line and end in an ellipsis; the full label is the accessible name.",
