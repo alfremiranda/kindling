@@ -52,9 +52,30 @@ const open = async (id, theme = 'light', anchored = true) => {
     await Promise.all([...document.querySelectorAll('ds-menu, ds-menu-item')].map((d) => d.updateComplete));
   }, [theme, anchored]);
 };
-const analyze = async (include) => {
+// A popup that is still fading in (ds-menu-in animates opacity from 0) blends its text towards the surface, so axe would measure a contrast the
+// settled menu never has (the shortcut text read 4.24:1 mid-fade against 6.54:1 settled). Measure the settled state: wait for fonts and for every
+// animation to finish. The rule itself is untouched.
+const settle = () => page.evaluate(async () => {
+  await document.fonts.ready;
+  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await frame();
+  // A forced-open menu shows its popup a moment after the first render: wait for it, or its fade-in starts after we looked.
+  for (let i = 0; i < 60; i++) {
+    const waiting = [...document.querySelectorAll('ds-menu[open]')].some((m) => !m.shadowRoot?.querySelector('.menu')?.matches(':popover-open'));
+    if (!waiting) break;
+    await frame();
+  }
+  await frame();
+  for (let i = 0; i < 40; i++) {
+    const running = document.getAnimations().filter((a) => a.playState === 'running' || a.playState === 'pending');
+    if (running.length === 0) return 0;
+    await Promise.allSettled(running.map((a) => a.finished));
+  }
+  return document.getAnimations().filter((a) => a.playState === 'running').length;
+});
+const analyze = async (include, rules) => {
   for (let attempt = 1; ; attempt++) {
-    try { return await new AxeBuilder({ page }).include(include).analyze(); }
+    try { await settle(); const b = new AxeBuilder({ page }).include(include); return await (rules ? b.withRules(rules) : b).analyze(); }
     catch (e) { if (attempt > 8) throw e; await page.waitForTimeout(250 * attempt); }
   }
 };
@@ -74,6 +95,17 @@ for (const theme of ['light', 'dark']) {
     for (const v of res.violations) bad.push(`${id}: ${v.id} (${v.nodes.length})`);
   }
   check(`axe: zero violations on every Menu and Menu Item story (${MENU.length + ITEM.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
+}
+
+// Regression: the shortcut text must pass 4.5:1 once the popup has settled, in both themes (it read 4.24:1 only while the fade-in ran).
+for (const theme of ['light', 'dark']) {
+  await open('molecules-menu--open', theme);
+  const res = await analyze('#storybook-root', ['color-contrast']);
+  const sc = await page.evaluate(() => {
+    const el = document.querySelector('ds-menu-item[show-shortcut]')?.shadowRoot?.querySelector('.shortcut');
+    return el ? getComputedStyle(el).color : null;
+  });
+  check(`settled popup: shortcut and group label meet 4.5:1 · ${theme}`, res.violations.length === 0 && sc !== null, `shortcut colour ${sc}; violations ${res.violations.length}`);
 }
 
 // The behaviour battery, in both positioning modes.
