@@ -63,7 +63,7 @@ export class DsMenu extends LitElement {
       /* Internal alias block (AGENTS.md R5). Tokens are unitless; calc() wraps them. */
       --_pad: calc(var(--ds-menu-padding, 4) * 1px);
       --_gap: calc(var(--ds-menu-gap, 2) * 1px);
-      --_rad: calc(var(--ds-menu-radius, 16) * 1px);
+      --_rad: calc(var(--ds-menu-radius, 12) * 1px);
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_minw: calc(var(--ds-menu-min-width, 240) * 1px);
 

@@ -148,7 +148,7 @@
       "variant": "all",
       "path": "menu/radius",
       "tier": "component",
-      "aliasOf": "radius/surface",
+      "aliasOf": "radius/container",
       "modeInvariant": false
     },
     {

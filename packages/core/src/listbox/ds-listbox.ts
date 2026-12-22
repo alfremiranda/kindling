@@ -29,7 +29,7 @@ export class DsListbox extends LitElement {
       /* Internal alias block (AGENTS.md R5). Tokens are unitless; calc() wraps them. */
       --_pad: calc(var(--ds-listbox-padding, 4) * 1px);
       --_gap: calc(var(--ds-listbox-gap, 2) * 1px);
-      --_rad: calc(var(--ds-listbox-radius, 16) * 1px);
+      --_rad: calc(var(--ds-listbox-radius, 12) * 1px);
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_minw: calc(var(--ds-listbox-min-width, 240) * 1px);
       --_maxh: calc(var(--ds-listbox-max-height, 360) * 1px);

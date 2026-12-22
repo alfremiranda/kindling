@@ -11,3 +11,17 @@
 **QA.** Not run yet for this build (component-qa is run by the parent session).
 
 **Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.1 · Listbox popup corner 16 to 12
+
+<!-- {"id": "listbox-log-2", "date": "2026-12-22", "version": "0.1.1", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "653:2350", "stories": ["Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "popup corners are radius/container (12), not radius/surface (16), so a popup reads as the same family as the 6px field and rows (designer, 2026-12-22)"}], "open": []} -->
+
+**What changed.** `listbox/radius` aliases `radius/container` (12) instead of `radius/surface` (16); the code fallback is 12.
+
+**Why.** The designer saw the Combobox list rounder than the field and the rows (6). Menu and Combobox popups stay matched.
+
+**Look at.** The Open story, light and dark.
+
+**QA.** Not run for this change beyond the browser batteries.
+
+**Open.** None.

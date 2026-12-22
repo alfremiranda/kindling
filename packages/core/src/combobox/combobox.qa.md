@@ -1,7 +1,7 @@
 ---
 component: combobox
 specVersion: 0.1.0
-run: '2026-12-22T17:00:00Z'
+run: '2026-12-22T20:50:00Z'
 trigger: change
 verdict: pass
 automated:
@@ -28,6 +28,8 @@ artifacts:
   - packages/core/src/combobox/artifacts/visual-playground-320.png
   - packages/core/src/combobox/artifacts/visual-overview-reduced-motion.png
   - packages/core/src/combobox/artifacts/visual-summary.json
+  - packages/core/src/combobox/artifacts/radius-open-light.png
+  - packages/core/src/combobox/artifacts/radius-open-dark.png
 findings:
   - id: combobox-qa-1
     type: bug
@@ -80,3 +82,13 @@ Re-run 2026-12-22, trigger change, commit c717459. Verdict: pass (all four earli
 3. Visual: pass. 9/9 without overflow, reduced motion clean. I viewed dark tablet (both popups fit, active row stroke, error and disabled correct). The other eight images were regenerated but not individually viewed this run; the designer should glance at the matrix.
 4. Screen reader (VoiceOver): not run (Linux; no `combobox.sr.json` scenario file). NVDA and Firefox: not run (platform).
 5. Live site: not run (no chrome tools used).
+
+## 2026-12-22 · QA run for the popup radius change (trigger change, commit a303f36)
+
+Verdict unchanged: pass. No new findings. Headless Chromium on Linux; no VoiceOver started.
+
+- Static: typecheck pass, build pass (forced), storybook:build pass. Forced `bun run test`: all unit suites pass; in the full parallel run `figma#test` failed (timeout under load; passes alone, 92/92) and two `no console or page errors` checks failed on a 404 in the input/textarea batteries, which pass when run alone against the rebuilt storybook-static. Not related to this change.
+- Tree and behaviour: pass. verify-combobox-browser 44/44, verify-story-runtime 285 entries, 0 failures (axe in both modes included).
+- Radius (computed, open story, light and dark): ds-listbox.popup border-radius 12px; ds-listbox-option 6px; trigger 6px. Rows and field unchanged.
+- Visual: verify-visual 9/9 clear, no overflow, reduced motion clean. Viewed radius-open-light (combobox) and radius-open-dark (menu): the 12px corners are clean, the inset active-row stroke on the first row is not clipped, the last row sits inside the clip with no cut corner.
+- Not checked: the other matrix images individually, Figma variable re-alias (not read from Figma), VoiceOver, live site.

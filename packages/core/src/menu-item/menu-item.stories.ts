@@ -17,7 +17,7 @@ type Args = {
   showShortcut: boolean;
 };
 
-const surface = 'display:flex;flex-direction:column;gap:calc(var(--ds-menu-gap,2)*1px);box-sizing:border-box;inline-size:calc(var(--ds-menu-min-width,240)*1px);padding:calc(var(--ds-menu-padding,4)*1px);border:1px solid var(--ds-menu-border);border-radius:calc(var(--ds-menu-radius,16)*1px);background:var(--ds-menu-background);';
+const surface = 'display:flex;flex-direction:column;gap:calc(var(--ds-menu-gap,2)*1px);box-sizing:border-box;inline-size:calc(var(--ds-menu-min-width,240)*1px);padding:calc(var(--ds-menu-padding,4)*1px);border:1px solid var(--ds-menu-border);border-radius:calc(var(--ds-menu-radius,12)*1px);background:var(--ds-menu-background);';
 const caption = 'font: 12px var(--ds-typography-family-sans, system-ui); color: var(--ds-color-foreground-subtle);';
 
 const row = (a: Partial<Args> & { reserve?: boolean }): TemplateResult =>

@@ -43,3 +43,31 @@
 **Look at.** Overview: popups sit under their triggers but the Small menu still covers the right half of the Actions menu.
 
 - menu-log-5 · 2026-12-22 · Overview story laid out in a grid so the two forced-open popups never overlap (menu-qa-3); verify-menu-browser checks it at desktop, tablet and mobile widths. No component code changed.
+
+## 2026-12-22 · v0.1.1 · Menu popup corner 16 to 12
+
+<!-- {"id": "menu-log-5", "date": "2026-12-22", "version": "0.1.1", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "popup corners are radius/container (12), not radius/surface (16), so a popup reads as the same family as the 6px field and rows (designer, 2026-12-22)"}], "open": []} -->
+
+**What changed.** `menu/radius` aliases `radius/container` (12) instead of `radius/surface` (16); the code fallback is 12.
+
+**Why.** The designer saw the Combobox list rounder than the field and the rows (6). Menu and Combobox popups stay matched.
+
+**Look at.** The Open story, light and dark.
+
+**QA.** Not run for this change beyond the browser batteries.
+
+**Open.** None.
+
+## 2026-12-22 · v0.1.1 · QA run for popup radius 16 to 12
+
+<!-- {"id": "menu-log-6", "date": "2026-12-22", "version": "0.1.1", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "605:1335", "stories": ["Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on a303f36.
+
+**Why.** Trigger change: the popup radius moved from 16 to 12.
+
+**Look at.** artifacts/radius-open-light.png and radius-open-dark.png.
+
+**QA.** pass: computed popup radius 12px, rows 6px, no clipping, batteries green.
+
+**Open.** VoiceOver and live-site layers not run.

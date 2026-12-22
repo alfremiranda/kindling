@@ -2315,7 +2315,7 @@ export const tokens = {
     },
     "radius": {
       "css": "--ds-menu-radius",
-      "value": 16
+      "value": 12
     },
     "item": {
       "height": {
@@ -2421,7 +2421,7 @@ export const tokens = {
     },
     "radius": {
       "css": "--ds-listbox-radius",
-      "value": 16
+      "value": 12
     },
     "option": {
       "height": {
