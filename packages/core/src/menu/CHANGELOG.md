@@ -57,3 +57,17 @@
 **QA.** Not run for this change beyond the browser batteries.
 
 **Open.** None.
+
+## 2026-12-22 · v0.1.1 · QA run for popup radius 16 to 12
+
+<!-- {"id": "menu-log-6", "date": "2026-12-22", "version": "0.1.1", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "605:1335", "stories": ["Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on a303f36.
+
+**Why.** Trigger change: the popup radius moved from 16 to 12.
+
+**Look at.** artifacts/radius-open-light.png and radius-open-dark.png.
+
+**QA.** pass: computed popup radius 12px, rows 6px, no clipping, batteries green.
+
+**Open.** VoiceOver and live-site layers not run.

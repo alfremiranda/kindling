@@ -1,7 +1,7 @@
 ---
 component: menu
 specVersion: 0.1.0
-run: '2026-12-22T00:45:00Z'
+run: '2026-12-22T20:50:00Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -34,6 +34,8 @@ artifacts:
   - packages/core/src/menu/artifacts/open-story.png
   - packages/core/src/menu/artifacts/qa-run-log.txt
   - packages/core/src/menu/artifacts/qa-extra-battery.mjs.txt
+  - packages/core/src/menu/artifacts/radius-open-light.png
+  - packages/core/src/menu/artifacts/radius-open-dark.png
 findings:
   - id: menu-qa-3
     type: improvement
@@ -68,3 +70,13 @@ Run 2026-12-22, trigger change (re-run after eebb301 and e3ea657), headless Chro
 
 ## For the designer
 Glance at the visual matrix (menu-qa-3 is tidied: the popups attach to their triggers and no longer overlap). Still open from the build entry: group-element and trigger-aria were ruled by design-reviewer on 2026-12-21; screen-reader pass with VoiceOver and a live-site check remain.
+
+## 2026-12-22 · QA run for the popup radius change (trigger change, commit a303f36)
+
+Verdict unchanged: pass-with-improvements (menu-qa-3 only, already fixed; no new findings). No new findings. Headless Chromium on Linux; no VoiceOver started.
+
+- Static: typecheck pass, build pass (forced), storybook:build pass. Forced `bun run test`: all unit suites pass; in the full parallel run `figma#test` failed (timeout under load; passes alone, 92/92) and two `no console or page errors` checks failed on a 404 in the input/textarea batteries, which pass when run alone against the rebuilt storybook-static. Not related to this change.
+- Tree and behaviour: pass. verify-menu-browser 50/50, verify-story-runtime 285 entries, 0 failures (axe in both modes included).
+- Radius (computed, open story, light and dark): div.menu border-radius 12px (overflow clip auto); ds-menu-item 6px. Rows and field unchanged.
+- Visual: verify-visual 9/9 clear, no overflow, reduced motion clean. Viewed radius-open-light (combobox) and radius-open-dark (menu): the 12px corners are clean, the inset active-row stroke on the first row is not clipped, the last row sits inside the clip with no cut corner.
+- Not checked: the other matrix images individually, Figma variable re-alias (not read from Figma), VoiceOver, live site.
