@@ -9,6 +9,7 @@
 // (hover and active are runtime, disabled is a boolean in code), see listbox-option.spec.json stateModel.
 //   Label    (TEXT)    -> children
 //   Selected (BOOLEAN) -> selected, written only when it is on
+//   Preview  (BOOLEAN) -> preview, written only when it is on; the slot content is the consumer's
 //   Size     (VARIANT) -> size, md / sm
 // `value`, `disabled` and `active` are code-only.
 import figma from 'figma'
@@ -17,6 +18,7 @@ const instance = figma.selectedInstance
 
 const label = instance.getString('Label')
 const selected = instance.getBoolean('Selected')
+const preview = instance.getBoolean('Preview')
 const size = instance.getEnum('Size', {
   'md': 'md',
   'sm': 'sm',
@@ -24,6 +26,7 @@ const size = instance.getEnum('Size', {
 
 const attributes = [`size="${size}"`]
 if (selected) attributes.push('selected')
+if (preview) attributes.push('preview')
 
 export default {
   example: figma.tsx`<ListboxOption ${attributes.join(' ')}>${label}</ListboxOption>`,

@@ -1754,12 +1754,38 @@
           "$type": "color",
           "$value": "{color.foreground.default}"
         }
+      },
+      "preview": {
+        "width": {
+          "$type": "number",
+          "$value": "{primitive.size.36}",
+          "$description": "primitive-justified: no semantic size names a decorative preview box; 36 by 12 fits a four-step colour strip."
+        },
+        "height": {
+          "$type": "number",
+          "$value": "{primitive.size.12}",
+          "$description": "primitive-justified: no semantic size names a decorative preview box; 12 is the strip height."
+        }
       }
     },
     "group-label": {
       "foreground": {
         "$type": "color",
         "$value": "{color.foreground.subtle}"
+      }
+    }
+  },
+  "combobox": {
+    "preview": {
+      "width": {
+        "$type": "number",
+        "$value": "{primitive.size.36}",
+        "$description": "primitive-justified: no semantic size names a decorative preview box; 36 by 12 fits a four-step colour strip."
+      },
+      "height": {
+        "$type": "number",
+        "$value": "{primitive.size.12}",
+        "$description": "primitive-justified: no semantic size names a decorative preview box; 12 is the strip height."
       }
     }
   }

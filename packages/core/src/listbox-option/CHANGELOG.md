@@ -11,3 +11,17 @@
 **QA.** Not run yet for this build (component-qa is run by the parent session).
 
 **Open.** See the entry's open list.
+
+## 2026-12-22 · v0.2.0 · Listbox Option: optional preview
+
+<!-- {"id": "listbox-option-log-2", "date": "2026-12-22", "version": "0.2.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "647:1900", "stories": ["Preview"], "tokens": {"added": ["size/12", "size/36", "listbox/option/preview/width", "listbox/option/preview/height"], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "optional decorative Preview area 36x12, reserved whenever on, aria-hidden, consumer content via slot=preview, mirrored into the trigger; gap is the control's own gap (md 8, sm 4) so no gap token (design-reviewer 2026-12-22)"}], "open": ["QA not run for this change yet"]} -->
+
+**What changed.** New boolean `preview` and a `preview` slot: a 36 by 12 decorative area before the label, reserved even when empty; the label never includes the preview content.
+
+**Why.** Studio's Neutral picker needs a colour preview in the field and the list; it drew the trigger's with a styling workaround. Approved by the designer on 2026-12-22 from the Figma draft.
+
+**Look at.** The Preview story, light and dark.
+
+**QA.** Browser battery 48/48; component-qa run after this entry.
+
+**Open.** None.

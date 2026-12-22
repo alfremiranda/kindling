@@ -2467,12 +2467,34 @@ export const tokens = {
           "css": "--ds-listbox-option-indicator-foreground",
           "value": "#2e3134"
         }
+      },
+      "preview": {
+        "width": {
+          "css": "--ds-listbox-option-preview-width",
+          "value": 36
+        },
+        "height": {
+          "css": "--ds-listbox-option-preview-height",
+          "value": 12
+        }
       }
     },
     "groupLabel": {
       "foreground": {
         "css": "--ds-listbox-group-label-foreground",
         "value": "#6a6f76"
+      }
+    }
+  },
+  "combobox": {
+    "preview": {
+      "width": {
+        "css": "--ds-combobox-preview-width",
+        "value": 36
+      },
+      "height": {
+        "css": "--ds-combobox-preview-height",
+        "value": 12
       }
     }
   },

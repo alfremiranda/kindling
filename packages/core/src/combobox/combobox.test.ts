@@ -323,3 +323,48 @@ describe('option', () => {
     expect(css).toMatch(/box-shadow: inset 0 0 0 var\(--_stroke\)/);
   });
 });
+
+describe('preview slot', () => {
+  const PV = `<ds-listbox-option value="a"><span slot="preview" id="pa" class="strip">A</span>Apple</ds-listbox-option>
+    <ds-listbox-option value="b">Banana</ds-listbox-option>`;
+  it('off by default: no preview area in the trigger or the options', async () => {
+    const { box, opts } = await build('', PV);
+    expect(box.shadowRoot!.querySelector('.preview')).toBeNull();
+    await opts[0]!.updateComplete;
+    expect(opts[0]!.shadowRoot!.querySelector('.preview')).toBeNull();
+  });
+  it('on: the trigger reserves the area even with no selection, and the options get it', async () => {
+    const { box, opts } = await build('preview', PV);
+    const area = box.shadowRoot!.querySelector('.preview') as HTMLElement;
+    expect(area).not.toBeNull();
+    expect(area.children.length).toBe(0);
+    expect(area.getAttribute('aria-hidden')).toBe('true');
+    await opts[1]!.updateComplete;
+    expect(opts[1]!.hasAttribute('preview')).toBe(true);
+    expect(opts[1]!.shadowRoot!.querySelector('.preview')).not.toBeNull();
+  });
+  it('mirrors the selected option\'s preview into the trigger without ids or the slot attribute', async () => {
+    const { box } = await build('preview value="a"', PV);
+    await box.updateComplete;
+    const area = box.shadowRoot!.querySelector('.preview') as HTMLElement;
+    expect(area.children.length).toBe(1);
+    const copy = area.firstElementChild as HTMLElement;
+    expect(copy.className).toBe('strip');
+    expect(copy.hasAttribute('id')).toBe(false);
+    expect(copy.hasAttribute('slot')).toBe(false);
+    expect(document.getElementById('pa')!.getAttribute('slot')).toBe('preview');
+  });
+  it('an option without preview content keeps the area but shows nothing; the trigger follows the selection', async () => {
+    const { box } = await build('preview value="a"', PV);
+    box.value = 'b';
+    await box.updateComplete;
+    expect((box.shadowRoot!.querySelector('.preview') as HTMLElement).children.length).toBe(0);
+  });
+  it('the preview is never part of the name, the text shown or type-ahead', async () => {
+    const { box, opts } = await build('preview', PV);
+    expect(opts[0]!.label).toBe('Apple');
+    box.value = 'a';
+    await box.updateComplete;
+    expect(box.shadowRoot!.querySelector('.value')!.textContent!.trim()).toBe('Apple');
+  });
+});

@@ -1,4 +1,4 @@
-import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 export type DsListboxOptionSize = 'md' | 'sm';
@@ -23,9 +23,12 @@ let counter = 0;
  * @attr {boolean} selected - `aria-selected`; shows the trailing check. Reflects.
  * @attr {boolean} disabled - `aria-disabled`; reachable by arrows, cannot be selected.
  * @attr {boolean} active - The option the combobox points at (keyboard or pointer). Set by the combobox.
+ * @attr {boolean} preview - Reserves the preview area before the label and shows the `preview` slot. Set by the combobox when its `preview` is on.
  *
  * @slot - The label. One short line.
+ * @slot preview - Decorative content before the label (a colour strip, a dot, a font sample). Shown only when `preview` is on; hidden from assistive technology.
  *
+ * @csspart preview - The preview area (aria-hidden).
  * @csspart label - The label.
  * @csspart indicator - The check slot (aria-hidden).
  *
@@ -91,6 +94,15 @@ export class DsListboxOption extends LitElement {
       cursor: not-allowed;
     }
 
+    .preview {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      inline-size: calc(var(--ds-listbox-option-preview-width, 36) * 1px);
+      block-size: calc(var(--ds-listbox-option-preview-height, 12) * 1px);
+    }
     .label {
       flex: 1 1 auto;
       min-inline-size: 0;
@@ -146,6 +158,9 @@ export class DsListboxOption extends LitElement {
   disabled = false;
 
   @property({ type: Boolean, reflect: true })
+  preview = false;
+
+  @property({ type: Boolean, reflect: true })
   active = false;
 
   private readonly internals = this.attachInternals();
@@ -169,7 +184,12 @@ export class DsListboxOption extends LitElement {
 
   /** The text the option reads as: used for type-ahead, the trigger text and as the default value. */
   get label(): string {
-    return (this.textContent ?? '').replace(/\s+/g, ' ').trim();
+    let text = '';
+    for (const node of Array.from(this.childNodes)) {
+      if (node instanceof Element && node.getAttribute('slot') === 'preview') continue; // the preview is decoration, never part of the name
+      text += node.textContent ?? '';
+    }
+    return text.replace(/\s+/g, ' ').trim();
   }
 
   /** What the combobox reports when this option is selected. */
@@ -193,6 +213,7 @@ export class DsListboxOption extends LitElement {
 
   protected override render(): TemplateResult {
     return html`
+      ${this.preview ? html`<span class="preview" part="preview" aria-hidden="true"><slot name="preview"></slot></span>` : nothing}
       <span class="label" part="label"><slot></slot></span>
       <span class="indicator" part="indicator" aria-hidden="true">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round">

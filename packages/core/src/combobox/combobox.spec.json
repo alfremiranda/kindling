@@ -69,6 +69,13 @@
       "type": "boolean",
       "default": false,
       "note": "runtime state of the popup; Figma draws it as State=Open"
+    },
+    {
+      "name": "preview",
+      "figmaProperty": "Preview",
+      "type": "boolean",
+      "default": false,
+      "note": "optional decorative 36 by 12 area before the value, reserved even with no selection; the selected option's slot=preview content is mirrored into the trigger (aria-hidden, no ids)"
     }
   ],
   "parts": [
@@ -255,6 +262,26 @@
       "aliasOf": "color/foreground/disabled",
       "modeInvariant": false,
       "variant": "disabled"
+    },
+    {
+      "part": "preview",
+      "property": "width",
+      "path": "combobox/preview/width",
+      "tier": "component",
+      "aliasOf": "size/36",
+      "modeInvariant": true,
+      "justification": "primitive-justified: no semantic size names a decorative preview box",
+      "variant": "all"
+    },
+    {
+      "part": "preview",
+      "property": "height",
+      "path": "combobox/preview/height",
+      "tier": "component",
+      "aliasOf": "size/12",
+      "modeInvariant": true,
+      "justification": "primitive-justified: no semantic size names a decorative preview box",
+      "variant": "all"
     }
   ],
   "typography": {

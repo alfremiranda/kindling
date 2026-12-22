@@ -44,6 +44,7 @@ const supportsAnchor = (): boolean =>
  * @attr {string} name - Form field name.
  * @attr {boolean} disabled - `aria-disabled`; the control stays focusable and does not open (R8).
  * @attr {boolean} invalid - Draws the error border and sets `aria-invalid`. Set by `ds-field`.
+ * @attr {boolean} preview - Reserves a preview area before the value, in the trigger and in every option. The selected option's `slot="preview"` content is mirrored into the trigger.
  * @attr {boolean} open - Whether the popup is showing. Reflects. Set it from code to show or hide the popup.
  * @attr {string} aria-label - Accessible name. Set by `ds-field`.
  *
@@ -52,6 +53,7 @@ const supportsAnchor = (): boolean =>
  * @fires ds-close - `{ reason: 'escape' | 'outside' | 'select' | 'tab' | 'trigger' }` when it closes.
  *
  * @csspart trigger - The combobox control.
+ * @csspart preview - The preview area in the trigger (aria-hidden).
  * @csspart value - The selected or placeholder text.
  * @csspart listbox - The popup surface.
  */
@@ -168,6 +170,15 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
       --_ic: var(--ds-select-icon-disabled);
       cursor: not-allowed;
     }
+    .preview {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      inline-size: calc(var(--ds-combobox-preview-width, 36) * 1px);
+      block-size: calc(var(--ds-combobox-preview-height, 12) * 1px);
+    }
     .value {
       flex: 1 1 auto;
       min-inline-size: 0;
@@ -276,6 +287,10 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
   @property({ type: Boolean, reflect: true })
   open = false;
 
+  /** Reserves the preview area before the value (and in every option). Off by default: nothing changes. */
+  @property({ type: Boolean, reflect: true })
+  preview = false;
+
   /** Accessible name, mirrored onto the trigger (the host itself has no role). `ds-field` sets it; otherwise `label` names it. */
   @property({ attribute: 'aria-label' })
   override ariaLabel: string | null = null;
@@ -335,7 +350,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
-    if (changed.has('value') || changed.has('size')) this.syncOptions();
+    if (changed.has('value') || changed.has('size') || changed.has('preview')) this.syncOptions();
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -343,6 +358,26 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     if (changed.has('value')) this.formInternals.setFormValue(this.value);
     if (changed.has('open') && (changed.get('open') !== undefined || this.open)) this.reconcile();
     this.syncActiveDescendant();
+    this.syncPreview();
+  }
+
+  /** Copies the selected option's preview into the trigger: decoration only, so without ids and hidden from assistive technology. */
+  private syncPreview(): void {
+    const box = this.shadowRoot?.querySelector('.preview');
+    if (!box) return;
+    const sel = this.selectedOption;
+    const copies = sel
+      ? Array.from(sel.children)
+          .filter((c) => c.getAttribute('slot') === 'preview')
+          .map((c) => {
+            const copy = c.cloneNode(true) as Element;
+            copy.removeAttribute('slot');
+            copy.removeAttribute('id');
+            copy.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+            return copy;
+          })
+      : [];
+    box.replaceChildren(...copies);
   }
 
   // --- the options ------------------------------------------------------------------------------------------------------------
@@ -351,6 +386,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
   private syncOptions(): void {
     for (const o of this.options) {
       o.size = this.size;
+      o.preview = this.preview;
       o.selected = this.value !== '' && o.optionValue === this.value;
     }
   }
@@ -650,6 +686,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
           @click=${this.onTriggerClick}
           @keydown=${this.onKeydown}
         >
+          ${this.preview ? html`<span class="preview" part="preview" aria-hidden="true"></span>` : nothing}
           <span class="value" part="value">${text}</span>
           <span class="chevron" aria-hidden="true">
             <svg viewBox="0 0 10 5" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 3 4-3" /></svg>

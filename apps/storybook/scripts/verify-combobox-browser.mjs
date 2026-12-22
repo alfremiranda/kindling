@@ -159,6 +159,33 @@ check('Tab commits the active option and closes', !k.open && k.value === 'banana
 await page.locator('ds-combobox .trigger').focus(); await press('Home'); k = await state();
 check('Home on the closed combobox opens on the first option', k.open && k.active === 'Apple', JSON.stringify(k));
 
+// The preview area: 36 by 12 at inline-start, reserved with no selection, mirrored into the trigger, aria-hidden, no height change.
+await open('molecules-combobox--preview');
+await page.evaluate(() => document.querySelector('ds-combobox').show('first'));
+await page.waitForTimeout(250);
+const pv = await page.evaluate(async () => {
+  const c = document.querySelector('ds-combobox');
+  const box = c.shadowRoot.querySelector('.preview');
+  const r = box.getBoundingClientRect();
+  const tr = c.shadowRoot.querySelector('.trigger').getBoundingClientRect();
+  const val = c.shadowRoot.querySelector('.value').getBoundingClientRect();
+  const opt = [...c.querySelectorAll('ds-listbox-option')];
+  const area = opt[0].shadowRoot.querySelector('.preview').getBoundingClientRect();
+  const noPv = opt[3].shadowRoot.querySelector('.preview').getBoundingClientRect();
+  const label = opt[0].shadowRoot.querySelector('.label').getBoundingClientRect().left - opt[3].shadowRoot.querySelector('.label').getBoundingClientRect().left;
+  const disabledPv = getComputedStyle(opt[2].querySelector('[slot=preview]')).opacity;
+  const copy = box.children.length, ids = box.querySelectorAll('[id]').length;
+  c.value = '';
+  await c.updateComplete; await new Promise((r) => setTimeout(r, 50));
+  const empty = c.shadowRoot.querySelector('.preview').getBoundingClientRect();
+  return { w: Math.round(r.width), h: Math.round(r.height), copy, hidden: box.getAttribute('aria-hidden'), ids, trH: Math.round(tr.height), startGap: Math.round(val.left - r.right), optArea: [Math.round(area.width), Math.round(area.height)], emptyKept: [Math.round(empty.width), Math.round(empty.height)], reservedAligned: Math.abs(label) < 1, noPvBox: Math.round(noPv.width), disabledPv };
+});
+check('preview: 36 by 12, mirrored into the trigger, aria-hidden, no ids, 40 px tall', pv.w === 36 && pv.h === 12 && pv.copy === 1 && pv.hidden === 'true' && pv.ids === 0 && pv.trH === 40, JSON.stringify(pv));
+check('preview: options reserve the area even without content, so labels line up', pv.optArea[0] === 36 && pv.noPvBox === 36 && pv.reservedAligned, JSON.stringify(pv));
+check('preview: the area stays reserved with no selection; a disabled option keeps full colour', pv.emptyKept[0] === 36 && pv.emptyKept[1] === 12 && pv.disabledPv === '1', JSON.stringify(pv));
+const pvTree = (await readTree(cdp)).filter((n) => !n.ignored);
+check('preview: the combobox is still one node named by its label; nothing from the preview is exposed', pvTree.filter((n) => n.role === 'combobox').length === 1 && !pvTree.some((n) => /strip|bar/i.test(n.name ?? '')), JSON.stringify(pvTree.filter((n) => n.role === 'combobox').map((n) => n.name)));
+
 // Disabled combobox does not open.
 await open('molecules-combobox--disabled');
 await page.locator('ds-combobox .trigger').focus(); await press('Enter');

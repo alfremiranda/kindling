@@ -2467,11 +2467,33 @@ export declare const tokens: {
                     readonly value: "#2e3134";
                 };
             };
+            readonly preview: {
+                readonly width: {
+                    readonly css: "--ds-listbox-option-preview-width";
+                    readonly value: 36;
+                };
+                readonly height: {
+                    readonly css: "--ds-listbox-option-preview-height";
+                    readonly value: 12;
+                };
+            };
         };
         readonly groupLabel: {
             readonly foreground: {
                 readonly css: "--ds-listbox-group-label-foreground";
                 readonly value: "#6a6f76";
+            };
+        };
+    };
+    readonly combobox: {
+        readonly preview: {
+            readonly width: {
+                readonly css: "--ds-combobox-preview-width";
+                readonly value: 36;
+            };
+            readonly height: {
+                readonly css: "--ds-combobox-preview-height";
+                readonly value: 12;
             };
         };
     };

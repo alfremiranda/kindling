@@ -4,7 +4,7 @@ spec: combobox.spec.json
 specVersion: 0.1.0
 generated: "2026-12-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 23, testable: 22, manual: 1 }
+counts: { total: 25, testable: 24, manual: 1 }
 criteria:
   - { id: combobox-bld-1, section: building, title: "trigger colours come from select tokens", given: "a combobox default, filled, hover, open, error and disabled in light and dark", when: "it is rendered", then: "the fill is `select/background/default` (disabled `select/background/disabled`), the border `select/border/default`, `select/border/filled` with a value, `select/border/hover`, `select/border/focus` when open, `select/border/error` or `select/border/disabled`; the text is `select/foreground/value`, `select/foreground/placeholder` or `select/foreground/disabled`; the chevron `select/icon/default` or `select/icon/disabled`", source: "tokens", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
   - { id: combobox-bld-2, section: building, title: "size and shape", given: "`size` md and sm", when: "the trigger is rendered", then: "it is `size/component/md` (40) or `size/component/sm` (32) tall at least, `radius/control` round, padded `spacing/inline/lg` (16) or `spacing/inline/md` (12), with the text `typography/body/md` or `typography/body/sm`", source: "tokens", testable: true, stories: ["Playground", "Small"] }
@@ -29,6 +29,8 @@ criteria:
   - { id: combobox-rsp-1, section: responsive, title: "placement", given: "a combobox near the bottom or an edge of the viewport", when: "it opens", then: "the popup flips above or to the other edge instead of leaving the viewport; in RTL it aligns to the start edge", source: "behavior", testable: true, stories: ["Near The Edge", "Right To Left"] }
   - { id: combobox-cmp-1, section: composition, title: "in a field", given: "a combobox inside `ds-field`", when: "the field sets its name and error state", then: "the label names the combobox, the helper and error text describe it, and `invalid` draws the error border", source: "props[invalid]", testable: true, stories: ["In A Field"] }
   - { id: combobox-cnt-1, section: content, title: "labels", given: "option labels and the placeholder are being written", when: "they are reviewed", then: "labels are short, one line and in sentence case; the placeholder says what to choose; nothing here is a command", source: "content.note", testable: false, manual: "Wording is a review of the product copy, not something a test can decide.", stories: ["Overview"] }
+  - { id: combobox-bld-6, section: building, title: "the preview area", given: "`preview` on, with and without a selection, in md and sm", when: "the trigger is rendered", then: "a 36 by 12 area (`combobox/preview/width`, `combobox/preview/height`) sits at inline-start with the control's own gap before the value, is reserved even with no selection so the text does not move, never changes the height, and is `aria-hidden`; off draws nothing", source: "props[preview]", testable: true, stories: ["Preview"], wcag: ["1.1.1"] }
+  - { id: combobox-cmp-2, section: composition, title: "preview content", given: "an option with `slot=\"preview\"` content and `preview` on the combobox", when: "that option is selected", then: "its preview is copied into the trigger without ids or the slot attribute, stays out of the accessible name and of type-ahead, and keeps full colour when the combobox or the option is disabled or invalid", source: "props[preview]", testable: true, stories: ["Preview"], wcag: ["1.1.1", "1.4.1"] }
 ---
 
 ### combobox-bld-1 — trigger colours come from select tokens
@@ -227,3 +229,21 @@ Then labels are short, one line and in sentence case; the placeholder says what 
 - testable: false
 - stories: [Overview]
 - manual: Wording is a review of the product copy, not something a test can decide.
+
+### combobox-bld-6 — the preview area
+Given `preview` on, with and without a selection, in md and sm
+When the trigger is rendered
+Then a 36 by 12 area (`combobox/preview/width`, `combobox/preview/height`) sits at inline-start with the control's own gap before the value, is reserved even with no selection so the text does not move, never changes the height, and is `aria-hidden`; off draws nothing
+- source: props[preview]
+- testable: true
+- stories: [Preview]
+- wcag: 1.1.1
+
+### combobox-cmp-2 — preview content
+Given an option with `slot="preview"` content and `preview` on the combobox
+When that option is selected
+Then its preview is copied into the trigger without ids or the slot attribute, stays out of the accessible name and of type-ahead, and keeps full colour when the combobox or the option is disabled or invalid
+- source: props[preview]
+- testable: true
+- stories: [Preview]
+- wcag: 1.1.1, 1.4.1
