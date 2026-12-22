@@ -25,3 +25,17 @@
 **QA.** fail: two major, two improvements.
 
 **Open.** See the entry's open list.
+
+## 2026-12-22 · v0.1.0 · QA re-run (change)
+
+<!-- {"id": "combobox-log-4", "date": "2026-12-22", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "652:1934", "stories": ["Overview", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA re-run only on c717459 (verdict pass).
+
+**Why.** Trigger change: combobox-qa-1 to 4 were fixed.
+
+**Look at.** combobox.qa.md; the visual matrix in artifacts.
+
+**QA.** pass: all four earlier findings resolved, no new ones.
+
+**Open.** VoiceOver and live-site layers not run.
