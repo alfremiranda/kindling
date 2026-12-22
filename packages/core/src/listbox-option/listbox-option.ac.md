@@ -4,7 +4,7 @@ spec: listbox-option.spec.json
 specVersion: 0.1.0
 generated: "2026-12-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 13, testable: 10, manual: 3 }
+counts: { total: 14, testable: 11, manual: 3 }
 criteria:
   - { id: listbox-option-bld-1, section: building, title: "colours come from listbox tokens", given: "an option in each state in light and dark", when: "it is rendered", then: "the label is `listbox/option/foreground/default` (disabled `listbox/option/foreground/disabled`), the active and hover fill is `listbox/option/background/active`, and the check is `listbox/option/indicator/foreground`", source: "tokens", testable: true, stories: ["Overview"], wcag: ["1.4.3"] }
   - { id: listbox-option-bld-2, section: building, title: "size and shape", given: "`size` md and sm", when: "an option is rendered", then: "it is `listbox/option/height/md` (32) or `listbox/option/height/sm` (24) tall at least, `listbox/option/padding-x` inside, `listbox/option/gap` between parts and `listbox/option/radius` round; the label is `typography/label/md` or `typography/label/sm`", source: "tokens", testable: true, stories: ["Overview"] }
@@ -19,6 +19,7 @@ criteria:
   - { id: listbox-option-rsp-1, section: responsive, title: "not applicable", given: "this part is used", when: "the responsive rules are read", then: "the combobox owns placement and reflow", source: "behavior", testable: false, manual: "Not applicable: the combobox owns placement and reflow", stories: [Overview] }
   - { id: listbox-option-cnt-1, section: content, title: "not applicable", given: "this part is used", when: "the content rules are read", then: "the combobox owns the wording rules", source: "behavior", testable: false, manual: "Not applicable: the combobox owns the wording rules", stories: [Overview] }
   - { id: listbox-option-cmp-1, section: composition, title: "not applicable", given: "this part is used", when: "the composition rules are read", then: "the combobox owns composition", source: "behavior", testable: false, manual: "Not applicable: the combobox owns composition", stories: [Overview] }
+  - { id: listbox-option-bld-5, section: building, title: "the preview area", given: "`preview` on an option with and without `slot=\"preview\"` content", when: "it is rendered", then: "a 36 by 12 area (`listbox/option/preview/width`, `listbox/option/preview/height`) sits before the label, is reserved even when empty so labels line up, never changes the row height, and is `aria-hidden`; off draws nothing", source: "props[preview]", testable: true, stories: ["Preview"], wcag: ["1.1.1"] }
 ---
 
 ### listbox-option-bld-1 — colours come from listbox tokens
@@ -133,3 +134,12 @@ Then the combobox owns composition
 - testable: false
 - stories: [Overview]
 - manual: Not applicable: the combobox owns composition
+
+### listbox-option-bld-5 — the preview area
+Given `preview` on an option with and without `slot="preview"` content
+When it is rendered
+Then a 36 by 12 area (`listbox/option/preview/width`, `listbox/option/preview/height`) sits before the label, is reserved even when empty so labels line up, never changes the row height, and is `aria-hidden`; off draws nothing
+- source: props[preview]
+- testable: true
+- stories: [Preview]
+- wcag: 1.1.1

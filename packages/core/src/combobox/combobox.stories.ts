@@ -109,6 +109,23 @@ export const NearTheEdge: Story = {
       <p style=${caption}>Open it: the popup flips above the trigger when there is no room below.</p>`,
 };
 
+const strip = (colours: string[]): TemplateResult =>
+  html`<span slot="preview" style="display:flex;inline-size:100%;block-size:100%;border-radius:2px;overflow:hidden">${colours.map((c) => html`<i style="flex:1;background:${c}"></i>`)}</span>`;
+
+/** The optional preview area: decorative content before the label, mirrored into the trigger. The space is kept when nothing is selected. */
+export const Preview: Story = {
+  render: () =>
+    room(
+      html`<ds-combobox preview label="Neutral" placeholder="Choose a neutral" value="slate">
+        <ds-listbox-option value="kindling">${strip(['#f1f5f9', '#cbd5e1', '#64748b', '#1e293b'])}Kindling</ds-listbox-option>
+        <ds-listbox-option value="slate">${strip(['#e2e8f0', '#94a3b8', '#475569', '#0f172a'])}Slate</ds-listbox-option>
+        <ds-listbox-option value="stone" disabled>${strip(['#e7e5e4', '#a8a29e', '#57534e', '#1c1917'])}Stone</ds-listbox-option>
+        <ds-listbox-option value="plain">No preview</ds-listbox-option>
+      </ds-combobox>`,
+      300,
+    ),
+};
+
 export const InAField: Story = {
   name: 'In A Field',
   render: () =>

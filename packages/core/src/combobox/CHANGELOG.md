@@ -53,3 +53,45 @@
 **QA.** pass: computed popup radius 12px, rows 6px, no clipping, batteries green.
 
 **Open.** VoiceOver and live-site layers not run.
+
+## 2026-12-22 · v0.2.0 · Combobox: optional preview
+
+<!-- {"id": "combobox-log-6", "date": "2026-12-22", "version": "0.2.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "647:11741", "stories": ["Preview"], "tokens": {"added": ["size/12", "size/36", "combobox/preview/width", "combobox/preview/height"], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "optional decorative Preview area 36x12, reserved whenever on, aria-hidden, consumer content via slot=preview, mirrored into the trigger; gap is the control's own gap (md 8, sm 4) so no gap token (design-reviewer 2026-12-22)"}], "open": ["QA not run for this change yet"]} -->
+
+**What changed.** New boolean `preview`: reserves a 36 by 12 area before the value, copies the selected option's `slot="preview"` content into the trigger (no ids, aria-hidden), and turns `preview` on for its options.
+
+**Why.** Studio's Neutral picker needs a colour preview in the field and the list; it drew the trigger's with a styling workaround. Approved by the designer on 2026-12-22 from the Figma draft.
+
+**Look at.** The Preview story, light and dark.
+
+**QA.** Browser battery 48/48; component-qa run after this entry.
+
+**Open.** None.
+
+## 2026-12-22 · v0.2.0 · QA run for Preview
+
+<!-- {"id": "combobox-log-7", "date": "2026-12-22", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "647:11741", "stories": ["Preview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["label getter includes Lit comment markers (combobox-qa-5)", "Kindling swatch uses non-existent tokens (combobox-qa-6)", "screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on f4f67a9.
+
+**Why.** Trigger change: optional preview.
+
+**Look at.** artifacts/preview-open-light.png (trigger reads '?lit$...$Slate').
+
+**QA.** fail: battery 48/48, axe 0, tests green, but the option label picks up Lit comment markers: trigger text and combobox AX value are wrong in the Preview story (combobox-qa-5, major); Kindling swatch is empty (combobox-qa-6, minor).
+
+**Open.** Fix the label getter; VoiceOver and live-site layers not run.
+
+## 2026-12-22 · v0.2.0 · QA re-run for Preview fixes
+
+<!-- {"id": "combobox-log-8", "date": "2026-12-22", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "647:11741", "stories": ["Preview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA re-run on bc71809.
+
+**Why.** Verify combobox-qa-5 (label read Lit markers) and combobox-qa-6 (empty Kindling swatch).
+
+**Look at.** artifacts/qa2-preview-open-light.png.
+
+**QA.** pass: both findings resolved; battery 50/50, axe 0, trigger and AX value read 'Slate'.
+
+**Open.** VoiceOver and live-site layers not run.

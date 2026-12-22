@@ -13,6 +13,11 @@ import '@kindling-ds/docs-kit';
 <Canvas of={ComboboxStories.Playground} />
 <Controls of={ComboboxStories.Playground} />
 
+<ds-doc-section id="preview" heading="Preview">
+  <p>Set `preview` to reserve a 36 by 12 area before the text. Put the content in each option with `slot="preview"` (a colour strip, a dot, a font sample); the combobox copies the selected option's preview into the trigger. The area is decoration only: it is hidden from assistive technology, so the option label must carry the meaning. Off by default, nothing changes.</p>
+  <Canvas of={ComboboxStories.Preview} />
+</ds-doc-section>
+
 <ds-doc-section id="usage" heading="Usage">
   <ds-doc-code label="HTML">
 

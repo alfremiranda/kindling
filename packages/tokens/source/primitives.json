@@ -801,6 +801,10 @@
         "$value": 10,
         "$description": "Radio dot on the 20px circle (half its diameter)."
       },
+      "12": {
+        "$type": "number",
+        "$value": 12
+      },
       "16": {
         "$type": "number",
         "$value": 16
@@ -816,6 +820,10 @@
       "32": {
         "$type": "number",
         "$value": 32
+      },
+      "36": {
+        "$type": "number",
+        "$value": 36
       },
       "40": {
         "$type": "number",

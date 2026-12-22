@@ -58,6 +58,13 @@
       "type": "boolean",
       "default": false,
       "note": "set by the combobox: the option aria-activedescendant points at; Figma draws it as State=Active"
+    },
+    {
+      "name": "preview",
+      "figmaProperty": "Preview",
+      "type": "boolean",
+      "default": false,
+      "note": "optional decorative 36 by 12 area before the label, filled from the slot=preview content; aria-hidden; the combobox sets it on its options"
     }
   ],
   "parts": [],
@@ -185,6 +192,26 @@
       "tier": "component",
       "aliasOf": "color/foreground/default",
       "modeInvariant": false,
+      "variant": "all"
+    },
+    {
+      "part": "preview",
+      "property": "width",
+      "path": "listbox/option/preview/width",
+      "tier": "component",
+      "aliasOf": "size/36",
+      "modeInvariant": true,
+      "justification": "primitive-justified: no semantic size names a decorative preview box",
+      "variant": "all"
+    },
+    {
+      "part": "preview",
+      "property": "height",
+      "path": "listbox/option/preview/height",
+      "tier": "component",
+      "aliasOf": "size/12",
+      "modeInvariant": true,
+      "justification": "primitive-justified: no semantic size names a decorative preview box",
       "variant": "all"
     }
   ],

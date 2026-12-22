@@ -126,10 +126,12 @@
   --ds-primitive-size-3: 3;
   --ds-primitive-size-6: 6;
   --ds-primitive-size-10: 10;
+  --ds-primitive-size-12: 12;
   --ds-primitive-size-16: 16;
   --ds-primitive-size-20: 20;
   --ds-primitive-size-24: 24;
   --ds-primitive-size-32: 32;
+  --ds-primitive-size-36: 36;
   --ds-primitive-size-40: 40;
   --ds-primitive-size-44: 44;
   --ds-primitive-size-48: 48;
@@ -648,7 +650,11 @@
   --ds-listbox-option-foreground-disabled: #adb1b8;
   --ds-listbox-option-background-active: #0000000a;
   --ds-listbox-option-indicator-foreground: #2e3134;
+  --ds-listbox-option-preview-width: 36;
+  --ds-listbox-option-preview-height: 12;
   --ds-listbox-group-label-foreground: #6a6f76;
+  --ds-combobox-preview-width: 36;
+  --ds-combobox-preview-height: 12;
   /* layout — mobile (base); tablet and desktop add with @media (min-width) below */
   --ds-spacing-stack-xs: 8;
   --ds-spacing-stack-sm: 12;

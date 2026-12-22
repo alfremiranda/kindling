@@ -238,6 +238,7 @@
       "node": "647:11741",
       "properties": [
         { "name": "Label", "figmaKey": "Label#647:18", "type": "TEXT", "default": "Choose an option" },
+        { "name": "Preview", "figmaKey": "Preview#661:11", "type": "BOOLEAN", "default": false },
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "md", "options": ["md", "sm"] },
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Focus", "Disabled", "Error", "Open"] },
         { "name": "Has value", "figmaKey": "Has value", "type": "VARIANT", "default": "false", "options": ["false", "true"] }
@@ -254,6 +255,7 @@
       "properties": [
         { "name": "Label", "figmaKey": "Label#647:0", "type": "TEXT", "default": "Option label" },
         { "name": "Selected", "figmaKey": "Selected#647:9", "type": "BOOLEAN", "default": false },
+        { "name": "Preview", "figmaKey": "Preview#661:0", "type": "BOOLEAN", "default": false },
         { "name": "Size", "figmaKey": "Size", "type": "VARIANT", "default": "md", "options": ["md", "sm"] },
         { "name": "State", "figmaKey": "State", "type": "VARIANT", "default": "Default", "options": ["Default", "Hover", "Active", "Disabled", "Active disabled"] }
       ]
