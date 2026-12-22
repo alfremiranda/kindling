@@ -81,3 +81,17 @@
 **QA.** fail: battery 48/48, axe 0, tests green, but the option label picks up Lit comment markers: trigger text and combobox AX value are wrong in the Preview story (combobox-qa-5, major); Kindling swatch is empty (combobox-qa-6, minor).
 
 **Open.** Fix the label getter; VoiceOver and live-site layers not run.
+
+## 2026-12-22 · v0.2.0 · QA re-run for Preview fixes
+
+<!-- {"id": "combobox-log-8", "date": "2026-12-22", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "647:11741", "stories": ["Preview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA re-run on bc71809.
+
+**Why.** Verify combobox-qa-5 (label read Lit markers) and combobox-qa-6 (empty Kindling swatch).
+
+**Look at.** artifacts/qa2-preview-open-light.png.
+
+**QA.** pass: both findings resolved; battery 50/50, axe 0, trigger and AX value read 'Slate'.
+
+**Open.** VoiceOver and live-site layers not run.

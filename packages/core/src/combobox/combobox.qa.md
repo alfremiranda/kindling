@@ -1,9 +1,9 @@
 ---
 component: combobox
 specVersion: 0.1.0
-run: '2026-12-22T21:45:00Z'
+run: '2026-12-22T22:00:00Z'
 trigger: change
-verdict: fail
+verdict: pass
 automated:
   tests: 1447/1447
   axe: 0
@@ -85,7 +85,7 @@ findings:
     category: a11y
     source: "listbox-option label getter must ignore preview content (change brief); 4.1.2 Name, Role, Value; 1.3.1"
     where: { story: "Preview", file: "packages/core/src/listbox-option/ds-listbox-option.ts:186-193" }
-    observed: "The option label getter adds node.textContent for every child node that is not a slot=preview element. For a Comment node textContent is its data, so the Lit marker comment that renders before the preview span is added to the label. In Preview every Lit-rendered option reads '?lit$712458892$Kindling', '?lit$712458892$Slate', '?lit$712458892$Stone'; only the plain 'No preview' option is right. The trigger shows the garbage in light, dark, RTL, 200% zoom and sm (artifacts/preview-open-light.png, preview-open-dark.png, preview-open-rtl.png, preview-open-zoom200.png, preview-sm-open.png). The AX tree combobox node has value '?lit$436162840$Slate' (name 'Neutral' is fine), so a screen reader would speak it. Type-ahead and the default option value (value || label) use the same label. The 48 battery checks and axe pass because the battery measures box sizes and the one named node, not the trigger text; unit tests run in happy-dom without Lit markers. The preview itself exposes nothing (aria-hidden span, copy has no ids; tree has one combobox, one listbox, four options)."
+    observed: "Re-run on bc71809: RESOLVED. Trigger text is 'Slate', combobox AX value 'Slate' (name 'Neutral'), no 'lit$' in the page text, light and dark; battery 50/50 with the two new checks; listbox-option unit tests 39/39. First run: The option label getter adds node.textContent for every child node that is not a slot=preview element. For a Comment node textContent is its data, so the Lit marker comment that renders before the preview span is added to the label. In Preview every Lit-rendered option reads '?lit$712458892$Kindling', '?lit$712458892$Slate', '?lit$712458892$Stone'; only the plain 'No preview' option is right. The trigger shows the garbage in light, dark, RTL, 200% zoom and sm (artifacts/preview-open-light.png, preview-open-dark.png, preview-open-rtl.png, preview-open-zoom200.png, preview-sm-open.png). The AX tree combobox node has value '?lit$436162840$Slate' (name 'Neutral' is fine), so a screen reader would speak it. Type-ahead and the default option value (value || label) use the same label. The 48 battery checks and axe pass because the battery measures box sizes and the one named node, not the trigger text; unit tests run in happy-dom without Lit markers. The preview itself exposes nothing (aria-hidden span, copy has no ids; tree has one combobox, one listbox, four options)."
     expected: "Label is the option text only; the trigger shows 'Slate', the combobox value is 'Slate'."
     repro: "Open molecules-combobox--preview; read the trigger text, or Accessibility.getFullAXTree and look at the combobox value."
     fix: "In the label getter skip non-text, non-element nodes (only nodeType 1 and 3 count; textContent of a Comment must not be added). Add a battery/unit check that the trigger text equals the selected option's visible text in the Preview story and that the combobox AX value has no 'lit$'."
@@ -96,12 +96,24 @@ findings:
     category: content
     source: "judgement; the Preview story should show four swatches"
     where: { story: "Preview", file: "packages/core/src/combobox/combobox.stories.ts:111" }
-    observed: "The Kindling option draws no swatch (empty reserved area in the list). Its strip uses var(--ds-color-gray-100/300/600/900); no --ds-color-gray-* custom property exists in packages/tokens/dist, so the fills are invalid and transparent."
+    observed: "Re-run on bc71809: RESOLVED. The Kindling swatch now draws (literal hex), light, dark, RTL and 320 viewed (artifacts/qa2-preview-open-*.png). First run: The Kindling option draws no swatch (empty reserved area in the list). Its strip uses var(--ds-color-gray-100/300/600/900); no --ds-color-gray-* custom property exists in packages/tokens/dist, so the fills are invalid and transparent."
     expected: "Every option with preview content shows its swatch (the Kindling row is the one that demonstrates the design system's own neutral)."
     fix: "Use a token that exists (check theme.css) for the Kindling strip."
 ---
 
 # Combobox QA
+
+## 2026-12-22 · Re-run for the Preview fixes (trigger change, commit bc71809)
+
+Verdict: pass. combobox-qa-5 and combobox-qa-6 resolved; no new findings. Headless Chromium on Linux; no VoiceOver started.
+
+1. Static: pass. typecheck pass. Forced `bun run test`: 13 of 15 tasks in the full parallel run; `figma#test` and storybook `verify-story-runtime` failed only under load (same as earlier runs); alone: figma 92/92, story runtime 286 entries, 0 failures. Listbox Option and Combobox unit tests 39/39 (includes the comment-marker test). Not re-validated: schema validation, Figma readAt drift.
+2. Tree and behaviour: pass. verify-combobox-browser 50/50 (axe 0 in both modes, plain trigger/label text, no marker text in AX value). Own full-tree read of Preview, light and dark: one combobox, name 'Neutral', value 'Slate'; no 'lit$' in page text.
+3. Visual: pass. Viewed Preview closed and open light and dark, RTL, 320 (no horizontal scroll) and 200% zoom capture: trigger reads 'Slate', all three swatches (Kindling, Slate, Stone disabled dimmed) draw, 'No preview' aligns, RTL mirrors, active-row ring not clipped. Overview matrix and sm not regenerated or re-viewed this run (unchanged since the previous run).
+4. Screen reader (VoiceOver): not run (Linux). NVDA and Firefox: not run (platform).
+5. Live site: not run (no chrome tools used).
+
+Artifacts: artifacts/qa2-preview-{closed,open}-{light,dark}.png, qa2-preview-open-rtl.png, qa2-preview-320.png, qa2-preview-open-zoom200.png.
 
 ## 2026-12-22 · QA run for the optional Preview (trigger change, commit f4f67a9)
 
