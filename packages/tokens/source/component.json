@@ -1598,7 +1598,7 @@
     },
     "radius": {
       "$type": "number",
-      "$value": "{radius.surface}"
+      "$value": "{radius.container}"
     },
     "item": {
       "height": {
@@ -1708,7 +1708,7 @@
     },
     "radius": {
       "$type": "number",
-      "$value": "{radius.surface}"
+      "$value": "{radius.container}"
     },
     "option": {
       "height": {

@@ -616,7 +616,7 @@
   --ds-menu-min-width: 240;
   --ds-menu-padding: 4;
   --ds-menu-gap: 2;
-  --ds-menu-radius: 16;
+  --ds-menu-radius: 12;
   --ds-menu-item-height-md: 32;
   --ds-menu-item-height-sm: 24;
   --ds-menu-item-radius: 6;
@@ -638,7 +638,7 @@
   --ds-listbox-max-height: 360;
   --ds-listbox-padding: 4;
   --ds-listbox-gap: 2;
-  --ds-listbox-radius: 16;
+  --ds-listbox-radius: 12;
   --ds-listbox-option-height-md: 32;
   --ds-listbox-option-height-sm: 24;
   --ds-listbox-option-radius: 6;

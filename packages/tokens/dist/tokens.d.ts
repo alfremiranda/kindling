@@ -2314,7 +2314,7 @@ export declare const tokens: {
         };
         readonly radius: {
             readonly css: "--ds-menu-radius";
-            readonly value: 16;
+            readonly value: 12;
         };
         readonly item: {
             readonly height: {
@@ -2420,7 +2420,7 @@ export declare const tokens: {
         };
         readonly radius: {
             readonly css: "--ds-listbox-radius";
-            readonly value: 16;
+            readonly value: 12;
         };
         readonly option: {
             readonly height: {

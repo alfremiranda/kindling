@@ -126,7 +126,7 @@
       "property": "radius",
       "path": "listbox/radius",
       "tier": "component",
-      "aliasOf": "radius/surface",
+      "aliasOf": "radius/container",
       "modeInvariant": true,
       "justification": "a size or spacing value, the same in light and dark",
       "variant": "all"
