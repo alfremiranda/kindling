@@ -1211,6 +1211,10 @@ export declare const tokens: {
                 readonly css: "--ds-select-background-disabled";
                 readonly value: "#e2e5e8";
             };
+            readonly hover: {
+                readonly css: "--ds-select-background-hover";
+                readonly value: "#f0f2f3";
+            };
         };
         readonly foreground: {
             readonly placeholder: {
@@ -1317,6 +1321,10 @@ export declare const tokens: {
                 readonly css: "--ds-input-background-readonly";
                 readonly value: "#f0f2f3";
             };
+            readonly hover: {
+                readonly css: "--ds-input-background-hover";
+                readonly value: "#f0f2f3";
+            };
         };
         readonly foreground: {
             readonly placeholder: {
@@ -1385,6 +1393,10 @@ export declare const tokens: {
             };
             readonly readonly: {
                 readonly css: "--ds-textarea-background-readonly";
+                readonly value: "#f0f2f3";
+            };
+            readonly hover: {
+                readonly css: "--ds-textarea-background-hover";
                 readonly value: "#f0f2f3";
             };
         };

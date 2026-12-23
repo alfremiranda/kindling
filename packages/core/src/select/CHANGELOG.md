@@ -1,3 +1,19 @@
+## 2026-12-23 · v0.4.0 · Select: hover fills the box (select-qa-9, select-qa-11)
+
+<!-- {"id":"select-log-15","date":"2026-12-23","version":"0.4.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"214:1255","stories":["Hover","Overview"],"tokens":["select/background/hover"],"decisions":[{"kind":"taste","status":"accepted","summary":"Alfredo chose a hover fill step over weakening the filled border; the fill aliases color/background/subtle (gray/100 light, gray/900 dark, #2e3134 in dark) and the border stays as is; Input, Select and Textarea get the same step so one hover feel"},{"kind":"tradeoff","status":"unreviewed","summary":"the fill also applies to an empty control and moves background-color over duration/fast with the border; read-only, error and disabled come later in the cascade and keep their own fill"}],"open":["Run component-qa on this change"]} -->
+
+**What changed.** New token `select/background/hover` (aliases `color/background/subtle`). `:hover` now sets the fill as well as the border, and `background-color` transitions with the border. Figma: variable added to Component collection, every Hover variant bound, handoff Token Row added; `select.spec.json` hover background re-pointed.
+
+**Why.** Hover against the filled border was 1.36:1 light and 1.13:1 dark, so hover on a filled control was hard to see (select-qa-9, select-qa-11).
+
+**Look at.** Storybook › Select › Hover and Overview, both modes.
+
+**Tokens.** One added: `select/background/hover`.
+
+**QA.** not run yet.
+
+---
+
 ## 2026-12-23 · v0.3.2 · Fourth component-qa run (trigger change): ariaDescribedByElements forwarding works, no Select test covers it, pass-with-improvements
 
 <!-- {"id":"select-log-14","date":"2026-12-23","version":"0.3.2","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"214:1255","stories":["Overview"],"answers":[{"entry":"select-log-13","answer":"forwarding reaches the inner select in Chromium; battery 60/60, 141/141 unit tests, axe 0; select-qa-14: no Select test asserts it"}],"decisions":[],"open":["select-qa-14","VoiceOver and live-site layers not run"]} -->
@@ -226,3 +242,27 @@
 **QA.** not-run — no code to run against.
 
 **Open.** See the `open` array. The two to look at first: the ring's literal stroke weight, and the version that reads 0.1.0 in the header and 0.2.0 in the block.
+
+## select-log-QA · 2026-12-23 · component-qa run (trigger change)
+
+**What.** QA of select/background/hover on :hover plus background-color in the transition. Verdict fail: battery 59/60 (stale `border-color` assertion, select-qa-15); error fill changes on hover against the ruling (select-qa-16); spec readAt drift (select-qa-17). select-qa-9 and select-qa-11 resolved with measurements (artifacts/select-hover-fill-measurements.txt).
+
+**Why.** Alfredo chose a hover fill step (docs/rulings.md 2026-12-23).
+
+**Look at.** select.qa.md; hover screenshots in artifacts/.
+
+**QA.** fail. VoiceOver and live site not run.
+
+**Open.** select-qa-15, -16, -17.
+
+## select-log-QA · 2026-12-23 · component-qa re-run (trigger change)
+
+**What.** Re-verified after the builder updated the battery assertion. Verdict pass-with-improvements: battery 60/60, core suite 1482/1482, runtime 286/0. select-qa-15 resolved; select-qa-16 accepted (error keeps border, takes hover fill); select-qa-17 open (Figma 08 block not verifiable by QA).
+
+**Why.** Close the failing run from earlier today.
+
+**Look at.** select.qa.md; Figma 08 block for select/background/hover.
+
+**QA.** pass-with-improvements. VoiceOver and live site not run.
+
+**Open.** select-qa-17.

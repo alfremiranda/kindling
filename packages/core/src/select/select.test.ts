@@ -153,7 +153,7 @@ describe('select-bld-1', () => {
       spec.tokens.filter((t: { path: string }) => t.path.startsWith('select/')).map((t: { path: string }) => `--ds-${t.path.replace(/\//g, '-')}`),
     );
     const inCss = new Set(css.match(/--ds-select-[a-z]+-[a-z]+/g) ?? []);
-    expect(inSpec.size).toBe(13);
+    expect(inSpec.size).toBe(14);
     expect([...inCss].sort()).toEqual([...inSpec].sort());
   });
 
@@ -299,6 +299,9 @@ describe('select-int-1 / select-int-2', () => {
   it('hover applies select/border/hover through :hover on the native control', () => {
     expect(ruleIndex('select:hover')).toBeGreaterThan(-1);
     expect(rule('select:hover')).toContain('--_bd: var(--ds-select-border-hover)');
+  });
+  it('hover also fills the control with select/background/hover', () => {
+    expect(rule('select:hover')).toContain('--_bg: var(--ds-select-background-hover)');
   });
 
   it('focus is :focus-visible only — there is no :focus rule — and draws the F13a ring', () => {
@@ -528,7 +531,7 @@ describe('select-int-15 / select-int-16 / select-cmp-5', () => {
 describe('select-trn-1', () => {
   it('default → hover transitions the border with duration/fast and easing/standard', () => {
     const base = rule('select');
-    expect(base).toContain('transition-property: border-color');
+    expect(base).toContain('transition-property: border-color, background-color');
     expect(base).toContain('transition-duration: var(--ds-duration-fast, 120ms)');
     expect(base).toContain('transition-timing-function: var(--ds-easing-standard, ease)');
   });

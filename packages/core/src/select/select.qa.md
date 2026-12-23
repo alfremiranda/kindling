@@ -1,7 +1,7 @@
 ---
 component: select
 specVersion: 0.2.0
-run: "2026-12-23T17:50:00Z"
+run: "2026-12-23T22:00:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -39,6 +39,11 @@ artifacts:
   - artifacts/mutation-select-run3.txt
   - artifacts/visual-overview-light-320.png
   - artifacts/visual-overview-dark-320.png
+  - artifacts/select-hover-fill-measurements.txt
+  - artifacts/visual-hover-fill-light-rest.png
+  - artifacts/visual-hover-fill-light-hover.png
+  - artifacts/visual-hover-fill-dark-rest.png
+  - artifacts/visual-hover-fill-dark-hover.png
 findings:
   - id: select-qa-1
     type: improvement
@@ -110,13 +115,14 @@ findings:
     fix: "Resolved in 96007ad (battery check, both modes). The unit assertion on rule order already existed."
     ac: [select-int-3]
   - id: select-qa-9
+    status: resolved
     type: improvement
     category: visual
     source: "judgement · same as input-qa-3 · builder's note in spec precedence"
     where: { story: Filled, mode: dark, device: desktop }
     observed: "Open, designer's call. Hover border (foreground/default) against the filled border (border/emphasis), from computed colours of the rendered controls: 1.36:1 in light (rgb(46, 49, 52) on rgb(66, 69, 74)) and 1.13:1 in dark (rgb(240, 242, 243) on rgb(226, 229, 232)). Both borders against the page: filled 9.21:1 / 13.03:1, hover 12.52:1 / 14.67:1, so no success criterion is at stake. In the dark Overview the hover and filled cells cannot be told apart by eye (artifacts/visual-filled-vs-empty-dark.png); in light the step is a hairline. The same pair makes the new empty-versus-filled step small too: filled against default border is 1.99:1 light, 1.70:1 dark, with the text colour doing most of the work. Select and Input share the tokens, so one decision covers both. Re-run on 96007ad, still open: the Overview now draws hover with a value next to default with a value, captioned (artifacts/visual-overview-dark-desktop.png, 2nd and 4th cells of each row): in light the step is a hairline, in dark I cannot tell the two borders apart by eye; the captions are now what tells them apart."
     expected: "A hover state a user can perceive on a filled control in both modes."
-    fix: "Designer: accept it, or make border/emphasis one step weaker than foreground/default in dark, or add a second hover cue (a fill step). Not a code change until decided."
+    fix: "Designer: accept it, or make border/emphasis one step weaker than foreground/default in dark, or add a second hover cue (a fill step). Not a code change until decided. [2026-12-23 QA] RESOLVED on the working tree (select/background/hover = color/background/subtle). Measured in a real browser (artifacts/select-hover-fill-measurements.txt, visual-hover-fill-*.png): filled select rest fill rgb(249,250,251) -> hover rgb(240,242,243) light (1.07:1), rgb(30,31,34) -> rgb(46,49,52) dark (1.26:1), plus the hover border step (12.52:1 / 14.67:1 against page); hover is now distinct from filled by fill and border in both modes, seen in the screenshots. The fill step alone is faint in light; the designer chose it."
   - id: select-qa-10
     type: improvement
     category: ac
@@ -127,13 +133,14 @@ findings:
     fix: "Resolved in 96007ad (battery check)."
     ac: [select-bld-8]
   - id: select-qa-11
+    status: resolved
     type: improvement
     category: motion
     source: "judgement · input-qa-6 · input-trn-1 · select-trn"
     where: { story: Hover }
     observed: "Open, designer's call, builder's own open item (select-log-8). Select animates border-color over duration/fast (ds-select.ts:158-160; the battery re-measured it as 0s under reduced motion) and Input, by its 08 block, has none. With the filled border and the hover step now shared, the two controls differ only in how the change arrives."
     expected: "One hover feel across form controls, or a recorded reason for the difference."
-    fix: "Designer to choose: add the transition to Input or remove it from Select at the next change."
+    fix: "Designer to choose: add the transition to Input or remove it from Select at the next change. [2026-12-23 QA] RESOLVED: Select now transitions border-color, background-color over duration/fast (ds-select.ts:159) and Input does the same (ds-input.ts:190); reduced motion measured 0s on Select. One hover feel across the two."
   - id: select-qa-12
     type: improvement
     category: drift
@@ -160,11 +167,79 @@ findings:
     observed: "select-log-13 (2026-11-26) added ariaDescribedByElements and ariaLabelledByElements through the AriaRefs mixin (ds-select.ts:2, :57). select.test.ts has no assertion for either property; only dialog.test.ts and tooltip.test.ts mention them. I checked it in Chromium on the built Playground: setting ariaDescribedByElements to one element on the host reaches the inner select (length 1) and aria-invalid stays unset. So it works; nothing in Select's own suite would fail if the mixin were unwired."
     expected: "A contract added to a control has a check that fails when it breaks (08 Q13)."
     fix: "Add a Select case (describedby and labelledby reach the inner select; text mirrored to aria-description / aria-label where reflection is absent), or a shared test over every ds-* control."
+  - id: select-qa-15
+    status: resolved
+    type: bug
+    severity: major
+    category: motion
+    source: "08 Q13 · select-trn-1 · battery verify-select-browser.mjs:407"
+    where: { file: "apps/storybook/scripts/verify-select-browser.mjs" }
+    observed: "Battery run on the working tree: 59/60, exit 1. FAIL 'default motion: border-color transitions over duration/fast' with {dur: 0.12s, prop: 'border-color, background-color'}. The assertion at line 407 requires prop === 'border-color'; the component now transitions both properties, as intended. Duration is correct; the check is stale."
+    expected: "The battery asserts the shipped contract: border-color and background-color over duration/fast (and 0s under reduced motion, which passes)."
+    fix: "Builder: update the assertion (and its name) to include background-color. Not loosened by QA (08 Q13)."
+    ac: [select-trn-1]
+  - id: select-qa-16
+    status: accepted
+    type: improvement
+    severity: minor
+    category: visual
+    source: "docs/rulings.md 2026-12-23 Field hover fill ('error and disabled keep their fills')"
+    where: { file: "packages/core/src/select/ds-select.ts", story: Error }
+    observed: "Disabled keeps fill and border under hover (rgb(226,229,232) light, rgb(66,69,74) dark: unchanged). Error keeps its border but NOT its fill: the error rule sets only --_bd, so :hover's --_bg wins; measured error bg rgb(249,250,251) -> rgb(240,242,243) light and rgb(30,31,34) -> rgb(46,49,52) dark on hover. Select has no read-only state (no property), so that clause does not apply."
+    expected: "Ruling says error keeps its fill under hover."
+    fix: "Either set --_bg: var(--ds-select-background-default) in the error rule (and add the unit assertion), or have the designer confirm that a hover fill on an error select is intended and amend the ruling wording."
+  - id: select-qa-17
+    status: open
+    type: improvement
+    severity: minor
+    category: drift
+    source: "AGENTS R3 / 12 C34"
+    where: { file: "packages/core/src/select/select.spec.json" }
+    observed: "figma.readAt was moved to 2026-12-23T20:40:00Z while the select/background/hover path and aliasOf were edited; figma/code-connect/figma-properties.json is recorded 2026-12-22. I did not re-read the Figma 08 block, so I cannot confirm the spec is a parse of it (it only records component properties, which the change does not touch)."
+    expected: "readAt moves only with a recorded Read of the block."
+    fix: "Confirm the Figma 08 block carries select/background/hover and that a Read produced the edit; otherwise revert readAt."
+    # re-run 22:00Z: builder states the hover variable and token rows were added in Figma on 2026-12-23 and readAt bumped after; component set otherwise unchanged. QA has no Figma tools, still cannot confirm; readAt (2026-12-23T20:40Z) is newer than figma-properties.json (2026-12-22) though no property changed, so no property drift. Left open, minor, for the designer to eyeball the 08 block.
 ---
 
 # Select — QA report
 
-## This run — component-qa, 2026-12-23T17:50Z, trigger change, commit f5275b4 (change under test: select-log-13, ariaDescribedByElements / ariaLabelledByElements forwarding)
+## This run — component-qa, 2026-12-23T22:00Z, trigger change, uncommitted working tree (re-run after the builder's fix of select-qa-15 and decisions on -16 and -17)
+
+Headless Chromium on Linux; no VoiceOver started. Nothing in the component was edited.
+
+**Verdict: pass-with-improvements.** select-qa-15 resolved (battery now asserts `border-color, background-color` over duration/fast; 60/60, exit 0). select-qa-16 accepted (error keeps its border and takes the hover fill; the ruling and changeset now say so, docs/rulings.md 2026-12-23). select-qa-17 stays open, minor: I have no Figma tools and cannot confirm the 08 block carries select/background/hover.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: typecheck 15/15, build 8/8, core suite 1482/1482 (24 files). `bun run test` at repo level failed in the storybook package only because the stale python server on 6007 (cwd deleted by the rebuild) served nothing; not a component failure, battery re-run by hand on a fresh server. Spec readAt newer than figma-properties.json (2026-12-22) with no property change: select-qa-17. Schema validation not re-run |
+| 2 Tree and behaviour | pass: battery 60/60 (axe included), verify-story-runtime 286 entries 0 failures. Reduced motion: transition-duration 0s, animation none. Full-tree/keyboard sweeps not re-run (no markup change) |
+| 3 Visual | not re-shot (no layout change); hover screenshots from the previous run stand |
+| 4 Screen reader | not run (Linux, no VoiceOver) |
+| 5 Live site | not run (not deployed; no chrome) |
+
+Not done: a fresh error-hover measurement (my ad-hoc script used a wrong story id); the previous run's measurement stands (error fill changes on hover, border unchanged), consistent with the accepted ruling. A stale python http.server (pid 3897) still holds 127.0.0.1:6007 with a deleted directory; I did not stop it (not mine). I served the build on 6017 and stopped that.
+
+---
+
+## Previous run — component-qa, 2026-12-23T21:30Z, trigger change, uncommitted working tree (change under test: select/background/hover applied on :hover, background-color added to the transition; fixes select-qa-9 and -11)
+
+Headless Chromium on Linux; no VoiceOver started. Nothing in the component was edited.
+
+**Verdict: fail.** The change works and resolves select-qa-9 and select-qa-11, but the Select browser battery exits 1 (select-qa-15, stale assertion, major) and error loses its fill under hover against the ruling (select-qa-16, minor). select-qa-17 (spec readAt) minor.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass with drift note: typecheck, build and core suite 1482/1482 clean (the first build attempt failed on a Storybook step and passed on re-run; not reproduced); spec readAt newer than figma-properties.json (select-qa-17) |
+| 2 Tree and behaviour | fail: battery 59/60 (select-qa-15); axe 0 on 11 stories x 2 modes; verify-story-runtime 286 entries, 0 failures |
+| 3 Visual | pass for the change: hover vs rest screenshots light and dark looked at; reduced motion 0s. Full 30-cell matrix, 200 % zoom and 320 px not re-shot (no layout change) |
+| 4 Screen reader | not run (Linux, no VoiceOver) |
+| 5 Live site | not run (change not deployed; no chrome) |
+
+Measured: filled select fill rest to hover 1.07:1 light, 1.26:1 dark, with the border step; disabled unchanged under hover; error border unchanged, fill changes (select-qa-16); reduced motion transition-duration 0s.
+
+---
+
+## Previous run — component-qa, 2026-12-23T17:50Z, trigger change, commit f5275b4 (change under test: select-log-13, ariaDescribedByElements / ariaLabelledByElements forwarding)
 
 Headless Chromium on Linux; no VoiceOver was started. Nothing in the component was edited.
 

@@ -142,7 +142,7 @@ export class DsTextarea extends AriaRefs(LitElement, 'textarea') {
       resize: vertical;
       overflow: auto;
       cursor: text;
-      transition-property: border-color;
+      transition-property: border-color, background-color;
       transition-duration: var(--ds-duration-fast, 120ms);
       transition-timing-function: var(--ds-easing-standard, ease);
     }
@@ -159,6 +159,7 @@ export class DsTextarea extends AriaRefs(LitElement, 'textarea') {
     }
 
     textarea:hover {
+      --_bg: var(--ds-textarea-background-hover);
       --_bd: var(--ds-textarea-border-hover);
     }
 

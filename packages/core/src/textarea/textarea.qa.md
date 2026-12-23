@@ -1,7 +1,7 @@
 ---
 component: textarea
 specVersion: 0.3.0
-run: "2026-12-23T19:10:00Z"
+run: "2026-12-23T21:00:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -13,7 +13,7 @@ automated:
   devices: pass
   reducedMotion: pass
   codeConnect: pass
-manual: [screen-reader, visual-matrix]
+manual: [screen-reader, visual-matrix, live-smoke]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C7, C8, C9, C10, C11, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26, C27, C31, C32, C33]
 artifacts:
@@ -31,6 +31,9 @@ artifacts:
   - artifacts/story-runtime-run5.txt
   - artifacts/verify-visual-run5.txt
   - artifacts/qa-axtree-ariarefs-run5.txt
+  - artifacts/hover-light.png
+  - artifacts/hover-dark.png
+  - artifacts/hover-run6.json
 findings:
   - id: textarea-qa-2
     type: improvement
@@ -57,9 +60,47 @@ findings:
     expected: "A native textarea is focusable as soon as it is connected."
     repro: "const t = document.createElement('ds-textarea'); document.body.append(t); t.focus(); document.activeElement === t  // false; with a native textarea true"
     fix: "Optional. When there is no control yet, `this.updateComplete.then(() => this.control?.focus(options))`, or document that focus() needs the element to have rendered."
+  - id: textarea-qa-6
+    type: improvement
+    category: visual
+    status: open
+    source: "judgement (WCAG 1.4.11 does not apply: the border carries hover; designer ruling 2026-12-23, Tokens, field hover fill)"
+    where: { story: Hover, mode: both, device: desktop }
+    observed: "The hover fill step is faint: computed resting fill vs hover fill is 1.07:1 in light (rgb(249,250,251) to rgb(240,242,243)) and 1.26:1 in dark (rgb(30,31,34) to rgb(46,49,52)). The hover fill is the same colour as the read-only fill (light rgb(240,242,243), dark rgb(46,49,52)), so a hovered editable box and a read-only box differ only by border (hover border 17.08:1 light / 12.52:1 dark against the hover fill; read-only border 4.32:1 / 6.08:1). Evidence: artifacts/hover-run6.json, hover-light.png, hover-dark.png."
+    expected: "Hover visibly distinct from filled (select-qa-9, input-qa-3). It is distinct through the fill plus the darker border; the fill alone is subtle in light mode."
+    fix: "None required; the designer chose color/background/subtle. If the light step reads too weak in the matrix, pick a stronger alias for hover (a step darker than subtle) for all three fields together."
+  - id: textarea-qa-7
+    type: improvement
+    category: rule
+    status: open
+    source: "docs/rulings.md 2026-12-23 Tokens: 'Read-only, error and disabled ... keep their fills'"
+    where: { story: Error, file: "packages/core/src/textarea/ds-textarea.ts:161" }
+    observed: "Read-only and disabled keep their fills under hover (unchanged, 1.00:1). Error does not: it has no fill of its own, so a hovered invalid textarea takes the hover fill (light rgb(249,250,251) to rgb(240,242,243), dark rgb(30,31,34) to rgb(46,49,52)); its error border stays (rgb(169,19,31) light, rgb(254,191,185) dark). Matches the CSS (is-invalid sets only --_bd) and the cascade in the spec."
+    expected: "The brief says error keeps its fill; error's fill is the default fill, and the ruling wording lumps it with the two states that have their own fill."
+    fix: "Confirm this is intended (error border stays, fill follows hover) and say so in the ruling, or add an error fill override. No code change if intended."
 ---
 
 # Textarea · QA
+
+## Run 6 (trigger: change) · verdict pass-with-improvements
+
+Run 2026-12-23 on the uncommitted working tree, Chromium through Playwright against `apps/storybook/storybook-static` served by me on 127.0.0.1:6133 and stopped afterwards. No VoiceOver was started. Change under test: textarea-log-12 (`textarea/background/hover` aliasing `color/background/subtle`, applied on `textarea:hover`, `background-color` added to the transition).
+
+| # | Layer | Result |
+|---|---|---|
+| 1 | Static | pass (see notes) |
+| 2 | Accessibility tree and behaviour | pass |
+| 3 | Visual matrix, zoom and reflow | pass for the hover change; full matrix not re-shot (run 5 stands, not affected) |
+| 4 | Screen reader | not run (no Mac / guidepup) |
+| 5 | Live site smoke | not run (no chrome extension session; change not deployed) |
+
+- Static: typecheck 15/15; build passed on the second run (first run failed at storybook#build once, not reproduced); forced `bun run test`: core 1482, react 18, motion 20, docs-kit 24, studio 14 pass, and `@kindling-ds/storybook#test` fails to launch a browser under turbo ("Failed to launch browser"), not a component failure; the same checks run directly pass below. The textarea unit tests for the new `--_bg` hover rule and transition pass.
+- Browser battery `verify-textarea-browser.mjs` 73/73 (one earlier attempt timed out waiting for the Playwright page, re-run clean); `verify-story-runtime.mjs` 286 entries, 0 failures. Both include axe and the ds-field tree on every Textarea story.
+- Hover (artifacts/hover-run6.json): token resolves #f0f2f3 light, #2e3134 dark, equal to color/background/subtle. Empty and filled hover fill: light rgb(249,250,251) to rgb(240,242,243), dark rgb(30,31,34) to rgb(46,49,52). Read-only and disabled unchanged under hover in both modes. Error keeps its border but takes the hover fill (textarea-qa-7). Transition `border-color, background-color` at 0.12s; reduced motion gives 0s.
+- Looked at hover-light.png and hover-dark.png: hover fill and border are visible, no clipping. Fill-only distinction is faint in light (textarea-qa-6).
+- Not checked: Figma 08 block drift (no Figma access in this run; spec readAt was updated by the builder), full visual matrix re-shot, forced colours.
+
+Findings: textarea-qa-6 and textarea-qa-7 (improvements, open). textarea-qa-2 accepted; textarea-qa-4 and -5 unchanged.
 
 ## Run 5 (trigger: change) · verdict pass-with-improvements
 

@@ -1,3 +1,43 @@
+## 2026-12-23 · v0.5.0 · Input: hover fills the box (input-qa-3)
+
+<!-- {"id":"input-log-23","date":"2026-12-23","version":"0.5.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"300:2009","stories":["Hover","Overview"],"tokens":["input/background/hover"],"decisions":[{"kind":"taste","status":"accepted","summary":"Alfredo chose a hover fill step over weakening the filled border; the fill aliases color/background/subtle (gray/100 light, gray/900 dark, #2e3134 in dark) and the border stays as is; Input, Select and Textarea get the same step so one hover feel"},{"kind":"tradeoff","status":"unreviewed","summary":"the fill also applies to an empty control and moves background-color over duration/fast with the border; read-only, error and disabled come later in the cascade and keep their own fill"}],"open":["Run component-qa on this change"]} -->
+
+**What changed.** New token `input/background/hover` (aliases `color/background/subtle`). `:hover` now sets the fill as well as the border, and `background-color` transitions with the border. Figma: variable added to Component collection, every Hover variant bound, handoff Token Row added; `input.spec.json` hover background re-pointed.
+
+**Why.** Hover against the filled border was 1.36:1 light and 1.13:1 dark, so hover on a filled control was hard to see (input-qa-3).
+
+**Look at.** Storybook › Input › Hover and Overview, both modes.
+
+**Tokens.** One added: `input/background/hover`.
+
+**QA.** not run yet.
+
+---
+
+## 2026-12-23 · v0.5.0 · Twelfth component-qa run: pass-with-improvements, input-qa-36 resolved
+
+<!-- {"id":"input-log-25","date":"2026-12-23","version":"0.5.0","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"300:2009","stories":["Overview"],"answers":[{"entry":"input-log-24","answer":"battery line 353 now asserts 'border-color, background-color'; verify-input-browser 60/60, story runtime 286/0, core input 163/163; input-qa-36 resolved, input-qa-37 accepted"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no blocker or major open; I ran the batteries by hand rather than the full storybook test script, which chains every component and exceeds the foreground limit"}]} -->
+
+**What changed.** Nothing in the component. `input.qa.md` has a twelfth run on top; run-11 logs added.
+
+**Why.** Re-verify input-log-24 after the battery fix.
+
+**Look at.** `artifacts/browser-battery-input-run11.txt`.
+
+**Open.** None new.
+
+## 2026-12-23 · v0.5.0 · Eleventh component-qa run: fail, one finding (hover fill)
+
+<!-- {"id":"input-log-24","date":"2026-12-23","version":"0.5.0","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"fail","breaking":false,"figma":"300:2009","stories":["Overview"],"answers":[{"entry":"input-log-23","answer":"hover fill works: default and filled gain the fill (1.07:1 light, 1.26:1 dark), error, read-only and disabled keep theirs, reduced motion 0s; but the browser battery still asserts transition-property border-color (58/60)"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict fail under the rule that a layer which should pass and does not fails the run; input-qa-36 is a stale battery assertion, not a component defect"}],"open":["input-qa-36: update verify-input-browser.mjs line 353 to expect 'border-color, background-color'"]} -->
+
+**What changed.** Nothing in the component. `input.qa.md` has an eleventh run on top; run-10 hover artefacts added.
+
+**Why.** QA of input-log-23.
+
+**Look at.** `artifacts/visual-hover-fill-light-run10.png` and `-dark-run10.png`.
+
+**Open.** input-qa-36.
+
 ## 2026-12-23 · v0.4.8 · Tenth component-qa run: pass-with-improvements, no new findings
 
 <!-- {"id":"input-log-22","date":"2026-12-23","version":"0.4.8","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"300:2009","stories":["Overview","Playground"],"answers":[{"entry":"input-log-21","answer":"the aria-refs forwarding broke nothing: core 1448/1448, Input battery 60/60, story runtime 286/0, tree sweep 28/28"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no new finding; earlier improvements stay open"},{"kind":"tradeoff","status":"unreviewed","summary":"bun run test exited 1 because its http-server on 6007 died mid story-runtime (harness, not Input); the Input battery and story runtime were re-run on a server of my own and pass; VoiceOver and live site not run"}],"open":["input-qa-7: no input.sr.json (parked, ruling A4)","input-qa-14, -15, -16, -24, -25, -28, -30 to -35 as before"]} -->

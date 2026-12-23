@@ -350,7 +350,7 @@ for (const rm of ['reduce', 'no-preference']) {
   await fixture('<ds-input id="a" value="ana"></ds-input>');
   const m = await page.evaluate(() => { const box = document.getElementById('a').shadowRoot.querySelector('.root'); const cs = getComputedStyle(box); const clear = getComputedStyle(document.getElementById('a').shadowRoot.querySelector('button.clear')); return { dur: cs.transitionDuration, prop: cs.transitionProperty, anim: cs.animationName, cdur: clear.transitionDuration, canim: clear.animationName }; });
   const want = rm === 'reduce' ? /^0s$/ : /^0\.12s$/;
-  check(`motion · ${rm}: the box transitions border-color over duration/fast (${rm === 'reduce' ? 'instant' : '120ms'}); nothing animates, the clear button has no transition`, want.test(m.dur) && m.prop === 'border-color' && m.anim === 'none' && /^0s$/.test(m.cdur) && m.canim === 'none', JSON.stringify(m));
+  check(`motion · ${rm}: the box transitions border-color and background-color over duration/fast (${rm === 'reduce' ? 'instant' : '120ms'}); nothing animates, the clear button has no transition`, want.test(m.dur) && m.prop === 'border-color, background-color' && m.anim === 'none' && /^0s$/.test(m.cdur) && m.canim === 'none', JSON.stringify(m));
 }
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 
