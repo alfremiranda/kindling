@@ -115,11 +115,21 @@ export class DsToaster extends LitElement {
 
   /** Where focus was before it entered the toaster: what a toast that held focus hands back when it leaves. */
   private returnTo: Element | null = null;
+  /** The deep element (inside any shadow root) that had focus outside the toaster; null when focus was on nothing; undefined when not seen. */
+  private lastOutside: Element | null | undefined;
+  /** Whether focus is inside the toaster now, so that moving between toasts does not change `returnTo`. */
+  private inside = false;
+  private dialogObserver: MutationObserver | undefined;
+  private madePopover = false;
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('focusin', this.onFocusIn);
     this.addEventListener('ds-dismiss', this.onDismiss);
+    document.addEventListener('focusin', this.onDocFocusIn, true);
+    document.addEventListener('focusout', this.onDocFocusOut, true);
+    this.inside = false;
+    this.becomePopover();
   }
 
   override disconnectedCallback(): void {
@@ -128,11 +138,83 @@ export class DsToaster extends LitElement {
     if (at !== -1) hosts.splice(at, 1);
     this.removeEventListener('focusin', this.onFocusIn);
     this.removeEventListener('ds-dismiss', this.onDismiss);
+    document.removeEventListener('focusin', this.onDocFocusIn, true);
+    document.removeEventListener('focusout', this.onDocFocusOut, true);
+    this.dialogObserver?.disconnect();
+    this.dialogObserver = undefined;
+    if (this.madePopover) {
+      this.madePopover = false;
+      try {
+        (this as unknown as { hidePopover?: () => void }).hidePopover?.();
+      } catch {
+        /* not open as a popover */
+      }
+      this.removeAttribute('popover');
+    }
   }
 
+  /**
+   * A toaster inside a native `<dialog>` becomes a manual popover (toast-qa-18): the top layer is placed against the viewport whatever
+   * transform, filter or overflow the dialog has, and the toast stays reachable because the toaster is still a descendant of the dialog.
+   * A toaster that already has `popover` (the one a `<ds-dialog>` renders) is left alone.
+   */
+  private becomePopover(): void {
+    const dialog = this.closest('dialog');
+    if (!dialog || this.hasAttribute('popover') || typeof (this as unknown as { showPopover?: unknown }).showPopover !== 'function') return;
+    this.setAttribute('popover', 'manual');
+    this.madePopover = true;
+    this.showAsPopover(false);
+    // A dialog that opens after the popover is above it in the top layer: put the toaster back on top each time the dialog opens.
+    this.dialogObserver = new MutationObserver(() => {
+      if (dialog.open) this.showAsPopover(true);
+    });
+    this.dialogObserver.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  }
+
+  private showAsPopover(raise: boolean): void {
+    const pop = this as unknown as { showPopover: () => void; hidePopover: () => void };
+    try {
+      if (this.matches(':popover-open')) {
+        if (!raise) return;
+        pop.hidePopover();
+      }
+      pop.showPopover();
+    } catch {
+      /* a browser without popovers: the toaster stays in the dialog's own box */
+    }
+  }
+
+  private onDocFocusIn = (event: FocusEvent): void => {
+    const path = event.composedPath();
+    const target = path[0];
+    if (path.includes(this)) {
+      if (!this.inside) {
+        this.inside = true;
+        // the deep element focus came from; with no record, the (retargeted) relatedTarget; from nowhere, none
+        const from = event.relatedTarget;
+        this.returnTo = this.lastOutside !== undefined ? this.lastOutside : from instanceof Element && !this.contains(from) ? from : null;
+      }
+    } else {
+      this.inside = false;
+      this.lastOutside = target instanceof Element ? target : null;
+    }
+  };
+
+  private onDocFocusOut = (event: FocusEvent): void => {
+    // focus goes to nothing: there is nowhere to return to
+    if (event.relatedTarget === null) {
+      this.lastOutside = null;
+      this.inside = false;
+    }
+  };
+
   private onFocusIn = (event: FocusEvent): void => {
+    // Without the document listener's record (the toaster's own listener runs first when the event is not seen at the document),
+    // fall back to the retargeted relatedTarget.
+    if (this.inside) return;
     const from = event.relatedTarget;
-    if (from instanceof Element && !this.contains(from)) this.returnTo = from;
+    this.inside = true;
+    this.returnTo = this.lastOutside !== undefined ? this.lastOutside : from instanceof Element && !this.contains(from) ? from : null;
   };
 
   private onDismiss = (event: Event): void => {
@@ -163,10 +245,14 @@ export class DsToaster extends LitElement {
 
   /** Shows the newest three and holds the rest. */
   reflow = (): void => {
-    this.toasts.forEach((t, i) => {
-      const wait = i >= TOAST_MAX_VISIBLE;
+    const all = this.toasts;
+    // A toast that holds focus is never the one held back (toast-qa-2, SC 2.4.3): it keeps a place, and the newest of the others fill the rest.
+    const keep = new Set<DsToast>(all.filter((t) => t.matches(':focus-within')).slice(0, TOAST_MAX_VISIBLE));
+    for (const t of all) if (keep.size < TOAST_MAX_VISIBLE) keep.add(t);
+    for (const t of all) {
+      const wait = !keep.has(t);
       if (t.hidden !== wait) t.queue(wait);
-    });
+    }
   };
 
   /** Builds a toast from options and puts it on top. */

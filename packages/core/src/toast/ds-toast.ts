@@ -302,8 +302,17 @@ export class DsToast extends LitElement {
   closable = true;
 
   /** Milliseconds before the toast leaves (props[duration]). 5000, or 8000 with an action; 0 stays until dismissed. */
-  @property({ type: Number })
-  duration = TOAST_DURATION;
+  @property({ type: Number, noAccessor: true })
+  get duration(): number {
+    return this._duration ?? TOAST_DURATION;
+  }
+  set duration(value: number) {
+    const old = this.duration;
+    // undefined (React duration={undefined}) is "not set": the default applies, 8 s with an action. Any number, 5000 included, is explicit (toast-qa-10).
+    this._duration = value as number | undefined;
+    this.requestUpdate('duration', old);
+  }
+  private _duration: number | undefined = undefined;
 
   /** The close button's accessible name, for the page's language (props[dismiss-label]). Default "Dismiss". */
   @property({ attribute: 'dismiss-label' })
@@ -319,13 +328,16 @@ export class DsToast extends LitElement {
   private startedAt = 0;
   private remaining = 0;
   private left = false;
+  /** The time left when the toast was taken out of the page without leaving (moved in the DOM): it runs on from here when it is put back. */
+  private kept: number | undefined;
 
   /** The time this toast stays: `duration`, or 8 s instead of the default 5 s when there is an action. 0 or less never leaves. */
   get effectiveDuration(): number {
     // undefined (React duration={undefined}) and NaN are "not given": the default (toast-qa-20)
-    const d = typeof this.duration !== 'number' || Number.isNaN(this.duration) ? TOAST_DURATION : this.duration;
+    const set = typeof this._duration === 'number' && !Number.isNaN(this._duration);
+    const d = set ? (this._duration as number) : TOAST_DURATION;
     // setTimeout overflows above 2^31 - 1 ms and fires at once: a longer wait, or Infinity, is as good as never (toast-qa-5).
-    const wanted = this.hasAction && d === TOAST_DURATION ? TOAST_DURATION_WITH_ACTION : d;
+    const wanted = this.hasAction && !set ? TOAST_DURATION_WITH_ACTION : d;
     return wanted > MAX_TIMER ? 0 : wanted;
   }
 
@@ -354,12 +366,20 @@ export class DsToast extends LitElement {
     document.addEventListener('visibilitychange', this.onVisibility);
     if (document.hidden) this.paused.add('hidden');
     if (this.hidden) this.paused.add('queued');
-    this.remaining = this.effectiveDuration;
+    this.remaining = this.kept ?? this.effectiveDuration;
+    this.kept = undefined;
     this.schedule();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    // A toast that is moved (disconnect, then connect) keeps the time it had left (toast-qa-10). The pointer and focus are not in it any more.
+    if (!this.left) {
+      if (this.timer !== undefined) this.remaining = Math.max(0, this.remaining - (Date.now() - this.startedAt));
+      this.kept = this.remaining;
+    }
+    this.paused.delete('hover');
+    this.paused.delete('focus');
     this.clear();
     this.removeEventListener('pointerenter', this.onEnter);
     this.removeEventListener('pointerleave', this.onLeave);
@@ -433,6 +453,7 @@ export class DsToast extends LitElement {
   leave(reason: DsToastReason): void {
     if (this.left) return;
     this.left = true;
+    this.kept = undefined;
     this.clear();
     // Cancellable, like Alert's: a framework that owns the node (React) cancels it and unmounts the toast from state.
     const proceed = this.dispatchEvent(new CustomEvent('ds-dismiss', { detail: { reason }, bubbles: true, composed: true, cancelable: true }));

@@ -16,7 +16,7 @@ export type DsTabSize = 'md' | 'sm';
  * @attr {boolean} disabled - `aria-disabled`; stays focusable (the arrow keys land on it) but is never selected.
  *
  * @slot - The label: one or two words, sentence case.
- * @slot icon - One `<ds-icon>`.
+ * @slot icon - One `<ds-icon>`. The icon is decorative: an icon-only tab has no name, so it needs `aria-label` on the `<ds-tab>` (SC 4.1.2; `<ds-tabs>` warns in development).
  *
  * @csspart label - The label.
  * @csspart icon - The icon wrapper.

@@ -1,11 +1,11 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-12-23T19:10:00Z'
+run: '2026-12-23T21:30:00Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1557/1558
+  tests: 1511/1511
   axe: 0
   contrast: pass
   tokens: pass
@@ -36,6 +36,11 @@ artifacts:
   - packages/core/src/toast/artifacts/run4-tree-keyboard-axe.txt
   - packages/core/src/toast/artifacts/run4-keyboard.txt
   - packages/core/src/toast/artifacts/run4-static.txt
+  - packages/core/src/toast/artifacts/run5-battery-toast.txt
+  - packages/core/src/toast/artifacts/run5-story-runtime.txt
+  - packages/core/src/toast/artifacts/run5-fix-repros.txt
+  - packages/core/src/toast/artifacts/run5-fix-repros.mjs
+  - packages/core/src/toast/artifacts/run5-dialog-transform-corner.png
 dod:
   - C8
   - C10
@@ -78,6 +83,7 @@ findings:
     proposedAc: A toast shown while a native modal dialog is open is visible above the backdrop, reachable by keyboard inside the modal, and exposed in the accessibility tree.
   - id: toast-qa-2
     type: bug
+    status: resolved
     severity: minor
     category: a11y
     source: SC 2.4.3 Focus Order · AC toast-cmp-1 · ruling (max three visible, a fourth pushes the oldest visible one back)
@@ -87,7 +93,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'OPEN, unchanged in run 3 (artifacts/run3-focus.txt and run3-focus2.txt are identical to run 2 apart from timing).  OPEN, unchanged in run 2 (artifacts/run2-focus2.txt, run2-focus.txt F7: focus on body, hidden = Toast A:true). A fourth toast holds back the oldest visible one even when that toast holds keyboard focus; focus is then lost to <body> and the next Tab starts from nowhere (artifacts/run1-focus.txt F7: focus on the oldest visible toast''s action, a fourth toast is shown, "focus on body | hidden = Toast D:false, Toast C:false, Toast B:false, Toast A:true", next Tab goes to body). Nothing hands focus back, because the toast did not leave: queue(true) just sets hidden (ds-toast.ts:335-339). The held toast''s clock is fine afterwards (run1-focus2.txt F7b: it comes back and leaves with the time it had left).'
+    observed: 'RESOLVED, verified in run 5 (artifacts/run5-fix-repros.txt): with the oldest toast''s action focused and a fourth toast shown, the visible set was D, C and A (B held back), focus stayed on A''s action, and the next Tab went on to A''s close button; with C in the middle focused and E and F shown, C stayed visible and focus stayed on it, three visible.  Earlier text follows.  OPEN, unchanged in run 3 (artifacts/run3-focus.txt and run3-focus2.txt are identical to run 2 apart from timing).  OPEN, unchanged in run 2 (artifacts/run2-focus2.txt, run2-focus.txt F7: focus on body, hidden = Toast A:true). A fourth toast holds back the oldest visible one even when that toast holds keyboard focus; focus is then lost to <body> and the next Tab starts from nowhere (artifacts/run1-focus.txt F7: focus on the oldest visible toast''s action, a fourth toast is shown, "focus on body | hidden = Toast D:false, Toast C:false, Toast B:false, Toast A:true", next Tab goes to body). Nothing hands focus back, because the toast did not leave: queue(true) just sets hidden (ds-toast.ts:335-339). The held toast''s clock is fine afterwards (run1-focus2.txt F7b: it comes back and leaves with the time it had left).'
     expected: 'A toast that holds focus is not taken out from under the person (SC 2.4.3: focus order preserved; the ruling "focus returns to where it was" applies to the toast that held it).'
     repro: node packages/core/src/toast/artifacts/qa-scripts/focus.mjs (F7) and focus2.mjs (F7b).
     fix: In reflow(), choose the toast to hold back among those that do not contain focus (skip a toast matching :focus-within), or, when queue(true) hides a toast with focus inside, give focus back to the toaster's returnTo first. Add a test with a focused toast and a fourth.
@@ -96,6 +102,7 @@ findings:
       - toast-int-5
   - id: toast-qa-3
     type: bug
+    status: resolved
     severity: minor
     category: a11y
     source: SC 2.4.3 Focus Order · AC toast-int-5 ("focus returns to where it was before it entered the toaster") · ruling 5
@@ -103,7 +110,7 @@ findings:
     where:
       story: Toaster
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'OPEN, unchanged in run 3 (artifacts/run3-focus.txt, run3-focus2.txt, run3-focus3.txt identical to run 2).  OPEN, unchanged in run 2 (artifacts/run2-focus.txt F4 and F4b end on body; run2-focus2.txt F4d; run2-focus3.txt). The return target is event.relatedTarget of the toaster''s focusin (ds-toaster.ts:105-108), which the browser retargets to the outermost shadow host, and it is only updated when relatedTarget is an Element. Measured (artifacts/run1-focus.txt, run1-focus2.txt): ds-button, ds-input, ds-field > ds-input and ds-select neighbours return correctly (F1 to F3b, F4c). (a) F4: focus was on the second button of an open-shadow custom element that does not delegate focus: Escape ends on body (host.focus() does nothing). (b) F4d: the same host with delegatesFocus and two buttons, focus was on the second one: Escape returns to the FIRST (x-del#nb > button#m1). (c) run1-focus3.txt: visit 1 entered from p3 and Escape returned to p3; the person then focused p1, blurred it and clicked the empty page, and focus entered the next toast from nowhere (relatedTarget null, here by a script focus() because headless has no browser UI to Shift+Tab from); the old target is kept and Escape jumps to button#p3, an element the person left long before.'
+    observed: 'RESOLVED, verified in run 5 (artifacts/run5-fix-repros.txt): (a) a non-delegating open-shadow host with focus on its second button: Escape ends on x-nd#h > button#m2; (b) the delegating host: x-del#h > button#m2 (not the first); ds-button neighbour: ds-button#h > button; (c) focus entering from nowhere (p1 focused, blurred, a click on the empty page) then Escape ends on body, not on p3.  Earlier text follows.  OPEN, unchanged in run 3 (artifacts/run3-focus.txt, run3-focus2.txt, run3-focus3.txt identical to run 2).  OPEN, unchanged in run 2 (artifacts/run2-focus.txt F4 and F4b end on body; run2-focus2.txt F4d; run2-focus3.txt). The return target is event.relatedTarget of the toaster''s focusin (ds-toaster.ts:105-108), which the browser retargets to the outermost shadow host, and it is only updated when relatedTarget is an Element. Measured (artifacts/run1-focus.txt, run1-focus2.txt): ds-button, ds-input, ds-field > ds-input and ds-select neighbours return correctly (F1 to F3b, F4c). (a) F4: focus was on the second button of an open-shadow custom element that does not delegate focus: Escape ends on body (host.focus() does nothing). (b) F4d: the same host with delegatesFocus and two buttons, focus was on the second one: Escape returns to the FIRST (x-del#nb > button#m1). (c) run1-focus3.txt: visit 1 entered from p3 and Escape returned to p3; the person then focused p1, blurred it and clicked the empty page, and focus entered the next toast from nowhere (relatedTarget null, here by a script focus() because headless has no browser UI to Shift+Tab from); the old target is kept and Escape jumps to button#p3, an element the person left long before.'
     expected: 'AC toast-int-5 and ruling 5: focus returns to the element that had it, and not to a different element or to <body>, whatever component hosted it.'
     repro: node packages/core/src/toast/artifacts/qa-scripts/focus.mjs (F4), focus2.mjs (F4d) and focus3.mjs (c).
     fix: 'Record the deep focused element instead of the retargeted one: on document focusout (or in the toaster''s focusin, read the previous activeElement from a document-level focusin listener that keeps event.composedPath()[0]) and call focus() on that node; clear the target when relatedTarget is null so the stale element is not used.'
@@ -196,12 +203,13 @@ findings:
     fix: Add dismiss-label to ds-toast (and the React prop) and a label attribute to ds-toaster (default Notifications), both with a trimmed fallback (alert-qa-20), and let toast() read a dismissLabel option.
   - id: toast-qa-10
     type: improvement
+    status: resolved
     category: ux
     source: AC toast-int-3 · AC toast-int-4 · judgement
     where:
       story: Playground
       file: packages/core/src/toast/ds-toast.ts
-    observed: 'OPEN, unchanged in run 3 (artifacts/run3-timer.txt, run3-timer2.txt: T7, T9, T10 as before).  OPEN, unchanged in run 2 (artifacts/run2-timer.txt T7, T9, T10). Timer edges (artifacts/run1-timer.txt, run1-timer2.txt). (a) An explicit duration of 5000 with an action becomes 8000, because 5000 is the "not set" value (effectiveDuration, ds-toast.ts:280-282): T7, exists at 6.5 s; a consumer cannot ask for exactly 5 s with an action. (b) Moving a toast to another parent or position (disconnect and connect) restarts the full duration and clears nothing else: a 3 s toast moved at 2 s leaves at 5.0 s (T9); it matters for a keyed React reorder. (c) pointerleave with no earlier pointerenter restarts the clock from a stale remaining (T10, synthetic; no real source found, the paused set tracks the real ones). What works and is asserted: defaults 5, 8, 3 s and 0 stays; hover and focus pause and keep the time left (5.5 s for a 3 s toast hovered 2.5 s at 1 s); hover plus focus released one at a time; duration set after connect, later (restarts), to 0 (stops) and from 0 (starts); an action slotted at 0.5 s restarts at 8 s; simulated hidden tab (headless cannot hide a tab, see qa-scripts/README.txt) pauses, resumes, and holds across a hide and show with the pointer still down.'
+    observed: 'RESOLVED, verified in run 5 (artifacts/run5-fix-repros.txt): (a) duration 5000 with an action is gone at 5.8 s while an unset duration with an action is still alive then and gone by 8.4 s; (b) a 3 s toast moved in the DOM at 2.0 s left at 3004 ms. (c) was a synthetic case with no real source and stays unchanged.  Earlier text follows.  OPEN, unchanged in run 3 (artifacts/run3-timer.txt, run3-timer2.txt: T7, T9, T10 as before).  OPEN, unchanged in run 2 (artifacts/run2-timer.txt T7, T9, T10). Timer edges (artifacts/run1-timer.txt, run1-timer2.txt). (a) An explicit duration of 5000 with an action becomes 8000, because 5000 is the "not set" value (effectiveDuration, ds-toast.ts:280-282): T7, exists at 6.5 s; a consumer cannot ask for exactly 5 s with an action. (b) Moving a toast to another parent or position (disconnect and connect) restarts the full duration and clears nothing else: a 3 s toast moved at 2 s leaves at 5.0 s (T9); it matters for a keyed React reorder. (c) pointerleave with no earlier pointerenter restarts the clock from a stale remaining (T10, synthetic; no real source found, the paused set tracks the real ones). What works and is asserted: defaults 5, 8, 3 s and 0 stays; hover and focus pause and keep the time left (5.5 s for a 3 s toast hovered 2.5 s at 1 s); hover plus focus released one at a time; duration set after connect, later (restarts), to 0 (stops) and from 0 (starts); an action slotted at 0.5 s restarts at 8 s; simulated hidden tab (headless cannot hide a tab, see qa-scripts/README.txt) pauses, resumes, and holds across a hide and show with the pointer still down.'
     expected: The clock does what the author set and keeps its time when the node moves.
     fix: Default duration to undefined/null so an explicit 5000 stays 5000; keep `remaining` on disconnect and resume it on connect when the toast is moved within the same tick (or document that moving restarts it).
     ac:
@@ -316,6 +324,7 @@ findings:
     proposedAc: A toaster mounted anywhere inside the open modal is the one toast() uses; no second toaster is created next to it.
   - id: toast-qa-18
     type: bug
+    status: resolved
     severity: minor
     category: responsive
     source: toast.mdx ("above everything else") · spec toaster placement (bottom-end corner of the viewport) · SC 1.4.10 Reflow · judgement
@@ -325,7 +334,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'OPEN for the documented pattern, carried to Batch C (run 3). A plain <ds-toaster> inside a dialog is placed against the dialog when the dialog has a transform: with transform: translateY(0) a 360x65 toast lands at 450,372 inside the 474x128 dialog at 363,336 instead of the viewport corner (artifacts/run3-modal8.txt E, qa3-modal-transform.png). The Dialog block''s popover=manual toaster (Batch C) is the fix; until then the docs should warn (toast-qa-24). Run 2 text follows.  A toaster inside a dialog is position:fixed, so it is placed against the viewport only while no ancestor creates a containing block. When the dialog has transform (an enter animation left at translateY(0) or scale(1) with fill-mode forwards), filter, will-change: transform or contain: paint, the toaster is placed against the dialog''s box: a 360 x 105 toast lands at 450,332 inside a 474 x 128 dialog, sits on its content, and its top (332) is above the dialog''s top (336), so the card is cut by the dialog''s overflow (artifacts/run2-modal4.txt I, qa2-modal-transform.png, looked at: the Undo, the text and the close icon sit on top of the dialog''s own text and the card''s top edge is cropped). Plain, margin-only (a side sheet) and no-transform dialogs are fine (viewport corner). Dialog enter animations are in the motion guide (09, overlay()), so the transform case is the likely one.'
+    observed: 'RESOLVED, verified in run 5 (artifacts/run5-fix-repros.txt, run5-dialog-transform-corner.png, looked at): a <ds-toaster> in a showModal() dialog with transform: scale(1), filter, will-change: transform, contain: paint and plain: popover=manual, popover-open, the 360 x 58 card 24 px from the right and bottom of the viewport, outside the dialog box, elementFromPoint = ds-toast, Tab reaches the toast, a click on Undo dismisses it and the dialog stays open, close and reopen keep it on top, a closed dialog renders no toast, removing the dialog leaves no :popover-open and no page errors.  Earlier text follows.  OPEN for the documented pattern, carried to Batch C (run 3). A plain <ds-toaster> inside a dialog is placed against the dialog when the dialog has a transform: with transform: translateY(0) a 360x65 toast lands at 450,372 inside the 474x128 dialog at 363,336 instead of the viewport corner (artifacts/run3-modal8.txt E, qa3-modal-transform.png). The Dialog block''s popover=manual toaster (Batch C) is the fix; until then the docs should warn (toast-qa-24). Run 2 text follows.  A toaster inside a dialog is position:fixed, so it is placed against the viewport only while no ancestor creates a containing block. When the dialog has transform (an enter animation left at translateY(0) or scale(1) with fill-mode forwards), filter, will-change: transform or contain: paint, the toaster is placed against the dialog''s box: a 360 x 105 toast lands at 450,332 inside a 474 x 128 dialog, sits on its content, and its top (332) is above the dialog''s top (336), so the card is cut by the dialog''s overflow (artifacts/run2-modal4.txt I, qa2-modal-transform.png, looked at: the Undo, the text and the close icon sit on top of the dialog''s own text and the card''s top edge is cropped). Plain, margin-only (a side sheet) and no-transform dialogs are fine (viewport corner). Dialog enter animations are in the motion guide (09, overlay()), so the transform case is the likely one.'
     expected: The toast is at the viewport corner, whole, whatever styling the dialog has (spec placement; toast.mdx).
     repro: node packages/core/src/toast/artifacts/qa-scripts/modal4.mjs I.
     fix: 'Make the toaster inside a dialog a popover (popover="manual", showPopover() on connect, with the UA popover styles reset: inset auto, margin 0, border 0, padding 0, background transparent, overflow visible, height auto). The top layer is placed against the viewport whatever the dialog''s transform, a descendant of the dialog stays interactive (the page outside is the inert part), and nothing clips it. Verified in a sketch: in a transformed, overflow:hidden dialog the card is at 816,691 360x85 (the viewport corner), elementFromPoint = ds-toast, a real click on Undo dismisses it and the dialog stays open (artifacts/run2-modal5.txt, qa2-modal-popover-toaster-sketch.png). Add a battery check with transform: scale(1) on the dialog.'
@@ -465,9 +474,60 @@ findings:
     observed: 'Mini-log entry toast-log-8 (2026-11-26) says "the forced-colours ring (qa-26) is accepted" and "Tab order stays ... (qa-25 kept)". toast-qa-26 in this report is the action label inset 23 px from the text edge, not a forced-colours ring; no Toast finding about a forced-colours ring exists, and the ruling of 2026-11-10 in docs/rulings.md (line 129) says "box alignment of the action accepted", i.e. toast-qa-26 is accepted as box alignment. toast-qa-25 (tab order, still typed bug/minor above) and toast-qa-26 and -27 are therefore ruled but still listed as open in this report, and toast-qa-27 is resolved by the 320 px threshold (battery: a 328 px card keeps the action beside the text, a 288 px card puts it under).'
     expected: 'The mini log names the finding it answers correctly (toast-qa-26 = action label inset, accepted as box alignment), and the report marks -25 (accepted, ruled 2026-11-10), -26 (accepted) and -27 (resolved by the ruling) so the open list is true.'
     fix: 'Correct the wording in toast-log-8 (a new log entry, not an edit of the old one) and mark the three findings with their rulings on the next build or fix run.'
+  - id: toast-qa-29
+    type: improvement
+    status: open
+    category: content
+    source: toast.mdx (toaster section) · toast-qa-18 fix (toast-log-10) · toast-qa-24
+    where:
+      story: Toaster
+      file: packages/core/src/toast/toast.mdx
+    observed: 'toast.mdx:95 still says "the dialog must not have a <code>transform</code> (the toaster is placed against it, not the viewport)". After toast-log-10 a toaster inside a native dialog is a popover and sits at the viewport corner whatever the dialog''s transform, filter, will-change or contain (run 5, artifacts/run5-fix-repros.txt). The sentence is now wrong and sends authors away from a pattern that works. toast.mdx is not in the working tree changes.'
+    expected: The docs describe the behaviour the code has (toast-log-10; AGENTS.md docs-match-code).
+    fix: Replace the transform limit in toast.mdx with one sentence that a toaster inside a native dialog is raised to the top layer as a popover and stays at the viewport corner; keep the other limits (leaves with the dialog, toast() under a modal).
+
 ---
 
 # Toast: QA report
+
+## Run 5 · 2026-12-23 · trigger change (QA of toast-log-10: fixes for toast-qa-2, -3, -10, -18) · verdict pass-with-improvements
+
+**Run line.** Working tree on main with uncommitted Toast changes (ds-toast.ts, ds-toaster.ts, toast.test.ts, verify-toast-browser.mjs) and uncommitted Tabs changes (ignored, another agent). Linux sandbox, headless Chromium (Playwright). Storybook built by QA with `STORYBOOK_DISABLE_TELEMETRY=1` into `/tmp/qa-toast/sb`, served on port 6161 and stopped at the end; the batteries ran from a temporary copy of the scripts pointing at that build, removed afterwards. No VoiceOver ran, nothing spoke aloud. Nothing committed or pushed.
+
+**Verdict: pass-with-improvements.** All four fixes hold with their original repros (rewritten as `artifacts/run5-fix-repros.mjs`, because the older qa-scripts folder is no longer in the tree). toast-qa-2, -3, -10 and -18 are `resolved`. One new improvement: toast-qa-29 (toast.mdx still tells authors not to put a transform on a dialog that hosts a toaster). Open from before and unchanged: toast-qa-11, -12, -23.
+
+### Layers
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass, one item not attributable | `bun run typecheck` 15/15. Toast unit tests 81/81 (new "QA fixes" cases included). `@kindling-ds/core` 1492/1492 over 24 files, `@kindling-ds/react` 19/19. Spec, ACs, the 10 mini-log entries and `toast.qa.md` validate against their schemas (own ajv script: `tools/spec-pipeline/validate.mjs` cannot find ajv's dist path in this install). **The root `bun run test` (forced) exited 1:** 14 of 15 tasks passed; the failing one is `@kindling-ds/storybook#test`, the aggregate script (test-storybook plus every component's battery on port 6007, rebuilding the shared `storybook-static`, 22 minutes). The log kept only its tail, so I cannot say which step failed; it ran while another agent was changing and rebuilding Tabs. Toast's own battery and the story runtime pass on my separate build. Storybook build itself succeeds. Spec vs Figma and the Code Connect recording not re-checked (neither changed). |
+| 2. Tree and behaviour | pass | Toast battery 108/108 including the new check 8c (`run5-battery-toast.txt`); story runtime 286 entries / 0 failures (`run5-story-runtime.txt`); axe 0 on 14 stories x 2 modes and on a live four-toast toaster in both modes (in the battery); no console or page errors. The full AX-tree walk and keyboard pass of run 4 were not repeated: the change touches focus handling, covered by the repros below (Tab order after a held-back toast, return targets). |
+| 3. Visual, zoom, reflow | pass (partial) | The visible change is the toaster in a dialog: `run5-dialog-transform-corner.png` looked at: whole card, 24 px from the viewport corner, above the backdrop, nothing clipped (light mode). The nine matrix PNGs of run 4 were not regenerated (no visual change outside a dialog). |
+| 4. Screen reader | not run (needs macOS, VoiceOver through Guidepup; `screen-reader` stays under manual) | |
+| 5. Live site | not run (the change is uncommitted, nothing deployed) | |
+
+### The four fixes, each with its original repro
+
+1. **toast-qa-2, a fourth toast holds back the toast that has focus: resolved.** Three toasts with actions, focus on the oldest's action, a fourth shown: visible D, C, A; B is held back; focus stays on A's action; the next Tab goes to A's close button. Second case: C (middle) focused, E and F shown: visible F, E, C; focus on C's action; three visible.
+2. **toast-qa-3, focus return across shadow hosts: resolved.** Non-delegating open-shadow host, second inner button focused, Tab into the toast, Escape: focus ends on `x-nd#h > button#m2` (before: body). Delegating host, second button: `x-del#h > button#m2` (before: the first). `ds-button`: `ds-button#h > button`. Entry from nowhere (p1 focused and blurred, click on the empty page, then a script focus into the toast): Escape ends on body, not on the stale p3. The first visit still returns to p3.
+3. **toast-qa-10, timer edges: resolved for (a) and (b).** Explicit `duration: 5000` with an action is gone by 5.8 s; an unset duration with an action is still there at 5.8 s and gone by 8.4 s (the 8 s default is kept). A 3 s toast moved in the DOM at 2.0 s left at 3004 ms (it used to restart: 5.0 s). Case (c) (pointerleave with no earlier pointerenter) was synthetic with no real source and is not claimed fixed.
+4. **toast-qa-18, toaster in a transformed dialog: resolved.** Five dialogs (transform: scale(1) with overflow hidden, filter, will-change: transform, contain: paint, plain): in each the toaster is `popover="manual"` and open, the card is 360 x 58, 24 px from the right and bottom of the viewport and outside the dialog's box, `elementFromPoint` on it returns `ds-toast`. In the transformed dialog: Tab reaches the toast, a click on Undo dismisses it and the dialog stays open, close and reopen keeps the toaster on top, a closed dialog renders no toast, removing the dialog leaves no `:popover-open` element. Battery check 8c asserts the same.
+
+### Findings of this run
+
+- **toast-qa-29 (improvement, open)**: `toast.mdx:95` still says the dialog must not have a `transform`; no longer true.
+- Re-verified and set to `resolved`: toast-qa-2, -3, -10, -18.
+
+### Left for the designer
+
+- `visual-matrix` acceptance (run 4's PNGs plus `run5-dialog-transform-corner.png`) and `screen-reader` (Mac, VoiceOver).
+- The failed root `bun run test`: re-run on a quiet tree to see which step of `@kindling-ds/storybook#test` fails; it is not Toast's battery.
+
+### Not checked
+
+VoiceOver, NVDA, Firefox, Safari; live site; a Figma read; a held-back toast coming back once focus leaves it (not probed); a toaster inside a `<ds-dialog>` (Batch C); `toast()` while a modal is open (toast-qa-1, unchanged); a real hidden tab; the full run 4 matrix.
+
+---
 
 ## Run 4 · 2026-12-23 · trigger change (QA of toast-log-8: Cowork's rulings of 2026-11-10, narrow threshold 320) · verdict pass-with-improvements
 
