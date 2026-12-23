@@ -14,7 +14,7 @@
           "wait": 2500
         },
         {
-          "press": "Tab"
+          "tabTo": "Actions"
         },
         {
           "wait": 2000
@@ -109,7 +109,7 @@
           "wait": 2500
         },
         {
-          "press": "Tab"
+          "tabTo": "View"
         },
         {
           "wait": 1500

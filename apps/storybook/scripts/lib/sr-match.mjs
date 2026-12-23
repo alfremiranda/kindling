@@ -43,7 +43,7 @@ export function checkSegment(phrases, { must = [], mustNot = [] } = {}) {
   return { ok: problems.length === 0, problems };
 }
 
-const STEP_KEYS = ['press', 'type', 'act', 'next', 'interact', 'wait', 'mark'];
+const STEP_KEYS = ['press', 'tabTo', 'type', 'act', 'next', 'interact', 'wait', 'mark'];
 
 /** Shape check for a scenario file; returns a list of problems (empty when it is well formed). `stories` is a Set of story ids. */
 export function validateScenarioFile(file, stories) {

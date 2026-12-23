@@ -82,6 +82,32 @@ const stopVoiceOver = async () => { if (!running) return; running = false; try {
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { await stopVoiceOver(); process.exit(130); });
 process.on('exit', () => { if (running) try { execFileSync('osascript', ['-e', 'tell application "VoiceOver" to quit'], { stdio: 'ignore' }); } catch { /* best effort */ } });
 
+/** VoiceOver starts on the browser's own toolbar, tab list or the closed web area. Walk to the web area and enter it, or say that the page was never read. */
+const enterWebContent = async () => {
+  await voiceOver.clearSpokenPhraseLog();
+  const heard = [];
+  for (let i = 0; i < 12; i++) {
+    if (i) await voiceOver.next();
+    const now = `${await voiceOver.lastSpokenPhrase()} ${await voiceOver.itemText()}`.trim();
+    heard.push(now);
+    if (/web content/i.test(now)) { await voiceOver.clearSpokenPhraseLog(); await voiceOver.interact(); await sleep(800); return; }
+  }
+  throw new Error(`VoiceOver never reached the page (this says nothing about the component); heard: ${heard.join(' / ')}`);
+};
+/**
+ * Moves keyboard focus until `text` is spoken. Entering the page may already have focused the control, so one Tab can leave it (Shift+Tab comes
+ * back), and Safari skips buttons unless Option is held. Returns where in the log the successful press starts, so the next mark hears only that.
+ */
+const tabTo = async (text) => {
+  for (const keys of ['Tab', 'Shift+Tab', 'Tab', 'Alt+Tab', 'Alt+Shift+Tab']) {
+    const start = (await voiceOver.spokenPhraseLog()).length;
+    await voiceOver.press(keys);
+    await sleep(1500);
+    if (checkSegment((await voiceOver.spokenPhraseLog()).slice(start), { must: [{ text, within: true }] }).ok) return start;
+  }
+  throw new Error(`Tab never reached "${text}"; heard: ${(await voiceOver.spokenPhraseLog()).join(' / ')}`);
+};
+
 mkdirSync(outDir, { recursive: true });
 const server = await serveStorybook();
 const results = [];
@@ -102,7 +128,10 @@ try {
         // On macOS 27 VoiceOver can take about 11 s to answer its first AppleEvent; Guidepup's default is 5 s (guidepup issue 177).
         await voiceOver.start({ capture: true, timeout: 30000 });
         running = true;
-        await voiceOver.clearSpokenPhraseLog();
+        // Starting VoiceOver activates it, which takes the keyboard away from the browser: hand it back, then step into the page.
+        execFileSync('open', ['-a', browser]);
+        await sleep(2000);
+        await enterWebContent();
         let from = 0;
         for (const step of s.steps) {
           const [kind, arg] = Object.entries(step)[0];
@@ -112,6 +141,7 @@ try {
           else if (kind === 'next') await voiceOver.next();
           else if (kind === 'interact') await voiceOver.interact();
           else if (kind === 'wait') await sleep(arg);
+          else if (kind === 'tabTo') from = await tabTo(arg);
           else if (kind === 'mark') {
             const log = await voiceOver.spokenPhraseLog();
             const segment = log.slice(from);
@@ -134,6 +164,7 @@ try {
           notSetUpCause = `macOS blocked the app running this command from controlling VoiceOver or the keyboard (${chain.at(-1)}). Run it from the app the Guidepup setup was run from (usually Terminal), or the designer grants this one`;
         } else if (/Failed to mount Guidepup preferences|npx @guidepup\/setup/.test(String(error?.cause?.message ?? ''))) notSetUpCause = String(error.cause.message).split('\n')[0];
         verdicts.push({ mark: '(run)', ok: false, problems: [`VoiceOver or Guidepup errored: ${error?.message ?? error}${chain.length ? ` (cause: ${chain.join(' < ')})` : ''}`] });
+        try { lines.push('## heard before the error', ...(await voiceOver.spokenPhraseLog()).map((p) => `  ${p}`)); } catch { /* VoiceOver is not up */ }
         lines.push(`## ERROR: ${[error?.message ?? error, ...chain].join(' < ')}`);
       } finally {
         await stopVoiceOver();
