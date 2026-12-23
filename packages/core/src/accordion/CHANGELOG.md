@@ -1,3 +1,9 @@
+## 2026-12-23 · v0.1.0 · Accordion: QA run
+
+<!-- {"id": "accordion-log-6", "date": "2026-12-23", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground", "Divided", "Contained", "Sizes", "Multiple", "Disabled Item", "Overview"], "decisions": [], "open": ["accordion-qa-4: figma code-connect registry test times out at 5 s under load (not accordion-specific)", "VoiceOver rerun on a Mac and live-site smoke not run"]} -->
+
+**QA.** pass-with-improvements, see `accordion.qa.md`. Accordion battery 92/92, story runtime 286/0, visual matrix 9/9 with no overflow, vitest 22/22. One finding: a shared figma test timed out at the default 5 s in the forced run. VoiceOver and live site not run.
+
 ## 2026-12-18 · v0.1.0 · Accordion: handoff sheet rebuilt like the others
 
 <!-- {"id": "accordion-log-5", "date": "2026-12-18", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground"], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Accordion Item and Accordion masters live inside 01 · Component in a Sets frame like every other sheet; Item variants repacked into two columns (collapsed | expanded) so the set fits the sheet"}], "open": []} -->

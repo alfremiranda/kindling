@@ -1,7 +1,7 @@
 ---
 component: radio
 specVersion: 0.3.0
-run: "2026-11-09T16:30:00Z"
+run: "2026-12-23T18:00:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -16,6 +16,12 @@ manual: [screen-reader, visual-matrix]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C8, C9, C10, C11, C13, C14, C15, C16, C18, C19, C20, C22, C26, C27, C28, C31, C32, C33]
 artifacts:
+  - packages/core/src/radio/artifacts/run6-overview-light-1280.png
+  - packages/core/src/radio/artifacts/run6-overview-dark-1280.png
+  - packages/core/src/radio/artifacts/run6-overview-light-390.png
+  - packages/core/src/radio/artifacts/run6-overview-dark-390.png
+  - packages/core/src/radio/artifacts/run6-overview-light-820.png
+  - packages/core/src/radio/artifacts/run6-playground-320.png
   - packages/core/src/radio/artifacts/run5-aria-attributes-remove.txt
   - packages/core/src/radio/artifacts/run5-aria-attributes.txt
   - packages/core/src/radio/artifacts/run5-battery-checkbox.txt
@@ -312,6 +318,16 @@ findings:
     expected: "judgement: acceptable while the message is present, since the message is text; a bare ds-radio with invalid and no field message has no visible error in High Contrast."
     fix: "Optional: a second visual step for invalid in forced colours (for example a dashed or 2px border in the system colour, which forced colours keeps), or note in radio.mdx that error text must accompany invalid."
 ---
+
+# Radio — QA run 6 (change)
+
+Run 2026-12-23 after radio-log-14 (2026-11-26, aria-refs forwarding, ruling R7a). No new findings; findings from run 5 keep their status. Headless Chromium only; no VoiceOver spoke in this run.
+
+- Static: typecheck 15/15 pass; `bun run build` failed once on the first cold run (storybook build, no error text kept), passed on the rerun; Radio, Field and Checkbox unit tests 287/287; figma suite 92/92 on a standalone run (two mutation tests timed out in the full forced `bun run test` after 9 min on this slow machine, and the same suite passed alone). The full forced root test did not finish green here: treat as environment, re-check in CI.
+- Layer 2: Radio battery 82/82 (tree, aria-label/aria-description attributes name the radio once, axe 0 on 13 stories both modes, Shift+Tab model); story runtime 286 entries, 0 failures.
+- Layer 3: Overview light/dark at 1280, 390 and 820 (light) viewed: nothing clipped, focus rings whole, checked-error keeps its fill as radio-int-9 says. Playground at 320 px: scrollWidth 320, no sideways scroll. The 200 % zoom and dark tablet cell were not re-shot; reduced motion asserted by the battery (0.12 s to 0 s).
+- Layers 4 and 5: not run (no macOS/Guidepup; no Chrome tools in this run).
+- Spec figma.readAt 2026-11-09T15:04:22Z; recording in figma-properties.json not compared (no radio entry found by grep); schemas not re-validated by a script.
 
 # Radio — QA run 5 (change)
 

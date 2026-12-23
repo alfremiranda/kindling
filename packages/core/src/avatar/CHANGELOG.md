@@ -1,3 +1,15 @@
+## 2026-12-23 · v0.1.7 · QA run 7 of Avatar (HEAD f5275b4)
+
+<!-- {"id": "avatar-log-17", "date": "2026-12-23", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": ["avatar-qa-30 duplicate mini-log id avatar-log-15 and avatar-qa-29 (no battery check) to fix; avatar-qa-9 needs the designer", "VoiceOver and the live site did not run"]} -->
+
+**What changed.** Nothing in the component: independent QA (trigger change) on HEAD f5275b4, no avatar file changed since 5a7f3b9. Verdict pass-with-improvements. typecheck, build, core 1448/1448, avatar battery 42/42, story runtime 286/0, test-storybook 262/262, axe 0 in both modes, visual 9/9. One new finding in `avatar.qa.md`: avatar-qa-30 (two entries share the id avatar-log-15). avatar-qa-28 resolved, avatar-qa-29 partly.
+
+**Why.** The run 6 QA was on an uncommitted tree; confirming it still holds on the committed tree.
+
+**Look at.** `avatar.qa.md` run 7; `artifacts/visual-overview-*.png`.
+
+**QA.** pass-with-improvements. VoiceOver and the live site not run.
+
 ## 2026-12-19 · v0.1.7 · QA run 6 of Avatar (cached image, initials)
 
 <!-- {"id": "avatar-log-16", "date": "2026-12-19", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": ["avatar-qa-28 (mini-log entry malformed) and avatar-qa-29 (no test for the cached path) to fix; avatar-qa-9 needs the designer", "VoiceOver and the live site did not run"]} -->

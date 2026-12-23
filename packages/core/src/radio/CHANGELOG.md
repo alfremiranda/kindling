@@ -1,3 +1,13 @@
+## 2026-12-23 · v0.1.8 · QA run 6 for Radio (change): pass-with-improvements
+
+<!-- {"id":"radio-log-15","date":"2026-12-23","version":"0.1.8","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"stories":["Overview","Playground"],"answers":[{"entry":"radio-log-14","answer":"forwarding of ariaDescribedByElements and ariaLabelledByElements causes no regression: battery 82/82, runtime 286/0, axe 0"}],"open":["layers 4 and 5 not run","full forced root bun run test did not finish green here (figma mutation tests timed out; passed standalone)","earlier improvements stay open"]} -->
+
+**What changed.** QA artefacts only: `radio.qa.md` run 6, `artifacts/run6-*.png`.
+
+**Why.** radio-log-14 changed the component; a QA run is required.
+
+**QA.** Pass with improvements: typecheck 15/15, Radio/Field/Checkbox 287/287, battery 82/82, runtime 286/0, axe 0. Layers 4 and 5 not run.
+
 ## 2026-11-26 · v0.1.8 · Radio: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "radio-log-14", "date": "2026-11-26", "version": "0.1.8", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "327:3663", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

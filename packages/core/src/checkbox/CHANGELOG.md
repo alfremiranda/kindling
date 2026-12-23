@@ -1,3 +1,11 @@
+## 2026-12-23 · v0.1.6 · Sixth component-qa run of Checkbox: verdict pass-with-improvements
+
+<!-- {"id":"checkbox-log-13","date":"2026-12-23","version":"0.1.6","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"stories":["Overview","Playground","With Description"],"answers":[{"entry":"checkbox-log-12","answer":"QA run 6 done: forwarding works in Chromium (one named checkbox, own description kept, external appended); one new improvement, checkbox-qa-14 (no Checkbox-side test or AC)"}],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"Playwright had no browser here; a symlink to the system Chrome 159 was made outside the repo, so the root test stopped at the Storybook step and batteries were run by hand"}],"open":["checkbox-qa-14","VoiceOver run and live site not run","visual matrix is the designer's"]} -->
+
+**What changed.** QA artefacts only: `checkbox.qa.md` (run 6), run-6 logs and a forwarding probe.
+
+**QA.** Pass with improvements: tests 78/78, battery 80/80, runtime 286/0, visual 9/9. New: checkbox-qa-14 (improvement). Layers 4 and 5 not run.
+
 ## 2026-11-26 · v0.1.6 · Checkbox: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "checkbox-log-12", "date": "2026-11-26", "version": "0.1.6", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "320:3003", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

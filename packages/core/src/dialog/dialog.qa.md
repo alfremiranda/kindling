@@ -1,11 +1,11 @@
 ---
 component: dialog
 specVersion: 0.2.0
-run: 2026-11-09T21:55:00Z
+run: 2026-12-23T18:30:00Z
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1222/1222
+  tests: 1448/1448
   axe: 0
   contrast: pass
   tokens: pass
@@ -29,112 +29,32 @@ dod:
   - C28
   - C31
 artifacts:
-  - packages/core/src/dialog/artifacts/ax-tree-all-stories.txt
-  - packages/core/src/dialog/artifacts/keyboard-focus-paths.txt
-  - packages/core/src/dialog/artifacts/matrix-open-default-lg-dark-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-lg-dark-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-lg-dark-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-lg-light-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-lg-light-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-lg-light-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-sm-dark-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-sm-dark-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-sm-dark-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-sm-light-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-sm-light-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-open-default-sm-light-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-open-destructive-md-dark-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-open-destructive-md-dark-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-open-destructive-md-dark-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-open-destructive-md-light-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-open-destructive-md-light-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-open-destructive-md-light-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-overview-dark-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-overview-dark-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-overview-dark-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-overview-light-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-overview-light-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-overview-light-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-sheet-dark-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-sheet-dark-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-sheet-dark-tablet.png
-  - packages/core/src/dialog/artifacts/matrix-sheet-light-desktop.png
-  - packages/core/src/dialog/artifacts/matrix-sheet-light-mobile.png
-  - packages/core/src/dialog/artifacts/matrix-sheet-light-tablet.png
-  - packages/core/src/dialog/artifacts/qa-body-focus-ring.png
-  - packages/core/src/dialog/artifacts/qa-dividers-middle.png
-  - packages/core/src/dialog/artifacts/qa-forced-colors-dark.png
-  - packages/core/src/dialog/artifacts/qa-forced-colors-light.png
-  - packages/core/src/dialog/artifacts/qa-mouse-open-destructive.png
-  - packages/core/src/dialog/artifacts/qa-moved-while-open.png
-  - packages/core/src/dialog/artifacts/qa-rtl.png
-  - packages/core/src/dialog/artifacts/qa-scrollbar-shift.png
-  - packages/core/src/dialog/artifacts/qa-text-spacing.png
-  - packages/core/src/dialog/artifacts/qa-toast-in-dialog-desktop.png
-  - packages/core/src/dialog/artifacts/qa-toast-over-footer-1200.png
-  - packages/core/src/dialog/artifacts/qa-toast-over-footer-320.png
-  - packages/core/src/dialog/artifacts/qa-toast-over-footer-390.png
-  - packages/core/src/dialog/artifacts/qa-toast-transformed-ancestor.png
-  - packages/core/src/dialog/artifacts/qa-two-dialogs-toasts.png
-  - packages/core/src/dialog/artifacts/qa-zoom-destructive-400pct-320x256.png
-  - packages/core/src/dialog/artifacts/qa-zoom-destructive-rootfont200-320x256.png
-  - packages/core/src/dialog/artifacts/qa-zoom-destructive-rootfont200-320x568.png
-  - packages/core/src/dialog/artifacts/qa-zoom-lg-scrolling-320.png
-  - packages/core/src/dialog/artifacts/qa-zoom-playground-200pct.png
-  - packages/core/src/dialog/artifacts/qa-zoom-playground-320x180-short.png
-  - packages/core/src/dialog/artifacts/qa-zoom-scrolling-400pct-320x256.png
-  - packages/core/src/dialog/artifacts/qa-zoom-scrolling-rootfont200-320x568.png
-  - packages/core/src/dialog/artifacts/run1-dialog-battery.txt
-  - packages/core/src/dialog/artifacts/run1-p1.txt
-  - packages/core/src/dialog/artifacts/run1-p10.txt
-  - packages/core/src/dialog/artifacts/run1-p11.txt
-  - packages/core/src/dialog/artifacts/run1-p2.txt
-  - packages/core/src/dialog/artifacts/run1-p3.txt
-  - packages/core/src/dialog/artifacts/run1-p4.txt
-  - packages/core/src/dialog/artifacts/run1-p5.txt
-  - packages/core/src/dialog/artifacts/run1-p6.txt
-  - packages/core/src/dialog/artifacts/run1-p7.txt
-  - packages/core/src/dialog/artifacts/run1-p8-matrix.txt
-  - packages/core/src/dialog/artifacts/run1-p9.txt
-  - packages/core/src/dialog/artifacts/run1-react19.txt
-  - packages/core/src/dialog/artifacts/run1-story-runtime.txt
-  - packages/core/src/dialog/artifacts/run2-dialog-battery.txt
-  - packages/core/src/dialog/artifacts/run2-p1.txt
-  - packages/core/src/dialog/artifacts/run2-p10.txt
-  - packages/core/src/dialog/artifacts/run2-p11.txt
-  - packages/core/src/dialog/artifacts/run2-p12.txt
-  - packages/core/src/dialog/artifacts/run2-p13.txt
-  - packages/core/src/dialog/artifacts/run2-p14.txt
-  - packages/core/src/dialog/artifacts/run2-p15.txt
-  - packages/core/src/dialog/artifacts/run2-p16.txt
-  - packages/core/src/dialog/artifacts/run2-p2.txt
-  - packages/core/src/dialog/artifacts/run2-p3.txt
-  - packages/core/src/dialog/artifacts/run2-p4.txt
-  - packages/core/src/dialog/artifacts/run2-p5.txt
-  - packages/core/src/dialog/artifacts/run2-p6.txt
-  - packages/core/src/dialog/artifacts/run2-p7.txt
-  - packages/core/src/dialog/artifacts/run2-p8-matrix.txt
-  - packages/core/src/dialog/artifacts/run2-p9.txt
-  - packages/core/src/dialog/artifacts/run2-react.txt
-  - packages/core/src/dialog/artifacts/run2-react2.txt
-  - packages/core/src/dialog/artifacts/run2-scroll-320x180-scrollbars.png
-  - packages/core/src/dialog/artifacts/run2-scroll-destructive-rootfont200-320x256-open.png
-  - packages/core/src/dialog/artifacts/run2-scroll-destructive-rootfont200-320x256-tab1.png
-  - packages/core/src/dialog/artifacts/run2-scroll-destructive-rootfont200-320x256-tab3.png
-  - packages/core/src/dialog/artifacts/run2-scroll-playground-320x180-open.png
-  - packages/core/src/dialog/artifacts/run2-scroll-playground-320x180-tab1.png
-  - packages/core/src/dialog/artifacts/run2-scroll-playground-320x180-tab4.png
-  - packages/core/src/dialog/artifacts/run2-scroll-playground-320x256-open.png
-  - packages/core/src/dialog/artifacts/run2-scroll-playground-320x256-tab1.png
-  - packages/core/src/dialog/artifacts/run2-scroll-root-focused.png
-  - packages/core/src/dialog/artifacts/run2-scroll-scrolling-320x180-open.png
-  - packages/core/src/dialog/artifacts/run2-scroll-scrolling-320x180-tab1.png
-  - packages/core/src/dialog/artifacts/run2-scroll-scrolling-320x180-tab3.png
-  - packages/core/src/dialog/artifacts/run2-story-runtime.txt
-  - packages/core/src/dialog/artifacts/sheet-misc-a.png
-  - packages/core/src/dialog/artifacts/sheet-misc-b.png
-  - packages/core/src/dialog/artifacts/sheet-zoom.png
-  - packages/core/src/dialog/artifacts/qa-scripts/README.txt
+  - packages/core/src/dialog/artifacts/qa3-open-destructive-dark-desktop.png
+  - packages/core/src/dialog/artifacts/qa3-open-destructive-dark-mobile.png
+  - packages/core/src/dialog/artifacts/qa3-open-destructive-dark-tablet.png
+  - packages/core/src/dialog/artifacts/qa3-open-destructive-light-desktop.png
+  - packages/core/src/dialog/artifacts/qa3-open-destructive-light-mobile.png
+  - packages/core/src/dialog/artifacts/qa3-open-destructive-light-tablet.png
+  - packages/core/src/dialog/artifacts/qa3-open-playground-320.png
+  - packages/core/src/dialog/artifacts/qa3-open-playground-dark-desktop.png
+  - packages/core/src/dialog/artifacts/qa3-open-playground-dark-mobile.png
+  - packages/core/src/dialog/artifacts/qa3-open-playground-dark-tablet.png
+  - packages/core/src/dialog/artifacts/qa3-open-playground-light-desktop.png
+  - packages/core/src/dialog/artifacts/qa3-open-playground-light-mobile.png
+  - packages/core/src/dialog/artifacts/qa3-open-playground-light-tablet.png
+  - packages/core/src/dialog/artifacts/qa3-open-scrolling-zoom200.png
+  - packages/core/src/dialog/artifacts/qa3-open-with-toast-light-mobile.png
+  - packages/core/src/dialog/artifacts/qa3-tree-keyboard-all-stories.txt
+  - packages/core/src/dialog/artifacts/visual-overview-dark-desktop.png
+  - packages/core/src/dialog/artifacts/visual-overview-dark-mobile.png
+  - packages/core/src/dialog/artifacts/visual-overview-dark-tablet.png
+  - packages/core/src/dialog/artifacts/visual-overview-light-desktop.png
+  - packages/core/src/dialog/artifacts/visual-overview-light-mobile.png
+  - packages/core/src/dialog/artifacts/visual-overview-light-tablet.png
+  - packages/core/src/dialog/artifacts/visual-overview-reduced-motion.png
+  - packages/core/src/dialog/artifacts/visual-playground-320.png
+  - packages/core/src/dialog/artifacts/visual-playground-zoom200.png
+  - packages/core/src/dialog/artifacts/visual-summary.json
 findings:
   - id: dialog-qa-1
     type: bug
@@ -443,9 +363,62 @@ findings:
     expected: 'An Escape that cancels a composition is the IME''s, not a request to close.'
     repro: 'node artifacts/qa-scripts/p13.mjs K3, K3b; p14.mjs.'
     fix: 'In onKeydown (and the cancel path) ignore the event when event.isComposing or event.keyCode === 229.'
+  - id: dialog-qa-22
+    type: improvement
+    category: content
+    source: 'judgement (08 Q-artefacts: a report must point at evidence that exists in the repo)'
+    where:
+      file: packages/core/src/dialog/artifacts/
+    observed: 'The run 1 and run 2 artifacts that those sections cite are not in the repo: the matrix-*, qa-*, run1-*, run2-*, ax-tree-all-stories.txt, keyboard-focus-paths.txt, sheet-*.png files and qa-scripts/README.txt are gone. Only the run 3 files (qa3-*, visual-*) remain. The earlier findings quote probe lines (p3, p4, p11, p13 and others) that can no longer be opened. The front matter artifacts list now names only files that exist.'
+    expected: 'Every artifact path a report cites exists in the repo, or the report says it was dropped.'
+    fix: 'Restore the run 1 and 2 artifacts from the branch they were made on, or accept their loss and mark the run 1 and 2 evidence as historical.'
+  - id: dialog-qa-23
+    type: improvement
+    category: rule
+    source: 'judgement (08 Q13: a flaky check is a finding, not a reason to loosen a test); not Dialog-specific'
+    where:
+      file: figma/
+    observed: 'The figma Code Connect drift tests time out at the 5 s vitest default when the machine is loaded; a different test fails each run. Core tests passed 1448/1448 on the run that is recorded.'
+    expected: 'A deterministic suite that does not depend on machine load.'
+    fix: 'Raise the timeout for the figma suite (testTimeout) or read the Figma JSON once per file instead of per test. Cross-cutting; belongs to the figma tooling, not Dialog.'
+  - id: dialog-qa-24
+    type: improvement
+    category: a11y
+    source: 'judgement (08 section 5 manual passes; Field is the calibrated reference)'
+    where:
+      story: Playground
+      file: packages/core/src/dialog/dialog.sr.json
+    observed: 'dialog.sr.json exists and verify-sr-match.mjs matches 31/31 against it, but the expected phrases were never calibrated on a real VoiceOver run. The "must" and "mustNot" lists are written from the AX tree, not from spoken output.'
+    expected: 'Scenarios calibrated against a recorded VoiceOver log in Safari and Chrome, as Field is, before they gate anything. This also closes dialog-qa-17 and -18.'
+    fix: 'The designer runs VoiceOver through Guidepup on a Mac once, saves artifacts/sr-<browser>-<story>.txt, and the builder aligns dialog.sr.json to the logs.'
 ---
 
 # Dialog: QA report
+
+## Run 3 · 2026-12-23 · trigger change (QA of dialog-log-6, the 2026-11-26 changes: toast at the top under 600 px) · verdict pass-with-improvements
+
+**Run line.** Headless Chromium (Playwright) on Linux against the built Storybook. **VoiceOver was not started** (Linux; nothing spoke aloud and the screen was not taken). Nothing was committed or pushed. This section was written up afterwards from the run's results and the artifacts in `artifacts/`; the full QA was not re-run for the write-up.
+
+**Verdict: pass-with-improvements.** No blocker or major. Three new minor findings: dialog-qa-22 (run 1 and 2 artifacts missing from the repo), dialog-qa-23 (figma drift tests time out at 5 s under load; not Dialog-specific), dialog-qa-24 (dialog.sr.json not calibrated on a real VoiceOver run). Findings dialog-qa-3, -4, -6, -8, -12 to -21 from earlier runs keep their status.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. `bun run typecheck` and `bun run build` clean; core tests 1448/1448 (run 2: 1134). Spec, ACs, mini log and this report valid. `figma.readAt` 2026-11-26 is older than the 2026-12-22 property recording, so no drift. The figma suite timed out at 5 s on a slow machine, a different test per run (dialog-qa-23). |
+| 2 AX tree and behaviour | **pass**. `verify-dialog-browser.mjs` 50/50, including the toast at the top at 420 px and at the bottom at 900 px. `verify-story-runtime.mjs` 286 entries, 0 failures. `verify-sr-match.mjs` 31/31. axe 0 on all 7 stories, closed and open, light and dark. Full tree from the root on every opener of all 7 stories in both modes: one dialog node named by the title and described by the first paragraph, one focusable named node per control, nothing exposed as invalid, Tab stays inside, Escape closes (`artifacts/qa3-tree-keyboard-all-stories.txt`). The dialog repeating its title's name is the aria-labelledby pattern the 2026-11-04 ruling requires and is not counted. |
+| 3 Visual, zoom, reflow | **pass**. `verify-visual.mjs` 9/9 (Overview light and dark on desktop, tablet and mobile, Playground at 320 px and 200 % zoom, reduced motion with no running animations; `artifacts/visual-summary.json`, overflow 0 everywhere). 15 open-dialog captures (`qa3-open-*.png`: Playground, Destructive, Scrolling at 200 % zoom, With Toast on mobile) looked at: no overflow, clipping or cut-off focus ring; the toast sits at the top on mobile and clears the footer actions. |
+| 4 Screen reader (VoiceOver) | **not run (Linux; no VoiceOver)**. dialog-qa-24. |
+| 5 Live site | **not run (Linux session, no Chrome extension / deploy not checked)**. |
+
+### Left for the designer
+
+VoiceOver on Playground, Destructive and With Toast (also closes dialog-qa-17, -18 and -24), the live site once deployed, and acceptance of the visual matrix (`artifacts/visual-*.png`, `artifacts/qa3-open-*.png`).
+
+### Not checked
+
+VoiceOver (Safari and Chrome), NVDA, Firefox and Safari rendering, real IMEs, the live site, classic scrollbars, real Windows High Contrast. The write-up did not re-run any check.
+
 
 ## Run 2 · 2026-11-09 · trigger change (QA of dialog-log-3, commit cbf87d6, the fixes for run 1; nothing pushed) · verdict pass-with-improvements
 

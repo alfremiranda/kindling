@@ -1,3 +1,13 @@
+## 2026-12-23 · v0.3.2 · Fourth component-qa run (trigger change): ariaDescribedByElements forwarding works, no Select test covers it, pass-with-improvements
+
+<!-- {"id":"select-log-14","date":"2026-12-23","version":"0.3.2","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"214:1255","stories":["Overview"],"answers":[{"entry":"select-log-13","answer":"forwarding reaches the inner select in Chromium; battery 60/60, 141/141 unit tests, axe 0; select-qa-14: no Select test asserts it"}],"decisions":[],"open":["select-qa-14","VoiceOver and live-site layers not run"]} -->
+
+**What changed.** QA artefacts only: `select.qa.md`, Overview screenshots in `artifacts/`.
+
+**QA.** pass-with-improvements. select-qa-14 is new (add a forwarding test). VoiceOver: not run (Linux). Live site: not run.
+
+---
+
 ## 2026-11-26 · v0.3.2 · Select: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "select-log-13", "date": "2026-11-26", "version": "0.3.2", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "214:1255", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

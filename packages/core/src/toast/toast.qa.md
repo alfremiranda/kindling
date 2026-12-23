@@ -1,11 +1,11 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-11-09T18:46:07Z'
+run: '2026-12-23T19:10:00Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1070/1070
+  tests: 1557/1558
   axe: 0
   contrast: pass
   tokens: pass
@@ -21,224 +21,21 @@ aiLook:
   verdict: pass
   codes: []
 artifacts:
-  - packages/core/src/toast/artifacts/qa-focus-dark-action1.png
-  - packages/core/src/toast/artifacts/qa-focus-dark-close2.png
-  - packages/core/src/toast/artifacts/qa-focus-light-action1.png
-  - packages/core/src/toast/artifacts/qa-focus-light-close2.png
-  - packages/core/src/toast/artifacts/qa-focus-obscured.png
-  - packages/core/src/toast/artifacts/qa-forced-colors-dark.png
-  - packages/core/src/toast/artifacts/qa-forced-colors-light.png
-  - packages/core/src/toast/artifacts/qa-long-320-dark.png
-  - packages/core/src/toast/artifacts/qa-long-320.png
-  - packages/core/src/toast/artifacts/qa-long-desktop.png
-  - packages/core/src/toast/artifacts/qa-many-toasts.png
-  - packages/core/src/toast/artifacts/qa-modal-dialog-toast-first.png
-  - packages/core/src/toast/artifacts/qa-modal-dialog-toast.png
-  - packages/core/src/toast/artifacts/qa-modal-fix-sketch.png
-  - packages/core/src/toast/artifacts/qa-popover-over-toast.png
-  - packages/core/src/toast/artifacts/qa-react-toaster-append.png
-  - packages/core/src/toast/artifacts/qa-reduced-motion.png
-  - packages/core/src/toast/artifacts/qa-rootfont-200.png
-  - packages/core/src/toast/artifacts/qa-rootfont-400.png
-  - packages/core/src/toast/artifacts/qa-rtl-dark-mobile.png
-  - packages/core/src/toast/artifacts/qa-rtl-light.png
-  - packages/core/src/toast/artifacts/qa-scripts/README.txt
-  - packages/core/src/toast/artifacts/qa-scripts/ax-all.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/contrast.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/device.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus-shots.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus2.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/hit.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/icon-probe.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/label.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/lib.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal2.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal4.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal5.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal6.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal7.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/narrow.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/probe-mod.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/react-entry.jsx
-  - packages/core/src/toast/artifacts/qa-scripts/react-entry2.jsx
-  - packages/core/src/toast/artifacts/qa-scripts/react-entry3.jsx
-  - packages/core/src/toast/artifacts/qa-scripts/react.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/react2.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/react3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/react4.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/stack.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/timer.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/timer2.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/timer3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/tree.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/validate-qa.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/validate.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/vis-probe.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/visual2.mjs
-  - packages/core/src/toast/artifacts/qa-stack-dark-desktop.png
-  - packages/core/src/toast/artifacts/qa-stack-dark-tablet.png
-  - packages/core/src/toast/artifacts/qa-stack-light-desktop.png
-  - packages/core/src/toast/artifacts/qa-stack-light-mobile.png
-  - packages/core/src/toast/artifacts/qa-text-spacing.png
-  - packages/core/src/toast/artifacts/qa-zoom-200.png
-  - packages/core/src/toast/artifacts/qa-zoom-400.png
-  - packages/core/src/toast/artifacts/qa2-custom-modal.png
-  - packages/core/src/toast/artifacts/qa2-modal-close-then-toast.png
-  - packages/core/src/toast/artifacts/qa2-modal-footer-1200.png
-  - packages/core/src/toast/artifacts/qa2-modal-footer-390.png
-  - packages/core/src/toast/artifacts/qa2-modal-popover-toaster-sketch.png
-  - packages/core/src/toast/artifacts/qa2-modal-stack-dark.png
-  - packages/core/src/toast/artifacts/qa2-modal-toast-before-modal.png
-  - packages/core/src/toast/artifacts/qa2-modal-toast-dark.png
-  - packages/core/src/toast/artifacts/qa2-modal-toast-light.png
-  - packages/core/src/toast/artifacts/qa2-modal-toast-then-close.png
-  - packages/core/src/toast/artifacts/qa2-modal-transform.png
-  - packages/core/src/toast/artifacts/qa2-modal-two-toasters.png
-  - packages/core/src/toast/artifacts/qa2-nested-modal-wrong.png
-  - packages/core/src/toast/artifacts/qa2-popover-over-toast.png
-  - packages/core/src/toast/artifacts/qa2-react-toaster-in-dialog.png
-  - packages/core/src/toast/artifacts/qa2-shadow-modal.png
-  - packages/core/src/toast/artifacts/run1-ax-all.txt
-  - packages/core/src/toast/artifacts/run1-battery-toast.txt
-  - packages/core/src/toast/artifacts/run1-contrast.txt
-  - packages/core/src/toast/artifacts/run1-core-tests.txt
-  - packages/core/src/toast/artifacts/run1-device.txt
-  - packages/core/src/toast/artifacts/run1-figma-tests.txt
-  - packages/core/src/toast/artifacts/run1-focus-shots.txt
-  - packages/core/src/toast/artifacts/run1-focus.txt
-  - packages/core/src/toast/artifacts/run1-focus2.txt
-  - packages/core/src/toast/artifacts/run1-focus3.txt
-  - packages/core/src/toast/artifacts/run1-hit.txt
-  - packages/core/src/toast/artifacts/run1-modal.txt
-  - packages/core/src/toast/artifacts/run1-modal2.txt
-  - packages/core/src/toast/artifacts/run1-narrow.txt
-  - packages/core/src/toast/artifacts/run1-react-production.txt
-  - packages/core/src/toast/artifacts/run1-react-tests.txt
-  - packages/core/src/toast/artifacts/run1-react.txt
-  - packages/core/src/toast/artifacts/run1-react2.txt
-  - packages/core/src/toast/artifacts/run1-stack.txt
-  - packages/core/src/toast/artifacts/run1-story-runtime.txt
-  - packages/core/src/toast/artifacts/run1-timer.txt
-  - packages/core/src/toast/artifacts/run1-timer2.txt
-  - packages/core/src/toast/artifacts/run1-toast-tests.txt
-  - packages/core/src/toast/artifacts/run1-tree.txt
-  - packages/core/src/toast/artifacts/run1-typecheck.txt
-  - packages/core/src/toast/artifacts/run1-validate.txt
-  - packages/core/src/toast/artifacts/run1-vis-probe.txt
-  - packages/core/src/toast/artifacts/run1-visual.txt
-  - packages/core/src/toast/artifacts/run1-visual2.txt
-  - packages/core/src/toast/artifacts/run2-ax-all.txt
-  - packages/core/src/toast/artifacts/run2-battery-toast.txt
-  - packages/core/src/toast/artifacts/run2-contrast.txt
-  - packages/core/src/toast/artifacts/run2-core-tests.txt
-  - packages/core/src/toast/artifacts/run2-device.txt
-  - packages/core/src/toast/artifacts/run2-figma-tests.txt
-  - packages/core/src/toast/artifacts/run2-focus.txt
-  - packages/core/src/toast/artifacts/run2-focus2.txt
-  - packages/core/src/toast/artifacts/run2-focus3.txt
-  - packages/core/src/toast/artifacts/run2-hit.txt
-  - packages/core/src/toast/artifacts/run2-label.txt
-  - packages/core/src/toast/artifacts/run2-modal3.txt
-  - packages/core/src/toast/artifacts/run2-modal4.txt
-  - packages/core/src/toast/artifacts/run2-modal5.txt
-  - packages/core/src/toast/artifacts/run2-modal6.txt
-  - packages/core/src/toast/artifacts/run2-modal7.txt
-  - packages/core/src/toast/artifacts/run2-narrow.txt
-  - packages/core/src/toast/artifacts/run2-react-production.txt
-  - packages/core/src/toast/artifacts/run2-react-tests.txt
-  - packages/core/src/toast/artifacts/run2-react.txt
-  - packages/core/src/toast/artifacts/run2-react2.txt
-  - packages/core/src/toast/artifacts/run2-react3.txt
-  - packages/core/src/toast/artifacts/run2-react4.txt
-  - packages/core/src/toast/artifacts/run2-stack.txt
-  - packages/core/src/toast/artifacts/run2-story-runtime.txt
-  - packages/core/src/toast/artifacts/run2-timer.txt
-  - packages/core/src/toast/artifacts/run2-timer2.txt
-  - packages/core/src/toast/artifacts/run2-timer3.txt
-  - packages/core/src/toast/artifacts/run2-toast-tests.txt
-  - packages/core/src/toast/artifacts/run2-tree.txt
-  - packages/core/src/toast/artifacts/run2-typecheck.txt
-  - packages/core/src/toast/artifacts/run2-validate.txt
-  - packages/core/src/toast/artifacts/run2-visual.txt
-  - packages/core/src/toast/artifacts/visual-overview-dark-desktop.png
-  - packages/core/src/toast/artifacts/visual-overview-dark-mobile.png
-  - packages/core/src/toast/artifacts/visual-overview-dark-tablet.png
   - packages/core/src/toast/artifacts/visual-overview-light-desktop.png
-  - packages/core/src/toast/artifacts/visual-overview-light-mobile.png
   - packages/core/src/toast/artifacts/visual-overview-light-tablet.png
-  - packages/core/src/toast/artifacts/visual-overview-reduced-motion.png
-  - packages/core/src/toast/artifacts/visual-playground-320.png
+  - packages/core/src/toast/artifacts/visual-overview-light-mobile.png
+  - packages/core/src/toast/artifacts/visual-overview-dark-desktop.png
+  - packages/core/src/toast/artifacts/visual-overview-dark-tablet.png
+  - packages/core/src/toast/artifacts/visual-overview-dark-mobile.png
   - packages/core/src/toast/artifacts/visual-playground-zoom200.png
+  - packages/core/src/toast/artifacts/visual-playground-320.png
+  - packages/core/src/toast/artifacts/visual-overview-reduced-motion.png
   - packages/core/src/toast/artifacts/visual-summary.json
-  - packages/core/src/toast/artifacts/qa-scripts/arrival.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/axe3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus-narrow.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/labeloffset.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal8.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/narrow-old.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/narrow3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/zoom400.mjs
-  - packages/core/src/toast/artifacts/qa3-arrival-append.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-320-dark-action.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-320-dark-close.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-320-light-action.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-320-light-close.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-414-light-action.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-414-light-close.png
-  - packages/core/src/toast/artifacts/qa3-long-content-320.png
-  - packages/core/src/toast/artifacts/qa3-long-content-360.png
-  - packages/core/src/toast/artifacts/qa3-modal-mobile.png
-  - packages/core/src/toast/artifacts/qa3-modal-pattern-dark.png
-  - packages/core/src/toast/artifacts/qa3-modal-pattern-light.png
-  - packages/core/src/toast/artifacts/qa3-modal-toast-fn-under.png
-  - packages/core/src/toast/artifacts/qa3-modal-transform.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-font200.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-icon.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-longaction.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-noicon.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-rtl.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-stack-dark.png
-  - packages/core/src/toast/artifacts/qa3-narrow-375-icon.png
-  - packages/core/src/toast/artifacts/qa3-narrow-390-icon.png
-  - packages/core/src/toast/artifacts/qa3-overview-390.png
-  - packages/core/src/toast/artifacts/qa3-zoom400-actions.png
-  - packages/core/src/toast/artifacts/qa3-zoom400-text.png
-  - packages/core/src/toast/artifacts/run3-all-tests.txt
-  - packages/core/src/toast/artifacts/run3-arrival.txt
-  - packages/core/src/toast/artifacts/run3-ax-all.txt
-  - packages/core/src/toast/artifacts/run3-axe.txt
-  - packages/core/src/toast/artifacts/run3-battery-toast.txt
-  - packages/core/src/toast/artifacts/run3-contrast.txt
-  - packages/core/src/toast/artifacts/run3-device.txt
-  - packages/core/src/toast/artifacts/run3-focus-narrow.txt
-  - packages/core/src/toast/artifacts/run3-focus.txt
-  - packages/core/src/toast/artifacts/run3-focus2.txt
-  - packages/core/src/toast/artifacts/run3-focus3.txt
-  - packages/core/src/toast/artifacts/run3-hit.txt
-  - packages/core/src/toast/artifacts/run3-label.txt
-  - packages/core/src/toast/artifacts/run3-labeloffset.txt
-  - packages/core/src/toast/artifacts/run3-modal8.txt
-  - packages/core/src/toast/artifacts/run3-narrow-old.txt
-  - packages/core/src/toast/artifacts/run3-narrow.txt
-  - packages/core/src/toast/artifacts/run3-react-production.txt
-  - packages/core/src/toast/artifacts/run3-react.txt
-  - packages/core/src/toast/artifacts/run3-react2.txt
-  - packages/core/src/toast/artifacts/run3-react3.txt
-  - packages/core/src/toast/artifacts/run3-react4.txt
-  - packages/core/src/toast/artifacts/run3-stack.txt
-  - packages/core/src/toast/artifacts/run3-story-runtime.txt
-  - packages/core/src/toast/artifacts/run3-timer.txt
-  - packages/core/src/toast/artifacts/run3-timer2.txt
-  - packages/core/src/toast/artifacts/run3-timer3.txt
-  - packages/core/src/toast/artifacts/run3-tree.txt
-  - packages/core/src/toast/artifacts/run3-typecheck.txt
-  - packages/core/src/toast/artifacts/run3-validate.txt
-  - packages/core/src/toast/artifacts/run3-visual.txt
-  - packages/core/src/toast/artifacts/run3-zoom400.txt
+  - packages/core/src/toast/artifacts/run4-battery-toast.txt
+  - packages/core/src/toast/artifacts/run4-story-runtime.txt
+  - packages/core/src/toast/artifacts/run4-tree-keyboard-axe.txt
+  - packages/core/src/toast/artifacts/run4-keyboard.txt
+  - packages/core/src/toast/artifacts/run4-static.txt
 dod:
   - C8
   - C10
@@ -655,9 +452,59 @@ findings:
     observed: 'For the designer to confirm, not a defect against the ruling. The card is min(360, viewport - 32) on mobile, so the narrow layout (action under the text, 20 px taller) applies at every viewport under 392 px, not only at 320: card 358 at 390 px (iPhone 12 to 15), 343 at 375 (SE, mini), 328 at 360 (most Android), 288 at 320; at 414 px the card is 360 and the action stays beside the text (artifacts/run3-narrow.txt: viewport 390 icon h 105 "under", viewport 414 h 85 "beside"; the Overview at 390 puts the action under the text in all five tones, visual-overview-light-mobile.png, looked at). The ruling text gave 320 px as the example. At 360 the card is 2 px short at a 390 px phone.'
     expected: 'The designer confirms that the action goes under the text on common phones (360 to 391 px), or moves the threshold (for example a narrower breakpoint such as 320 px cards) so only very narrow cards wrap.'
     fix: 'If only the narrowest phones should wrap, lower the container query width (for example to 300 px); no other change is needed because the layout is a pure container query.'
+  - id: toast-qa-28
+    type: improvement
+    category: content
+    source: 'AGENTS.md R23 (the mini log records what was decided) · docs/rulings.md 2026-11-10 Toast'
+    where:
+      story: Toaster
+      mode: light
+      device: desktop
+      file: packages/core/src/toast/CHANGELOG.md
+    observed: 'Mini-log entry toast-log-8 (2026-11-26) says "the forced-colours ring (qa-26) is accepted" and "Tab order stays ... (qa-25 kept)". toast-qa-26 in this report is the action label inset 23 px from the text edge, not a forced-colours ring; no Toast finding about a forced-colours ring exists, and the ruling of 2026-11-10 in docs/rulings.md (line 129) says "box alignment of the action accepted", i.e. toast-qa-26 is accepted as box alignment. toast-qa-25 (tab order, still typed bug/minor above) and toast-qa-26 and -27 are therefore ruled but still listed as open in this report, and toast-qa-27 is resolved by the 320 px threshold (battery: a 328 px card keeps the action beside the text, a 288 px card puts it under).'
+    expected: 'The mini log names the finding it answers correctly (toast-qa-26 = action label inset, accepted as box alignment), and the report marks -25 (accepted, ruled 2026-11-10), -26 (accepted) and -27 (resolved by the ruling) so the open list is true.'
+    fix: 'Correct the wording in toast-log-8 (a new log entry, not an edit of the old one) and mark the three findings with their rulings on the next build or fix run.'
 ---
 
 # Toast: QA report
+
+## Run 4 · 2026-12-23 · trigger change (QA of toast-log-8: Cowork's rulings of 2026-11-10, narrow threshold 320) · verdict pass-with-improvements
+
+**Run line.** Working tree on main at f5275b4 plus uncommitted changes in other components (nothing of Toast's is uncommitted); nothing pushed or committed by QA. Linux sandbox, headless Chromium (Playwright), `storybook-static` rebuilt by `bun run build` and served by QA on its own port 6122 (`npx http-server storybook-static -p 6122 -s`), stopped at the end. No VoiceOver ran, so nothing spoke aloud and no macOS setting was touched. Two honest notes: (1) the first browser attempts timed out because the machine was running the forced `bun run test` (a 11 min job whose own batteries also timed out on load: the Button battery trace in its output); the Toast battery and story runtime were re-run alone afterwards and pass. (2) The `artifacts/` folder of runs 1 to 3 is not in this checkout (the front matter listed files that no longer exist), so this run's front matter lists only the files written now.
+
+**Verdict: pass-with-improvements.** Nothing blocker or major. The ruled change works: a card under 320 px puts the action under the text (288 px card), a 328 px and a 360 px card keep it beside the text. One new improvement (toast-qa-28, the paperwork of toast-log-8). Open items of run 3 are unchanged except where the ruling closes them (see -28).
+
+### Layers
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (one unrelated flake) | `bun run typecheck` 15/15 and `bun run build` 8/8 green. Forced `bun run test`: `@kindling-ds/core` 1448/1448 (re-run alone), `@kindling-ds/react` 18/18, `@kindling-ds/figma` 91/92: one timeout (5 s) in `code-connect.test.ts` "Link with its size hard-coded" under load, which passes alone (1/1); not a Toast test. Spec, ACs, 8 mini-log entries and this report validate against their schemas (`tools/spec-pipeline/validate.mjs toast`; QA ran a copy because the shipped script cannot resolve `yaml` and `ajv` from a bare checkout: see "Not checked"/notes). Spec vs Figma: `figma.readAt` 2026-11-26T17:27:48Z is older than the recording in `figma/code-connect/figma-properties.json` (2026-12-22): no drift. Spec, mdx, AC and ds-toast.ts all say 320 (grep) and `toast/width` stays 360. |
+| 2. Tree and behaviour | pass | Toast battery 107/107 (`run4-battery-toast.txt`), including the 288 / 328 / 360 px narrow checks, axe 0 on 14 stories x 2 modes and on a live four-toast toaster, no console errors. `verify-story-runtime` 286 entries / 0 failures. Full AX tree from the root, 14 stories x 2 modes (`run4-tree-keyboard-axe.txt`): one focusable named node per control (Dismiss, plus Undo / Retry where there is an action), no ancestor repeating a name, nothing invalid. Tab path: action, then Dismiss, then the page (the ruled order); Not Closable and Title Only have no stop. Keys on a live toaster (`run4-keyboard.txt`): Escape in a toast gives event "escape" and returns focus to the control before it; Enter on the action gives "action"; Space on Dismiss gives "close"; each returns focus. axe on the whole iframe reports only the page-level rules `landmark-one-main`, `page-has-heading-one` and `region` (Storybook's own frame, not the component); scoped to the component, as the battery does, it is 0. |
+| 3. Visual, zoom, reflow | pass | `verify-visual.mjs toast` 9/9, overflow 0 px everywhere. I looked at: Overview light desktop, dark tablet, dark mobile, Playground at 200 % zoom and at 320 px. No clipping, no sideways scroll, rings not tested here (battery covers them), cards use the raised surface and tone colours only on the icon, text is readable in both modes; at mobile (390) the action sits under the text in the five action cards as run 3 recorded, and the Overview still breaks 2 + 2 + 1 at desktop and tablet (toast-qa-13 f, unchanged). No anti-AI-look hit. Reduced motion: 0 running animations after a toast appears (`run4-keyboard.txt`). |
+| 4. Screen reader | not run (platform: Linux; Guidepup needs macOS) | `toast.sr.json` exists now; `screen-reader` stays under manual for the designer's Mac. |
+| 5. Live site | not run (several Chrome browsers are connected and none was selected for this session; the instructions need the designer to pick one, and the commit is not pushed) | |
+
+### What changed and what I checked
+
+1. **Threshold 320 (ruling 2026-11-10).** Confirmed by the battery lines "a card under 320 px puts the action under the text" (rootW 288), "a 328 px card keeps the action beside the text" and "at 360 px the action stays beside the text", and in the screenshots at 320 (no action story, so also see run 3 captures for the stacked case). toast-qa-27 is resolved by the ruling.
+2. **Tab order action then close kept.** Observed as ruled (Tab1 action, Tab2 Dismiss). toast-qa-25 is accepted by the ruling but still typed as a bug in the findings list: see toast-qa-28.
+3. **"Forced-colours ring (qa-26)".** toast-qa-26 is the label inset, not forced colours: see toast-qa-28. Forced colours itself passes in the battery.
+
+### Findings of this run
+
+- **toast-qa-28 (improvement, docs)**: toast-log-8 names the wrong finding for the forced-colours ring and the report still lists -25, -26 and -27 as open after the ruling.
+- Resolved by the ruling: toast-qa-27. Accepted by the ruling: toast-qa-25 (tab order), toast-qa-26 (box alignment).
+- Still open as before: -2, -3, -4 (partly), -6 (partly), -10, -11, -12, -13 (b, d, e, f), -14, -18, -21 (partly), -23, -24.
+
+### Left for the designer
+
+- `visual-matrix`: the nine `visual-*.png` in `artifacts/`.
+- `screen-reader`: run `verify-toast-sr.mjs` / the shared runner with `toast.sr.json` on your Mac (VoiceOver, Safari then Chrome).
+- Live site smoke: pick a Chrome browser for Claude in Chrome and push the commit, then re-run layer 5.
+
+### Not checked
+
+VoiceOver, NVDA, Safari, Firefox; the live site; a Figma read (readAt versus recording only); the Dialog toast registry end to end beyond the battery's step; a hidden tab; React 18.
 
 ## Run 3 · 2026-11-09 · trigger change (QA of toast-log-5 and toast-log-6 and Cowork's rulings of 2026-11-09 (b)) · verdict pass-with-improvements
 

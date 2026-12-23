@@ -1,3 +1,15 @@
+## 2026-12-23 · v0.2.3 · QA run 7 of the 2026-12-02 block re-read
+
+<!-- {"id":"tabs-log-13","date":"2026-12-23","version":"0.2.3","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"387:7586","stories":["Overview","Playground"],"answers":[{"entry":"tabs-log-12","answer":"QA run 7 done: verdict pass-with-improvements, no new findings. Typecheck, build, core 1448, React and theme tests pass; tabs battery 63/63, story runtime 286 entries clean, sr matcher 31/31, axe 0 in both modes, visual matrix 9/9 with no overflow and reduced motion clean. VoiceOver and the live site did not run."}],"decisions":[],"open":["designer: visual acceptance of the matrix; VoiceOver on the Mac"]} -->
+
+**What changed.** Nothing in the component: independent QA after the 2026-12-02 re-read of the block. Run section added to `tabs.qa.md`; verdict pass-with-improvements, no new findings.
+
+**Why.** Trigger change (tabs-log-12 was newer than run 6).
+
+**Look at.** `artifacts/visual-overview-*.png`. Note the artifacts folder is gitignored and earlier runs' files are gone from this checkout.
+
+**QA.** pass-with-improvements. VoiceOver, Safari, Firefox and the live site did not run.
+
 ## 2026-12-02 · v0.2.3 · Tabs: the block was re-read (the disabled-tab wording)
 
 <!-- {"id": "tabs-log-12", "date": "2026-12-02", "version": "0.2.3", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "387:7586", "stories": ["Playground"], "decisions": [], "open": ["QA pending"]} -->

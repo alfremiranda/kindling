@@ -1,11 +1,11 @@
 ---
 component: switch
 specVersion: 0.2.0
-run: "2026-11-06T18:04:14Z"
+run: "2026-12-23T18:45:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 53/53
+  tests: 342/342
   axe: 0
   contrast: pass
   tokens: pass
@@ -17,6 +17,20 @@ manual: [screen-reader, visual-matrix]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C8, C13, C14, C15, C16, C18, C19, C20, C22, C23, C24, C26, C27, C28, C31, C32, C33]
 artifacts:
+  - packages/core/src/switch/artifacts/battery-chromium-run3.txt
+  - packages/core/src/switch/artifacts/story-runtime-run3.txt
+  - packages/core/src/switch/artifacts/unit-tests-run3.txt
+  - packages/core/src/switch/artifacts/run3-probes.txt
+  - packages/core/src/switch/artifacts/run3-visual.txt
+  - packages/core/src/switch/artifacts/run3-overview-light-desktop.png
+  - packages/core/src/switch/artifacts/run3-overview-light-tablet.png
+  - packages/core/src/switch/artifacts/run3-overview-light-mobile.png
+  - packages/core/src/switch/artifacts/run3-overview-dark-desktop.png
+  - packages/core/src/switch/artifacts/run3-overview-dark-tablet.png
+  - packages/core/src/switch/artifacts/run3-overview-dark-mobile.png
+  - packages/core/src/switch/artifacts/run3-playground-320.png
+  - packages/core/src/switch/artifacts/qa-scripts/run3.mjs
+  - packages/core/src/switch/artifacts/qa-scripts/shots3.mjs
   - packages/core/src/switch/artifacts/ax-tree-and-focus-all-stories.json
   - packages/core/src/switch/artifacts/axe-compositions.txt
   - packages/core/src/switch/artifacts/battery-chromium.txt
@@ -146,6 +160,23 @@ findings:
     expected: "Dropping the attribute clears the name, or the docs say that clearing needs `el.ariaLabel = null`."
     fix: "Either keep the attribute on the host with the value mirrored and remove it only when the browser exposes it (not possible without the generic node), or document in switch.mdx and the React wrapper that a name is cleared with the property. Edge case; no AC covers it."
 ---
+
+# Switch — QA run 3 (change)
+
+Run `2026-12-23`, trigger `change`, covering switch-log-5 (switch-qa-11 fix), -6 (gap, hover track) and -7 (2026-11-26, `ariaDescribedByElements` / `ariaLabelledByElements` forwarding). Independent of the builder; no component file was touched. Headless Chromium on a static Storybook served on QA's own port 6112 (stopped). **VoiceOver was not run; nothing spoke aloud.** Run 1 and 2 artefacts from the earlier runs are no longer on disk; run 3's carry `run3` in the name.
+
+**Verdict: pass-with-improvements.** No new finding. `switch-qa-11` is fixed (switch-log-5; probe `afterRemove: null`). `switch-qa-6` to `-10` stay open as improvements, none re-examined beyond what the sweeps touched.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass** for Switch. `bun run typecheck` and `bun run build` green (15/15, 8/8). Core unit tests for Switch, Checkbox, Radio, Field 342/342. Tokens test passes when run alone. The root `bun run test --force` did not finish cleanly: the first run printed 5674 token "not declared" failures while the build was still writing dist (not reproduced, tokens test passes alone: 0 failures, dist up to date), and the second run's storybook step hit ERR_CONNECTION_REFUSED on 6007 for every story, so it is an environment/server-lifecycle failure I did not chase; I ran the Switch battery and story-runtime myself against a static build instead. Spec, AC and mini-log schema validation: see the run line below. Figma drift: `figma.readAt` 2026-11-09 is older than the recording 2026-12-22, no drift; no Figma tools were used. |
+| 2 Tree and behaviour | **pass**. Battery 58/58 (includes axe with contrast on 14 stories, both themes, 0 violations). Story runtime 286 entries, 0 failures. Full-tree sweep of 14 stories, both modes (`run3-probes.txt`): one `switch` per control, focusable named nodes equal the switches (In A Form: 2 switches plus Save and Reset), no host `aria-*`, nothing invalid, no ancestor repeat, console 0 errors. Keys: Space toggles, Enter toggles, Shift+Enter and Ctrl+Enter do nothing, held Enter toggles once; Tab path recorded per story. |
+| aria-refs (log-7) | **pass**. On With Description, `ariaDescribedByElements=[extra]` gives the native input both refs (own description, then the extra); `ariaLabelledByElements` likewise; tree `switch|Dark mode Extra name|Applies to this device only. Extra hint`, one node, no problems; host keeps no attributes. |
+| 3 Visual | **pass**. Overview light and dark at desktop, tablet, mobile looked at (dark desktop, light mobile viewed): 32 cells, states distinct, labels legible, focus ring clear of the label, label-start rows right-aligned, no clipping or overlap, scrollWidth equals clientWidth in all six. Playground at 320 px: no horizontal scroll. Reduced motion: 0 running animations, thumb transition 0s. Anti-AI look: 0 hits. Limit: my 200 % capture (`settings-list-zoom200`) was over-scaled (CSS zoom 2 plus page scale 2, ~4x) and shows only clipped large text, so it proves nothing; the 200 % check relies on the CSS-zoom scrollWidth equal to clientWidth (700/700) and on run 1's captures, which are gone. Re-shoot with a real browser zoom if wanted. |
+| 4 Screen reader | **not run (Linux; VoiceOver/Guidepup is macOS only)**. |
+| 5 Live site | **not run (no chrome tools used; not checked whether the deploy for this commit is green)**. |
+
+**Manual.** `screen-reader`, `visual-matrix` (designer glance; the label-to-description gap moved to 2 px in switch-log-6, so the matrix is new), live site.
 
 # Switch — QA run 2 (change)
 

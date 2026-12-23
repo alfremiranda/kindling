@@ -1,3 +1,13 @@
+## 2026-12-23 · v0.2.5 · QA run after aria-refs forwarding: pass-with-improvements
+
+<!-- {"id": "button-log-9", "date": "2026-12-23", "version": "0.2.5", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "8:1054", "stories": [], "decisions": [], "open": ["button-qa-7: the AriaRefs contract added in button-log-8 has no AC, test or spec mention for Button", "Screen reader (Guidepup) and live-site smoke not run in this environment", "button-qa-3, qa-4, qa-6 stay open"]} -->
+
+**What changed.** QA re-run for button-log-8. Everything passes (143 unit tests, 85 browser checks, axe 0, 286 story-runtime entries, visual matrix 9/9 clear); the forwarding works in real Chromium. One new improvement: the contract is unguarded.
+
+**QA.** pass-with-improvements, see `button.qa.md`.
+
+---
+
 ## 2026-11-26 · v0.2.5 · Button: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "button-log-8", "date": "2026-11-26", "version": "0.2.5", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "8:1054", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

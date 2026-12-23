@@ -1,11 +1,11 @@
 ---
 component: button
 specVersion: 0.2.0
-run: "2026-09-19T22:15:00Z"
+run: "2026-12-23T17:50:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 135/135
+  tests: 143/143
   axe: 0
   contrast: pass
   tokens: pass
@@ -41,11 +41,19 @@ findings:
     expected: "The Figma changelog headline matches CHANGELOG.md's latest entry (11 §5, C35); once Size reads Medium, Read is re-run to drop the note."
     fix: "Run document-component once it exists; re-run read-figma-component after Alfredo confirms Size = Medium."
     drift: { kind: screen, figma: "70:361 · 12 · Changelog", code: "packages/core/src/button/CHANGELOG.md", proposed: "Push the button-log-3 headline once document-component exists; drop props[size].note after the Figma default reads Medium.", breaking: false }
+  - id: button-qa-7
+    type: improvement
+    category: rule
+    source: "AGENTS.md R23 · button-log-8 · docs/rulings.md (Cowork 2026-11-10, aria refs on every ds-* control)"
+    observed: "button-log-8 (v0.2.5) added ariaDescribedByElements / ariaLabelledByElements through the AriaRefs mixin (ds-button.ts:2, :61). It works: in real Chromium a cloned ds-button with ariaDescribedByElements=[p] exposes button name 'Go', description 'Saves the draft'; with ariaLabelledByElements=[span] the name is 'Named by ref'; the inner button carries ariaDescribedByElements.length 1 and no stray aria-description / aria-label, host has no aria-* attributes. But grep finds no mention of AriaRefs, aria-refs or ariaDescribedByElements in button.test.ts, button.ac.md, button.spec.json or button.stories.ts, so nothing in the repo guards the contract for Button (Dialog, Checkbox and Select have tests or QA scripts for it)."
+    expected: "A contract added to a component has an AC id and a test (08 Q13); Button's version of the shared aria-refs contract is asserted."
+    fix: "Add an AC (a11y category) and a test in button.test.ts for both properties, or a case in verify-button-browser.mjs that reads the AX tree as above; add the API to the spec's a11y block if the schema has a home for it."
+    where: { story: Playground }
 ---
 
 # Button — QA report
 
-**Verdict: pass-with-improvements.** No blockers or majors. Three improvements remain open below (qa-3 a known limitation, qa-4 Code Connect, qa-6 Figma changelog drift). The other three from the first build are resolved in the review pass (see *Resolved in review*).
+**Verdict: pass-with-improvements.** Re-run 2026-12-23 after v0.2.5 (aria refs forwarding). No blockers or majors. Four improvements are open (qa-3 a known limitation, qa-4 Code Connect, qa-6 Figma changelog drift, qa-7 the new aria-refs contract has no AC or test). The other three from the first build are resolved in the review pass (see *Resolved in review*).
 
 ## Automated
 
@@ -54,6 +62,10 @@ findings:
 - **Tokens (R1, R2, R5)** — pass. No colour literal, no raw `px` outside the `calc(… * 1px)` wrapper, no primitive token; every `var()` fallback equals the value the token build emits.
 - **axe** — 0 violations, twice: in happy-dom on 12 configurations × 2 modes, and in real Chromium on all 20 stories × 2 modes with real layout and real colour contrast.
 - **Full repo, forced (no cache)** — `bun run typecheck --force` 11/11, `bun run build --force` 6/6, `bun run test --force` 11/11; storybook test-runner 11 suites / 38 tests pass, story runtime "41 entries checked · 0 failures".
+
+## Re-run 2026-12-23 (trigger: change, v0.2.5)
+
+Linux headless run, no VoiceOver, no Chrome extension. Typecheck 15/15 forced. Unit tests 143/143 (`bunx vitest run src/button`). Storybook built (needs `STORYBOOK_DISABLE_TELEMETRY=1` in this sandbox, where the proxy refuses telemetry.vercel.com and `bun run build` exits 1 on the storybook package; environment, not code). `verify-button-browser.mjs` 85/85 (0 FAIL, incl. one named focusable node per story and axe 0 on 20 stories x light/dark), `verify-story-runtime.mjs` 286 entries, 0 failures, test-storybook 33 suites / 262 tests, `verify-visual.mjs button` 9/9 clear, reduced motion clear. Spec and all 8 mini-log entries validate against their schemas. Screenshots viewed (light desktop, dark mobile, 320 px): no clipping, focus rings intact, nothing off-token by eye. Screen-reader (Guidepup): not run (Linux, @guidepup not installed). Live site smoke: not run (no chrome tools). Figma drift: not checked (Figma not read); spec figma.readAt 2026-09-19 is older than the 2026-12-22 recording in figma-properties.json, so the spec is not newer than the recording, but whether Figma changed since is unknown.
 
 ## Real browser (Chromium via Playwright, built Storybook, 74 checks, all pass)
 
@@ -85,7 +97,7 @@ Two real defects were found by this pass and fixed before this report: the exten
 ## Manual — left for the designer
 
 - **screen-reader** — VoiceOver or NVDA on Playground and Overview: does a disabled button read as "dimmed", does a loading one announce as busy, does an icon-only button read its `aria-label`. The `aria-label` is set on `<ds-button>` and mirrored onto the inner `<button>`; axe is clean, but only a real screen reader says what a user hears.
-- **visual-matrix** — Overview × light/dark × desktop/tablet/mobile. I looked at Overview in light and dark at desktop width and it reads correctly; the tablet and mobile captures were not taken.
+- **visual-matrix** — Overview × light/dark × desktop/tablet/mobile captured 2026-12-23 in `artifacts/visual-*.png`; designer glances at them.
 - **zoom-review** — a real 200 % browser zoom. Checked here only as the viewport-width equivalent (no overflow at 320 and 640 px).
 
 ## Not checked

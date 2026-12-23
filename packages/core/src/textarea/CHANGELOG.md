@@ -1,3 +1,19 @@
+## 2026-12-23 · v0.1.5 · Fifth component-qa run: pass with improvements, aria-refs forwarding confirmed
+
+<!-- {"id":"textarea-log-11","date":"2026-12-23","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-10","answer":"the aria-refs forwarding works: external descriptions and labels reach the native textarea beside the control's own, nothing is added to the host, a disconnected element is dropped, and the tree of all 14 stories in both modes is clean"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no new finding; textarea-qa-4 and -5 stay open as ruled"},{"kind":"tradeoff","status":"unreviewed","summary":"the root bun run test exited 1 under load (figma and storybook test timeouts while other QA runs shared the machine); each package re-run alone passes, so no finding is raised"},{"kind":"rule","status":"unreviewed","summary":"VoiceOver and the live-site smoke are not run (no Mac, no chrome tools); screen-reader and visual-matrix stay under manual"}],"open":["screen-reader on a Mac, including a tooltip description being spoken","visual-matrix acceptance is the designer's","live smoke after deploy"]} -->
+
+**What changed.** QA run 5 on Textarea; only `textarea.qa.md` and `artifacts/` changed.
+
+**Why.** Trigger: spec 0.3.0 and the aria-refs forwarding (textarea-log-9, -10).
+
+**Look at.** `artifacts/qa-axtree-ariarefs-run5.txt` and the Overview PNGs.
+
+**QA.** pass-with-improvements.
+
+**Open.** See the `open` array.
+
+---
+
 ## 2026-11-26 · v0.1.5 · Textarea: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "textarea-log-10", "date": "2026-11-26", "version": "0.1.5", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "303:2284", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

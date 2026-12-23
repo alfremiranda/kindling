@@ -1,3 +1,15 @@
+## 2026-12-23 · v0.1.1 · QA run 2: pass-with-improvements
+
+<!-- {"id":"badge-log-5","date":"2026-12-23","version":"0.1.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"stories":["Overview","Custom Icon","Long Label","In Context"],"answers":[{"entry":"badge-log-4","answer":"badge-qa-4 and -5 fixed and verified; the Overview rows line up on desktop and tablet; one new improvement badge-qa-7 (columns, mobile wrap)"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"the root bun run test did not go green in this run (figma suite and the story-runtime step failed in the combined run); each passed on its own (figma 92, Badge unit 32, battery 75, story runtime 286 entries, 0 failures), so it is read as load or timeout, not a Badge fault"}],"open":["badge-qa-6 stays open as ruled","badge-qa-7 (Overview columns, mobile wrap) is an improvement","the run 1 artefact files are not on disk in this checkout","visual matrix glance and the parked VoiceOver run are the designer's"]} -->
+
+**What changed.** QA artefacts only: `badge.qa.md` run 2 and `run2-*` captures in `artifacts/`. No component, story, test, spec or token was touched.
+
+**Why.** badge-log-4 (2026-11-09) changed the Overview and added the empty-label warning.
+
+**Look at.** `artifacts/run2-overview-light-desktop.png` and `run2-overview-dark-mobile.png`.
+
+**QA.** Pass with improvements: typecheck 15/15, Badge battery 75/75, story runtime 0 failures, axe 0 in both modes, AX tree clean. Layers 4 and 5 not run.
+
 ## 2026-11-09 · v0.1.1 · Overview rows by icon; an empty label warns
 
 <!-- {"id":"badge-log-4","date":"2026-11-09","version":"0.1.1","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"342:4568","stories":["Overview"],"decisions":[{"kind":"rule","status":"accepted","summary":"badge-qa-4: the Overview has one row per icon variant with five tones across, so plain and icon badges line up"},{"kind":"rule","status":"accepted","summary":"badge-qa-5: a badge with no text warns once in development; the height decision stands (min-block-size size/component/xs, 24) and the badge grows with its label and never truncates, as ruled"}],"open":["badge-qa-6 (the faint edge of a subtle badge) is left, as ruled"]} -->
