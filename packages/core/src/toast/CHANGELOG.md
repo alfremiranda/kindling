@@ -14,7 +14,7 @@
 
 <!-- {"id": "toast-log-8", "date": "2026-11-26", "version": "0.1.4", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "361:5853", "stories": ["Toaster", "Overview"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Narrow threshold is 320 px, not 360 (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Tab order action then close kept (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Forced-colours ring accepted (Cowork, 2026-11-10)"}], "open": ["QA pending"]} -->
 
-**What changed.** The narrow layout (action under the text) starts below 320 px of toast width, not 360. The Tab order stays the action and then close (qa-25 kept) and the forced-colours ring (qa-26) is accepted.
+**What changed.** The narrow layout (action under the text) starts below 320 px of toast width, not 360. The Tab order stays the action and then close (qa-25 kept) and the action label inset (qa-26) is accepted as box alignment. (Corrected 2026-12-23, toast-qa-28: this line first said "forced-colours ring"; there is no forced-colours finding.)
 
 **Why.** Cowork's rulings of 2026-11-10 (Batches B, C and D).
 

@@ -252,6 +252,7 @@ findings:
     expected: "The numbers an AC states are asserted at every size it names, and the ring clearance that motivated the change is a check of its own."
     fix: "In verify-checkbox-browser.mjs: assert geo.sm.gap === 12 next to the md line, measure the label-to-description gap at sm too, and add one check that, with the box focused by Tab, the label's left edge is at least 6 px beyond the ring's outer edge (outline-width + outline-offset), in LTR and RTL."
   - id: checkbox-qa-14
+    status: resolved
     type: improvement
     category: rule
     source: "rule C19 · checkbox-log-12 (ariaDescribedByElements and ariaLabelledByElements forwarding)"

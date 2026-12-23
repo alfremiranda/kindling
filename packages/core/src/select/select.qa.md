@@ -152,6 +152,7 @@ findings:
     expected: "R23: every change to packages/* adds a Changeset, or the mini log records why none is needed."
     fix: "Add one line to select-log-10 (or a patch changeset for @ds/core) saying the story and spec edits ride on the pending changeset."
   - id: select-qa-14
+    status: resolved
     type: improvement
     category: a11y
     source: "08 Q13 · select-log-13 · AGENTS R23"

@@ -24,7 +24,7 @@
 
 ## 2026-12-19 · v0.1.7 · Avatar: cached image, initials (avatar-qa-10, avatar-qa-11)
 
-<!-- {"id": "avatar-log-15", "date": "2026-12-19", "version": "0.1.7", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": ["avatar-qa-9 status dot is colour only (designer)"]} -->
+<!-- {"id": "avatar-log-18", "date": "2026-12-19", "version": "0.1.7", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": ["avatar-qa-9 status dot is colour only (designer)"]} -->
 
 **What changed.** An image already complete in the cache shows at once (no frame of initials). Initials skip leading punctuation; an explicit `initials` is capped at two whole characters (one at xs).
 

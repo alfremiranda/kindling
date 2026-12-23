@@ -754,6 +754,7 @@
     },
     {
       "id": "avatar-qa-30",
+      "status": "resolved",
       "type": "improvement",
       "category": "rule",
       "source": "AGENTS.md R23; kickoff/schemas/mini-log.schema.json (id is unique per entry)",
