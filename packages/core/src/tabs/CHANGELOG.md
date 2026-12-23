@@ -1,3 +1,15 @@
+## 2026-12-23 · v0.2.4 · Tabs: duplicate tab values warn; spec re-read from Figma
+
+<!-- {"id":"tabs-log-16","date":"2026-12-23","version":"0.2.4","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"387:7586","stories":["Playground"],"answers":[{"entry":"tabs-log-15","answer":"tabs-qa-41 fixed: warnNames warns once per duplicate value. tabs-qa-19 and -20 resolved by a fresh Figma read of the 08 block (valid YAML; selection and precedence now in the spec; six Tab-set props added). tabs-qa-39 accepted as a minor finding (under 0.6 px)."}],"decisions":[],"open":["tabs-qa-38 (touch extender dead band)","designer: visual acceptance; VoiceOver on the Mac"]} -->
+
+**What changed.** `<ds-tabs>` warns once in development for each value two tabs share, naming it. The spec was regenerated from a new Figma read of the Tabs 08 block: icon, glyph, selected, state, tab-4 and tab-5 props, the selection note and the disabled precedence row. Property recording unchanged (Tabs set matches).
+
+**Why.** Close tabs-qa-41, -19, -20; accept -39.
+
+**Look at.** Console in the Playground with two tabs sharing a value.
+
+**QA.** Unit test added (tabs 49/49); component-qa not re-run.
+
 ## 2026-12-23 · v0.2.4 · QA run 8 of tabs-log-14
 
 <!-- {"id":"tabs-log-15","date":"2026-12-23","version":"0.2.4","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"387:7586","stories":["Playground","Overflow","Overview"],"answers":[{"entry":"tabs-log-14","answer":"QA run 8: tabs-qa-10, -13, -16, -24, -34 and -35 verified fixed with their original repros (status resolved kept). tabs-qa-39 is not fixed: the last tab of a scrolling row is still 0.25 to 0.53 px outside the clip in LTR and RTL, identical with the old reveal logic, because scrollWidth is whole pixels; re-opened with a layout fix. New: tabs-qa-41 (duplicate values not warned)."}],"decisions":[],"open":["tabs-qa-39 (re-opened)","tabs-qa-41","designer: visual acceptance of the matrix; VoiceOver on the Mac"]} -->

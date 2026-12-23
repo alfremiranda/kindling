@@ -286,8 +286,9 @@ export class DsTabs extends LitElement {
   private checkedNames = false;
   private warned = new WeakSet<Element>();
   private warnedList = false;
+  private warnedValues = new Set<string>();
 
-  /** Development only, once per element: a tab with no name, a tablist with no `label` (tabs-qa-16). */
+  /** Development only, once per element: a tab with no name, a tablist with no `label` (tabs-qa-16), two tabs with one `value` (tabs-qa-41). */
   private warnNames(): void {
     if (typeof console === 'undefined') return;
     for (const tab of this.tabs) {
@@ -299,6 +300,14 @@ export class DsTabs extends LitElement {
       if (named) continue;
       this.warned.add(tab);
       console.warn(`<ds-tab value="${tab.value}">: a tab needs a name; an icon-only tab needs aria-label on the ds-tab (SC 4.1.2).`);
+    }
+    const seen = new Set<string>();
+    for (const tab of this.tabs) {
+      if (seen.has(tab.value) && !this.warnedValues.has(tab.value)) {
+        this.warnedValues.add(tab.value);
+        console.warn(`<ds-tabs>: two tabs share value="${tab.value}"; the second can never be selected. Give every tab its own value (tabs-qa-41).`);
+      }
+      seen.add(tab.value);
     }
     if (!this.warnedList && !this.label && this.tabs.length > 0) {
       this.warnedList = true;

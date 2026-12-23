@@ -61,8 +61,8 @@ tokens = [
 ]
 figma = {'fileKey': 'llucUVF9uhsKKOhCMVuSpx', 'node': '387:7586', 'frame': '391:7848', 'version': block['specVersion'], 'readAt': now}
 stateModel = {'variant': {'name': 'state', 'values': ['default', 'hover', 'focus', 'disabled']},
-              'booleans': [{'name': 'selected', 'note': 'Figma Selected on the Tab set: exactly one tab is selected'}, {'name': 'icon'}, {'name': 'tab-4'}, {'name': 'tab-5'}],
-              'precedence': []}
+              'booleans': [{'name': 'selected', 'note': 'Figma Selected on the Tab set. ' + block['stateModel']['selection']}, {'name': 'icon'}, {'name': 'tab-4'}, {'name': 'tab-5'}],
+              'precedence': block['stateModel']['precedence']}
 parts = [{k: v for k, v in p.items() if k in ('name', 'public', 'reason')} for p in block['parts']]
 anatomy = [{'part': 'list', 'role': 'tablist'},
            {'part': 'tab', 'role': 'tab', 'slot': 'default'},
@@ -75,7 +75,7 @@ a11y['focus'] = {'model': 'roving-tabindex', 'ring': f['ring'], 'note': 'Contras
 a11y['accessibleName'] = 'the tab label; the tablist by `label` when no visible heading names it; a panel by its tab'
 a11y.pop('contrast', None)
 events = [{'name': e['name'].replace('<prefix>', 'ds'), 'detail': e['detail'], 'when': e['when']} for e in block['events']]
-props = [p for p in block['props'] if p.get('type') != 'note'] + [{'name': 'full-width', 'type': 'boolean', 'default': False, 'note': 'code-only; Segmented only: the segments share the container\'s width equally (behavior[2] calls it full-width)'}]
+props = [dict(p, values=[str(v).lower() if isinstance(v, bool) else v for v in p['values']]) if 'values' in p else p for p in block['props'] if p.get('type') != 'note'] + [{'name': 'full-width', 'type': 'boolean', 'default': False, 'note': 'code-only; Segmented only: the segments share the container\'s width equally (behavior[2] calls it full-width)'}]
 flags = block['flags'] + [
     {'code': 'react-controlled', 'severity': 'info', 'detail': 'The React Tabs is controlled like Alert, Toast and Dialog (R6 behaviour exception, ruled 2026-11-10): it always cancels ds-change and calls onDsChange; the selected tab is the value prop.'},
     {'code': 'segmented-border-always', 'severity': 'info', 'detail': 'Figma draws the selected Segmented tab with a 1 px border (90 px against 88); code gives every Segmented tab a transparent 1 px border so the segments do not shift when the selection moves.'},
