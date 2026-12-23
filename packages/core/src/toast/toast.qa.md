@@ -476,7 +476,7 @@ findings:
     fix: 'Correct the wording in toast-log-8 (a new log entry, not an edit of the old one) and mark the three findings with their rulings on the next build or fix run.'
   - id: toast-qa-29
     type: improvement
-    status: open
+    status: resolved
     category: content
     source: toast.mdx (toaster section) · toast-qa-18 fix (toast-log-10) · toast-qa-24
     where:
