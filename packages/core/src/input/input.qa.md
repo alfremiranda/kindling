@@ -1,11 +1,11 @@
 ---
 component: input
 specVersion: 0.3.0
-run: "2026-12-23T18:30:00Z"
+run: "2026-12-23T21:10:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 162/162
+  tests: 163/163
   axe: 0
   contrast: pass
   tokens: pass
@@ -90,6 +90,10 @@ artifacts:
   - artifacts/qa-scripts/run9-textzoom.mjs
   - artifacts/qa-scripts/run9-measure.mjs
   - artifacts/qa-scripts/run9-sweep.mjs
+  - artifacts/browser-battery-input-run10.txt
+  - artifacts/hover-fill-computed-run10.json
+  - artifacts/visual-hover-fill-light-run10.png
+  - artifacts/visual-hover-fill-dark-run10.png
   - artifacts/visual-overview-light-desktop-run10.png
   - artifacts/visual-overview-light-tablet-run10.png
   - artifacts/visual-overview-light-mobile-run10.png
@@ -103,6 +107,8 @@ artifacts:
   - artifacts/browser-battery-input-run10.txt
   - artifacts/story-runtime-run10.txt
   - artifacts/qa-scripts/run10-sweep.mjs
+  - artifacts/browser-battery-input-run11.txt
+  - artifacts/story-runtime-run11.txt
 findings:
   - id: input-qa-1
     type: bug
@@ -423,11 +429,50 @@ findings:
     expected: "A drag follows the pointer as a native input's does, wherever the pointer goes."
     fix: "(1) Map y above the box to 0 and below to the end. (2) Set the direction to 'forward' for a drag that started on the padding or leave it as the browser would. (3) Divide the pointer offset by input.getBoundingClientRect().width / input.offsetWidth. All three optional."
     ac: [input-int-23]
+  - id: input-qa-36
+    type: bug
+    severity: major
+    category: rule
+    status: resolved
+    source: "AGENTS R23 (tests move with the change) · verify-input-browser.mjs:353 · input-trn-1"
+    where: { file: "apps/storybook/scripts/verify-input-browser.mjs" }
+    observed: "Hover fill change (input-log-23): the unit test input-trn-1 was updated to 'border-color, background-color', the real-browser battery was not. Line 353 still requires m.prop === 'border-color'. Run: 58/60; the two failures are 'motion . reduce' and 'motion . no-preference', payloads {dur:0s, prop:'border-color, background-color', anim:none, cdur:0s} and {dur:0.12s, prop:'border-color, background-color', anim:none, cdur:0s} (artifacts/browser-battery-input-run10.txt). The behaviour is right (0s under reduced motion, 120ms otherwise, nothing animates); the assertion is stale."
+    expected: "A green battery after a change; the battery asserts the transitioned properties the component now declares."
+    fix: "Change the check to accept 'border-color, background-color' (an exact match, not a loosened one). Do not drop the property assertion. Run 12: RESOLVED. verify-input-browser.mjs:353 now requires m.prop === 'border-color, background-color' (exact); battery 60/60, both motion checks pass (artifacts/browser-battery-input-run11.txt)."
+  - id: input-qa-37
+    type: improvement
+    severity: minor
+    category: visual
+    status: accepted
+    source: "judgement · input-qa-3 · hover fill token"
+    where: { story: Overview, mode: light, device: desktop }
+    observed: "Measured from computed styles (artifacts/hover-fill-computed-run10.json). Hover fill against the default fill: rgb(249,250,251) to rgb(240,242,243) in light, 1.07:1; rgb(30,31,34) to rgb(46,49,52) in dark, 1.26:1. The border still moves with it (light 109,114,121 or 66,69,74 filled to 14,15,17; dark to 249,250,251). In the Overview the hover cells read as plainly grey (light) or lighter (dark) than default, with and without a value (visual-hover-fill-*-run10.png). Read-only keeps its fill, which is the same colour as the hover fill in both modes (240,242,243 / 46,49,52), so hover and read-only differ by border colour only. No SC applies to a state change."
+    expected: "A hover a user can perceive in both modes (ruling A1)."
+    fix: "Run 12: accepted as a note (docs/rulings.md 2026-12-23, hover fill; read-only shares it by design). None needed: input-qa-3 is resolved by the fill. Mentioned so the designer sees that the hover fill and the read-only fill are one colour."
 ---
 
 # Input — QA report
 
-## This run — component-qa, 2026-12-23, trigger change, tree f5275b4 (input-log-21), tenth run
+## This run — component-qa, 2026-12-23, trigger change, uncommitted tree on top of f5275b4, twelfth run
+
+Re-verification after the builder updated `verify-input-browser.mjs:353`. Verdict: **pass-with-improvements**. input-qa-36 resolved, input-qa-37 accepted (note; error and read-only taking the hover fill is in docs/rulings.md 2026-12-23). Chromium from `/opt/pw-browsers`; no VoiceOver was started.
+
+- **1 Static: pass.** `typecheck --force` 15/15, `build --force` 8/8, `bunx vitest run src/input` 163/163. `bun run test --force` reached the storybook task, which builds and runs every battery in one 10-minute-plus script; I ran its parts by hand instead (below) and did not wait for the whole pipeline. Figma readAt drift not checked (no Figma tools).
+- **2 Behaviour: pass.** `verify-input-browser.mjs` 60/60 (both motion checks green with the exact `border-color, background-color`), `verify-story-runtime.mjs` 286 entries 0 failures, Select 60/60, Textarea 73/73, Field 61/61. Logs: `artifacts/browser-battery-input-run11.txt`, `story-runtime-run11.txt`. The full-tree sweep and axe were not re-run; nothing changed in the component since run 11 and run 10 stands.
+- **3 Visual: pass** (run 11 hover captures and run 10 matrix stand; nothing rendered differently). **4 Screen reader: not run (no Mac, held for the designer). 5 Live site: not run (no chrome tools; change uncommitted).**
+- Findings: input-qa-36 resolved, input-qa-37 accepted. Earlier open improvements unchanged.
+
+## Eleventh run — component-qa, 2026-12-23, trigger change, uncommitted tree on top of f5275b4 (input-log-23), eleventh run
+
+Eleventh run, scope: `input/background/hover` (aliases `color/background/subtle`) applied on `.root:hover` with `background-color` added to the transition; resolves input-qa-3. Verdict: **fail**, one finding (input-qa-36, the battery was not updated). Chromium from `/opt/pw-browsers` (PLAYWRIGHT_BROWSERS_PATH); no VoiceOver was started.
+
+- **1 Static: pass.** `typecheck` 15/15, `build` 8/8, `test` forced: tokens, core (unit, including the updated input-trn-1 and input-int-1) green. `@kindling-ds/storybook#test` could not launch a browser until PLAYWRIGHT_BROWSERS_PATH was set (environment, not the change), so I ran its scripts by hand. Figma readAt drift not checked (no Figma tools run).
+- **2 Behaviour: fail.** `verify-input-browser.mjs` 58/60, the two failures are input-qa-36. `verify-story-runtime.mjs` 286 entries, 0 failures. Hover, computed in Chromium on all 33 Overview cells in light and dark: default / has value gain the hover fill (light 249,250,251 to 240,242,243; dark 30,31,34 to 46,49,52), fill step 1.07:1 / 1.26:1, text on the hover fill 11.65:1 in both modes. **Error** keeps its red border under hover (light 169,19,31; dark 254,191,185) and takes the hover fill. **Disabled** keeps its fill and border under hover (light 226,229,232 / 173,177,184; dark 66,69,74 / 98,102,108), text 1.70 / 1.67 (exempt, inactive). **Read-only** keeps its fill and border (240,242,243 / 109,114,121; dark 46,49,52 / 173,177,184). Reduced motion: transition-duration 0s, animation none; no-preference 0.12s over `border-color, background-color`. The full-tree sweep and axe were not re-run (the change is a fill colour; run 10 stands).
+- **3 Visual: pass.** I looked at `visual-hover-fill-light-run10.png` and `-dark-run10.png`: hover cells are visibly grey / lighter than default in both modes, the focus ring and error border unaffected, no clipping. The matrix and zoom captures of run 10 were not repeated.
+- **4 Screen reader: not run (no Mac, held for the designer).** **5 Live site: not run (no chrome tools; change uncommitted).**
+- Findings: input-qa-3 stays resolved (hover now also fills). New: input-qa-36 (major, stale battery assertion), input-qa-37 (minor note).
+
+## Tenth run — component-qa, 2026-12-23, tree f5275b4 (input-log-21)
 
 Tenth run, covering everything since 2026-11-09: input-log-21 (2026-11-26, v0.4.8), the host forwards `ariaDescribedByElements` and `ariaLabelledByElements` to the native input through the shared mixin. Independent of the builder; nothing in the component was edited. Headless Chromium 153 only; no Mac, no VoiceOver was started.
 

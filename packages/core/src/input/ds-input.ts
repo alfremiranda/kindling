@@ -187,7 +187,7 @@ export class DsInput extends AriaRefs(LitElement, 'input') {
       border-radius: var(--_rad);
       background: var(--_bg);
       cursor: text;
-      transition-property: border-color;
+      transition-property: border-color, background-color;
       transition-duration: var(--ds-duration-fast, 120ms);
       transition-timing-function: var(--ds-easing-standard, ease);
     }
@@ -204,6 +204,7 @@ export class DsInput extends AriaRefs(LitElement, 'input') {
     }
 
     .root:hover {
+      --_bg: var(--ds-input-background-hover);
       --_bd: var(--ds-input-border-hover);
     }
 

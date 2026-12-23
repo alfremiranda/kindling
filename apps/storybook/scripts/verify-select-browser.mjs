@@ -404,7 +404,7 @@ await fixture(`<ds-select id="w" aria-label="w" label="Choose">${OPTIONS}<option
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await fixture(`<ds-select aria-label="m">${OPTIONS}</ds-select>`);
   const nm = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('ds-select').shadowRoot.querySelector('select')); return { dur: cs.transitionDuration, prop: cs.transitionProperty }; });
-  check('default motion: border-color transitions over duration/fast', nm.prop === 'border-color' && nm.dur === '0.12s', JSON.stringify(nm));
+  check('default motion: border-color and background-color transition over duration/fast', nm.prop === 'border-color, background-color' && nm.dur === '0.12s', JSON.stringify(nm));
 }
 
 // ---- 10b. has-value precedence (real mouse and keyboard) and the body text styles ------------------------------------------

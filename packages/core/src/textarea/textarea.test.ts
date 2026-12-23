@@ -134,6 +134,7 @@ describe('textarea-bld-1', () => {
     ['textarea', '--_bd', 'textarea-border-default'],
     ['textarea.is-filled', '--_bd', 'textarea-border-filled'],
     ['textarea:hover', '--_bd', 'textarea-border-hover'],
+    ['textarea:hover', '--_bg', 'textarea-background-hover'],
     ['textarea.is-readonly', '--_bg', 'textarea-background-readonly'],
     ['textarea.is-readonly', '--_bd', 'textarea-border-readonly'],
     ['textarea.is-invalid', '--_bd', 'textarea-border-error'],
@@ -484,7 +485,7 @@ describe('textarea-int-18', () => {
 describe('textarea-trn-1 / textarea-a11y-9', () => {
   it('the border colour transitions over duration/fast with easing/standard', () => {
     const r = rule('textarea');
-    expect(r).toContain('transition-property: border-color');
+    expect(r).toContain('transition-property: border-color, background-color');
     expect(r).toContain('transition-duration: var(--ds-duration-fast, 120ms)');
     expect(r).toContain('transition-timing-function: var(--ds-easing-standard, ease)');
   });
@@ -494,7 +495,7 @@ describe('textarea-trn-1 / textarea-a11y-9', () => {
   });
   it('nothing else moves', () => {
     expect(css).not.toContain('animation');
-    expect(css.match(/transition-property: ([^;]+);/g)).toEqual(['transition-property: border-color;']);
+    expect(css.match(/transition-property: ([^;]+);/g)).toEqual(['transition-property: border-color, background-color;']);
   });
 });
 

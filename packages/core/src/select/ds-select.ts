@@ -156,7 +156,7 @@ export class DsSelect extends AriaRefs(LitElement, 'select') {
       white-space: nowrap;
       overflow: hidden;
       cursor: pointer;
-      transition-property: border-color;
+      transition-property: border-color, background-color;
       transition-duration: var(--ds-duration-fast, 120ms);
       transition-timing-function: var(--ds-easing-standard, ease);
     }
@@ -169,6 +169,7 @@ export class DsSelect extends AriaRefs(LitElement, 'select') {
     }
 
     select:hover {
+      --_bg: var(--ds-select-background-hover);
       --_bd: var(--ds-select-border-hover);
     }
 

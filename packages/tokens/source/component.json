@@ -424,6 +424,11 @@
       "disabled": {
         "$type": "color",
         "$value": "{color.background.muted}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.background.subtle}",
+        "$description": "Hover fill. Aliases color/background/subtle (gray/100 light, gray/900 dark): a one-step fill shift so hover reads on a control that already holds a value, where border/hover vs border/filled is only 1.36:1 light and 1.13:1 dark. Editable, non-disabled fields only; the border stays as is."
       }
     },
     "foreground": {
@@ -542,6 +547,11 @@
         "$type": "color",
         "$value": "{color.background.subtle}",
         "$description": "Read-only fill. Aliases color/background/subtle: a step off the editable fill, lighter than the disabled fill (background/muted), so read-only never reads as disabled."
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.background.subtle}",
+        "$description": "Hover fill. Aliases color/background/subtle (gray/100 light, gray/900 dark): a one-step fill shift so hover reads on a control that already holds a value, where border/hover vs border/filled is only 1.36:1 light and 1.13:1 dark. Editable, non-disabled fields only; the border stays as is."
       }
     },
     "foreground": {
@@ -618,6 +628,11 @@
         "$type": "color",
         "$value": "{color.background.subtle}",
         "$description": "Read-only fill. Aliases color/background/subtle: a step off the editable fill, lighter than the disabled fill (background/muted), so read-only never reads as disabled."
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.background.subtle}",
+        "$description": "Hover fill. Aliases color/background/subtle (gray/100 light, gray/900 dark): a one-step fill shift so hover reads on a control that already holds a value, where border/hover vs border/filled is only 1.36:1 light and 1.13:1 dark. Editable, non-disabled fields only; the border stays as is."
       }
     },
     "foreground": {
