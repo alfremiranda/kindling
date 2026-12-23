@@ -120,11 +120,14 @@ try {
         lines.push('## full log', ...(await voiceOver.spokenPhraseLog()).map((p) => `  ${p}`));
       } catch (error) {
         // Guidepup wraps every start failure in one message and keeps the cause: a missing set-up step is not a finding.
-        const chain = []; for (let c = error?.cause; c; c = c.cause) chain.push(String(c.message ?? c).split('\n')[0]);
+        const chain = []; for (let c = error?.cause; c; c = c.cause) chain.push(String(c.message ?? c).split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).join(' | '));
         if (chain.some((m) => /EPERM|operation not permitted/i.test(m)) && chain.some((m) => /Group Containers|VoiceOver/i.test(m))) {
           // macOS refused a write into VoiceOver's group container: the app running this command lacks the permission that
           // `npx @guidepup/setup` grants (to the app it was run from). Not a finding about the component, and not ours to grant.
           notSetUpCause = 'macOS blocked Guidepup from writing VoiceOver preferences (EPERM): the app running this command lacks the permission the Guidepup setup granted to the app it was run from. Run this command from that app (usually Terminal), or the designer grants this one';
+        } else if (chain.some((m) => /\((-1743|-25211|1002)\)/.test(m))) {
+          // -1743: not allowed to send Apple events (Automation). 1002 / -25211: not allowed to send keystrokes (Accessibility).
+          notSetUpCause = `macOS blocked the app running this command from controlling VoiceOver or the keyboard (${chain.at(-1)}). Run it from the app the Guidepup setup was run from (usually Terminal), or the designer grants this one`;
         } else if (/Failed to mount Guidepup preferences|npx @guidepup\/setup/.test(String(error?.cause?.message ?? ''))) notSetUpCause = String(error.cause.message).split('\n')[0];
         verdicts.push({ mark: '(run)', ok: false, problems: [`VoiceOver or Guidepup errored: ${error?.message ?? error}${chain.length ? ` (cause: ${chain.join(' < ')})` : ''}`] });
         lines.push(`## ERROR: ${[error?.message ?? error, ...chain].join(' < ')}`);
