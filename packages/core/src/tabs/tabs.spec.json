@@ -10,7 +10,7 @@
     "node": "387:7586",
     "frame": "391:7848",
     "version": "0.2.0",
-    "readAt": "2026-12-23T21:18:12Z"
+    "readAt": "2026-12-23T21:25:30Z"
   },
   "specVersion": "0.2.0",
   "status": "in-review",
@@ -60,21 +60,18 @@
     },
     {
       "name": "icon",
-      "figmaProperty": "Icon",
       "type": "boolean",
       "default": false,
       "note": "on the Tab set"
     },
     {
       "name": "glyph",
-      "figmaProperty": "Glyph",
       "type": "string",
       "default": "(icon instance)",
       "note": "Figma instance swap; in code the glyph is an icon slot or name; on the Tab set"
     },
     {
       "name": "selected",
-      "figmaProperty": "Selected",
       "type": "enum",
       "values": [
         "false",
@@ -85,7 +82,6 @@
     },
     {
       "name": "state",
-      "figmaProperty": "State",
       "type": "enum",
       "values": [
         "default",
