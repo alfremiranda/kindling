@@ -294,6 +294,23 @@ const modalTab = await page.evaluate(() => document.activeElement?.localName);
 check('a toaster inside a modal dialog shows its toast above the backdrop, and Tab reaches it', modalToast.inside && modalToast.visibleOnTop && modalTab === 'ds-toast', JSON.stringify({ modalToast, modalTab }));
 await page.evaluate(() => document.getElementById('dlg')?.close());
 
+// ---- 8c. a toaster inside a transformed modal dialog sits at the viewport corner (toast-qa-18: it becomes a popover) -------------------------------------------
+await withToaster();
+await page.evaluate(() => {
+  document.body.insertAdjacentHTML('beforeend', '<dialog id="dlg2" style="transform: scale(1); overflow: hidden; width: 300px"><button>x</button><ds-toaster id="own2"></ds-toaster></dialog>');
+  document.getElementById('dlg2').showModal();
+});
+await page.evaluate(() => document.getElementById('own2').updateComplete);
+await page.evaluate(() => document.getElementById('own2').show({ title: 'In a transformed dialog', duration: 0 }));
+await page.waitForSelector('#dlg2 ds-toast');
+const corner = await page.evaluate(() => {
+  const t = document.querySelector('#dlg2 ds-toast'); const r = t.getBoundingClientRect(); const d = document.getElementById('dlg2').getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return { popover: document.getElementById('own2').getAttribute('popover'), right: innerWidth - r.right, bottom: innerHeight - r.bottom, w: r.width, insideDialogBox: r.left >= d.left && r.right <= d.right, hit: !!hit && !!hit.closest('ds-toast'), vw: innerWidth };
+});
+check('a toaster inside a transformed, clipping dialog is a popover and its toast sits at the viewport corner, whole and on top', corner.popover === 'manual' && corner.hit && !corner.insideDialogBox && corner.bottom >= 0 && corner.bottom <= 40 && (corner.vw < 768 || corner.right <= 40), JSON.stringify(corner));
+await page.evaluate(() => document.getElementById('dlg2')?.close());
+
 // ---- 9. the close button: name, 24 px box, 44 px hit area below 1280, focus ring ----------------------------------------------------------------------------
 await fixture(FULL());
 const tree2 = await readTree(cdp);

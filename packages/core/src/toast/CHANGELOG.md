@@ -1,3 +1,27 @@
+## 2026-12-23 · v0.1.5 · QA run 5 (toast-log-10: toast-qa-2, -3, -10, -18)
+
+<!-- {"id":"toast-log-11","date":"2026-12-23","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-10","answer":"QA run 5 done: verdict pass-with-improvements. toast-qa-2, -3, -10 and -18 re-verified with their original repros and set to resolved (a focused toast is kept visible and keeps focus; focus returns to the deep element, none from nowhere; explicit 5000 with an action leaves at 5 s and a moved toast keeps its time; a toaster in a transformed dialog is a popover at the viewport corner). One new improvement, toast-qa-29: toast.mdx still says a dialog hosting a toaster must not have a transform."}],"decisions":[],"open":["toast-qa-29 (improvement): update toast.mdx:95, the transform limit no longer applies","toast-qa-11, -12 and -23 still open","the root bun run test failed in @kindling-ds/storybook#test (aggregate of all component batteries, ran while Tabs was changing); Toast's battery 108/108 and story runtime 286/0 pass on a separate build; re-run on a quiet tree","screen-reader (Mac), visual-matrix acceptance and the live-site smoke were not run here"]} -->
+
+**What changed.** Nothing in the component: independent QA of toast-log-10, verdict **pass-with-improvements**. Toast battery 108/108, story runtime 286/0, Toast unit tests 81/81, core 1492/1492, React 19/19, typecheck 15/15. The four fixes were checked with rewritten original repros (`artifacts/run5-fix-repros.mjs`, results in `run5-fix-repros.txt`).
+
+**Why.** toast-log-10 asked for an independent check of the four fixes.
+
+**Look at.** `toast.qa.md` run 5, `artifacts/run5-dialog-transform-corner.png`, toast-qa-29.
+
+**QA.** Verdict pass-with-improvements; Mac layers and the live site not run.
+
+## 2026-12-23 · v0.1.5 · Toast: QA fixes (toast-qa-2, -3, -10, -18)
+
+<!-- {"id":"toast-log-10","date":"2026-12-23","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-9","answer":"Fixed toast-qa-2, -3, -10 and -18 as their fix text says; toast-qa-11, -12 and -23 are untouched (designer decision, VoiceOver, Dialog work)."}],"decisions":[],"open":["QA re-run pending for toast-qa-2, -3, -10, -18 (marked resolved)","toast-qa-11, -12, -23 still open"]} -->
+
+**What changed.** (qa-2) A toast that holds focus is never the one a fourth toast holds back; the oldest toast without focus waits instead. (qa-3) The toaster remembers the deep element that had focus (inside shadow roots too) and gives focus back to it; focus that entered from nowhere returns nowhere, so a stale element is not focused. (qa-10) An explicit `duration` of 5000 stays 5000 with an action (only an unset duration gives 8000), and a toast moved in the DOM keeps the time it had left. (qa-18) A `<ds-toaster>` inside a native `<dialog>` becomes a `popover="manual"` and is raised when the dialog opens, so it sits at the viewport corner whatever transform the dialog has.
+
+**Why.** Open findings of QA run 4.
+
+**Look at.** `toast.test.ts` (describe "QA fixes"), battery check 8c in `verify-toast-browser.mjs` (108/108).
+
+**QA.** Not run yet; unit tests and the browser battery pass.
+
 ## 2026-12-23 · v0.1.4 · QA run 4 (narrow threshold 320, Cowork rulings of 2026-11-10)
 
 <!-- {"id":"toast-log-9","date":"2026-12-23","version":"0.1.4","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster","Overview","Long Content"],"answers":[{"entry":"toast-log-8","answer":"QA run 4 done: verdict pass-with-improvements. The 320 px threshold works (288 px card: action under the text; 328 and 360 px: beside it), Tab order action then close as ruled, spec/ACs/mdx/code all say 320. One new improvement, toast-qa-28: toast-log-8 calls toast-qa-26 a forced-colours ring (it is the action label inset) and the report still lists qa-25, -26 and -27 as open after the ruling."}],"decisions":[],"open":["toast-qa-28 (improvement): correct the wording of toast-log-8 in a new entry and mark toast-qa-25, -26 (accepted) and -27 (resolved) in the report","screen-reader (Mac, VoiceOver through Guidepup with toast.sr.json), visual-matrix acceptance and the live-site smoke were not run here","one unrelated flake: figma code-connect test Link with its size hard-coded timed out at 5 s under load and passes alone"]} -->

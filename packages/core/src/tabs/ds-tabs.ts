@@ -13,7 +13,23 @@ export type DsTabsActivation = 'automatic' | 'manual';
 let tabIds = 0;
 
 /** What can take focus inside a panel: if none of it can, the panel is the tab stop itself. */
-const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex], ds-button, ds-input, ds-select, ds-textarea, ds-checkbox, ds-radio, ds-switch';
+const FOCUSABLE =
+  'a[href], button, input:not([type="hidden"]), select, textarea, summary, [contenteditable]:not([contenteditable="false"]), audio[controls], video[controls], [tabindex]:not([tabindex="-1"]), ds-button, ds-input, ds-select, ds-textarea, ds-checkbox, ds-radio, ds-switch';
+
+/** Whether a person can really put focus on `el` inside `panel`: it matches the list and is not disabled, hidden, inert or taken out of the tab order (tabs-qa-10). */
+function canFocus(el: Element, panel: Element): boolean {
+  if (!el.matches(FOCUSABLE)) return false;
+  if (el.matches(':disabled') || el.hasAttribute('disabled') || el.getAttribute('tabindex') === '-1') return false;
+  for (let node: Element | null = el; node && node !== panel; node = node.parentElement) {
+    if (node.hasAttribute('hidden') || node.hasAttribute('inert')) return false;
+    if (typeof getComputedStyle === 'function') {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || (node === el && style.visibility === 'hidden')) return false;
+    }
+  }
+  return true;
+}
+const hasFocusable = (panel: Element): boolean => Array.from(panel.querySelectorAll('*')).some((el) => canFocus(el, panel));
 
 /**
  * `<ds-tabs>` — a set of tabs that show one panel at a time, in three looks: Line (an underline that slides), Pill and Segmented. Put
@@ -223,13 +239,16 @@ export class DsTabs extends LitElement {
   /** Brings the tabs and the panels in line with `value`: selection, roving tabindex, aria-controls and aria-labelledby, which panel is shown. */
   private sync = (): void => {
     const selected = this.pick();
+    // with every tab disabled nothing is selected, and the first tab is still the one tab stop (tabs-qa-35)
+    const stop = selected ?? this.tabs[0];
+    this.current = selected;
     // `value` is the selected tab's value (it reflects), so a missing or unusable one becomes the first enabled tab's
     if (selected && this.value !== selected.value) this.value = selected.value;
     for (const tab of this.tabs) {
       tab.variant = this.variant;
       tab.size = this.size;
       tab.selected = tab === selected;
-      tab.setAttribute('tabindex', tab === selected ? '0' : '-1');
+      tab.setAttribute('tabindex', tab === stop ? '0' : '-1');
       if (!tab.id) tab.id = `ds-tab-${++tabIds}`;
     }
     const panelOf = (value: string) => this.panels.find((p) => p.value === value);
@@ -245,16 +264,63 @@ export class DsTabs extends LitElement {
       panel.setAttribute('aria-labelledby', tab.id);
     }
     for (const panel of this.panels) {
-      if (!tabValues.has(panel.value)) panel.removeAttribute('aria-labelledby');
-      const shown = !!selected && panel.value === selected.value;
+      const claimed = tabValues.has(panel.value);
+      // a panel no tab claims points at nothing and is not a stop (tabs-qa-13)
+      if (!claimed) {
+        panel.removeAttribute('aria-labelledby');
+        panel.removeAttribute('tabindex');
+      }
+      const shown = claimed && !!selected && panel.value === selected.value;
       panel.hidden = !shown;
       // a panel with nothing focusable inside is the tab stop after the tablist (APG); one with a control inside is not
-      if (shown && !panel.querySelector(FOCUSABLE)) panel.setAttribute('tabindex', '0');
+      if (shown && !hasFocusable(panel)) panel.setAttribute('tabindex', '0');
       else panel.removeAttribute('tabindex');
     }
     this.observeTabs();
     this.placeIndicator();
+    if (this.checkedNames) this.warnNames();
   };
+
+  /** The tab `value` points at (or the first enabled one), as of the last sync: a re-valued selected tab is followed, not its old string (tabs-qa-13). */
+  private current: DsTab | undefined;
+  private checkedNames = false;
+  private warned = new WeakSet<Element>();
+  private warnedList = false;
+
+  /** Development only, once per element: a tab with no name, a tablist with no `label` (tabs-qa-16). */
+  private warnNames(): void {
+    if (typeof console === 'undefined') return;
+    for (const tab of this.tabs) {
+      if (this.warned.has(tab)) continue;
+      const named =
+        tab.hasAttribute('aria-label') ||
+        tab.hasAttribute('aria-labelledby') ||
+        Array.from(tab.childNodes).some((n) => (n.nodeType === 3 || (n instanceof Element && n.getAttribute('slot') !== 'icon')) && (n.textContent ?? '').trim() !== '');
+      if (named) continue;
+      this.warned.add(tab);
+      console.warn(`<ds-tab value="${tab.value}">: a tab needs a name; an icon-only tab needs aria-label on the ds-tab (SC 4.1.2).`);
+    }
+    if (!this.warnedList && !this.label && this.tabs.length > 0) {
+      this.warnedList = true;
+      console.warn('<ds-tabs>: the tablist has no name; set `label` (aria-label / aria-labelledby on the host cannot name the inner tablist, so repeat a visible heading in `label`).');
+    }
+  }
+
+  private dirWatcher: MutationObserver | undefined;
+  /** Every ancestor's `dir`, across shadow roots: when the direction flips the tabs reverse without resizing, so the indicator is re-placed (tabs-qa-24). */
+  private watchDirection(): void {
+    if (typeof MutationObserver === 'undefined') return;
+    this.dirWatcher = new MutationObserver(() => {
+      this.placeIndicator();
+      this.revealSelected(false);
+    });
+    let node: Node | null = this;
+    while (node) {
+      if (node instanceof Element) this.dirWatcher.observe(node, { attributes: true, attributeFilter: ['dir'] });
+      const parent: Node | null = node.parentNode;
+      node = parent instanceof ShadowRoot ? parent.host : parent;
+    }
+  }
 
   /** The indicator follows a tab whose own width changes: a longer label, an icon, a web font arriving (tabs-qa-4). */
   private observed = new WeakSet<Element>();
@@ -273,12 +339,31 @@ export class DsTabs extends LitElement {
     this.addEventListener('keydown', this.onKeydown);
     this.addEventListener('focusout', this.onFocusOut);
     this.sync();
+    this.watchDirection();
     if (typeof MutationObserver !== 'undefined') {
-      // only the tabs and panels themselves, or tabs coming and going: not every `value` attribute of a control inside a panel
+      // the tabs and panels themselves, tabs coming and going, and what decides whether a panel holds a focusable control (tabs-qa-10):
+      // not every attribute of every element (the tabindex and hidden this component writes on tabs and panels never count)
       this.watcher = new MutationObserver((records) => {
-        if (records.some((r) => (r.type === 'childList' ? r.target === this : r.target instanceof DsTab || r.target instanceof DsTabPanel))) this.sync();
+        let again = false;
+        for (const r of records) {
+          const target = r.target as Element;
+          const own = target instanceof DsTab || target instanceof DsTabPanel;
+          if (r.type === 'childList') {
+            if (target === this || target.closest?.('ds-tab-panel')) again = true;
+          } else if (own) {
+            if (r.attributeName === 'value' && target === this.current && target instanceof DsTab && this.value === r.oldValue) this.value = target.value;
+            if (r.attributeName === 'value' || r.attributeName === 'disabled') again = true;
+          } else if (target.closest?.('ds-tab-panel')) again = true;
+        }
+        if (again) this.sync();
       });
-      this.watcher.observe(this, { childList: true, attributes: true, attributeFilter: ['value', 'disabled'], subtree: true });
+      this.watcher.observe(this, {
+        childList: true,
+        attributes: true,
+        attributeOldValue: true,
+        attributeFilter: ['value', 'disabled', 'hidden', 'inert', 'tabindex', 'contenteditable', 'controls', 'href', 'style', 'class'],
+        subtree: true,
+      });
     }
     if (typeof ResizeObserver !== 'undefined') {
       this.resizer = new ResizeObserver(() => this.placeIndicator());
@@ -294,7 +379,9 @@ export class DsTabs extends LitElement {
     this.removeEventListener('keydown', this.onKeydown);
     this.removeEventListener('focusout', this.onFocusOut);
     this.watcher?.disconnect();
+    this.dirWatcher?.disconnect();
     this.resizer?.disconnect();
+    this.dirWatcher = undefined;
     this.watcher = undefined;
     this.resizer = undefined;
     this.observed = new WeakSet();
@@ -311,6 +398,9 @@ export class DsTabs extends LitElement {
     requestAnimationFrame(() => {
       this.placeIndicator();
       this.revealSelected(false);
+      // by now the parser has given the tabs their text
+      this.checkedNames = true;
+      this.warnNames();
     });
   }
 
@@ -358,8 +448,15 @@ export class DsTabs extends LitElement {
     if (!list || !selected || list.scrollWidth <= list.clientWidth) return;
     const { left, width } = this.tabBox(selected);
     const right = left + width;
-    if (left < list.scrollLeft) list.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
-    else if (right > list.scrollLeft + list.clientWidth) list.scrollTo({ left: right - list.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+    const to = this.revealTo(list, left, right);
+    if (to !== null) list.scrollTo({ left: to, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  /** Where to scroll so the box is fully in view, rounded outwards: the browser keeps scrollLeft whole, and a box at 513.16 against a clip at 514 (RTL) must not stay 0.84 px out (tabs-qa-39). */
+  private revealTo(list: HTMLElement, left: number, right: number): number | null {
+    if (left < list.scrollLeft) return Math.floor(left);
+    if (right > list.scrollLeft + list.clientWidth) return Math.ceil(right - list.clientWidth);
+    return null;
   }
 
   /**
@@ -382,8 +479,8 @@ export class DsTabs extends LitElement {
   private onFocusOut = (event: FocusEvent): void => {
     const to = event.relatedTarget;
     if (to instanceof Node && this.tabs.some((t) => t === to || t.contains(to))) return;
-    const selected = this.tabs.find((t) => t.selected);
-    for (const t of this.tabs) t.setAttribute('tabindex', t === selected ? '0' : '-1');
+    const stop = this.tabs.find((t) => t.selected) ?? this.tabs[0];
+    for (const t of this.tabs) t.setAttribute('tabindex', t === stop ? '0' : '-1');
   };
 
   private tabOf(event: Event): DsTab | null {
@@ -399,7 +496,8 @@ export class DsTabs extends LitElement {
   private onKeydown = (event: KeyboardEvent): void => {
     const tab = this.tabOf(event);
     if (!tab || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    const enabled = this.enabledTabs;
+    // with every tab disabled the arrows, Home and End still move over the disabled ones (tabs-qa-35)
+    const enabled = this.enabledTabs.length ? this.enabledTabs : this.tabs;
     if (enabled.length === 0) return;
     const rtl = getComputedStyle(this).direction === 'rtl';
     let target: DsTab | undefined;
@@ -441,8 +539,8 @@ export class DsTabs extends LitElement {
     if (!list || list.scrollWidth <= list.clientWidth) return;
     const { left, width } = this.tabBox(tab);
     const right = left + width;
-    if (left < list.scrollLeft) list.scrollLeft = left;
-    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
+    const to = this.revealTo(list, left, right);
+    if (to !== null) list.scrollLeft = to;
   }
 
   protected override render(): TemplateResult {
