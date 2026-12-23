@@ -593,6 +593,7 @@
   --ds-avatar-status-busy: #a9131f;
   --ds-avatar-status-offline: #575b61;
   --ds-avatar-status-ring: #f9fafb;
+  --ds-avatar-status-glyph: #f9fafb;
   --ds-avatar-status-size-xs: 6;
   --ds-avatar-status-size-sm: 8;
   --ds-avatar-status-size-md: 10;
@@ -1071,6 +1072,7 @@
   --ds-avatar-status-busy: #febfb9;
   --ds-avatar-status-offline: #c9ccd1;
   --ds-avatar-status-ring: #1e1f22;
+  --ds-avatar-status-glyph: #1e1f22;
   --ds-avatar-group-ring: #1e1f22;
   --ds-link-foreground-default: #b3d4ff;
   --ds-link-foreground-hover: #d4e6fe;
@@ -1445,6 +1447,7 @@
   --ds-avatar-status-busy: #a9131f;
   --ds-avatar-status-offline: #575b61;
   --ds-avatar-status-ring: #f9fafb;
+  --ds-avatar-status-glyph: #f9fafb;
   --ds-avatar-group-ring: #f9fafb;
   --ds-link-foreground-default: #115aa9;
   --ds-link-foreground-hover: #0a4483;

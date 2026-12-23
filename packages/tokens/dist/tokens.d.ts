@@ -2187,6 +2187,10 @@ export declare const tokens: {
                 readonly css: "--ds-avatar-status-ring";
                 readonly value: "#f9fafb";
             };
+            readonly glyph: {
+                readonly css: "--ds-avatar-status-glyph";
+                readonly value: "#f9fafb";
+            };
             readonly sizeXs: {
                 readonly css: "--ds-avatar-status-size-xs";
                 readonly value: 6;

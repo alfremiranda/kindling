@@ -56,7 +56,7 @@ import { Avatar, AvatarGroup } from '@kindling-ds/react';
 <Story of={AvatarStories.Shapes} />
 
 <ds-doc-section id="status" heading="Status">
-  <code>status</code> draws a dot at the bottom end (the bottom start in right-to-left) in <code>online</code>, <code>away</code>, <code>busy</code> or <code>offline</code> colours, with a ring in the page colour.
+  <code>status</code> draws a dot at the bottom end (the bottom start in right-to-left) in <code>online</code>, <code>away</code>, <code>busy</code> or <code>offline</code> colours, with a ring in the page colour. At <code>md</code> and <code>lg</code> each non-online dot also carries a shape (away a clock hand, busy a bar, offline a hole), so it does not rely on colour alone; at <code>xs</code> and <code>sm</code> the dot is too small and stays a plain dot.
   The status is <strong>also in the accessible name</strong> (<em>Alfredo Miranda, online</em>), so it is never only a colour. The dot is at least 3:1 against the page.
 </ds-doc-section>
 
@@ -64,7 +64,7 @@ import { Avatar, AvatarGroup } from '@kindling-ds/react';
 
 <ds-doc-section id="accessibility" heading="Accessibility">
   The avatar is <code>role="img"</code>, named by <code>name</code> and the status; the initials, the icon and the dot are hidden from assistive technology. When the name is already next to the avatar, set
-  <code>decorative</code>: it then has no role or name. It is never focusable: to make it do something, wrap it in a link or a button. The initials are at least 4.5:1 on the avatar background in light and dark. <strong>They scale with the box, not with text zoom</strong>: they are decoration (aria-hidden) and the name carries the person, so a larger root font does not clip them. In forced colours all four status dots look alike; the name carries the status.
+  <code>decorative</code>: it then has no role or name. It is never focusable: to make it do something, wrap it in a link or a button. The initials are at least 4.5:1 on the avatar background in light and dark. <strong>They scale with the box, not with text zoom</strong>: they are decoration (aria-hidden) and the name carries the person, so a larger root font does not clip them. In forced colours the dots are one colour, but at md and lg the shapes still tell them apart; at xs and sm the name carries the status.
 </ds-doc-section>
 
 <Story of={AvatarStories.Decorative} />

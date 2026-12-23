@@ -2,11 +2,11 @@
 {
   "component": "avatar",
   "specVersion": "0.3.0",
-  "run": "2026-12-23T19:30:00Z",
+  "run": "2026-12-23T21:00:00Z",
   "trigger": "change",
   "verdict": "pass-with-improvements",
   "automated": {
-    "tests": "1448/1448",
+    "tests": "1481/1481",
     "axe": 0,
     "contrast": "pass",
     "tokens": "pass",
@@ -243,7 +243,16 @@
     "packages/core/src/avatar/artifacts/visual-overview-reduced-motion.png",
     "packages/core/src/avatar/artifacts/visual-playground-320.png",
     "packages/core/src/avatar/artifacts/visual-playground-zoom200.png",
-    "packages/core/src/avatar/artifacts/visual-summary.json"
+    "packages/core/src/avatar/artifacts/visual-summary.json",
+    "packages/core/src/avatar/artifacts/qa-status-shapes-light.png",
+    "packages/core/src/avatar/artifacts/qa-status-shapes-dark.png",
+    "packages/core/src/avatar/artifacts/qa-status-shapes-light-grey.png",
+    "packages/core/src/avatar/artifacts/qa-status-shapes-dark-grey.png",
+    "packages/core/src/avatar/artifacts/qa-status-shapes-light-rtl.png",
+    "packages/core/src/avatar/artifacts/qa-status-shapes-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/qa-status-shapes-light-forced.png",
+    "packages/core/src/avatar/artifacts/qa-status-shapes-dark-forced.png",
+    "packages/core/src/avatar/artifacts/qa-scripts/run8/shapes.mjs"
   ],
   "findings": [
     {
@@ -430,9 +439,10 @@
         "mode": "light",
         "device": "desktop"
       },
-      "observed": "RUN 3 (commit 2a31613): ACCEPTED for launch by designer ruling 9 of 2026-11-10 (status colour-only in forced colours; the glyph at lg is logged as an idea). Still colour-only in the default modes as in run 2; spec.behavior and avatar.mdx now say \"in forced colours all four status dots look alike; the name carries the status\". Kept as an open improvement. || OPEN in run 2 (designer): unchanged, the four dots still differ by colour only. Run 1: The four statuses differ only by dot colour (same size, same shape, same place): online green, away amber, busy red, offline grey. The word is in the accessible name only, so a colour-blind sighted user cannot tell busy from online (artifacts/qa-status-light.png, -dark.png). In forced colours all four are the same CanvasText dot (qa-forced-colors.png, run1-q3-visual.txt FC). A `decorative` avatar with a status keeps the dot but hides the name, so the status is then only a colour to everyone (the name next to it does not carry it). No `title` on the host.",
-      "expected": "A second cue for the status that sighted users can see (shape or mark per status, or a visible label / tooltip), and decorative + status either allowed with the status still in the name or flagged. Contrast itself is fine: every dot is at least 6.1:1 against the page and 5.0:1 against the avatar in light, 10.2:1 and 6.0:1 in dark.",
-      "fix": "Designer decision on the dot design (Figma 396:8223): e.g. offline as an open ring, busy with a bar, away with a clock cut, or a native `title` with the status; and make `decorative` keep the status in a visually hidden name when `status` is set."
+      "observed": "RUN 8 (uncommitted tree on claude/project-thread-3xru65): md and lg now draw a shape on the dot: away a clock hand, busy a bar, offline a hole, online plain (artifacts/qa-status-shapes-light.png, -dark.png). Glyph contrast against the dot: light 6.5 to 7.2:1, dark 10.2 to 10.6:1. In greyscale the four dots are distinct at md and lg (qa-status-shapes-dark-grey.png). xs and sm stay colour only by designer choice: in dark greyscale their four dots are identical light grey. | RUN 3 (commit 2a31613): ACCEPTED for launch by designer ruling 9 of 2026-11-10 (status colour-only in forced colours; the glyph at lg is logged as an idea). Still colour-only in the default modes as in run 2; spec.behavior and avatar.mdx now say \"in forced colours all four status dots look alike; the name carries the status\". Kept as an open improvement. || OPEN in run 2 (designer): unchanged, the four dots still differ by colour only. Run 1: The four statuses differ only by dot colour (same size, same shape, same place): online green, away amber, busy red, offline grey. The word is in the accessible name only, so a colour-blind sighted user cannot tell busy from online (artifacts/qa-status-light.png, -dark.png). In forced colours all four are the same CanvasText dot (qa-forced-colors.png, run1-q3-visual.txt FC). A `decorative` avatar with a status keeps the dot but hides the name, so the status is then only a colour to everyone (the name next to it does not carry it). No `title` on the host.",
+      "expected": "A second cue for the status that sighted users can see (shape or mark per status, or a visible label / tooltip), and decorative + status either allowed with the status still in the name or flagged. Contrast itself is fine: every dot is at least 6.1:1 against the page and 5.0:1 against the avatar in light, 10.2:1 and 6.0:1 in dark. Run 8: met at md and lg; xs and sm colour-only is the designer's recorded choice (avatar-log-19).",
+      "fix": "Designer decision on the dot design (Figma 396:8223): e.g. offline as an open ring, busy with a bar, away with a clock cut, or a native `title` with the status; and make `decorative` keep the status in a visually hidden name when `status` is set.",
+      "status": "accepted"
     },
     {
       "id": "avatar-qa-10",
@@ -764,12 +774,54 @@
       "observed": "Two mini-log entries carry the id avatar-log-15: the 2026-12-19 'Avatar: cached image, initials' entry (line 15) and the 2026-12-11 'spec re-read from Figma' entry (line 25). The QA run 6 entry is avatar-log-16, so the fix entry was written after it with a stale id.",
       "expected": "R23: every mini-log entry has its own id; answers[] and open[] refer to entries by id.",
       "fix": "Renumber one of the two (the fix entry is the later one: avatar-log-17 would collide with this run's entry, so renumber the 12-19 fix entry and any reference to it) and keep ids unique."
+    },
+    {
+      "id": "avatar-qa-31",
+      "type": "improvement",
+      "category": "ac",
+      "status": "open",
+      "source": "AGENTS.md R23 / 08 Q13 (verified behaviour has a check); avatar-qa-9",
+      "where": {
+        "story": "Status",
+        "mode": "light",
+        "device": "desktop"
+      },
+      "observed": "verify-avatar-browser.mjs (42/42) has no check for the new shapes: nothing asserts the ::after content at md and lg, its absence at xs and sm, the glyph colour token, or forced colours. grep of the script for 'glyph' and '::after' finds nothing. The shapes are verified in this run only by artifacts/qa-scripts/run8/shapes.mjs (computed ::after: md away 2x4 px, busy 6x2, offline 4x4; lg 2.4x4.8, 7.2x2.4, 4.8x4.8; none at xs, sm, online).",
+      "expected": "The browser battery pins the behaviour it was changed for, including xs/sm absence and forced colours (glyph Canvas on a CanvasText dot).",
+      "fix": "Add the checks from run8/shapes.mjs to verify-avatar-browser.mjs (pseudo-element geometry per size and status, glyph token resolves, forced colours)."
+    },
+    {
+      "id": "avatar-qa-32",
+      "type": "improvement",
+      "category": "visual",
+      "status": "open",
+      "source": "SC 1.4.1; 01 §4 craft",
+      "where": {
+        "story": "Status",
+        "mode": "light",
+        "device": "desktop"
+      },
+      "observed": "At md the glyphs are 2 px strokes inside a 10 px dot (away hand 2x4 px). Readable on a 4x capture (qa-status-shapes-light.png) but at 1x the away hand and the offline hole are hard to tell apart from a speck.",
+      "expected": "A cue that sighted users can tell apart at the size it ships at.",
+      "fix": "Designer glance at 1x and 2x; if weak, raise md stroke to 3 px or restrict shapes to lg."
     }
   ]
 }
 ---
 
 # Avatar: QA report
+
+## Run 8 · 2026-12-23T21:00:00Z · trigger change (uncommitted tree on claude/project-thread-3xru65: status dot shapes at md and lg, token avatar/status/glyph, avatar-log-19) · verdict pass-with-improvements
+
+Linux sandbox: no VoiceOver, no Chrome extension, no Playwright Chromium; the batteries ran on /usr/bin/google-chrome through a preload in /tmp (no repo file touched). Component code not edited.
+
+**Layers.** 1 Static: typecheck and build green; `bun run test --force`: tokens validate and `build --check` 0 failures, core 1481/1481, storybook step not run to the end (Playwright browser missing, an environment failure, not a finding). Token `--ds-avatar-status-glyph` exists in tokens.css (light #f9fafb, dark #1e1f22, forced-contrast block #f9fafb) and in source/component.json. Spec schema validate and Figma drift (396:8223) not run: tools/spec-pipeline/validate.mjs fails with MODULE_NOT_FOUND in this sandbox; mini-log avatar-log-19 says Figma was updated, not verified by me. 2 AX and behaviour: pass. verify-avatar-browser 42/42 (axe zero on 8 stories, light and dark; tree unchanged: the shape is a pseudo-element, not exposed). verify-story-runtime 286 entries, 1 failure: foundations-overview--docs 404 on a resource, not an Avatar story, not caused by this change. 3 Visual: pass (looked at the light, dark, greyscale, RTL and forced captures; forced capture checked by computed style only). 4 VoiceOver: not run (no macOS). 5 Live site: not run (not pushed, no chrome).
+
+**Checks asked.** Shapes at md and lg, light and dark: present (hand, bar, hole; online plain). xs and sm: `content: none` for all four, nothing drawn. RTL: dot goes bottom-left, glyphs are centred so they do not mirror wrongly. Forced colours: dot CanvasText, glyph Canvas, shapes stay (a gain over run 3). Greyscale: distinct at md and lg; xs and sm identical, as chosen. Axe: 0 on all stories both modes.
+
+Findings: avatar-qa-31 (battery has no shape check), avatar-qa-32 (md glyph is 2 px). avatar-qa-9 set to accepted (met at md and lg, xs and sm colour-only by designer choice). Mini-log entry for this run appended to CHANGELOG.md.
+
+**Needs a person.** Glance at artifacts/qa-status-shapes-*.png at 1x (qa-32); VoiceOver pass; Figma 396:8223 vs spec.
 
 ## Run 7 · 2026-12-23T19:30:00Z · trigger change (re-run on HEAD f5275b4 because the run 6 tree was uncommitted; no avatar file changed since 5a7f3b9, 2026-12-19) · verdict pass-with-improvements
 
