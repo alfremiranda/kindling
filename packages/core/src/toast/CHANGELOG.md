@@ -1,3 +1,15 @@
+## 2026-12-23 · v0.1.4 · QA run 4 (narrow threshold 320, Cowork rulings of 2026-11-10)
+
+<!-- {"id":"toast-log-9","date":"2026-12-23","version":"0.1.4","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster","Overview","Long Content"],"answers":[{"entry":"toast-log-8","answer":"QA run 4 done: verdict pass-with-improvements. The 320 px threshold works (288 px card: action under the text; 328 and 360 px: beside it), Tab order action then close as ruled, spec/ACs/mdx/code all say 320. One new improvement, toast-qa-28: toast-log-8 calls toast-qa-26 a forced-colours ring (it is the action label inset) and the report still lists qa-25, -26 and -27 as open after the ruling."}],"decisions":[],"open":["toast-qa-28 (improvement): correct the wording of toast-log-8 in a new entry and mark toast-qa-25, -26 (accepted) and -27 (resolved) in the report","screen-reader (Mac, VoiceOver through Guidepup with toast.sr.json), visual-matrix acceptance and the live-site smoke were not run here","one unrelated flake: figma code-connect test Link with its size hard-coded timed out at 5 s under load and passes alone"]} -->
+
+**What changed.** Nothing in the component: independent QA of toast-log-8, verdict **pass-with-improvements**. Toast battery 107/107, story runtime 286/0, full tree 14 stories x 2 modes clean, keys and focus return checked, visual runner 9/9 with the images looked at. Core 1448/1448, React 18/18, figma 91/92 (a timeout in a Link test, passes alone).
+
+**Why.** The 2026-11-26 entry (rulings of 2026-11-10) had QA pending.
+
+**Look at.** `toast.qa.md` Run 4 and toast-qa-28; the `visual-*.png` files in `artifacts/`.
+
+**QA.** Verdict pass-with-improvements. VoiceOver (not on Linux) and the live site did not run.
+
 ## 2026-11-26 · v0.1.4 · Toast: Cowork rulings of 2026-11-10 (narrow threshold 320)
 
 <!-- {"id": "toast-log-8", "date": "2026-11-26", "version": "0.1.4", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "361:5853", "stories": ["Toaster", "Overview"], "decisions": [{"kind": "rule", "status": "accepted", "summary": "Narrow threshold is 320 px, not 360 (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Tab order action then close kept (Cowork, 2026-11-10)"}, {"kind": "rule", "status": "accepted", "summary": "Forced-colours ring accepted (Cowork, 2026-11-10)"}], "open": ["QA pending"]} -->

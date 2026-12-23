@@ -1,6 +1,60 @@
 ---
 component: accordion
 specVersion: 0.1.0
+run: "2026-12-23T19:30:00Z"
+trigger: change
+verdict: pass-with-improvements
+automated:
+  tests: 1784/1785
+  axe: 0
+  contrast: pass
+  tokens: pass
+  modes: pass
+  devices: pass
+  reducedMotion: pass
+  codeConnect: pass
+manual: [screen-reader, visual-matrix]
+aiLook: { hits: 0, verdict: pass, codes: [] }
+dod: []
+artifacts:
+  - packages/core/src/accordion/artifacts/visual-overview-light-desktop.png
+  - packages/core/src/accordion/artifacts/visual-overview-light-tablet.png
+  - packages/core/src/accordion/artifacts/visual-overview-light-mobile.png
+  - packages/core/src/accordion/artifacts/visual-overview-dark-desktop.png
+  - packages/core/src/accordion/artifacts/visual-overview-dark-tablet.png
+  - packages/core/src/accordion/artifacts/visual-overview-dark-mobile.png
+  - packages/core/src/accordion/artifacts/visual-playground-zoom200.png
+  - packages/core/src/accordion/artifacts/visual-playground-320.png
+  - packages/core/src/accordion/artifacts/visual-overview-reduced-motion.png
+  - packages/core/src/accordion/artifacts/visual-summary.json
+  - packages/core/src/accordion/artifacts/qa-run-battery.log
+findings:
+  - id: accordion-qa-4
+    type: improvement
+    category: ac
+    source: "AGENTS.md forced test run; kickoff/12 definition of done"
+    where: { file: figma/tests/code-connect.test.ts }
+    observed: "Forced `bun run test` failed in @kindling-ds/figma: 'the templates > agree with the recorded Figma properties...' timed out at the default 5000 ms (took 5753 ms) while the file ran for 265 s on this sandbox; the other 91 tests in the file passed. Not accordion-specific (checkAll runs every template). The first forced `bun run build` also reported @kindling-ds/storybook#build failed, but the same `storybook build` run alone succeeded (the proxy refused telemetry.vercel.com 18 times in that run)."
+    expected: "A forced full run is green and does not depend on machine speed."
+    fix: "Give the checkAll test an explicit timeout (it is a whole-registry check) or make it cheaper; confirm on CI that it is green for this commit. Not a reason to loosen the test."
+---
+
+# Accordion QA, 2026-12-23 (trigger: change)
+
+Run line: headless Chromium (Playwright) against the freshly built Storybook served on port 6131 (stopped afterwards); working tree uncommitted. No VoiceOver was started and nothing was spoken. Mini log entries from 2026-12-18 (handoff sheet rebuilt in Figma, chevron ruled) are Figma/docs only; this run re-verified the code.
+
+## Layers
+1. Static: pass-with-note. typecheck green. `storybook build` green when run alone. Forced `bun run test` was green everywhere except one timeout in the figma package's code-connect registry test (accordion-qa-4, not accordion-specific). Accordion's own vitest file: 22/22. The full `test-storybook` axe run was not completed in this run (the aggregate test script stopped at the figma failure), but the accordion battery runs axe itself. Spec: accordion.spec.json figma.readAt 2026-12-17T22:00:23Z; `tools/spec-pipeline/blocks/accordion.yaml` now exists (qa-2 closed); figma-properties.json recordedAt 2026-12-22 is newer than readAt, so no drift. I did not re-read Figma in this run. Schema validation of spec, ACs and mini-log entries was not run with a validator here (no ajv in the tree); the core tests that check them passed.
+2. Accessibility tree and behaviour: pass. `verify-accordion-browser.mjs` 92/92 (axe and accessibility tree every story both modes, keys Down/Up/Home/End/wrap, ds-toggle once, open-from-code silent, closed panels hidden, six-versus-seven region rule, touch target 44 px, focus ring 3 px inset in both modes, reduced motion). The heading-around-button rule is exempted in the shared tree rules (qa-3 closed). `verify-story-runtime.mjs`: 286 entries, 0 failures.
+3. Visual: pass, reviewed by eye (light desktop and dark mobile opened in detail, others checked by the overflow script). Divided and contained looks correct, disabled items dimmed, chevrons aligned, no clipping, no horizontal scroll at any device, 200 % zoom or 320 px. Reduced motion: no running animation. No anti-AI-look hits.
+4. Screen reader (VoiceOver): not run (Linux sandbox; no macOS or Guidepup). `accordion.sr.json` exists with scenarios and a transcript note from the designer's 2026-12-18 real run; not repeated here. Listed under manual.
+5. Live site: not run (no chrome tools in this session).
+
+(Previous run follows.)
+
+---
+component: accordion
+specVersion: 0.1.0
 run: "2026-12-17T22:35:00Z"
 trigger: build
 verdict: pass-with-improvements

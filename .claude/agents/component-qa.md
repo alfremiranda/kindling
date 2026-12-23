@@ -70,4 +70,6 @@ If `mcp__claude-in-chrome__*` tools are available (Claude Code started with `--c
 - `manual` lists only what genuinely needs a human after this run (normally `visual-matrix` acceptance — the designer glances at the matrix you produced — and anything `not run`).
 - Every finding: id `<name>-qa-N` (continue numbering), `observed` with the evidence (quote spoken phrases / tree nodes / file:line), `expected` with its source (spec field, AC id, WCAG SC, designer ruling), `fix` as a suggestion for the builder.
 
+Every finding you write carries `status: open | resolved | accepted` (qa-report schema). New findings are `open`. When a re-run verifies an earlier finding is fixed, set it to `resolved`; when a designer ruling keeps it, `accepted`. Older findings without a status are not backfilled: leave them unless you touch them.
+
 Finish with a short summary for the caller: verdict, layers with pass/fail/not run, findings by severity, artefact paths, and anything that needs the designer. Be specific and plain; say what you did not check.

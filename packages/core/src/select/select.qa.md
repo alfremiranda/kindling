@@ -1,7 +1,7 @@
 ---
 component: select
 specVersion: 0.2.0
-run: "2026-10-27T22:50:00Z"
+run: "2026-12-23T17:50:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -13,7 +13,7 @@ automated:
   devices: pass
   reducedMotion: pass
   codeConnect: pass
-manual: [screen-reader, visual-matrix, keyboard-review]
+manual: [screen-reader, visual-matrix, keyboard-review, live-site]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C7, C8, C9, C10, C11, C14, C15, C17, C18, C19, C20, C22, C23, C25, C26, C27, C30, C31, C32, C33]
 artifacts:
@@ -151,11 +151,37 @@ findings:
     observed: "96007ad changes files under packages/core (select.stories.ts, select.spec.json, input.stories.ts, two CHANGELOG.md files, two qa.md files) and adds no changeset; select-log-10 does not say why. The pending changeset input-component-and-shared-borders.md already names the Select change, and none of these files is in the published bundle (stories and spec are not shipped), so no version bump is lost."
     expected: "R23: every change to packages/* adds a Changeset, or the mini log records why none is needed."
     fix: "Add one line to select-log-10 (or a patch changeset for @ds/core) saying the story and spec edits ride on the pending changeset."
+  - id: select-qa-14
+    type: improvement
+    category: a11y
+    source: "08 Q13 · select-log-13 · AGENTS R23"
+    where: { file: "packages/core/src/select/select.test.ts" }
+    observed: "select-log-13 (2026-11-26) added ariaDescribedByElements and ariaLabelledByElements through the AriaRefs mixin (ds-select.ts:2, :57). select.test.ts has no assertion for either property; only dialog.test.ts and tooltip.test.ts mention them. I checked it in Chromium on the built Playground: setting ariaDescribedByElements to one element on the host reaches the inner select (length 1) and aria-invalid stays unset. So it works; nothing in Select's own suite would fail if the mixin were unwired."
+    expected: "A contract added to a control has a check that fails when it breaks (08 Q13)."
+    fix: "Add a Select case (describedby and labelledby reach the inner select; text mirrored to aria-description / aria-label where reflection is absent), or a shared test over every ds-* control."
 ---
 
 # Select — QA report
 
-## This run — component-qa, 2026-10-27T22:50Z, trigger change, commit 96007ad (change under test: the fixes for select-qa-7, -8, -10 and the spec wording of -12)
+## This run — component-qa, 2026-12-23T17:50Z, trigger change, commit f5275b4 (change under test: select-log-13, ariaDescribedByElements / ariaLabelledByElements forwarding)
+
+Headless Chromium on Linux; no VoiceOver was started. Nothing in the component was edited.
+
+**Verdict: pass-with-improvements.** New finding select-qa-14 (no Select test for the forwarding). Older open findings (-3, -4, -6, -9, -11, -12, -13) are unchanged and not re-argued.
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass: typecheck 15/15, storybook build ok, select unit suite 141/141. The full `bun run test` run was not clean here: the first run collided with a leftover server on port 6007, so I re-ran the select battery (60/60) and verify-story-runtime (286 entries, 0 failures) by hand against the built Storybook; the other components' batteries and the theme/figma suites were not re-run. figma.readAt (2026-10-28) is older than the recording (2026-12-22): no drift by the stated rule. Spec/ACs/mini-log schema validation was not re-run |
+| 2 Tree and behaviour | pass: battery 60/60 incl. axe 0 on 11 stories x 2 modes; forwarding checked by hand on Playground |
+| 3 Visual | pass: Overview x {light, dark} x {desktop, tablet, mobile}, 30 ds-select each, 0 px overflow; I looked at dark mobile (no clipping, rings intact). The other five PNGs were measured, not looked at. 200 % zoom and 320 px not re-shot |
+| 4 Screen reader | not run (Linux, no VoiceOver) |
+| 5 Live site | not run (no chrome) |
+
+Note: hover/rest borders now read rgb(14,15,17) / rgb(66,69,74) light and rgb(249,250,251) / rgb(201,204,209) dark (token sync since the last run); the precedence check still passes against the page's tokens. select-qa-9 stands.
+
+---
+
+## Previous run — component-qa, 2026-10-27T22:50Z, trigger change, commit 96007ad (change under test: the fixes for select-qa-7, -8, -10 and the spec wording of -12)
 
 Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited. macOS, headless Chromium 153 through Playwright, the Storybook built by `bun run build --force`. `bun run test --force` serves on the fixed port 6007 (free at the time); every other step used its own port (6391 for the built Storybook, 6392 and 6393 for two mutated copies, free ports for the scripts that serve themselves) and the only other http-server on the machine (port 5174) was left alone. All servers of mine are stopped. No speech was produced, VoiceOver was not started, Guidepup setup and macOS settings were not touched. One browser tab was opened on the live site and closed.
 

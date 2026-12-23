@@ -1,7 +1,7 @@
 ---
 component: checkbox
 specVersion: 0.2.0
-run: "2026-11-09T15:34:00Z"
+run: "2026-12-23T00:00:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -13,7 +13,7 @@ automated:
   devices: pass
   reducedMotion: pass
   codeConnect: pass
-manual: [screen-reader, visual-matrix]
+manual: [screen-reader, visual-matrix, live-site]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C8, C9, C10, C11, C13, C14, C15, C16, C18, C20, C22, C23, C24, C25, C26, C27, C28, C31, C32, C33]
 artifacts:
@@ -251,7 +251,31 @@ findings:
     observed: "The battery asserts the 12 px control-to-label gap at md only (line 148: `geo.md.gap === 12`); `geo.sm` carries a gap field but no check reads it, and the 2 px label-to-description gap is measured on one md fixture (the new check after it). The reason for the 12 px, the clearance between the focus ring and the label, is not asserted at all: nothing fails if the ring grows or the gap is changed at sm only. AC checkbox-bld-2 says every size. My own measurement (artifacts/gap-run5.txt sections A and C) found 12 at sm and md, 2 under a label at both, and 6 CSS px of clearance at 100 %, 200 %, 400 %, RTL and dark."
     expected: "The numbers an AC states are asserted at every size it names, and the ring clearance that motivated the change is a check of its own."
     fix: "In verify-checkbox-browser.mjs: assert geo.sm.gap === 12 next to the md line, measure the label-to-description gap at sm too, and add one check that, with the box focused by Tab, the label's left edge is at least 6 px beyond the ring's outer edge (outline-width + outline-offset), in LTR and RTL."
+  - id: checkbox-qa-14
+    type: improvement
+    category: rule
+    source: "rule C19 · checkbox-log-12 (ariaDescribedByElements and ariaLabelledByElements forwarding)"
+    where: { file: "packages/core/src/checkbox/checkbox.test.ts" }
+    observed: "The forwarding added in checkbox-log-12 has no test in checkbox.test.ts, no row in checkbox.spec.json and no AC in checkbox.ac.md (grep for ariaDescribedByElements finds only CHANGELOG.md and the ds-checkbox.ts mixin). It is covered only from the other side, by tooltip.test.ts (lines 587, 607, 616). In real Chromium it works: with ariaDescribedByElements = [div 'Extra hint'] on a With Description checkbox the tree has one checkbox named 'Email me about orders' with description 'Shipping updates and receipts only. Extra hint' (artifacts/aria-refs-run6.txt)."
+    expected: "A control's documented contract is asserted by its own tests and named by an AC, so a change to the shared mixin that breaks Checkbox fails in Checkbox's suite."
+    fix: "Add an AC (for example checkbox-a11y-N) and a checkbox.test.ts case: external description appended after the own description, label via ariaLabelledByElements, and removal when set to null."
 ---
+
+# Checkbox — QA run 6 (change)
+
+Run `2026-12-23`, trigger `change`, after checkbox-log-12 (v0.1.6, ariaDescribedByElements / ariaLabelledByElements forwarding). Independent of the builder; no component file touched. Linux headless Chrome 159 (Playwright pointed at the system Chrome by a symlink outside the repo, since no Playwright browser was installed).
+
+**Verdict: pass-with-improvements.** One improvement (`checkbox-qa-14`, no Checkbox-side test or AC for the forwarding). No bug.
+
+| Layer | Result |
+| --- | --- |
+| 1 Static | typecheck 15/15 forced pass; build pass; Checkbox tests 78/78, core 1448/1448. Root `bun run test` fails only at the Storybook step because Playwright's browser is not installed here (environment, not a finding); the batteries were then run by hand. Spec/AC/schema validation and the Figma drift check (readAt 2026-11-09T15:04:22Z) were not re-run: no Figma access in this run. |
+| 2 Tree and behaviour | Checkbox battery 80/80, story runtime 286 entries 0 failures, axe 0 on 16 stories both modes (inside the battery). New forwarding probe: one named checkbox, own description kept and the external one appended; Tab focuses it. |
+| 3 Visual | 9/9 clear (no overflow, no running animation under reduced motion); Overview light desktop, dark mobile and Playground 320 looked at: no clipping, rings intact, error/disabled/mixed distinct. |
+| 4 Screen reader | not run (no macOS/Guidepup on Linux) |
+| 5 Live site | not run (no chrome tools used; not deployed check skipped) |
+
+Artifacts: `artifacts/battery-chromium-run6.txt`, `story-runtime-run6.txt`, `aria-refs-run6.txt`, `qa-scripts/aria-refs-run6.mjs`, `visual-*.png`. The artifacts of runs 1 to 5 listed above were not present in the working tree.
 
 # Checkbox — QA run 5 (change)
 

@@ -1,12 +1,12 @@
 ---
 {
   "component": "avatar",
-  "specVersion": "0.2.0",
-  "run": "2026-12-19T17:50:00Z",
+  "specVersion": "0.3.0",
+  "run": "2026-12-23T19:30:00Z",
   "trigger": "change",
   "verdict": "pass-with-improvements",
   "automated": {
-    "tests": "1355/1355",
+    "tests": "1448/1448",
     "axe": 0,
     "contrast": "pass",
     "tokens": "pass",
@@ -79,6 +79,18 @@
     "packages/core/src/avatar/artifacts/qa-scripts/run3/q9-regress.mjs",
     "packages/core/src/avatar/artifacts/qa-scripts/run3/react-entry.jsx",
     "packages/core/src/avatar/artifacts/qa-scripts/run3/react.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/lib.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q11.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q12-px-initials.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q13-wrapped-ax.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run4/q4-stories.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/lib.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/q11-rtl-shots.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/q14-group-ax.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/q4-stories.mjs",
+    "packages/core/src/avatar/artifacts/qa-scripts/run5/validate.mjs",
     "packages/core/src/avatar/artifacts/qa-selected.png",
     "packages/core/src/avatar/artifacts/qa-transparent-png.png",
     "packages/core/src/avatar/artifacts/run1-avatar-battery.txt",
@@ -190,17 +202,6 @@
     "packages/core/src/avatar/artifacts/run3-qa-transparent-png.png",
     "packages/core/src/avatar/artifacts/run3-story-runtime.txt",
     "packages/core/src/avatar/artifacts/run3-visual.txt",
-    "packages/core/src/avatar/artifacts/visual-overview-dark-desktop.png",
-    "packages/core/src/avatar/artifacts/visual-overview-dark-mobile.png",
-    "packages/core/src/avatar/artifacts/visual-overview-dark-tablet.png",
-    "packages/core/src/avatar/artifacts/visual-overview-light-desktop.png",
-    "packages/core/src/avatar/artifacts/visual-overview-light-mobile.png",
-    "packages/core/src/avatar/artifacts/visual-overview-light-tablet.png",
-    "packages/core/src/avatar/artifacts/visual-overview-reduced-motion.png",
-    "packages/core/src/avatar/artifacts/visual-playground-320.png",
-    "packages/core/src/avatar/artifacts/visual-playground-zoom200.png",
-    "packages/core/src/avatar/artifacts/visual-summary.json",
-    "packages/core/src/avatar/artifacts/qa-scripts/run4",
     "packages/core/src/avatar/artifacts/run4-avatar-battery.txt",
     "packages/core/src/avatar/artifacts/run4-ax-tree-all-stories.txt",
     "packages/core/src/avatar/artifacts/run4-q12-px-initials.txt",
@@ -218,11 +219,6 @@
     "packages/core/src/avatar/artifacts/run4-qa-story-group-light-rtl.png",
     "packages/core/src/avatar/artifacts/run4-story-runtime.txt",
     "packages/core/src/avatar/artifacts/run4-visual.txt",
-    "packages/core/src/avatar/artifacts/qa-scripts/run4/lib.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run4/q11.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run4/q12-px-initials.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run4/q13-wrapped-ax.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run4/q4-stories.mjs",
     "packages/core/src/avatar/artifacts/run5-avatar-battery.txt",
     "packages/core/src/avatar/artifacts/run5-ax-tree-all-stories.txt",
     "packages/core/src/avatar/artifacts/run5-q11-rtl-shots.txt",
@@ -235,24 +231,18 @@
     "packages/core/src/avatar/artifacts/run5-static.txt",
     "packages/core/src/avatar/artifacts/run5-story-runtime.txt",
     "packages/core/src/avatar/artifacts/run5-visual.txt",
-    "packages/core/src/avatar/artifacts/qa-scripts/run5/lib.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run5/q11-rtl-shots.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run5/q14-group-ax.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run5/q4-stories.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run5/validate.mjs",
-    "packages/core/src/avatar/artifacts/qa-scripts/run5",
+    "packages/core/src/avatar/artifacts/run6-bun-test-loose-env.txt",
     "packages/core/src/avatar/artifacts/run6-probe-cached-initials.mjs",
     "packages/core/src/avatar/artifacts/run6-probe-cached-initials.txt",
-    "packages/core/src/avatar/artifacts/run6-bun-test-loose-env.txt",
-    "packages/core/src/avatar/artifacts/visual-overview-light-desktop.png",
-    "packages/core/src/avatar/artifacts/visual-overview-light-tablet.png",
-    "packages/core/src/avatar/artifacts/visual-overview-light-mobile.png",
     "packages/core/src/avatar/artifacts/visual-overview-dark-desktop.png",
-    "packages/core/src/avatar/artifacts/visual-overview-dark-tablet.png",
     "packages/core/src/avatar/artifacts/visual-overview-dark-mobile.png",
-    "packages/core/src/avatar/artifacts/visual-playground-zoom200.png",
-    "packages/core/src/avatar/artifacts/visual-playground-320.png",
+    "packages/core/src/avatar/artifacts/visual-overview-dark-tablet.png",
+    "packages/core/src/avatar/artifacts/visual-overview-light-desktop.png",
+    "packages/core/src/avatar/artifacts/visual-overview-light-mobile.png",
+    "packages/core/src/avatar/artifacts/visual-overview-light-tablet.png",
     "packages/core/src/avatar/artifacts/visual-overview-reduced-motion.png",
+    "packages/core/src/avatar/artifacts/visual-playground-320.png",
+    "packages/core/src/avatar/artifacts/visual-playground-zoom200.png",
     "packages/core/src/avatar/artifacts/visual-summary.json"
   ],
   "findings": [
@@ -746,7 +736,7 @@
       "where": {
         "file": "packages/core/src/avatar/CHANGELOG.md:181"
       },
-      "observed": "The builder's entry '2026-12-19 · v0.1.0 · Avatar: cached image, initials' has no mini-log JSON comment (no id, date, type, qa, decisions), sits at the bottom of the file after avatar-log-1 although the log is newest-first (the top entry is avatar-log-15, v0.1.7), and is headed v0.1.0 although the component is at 0.1.7.",
+      "observed": "RUN 7: RESOLVED in part. The entry now sits at the top with a mini-log comment (avatar-log-15), version 0.1.7. But it reuses the id avatar-log-15, which the 2026-12-11 spec re-read entry already has (see avatar-qa-30). || RUN 6: The builder's entry '2026-12-19 · v0.1.0 · Avatar: cached image, initials' has no mini-log JSON comment (no id, date, type, qa, decisions), sits at the bottom of the file after avatar-log-1 although the log is newest-first (the top entry is avatar-log-15, v0.1.7), and is headed v0.1.0 although the component is at 0.1.7.",
       "expected": "R23: every change appends a mini-log entry valid against mini-log.schema.json, newest first, with the right version.",
       "fix": "Move the entry to the top, add the <!-- {\"id\":\"avatar-log-16\", ...} --> comment (type fix, requestedBy qa, answers avatar-qa-10 and avatar-qa-11) and use the real version."
     },
@@ -758,15 +748,41 @@
       "where": {
         "file": "packages/core/src/avatar/ds-avatar.ts:307-309, packages/core/src/avatar/avatar.test.ts:388-393"
       },
-      "observed": "The cached-image check in updated() is not covered by any test: the new test covers only punctuation and the initials cap. I probed it in real Chromium (run6-probe-cached-initials.txt): with the image already cached, loaded is true after the first updateComplete, so it works. It sets a reactive property inside updated(), which makes Lit schedule a second update (and warn 'change-in-update' in a dev build).",
+      "observed": "RUN 7: partly addressed. avatar.test.ts:394 now has a unit test for the cached image (mocks img.complete). Still open: no browser-battery check with a real pre-loaded image, and updated() (ds-avatar.ts:307-309) still sets this.loaded, so Lit schedules a second update. || RUN 6: The cached-image check in updated() is not covered by any test: the new test covers only punctuation and the initials cap. I probed it in real Chromium (run6-probe-cached-initials.txt): with the image already cached, loaded is true after the first updateComplete, so it works. It sets a reactive property inside updated(), which makes Lit schedule a second update (and warn 'change-in-update' in a dev build).",
       "expected": "Each fix has a test that fails without it (R-tests); no avoidable second render.",
       "fix": "Add a browser-battery check (a pre-loaded image: loaded at first paint) and consider setting the state in willUpdate or from the img's ref after first render instead of updated()."
+    },
+    {
+      "id": "avatar-qa-30",
+      "type": "improvement",
+      "category": "rule",
+      "source": "AGENTS.md R23; kickoff/schemas/mini-log.schema.json (id is unique per entry)",
+      "where": {
+        "file": "packages/core/src/avatar/CHANGELOG.md:15 and :25"
+      },
+      "observed": "Two mini-log entries carry the id avatar-log-15: the 2026-12-19 'Avatar: cached image, initials' entry (line 15) and the 2026-12-11 'spec re-read from Figma' entry (line 25). The QA run 6 entry is avatar-log-16, so the fix entry was written after it with a stale id.",
+      "expected": "R23: every mini-log entry has its own id; answers[] and open[] refer to entries by id.",
+      "fix": "Renumber one of the two (the fix entry is the later one: avatar-log-17 would collide with this run's entry, so renumber the 12-19 fix entry and any reference to it) and keep ids unique."
     }
   ]
 }
 ---
 
 # Avatar: QA report
+
+## Run 7 · 2026-12-23T19:30:00Z · trigger change (re-run on HEAD f5275b4 because the run 6 tree was uncommitted; no avatar file changed since 5a7f3b9, 2026-12-19) · verdict pass-with-improvements
+
+**Run line.** Headless Chromium on Linux, Playwright, against a fresh local Storybook build served on port 6132 (stopped after). No VoiceOver was started and nothing spoke aloud.
+
+| Layer | Result |
+|---|---|
+| 1 Static | **pass**. typecheck 15/15, build 8/8. Forced `bun run test`: core 1448/1448, motion 20, docs-kit 24, studio 14, react 18, theme 55 all pass; the storybook package's combined script exited 1 in this sandbox (it uses fixed port 6007), so I ran its parts by hand against port 6132: test-storybook 33 suites / 262 tests pass, verify-story-runtime 286 entries 0 failures, verify-sr-match 31/31, combobox 50/50, menu 50/50, alert 100/100. The failing part of the combined script was not isolated. Token diff since 5a7f3b9 only adds component tokens for other components (no avatar token touched). Spec parses; figma.readAt 2026-12-11T16:05:51Z. Not validated against schemas: spec, ACs, qa front matter and mini-log comments (ajv and the `yaml` package needed by tools/spec-pipeline/validate.mjs are not installed); I only confirmed that the front matter and every mini-log comment parse as JSON, which is how avatar-qa-30 was found. |
+| 2 AX tree and behaviour | **pass**. verify-avatar-browser 42/42 (full tree per story, axe 0 on 8 stories in light and dark, 320 px, no console errors), verify-story-runtime 0 failures. |
+| 3 Visual, zoom, reflow | **pass**. verify-visual 9/9 clear (Overview light and dark at desktop, tablet, mobile; Playground at 200 % and 320 px; reduced motion). I looked at Overview light desktop, Overview dark mobile and Playground 200 %: circle and square across image, initials and icon, four status dots visible and distinct by colour, groups xs to lg with the +2 tile, nothing clipped or overlapping, no anti-AI-look hit. |
+| 4 Screen reader | **not run (platform: VoiceOver needs macOS)**. `verify-sr.mjs avatar` exits with that message; avatar.sr.json exists for the designer's Mac. |
+| 5 Live site | **not run (no chrome tools in this run)**. |
+
+Findings: avatar-qa-30 (new, improvement: duplicate mini-log id). avatar-qa-28 resolved apart from the id clash, avatar-qa-29 partly addressed (unit test added; no battery check, updated() still sets state). avatar-qa-9 (status is colour only) still needs the designer. No blocker or major.
 
 ## Run 6 · 2026-12-19T17:50:00Z · trigger change (QA of the working tree on b742ea6 on claude/project-thread-vx6qjn: cached-image check in updated(), deriveInitials skips punctuation, explicit initials capped) · verdict pass-with-improvements
 

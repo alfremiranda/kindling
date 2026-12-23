@@ -81,6 +81,7 @@
           "expected": { "type": "string", "minLength": 1 },
           "repro": { "type": "string" },
           "fix": { "type": "string" },
+          "status": { "type": "string", "enum": ["open", "resolved", "accepted"], "description": "Set on findings written from 2026-12-23. open: still to do; resolved: fixed and re-verified; accepted: a designer ruling keeps it. Absent on older findings, which are not backfilled; read the observed text." },
           "ac": { "type": "array", "items": { "type": "string" } },
           "proposedAc": { "type": "string", "description": "When a bug has no AC (Q9)." },
           "drift": {

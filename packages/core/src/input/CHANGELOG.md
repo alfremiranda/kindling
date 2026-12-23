@@ -1,3 +1,17 @@
+## 2026-12-23 · v0.4.8 · Tenth component-qa run: pass-with-improvements, no new findings
+
+<!-- {"id":"input-log-22","date":"2026-12-23","version":"0.4.8","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"300:2009","stories":["Overview","Playground"],"answers":[{"entry":"input-log-21","answer":"the aria-refs forwarding broke nothing: core 1448/1448, Input battery 60/60, story runtime 286/0, tree sweep 28/28"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no new finding; earlier improvements stay open"},{"kind":"tradeoff","status":"unreviewed","summary":"bun run test exited 1 because its http-server on 6007 died mid story-runtime (harness, not Input); the Input battery and story runtime were re-run on a server of my own and pass; VoiceOver and live site not run"}],"open":["input-qa-7: no input.sr.json (parked, ruling A4)","input-qa-14, -15, -16, -24, -25, -28, -30 to -35 as before"]} -->
+
+**What changed.** Nothing in the component. `input.qa.md` has a tenth run on top; run-10 artefacts added.
+
+**Why.** Every change is checked by an agent that did not write it (08 Q14); this follows input-log-21.
+
+**Look at.** `packages/core/src/input/artifacts/*-run10.*`.
+
+**Decisions I made.** See the `decisions` array. All unreviewed.
+
+**Open.** See the `open` array.
+
 ## 2026-11-26 · v0.4.8 · Input: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "input-log-21", "date": "2026-11-26", "version": "0.4.8", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "294:1822", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

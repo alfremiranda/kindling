@@ -1,3 +1,13 @@
+## 2026-12-23 · v0.1.4 · Third component-qa run of Switch: verdict pass-with-improvements
+
+<!-- {"id":"switch-log-8","date":"2026-12-23","version":"0.1.4","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"stories":["Playground","Hidden Label","With Description","Settings List","In A Form","Overview"],"answers":[{"entry":"switch-log-7","answer":"QA run 3 done: ariaDescribedByElements and ariaLabelledByElements reach the native input next to the own description and label, one switch node, no host aria. switch-qa-11 (switch-log-5) is fixed. No new finding"}],"decisions":[{"kind":"tradeoff","status":"unreviewed","summary":"the root bun run test did not complete cleanly in this environment (a token-test race during a forced build, then ERR_CONNECTION_REFUSED on 6007 in the storybook step); the Switch battery 58/58, story runtime 286/286 and core unit tests 342/342 were run directly against a static build on port 6112, and the tokens test passes alone"},{"kind":"tradeoff","status":"unreviewed","summary":"my 200 percent zoom capture was over-scaled and is not evidence; only the scrollWidth check stands for 200 percent"}],"open":["switch-qa-6 to -10 remain improvements (see switch.qa.md)","the Enter decision is still the designer's to tick","VoiceOver run and live site not run","the visual matrix is the designer's to accept (gap changes in switch-log-6)"]} -->
+
+**What changed.** Nothing in the component: this is the QA record. Verdict pass-with-improvements, no new finding.
+
+**Why.** Trigger change, after switch-log-5, -6 and -7.
+
+**QA.** Battery 58/58, story runtime 286/0, unit tests 342, tree sweep clean in both modes, aria-refs forwarding verified. Report: `packages/core/src/switch/switch.qa.md` (run 3 on top).
+
 ## 2026-11-26 · v0.1.4 · Switch: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "switch-log-7", "date": "2026-11-26", "version": "0.1.4", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "333:4257", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

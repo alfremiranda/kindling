@@ -1,11 +1,11 @@
 ---
 component: input
 specVersion: 0.3.0
-run: "2026-11-09T18:40:00Z"
+run: "2026-12-23T18:30:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 160/160
+  tests: 162/162
   axe: 0
   contrast: pass
   tokens: pass
@@ -90,6 +90,19 @@ artifacts:
   - artifacts/qa-scripts/run9-textzoom.mjs
   - artifacts/qa-scripts/run9-measure.mjs
   - artifacts/qa-scripts/run9-sweep.mjs
+  - artifacts/visual-overview-light-desktop-run10.png
+  - artifacts/visual-overview-light-tablet-run10.png
+  - artifacts/visual-overview-light-mobile-run10.png
+  - artifacts/visual-overview-dark-desktop-run10.png
+  - artifacts/visual-overview-dark-tablet-run10.png
+  - artifacts/visual-overview-dark-mobile-run10.png
+  - artifacts/visual-overview-reduced-motion-run10.png
+  - artifacts/visual-playground-zoom200-run10.png
+  - artifacts/visual-playground-320-run10.png
+  - artifacts/ax-tree-all-stories-run10.json
+  - artifacts/browser-battery-input-run10.txt
+  - artifacts/story-runtime-run10.txt
+  - artifacts/qa-scripts/run10-sweep.mjs
 findings:
   - id: input-qa-1
     type: bug
@@ -414,7 +427,36 @@ findings:
 
 # Input — QA report
 
-## This run — component-qa, 2026-11-09, trigger change, committed tree 9042149 (input-log-18), ninth run
+## This run — component-qa, 2026-12-23, trigger change, tree f5275b4 (input-log-21), tenth run
+
+Tenth run, covering everything since 2026-11-09: input-log-21 (2026-11-26, v0.4.8), the host forwards `ariaDescribedByElements` and `ariaLabelledByElements` to the native input through the shared mixin. Independent of the builder; nothing in the component was edited. Headless Chromium 153 only; no Mac, no VoiceOver was started.
+
+**Verdict: pass-with-improvements.** No new finding. Nothing regressed; the open improvements from earlier runs are unchanged (input-qa-7, -14, -15, -16, -24, -25, -28, -30 to -35 as recorded above and in the findings list).
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass for Input: typecheck 15/15 and build 8/8 forced; core unit tests 1448/1448 (input.test.ts 162/162, tooltip.test.ts covers the forwarding for ds-input); spec valid against component-spec.schema.json; 21 of 21 mini-log entries valid; figma.readAt 2026-11-09T18:15:28Z is older than the 2026-12-22 properties recording, so no drift. See the note on `bun run test` below. |
+| 2 Accessibility tree and behaviour | pass: battery 60/60 (axe on 14 stories, both modes, inside it), story runtime 286 entries 0 failures, tree sweep 14 stories x 2 modes from the root: one focusable named node per control (Overview 33 inputs, 12 clear buttons, 45 focusable named), no ancestor repeating name or description, invalid exposed only in Error, In A Field and the 6 error cells of Overview. Tab path Filled: input, clear, out; Disabled: input, out |
+| 3 Visual matrix, zoom and reflow | pass: I looked at the dark desktop and light mobile Overview, the 320 px and 200 % Playground. 33 cells captioned, focus rings uncut, error and disabled borders distinct, 0 px horizontal overflow at 1400, 820, 390, 320 and 200 %, 0 running animations under reduced motion |
+| 4 Screen reader (VoiceOver, Guidepup) | not run (platform: linux; also no `input.sr.json`, input-qa-7) |
+| 5 Live site smoke | not run (no chrome tools used; commit not confirmed deployed) |
+
+### Note on `bun run test`
+
+The forced turbo run passed core, react, theme, motion, docs-kit and studio, and test-storybook (33 suites, 262/262). Its Storybook step then exited 1 because the http-server on 6007 stopped answering partway into `verify-story-runtime.mjs` (ERR_CONNECTION_REFUSED for every later story, one 404 on foundations-overview docs first) and the figma package's test was cancelled with it (exit 130). That is the harness losing its server, not an Input result. I re-ran the two Input-relevant scripts against my own server (port 6107, stopped afterwards): both pass as above. The other components' batteries (button ... combobox, verify-sr-match) were not re-run here.
+
+### Not checked
+
+Firefox and Safari; the Figma 08 block itself (no Figma tools); input.ac.md against its schema (no validator wired for it); a mutation proof of the battery; VoiceOver; the live site.
+
+## Manual: left for the designer
+
+- **screen-reader**: parked (ruling A4); needs a Mac.
+- **visual-matrix**: the run-10 PNGs in `artifacts/` are unchanged in look from the accepted matrix.
+
+---
+
+## Ninth run — component-qa, 2026-11-09 (kept as recorded)
 
 Ninth run, a focused re-check after Cowork's ruling on input-qa-27 (the gestures from the padding: double-click, triple-click, drag; shift+click left to the browser) and the new criterion input-int-23. Independent of the builder; nothing in the component, stories, tests, specs, tokens, CI or kickoff was edited, nothing committed. macOS, headless Chromium 153 via Playwright against the existing `storybook-static` (index.json 13:24, newer than `ds-input.ts` 13:12; the served chunks contain `measureText` and `pointercancel`) on port 6111, which I served and stopped. I did not rebuild Storybook, did not run the root `bun run build` (it rebuilds Storybook) and did not run the root `bun run test`. No speech, no VoiceOver, no macOS setting touched.
 
