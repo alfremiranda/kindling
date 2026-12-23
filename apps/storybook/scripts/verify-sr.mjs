@@ -72,6 +72,10 @@ try {
 if (!ready) notRun('guidepup not set up: the designer runs `npx @guidepup/setup` once; an agent never does (it changes macOS permissions)');
 if (!existsSync(assetsCache)) notRun(`guidepup assets not installed (${assetsCache} does not exist): the designer runs \`npx @guidepup/setup install\` once`);
 
+// On a locked screen VoiceOver starts but answers no command (every one ends in -1712), which would read as a finding.
+const locked = () => { try { return /CGSSessionScreenIsLocked<\/key>\s*<true\/>/.test(execFileSync('ioreg', ['-n', 'Root', '-d1', '-a'], { encoding: 'utf8' })); } catch { return false; } };
+if (locked()) notRun('the screen is locked: unlock the Mac and keep the display on while this runs');
+
 // ---- the run ---------------------------------------------------------------------------------------------------------------
 let running = false;
 const stopVoiceOver = async () => { if (!running) return; running = false; try { await voiceOver.stop(); } catch { /* already stopped */ } };
