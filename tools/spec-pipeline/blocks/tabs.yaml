@@ -13,7 +13,12 @@ props:
   - { name: activation, type: enum, values: [automatic, manual], default: automatic, note: "manual when showing a panel is slow (fetch); then Enter/Space selects" }
   - { name: controlled-react, type: note, note: "React Tabs is controlled like Alert, Toast and Dialog (R6 behaviour exception)" }
   - { name: label,      type: string, note: "code-only; aria-label for the tablist when no visible heading names it" }
-
+  - { name: icon, figmaProperty: Icon, type: boolean, default: false, note: "on the Tab set" }
+  - { name: glyph, figmaProperty: Glyph, type: string, default: "(icon instance)", note: "Figma instance swap; in code the glyph is an icon slot or name; on the Tab set" }
+  - { name: selected, figmaProperty: Selected, type: enum, values: [false, true], default: false, note: "on the Tab set" }
+  - { name: state, figmaProperty: State, type: enum, values: [default, hover, focus, disabled], default: default, note: "Figma-only documentation axis, not a prop; the states come from attributes and pseudo-classes (see stateModel); on the Tab set" }
+  - { name: tab-4, figmaProperty: Tab 4, type: boolean, default: true }
+  - { name: tab-5, figmaProperty: Tab 5, type: boolean, default: false }
 children:
   - { tag: <prefix>-tab, props: [ { name: value, type: string, required: true }, { name: disabled, type: boolean, note: "aria-disabled; focusable, arrow keys land on it but never select it" } ], slots: [ { name: default, accepts: "label text" }, { name: icon, accepts: "<prefix>-icon", note: "Figma Icon + Glyph" } ] }
   - { tag: <prefix>-tab-panel, props: [ { name: value, type: string, required: true } ], slots: [ { name: default, accepts: "any content" } ] }

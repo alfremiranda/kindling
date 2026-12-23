@@ -332,6 +332,7 @@ findings:
     fix: "Designer: confirm the skip as a Tabs exception to R8 (and say so in the spec flags), or let arrows land on disabled tabs."
   - id: tabs-qa-19
     type: improvement
+    status: resolved
     category: drift
     source: 04 W16; 06 S3 (the spec is a parse of the 08 Spec block)
     where:
@@ -348,6 +349,7 @@ findings:
       breaking: false
   - id: tabs-qa-20
     type: improvement
+    status: resolved
     category: drift
     source: 06 S3 (the 08 Spec block must parse and pass its validation list); 04 W16
     where:
@@ -615,7 +617,7 @@ findings:
     fix: "Optional: `pointer-events: none` on `.scroller` and `pointer-events: auto` on `::slotted(ds-tab)` keeps the bands to the tabs themselves (touch and wheel scrolling still start on a tab); or accept it and say so in the docs. Re-measure after tabs-qa-37 (the host overlap of that bug is separate)."
   - id: tabs-qa-39
     type: improvement
-    status: open
+    status: accepted
     category: visual
     source: SC 2.4.7 Focus Visible (the ring must be seen whole); AC tabs-rsp-1 (the selected tab is kept fully in view)
     where:
@@ -637,7 +639,7 @@ findings:
     fix: Add those two assertions to verify-tabs-browser.mjs (the touch extender check at 834 px already builds the fixture), and a note in tabs.test.ts that the margin only works in a formatting context.
   - id: tabs-qa-41
     type: improvement
-    status: open
+    status: resolved
     category: ac
     source: "AC tabs-int-10 (tabs that come and go: put right again); SC 4.1.2; judgement (tabs-qa-13 part b, left out of tabs-log-14)"
     where:

@@ -573,6 +573,16 @@ describe('tabs-qa fixes (run 7 findings)', () => {
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   });
+  it('tabs-qa-41: two tabs with one value warn once, naming the value', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await mount({ label: 'Sections' }, { content: '<ds-tab value="a">A</ds-tab><ds-tab value="a">Again</ds-tab><ds-tab value="b">B</ds-tab>' });
+    await tick();
+    await el.updateComplete;
+    const texts = warn.mock.calls.map((c) => String(c[0])).filter((t) => t.includes('share value'));
+    expect(texts.length).toBe(1);
+    expect(texts[0]).toContain('value="a"');
+    warn.mockRestore();
+  });
   it('tabs-qa-24: the indicator is re-placed when dir changes on an ancestor', async () => {
     const el = await mount();
     const place = vi.spyOn(el as unknown as { placeIndicator: () => void }, 'placeIndicator');
