@@ -42,6 +42,7 @@ findings:
     fix: "Run document-component once it exists; re-run read-figma-component after Alfredo confirms Size = Medium."
     drift: { kind: screen, figma: "70:361 · 12 · Changelog", code: "packages/core/src/button/CHANGELOG.md", proposed: "Push the button-log-3 headline once document-component exists; drop props[size].note after the Figma default reads Medium.", breaking: false }
   - id: button-qa-7
+    status: resolved
     type: improvement
     category: rule
     source: "AGENTS.md R23 · button-log-8 · docs/rulings.md (Cowork 2026-11-10, aria refs on every ds-* control)"

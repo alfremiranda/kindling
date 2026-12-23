@@ -453,6 +453,7 @@ findings:
     expected: 'The designer confirms that the action goes under the text on common phones (360 to 391 px), or moves the threshold (for example a narrower breakpoint such as 320 px cards) so only very narrow cards wrap.'
     fix: 'If only the narrowest phones should wrap, lower the container query width (for example to 300 px); no other change is needed because the layout is a pure container query.'
   - id: toast-qa-28
+    status: resolved
     type: improvement
     category: content
     source: 'AGENTS.md R23 (the mini log records what was decided) · docs/rulings.md 2026-11-10 Toast'
