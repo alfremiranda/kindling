@@ -1,3 +1,17 @@
+## 2026-12-23 · v0.1.2 · Badge Overview: five equal columns (badge-qa-7)
+
+<!-- {"id":"badge-log-6","date":"2026-12-23","version":"0.1.2","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"stories":["Overview"],"answers":[{"entry":"badge-log-5","answer":"badge-qa-7 fixed: one grid of five columns per emphasis, so the plain and icon rows share columns"}],"decisions":[],"open":[]} -->
+
+**What changed.** The Overview story lays each emphasis out as one grid of five max-content columns, so the plain row and the icon row line up; on a narrow screen it scrolls sideways inside the section instead of wrapping 4 + 1. Story only: no component, spec, token or test touched.
+
+**Why.** badge-qa-7: the rows were content-sized and did not line up, and at 390 px the danger badge wrapped alone.
+
+**Look at.** The Overview story, light and dark, desktop and mobile. Column left edges are equal in both rows (checked in Chromium); badge battery 75/75.
+
+**QA.** Not re-run beyond the battery.
+
+**Open.** None.
+
 ## 2026-12-23 · v0.1.1 · QA run 2: pass-with-improvements
 
 <!-- {"id":"badge-log-5","date":"2026-12-23","version":"0.1.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"stories":["Overview","Custom Icon","Long Label","In Context"],"answers":[{"entry":"badge-log-4","answer":"badge-qa-4 and -5 fixed and verified; the Overview rows line up on desktop and tablet; one new improvement badge-qa-7 (columns, mobile wrap)"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"the root bun run test did not go green in this run (figma suite and the story-runtime step failed in the combined run); each passed on its own (figma 92, Badge unit 32, battery 75, story runtime 286 entries, 0 failures), so it is read as load or timeout, not a Badge fault"}],"open":["badge-qa-6 stays open as ruled","badge-qa-7 (Overview columns, mobile wrap) is an improvement","the run 1 artefact files are not on disk in this checkout","visual matrix glance and the parked VoiceOver run are the designer's"]} -->

@@ -104,16 +104,15 @@ export const Overview: Story = {
         (emphasis) => html`
           <section>
             <div style="${caption} margin-bottom: 12px;">${emphasis}</div>
-            ${[false, true].map(
-              (icon) => html`<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: start; padding: 12px;">
-                ${TONES.map(
+            <div style="display: grid; grid-template-columns: repeat(5, max-content); gap: 16px 24px; align-items: start; padding: 12px; overflow-x: auto;">
+              ${[false, true].map((icon) =>
+                TONES.map(
                   (tone) => html`<figure style="margin: 0; min-width: 0; display: grid; gap: 8px; justify-items: start;">
                     ${badge({ tone, emphasis, icon, label: tone === 'neutral' ? 'Draft' : tone === 'info' ? 'New' : tone === 'success' ? 'In stock' : tone === 'warning' ? 'Low stock' : 'Out of stock' })}
                     <figcaption style="${caption}">${tone}${icon ? ' · icon' : ''}</figcaption>
                   </figure>`,
-                )}
-              </div>`,
-            )}
+                ),
+              )}
             </div>
           </section>
         `,
