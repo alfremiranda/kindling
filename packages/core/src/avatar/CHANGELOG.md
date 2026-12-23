@@ -12,7 +12,7 @@
 
 ## 2026-12-23 · v0.1.8 · Avatar: a shape on the status dot (avatar-qa-9)
 
-<!-- {"id": "avatar-log-19", "date": "2026-12-23", "version": "0.1.8", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "pending", "breaking": false, "figma": "396:8223", "stories": ["Status", "Overview"], "decisions": ["Alfredo chose a shape per status at md and lg; xs and sm stay colour only"], "open": ["handoff sheet 08 · Spec and Figma xs/sm glyph visibility not updated", "token sync done as a one-token edit, not a full read"]} -->
+<!-- {"id": "avatar-log-19", "date": "2026-12-23", "version": "0.1.8", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "pending", "breaking": false, "figma": "396:8223", "stories": ["Status", "Overview"], "decisions": ["Alfredo chose a shape per status at md and lg; xs and sm stay colour only"], "open": ["token sync done as a one-token edit, not a full read; Tokens table in the handoff lacks an avatar/status/glyph row"]} -->
 
 **What changed.** At md and lg the away dot shows a clock hand, busy a bar and offline a hole; online stays plain. xs and sm are unchanged. New token `avatar/status/glyph` (page colour). In Figma the Away, Busy and Offline variants of Avatar Status (396:8223) got a `Glyph` layer bound to the new variable.
 

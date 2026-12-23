@@ -10,9 +10,9 @@
     "node": "396:8344",
     "frame": "400:8732",
     "version": "0.3.0",
-    "readAt": "2026-12-11T16:05:51Z"
+    "readAt": "2026-12-23T21:05:00Z"
   },
-  "specVersion": "0.3.0",
+  "specVersion": "0.4.0",
   "status": "in-review",
   "description": "Avatar: a picture, the initials or an icon that stands for a person or a team, in four sizes, as a circle or a square, with an optional status dot. The type is derived (image once loaded, else initials, else the user icon). It is an image named by the name and the status; ds-avatar-group stacks them with a +N tile.",
   "props": [
@@ -560,7 +560,7 @@
     "initials scale with the box, not with text zoom (they are aria-hidden decoration; the accessible name carries the person)",
     "group children: direct <prefix>-avatar children only; an avatar wrapped in a link is not part of the group (documented)",
     "inside a group each avatar is a listitem (no name of its own) holding an img that carries its name (+ \", status\"), for image, initials and icon alike; the +N tile is a listitem holding an img named \"N more\" (VoiceOver: \"Marta Lima, image, 3 of 5\")",
-    "status in forced colours is the same shape for all four; the name carries it (logged improvement: a glyph in the dot at lg)",
+    "status in forced colours: at md and lg the glyph (Canvas on a CanvasText dot) tells away, busy and offline apart; at xs and sm all four look alike and the name carries it",
     "load the image lazily (loading=lazy, decoding=async); keep initials visible until it loads; no layout shift",
     "RTL: the status dot moves to bottom-left; the group overlaps from the right",
     "group (ds-avatar-group): role=list; each avatar a listitem holding an img that carries its name; overflow reads 'N more'",
