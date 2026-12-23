@@ -605,6 +605,7 @@ findings:
     proposedAc: "tabs-rsp-3: given a Line tablist below 1280 px wide, when it is measured, then its box is exactly as tall as its tabs and the indicator bottom equals the baseline bottom (the same at 1280 px and wider)."
   - id: tabs-qa-38
     type: improvement
+    status: accepted
     category: ux
     source: "judgement (R17: the extender is meant to enlarge the tab, as Button's does, not to take pixels from the neighbours); the Cowork ruling \"like Button\""
     where:

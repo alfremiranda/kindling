@@ -216,6 +216,7 @@ findings:
       - toast-int-3
   - id: toast-qa-11
     type: improvement
+    status: accepted
     category: ux
     source: judgement · ruling 4 (never first-in-first-out) · toast.mdx do/don't ("show more than three at once")
     where:
@@ -226,6 +227,7 @@ findings:
     fix: 'Optional: a maximum queue length (drop the oldest held toast) or a dedupe key option on toast(); a one-time development warning for closable=false with duration 0 and no action.'
   - id: toast-qa-12
     type: improvement
+    status: open
     category: a11y
     source: SC 4.1.3 Status Messages · judgement · same as alert-qa-11
     link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
@@ -398,6 +400,7 @@ findings:
     fix: Say it in toast.mdx (focus section and the toaster section). For (a), with the registry of toast-qa-15, the toaster of a modal that opens could take over the live toasts of the page toaster; otherwise document it.
   - id: toast-qa-23
     type: improvement
+    status: open
     category: a11y
     source: SC 4.1.3 Status Messages · SC 2.4.3 Focus Order · toast-qa-12 · judgement
     link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
