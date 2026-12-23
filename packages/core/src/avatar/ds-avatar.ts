@@ -215,6 +215,36 @@ export class DsAvatar extends LitElement {
       background: var(--_dot-c);
     }
 
+    /* A shape on the dot besides its colour (SC 1.4.1): away a clock hand, busy a bar, offline a hole. md and lg only: at xs (6) and sm (8) the
+       dot is too small to hold a mark. Sized in percent of the dot, so one rule serves both sizes. */
+    .status::after {
+      content: none;
+      position: absolute;
+      background: var(--ds-avatar-status-glyph);
+    }
+    :host(:not([size='xs']):not([size='sm'])) .status[data-status='away']::after {
+      content: '';
+      inset-inline-start: 40%;
+      inset-block-start: 20%;
+      inline-size: 20%;
+      block-size: 40%;
+    }
+    :host(:not([size='xs']):not([size='sm'])) .status[data-status='busy']::after {
+      content: '';
+      inset-inline-start: 20%;
+      inset-block-start: 40%;
+      inline-size: 60%;
+      block-size: 20%;
+    }
+    :host(:not([size='xs']):not([size='sm'])) .status[data-status='offline']::after {
+      content: '';
+      inset-inline-start: 30%;
+      inset-block-start: 30%;
+      inline-size: 40%;
+      block-size: 40%;
+      border-radius: calc(var(--ds-radius-full, 9999) * 1px);
+    }
+
     /* Forced colours (High Contrast): fills are replaced, so a border keeps the shape and the dot keeps a system colour. */
     @media (forced-colors: active) {
       .root {
@@ -225,6 +255,9 @@ export class DsAvatar extends LitElement {
       .status {
         background: CanvasText;
         border-color: Canvas;
+      }
+      .status::after {
+        background: Canvas;
       }
     }
   `;

@@ -1,3 +1,27 @@
+## 2026-12-23 · v0.1.9 · QA run 8 of Avatar (status shapes, uncommitted tree)
+
+<!-- {"id": "avatar-log-20", "date": "2026-12-23", "version": "0.1.9", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8223", "stories": [], "decisions": [], "open": ["avatar-qa-31 battery has no shape checks", "avatar-qa-32 md glyph is 2 px", "VoiceOver and Figma drift not run"]} -->
+
+**What changed.** QA run 8 written to avatar.qa.md. Shapes verified at md and lg in light, dark, greyscale, RTL and forced colours; absent at xs and sm; axe 0; battery 42/42; avatar-qa-9 accepted.
+
+**Why.** QA of avatar-log-19.
+
+**Look at.** `artifacts/qa-status-shapes-*.png`.
+
+**QA.** pass-with-improvements.
+
+## 2026-12-23 · v0.1.8 · Avatar: a shape on the status dot (avatar-qa-9)
+
+<!-- {"id": "avatar-log-19", "date": "2026-12-23", "version": "0.1.8", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "pending", "breaking": false, "figma": "396:8223", "stories": ["Status", "Overview"], "decisions": ["Alfredo chose a shape per status at md and lg; xs and sm stay colour only"], "open": ["token sync done as a one-token edit, not a full read; Tokens table in the handoff lacks an avatar/status/glyph row"]} -->
+
+**What changed.** At md and lg the away dot shows a clock hand, busy a bar and offline a hole; online stays plain. xs and sm are unchanged. New token `avatar/status/glyph` (page colour). In Figma the Away, Busy and Offline variants of Avatar Status (396:8223) got a `Glyph` layer bound to the new variable.
+
+**Why.** avatar-qa-9 (SC 1.4.1): the dots differed by colour only. Supersedes the 2026-11-10 colour-only ruling for md and lg.
+
+**Look at.** Storybook `Atoms/Avatar` Status and Overview, md and lg; Figma 396:8223.
+
+**QA.** pending.
+
 ## 2026-12-23 · v0.1.7 · QA run 7 of Avatar (HEAD f5275b4)
 
 <!-- {"id": "avatar-log-17", "date": "2026-12-23", "version": "0.1.7", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8344", "stories": [], "decisions": [], "open": ["avatar-qa-30 duplicate mini-log id avatar-log-15 and avatar-qa-29 (no battery check) to fix; avatar-qa-9 needs the designer", "VoiceOver and the live site did not run"]} -->

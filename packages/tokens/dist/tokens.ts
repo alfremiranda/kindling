@@ -2200,6 +2200,10 @@ export const tokens = {
         "css": "--ds-avatar-status-ring",
         "value": "#f9fafb"
       },
+      "glyph": {
+        "css": "--ds-avatar-status-glyph",
+        "value": "#f9fafb"
+      },
       "sizeXs": {
         "css": "--ds-avatar-status-size-xs",
         "value": 6
