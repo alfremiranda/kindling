@@ -184,6 +184,7 @@ findings:
     expected: A reviewer can see where a badge ends on every surface it is used on.
     fix: None needed for the criteria. If subtle badges look too quiet on cards, badge/border/*/subtle is the lever, in Figma.
   - id: badge-qa-7
+    status: resolved
     type: improvement
     category: visual
     source: judgement · Overview story (badge-log-4)
