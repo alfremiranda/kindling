@@ -1453,6 +1453,11 @@
         "$type": "color",
         "$value": "{color.background.default}"
       },
+      "glyph": {
+        "$type": "color",
+        "$value": "{color.background.default}",
+        "$description": "Shape drawn on the status dot (away hand, busy bar, offline hole) at md and lg, so status is not colour alone. Aliases the page colour like the ring."
+      },
       "size-xs": {
         "$type": "number",
         "$value": "{primitive.size.6}",

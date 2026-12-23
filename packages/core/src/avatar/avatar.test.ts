@@ -49,6 +49,18 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('avatar-qa-9 · a shape per status at md and lg', () => {
+  const md = ":host(:not([size='xs']):not([size='sm'])) .status";
+  it('away, busy and offline each draw a shape; online stays a plain dot', () => {
+    for (const status of ['away', 'busy', 'offline']) expect(rule(css, `${md}[data-status='${status}']::after`)).toContain("content: ''");
+    expect(css).not.toContain("data-status='online']::after");
+  });
+  it('the shape is off at xs and sm, where the dot is 6 and 8 px', () => {
+    expect(rule(css, '.status::after')).toContain('content: none');
+    expect(css).toContain(":not([size='xs']):not([size='sm'])");
+  });
+});
+
 describe('avatar-bld-1', () => {
   it('the box, the initials, the border, the dot and the ring come from avatar/<property> tokens', () => {
     expect(rule(css, '.root')).toContain('background: var(--ds-avatar-background)');
@@ -59,11 +71,12 @@ describe('avatar-bld-1', () => {
     expect(rule(css, ".status[data-status='busy']")).toContain('--ds-avatar-status-busy');
     expect(rule(css, ".status[data-status='offline']")).toContain('--ds-avatar-status-offline');
     expect(rule(css, '.status')).toContain('var(--ds-avatar-status-ring)');
+    expect(rule(css, '.status::after')).toContain('var(--ds-avatar-status-glyph)');
     expect(rule(css, ":host([grouped]) .root")).toContain('var(--ds-avatar-group-ring)');
   });
   it('every component token in the spec exists in tokens.css, as the CSS variable the styles use', () => {
     const own = (spec.tokens as Array<{ path: string; tier: string }>).filter((t) => t.tier === 'component' && t.path.startsWith('avatar/'));
-    expect(own.length).toBe(17);
+    expect(own.length).toBe(18);
     for (const t of own) {
       const name = `--ds-${t.path.replaceAll('/', '-')}`;
       expect(tokensCss, t.path).toContain(`${name}:`);

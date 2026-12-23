@@ -345,6 +345,14 @@
     },
     {
       "part": "status",
+      "property": "background",
+      "path": "avatar/status/glyph",
+      "tier": "component",
+      "aliasOf": "color/background/default",
+      "modeInvariant": false
+    },
+    {
+      "part": "status",
       "property": "width",
       "path": "avatar/status/size-xs",
       "tier": "component",
