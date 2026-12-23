@@ -21,7 +21,7 @@
 // touches System Settings or TCC. VoiceOver speaks aloud and takes the screen while a scenario runs; it is stopped in
 // `finally`, on Ctrl-C and on SIGTERM. The browser tabs this opens are left open (closing them would need another macOS
 // automation permission).
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, resolve } from 'node:path';
@@ -109,9 +109,12 @@ const tabTo = async (text) => {
 };
 
 mkdirSync(outDir, { recursive: true });
+// Nobody touches the Mac during a run, so the display would dim and lock it half way. Held only while this process lives (-w), no setting changes.
+spawn('caffeinate', ['-d', '-i', '-u', '-t', '1800', '-w', String(process.pid)], { stdio: 'ignore' }).on('error', () => {});
 const server = await serveStorybook();
 const results = [];
 let notSetUpCause = null;
+let lockedMidRun = false;
 console.log('VoiceOver will speak aloud and take the screen while each scenario runs.');
 try {
   for (const browser of browsers) {
@@ -169,19 +172,21 @@ try {
       } finally {
         await stopVoiceOver();
       }
+      if (locked()) { lockedMidRun = true; lines.push('## NOT RUN: the screen locked during this scenario, so nothing above is a finding'); }
       writeFileSync(resolve(outDir, `sr-${key}-${s.id}.txt`), lines.join('\n') + '\n');
       const ok = verdicts.every((v) => v.ok);
       results.push({ browser, scenario: s.id, ok });
       console.log(`${ok ? 'PASS' : 'FAIL'}  ${browser.padEnd(14)} ${s.id.padEnd(20)} → artifacts/sr-${key}-${s.id}.txt`);
       for (const v of verdicts.filter((v) => !v.ok)) for (const p of v.problems) console.log(`        ${v.mark}: ${p}`);
-      if (notSetUpCause) break;
+      if (notSetUpCause || lockedMidRun) break;
     }
-    if (notSetUpCause) break;
+    if (notSetUpCause || lockedMidRun) break;
   }
 } finally {
   await stopVoiceOver();
   await server.stop();
 }
+if (lockedMidRun) notRun('the screen locked part way through: unlock the Mac, keep the display on, and run it again');
 if (notSetUpCause) notRun(notSetUpCause.startsWith('macOS blocked') ? `blocked by macOS permissions: ${notSetUpCause}` : `guidepup not set up: ${notSetUpCause}; the designer runs \`npx @guidepup/setup\` and \`npx @guidepup/setup install\` once`);
 const failed = results.filter((r) => !r.ok);
 console.log(`\nscreen reader: ${results.length - failed.length}/${results.length} scenarios passed (VoiceOver stopped)`);
