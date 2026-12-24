@@ -1,12 +1,25 @@
-// TEMPORARY (removed before the pull request): the Combobox without its Safari announcements, to hear whether Safari reads the options by itself.
+// TEMPORARY (removed before the pull request): why Safari reads one Menu and not another. The page reports what happens to the server's log.
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import { html } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import '@kindling-ds/core';
 
-export default { title: 'Probe/Combobox' } satisfies Meta;
-export const NativeOnly: StoryObj = {
-  name: 'Native Only',
-  render: () => html`<div style="min-block-size:300px;max-inline-size:320px"><ds-combobox label="Fruit" placeholder="Choose a fruit" ${ref((el) => { if (el) (el as unknown as { announce: () => void }).announce = () => undefined; })}>
-    <ds-listbox-option value="apple">Apple</ds-listbox-option><ds-listbox-option value="banana">Banana</ds-listbox-option><ds-listbox-option value="date">Date</ds-listbox-option></ds-combobox></div>`,
-};
+const watch = (id: string) => ref((el) => {
+  if (!el || (el as { w?: boolean }).w) return;
+  (el as { w?: boolean }).w = true;
+  let n = 0;
+  const name = (t: EventTarget | null) => (t instanceof Element ? `${t.localName}:${(t.textContent ?? '').trim().slice(0, 12)}` : String(t));
+  const say = (what: string) => void fetch(`/probe-beacon?s=${id}&n=${++n}&t=${Math.round(performance.now())}&e=${encodeURIComponent(what)}&active=${encodeURIComponent(name(document.activeElement))}&pageFocus=${document.hasFocus()}`).catch(() => undefined);
+  for (const type of ['focusin', 'keydown', 'click', 'ds-open', 'ds-close', 'ds-activate']) document.addEventListener(type, (e) => say(`${type}${e instanceof KeyboardEvent ? `[${e.key}]` : ''}${type === 'ds-close' ? `[${(e as CustomEvent).detail.reason}]` : ''} on ${name(e.target)}`), true);
+  addEventListener('blur', () => say('window blur'));
+  addEventListener('focus', () => say('window focus'));
+  say('ready');
+});
+const plain = (labels: string[]) => labels.map((l) => html`<ds-menu-item>${l}</ds-menu-item>`);
+const FOUR = ['Edit', 'Duplicate', 'Move', 'Delete'];
+const menu = (id: string, label: string, rows: TemplateResult | TemplateResult[]) => html`<div style="min-block-size:320px"><ds-menu ${watch(id)}><button slot="trigger">${label}</button>${rows}</ds-menu></div>`;
+export default { title: 'Probe/Menu' } satisfies Meta;
+export const ActionsPlain: StoryObj = { name: 'Actions Plain', render: () => menu('actions-plain', 'Actions', plain(FOUR)) };
+export const ViewPlain: StoryObj = { name: 'View Plain', render: () => menu('view-plain', 'View', plain(FOUR)) };
+export const ActionsCheckable: StoryObj = { name: 'Actions Checkable', render: () => menu('actions-checkable', 'Actions', [...plain(FOUR), html`<ds-menu-item type="checkbox" checked>Show grid</ds-menu-item>`]) };
+export const ViewEight: StoryObj = { name: 'View Eight', render: () => menu('view-eight', 'View', plain([...FOUR, 'Copy', 'Paste', 'Print', 'Share'])) };

@@ -6,26 +6,26 @@
   "note": "Temporary probe.",
   "scenarios": [
     {
-      "id": "native-only",
-      "story": "native-only",
+      "id": "actions-plain",
+      "story": "actions-plain",
       "steps": [
         {
           "wait": 2500
         },
         {
-          "tabTo": "Fruit"
+          "tabTo": "Actions"
         },
         {
-          "wait": 3000
+          "wait": 2000
         },
         {
           "mark": "trigger"
         },
         {
-          "press": "ArrowDown"
+          "press": "Enter"
         },
         {
-          "wait": 3500
+          "wait": 3000
         },
         {
           "mark": "open"
@@ -34,48 +34,25 @@
           "press": "ArrowDown"
         },
         {
-          "wait": 2500
-        },
-        {
-          "mark": "first"
-        },
-        {
-          "press": "ArrowDown"
-        },
-        {
-          "wait": 2500
+          "wait": 2000
         },
         {
           "mark": "second"
-        },
-        {
-          "press": "ArrowDown"
-        },
-        {
-          "wait": 2500
-        },
-        {
-          "mark": "third"
         }
       ],
       "checks": {
         "trigger": {
-          "mustNot": [
-            "lit$"
+          "must": [
+            {
+              "text": "Actions",
+              "within": true
+            }
           ]
         },
         "open": {
           "must": [
             {
-              "text": "expanded",
-              "within": true
-            }
-          ]
-        },
-        "first": {
-          "must": [
-            {
-              "text": "Apple",
+              "text": "Edit",
               "within": true
             }
           ]
@@ -83,15 +60,193 @@
         "second": {
           "must": [
             {
-              "text": "Banana",
+              "text": "Duplicate",
+              "within": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "view-plain",
+      "story": "view-plain",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "View"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "second"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "must": [
+            {
+              "text": "View",
               "within": true
             }
           ]
         },
-        "third": {
+        "open": {
           "must": [
             {
-              "text": "Date",
+              "text": "Edit",
+              "within": true
+            }
+          ]
+        },
+        "second": {
+          "must": [
+            {
+              "text": "Duplicate",
+              "within": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "actions-checkable",
+      "story": "actions-checkable",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Actions"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "second"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "must": [
+            {
+              "text": "Actions",
+              "within": true
+            }
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Edit",
+              "within": true
+            }
+          ]
+        },
+        "second": {
+          "must": [
+            {
+              "text": "Duplicate",
+              "within": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "view-eight",
+      "story": "view-eight",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "View"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 3000
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "second"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "must": [
+            {
+              "text": "View",
+              "within": true
+            }
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Edit",
+              "within": true
+            }
+          ]
+        },
+        "second": {
+          "must": [
+            {
+              "text": "Duplicate",
               "within": true
             }
           ]
