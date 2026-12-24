@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.4.0 · Select: Figma read for select-qa-17
+
+<!-- {"id":"select-log-16","date":"2026-12-24","version":"0.4.0","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"214:1255","stories":[],"answers":[{"entry":"select-log-15","answer":"Read the Select 08 block (223:1544): the variable select/background/hover exists, the block text has no select/background row. select-qa-17 stays open with that evidence; the designer adds the row. No change in the repo."}],"decisions":[],"open":["select-qa-17 (add the background/hover row to the Select 08 block in Figma)"]} -->
+
+**What changed.** Read the Select 08 block (223:1544): the variable select/background/hover exists, the block text has no select/background row. select-qa-17 stays open with that evidence; the designer adds the row. No change in the repo.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-23 · v0.4.0 · Select: hover fills the box (select-qa-9, select-qa-11)
 
 <!-- {"id":"select-log-15","date":"2026-12-23","version":"0.4.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"214:1255","stories":["Hover","Overview"],"tokens":["select/background/hover"],"decisions":[{"kind":"taste","status":"accepted","summary":"Alfredo chose a hover fill step over weakening the filled border; the fill aliases color/background/subtle (gray/100 light, gray/900 dark, #2e3134 in dark) and the border stays as is; Input, Select and Textarea get the same step so one hover feel"},{"kind":"tradeoff","status":"unreviewed","summary":"the fill also applies to an empty control and moves background-color over duration/fast with the border; read-only, error and disabled come later in the cascade and keep their own fill"}],"open":["Run component-qa on this change"]} -->

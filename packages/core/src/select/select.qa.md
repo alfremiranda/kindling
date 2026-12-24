@@ -199,6 +199,7 @@ findings:
     expected: "readAt moves only with a recorded Read of the block."
     fix: "Confirm the Figma 08 block carries select/background/hover and that a Read produced the edit; otherwise revert readAt."
     # re-run 22:00Z: builder states the hover variable and token rows were added in Figma on 2026-12-23 and readAt bumped after; component set otherwise unchanged. QA has no Figma tools, still cannot confirm; readAt (2026-12-23T20:40Z) is newer than figma-properties.json (2026-12-22) though no property changed, so no property drift. Left open, minor, for the designer to eyeball the 08 block.
+    # 2026-12-24 Figma read (node 223:1544, the Select 08 block): the variable select/background/hover exists in the file's variables, but the 08 block text lists only select/border/hover (no select/background/* row). So the spec's background/hover token row comes from the variables, not from the block. Needs the designer to add the row to the block (or a push-to-figma run); not edited here.
 ---
 
 # Select — QA report

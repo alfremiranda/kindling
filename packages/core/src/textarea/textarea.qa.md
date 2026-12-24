@@ -63,21 +63,23 @@ findings:
   - id: textarea-qa-6
     type: improvement
     category: visual
-    status: open
+    status: accepted
     source: "judgement (WCAG 1.4.11 does not apply: the border carries hover; designer ruling 2026-12-23, Tokens, field hover fill)"
     where: { story: Hover, mode: both, device: desktop }
     observed: "The hover fill step is faint: computed resting fill vs hover fill is 1.07:1 in light (rgb(249,250,251) to rgb(240,242,243)) and 1.26:1 in dark (rgb(30,31,34) to rgb(46,49,52)). The hover fill is the same colour as the read-only fill (light rgb(240,242,243), dark rgb(46,49,52)), so a hovered editable box and a read-only box differ only by border (hover border 17.08:1 light / 12.52:1 dark against the hover fill; read-only border 4.32:1 / 6.08:1). Evidence: artifacts/hover-run6.json, hover-light.png, hover-dark.png."
     expected: "Hover visibly distinct from filled (select-qa-9, input-qa-3). It is distinct through the fill plus the darker border; the fill alone is subtle in light mode."
     fix: "None required; the designer chose color/background/subtle. If the light step reads too weak in the matrix, pick a stronger alias for hover (a step darker than subtle) for all three fields together."
+    # 2026-12-24: accepted. The designer chose color/background/subtle for the hover fill (docs/rulings.md 2026-12-23); a stronger alias would change Input, Select and Textarea together, so it waits for a request.
   - id: textarea-qa-7
     type: improvement
     category: rule
-    status: open
+    status: accepted
     source: "docs/rulings.md 2026-12-23 Tokens: 'Read-only, error and disabled ... keep their fills'"
     where: { story: Error, file: "packages/core/src/textarea/ds-textarea.ts:161" }
     observed: "Read-only and disabled keep their fills under hover (unchanged, 1.00:1). Error does not: it has no fill of its own, so a hovered invalid textarea takes the hover fill (light rgb(249,250,251) to rgb(240,242,243), dark rgb(30,31,34) to rgb(46,49,52)); its error border stays (rgb(169,19,31) light, rgb(254,191,185) dark). Matches the CSS (is-invalid sets only --_bd) and the cascade in the spec."
     expected: "The brief says error keeps its fill; error's fill is the default fill, and the ruling wording lumps it with the two states that have their own fill."
     fix: "Confirm this is intended (error border stays, fill follows hover) and say so in the ruling, or add an error fill override. No code change if intended."
+    # 2026-12-24: accepted, as select-qa-16. The ruling of 2026-12-23 already says error keeps its border and takes the hover fill.
 ---
 
 # Textarea · QA

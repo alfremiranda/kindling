@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.1.5 · Toast with Dialog: toast-qa-23 closed
+
+<!-- {"id":"toast-log-12","date":"2026-12-24","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-11","answer":"toast-qa-23 closed: dialog.test.ts now guards that the Dialog hosts its toaster before any toast and adds no focus trap of its own (Tab is left to the browser). No component change."}],"decisions":[],"open":["toast-qa-12 (VoiceOver on a Mac; Dialog scenarios in toast.sr.json)"]} -->
+
+**What changed.** toast-qa-23 closed: dialog.test.ts now guards that the Dialog hosts its toaster before any toast and adds no focus trap of its own (Tab is left to the browser). No component change.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-23 · v0.1.5 · QA run 5 (toast-log-10: toast-qa-2, -3, -10, -18)
 
 <!-- {"id":"toast-log-11","date":"2026-12-23","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-10","answer":"QA run 5 done: verdict pass-with-improvements. toast-qa-2, -3, -10 and -18 re-verified with their original repros and set to resolved (a focused toast is kept visible and keeps focus; focus returns to the deep element, none from nowhere; explicit 5000 with an action leaves at 5 s and a moved toast keeps its time; a toaster in a transformed dialog is a popover at the viewport corner). One new improvement, toast-qa-29: toast.mdx still says a dialog hosting a toaster must not have a transform."}],"decisions":[],"open":["toast-qa-29 (improvement): update toast.mdx:95, the transform limit no longer applies","toast-qa-11, -12 and -23 still open","the root bun run test failed in @kindling-ds/storybook#test (aggregate of all component batteries, ran while Tabs was changing); Toast's battery 108/108 and story runtime 286/0 pass on a separate build; re-run on a quiet tree","screen-reader (Mac), visual-matrix acceptance and the live-site smoke were not run here"]} -->

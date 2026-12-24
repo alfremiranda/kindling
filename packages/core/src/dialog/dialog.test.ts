@@ -469,6 +469,20 @@ describe('dialog-rsp-1', () => {
 });
 
 describe('dialog-cmp-1 (toast host)', () => {
+  it('toast-qa-23: the toaster is in the dialog before any toast (its live region exists empty), and the dialog adds no focus trap of its own', async () => {
+    const el = await mount();
+    await open(el);
+    const own = q(el, 'ds-toaster') as DsToaster;
+    expect(own.isConnected).toBe(true);
+    expect(own.querySelectorAll('ds-toast').length).toBe(0);
+    // Tab is left to the browser, so a toast that arrives later is part of the dialog's tab order and no stale list can leave it out
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, composed: true, cancelable: true });
+    q(el, 'dialog')!.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(false);
+    const shifted = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, composed: true, cancelable: true });
+    q(el, 'dialog')!.dispatchEvent(shifted);
+    expect(shifted.defaultPrevented).toBe(false);
+  });
   it('while a dialog is open toast() goes to its own toaster, which is a manual popover; with none open it goes to the page', async () => {
     const page = document.createElement('ds-toaster') as DsToaster;
     document.body.appendChild(page);
