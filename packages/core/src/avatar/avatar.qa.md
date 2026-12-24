@@ -2,11 +2,11 @@
 {
   "component": "avatar",
   "specVersion": "0.3.0",
-  "run": "2026-12-24T18:00:00Z",
+  "run": "2026-12-24T18:30:00Z",
   "trigger": "change",
   "verdict": "pass-with-improvements",
   "automated": {
-    "tests": "1481/1481",
+    "tests": "1499/1499",
     "axe": 0,
     "contrast": "pass",
     "tokens": "pass",
@@ -58,6 +58,13 @@
     "packages/core/src/avatar/artifacts/qa-print-dark-theme.png",
     "packages/core/src/avatar/artifacts/qa-print-no-background-graphics.png",
     "packages/core/src/avatar/artifacts/qa-scripts",
+    "packages/core/src/avatar/artifacts/run11-status-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run11-status-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run11-group-light-ltr.png",
+    "packages/core/src/avatar/artifacts/run11-group-dark-rtl.png",
+    "packages/core/src/avatar/artifacts/run11-overview-light-desktop.png",
+    "packages/core/src/avatar/artifacts/run11-playground-zoom200.png",
+    "packages/core/src/avatar/artifacts/qa-scripts/run11",
     "packages/core/src/avatar/artifacts/qa-scripts/README.txt",
     "packages/core/src/avatar/artifacts/qa-scripts/run3",
     "packages/core/src/avatar/artifacts/qa-scripts/run3/build.mjs",
@@ -810,6 +817,24 @@
 ---
 
 # Avatar: QA report
+
+## Run 11 · 2026-12-24T18:30:00Z · trigger change (committed HEAD 6e932f3 on claude/project-thread-3xru65: status dot 12 px at md and 16 px at lg, away a clock with two hands) · verdict pass
+
+Linux sandbox, Playwright Chromium from /opt/pw-browsers, fresh Storybook build served on port 6160 (stopped after). No VoiceOver, no Chrome extension, nothing spoke aloud. Component code not edited.
+
+**Layers.** 1 Static: pass. typecheck 15/15, build 8/8, core vitest 1499/1499 (24 files, forced). The root `bun run test` exits 1 only at the storybook step: its `test-storybook` runner could not complete in this sandbox (no network to the telemetry host; the browser batteries it chains were run by hand instead, below). Not run: spec validation against Figma, drift (no Figma access). 2 AX and behaviour: pass. verify-avatar-browser 51/51, verify-story-runtime 286 entries 0 failures, axe 0 on 8 stories light and dark. Tree unchanged (dot and shapes are not in it). 3 Visual: pass. 4 VoiceOver: not run (Linux). 5 Live site: not run (no chrome, not pushed).
+
+**Dot box and corner (run11 geom.mjs, circle and square, xs to lg, four statuses, light and dark, LTR and RTL).** Content box xs 6, sm 8, md 12, lg 16; ring 2 px at every size, so the box is 10, 12, 16, 20. The dot hangs exactly a quarter of its box off the corner: 2.5, 3, 4, 5 px past the bottom end, in LTR and in RTL (bottom start). Token `avatar/status/size-md` 12 and `size-lg` 16 are in tokens.css. Dot against the page 6.1 to 7.2:1 light, 10.2 to 11.1:1 dark (3:1 holds); dot against its ring the same; glyph against dot 6.66 to 7.18:1 light, 10.2 to 10.6:1 dark.
+
+**Shapes, measured against the grid (a twelfth at md, a sixteenth at lg).** md away: stem 2 by 5 at (5, 2), short hand 4 by 2 at (5, 5); busy 8 by 2 at (2, 5); offline 6 by 6 at (3, 3) with a round hole. lg away: stem 2 by 7 at (7, 2), short hand 5 by 2 at (7, 7); busy 10 by 2 at (3, 7); offline 8 by 8 at (4, 4). All strokes whole pixels, all inside the dot, online none, xs and sm none. RTL: the short hand moves to the other side of the stem (md left 3, lg left 4): still an L, mirrored, with the stem unchanged. Greyscale: the four shapes stay distinct. Forced colours: dot CanvasText, shapes (both pseudo-elements) Canvas.
+
+**Group.** With the bigger dots, groups at all four sizes, max 4 with a "+2" tile and a 3-avatar group, light and dark, LTR and RTL: every dot is topmost (probed with elementFromPoint at five points per dot, including the last avatar next to the tile), no ancestor clips (`overflow` visible, no clip-path or paint containment), ring and overlap unchanged. The dots hang 4 to 5 px outside the group's layout box at the bottom and end (not clipped, but a neighbour placed flush below it would touch the dot; same by design since run 1).
+
+**Visual matrix.** Overview light and dark at desktop 1280, tablet 820, mobile 390: no horizontal scroll (scrollWidth equals viewport in all six). Playground at 200 % zoom (640 wide at 2x) and at 320 px: no scroll, no clipping. Reduced motion: 0 running animations. I looked at the status matrix (light LTR, dark RTL) and the group (light LTR): dots read clearly larger; the md and lg clock shows two hands; busy is a bar; offline a ring; no shape touches the dot edge; no clipped dot. At 1x the md clock hands are thin but readable as an L.
+
+Findings: none new. Open findings from earlier runs untouched.
+
+**Needs a person.** Glance at artifacts/run11-*.png at 1x; VoiceOver pass; Figma 396:8223 against spec 0.5.0 (the lg Figma instances scale the 12 px master, as avatar-log-25 notes); the lg dot hanging 5 px outside a group box (designer glance only).
 
 ## Run 10 · 2026-12-24T18:00:00Z · trigger change (committed HEAD 9112986 on claude/project-thread-3xru65: md bolder status shapes, lg back to its first geometry) · verdict pass-with-improvements
 

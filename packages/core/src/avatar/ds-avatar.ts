@@ -77,7 +77,7 @@ export class DsAvatar extends LitElement {
          the only place px appears. */
       --_s: calc(var(--ds-size-component-md, 40) * 1px);
       --_ico: calc(var(--ds-size-icon-md, 20) * 1px);
-      --_dot: calc(var(--ds-avatar-status-size-md, 10) * 1px);
+      --_dot: calc(var(--ds-avatar-status-size-md, 12) * 1px);
       --_rad: calc(var(--ds-radius-full, 9999) * 1px);
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_ring: calc(var(--ds-size-border-strong, 2) * 1px);
@@ -112,7 +112,7 @@ export class DsAvatar extends LitElement {
     :host([size='lg']) {
       --_s: calc(var(--ds-size-component-lg, 48) * 1px);
       --_ico: calc(var(--ds-size-icon-lg, 24) * 1px);
-      --_dot: calc(var(--ds-avatar-status-size-lg, 12) * 1px);
+      --_dot: calc(var(--ds-avatar-status-size-lg, 16) * 1px);
     }
     :host([shape='square']) {
       --_rad: calc(var(--ds-radius-control, 6) * 1px);
@@ -215,55 +215,77 @@ export class DsAvatar extends LitElement {
       background: var(--_dot-c);
     }
 
-    /* A shape on the dot besides its colour (SC 1.4.1): away a clock hand, busy a bar, offline a hole. md and lg only: at xs (6) and sm (8) the
-       dot is too small to hold a mark. Sized in percent of the dot. md is bolder than lg because 10 px leaves little room for a thin stroke. */
+    /* A shape on the dot besides its colour (SC 1.4.1): away a clock with two hands (an L), busy a bar, offline a hole. md and
+       lg only: at xs (6) and sm (8) the dot is too small to hold a mark. Laid out on a grid of the dot's own size (--_u is a twelfth at md, a
+       sixteenth at lg), so the strokes are whole pixels. In right-to-left the short hand points the other way: still an L. */
+    .status::before,
     .status::after {
       content: none;
       position: absolute;
       background: var(--ds-avatar-status-glyph);
     }
+    :host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status {
+      --_u: calc(var(--_dot) / 12);
+    }
     :host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status[data-status='away']::after {
       content: '';
-      inset-inline-start: 35%;
-      inset-block-start: 10%;
-      inline-size: 30%;
-      block-size: 50%;
+      inset-inline-start: calc(var(--_u) * 5);
+      inset-block-start: calc(var(--_u) * 2);
+      inline-size: calc(var(--_u) * 2);
+      block-size: calc(var(--_u) * 5);
+    }
+    :host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status[data-status='away']::before {
+      content: '';
+      inset-inline-start: calc(var(--_u) * 5);
+      inset-block-start: calc(var(--_u) * 5);
+      inline-size: calc(var(--_u) * 4);
+      block-size: calc(var(--_u) * 2);
     }
     :host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status[data-status='busy']::after {
       content: '';
-      inset-inline-start: 20%;
-      inset-block-start: 35%;
-      inline-size: 60%;
-      block-size: 30%;
+      inset-inline-start: calc(var(--_u) * 2);
+      inset-block-start: calc(var(--_u) * 5);
+      inline-size: calc(var(--_u) * 8);
+      block-size: calc(var(--_u) * 2);
     }
     :host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status[data-status='offline']::after {
       content: '';
-      inset-inline-start: 25%;
-      inset-block-start: 25%;
-      inline-size: 50%;
-      block-size: 50%;
+      inset-inline-start: calc(var(--_u) * 3);
+      inset-block-start: calc(var(--_u) * 3);
+      inline-size: calc(var(--_u) * 6);
+      block-size: calc(var(--_u) * 6);
       border-radius: calc(var(--ds-radius-full, 9999) * 1px);
+    }
+    :host([size='lg']) .status {
+      --_u: calc(var(--_dot) / 16);
     }
     :host([size='lg']) .status[data-status='away']::after {
       content: '';
-      inset-inline-start: 40%;
-      inset-block-start: 20%;
-      inline-size: 20%;
-      block-size: 40%;
+      inset-inline-start: calc(var(--_u) * 7);
+      inset-block-start: calc(var(--_u) * 2);
+      inline-size: calc(var(--_u) * 2);
+      block-size: calc(var(--_u) * 7);
+    }
+    :host([size='lg']) .status[data-status='away']::before {
+      content: '';
+      inset-inline-start: calc(var(--_u) * 7);
+      inset-block-start: calc(var(--_u) * 7);
+      inline-size: calc(var(--_u) * 5);
+      block-size: calc(var(--_u) * 2);
     }
     :host([size='lg']) .status[data-status='busy']::after {
       content: '';
-      inset-inline-start: 20%;
-      inset-block-start: 40%;
-      inline-size: 60%;
-      block-size: 20%;
+      inset-inline-start: calc(var(--_u) * 3);
+      inset-block-start: calc(var(--_u) * 7);
+      inline-size: calc(var(--_u) * 10);
+      block-size: calc(var(--_u) * 2);
     }
     :host([size='lg']) .status[data-status='offline']::after {
       content: '';
-      inset-inline-start: 30%;
-      inset-block-start: 30%;
-      inline-size: 40%;
-      block-size: 40%;
+      inset-inline-start: calc(var(--_u) * 4);
+      inset-block-start: calc(var(--_u) * 4);
+      inline-size: calc(var(--_u) * 8);
+      block-size: calc(var(--_u) * 8);
       border-radius: calc(var(--ds-radius-full, 9999) * 1px);
     }
 
@@ -278,6 +300,7 @@ export class DsAvatar extends LitElement {
         background: CanvasText;
         border-color: Canvas;
       }
+      .status::before,
       .status::after {
         background: Canvas;
       }

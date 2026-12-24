@@ -1,3 +1,27 @@
+## 2026-12-24 · v0.1.11 · QA run 11 of the larger status dot (avatar-log-25)
+
+<!-- {"id": "avatar-log-26", "date": "2026-12-24", "version": "0.1.11", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.5.0", "qa": "pass", "breaking": false, "figma": "396:8223", "stories": ["Status", "Group", "Overview"], "answers": [{"entry": "avatar-log-25", "answer": "QA run 11: verdict pass. Dot 12 px at md and 16 px at lg, ring 2 px, a quarter of the box off the corner at every size, circle and square, LTR and RTL; shapes on the grid with whole-pixel strokes; RTL clock still an L; greyscale and forced colours distinct; dot contrast 6.1:1 light and 10.2:1 dark; groups show every dot on top and unclipped; battery 51/51, story runtime 0 failures, axe 0, core tests 1499/1499."}], "decisions": [], "open": ["VoiceOver and the live site did not run (Linux sandbox)", "root bun run test exits 1 at the storybook step in the sandbox (test-storybook runner), the browser batteries pass when run by hand"]} -->
+
+**What changed.** Nothing in the component: independent QA of commit 6e932f3, verdict **pass**, no new findings. Report in `avatar.qa.md` (Run 11), artifacts `artifacts/run11-*.png` and `artifacts/qa-scripts/run11/`.
+
+**Why.** Trigger change after avatar-log-25.
+
+**Look at.** `artifacts/run11-status-light-ltr.png`, `run11-status-dark-rtl.png`, `run11-group-light-ltr.png`.
+
+**QA.** pass. VoiceOver, NVDA and the live site did not run.
+
+## 2026-12-24 · v0.1.11 · Avatar: a larger status dot at md and lg, away as a clock
+
+<!-- {"id": "avatar-log-25", "date": "2026-12-24", "version": "0.1.11", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.5.0", "qa": "pending", "breaking": false, "figma": "396:8223", "stories": ["Status", "Overview"], "decisions": ["Alfredo: increase the dot size so the status reads better; md 12 and lg 16 use existing primitives (size/12, size/16), a 14 would need a new primitive"], "open": ["lg instances in Figma scale the 12 px master (2.67 px strokes); the lg rule is a code grid of 2 px strokes"]} -->
+
+**What changed.** `avatar/status/size-md` 10 to 12 (`size/12`), `size-lg` 12 to 16 (`size/16`); xs and sm unchanged. The shapes sit on a grid of the dot (a twelfth at md, a sixteenth at lg), 2 px strokes: away is a clock with two hands (an L, `::before` and `::after`), busy a bar, offline a hole. Supersedes the geometry of avatar-log-23. Figma: Status master 12 px, Glyph and Glyph 2 layers, size variables re-aliased, handoff sheet at spec 0.5.0.
+
+**Why.** Alfredo asked for a bigger dot so the status reads; the shape needed room, and away read as a bar.
+
+**Look at.** Storybook `Atoms/Avatar` Status and Overview; Figma 396:8223.
+
+**QA.** pending.
+
 ## 2026-12-24 · v0.1.10 · Avatar: QA run 10 of avatar-log-23
 
 <!-- {"id": "avatar-log-24", "date": "2026-12-24", "version": "0.1.10", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.4.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8223", "stories": [], "decisions": [], "open": ["VoiceOver and Figma drift not run"]} -->

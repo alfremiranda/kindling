@@ -182,7 +182,7 @@ await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors
 
 // ---- 7b. a shape on the status dot (avatar-qa-9): md and lg only --------------------------------------------------------------------------------------------
 const shapeRows = (sizes) => sizes.flatMap((z) => ['online', 'away', 'busy', 'offline'].map((st) => `<ds-avatar size="${z}" name="Alfredo Miranda" status="${st}" data-z="${z}" data-st="${st}"></ds-avatar>`)).join('');
-const readShapes = () => page.evaluate(() => [...document.querySelectorAll('ds-avatar')].map((a) => { const d = a.shadowRoot.querySelector('.status'); const g = getComputedStyle(d, '::after'); return { z: a.dataset.z, st: a.dataset.st, content: g.content, glyph: g.backgroundColor, dot: getComputedStyle(d).backgroundColor, w: parseFloat(g.width), h: parseFloat(g.height) }; }));
+const readShapes = () => page.evaluate(() => [...document.querySelectorAll('ds-avatar')].map((a) => { const d = a.shadowRoot.querySelector('.status'); const g = getComputedStyle(d, '::after'); return { z: a.dataset.z, st: a.dataset.st, content: g.content, glyph: g.backgroundColor, dot: getComputedStyle(d).backgroundColor, dot_w: d.getBoundingClientRect().width - 2 * parseFloat(getComputedStyle(d).borderTopWidth), w: parseFloat(g.width), h: parseFloat(g.height) }; }));
 for (const theme of ['light', 'dark']) {
   await fixture(shapeRows(['xs', 'sm', 'md', 'lg']), theme);
   const rows = await readShapes();
@@ -192,7 +192,9 @@ for (const theme of ['light', 'dark']) {
   check(`status shapes (${theme}): the shape colour is avatar/status/glyph (the ring's page colour) and differs from its dot`, rows.filter(want).every((r) => norm(r.glyph) === norm(page_bg) && r.glyph !== r.dot), JSON.stringify(rows.filter(want).slice(0, 2)));
   const lg = rows.find((r) => r.z === 'lg' && r.st === 'busy');
   const md = rows.find((r) => r.z === 'md' && r.st === 'busy');
-  check(`status shapes (${theme}): the busy bar is 60% by 20% of the 12 px dot at lg and 60% by 30% of the 10 px dot at md (bolder)`, Math.abs(lg.w - 7.2) < 0.2 && Math.abs(lg.h - 2.4) < 0.2 && Math.abs(md.w - 6) < 0.2 && Math.abs(md.h - 3) < 0.2, JSON.stringify({ lg, md }));
+  check(`status shapes (${theme}): the busy bar is 2 px tall and 8 px wide on the 12 px md dot, 10 px wide on the 16 px lg dot`, Math.abs(md.w - 8) < 0.2 && Math.abs(md.h - 2) < 0.2 && Math.abs(lg.w - 10) < 0.2 && Math.abs(lg.h - 2) < 0.2 && Math.abs(md.dot_w - 12) < 0.2 && Math.abs(lg.dot_w - 16) < 0.2, JSON.stringify({ lg, md }));
+  const hands = await page.evaluate(() => [...document.querySelectorAll('ds-avatar[status=away]')].map((a) => { const d = a.shadowRoot.querySelector('.status'); return [a.dataset.z, getComputedStyle(d, '::before').content, getComputedStyle(d, '::after').content]; }));
+  check(`status shapes (${theme}): away is two hands (an L) at md and lg, nothing at xs and sm`, hands.every(([z, b, c]) => (['md', 'lg'].includes(z) ? b === '""' && c === '""' : b === 'none' && c === 'none')), JSON.stringify(hands));
 }
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
 await fixture(shapeRows(['lg']));

@@ -10,9 +10,9 @@
     "node": "396:8344",
     "frame": "400:8732",
     "version": "0.3.0",
-    "readAt": "2026-12-23T21:05:00Z"
+    "readAt": "2026-12-24T19:00:00Z"
   },
-  "specVersion": "0.4.0",
+  "specVersion": "0.5.0",
   "status": "in-review",
   "description": "Avatar: a picture, the initials or an icon that stands for a person or a team, in four sizes, as a circle or a square, with an optional status dot. The type is derived (image once loaded, else initials, else the user icon). It is an image named by the name and the status; ds-avatar-group stacks them with a +N tile.",
   "props": [
@@ -372,7 +372,7 @@
       "property": "width",
       "path": "avatar/status/size-md",
       "tier": "component",
-      "aliasOf": "size/10",
+      "aliasOf": "size/12",
       "modeInvariant": false
     },
     {
@@ -380,7 +380,7 @@
       "property": "width",
       "path": "avatar/status/size-lg",
       "tier": "component",
-      "aliasOf": "spacing/12",
+      "aliasOf": "size/16",
       "modeInvariant": false
     },
     {
@@ -659,7 +659,7 @@
       "section": "building",
       "id": "avatar-bld-2",
       "source": "tokens · 05 F3",
-      "hint": "the box is `size/component/xs`, `sm`, `md` and `lg` (24, 32, 40, 48) square; a circle is `radius/full` and a square `radius/control`; the icon is `size/icon/sm`, `sm`, `md`, `lg`; the status dot is `avatar/status/size-xs` to `size-lg` (6, 8, 10, 12) wide, on the bottom corner at the end"
+      "hint": "the box is `size/component/xs`, `sm`, `md` and `lg` (24, 32, 40, 48) square; a circle is `radius/full` and a square `radius/control`; the icon is `size/icon/sm`, `sm`, `md`, `lg`; the status dot is `avatar/status/size-xs` to `size-lg` (6, 8, 12, 16) wide, on the bottom corner at the end"
     },
     {
       "section": "building",
