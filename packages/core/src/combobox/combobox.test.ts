@@ -460,4 +460,22 @@ describe('combobox-qa-11', () => {
     expect(box.open).toBe(true);
     expect(popup.hasAttribute('data-shown')).toBe(true);
   });
+  it('combobox-qa-15: every ds-open has one ds-close, also when it is moved or closes while leaving the page', async () => {
+    const { box, events } = await build();
+    const names = () => events.map((e) => e.type);
+    box.show();
+    await box.updateComplete;
+    const parent = box.parentNode!;
+    box.remove();
+    parent.append(box);
+    await box.updateComplete;
+    expect(names()).toEqual(['ds-open']);
+    box.remove();
+    box.hide('outside');
+    await box.updateComplete;
+    parent.append(box);
+    await box.updateComplete;
+    expect(names()).toEqual(['ds-open', 'ds-close']);
+    expect(box.querySelector('[active]')).toBeNull();
+  });
 });

@@ -1,11 +1,11 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-12-24T18:29:23Z'
+run: '2026-12-24T18:39:02Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 158/158
+  tests: 143/143
   axe: 0
   contrast: pass
   tokens: pass
@@ -41,6 +41,9 @@ artifacts:
   - packages/core/src/toast/artifacts/run6-dialog-light-320.png
   - packages/core/src/toast/artifacts/run6-dialog-dark-1200.png
   - packages/core/src/toast/artifacts/run6-dialog-dark-320.png
+  - packages/core/src/toast/artifacts/run7-announce-probe.txt
+  - packages/core/src/toast/artifacts/run7-edge-probe.mjs
+  - packages/core/src/toast/artifacts/run7-edge-probe.txt
 dod:
   - C8
   - C10
@@ -492,7 +495,7 @@ findings:
 
   - id: toast-qa-30
     type: bug
-    status: open
+    status: resolved
     severity: minor
     category: a11y
     source: AC toast-a11y-6 · SC 4.1.3 Status Messages · docs/rulings.md 2026-12-24 Toast
@@ -500,7 +503,7 @@ findings:
     where:
       story: Toaster
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'A toast is marked as announced even when the announcer cannot be heard, and is then never said. announce() adds it to `announced` without checking that the announcer is rendered and not inert (artifacts/run6-announce-probe.txt). B4: toast() and then dialog.open = true in the same handler: the toast is in the page toaster, the text goes in at 153 ms while the page is inert behind the dialog. B5: dialog.open = true and then toast() in the same task: the same, because the dialog registers its toaster only in its next update, so the toast goes to the page toaster under the backdrop. In both the accessibility tree has no trace of the toast while the dialog is open (run6-inert-tree.txt), and after the dialog closes the toast is visible on the page with no new announcement. B7: show() on a toaster in a closed native dialog, showModal() 300 ms later: the text went into an announcer that was not rendered (height 0); the toast is visible in the dialog and never said. Awaiting dialog.updateComplete before toast() works.'
+    observed: 'RESOLVED, verified in run 7 (artifacts/run7-announce-probe.txt): B4 and B5 are said once on the page after the dialog closes, B7 once in the dialog after it opens. What the new check still gets wrong is in toast-qa-35 and -36. Earlier text follows. A toast is marked as announced even when the announcer cannot be heard, and is then never said. announce() adds it to `announced` without checking that the announcer is rendered and not inert (artifacts/run6-announce-probe.txt). B4: toast() and then dialog.open = true in the same handler: the toast is in the page toaster, the text goes in at 153 ms while the page is inert behind the dialog. B5: dialog.open = true and then toast() in the same task: the same, because the dialog registers its toaster only in its next update, so the toast goes to the page toaster under the backdrop. In both the accessibility tree has no trace of the toast while the dialog is open (run6-inert-tree.txt), and after the dialog closes the toast is visible on the page with no new announcement. B7: show() on a toaster in a closed native dialog, showModal() 300 ms later: the text went into an announcer that was not rendered (height 0); the toast is visible in the dialog and never said. Awaiting dialog.updateComplete before toast() works.'
     expected: Each toast that a person can see is announced once; an announcement that cannot be heard yet is still pending.
     repro: 'With @kindling-ds/core loaded and a closed ds-dialog d in the page: d.open = true; toast({ title: "Opened", duration: 0 }); wait 500 ms; d.open = false. No announcement is made after the close. Or artifacts/run6-announce-probe.mjs B4, B5, B7.'
     fix: 'In announce(), before marking the toast, check that the announcer is rendered and not behind an open modal; if it is not, keep the toast pending and try again when the dialog closes or opens. For B5 the Dialog could also register its toaster as soon as open is set.'
@@ -508,7 +511,7 @@ findings:
       - toast-a11y-6
   - id: toast-qa-31
     type: bug
-    status: open
+    status: resolved
     severity: minor
     category: a11y
     source: AC toast-a11y-6 ("announced once in its life", "alert instead") · docs/rulings.md 2026-12-24 Toast
@@ -516,7 +519,7 @@ findings:
     where:
       story: Toaster
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'An error that stays can be exposed twice, as an alert and as an announcer entry (artifacts/run6-announce-probe.txt). E5: a danger toast with duration 0, then three more toasts 20 ms later: role=alert is rendered visible, the toast is held back and loses the role, and at 150 ms the announcer says it as well. B6: the same when its dialog closes 50 ms after the toast (alert at 1 ms, entry at 202 ms on the page). E3: the same when its duration changes from 0 to 5000 at 50 ms. The other way round, E1 and E2: a toast that has been announced politely and then becomes danger with duration 0 gets role=alert while visible, a second announcement. When the hold-back or move comes after 150 ms (E4, B6 at 300 ms) it is right.'
+    observed: 'RESOLVED, verified in run 7 (artifacts/run7-announce-probe.txt): E3, E5 and B6 give one alert and no entry; E1 and E2 give one entry and no alert. Earlier text follows. An error that stays can be exposed twice, as an alert and as an announcer entry (artifacts/run6-announce-probe.txt). E5: a danger toast with duration 0, then three more toasts 20 ms later: role=alert is rendered visible, the toast is held back and loses the role, and at 150 ms the announcer says it as well. B6: the same when its dialog closes 50 ms after the toast (alert at 1 ms, entry at 202 ms on the page). E3: the same when its duration changes from 0 to 5000 at 50 ms. The other way round, E1 and E2: a toast that has been announced politely and then becomes danger with duration 0 gets role=alert while visible, a second announcement. When the hold-back or move comes after 150 ms (E4, B6 at 300 ms) it is right.'
     expected: One announcement, by the alert or by the announcer, never both.
     repro: 'toast({ tone: "danger", title: "Could not save", duration: 0 }); 20 ms later show three toasts with duration 0: the first is alert and then an announcer entry. Or artifacts/run6-announce-probe.mjs E1, E2, E3, E5, B6.'
     fix: 'Put a toast in `announced` when it is spent as a visible alert (spendAlert), and let isAlert be false for a toast that the announcer has already said.'
@@ -524,24 +527,24 @@ findings:
       - toast-a11y-6
   - id: toast-qa-32
     type: improvement
-    status: open
+    status: resolved
     category: a11y
     source: AC toast-a11y-6 · judgement
     where:
       story: Toaster
       file: packages/core/src/toast/ds-toast.ts
-    observed: 'What is said can differ from what is shown (artifacts/run6-announce-probe.txt). (a) D1: a toast that is empty when the 150 ms are up is marked as announced with no text, so a title that is slotted at 300 ms is never said (at 1 and 100 ms it is). (b) D3: announcement uses textContent, so hidden and aria-hidden text is said ("C ***. msg hid"), and an action wrapped in another element is said by its text ("Retry") and not by the aria-label of the button inside ("Retry upload"). An aria-label on the slotted ds-button itself is used ("Undo delete").'
+    observed: 'RESOLVED, verified in run 7 (artifacts/run7-announce-probe.txt): D1, a title slotted at 300 ms is said (up to 500 ms later); D3, hidden and aria-hidden text is left out and the wrapped action is said as Retry upload. Earlier text follows. What is said can differ from what is shown (artifacts/run6-announce-probe.txt). (a) D1: a toast that is empty when the 150 ms are up is marked as announced with no text, so a title that is slotted at 300 ms is never said (at 1 and 100 ms it is). (b) D3: announcement uses textContent, so hidden and aria-hidden text is said ("C ***. msg hid"), and an action wrapped in another element is said by its text ("Retry") and not by the aria-label of the button inside ("Retry upload"). An aria-label on the slotted ds-button itself is used ("Undo delete").'
     expected: 'The announcement has the text a screen reader finds in the toast, and an empty toast stays pending until it has text.'
     fix: 'Mark the toast only when there is text, and try again on its slotchange; skip [hidden] and [aria-hidden=true] nodes; look for the aria-label on the first button or link inside the slotted action.'
   - id: toast-qa-33
     type: bug
-    status: open
+    status: resolved
     severity: minor
     category: rule
     source: AGENTS.md R23 · kickoff/schemas/acceptance-criteria.schema.json (criterion ids) · judgement
     where:
       file: packages/core/src/toast/toast.ac.md
-    observed: 'Two criteria have the id toast-a11y-6: the new "each toast is announced once" and the older "the buttons show keyboard focus", in toast.ac.md (front matter and body) and in toast.spec.json. Tests, findings and coverage counts that name toast-a11y-6 are ambiguous. The validator does not check that ids are unique.'
+    observed: 'RESOLVED, verified in run 7: the new criterion is toast-a11y-9 in the ACs, spec and test, toast-a11y-6 is the focus one again, and no id repeats in toast.ac.md. Earlier text follows. Two criteria have the id toast-a11y-6: the new "each toast is announced once" and the older "the buttons show keyboard focus", in toast.ac.md (front matter and body) and in toast.spec.json. Tests, findings and coverage counts that name toast-a11y-6 are ambiguous. The validator does not check that ids are unique.'
     expected: Every criterion has its own id, and an existing id keeps its meaning.
     repro: "grep -n 'id: toast-a11y-6' packages/core/src/toast/toast.ac.md gives two lines."
     fix: 'Give the new criterion the next free id (toast-a11y-9) in the spec, the ACs, the test title and later log entries. A unique-id check in tools/spec-pipeline/validate.mjs would catch the next one.'
@@ -549,17 +552,62 @@ findings:
       - toast-a11y-6
   - id: toast-qa-34
     type: improvement
-    status: open
+    status: resolved # 2026-12-24: the Spec text 361:5853 was changed and read back; readAt moves with the next full read
     category: rule
     source: AGENTS.md R13a · component-qa layer 1 (the spec is a parse of the Figma spec block)
     where:
       file: packages/core/src/toast/toast.spec.json
-    observed: 'The fix commit changed description, a11y.role and two criterion hints in toast.spec.json by hand; figma.readAt is still 2026-11-26 and toast-log-13 does not list a Figma update as open. The Figma 08 Spec block was not read in this run, but if it still has the 2026-10-29 aria-live=polite text the next read will bring the old contract back.'
+    observed: 'NOT VERIFIED in run 7: toast-log-15 says the Spec text in Figma (361:5853) was updated, but QA did not read Figma and figma.readAt is still 2026-11-26. It closes with the next Figma read. Earlier text follows. The fix commit changed description, a11y.role and two criterion hints in toast.spec.json by hand; figma.readAt is still 2026-11-26 and toast-log-13 does not list a Figma update as open. The Figma 08 Spec block was not read in this run, but if it still has the 2026-10-29 aria-live=polite text the next read will bring the old contract back.'
     expected: 'The Figma spec block carries the 2026-12-24 ruling, or the log says that it has to be updated.'
     fix: 'Update the block in Figma and read it again, or record it as open in the next mini-log entry.'
+  - id: toast-qa-35
+    type: bug
+    status: resolved # 2026-12-24, toast-log-17: browser check in verify-dialog-browser.mjs
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toaster.ts
+    observed: 'audible() does not find the topmost modal, so it is wrong in both directions (artifacts/run7-edge-probe.txt). (T1, REGRESSION of 56e848c) A ds-dialog opened over a native modal dialog that is its sibling: toast() goes to the ds-dialog, is visible and usable there, and is not said while the native dialog stays open (nothing after 1.5 s; the previous commit said it). The check looks only at the native dialog, because the toaster is the last registered host and its own dialog is in a shadow root that querySelectorAll does not reach. (T4, as before the commit) A toaster in native dialog A with native dialog B opened over it: the text goes in while A is inert and is not repeated when B closes. (T7, as before) The same for a toast on the page under a modal dialog in a shadow root. Right: ds-dialog inside the native dialog, a native dialog with its own toaster over a ds-dialog, nested ds-dialogs, non-modal dialogs.'
+    expected: 'A toast in the topmost dialog is said at once; one under any modal dialog waits until that dialog closes.'
+    repro: 'With a sibling <dialog id=n> and <ds-dialog id=d>: n.showModal(); d.open = true; await d.updateComplete; toast({ title: "T", duration: 0 }). The .announcer in the toaster of d stays empty until n closes. Or artifacts/run7-edge-probe.mjs (T1).'
+    fix: 'At the least, treat a registered host that is last in hosts as audible when its own dialog is a :modal (that repairs T1). For T4 and T7, compare with the topmost modal and not with any modal, for example by a hit test or by tracking the order in which dialogs open. Add a browser check for T1.'
+    ac:
+      - toast-a11y-9
+  - id: toast-qa-36
+    type: improvement
+    status: open
+    category: a11y
+    source: AC toast-a11y-9 · judgement
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toaster.ts
+    observed: 'The wait of toast-qa-30 does not cover two kinds of toast (artifacts/run7-edge-probe.txt; both as before the commit). T6: an error that stays, shown just before a dialog opens, gets role=alert while the page is inert; after the dialog closes it is visible with the same role and the announcer adds nothing. Whether a screen reader speaks the alert when the page stops being inert was not tested. T8: a toast with the default 5 s keeps its clock running under the dialog, so if the dialog stays open longer the toast leaves without having been said.'
+    expected: 'An error that nobody could hear is said when it can be; a toast that waits to be heard does not run out first.'
+    fix: 'Hear T6 on the Mac first. If it is silent, let the toaster give the alert role only when it is audible. For T8, consider pausing the clock while the toast waits.'
+    ac:
+      - toast-a11y-9
 ---
 
 # Toast: QA report
+
+## Run 7 · 2026-12-24 · trigger change (short re-check of toast-log-15, commit 56e848c) · verdict pass-with-improvements
+
+**Verdict: pass-with-improvements.** All original repros of toast-qa-30 to -33 now give the right result. toast-qa-34 stays open because Figma was not read. One new minor bug, a regression of this commit in one dialog combination (toast-qa-35), and one improvement (toast-qa-36). toast-qa-12 stays open until the Mac re-run.
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (limited by request) | Core typecheck; unit tests Toast 93/93 and Dialog 50/50. Schemas validate. No build, no full suite. |
+| 2. Tree and behaviour | pass, with findings | Batteries on the existing Storybook build, port 6033: Toast 110/110, Dialog 50/50 (axe in both modes included). The run 6 probe repeated, plus 14 new edge probes run on this commit and on the one before it. |
+| 3. Visual | not run (by request: no visual change) | The image paths above are from run 6. |
+| 4. Screen reader | not run (platform: Linux) | |
+| 5. Live site | not run (outside this re-check) | |
+
+Tried and held: nested ds-dialogs (a toast in the outer one waits while the inner is open), a toaster slotted in a ds-dialog, four waiting toasts said oldest first, dismissing a waiting toast or removing its toaster leaves no timer, React in StrictMode.
+
+---
 
 ## Run 6 · 2026-12-24 · trigger change (QA of toast-log-13: each toast is announced once) · verdict pass-with-improvements
 

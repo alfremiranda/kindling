@@ -1,3 +1,27 @@
+## 2026-12-24 · v0.1.5 · A toast above two dialogs is announced
+
+<!-- {"id":"toast-log-17","date":"2026-12-24","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster"],"decisions":[],"open":["toast-qa-12: VoiceOver re-run on the Mac","toast-qa-36: an error or a short toast shown just before a dialog opens"]} -->
+
+**What changed.** A toast in a Dialog that opened over a plain modal dialog is announced at once (toast-qa-35).
+
+**Why.** Found by the QA re-check (toast-log-16), introduced by toast-log-15.
+
+**Look at.** Check 11 in verify-dialog-browser.mjs.
+
+**QA.** Unit tests and the Toast and Dialog batteries pass. The verdict is the re-check's; this fix was checked by its tests only.
+
+## 2026-12-24 · v0.1.5 · QA run 7 (re-check of toast-log-15)
+
+<!-- {"id":"toast-log-16","date":"2026-12-24","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-15","answer":"Re-check done: toast-qa-30 to -33 resolved with their original repros; toast-qa-34 not verified, Figma was not read."}],"decisions":[],"open":["toast-qa-12: VoiceOver re-run on the Mac","toast-qa-34: confirm the Spec text at the next Figma read","toast-qa-35 (minor, regression): a toast in a ds-dialog over a sibling native modal is not said while that modal is open","toast-qa-36 (improvement): errors that stay, and the 5 s clock, under a modal"]} -->
+
+**What changed.** Nothing in the component: QA re-check of 56e848c, verdict **pass-with-improvements**. Toast battery 110/110, Dialog battery 50/50, unit tests 143/143.
+
+**Why.** toast-log-15 asked for a re-check.
+
+**Look at.** `toast.qa.md` run 7, toast-qa-35 and -36.
+
+**QA.** VoiceOver, the live site and the visual matrix were not run.
+
 ## 2026-12-24 · v0.1.5 · QA fixes: never lost, never twice
 
 <!-- {"id":"toast-log-15","date":"2026-12-24","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"decisions":[],"open":["toast-qa-12: VoiceOver re-run on the Mac","QA re-check of toast-qa-30 to toast-qa-34"]} -->

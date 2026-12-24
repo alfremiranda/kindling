@@ -1,11 +1,11 @@
 ---
 component: combobox
 specVersion: 0.1.0
-run: '2026-12-24T18:30:00Z'
+run: '2026-12-24T18:39:02Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 83/83
+  tests: 86/86
   axe: 0
   contrast: pass
   tokens: pass
@@ -42,6 +42,7 @@ artifacts:
   - packages/core/src/combobox/artifacts/preview-long-list-open.png
   - packages/core/src/combobox/artifacts/qa3-safari-ltr-1200.png
   - packages/core/src/combobox/artifacts/qa3-safari-rtl-320.png
+  - packages/core/src/combobox/artifacts/qa4-edge-probe.txt
 findings:
   - id: combobox-qa-1
     type: bug
@@ -140,11 +141,11 @@ findings:
     category: a11y
     source: "ruling 2026-12-24 Combobox (WebKit only); combobox-a11y-7"
     where: { story: "Playground", file: "packages/core/src/internal/webkit.ts" }
-    observed: "isWebKit() is false for Edge on iOS, which is WebKit: the 'Edg' in the exclusion also matches 'EdgiOS'. With that user agent both regions stay empty after open and ArrowDown. The function's own comment says it covers every browser on iOS; the unit test covers Chrome on iOS only."
+    observed: "Re-check on 56e848c: RESOLVED. With the EdgiOS user agent, ArrowDown twice writes 'Banana' to the assertive region. First run: isWebKit() is false for Edge on iOS, which is WebKit: the 'Edg' in the exclusion also matches 'EdgiOS'. With that user agent both regions stay empty after open and ArrowDown. The function's own comment says it covers every browser on iOS; the unit test covers Chrome on iOS only."
     expected: "Every WebKit browser gets the announcer."
     repro: "Chromium with user agent '... AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 EdgiOS/140.0.0.0 Mobile/15E148 Safari/604.1'; Playground; ArrowDown twice; read .announce."
     fix: "Drop Edg from the exclusion (desktop and Android Edge also carry 'Chrome'), and add an EdgiOS case to webkit.test.ts."
-    status: open
+    status: resolved
     ac: ["combobox-a11y-7"]
   - id: combobox-qa-11
     type: bug
@@ -152,11 +153,11 @@ findings:
     category: a11y
     source: "4.1.2 Name, Role, Value; combobox-a11y-2"
     where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts:352-366" }
-    observed: "Removed and put back while open, the combobox stays open=true and aria-expanded=true but the popup is not shown, and arrow keys move (and announce) options nobody can see. The stuck popup is older than this change. New with it: if removed within the two-frame wait, ariaActiveDescendantElement stays unset after reconnecting, until the next key move or render (the pending frame is cancelled and never rescheduled). Escape then reopen recovers. In Chromium a focused combobox closes by its focusout on removal; with that event suppressed it gets stuck too. WebKit's own event behaviour was not tested."
+    observed: "Re-check on 56e848c: RESOLVED. Removed and put back while open, also within the two frames: open, aria-expanded, a shown popup and the active option Apple agree. The fix loses ds-close in other cases, see combobox-qa-15. First run: Removed and put back while open, the combobox stays open=true and aria-expanded=true but the popup is not shown, and arrow keys move (and announce) options nobody can see. The stuck popup is older than this change. New with it: if removed within the two-frame wait, ariaActiveDescendantElement stays unset after reconnecting, until the next key move or render (the pending frame is cancelled and never rescheduled). Escape then reopen recovers. In Chromium a focused combobox closes by its focusout on removal; with that event suppressed it gets stuck too. WebKit's own event behaviour was not tested."
     expected: "After reconnecting, the state and the popup agree: closed, or shown again with the active option set."
     repro: "Playground, trigger not focused: const h = document.querySelector('ds-combobox'), p = h.parentNode; h.show(); await h.updateComplete; h.remove(); p.append(h). Read h.open (true), .popup:popover-open (no match), trigger.ariaActiveDescendantElement (null)."
     fix: "Close on disconnect, or reconcile again in connectedCallback; add a unit test."
-    status: open
+    status: resolved
     ac: ["combobox-a11y-2"]
     proposedAc: "Given an open combobox, when it is removed from the page and put back, then aria-expanded, the popup and the active option agree."
   - id: combobox-qa-12
@@ -164,33 +165,55 @@ findings:
     category: a11y
     source: "judgement; combobox-a11y-7"
     where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts" }
-    observed: "Two edge cases leave the announcer behind the active option on WebKit. (1) Removing the active option while open leaves its label in the region (active null, region 'Banana') until the next move or close. (2) If the pointer already made an option active, a key landing on that same option says nothing: End, hover Apple, Home leaves the region on 'Elderberry'."
+    observed: "Re-check on 56e848c: RESOLVED. (1) The region is empty after the active option is removed; (2) End, hover Apple, Home writes 'Apple'. First run: Two edge cases leave the announcer behind the active option on WebKit. (1) Removing the active option while open leaves its label in the region (active null, region 'Banana') until the next move or close. (2) If the pointer already made an option active, a key landing on that same option says nothing: End, hover Apple, Home leaves the region on 'Elderberry'."
     expected: "The region never holds an option that is gone; a key press that lands on an option not yet spoken says it."
     repro: "Safari user agent, Playground, focus: (1) ArrowDown twice, remove ds-listbox-option[active]; (2) ArrowDown, End, hover Apple, Home."
     fix: "Clear the regions when setActive(null) runs; remember the last option spoken and compare with that for keyboard moves."
-    status: open
+    status: resolved
     ac: ["combobox-a11y-7"]
   - id: combobox-qa-13
     type: improvement
     category: rule
     source: "R23 mini log"
     where: { file: "packages/core/src/combobox/CHANGELOG.md" }
-    observed: "The id combobox-log-8 is used twice: the 2026-12-24 Safari entry and the 2026-12-22 QA re-run for Preview. The validator does not catch duplicate ids. The Safari entry also says v0.1.0, after entries at v0.2.0."
+    observed: "Re-check on 56e848c: RESOLVED. The Safari entry is combobox-log-10 at v0.2.0 and no id repeats. First run: The id combobox-log-8 is used twice: the 2026-12-24 Safari entry and the 2026-12-22 QA re-run for Preview. The validator does not catch duplicate ids. The Safari entry also says v0.1.0, after entries at v0.2.0."
     expected: "One id per entry."
     fix: "Builder: renumber the Safari entry (combobox-log-10 is free) and check its version; consider a uniqueness check in validate.mjs."
-    status: open
+    status: resolved
   - id: combobox-qa-14
     type: improvement
     category: content
     source: "judgement; ruling 2026-12-24 Combobox"
     where: { file: "packages/core/src/combobox/combobox.sr.json" }
-    observed: "The note still says it was written before the first VoiceOver run and that Cherry is 'said as dimmed'. The run has happened, and in Safari a disabled state is a known gap that is not spoken. No scenario reaches Cherry."
+    observed: "Re-check on 56e848c: RESOLVED. The note gives the 2026-12-24 run and the known Safari gaps, and no longer mentions Cherry. First run: The note still says it was written before the first VoiceOver run and that Cherry is 'said as dimmed'. The run has happened, and in Safari a disabled state is a known gap that is not spoken. No scenario reaches Cherry."
     expected: "The note matches what is known."
     fix: "Update the note with the Mac re-run."
-    status: open
+    status: resolved
+  - id: combobox-qa-15
+    type: bug
+    status: resolved # 2026-12-24, combobox-log-13: unit test for the event pairs
+    severity: minor
+    category: rule
+    source: "combobox-int-5; events ds-close"
+    where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts:370" }
+    observed: "REGRESSION of 56e848c. disconnectedCallback now sets shown = false, so the close step in reconcile() is skipped when the combobox closes while leaving the page. ds-close never fires and the option keeps its active attribute until the next open. Seen in Chromium, each compared with the commit before, which fired ds-close: (C5) focused and open, then moved: ends closed, events ds-open only (before: ds-close outside); (C6) focused and open, then removed for good: the same; (C7) a ds-change handler that moves the combobox: ds-open, ds-change, no ds-close (before: ds-close select); (C3, C4) hide() while it is out of the page: the same. A combobox moved while open without focus fires ds-open a second time with no ds-close between. State, aria-expanded and the popup are right in all of them."
+    expected: "Each ds-open is followed by one ds-close, and a closed combobox has no active option."
+    repro: "Playground: focus the trigger, ArrowDown, then from code document.body.append(document.querySelector('ds-combobox')). Listen for ds-open and ds-close: only ds-open fires. Or packages/core/src/combobox/artifacts/qa4-edge-probe.txt, C3 to C7."
+    fix: "Keep shown as it is on disconnect and correct it in connectedCallback only when open is still true, or run the close step (active option, ds-close) for a combobox that closed while leaving. On a re-show after a move, do not fire ds-open again. Add unit tests for the event pairs."
+    ac: ["combobox-int-5"]
 ---
 
 # Combobox QA
+
+## 2026-12-24 · Short re-check of the QA fixes (trigger change, commit 56e848c)
+
+Verdict: pass-with-improvements. combobox-qa-10 to -14 resolved with their original repros. One new minor bug, a regression of this commit: ds-close is lost when the combobox closes while leaving the page (combobox-qa-15). combobox-qa-7 and -8 stay open until VoiceOver is heard on the Mac.
+
+1. Static: pass, reduced scope. Core typecheck pass; unit tests 86/86 (combobox, listbox, listbox-option, internal); schemas valid. No build, no full suite.
+2. Tree and behaviour: pass, with the finding. Battery 52/52 on the existing Storybook build (port 6033). Ten own probes, run on this commit and on the one before it (artifacts/qa4-edge-probe.txt).
+3. Visual: not run (by request, no visual change). The image paths above are from earlier runs.
+4. Screen reader: not run (Linux).
+5. Live site: not run (outside this re-check).
 
 ## 2026-12-24 · QA run for the Safari announcer (trigger change, commit 1f155d8)
 

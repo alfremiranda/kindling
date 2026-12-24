@@ -353,7 +353,10 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     this.addEventListener('ds-activate', this.onActivate);
     this.addEventListener('focusout', this.onFocusout);
     // Moved while open: leaving the page closed the popup, so show it again.
-    if (this.hasUpdated && this.open && !this.shown) this.reconcile();
+    if (this.hasUpdated && this.open && this.shown) {
+      this.shown = false;
+      this.reconcile(true);
+    }
   }
 
   override disconnectedCallback(): void {
@@ -367,7 +370,6 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     cancelAnimationFrame(this.frame);
     this.settle();
     this.clearAnnouncements();
-    this.shown = false;
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
@@ -487,7 +489,8 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     this.open = false;
   }
 
-  private reconcile(): void {
+  /** `again`: the popup is only put back after a move in the page, so it has not opened anew. */
+  private reconcile(again = false): void {
     const popup = this.popup;
     const trigger = this.trigger;
     if (!popup || !trigger) return;
@@ -507,7 +510,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
       if (typeof popup.showPopover === 'function') popup.showPopover();
       else popup.setAttribute('data-open', '');
       if (!anchored) this.place();
-      this.dispatchEvent(new CustomEvent('ds-open', { bubbles: true, composed: true }));
+      if (!again) this.dispatchEvent(new CustomEvent('ds-open', { bubbles: true, composed: true }));
       const opts = this.options;
       const first = opts.find((o) => !o.disabled) ?? opts[0];
       const target =

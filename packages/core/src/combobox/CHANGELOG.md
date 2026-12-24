@@ -1,3 +1,29 @@
+## 2026-12-24 · v0.2.0 · One close event for every open
+
+<!-- {"id": "combobox-log-13", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: VoiceOver re-run on the Mac"]} -->
+
+**What changed.** A combobox that closes while it is taken out of the page fires `ds-close` again, and one that is moved while open does not fire `ds-open` twice (combobox-qa-15).
+
+**Why.** Found by the QA re-check (combobox-log-12), introduced by combobox-log-11.
+
+**Look at.** combobox.test.ts (combobox-qa-11, -15).
+
+**QA.** Unit tests and the battery pass. The verdict is the re-check's; this fix was checked by its tests only.
+
+## 2026-12-24 · v0.2.0 · QA re-check of the QA fixes
+
+<!-- {"id": "combobox-log-12", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: VoiceOver re-run on the Mac", "combobox-qa-15 minor, regression: ds-close is lost when the combobox closes while leaving the page"]} -->
+
+**What changed.** Nothing in the component; QA re-check of 56e848c. combobox-qa-10 to combobox-qa-14 are resolved.
+
+**Why.** combobox-log-11 asked for a re-check.
+
+**Look at.** combobox.qa.md, combobox-qa-15.
+
+**QA.** pass-with-improvements: battery 52/52, unit tests 86/86. VoiceOver, the live site and the visual matrix were not run.
+
+**Open.** See the entry's open list.
+
 ## 2026-12-24 · v0.2.0 · QA fixes: Edge on iOS, moved while open
 
 <!-- {"id": "combobox-log-11", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: VoiceOver re-run on the Mac", "QA re-check of combobox-qa-10 to combobox-qa-14"]} -->

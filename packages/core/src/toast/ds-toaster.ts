@@ -302,11 +302,13 @@ export class DsToaster extends LitElement {
     for (let n: Node | null = this; n; n = (n as Element).assignedSlot ?? n.parentNode ?? (n as ShadowRoot).host ?? null) {
       if (n instanceof Element && n.hasAttribute('inert')) return false;
     }
-    const top = hosts.filter((h) => h !== this && h.isConnected).pop();
+    const top = hosts.filter((h) => h.isConnected).pop();
+    // The toaster of the dialog that opened last: nothing registered is above it, and a plain dialog beside it was there first.
+    if (top === this) return true;
     const modals: Element[] = Array.from(document.querySelectorAll('dialog[open]')).filter((d) => d.matches(':modal'));
     const root = top?.getRootNode();
     const hosting = top?.closest('dialog') ?? (root instanceof ShadowRoot ? root.host : undefined);
-    if (hosting && hosts[hosts.length - 1] !== this) modals.push(hosting);
+    if (hosting) modals.push(hosting);
     return modals.length === 0 || modals.some((m) => within(this, m));
   }
 
