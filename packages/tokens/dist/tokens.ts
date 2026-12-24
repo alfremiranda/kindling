@@ -1211,6 +1211,10 @@ export const tokens = {
       "disabled": {
         "css": "--ds-select-background-disabled",
         "value": "#e2e5e8"
+      },
+      "hover": {
+        "css": "--ds-select-background-hover",
+        "value": "#f0f2f3"
       }
     },
     "foreground": {
@@ -1317,6 +1321,10 @@ export const tokens = {
       "readonly": {
         "css": "--ds-input-background-readonly",
         "value": "#f0f2f3"
+      },
+      "hover": {
+        "css": "--ds-input-background-hover",
+        "value": "#f0f2f3"
       }
     },
     "foreground": {
@@ -1386,6 +1394,10 @@ export const tokens = {
       },
       "readonly": {
         "css": "--ds-textarea-background-readonly",
+        "value": "#f0f2f3"
+      },
+      "hover": {
+        "css": "--ds-textarea-background-hover",
         "value": "#f0f2f3"
       }
     },
@@ -2186,6 +2198,10 @@ export const tokens = {
       },
       "ring": {
         "css": "--ds-avatar-status-ring",
+        "value": "#f9fafb"
+      },
+      "glyph": {
+        "css": "--ds-avatar-status-glyph",
         "value": "#f9fafb"
       },
       "sizeXs": {

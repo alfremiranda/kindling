@@ -1,11 +1,11 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-11-09T18:46:07Z'
+run: '2026-12-23T21:30:00Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1070/1070
+  tests: 1511/1511
   axe: 0
   contrast: pass
   tokens: pass
@@ -21,224 +21,26 @@ aiLook:
   verdict: pass
   codes: []
 artifacts:
-  - packages/core/src/toast/artifacts/qa-focus-dark-action1.png
-  - packages/core/src/toast/artifacts/qa-focus-dark-close2.png
-  - packages/core/src/toast/artifacts/qa-focus-light-action1.png
-  - packages/core/src/toast/artifacts/qa-focus-light-close2.png
-  - packages/core/src/toast/artifacts/qa-focus-obscured.png
-  - packages/core/src/toast/artifacts/qa-forced-colors-dark.png
-  - packages/core/src/toast/artifacts/qa-forced-colors-light.png
-  - packages/core/src/toast/artifacts/qa-long-320-dark.png
-  - packages/core/src/toast/artifacts/qa-long-320.png
-  - packages/core/src/toast/artifacts/qa-long-desktop.png
-  - packages/core/src/toast/artifacts/qa-many-toasts.png
-  - packages/core/src/toast/artifacts/qa-modal-dialog-toast-first.png
-  - packages/core/src/toast/artifacts/qa-modal-dialog-toast.png
-  - packages/core/src/toast/artifacts/qa-modal-fix-sketch.png
-  - packages/core/src/toast/artifacts/qa-popover-over-toast.png
-  - packages/core/src/toast/artifacts/qa-react-toaster-append.png
-  - packages/core/src/toast/artifacts/qa-reduced-motion.png
-  - packages/core/src/toast/artifacts/qa-rootfont-200.png
-  - packages/core/src/toast/artifacts/qa-rootfont-400.png
-  - packages/core/src/toast/artifacts/qa-rtl-dark-mobile.png
-  - packages/core/src/toast/artifacts/qa-rtl-light.png
-  - packages/core/src/toast/artifacts/qa-scripts/README.txt
-  - packages/core/src/toast/artifacts/qa-scripts/ax-all.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/contrast.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/device.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus-shots.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus2.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/hit.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/icon-probe.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/label.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/lib.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal2.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal4.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal5.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal6.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal7.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/narrow.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/probe-mod.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/react-entry.jsx
-  - packages/core/src/toast/artifacts/qa-scripts/react-entry2.jsx
-  - packages/core/src/toast/artifacts/qa-scripts/react-entry3.jsx
-  - packages/core/src/toast/artifacts/qa-scripts/react.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/react2.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/react3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/react4.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/stack.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/timer.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/timer2.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/timer3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/tree.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/validate-qa.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/validate.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/vis-probe.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/visual2.mjs
-  - packages/core/src/toast/artifacts/qa-stack-dark-desktop.png
-  - packages/core/src/toast/artifacts/qa-stack-dark-tablet.png
-  - packages/core/src/toast/artifacts/qa-stack-light-desktop.png
-  - packages/core/src/toast/artifacts/qa-stack-light-mobile.png
-  - packages/core/src/toast/artifacts/qa-text-spacing.png
-  - packages/core/src/toast/artifacts/qa-zoom-200.png
-  - packages/core/src/toast/artifacts/qa-zoom-400.png
-  - packages/core/src/toast/artifacts/qa2-custom-modal.png
-  - packages/core/src/toast/artifacts/qa2-modal-close-then-toast.png
-  - packages/core/src/toast/artifacts/qa2-modal-footer-1200.png
-  - packages/core/src/toast/artifacts/qa2-modal-footer-390.png
-  - packages/core/src/toast/artifacts/qa2-modal-popover-toaster-sketch.png
-  - packages/core/src/toast/artifacts/qa2-modal-stack-dark.png
-  - packages/core/src/toast/artifacts/qa2-modal-toast-before-modal.png
-  - packages/core/src/toast/artifacts/qa2-modal-toast-dark.png
-  - packages/core/src/toast/artifacts/qa2-modal-toast-light.png
-  - packages/core/src/toast/artifacts/qa2-modal-toast-then-close.png
-  - packages/core/src/toast/artifacts/qa2-modal-transform.png
-  - packages/core/src/toast/artifacts/qa2-modal-two-toasters.png
-  - packages/core/src/toast/artifacts/qa2-nested-modal-wrong.png
-  - packages/core/src/toast/artifacts/qa2-popover-over-toast.png
-  - packages/core/src/toast/artifacts/qa2-react-toaster-in-dialog.png
-  - packages/core/src/toast/artifacts/qa2-shadow-modal.png
-  - packages/core/src/toast/artifacts/run1-ax-all.txt
-  - packages/core/src/toast/artifacts/run1-battery-toast.txt
-  - packages/core/src/toast/artifacts/run1-contrast.txt
-  - packages/core/src/toast/artifacts/run1-core-tests.txt
-  - packages/core/src/toast/artifacts/run1-device.txt
-  - packages/core/src/toast/artifacts/run1-figma-tests.txt
-  - packages/core/src/toast/artifacts/run1-focus-shots.txt
-  - packages/core/src/toast/artifacts/run1-focus.txt
-  - packages/core/src/toast/artifacts/run1-focus2.txt
-  - packages/core/src/toast/artifacts/run1-focus3.txt
-  - packages/core/src/toast/artifacts/run1-hit.txt
-  - packages/core/src/toast/artifacts/run1-modal.txt
-  - packages/core/src/toast/artifacts/run1-modal2.txt
-  - packages/core/src/toast/artifacts/run1-narrow.txt
-  - packages/core/src/toast/artifacts/run1-react-production.txt
-  - packages/core/src/toast/artifacts/run1-react-tests.txt
-  - packages/core/src/toast/artifacts/run1-react.txt
-  - packages/core/src/toast/artifacts/run1-react2.txt
-  - packages/core/src/toast/artifacts/run1-stack.txt
-  - packages/core/src/toast/artifacts/run1-story-runtime.txt
-  - packages/core/src/toast/artifacts/run1-timer.txt
-  - packages/core/src/toast/artifacts/run1-timer2.txt
-  - packages/core/src/toast/artifacts/run1-toast-tests.txt
-  - packages/core/src/toast/artifacts/run1-tree.txt
-  - packages/core/src/toast/artifacts/run1-typecheck.txt
-  - packages/core/src/toast/artifacts/run1-validate.txt
-  - packages/core/src/toast/artifacts/run1-vis-probe.txt
-  - packages/core/src/toast/artifacts/run1-visual.txt
-  - packages/core/src/toast/artifacts/run1-visual2.txt
-  - packages/core/src/toast/artifacts/run2-ax-all.txt
-  - packages/core/src/toast/artifacts/run2-battery-toast.txt
-  - packages/core/src/toast/artifacts/run2-contrast.txt
-  - packages/core/src/toast/artifacts/run2-core-tests.txt
-  - packages/core/src/toast/artifacts/run2-device.txt
-  - packages/core/src/toast/artifacts/run2-figma-tests.txt
-  - packages/core/src/toast/artifacts/run2-focus.txt
-  - packages/core/src/toast/artifacts/run2-focus2.txt
-  - packages/core/src/toast/artifacts/run2-focus3.txt
-  - packages/core/src/toast/artifacts/run2-hit.txt
-  - packages/core/src/toast/artifacts/run2-label.txt
-  - packages/core/src/toast/artifacts/run2-modal3.txt
-  - packages/core/src/toast/artifacts/run2-modal4.txt
-  - packages/core/src/toast/artifacts/run2-modal5.txt
-  - packages/core/src/toast/artifacts/run2-modal6.txt
-  - packages/core/src/toast/artifacts/run2-modal7.txt
-  - packages/core/src/toast/artifacts/run2-narrow.txt
-  - packages/core/src/toast/artifacts/run2-react-production.txt
-  - packages/core/src/toast/artifacts/run2-react-tests.txt
-  - packages/core/src/toast/artifacts/run2-react.txt
-  - packages/core/src/toast/artifacts/run2-react2.txt
-  - packages/core/src/toast/artifacts/run2-react3.txt
-  - packages/core/src/toast/artifacts/run2-react4.txt
-  - packages/core/src/toast/artifacts/run2-stack.txt
-  - packages/core/src/toast/artifacts/run2-story-runtime.txt
-  - packages/core/src/toast/artifacts/run2-timer.txt
-  - packages/core/src/toast/artifacts/run2-timer2.txt
-  - packages/core/src/toast/artifacts/run2-timer3.txt
-  - packages/core/src/toast/artifacts/run2-toast-tests.txt
-  - packages/core/src/toast/artifacts/run2-tree.txt
-  - packages/core/src/toast/artifacts/run2-typecheck.txt
-  - packages/core/src/toast/artifacts/run2-validate.txt
-  - packages/core/src/toast/artifacts/run2-visual.txt
-  - packages/core/src/toast/artifacts/visual-overview-dark-desktop.png
-  - packages/core/src/toast/artifacts/visual-overview-dark-mobile.png
-  - packages/core/src/toast/artifacts/visual-overview-dark-tablet.png
   - packages/core/src/toast/artifacts/visual-overview-light-desktop.png
-  - packages/core/src/toast/artifacts/visual-overview-light-mobile.png
   - packages/core/src/toast/artifacts/visual-overview-light-tablet.png
-  - packages/core/src/toast/artifacts/visual-overview-reduced-motion.png
-  - packages/core/src/toast/artifacts/visual-playground-320.png
+  - packages/core/src/toast/artifacts/visual-overview-light-mobile.png
+  - packages/core/src/toast/artifacts/visual-overview-dark-desktop.png
+  - packages/core/src/toast/artifacts/visual-overview-dark-tablet.png
+  - packages/core/src/toast/artifacts/visual-overview-dark-mobile.png
   - packages/core/src/toast/artifacts/visual-playground-zoom200.png
+  - packages/core/src/toast/artifacts/visual-playground-320.png
+  - packages/core/src/toast/artifacts/visual-overview-reduced-motion.png
   - packages/core/src/toast/artifacts/visual-summary.json
-  - packages/core/src/toast/artifacts/qa-scripts/arrival.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/axe3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/focus-narrow.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/labeloffset.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/modal8.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/narrow-old.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/narrow3.mjs
-  - packages/core/src/toast/artifacts/qa-scripts/zoom400.mjs
-  - packages/core/src/toast/artifacts/qa3-arrival-append.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-320-dark-action.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-320-dark-close.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-320-light-action.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-320-light-close.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-414-light-action.png
-  - packages/core/src/toast/artifacts/qa3-focus-narrow-414-light-close.png
-  - packages/core/src/toast/artifacts/qa3-long-content-320.png
-  - packages/core/src/toast/artifacts/qa3-long-content-360.png
-  - packages/core/src/toast/artifacts/qa3-modal-mobile.png
-  - packages/core/src/toast/artifacts/qa3-modal-pattern-dark.png
-  - packages/core/src/toast/artifacts/qa3-modal-pattern-light.png
-  - packages/core/src/toast/artifacts/qa3-modal-toast-fn-under.png
-  - packages/core/src/toast/artifacts/qa3-modal-transform.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-font200.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-icon.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-longaction.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-noicon.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-rtl.png
-  - packages/core/src/toast/artifacts/qa3-narrow-320-stack-dark.png
-  - packages/core/src/toast/artifacts/qa3-narrow-375-icon.png
-  - packages/core/src/toast/artifacts/qa3-narrow-390-icon.png
-  - packages/core/src/toast/artifacts/qa3-overview-390.png
-  - packages/core/src/toast/artifacts/qa3-zoom400-actions.png
-  - packages/core/src/toast/artifacts/qa3-zoom400-text.png
-  - packages/core/src/toast/artifacts/run3-all-tests.txt
-  - packages/core/src/toast/artifacts/run3-arrival.txt
-  - packages/core/src/toast/artifacts/run3-ax-all.txt
-  - packages/core/src/toast/artifacts/run3-axe.txt
-  - packages/core/src/toast/artifacts/run3-battery-toast.txt
-  - packages/core/src/toast/artifacts/run3-contrast.txt
-  - packages/core/src/toast/artifacts/run3-device.txt
-  - packages/core/src/toast/artifacts/run3-focus-narrow.txt
-  - packages/core/src/toast/artifacts/run3-focus.txt
-  - packages/core/src/toast/artifacts/run3-focus2.txt
-  - packages/core/src/toast/artifacts/run3-focus3.txt
-  - packages/core/src/toast/artifacts/run3-hit.txt
-  - packages/core/src/toast/artifacts/run3-label.txt
-  - packages/core/src/toast/artifacts/run3-labeloffset.txt
-  - packages/core/src/toast/artifacts/run3-modal8.txt
-  - packages/core/src/toast/artifacts/run3-narrow-old.txt
-  - packages/core/src/toast/artifacts/run3-narrow.txt
-  - packages/core/src/toast/artifacts/run3-react-production.txt
-  - packages/core/src/toast/artifacts/run3-react.txt
-  - packages/core/src/toast/artifacts/run3-react2.txt
-  - packages/core/src/toast/artifacts/run3-react3.txt
-  - packages/core/src/toast/artifacts/run3-react4.txt
-  - packages/core/src/toast/artifacts/run3-stack.txt
-  - packages/core/src/toast/artifacts/run3-story-runtime.txt
-  - packages/core/src/toast/artifacts/run3-timer.txt
-  - packages/core/src/toast/artifacts/run3-timer2.txt
-  - packages/core/src/toast/artifacts/run3-timer3.txt
-  - packages/core/src/toast/artifacts/run3-tree.txt
-  - packages/core/src/toast/artifacts/run3-typecheck.txt
-  - packages/core/src/toast/artifacts/run3-validate.txt
-  - packages/core/src/toast/artifacts/run3-visual.txt
-  - packages/core/src/toast/artifacts/run3-zoom400.txt
+  - packages/core/src/toast/artifacts/run4-battery-toast.txt
+  - packages/core/src/toast/artifacts/run4-story-runtime.txt
+  - packages/core/src/toast/artifacts/run4-tree-keyboard-axe.txt
+  - packages/core/src/toast/artifacts/run4-keyboard.txt
+  - packages/core/src/toast/artifacts/run4-static.txt
+  - packages/core/src/toast/artifacts/run5-battery-toast.txt
+  - packages/core/src/toast/artifacts/run5-story-runtime.txt
+  - packages/core/src/toast/artifacts/run5-fix-repros.txt
+  - packages/core/src/toast/artifacts/run5-fix-repros.mjs
+  - packages/core/src/toast/artifacts/run5-dialog-transform-corner.png
 dod:
   - C8
   - C10
@@ -281,6 +83,7 @@ findings:
     proposedAc: A toast shown while a native modal dialog is open is visible above the backdrop, reachable by keyboard inside the modal, and exposed in the accessibility tree.
   - id: toast-qa-2
     type: bug
+    status: resolved
     severity: minor
     category: a11y
     source: SC 2.4.3 Focus Order · AC toast-cmp-1 · ruling (max three visible, a fourth pushes the oldest visible one back)
@@ -290,7 +93,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'OPEN, unchanged in run 3 (artifacts/run3-focus.txt and run3-focus2.txt are identical to run 2 apart from timing).  OPEN, unchanged in run 2 (artifacts/run2-focus2.txt, run2-focus.txt F7: focus on body, hidden = Toast A:true). A fourth toast holds back the oldest visible one even when that toast holds keyboard focus; focus is then lost to <body> and the next Tab starts from nowhere (artifacts/run1-focus.txt F7: focus on the oldest visible toast''s action, a fourth toast is shown, "focus on body | hidden = Toast D:false, Toast C:false, Toast B:false, Toast A:true", next Tab goes to body). Nothing hands focus back, because the toast did not leave: queue(true) just sets hidden (ds-toast.ts:335-339). The held toast''s clock is fine afterwards (run1-focus2.txt F7b: it comes back and leaves with the time it had left).'
+    observed: 'RESOLVED, verified in run 5 (artifacts/run5-fix-repros.txt): with the oldest toast''s action focused and a fourth toast shown, the visible set was D, C and A (B held back), focus stayed on A''s action, and the next Tab went on to A''s close button; with C in the middle focused and E and F shown, C stayed visible and focus stayed on it, three visible.  Earlier text follows.  OPEN, unchanged in run 3 (artifacts/run3-focus.txt and run3-focus2.txt are identical to run 2 apart from timing).  OPEN, unchanged in run 2 (artifacts/run2-focus2.txt, run2-focus.txt F7: focus on body, hidden = Toast A:true). A fourth toast holds back the oldest visible one even when that toast holds keyboard focus; focus is then lost to <body> and the next Tab starts from nowhere (artifacts/run1-focus.txt F7: focus on the oldest visible toast''s action, a fourth toast is shown, "focus on body | hidden = Toast D:false, Toast C:false, Toast B:false, Toast A:true", next Tab goes to body). Nothing hands focus back, because the toast did not leave: queue(true) just sets hidden (ds-toast.ts:335-339). The held toast''s clock is fine afterwards (run1-focus2.txt F7b: it comes back and leaves with the time it had left).'
     expected: 'A toast that holds focus is not taken out from under the person (SC 2.4.3: focus order preserved; the ruling "focus returns to where it was" applies to the toast that held it).'
     repro: node packages/core/src/toast/artifacts/qa-scripts/focus.mjs (F7) and focus2.mjs (F7b).
     fix: In reflow(), choose the toast to hold back among those that do not contain focus (skip a toast matching :focus-within), or, when queue(true) hides a toast with focus inside, give focus back to the toaster's returnTo first. Add a test with a focused toast and a fourth.
@@ -299,6 +102,7 @@ findings:
       - toast-int-5
   - id: toast-qa-3
     type: bug
+    status: resolved
     severity: minor
     category: a11y
     source: SC 2.4.3 Focus Order · AC toast-int-5 ("focus returns to where it was before it entered the toaster") · ruling 5
@@ -306,7 +110,7 @@ findings:
     where:
       story: Toaster
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'OPEN, unchanged in run 3 (artifacts/run3-focus.txt, run3-focus2.txt, run3-focus3.txt identical to run 2).  OPEN, unchanged in run 2 (artifacts/run2-focus.txt F4 and F4b end on body; run2-focus2.txt F4d; run2-focus3.txt). The return target is event.relatedTarget of the toaster''s focusin (ds-toaster.ts:105-108), which the browser retargets to the outermost shadow host, and it is only updated when relatedTarget is an Element. Measured (artifacts/run1-focus.txt, run1-focus2.txt): ds-button, ds-input, ds-field > ds-input and ds-select neighbours return correctly (F1 to F3b, F4c). (a) F4: focus was on the second button of an open-shadow custom element that does not delegate focus: Escape ends on body (host.focus() does nothing). (b) F4d: the same host with delegatesFocus and two buttons, focus was on the second one: Escape returns to the FIRST (x-del#nb > button#m1). (c) run1-focus3.txt: visit 1 entered from p3 and Escape returned to p3; the person then focused p1, blurred it and clicked the empty page, and focus entered the next toast from nowhere (relatedTarget null, here by a script focus() because headless has no browser UI to Shift+Tab from); the old target is kept and Escape jumps to button#p3, an element the person left long before.'
+    observed: 'RESOLVED, verified in run 5 (artifacts/run5-fix-repros.txt): (a) a non-delegating open-shadow host with focus on its second button: Escape ends on x-nd#h > button#m2; (b) the delegating host: x-del#h > button#m2 (not the first); ds-button neighbour: ds-button#h > button; (c) focus entering from nowhere (p1 focused, blurred, a click on the empty page) then Escape ends on body, not on p3.  Earlier text follows.  OPEN, unchanged in run 3 (artifacts/run3-focus.txt, run3-focus2.txt, run3-focus3.txt identical to run 2).  OPEN, unchanged in run 2 (artifacts/run2-focus.txt F4 and F4b end on body; run2-focus2.txt F4d; run2-focus3.txt). The return target is event.relatedTarget of the toaster''s focusin (ds-toaster.ts:105-108), which the browser retargets to the outermost shadow host, and it is only updated when relatedTarget is an Element. Measured (artifacts/run1-focus.txt, run1-focus2.txt): ds-button, ds-input, ds-field > ds-input and ds-select neighbours return correctly (F1 to F3b, F4c). (a) F4: focus was on the second button of an open-shadow custom element that does not delegate focus: Escape ends on body (host.focus() does nothing). (b) F4d: the same host with delegatesFocus and two buttons, focus was on the second one: Escape returns to the FIRST (x-del#nb > button#m1). (c) run1-focus3.txt: visit 1 entered from p3 and Escape returned to p3; the person then focused p1, blurred it and clicked the empty page, and focus entered the next toast from nowhere (relatedTarget null, here by a script focus() because headless has no browser UI to Shift+Tab from); the old target is kept and Escape jumps to button#p3, an element the person left long before.'
     expected: 'AC toast-int-5 and ruling 5: focus returns to the element that had it, and not to a different element or to <body>, whatever component hosted it.'
     repro: node packages/core/src/toast/artifacts/qa-scripts/focus.mjs (F4), focus2.mjs (F4d) and focus3.mjs (c).
     fix: 'Record the deep focused element instead of the retargeted one: on document focusout (or in the toaster''s focusin, read the previous activeElement from a document-level focusin listener that keeps event.composedPath()[0]) and call focus() on that node; clear the target when relatedTarget is null so the stale element is not used.'
@@ -399,18 +203,20 @@ findings:
     fix: Add dismiss-label to ds-toast (and the React prop) and a label attribute to ds-toaster (default Notifications), both with a trimmed fallback (alert-qa-20), and let toast() read a dismissLabel option.
   - id: toast-qa-10
     type: improvement
+    status: resolved
     category: ux
     source: AC toast-int-3 · AC toast-int-4 · judgement
     where:
       story: Playground
       file: packages/core/src/toast/ds-toast.ts
-    observed: 'OPEN, unchanged in run 3 (artifacts/run3-timer.txt, run3-timer2.txt: T7, T9, T10 as before).  OPEN, unchanged in run 2 (artifacts/run2-timer.txt T7, T9, T10). Timer edges (artifacts/run1-timer.txt, run1-timer2.txt). (a) An explicit duration of 5000 with an action becomes 8000, because 5000 is the "not set" value (effectiveDuration, ds-toast.ts:280-282): T7, exists at 6.5 s; a consumer cannot ask for exactly 5 s with an action. (b) Moving a toast to another parent or position (disconnect and connect) restarts the full duration and clears nothing else: a 3 s toast moved at 2 s leaves at 5.0 s (T9); it matters for a keyed React reorder. (c) pointerleave with no earlier pointerenter restarts the clock from a stale remaining (T10, synthetic; no real source found, the paused set tracks the real ones). What works and is asserted: defaults 5, 8, 3 s and 0 stays; hover and focus pause and keep the time left (5.5 s for a 3 s toast hovered 2.5 s at 1 s); hover plus focus released one at a time; duration set after connect, later (restarts), to 0 (stops) and from 0 (starts); an action slotted at 0.5 s restarts at 8 s; simulated hidden tab (headless cannot hide a tab, see qa-scripts/README.txt) pauses, resumes, and holds across a hide and show with the pointer still down.'
+    observed: 'RESOLVED, verified in run 5 (artifacts/run5-fix-repros.txt): (a) duration 5000 with an action is gone at 5.8 s while an unset duration with an action is still alive then and gone by 8.4 s; (b) a 3 s toast moved in the DOM at 2.0 s left at 3004 ms. (c) was a synthetic case with no real source and stays unchanged.  Earlier text follows.  OPEN, unchanged in run 3 (artifacts/run3-timer.txt, run3-timer2.txt: T7, T9, T10 as before).  OPEN, unchanged in run 2 (artifacts/run2-timer.txt T7, T9, T10). Timer edges (artifacts/run1-timer.txt, run1-timer2.txt). (a) An explicit duration of 5000 with an action becomes 8000, because 5000 is the "not set" value (effectiveDuration, ds-toast.ts:280-282): T7, exists at 6.5 s; a consumer cannot ask for exactly 5 s with an action. (b) Moving a toast to another parent or position (disconnect and connect) restarts the full duration and clears nothing else: a 3 s toast moved at 2 s leaves at 5.0 s (T9); it matters for a keyed React reorder. (c) pointerleave with no earlier pointerenter restarts the clock from a stale remaining (T10, synthetic; no real source found, the paused set tracks the real ones). What works and is asserted: defaults 5, 8, 3 s and 0 stays; hover and focus pause and keep the time left (5.5 s for a 3 s toast hovered 2.5 s at 1 s); hover plus focus released one at a time; duration set after connect, later (restarts), to 0 (stops) and from 0 (starts); an action slotted at 0.5 s restarts at 8 s; simulated hidden tab (headless cannot hide a tab, see qa-scripts/README.txt) pauses, resumes, and holds across a hide and show with the pointer still down.'
     expected: The clock does what the author set and keeps its time when the node moves.
     fix: Default duration to undefined/null so an explicit 5000 stays 5000; keep `remaining` on disconnect and resume it on connect when the toast is moved within the same tick (or document that moving restarts it).
     ac:
       - toast-int-3
   - id: toast-qa-11
     type: improvement
+    status: accepted
     category: ux
     source: judgement · ruling 4 (never first-in-first-out) · toast.mdx do/don't ("show more than three at once")
     where:
@@ -421,6 +227,7 @@ findings:
     fix: 'Optional: a maximum queue length (drop the oldest held toast) or a dedupe key option on toast(); a one-time development warning for closable=false with duration 0 and no action.'
   - id: toast-qa-12
     type: improvement
+    status: open
     category: a11y
     source: SC 4.1.3 Status Messages · judgement · same as alert-qa-11
     link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
@@ -519,6 +326,7 @@ findings:
     proposedAc: A toaster mounted anywhere inside the open modal is the one toast() uses; no second toaster is created next to it.
   - id: toast-qa-18
     type: bug
+    status: resolved
     severity: minor
     category: responsive
     source: toast.mdx ("above everything else") · spec toaster placement (bottom-end corner of the viewport) · SC 1.4.10 Reflow · judgement
@@ -528,7 +336,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'OPEN for the documented pattern, carried to Batch C (run 3). A plain <ds-toaster> inside a dialog is placed against the dialog when the dialog has a transform: with transform: translateY(0) a 360x65 toast lands at 450,372 inside the 474x128 dialog at 363,336 instead of the viewport corner (artifacts/run3-modal8.txt E, qa3-modal-transform.png). The Dialog block''s popover=manual toaster (Batch C) is the fix; until then the docs should warn (toast-qa-24). Run 2 text follows.  A toaster inside a dialog is position:fixed, so it is placed against the viewport only while no ancestor creates a containing block. When the dialog has transform (an enter animation left at translateY(0) or scale(1) with fill-mode forwards), filter, will-change: transform or contain: paint, the toaster is placed against the dialog''s box: a 360 x 105 toast lands at 450,332 inside a 474 x 128 dialog, sits on its content, and its top (332) is above the dialog''s top (336), so the card is cut by the dialog''s overflow (artifacts/run2-modal4.txt I, qa2-modal-transform.png, looked at: the Undo, the text and the close icon sit on top of the dialog''s own text and the card''s top edge is cropped). Plain, margin-only (a side sheet) and no-transform dialogs are fine (viewport corner). Dialog enter animations are in the motion guide (09, overlay()), so the transform case is the likely one.'
+    observed: 'RESOLVED, verified in run 5 (artifacts/run5-fix-repros.txt, run5-dialog-transform-corner.png, looked at): a <ds-toaster> in a showModal() dialog with transform: scale(1), filter, will-change: transform, contain: paint and plain: popover=manual, popover-open, the 360 x 58 card 24 px from the right and bottom of the viewport, outside the dialog box, elementFromPoint = ds-toast, Tab reaches the toast, a click on Undo dismisses it and the dialog stays open, close and reopen keep it on top, a closed dialog renders no toast, removing the dialog leaves no :popover-open and no page errors.  Earlier text follows.  OPEN for the documented pattern, carried to Batch C (run 3). A plain <ds-toaster> inside a dialog is placed against the dialog when the dialog has a transform: with transform: translateY(0) a 360x65 toast lands at 450,372 inside the 474x128 dialog at 363,336 instead of the viewport corner (artifacts/run3-modal8.txt E, qa3-modal-transform.png). The Dialog block''s popover=manual toaster (Batch C) is the fix; until then the docs should warn (toast-qa-24). Run 2 text follows.  A toaster inside a dialog is position:fixed, so it is placed against the viewport only while no ancestor creates a containing block. When the dialog has transform (an enter animation left at translateY(0) or scale(1) with fill-mode forwards), filter, will-change: transform or contain: paint, the toaster is placed against the dialog''s box: a 360 x 105 toast lands at 450,332 inside a 474 x 128 dialog, sits on its content, and its top (332) is above the dialog''s top (336), so the card is cut by the dialog''s overflow (artifacts/run2-modal4.txt I, qa2-modal-transform.png, looked at: the Undo, the text and the close icon sit on top of the dialog''s own text and the card''s top edge is cropped). Plain, margin-only (a side sheet) and no-transform dialogs are fine (viewport corner). Dialog enter animations are in the motion guide (09, overlay()), so the transform case is the likely one.'
     expected: The toast is at the viewport corner, whole, whatever styling the dialog has (spec placement; toast.mdx).
     repro: node packages/core/src/toast/artifacts/qa-scripts/modal4.mjs I.
     fix: 'Make the toaster inside a dialog a popover (popover="manual", showPopover() on connect, with the UA popover styles reset: inset auto, margin 0, border 0, padding 0, background transparent, overflow visible, height auto). The top layer is placed against the viewport whatever the dialog''s transform, a descendant of the dialog stays interactive (the page outside is the inert part), and nothing clips it. Verified in a sketch: in a transformed, overflow:hidden dialog the card is at 816,691 360x85 (the viewport corner), elementFromPoint = ds-toast, a real click on Undo dismisses it and the dialog stays open (artifacts/run2-modal5.txt, qa2-modal-popover-toaster-sketch.png). Add a battery check with transform: scale(1) on the dialog.'
@@ -592,6 +400,7 @@ findings:
     fix: Say it in toast.mdx (focus section and the toaster section). For (a), with the registry of toast-qa-15, the toaster of a modal that opens could take over the live toasts of the page toaster; otherwise document it.
   - id: toast-qa-23
     type: improvement
+    status: resolved
     category: a11y
     source: SC 4.1.3 Status Messages · SC 2.4.3 Focus Order · toast-qa-12 · judgement
     link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
@@ -603,6 +412,7 @@ findings:
     fix: 'In Batch C: Dialog hosts a ds-toaster from the start and registers it (toast-qa-15); its focus trap uses the live set of tabbable nodes, toaster included; add Dialog scenarios to toast.sr.json (VoiceOver, Safari and Chrome) when A4 lifts: toast shown while the dialog is open, once.'
     ac:
       - toast-a11y-1
+    # 2026-12-24: (a) the Dialog adds no trap, Tab is left to the browser so a later toast is in the order (dialog.test.ts guard); (b) ds-dialog renders its own ds-toaster from the start, registered while open (dialog-cmp-1); (c) native focus return to the opener, accepted; (d) the region reads after the dialog content, accepted. Dialog scenarios in toast.sr.json need VoiceOver on a Mac and stay with toast-qa-12.
   - id: toast-qa-24
     type: improvement
     category: content
@@ -655,9 +465,111 @@ findings:
     observed: 'For the designer to confirm, not a defect against the ruling. The card is min(360, viewport - 32) on mobile, so the narrow layout (action under the text, 20 px taller) applies at every viewport under 392 px, not only at 320: card 358 at 390 px (iPhone 12 to 15), 343 at 375 (SE, mini), 328 at 360 (most Android), 288 at 320; at 414 px the card is 360 and the action stays beside the text (artifacts/run3-narrow.txt: viewport 390 icon h 105 "under", viewport 414 h 85 "beside"; the Overview at 390 puts the action under the text in all five tones, visual-overview-light-mobile.png, looked at). The ruling text gave 320 px as the example. At 360 the card is 2 px short at a 390 px phone.'
     expected: 'The designer confirms that the action goes under the text on common phones (360 to 391 px), or moves the threshold (for example a narrower breakpoint such as 320 px cards) so only very narrow cards wrap.'
     fix: 'If only the narrowest phones should wrap, lower the container query width (for example to 300 px); no other change is needed because the layout is a pure container query.'
+  - id: toast-qa-28
+    status: resolved
+    type: improvement
+    category: content
+    source: 'AGENTS.md R23 (the mini log records what was decided) · docs/rulings.md 2026-11-10 Toast'
+    where:
+      story: Toaster
+      mode: light
+      device: desktop
+      file: packages/core/src/toast/CHANGELOG.md
+    observed: 'Mini-log entry toast-log-8 (2026-11-26) says "the forced-colours ring (qa-26) is accepted" and "Tab order stays ... (qa-25 kept)". toast-qa-26 in this report is the action label inset 23 px from the text edge, not a forced-colours ring; no Toast finding about a forced-colours ring exists, and the ruling of 2026-11-10 in docs/rulings.md (line 129) says "box alignment of the action accepted", i.e. toast-qa-26 is accepted as box alignment. toast-qa-25 (tab order, still typed bug/minor above) and toast-qa-26 and -27 are therefore ruled but still listed as open in this report, and toast-qa-27 is resolved by the 320 px threshold (battery: a 328 px card keeps the action beside the text, a 288 px card puts it under).'
+    expected: 'The mini log names the finding it answers correctly (toast-qa-26 = action label inset, accepted as box alignment), and the report marks -25 (accepted, ruled 2026-11-10), -26 (accepted) and -27 (resolved by the ruling) so the open list is true.'
+    fix: 'Correct the wording in toast-log-8 (a new log entry, not an edit of the old one) and mark the three findings with their rulings on the next build or fix run.'
+  - id: toast-qa-29
+    type: improvement
+    status: resolved
+    category: content
+    source: toast.mdx (toaster section) · toast-qa-18 fix (toast-log-10) · toast-qa-24
+    where:
+      story: Toaster
+      file: packages/core/src/toast/toast.mdx
+    observed: 'toast.mdx:95 still says "the dialog must not have a <code>transform</code> (the toaster is placed against it, not the viewport)". After toast-log-10 a toaster inside a native dialog is a popover and sits at the viewport corner whatever the dialog''s transform, filter, will-change or contain (run 5, artifacts/run5-fix-repros.txt). The sentence is now wrong and sends authors away from a pattern that works. toast.mdx is not in the working tree changes.'
+    expected: The docs describe the behaviour the code has (toast-log-10; AGENTS.md docs-match-code).
+    fix: Replace the transform limit in toast.mdx with one sentence that a toaster inside a native dialog is raised to the top layer as a popover and stays at the viewport corner; keep the other limits (leaves with the dialog, toast() under a modal).
+
 ---
 
 # Toast: QA report
+
+## Run 5 · 2026-12-23 · trigger change (QA of toast-log-10: fixes for toast-qa-2, -3, -10, -18) · verdict pass-with-improvements
+
+**Run line.** Working tree on main with uncommitted Toast changes (ds-toast.ts, ds-toaster.ts, toast.test.ts, verify-toast-browser.mjs) and uncommitted Tabs changes (ignored, another agent). Linux sandbox, headless Chromium (Playwright). Storybook built by QA with `STORYBOOK_DISABLE_TELEMETRY=1` into `/tmp/qa-toast/sb`, served on port 6161 and stopped at the end; the batteries ran from a temporary copy of the scripts pointing at that build, removed afterwards. No VoiceOver ran, nothing spoke aloud. Nothing committed or pushed.
+
+**Verdict: pass-with-improvements.** All four fixes hold with their original repros (rewritten as `artifacts/run5-fix-repros.mjs`, because the older qa-scripts folder is no longer in the tree). toast-qa-2, -3, -10 and -18 are `resolved`. One new improvement: toast-qa-29 (toast.mdx still tells authors not to put a transform on a dialog that hosts a toaster). Open from before and unchanged: toast-qa-11, -12, -23.
+
+### Layers
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass, one item not attributable | `bun run typecheck` 15/15. Toast unit tests 81/81 (new "QA fixes" cases included). `@kindling-ds/core` 1492/1492 over 24 files, `@kindling-ds/react` 19/19. Spec, ACs, the 10 mini-log entries and `toast.qa.md` validate against their schemas (own ajv script: `tools/spec-pipeline/validate.mjs` cannot find ajv's dist path in this install). **The root `bun run test` (forced) exited 1:** 14 of 15 tasks passed; the failing one is `@kindling-ds/storybook#test`, the aggregate script (test-storybook plus every component's battery on port 6007, rebuilding the shared `storybook-static`, 22 minutes). The log kept only its tail, so I cannot say which step failed; it ran while another agent was changing and rebuilding Tabs. Toast's own battery and the story runtime pass on my separate build. Storybook build itself succeeds. Spec vs Figma and the Code Connect recording not re-checked (neither changed). |
+| 2. Tree and behaviour | pass | Toast battery 108/108 including the new check 8c (`run5-battery-toast.txt`); story runtime 286 entries / 0 failures (`run5-story-runtime.txt`); axe 0 on 14 stories x 2 modes and on a live four-toast toaster in both modes (in the battery); no console or page errors. The full AX-tree walk and keyboard pass of run 4 were not repeated: the change touches focus handling, covered by the repros below (Tab order after a held-back toast, return targets). |
+| 3. Visual, zoom, reflow | pass (partial) | The visible change is the toaster in a dialog: `run5-dialog-transform-corner.png` looked at: whole card, 24 px from the viewport corner, above the backdrop, nothing clipped (light mode). The nine matrix PNGs of run 4 were not regenerated (no visual change outside a dialog). |
+| 4. Screen reader | not run (needs macOS, VoiceOver through Guidepup; `screen-reader` stays under manual) | |
+| 5. Live site | not run (the change is uncommitted, nothing deployed) | |
+
+### The four fixes, each with its original repro
+
+1. **toast-qa-2, a fourth toast holds back the toast that has focus: resolved.** Three toasts with actions, focus on the oldest's action, a fourth shown: visible D, C, A; B is held back; focus stays on A's action; the next Tab goes to A's close button. Second case: C (middle) focused, E and F shown: visible F, E, C; focus on C's action; three visible.
+2. **toast-qa-3, focus return across shadow hosts: resolved.** Non-delegating open-shadow host, second inner button focused, Tab into the toast, Escape: focus ends on `x-nd#h > button#m2` (before: body). Delegating host, second button: `x-del#h > button#m2` (before: the first). `ds-button`: `ds-button#h > button`. Entry from nowhere (p1 focused and blurred, click on the empty page, then a script focus into the toast): Escape ends on body, not on the stale p3. The first visit still returns to p3.
+3. **toast-qa-10, timer edges: resolved for (a) and (b).** Explicit `duration: 5000` with an action is gone by 5.8 s; an unset duration with an action is still there at 5.8 s and gone by 8.4 s (the 8 s default is kept). A 3 s toast moved in the DOM at 2.0 s left at 3004 ms (it used to restart: 5.0 s). Case (c) (pointerleave with no earlier pointerenter) was synthetic with no real source and is not claimed fixed.
+4. **toast-qa-18, toaster in a transformed dialog: resolved.** Five dialogs (transform: scale(1) with overflow hidden, filter, will-change: transform, contain: paint, plain): in each the toaster is `popover="manual"` and open, the card is 360 x 58, 24 px from the right and bottom of the viewport and outside the dialog's box, `elementFromPoint` on it returns `ds-toast`. In the transformed dialog: Tab reaches the toast, a click on Undo dismisses it and the dialog stays open, close and reopen keeps the toaster on top, a closed dialog renders no toast, removing the dialog leaves no `:popover-open` element. Battery check 8c asserts the same.
+
+### Findings of this run
+
+- **toast-qa-29 (improvement, open)**: `toast.mdx:95` still says the dialog must not have a `transform`; no longer true.
+- Re-verified and set to `resolved`: toast-qa-2, -3, -10, -18.
+
+### Left for the designer
+
+- `visual-matrix` acceptance (run 4's PNGs plus `run5-dialog-transform-corner.png`) and `screen-reader` (Mac, VoiceOver).
+- The failed root `bun run test`: re-run on a quiet tree to see which step of `@kindling-ds/storybook#test` fails; it is not Toast's battery.
+
+### Not checked
+
+VoiceOver, NVDA, Firefox, Safari; live site; a Figma read; a held-back toast coming back once focus leaves it (not probed); a toaster inside a `<ds-dialog>` (Batch C); `toast()` while a modal is open (toast-qa-1, unchanged); a real hidden tab; the full run 4 matrix.
+
+---
+
+## Run 4 · 2026-12-23 · trigger change (QA of toast-log-8: Cowork's rulings of 2026-11-10, narrow threshold 320) · verdict pass-with-improvements
+
+**Run line.** Working tree on main at f5275b4 plus uncommitted changes in other components (nothing of Toast's is uncommitted); nothing pushed or committed by QA. Linux sandbox, headless Chromium (Playwright), `storybook-static` rebuilt by `bun run build` and served by QA on its own port 6122 (`npx http-server storybook-static -p 6122 -s`), stopped at the end. No VoiceOver ran, so nothing spoke aloud and no macOS setting was touched. Two honest notes: (1) the first browser attempts timed out because the machine was running the forced `bun run test` (a 11 min job whose own batteries also timed out on load: the Button battery trace in its output); the Toast battery and story runtime were re-run alone afterwards and pass. (2) The `artifacts/` folder of runs 1 to 3 is not in this checkout (the front matter listed files that no longer exist), so this run's front matter lists only the files written now.
+
+**Verdict: pass-with-improvements.** Nothing blocker or major. The ruled change works: a card under 320 px puts the action under the text (288 px card), a 328 px and a 360 px card keep it beside the text. One new improvement (toast-qa-28, the paperwork of toast-log-8). Open items of run 3 are unchanged except where the ruling closes them (see -28).
+
+### Layers
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (one unrelated flake) | `bun run typecheck` 15/15 and `bun run build` 8/8 green. Forced `bun run test`: `@kindling-ds/core` 1448/1448 (re-run alone), `@kindling-ds/react` 18/18, `@kindling-ds/figma` 91/92: one timeout (5 s) in `code-connect.test.ts` "Link with its size hard-coded" under load, which passes alone (1/1); not a Toast test. Spec, ACs, 8 mini-log entries and this report validate against their schemas (`tools/spec-pipeline/validate.mjs toast`; QA ran a copy because the shipped script cannot resolve `yaml` and `ajv` from a bare checkout: see "Not checked"/notes). Spec vs Figma: `figma.readAt` 2026-11-26T17:27:48Z is older than the recording in `figma/code-connect/figma-properties.json` (2026-12-22): no drift. Spec, mdx, AC and ds-toast.ts all say 320 (grep) and `toast/width` stays 360. |
+| 2. Tree and behaviour | pass | Toast battery 107/107 (`run4-battery-toast.txt`), including the 288 / 328 / 360 px narrow checks, axe 0 on 14 stories x 2 modes and on a live four-toast toaster, no console errors. `verify-story-runtime` 286 entries / 0 failures. Full AX tree from the root, 14 stories x 2 modes (`run4-tree-keyboard-axe.txt`): one focusable named node per control (Dismiss, plus Undo / Retry where there is an action), no ancestor repeating a name, nothing invalid. Tab path: action, then Dismiss, then the page (the ruled order); Not Closable and Title Only have no stop. Keys on a live toaster (`run4-keyboard.txt`): Escape in a toast gives event "escape" and returns focus to the control before it; Enter on the action gives "action"; Space on Dismiss gives "close"; each returns focus. axe on the whole iframe reports only the page-level rules `landmark-one-main`, `page-has-heading-one` and `region` (Storybook's own frame, not the component); scoped to the component, as the battery does, it is 0. |
+| 3. Visual, zoom, reflow | pass | `verify-visual.mjs toast` 9/9, overflow 0 px everywhere. I looked at: Overview light desktop, dark tablet, dark mobile, Playground at 200 % zoom and at 320 px. No clipping, no sideways scroll, rings not tested here (battery covers them), cards use the raised surface and tone colours only on the icon, text is readable in both modes; at mobile (390) the action sits under the text in the five action cards as run 3 recorded, and the Overview still breaks 2 + 2 + 1 at desktop and tablet (toast-qa-13 f, unchanged). No anti-AI-look hit. Reduced motion: 0 running animations after a toast appears (`run4-keyboard.txt`). |
+| 4. Screen reader | not run (platform: Linux; Guidepup needs macOS) | `toast.sr.json` exists now; `screen-reader` stays under manual for the designer's Mac. |
+| 5. Live site | not run (several Chrome browsers are connected and none was selected for this session; the instructions need the designer to pick one, and the commit is not pushed) | |
+
+### What changed and what I checked
+
+1. **Threshold 320 (ruling 2026-11-10).** Confirmed by the battery lines "a card under 320 px puts the action under the text" (rootW 288), "a 328 px card keeps the action beside the text" and "at 360 px the action stays beside the text", and in the screenshots at 320 (no action story, so also see run 3 captures for the stacked case). toast-qa-27 is resolved by the ruling.
+2. **Tab order action then close kept.** Observed as ruled (Tab1 action, Tab2 Dismiss). toast-qa-25 is accepted by the ruling but still typed as a bug in the findings list: see toast-qa-28.
+3. **"Forced-colours ring (qa-26)".** toast-qa-26 is the label inset, not forced colours: see toast-qa-28. Forced colours itself passes in the battery.
+
+### Findings of this run
+
+- **toast-qa-28 (improvement, docs)**: toast-log-8 names the wrong finding for the forced-colours ring and the report still lists -25, -26 and -27 as open after the ruling.
+- Resolved by the ruling: toast-qa-27. Accepted by the ruling: toast-qa-25 (tab order), toast-qa-26 (box alignment).
+- Still open as before: -2, -3, -4 (partly), -6 (partly), -10, -11, -12, -13 (b, d, e, f), -14, -18, -21 (partly), -23, -24.
+
+### Left for the designer
+
+- `visual-matrix`: the nine `visual-*.png` in `artifacts/`.
+- `screen-reader`: run `verify-toast-sr.mjs` / the shared runner with `toast.sr.json` on your Mac (VoiceOver, Safari then Chrome).
+- Live site smoke: pick a Chrome browser for Claude in Chrome and push the commit, then re-run layer 5.
+
+### Not checked
+
+VoiceOver, NVDA, Safari, Firefox; the live site; a Figma read (readAt versus recording only); the Dialog toast registry end to end beyond the battery's step; a hidden tab; React 18.
 
 ## Run 3 · 2026-11-09 · trigger change (QA of toast-log-5 and toast-log-6 and Cowork's rulings of 2026-11-09 (b)) · verdict pass-with-improvements
 

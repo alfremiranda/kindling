@@ -1,11 +1,11 @@
 ---
 component: tabs
 specVersion: 0.2.0
-run: "2026-11-26T19:28:00Z"
+run: "2026-12-23T20:50:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1431/1431
+  tests: 1492/1492
   axe: 0
   contrast: pass
   tokens: pass
@@ -30,626 +30,20 @@ dod:
   - C27
   - C31
 artifacts:
-  - packages/core/src/tabs/artifacts/ax-tree-all-stories.txt
-  - packages/core/src/tabs/artifacts/keyboard-focus-paths.txt
-  - packages/core/src/tabs/artifacts/qa-focus-dark-line-md.png
-  - packages/core/src/tabs/artifacts/qa-focus-dark-pill-md.png
-  - packages/core/src/tabs/artifacts/qa-focus-dark-segmented-md.png
-  - packages/core/src/tabs/artifacts/qa-focus-light-line-md.png
-  - packages/core/src/tabs/artifacts/qa-focus-light-pill-md.png
-  - packages/core/src/tabs/artifacts/qa-focus-light-segmented-md.png
-  - packages/core/src/tabs/artifacts/qa-forced-colors-line.png
-  - packages/core/src/tabs/artifacts/qa-forced-colors-pill.png
-  - packages/core/src/tabs/artifacts/qa-forced-colors-segmented.png
-  - packages/core/src/tabs/artifacts/qa-ltr-line-reference.png
-  - packages/core/src/tabs/artifacts/qa-overflow-dark-320.png
-  - packages/core/src/tabs/artifacts/qa-overflow-light-390.png
-  - packages/core/src/tabs/artifacts/qa-panel-focus.png
-  - packages/core/src/tabs/artifacts/qa-pill-selected-focus-dark.png
-  - packages/core/src/tabs/artifacts/qa-pill-selected-focus-light.png
-  - packages/core/src/tabs/artifacts/qa-pill-selected-nofocus-dark.png
-  - packages/core/src/tabs/artifacts/qa-pill-selected-nofocus-light.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-3-options-md-320px-root-font-200-.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-3-options-md-320px.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-4-options-md-390px-mobile-.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-5-options-sm-320px-viewport.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-full-width-3-options-320px.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-full-width-5-options-320px.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-in-a-240px-card.png
-  - packages/core/src/tabs/artifacts/qa-reflow-segmented-long-label-30-chars-in-320px.png
-  - packages/core/src/tabs/artifacts/qa-rtl-line-scrolled.png
-  - packages/core/src/tabs/artifacts/qa-rtl-line.png
-  - packages/core/src/tabs/artifacts/qa-scripts/README.txt
-  - packages/core/src/tabs/artifacts/qa-scripts/core-entry.ts
-  - packages/core/src/tabs/artifacts/qa-scripts/crop-compare.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/lib.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p1.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p10.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p11.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p12.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p13.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p14.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p15.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p16.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p17.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p18.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p19.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p1b.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p2.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p20.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p21.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p22.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p23.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p24.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p25.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p26.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p27.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p28.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p29.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p2b.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p3.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p4.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p4b.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p4c.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p5.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p5b.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p6.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p7.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p7b.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p8.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p9.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/pdiff-visual.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/react-entry.jsx
-  - packages/core/src/tabs/artifacts/qa-scripts/react.mjs
-  - packages/core/src/tabs/artifacts/qa-text-spacing-line.png
-  - packages/core/src/tabs/artifacts/qa-text-spacing-pill.png
-  - packages/core/src/tabs/artifacts/qa-text-spacing-segmented.png
-  - packages/core/src/tabs/artifacts/qa-touch-sticky-hover.png
-  - packages/core/src/tabs/artifacts/run1-p1.txt
-  - packages/core/src/tabs/artifacts/run1-p12.txt
-  - packages/core/src/tabs/artifacts/run1-p1b.txt
-  - packages/core/src/tabs/artifacts/run1-p2.txt
-  - packages/core/src/tabs/artifacts/run1-p2b.txt
-  - packages/core/src/tabs/artifacts/run1-p3.txt
-  - packages/core/src/tabs/artifacts/run1-p4.txt
-  - packages/core/src/tabs/artifacts/run1-p4b.txt
-  - packages/core/src/tabs/artifacts/run1-p4c.txt
-  - packages/core/src/tabs/artifacts/run1-p5.txt
-  - packages/core/src/tabs/artifacts/run1-p5b.txt
-  - packages/core/src/tabs/artifacts/run1-p6.txt
-  - packages/core/src/tabs/artifacts/run1-p7.txt
-  - packages/core/src/tabs/artifacts/run1-p8.txt
-  - packages/core/src/tabs/artifacts/run1-p9.txt
-  - packages/core/src/tabs/artifacts/run1-react19.txt
-  - packages/core/src/tabs/artifacts/run1-story-runtime.txt
-  - packages/core/src/tabs/artifacts/run1-tabs-battery.txt
-  - packages/core/src/tabs/artifacts/run1-visual.txt
-  - packages/core/src/tabs/artifacts/run2/ax-tree-all-stories.txt
-  - packages/core/src/tabs/artifacts/run2/keyboard-focus-paths.txt
-  - packages/core/src/tabs/artifacts/run2/qa-focus-dark-line-md.png
-  - packages/core/src/tabs/artifacts/run2/qa-focus-dark-pill-md.png
-  - packages/core/src/tabs/artifacts/run2/qa-focus-dark-segmented-md.png
-  - packages/core/src/tabs/artifacts/run2/qa-focus-light-line-md.png
-  - packages/core/src/tabs/artifacts/run2/qa-focus-light-pill-md.png
-  - packages/core/src/tabs/artifacts/run2/qa-focus-light-segmented-md.png
-  - packages/core/src/tabs/artifacts/run2/qa-forced-colors-line.png
-  - packages/core/src/tabs/artifacts/run2/qa-forced-colors-pill.png
-  - packages/core/src/tabs/artifacts/run2/qa-forced-colors-segmented.png
-  - packages/core/src/tabs/artifacts/run2/qa-ltr-line-reference.png
-  - packages/core/src/tabs/artifacts/run2/qa-overflow-dark-320.png
-  - packages/core/src/tabs/artifacts/run2/qa-overflow-light-390.png
-  - packages/core/src/tabs/artifacts/run2/qa-panel-focus.png
-  - packages/core/src/tabs/artifacts/run2/qa-pill-selected-focus-dark.png
-  - packages/core/src/tabs/artifacts/run2/qa-pill-selected-focus-light.png
-  - packages/core/src/tabs/artifacts/run2/qa-pill-selected-nofocus-dark.png
-  - packages/core/src/tabs/artifacts/run2/qa-pill-selected-nofocus-light.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-3-options-md-320px-root-font-200-.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-3-options-md-320px.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-4-options-md-390px-mobile-.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-5-options-sm-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-full-width-3-options-320px.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-full-width-5-options-320px.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-in-a-240px-card.png
-  - packages/core/src/tabs/artifacts/run2/qa-reflow-segmented-long-label-30-chars-in-320px.png
-  - packages/core/src/tabs/artifacts/run2/qa-rtl-line-scrolled.png
-  - packages/core/src/tabs/artifacts/run2/qa-rtl-line.png
-  - packages/core/src/tabs/artifacts/run2/qa-text-spacing-line.png
-  - packages/core/src/tabs/artifacts/run2/qa-text-spacing-pill.png
-  - packages/core/src/tabs/artifacts/run2/qa-text-spacing-segmented.png
-  - packages/core/src/tabs/artifacts/run2/qa-touch-sticky-hover.png
-  - packages/core/src/tabs/artifacts/run2/qa2-overflow-members-clicked.png
-  - packages/core/src/tabs/artifacts/run2/qa2-rtl-line-settings.png
-  - packages/core/src/tabs/artifacts/run2/run2-p1.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p12.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p13.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p14.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p15.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p1b.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p2.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p2b.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p3.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p4.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p4b.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p4c.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p5.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p5b.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p6.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p7.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p8.txt
-  - packages/core/src/tabs/artifacts/run2/run2-p9.txt
-  - packages/core/src/tabs/artifacts/run2/run2-react19.txt
-  - packages/core/src/tabs/artifacts/run2/run2-story-runtime.txt
-  - packages/core/src/tabs/artifacts/run2/run2-tabs-battery.txt
-  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-dark-desktop.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-dark-mobile.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-dark-tablet.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-light-desktop.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-light-mobile.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-light-tablet.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-overview-reduced-motion.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-playground-320.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-playground-zoom200.png
-  - packages/core/src/tabs/artifacts/run2/visual/visual-summary.json
-  - packages/core/src/tabs/artifacts/run3/ax-tree-all-stories.txt
-  - packages/core/src/tabs/artifacts/run3/keyboard-focus-paths.txt
-  - packages/core/src/tabs/artifacts/run3/qa-focus-dark-line-md.png
-  - packages/core/src/tabs/artifacts/run3/qa-focus-dark-pill-md.png
-  - packages/core/src/tabs/artifacts/run3/qa-focus-dark-segmented-md.png
-  - packages/core/src/tabs/artifacts/run3/qa-focus-light-line-md.png
-  - packages/core/src/tabs/artifacts/run3/qa-focus-light-pill-md.png
-  - packages/core/src/tabs/artifacts/run3/qa-focus-light-segmented-md.png
-  - packages/core/src/tabs/artifacts/run3/qa-forced-colors-line.png
-  - packages/core/src/tabs/artifacts/run3/qa-forced-colors-pill.png
-  - packages/core/src/tabs/artifacts/run3/qa-forced-colors-segmented.png
-  - packages/core/src/tabs/artifacts/run3/qa-ltr-line-reference.png
-  - packages/core/src/tabs/artifacts/run3/qa-overflow-dark-320.png
-  - packages/core/src/tabs/artifacts/run3/qa-overflow-light-390.png
-  - packages/core/src/tabs/artifacts/run3/qa-panel-focus.png
-  - packages/core/src/tabs/artifacts/run3/qa-pill-selected-focus-dark.png
-  - packages/core/src/tabs/artifacts/run3/qa-pill-selected-focus-light.png
-  - packages/core/src/tabs/artifacts/run3/qa-pill-selected-nofocus-dark.png
-  - packages/core/src/tabs/artifacts/run3/qa-pill-selected-nofocus-light.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-3-options-md-320px-root-font-200-.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-3-options-md-320px.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-4-options-md-390px-mobile-.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-5-options-sm-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-full-width-3-options-320px.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-full-width-5-options-320px.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-in-a-240px-card.png
-  - packages/core/src/tabs/artifacts/run3/qa-reflow-segmented-long-label-30-chars-in-320px.png
-  - packages/core/src/tabs/artifacts/run3/qa-rtl-line-scrolled.png
-  - packages/core/src/tabs/artifacts/run3/qa-rtl-line.png
-  - packages/core/src/tabs/artifacts/run3/qa-text-spacing-line.png
-  - packages/core/src/tabs/artifacts/run3/qa-text-spacing-pill.png
-  - packages/core/src/tabs/artifacts/run3/qa-text-spacing-segmented.png
-  - packages/core/src/tabs/artifacts/run3/qa-touch-sticky-hover.png
-  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-dark-line.png
-  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-dark-pill.png
-  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-dark-segmented.png
-  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-light-line.png
-  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-light-pill.png
-  - packages/core/src/tabs/artifacts/run3/qa3-forced-colors-light-segmented.png
-  - packages/core/src/tabs/artifacts/run3/qa3-pill-double-ring-dark-md.png
-  - packages/core/src/tabs/artifacts/run3/qa3-pill-double-ring-light-md.png
-  - packages/core/src/tabs/artifacts/run3/qa3-pill-icon-focus.png
-  - packages/core/src/tabs/artifacts/run3/qa3-pill-icons-focus-dark.png
-  - packages/core/src/tabs/artifacts/run3/qa3-pill-icons-focus-light.png
-  - packages/core/src/tabs/artifacts/run3/qa3-pill-unselected-focus-dark.png
-  - packages/core/src/tabs/artifacts/run3/qa3-pill-unselected-focus-light.png
-  - packages/core/src/tabs/artifacts/run3/run3-p1.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p12.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p13.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p17.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p18.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p19.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p1b.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p2.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p2b.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p3.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p4.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p4b.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p4c.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p5.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p5b.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p6.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p7.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p8.txt
-  - packages/core/src/tabs/artifacts/run3/run3-p9.txt
-  - packages/core/src/tabs/artifacts/run3/run3-story-runtime.txt
-  - packages/core/src/tabs/artifacts/run3/run3-tabs-battery.txt
-  - packages/core/src/tabs/artifacts/run3/run3-visual.txt
-  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-dark-desktop.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-dark-mobile.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-dark-tablet.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-light-desktop.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-light-mobile.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-light-tablet.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-overview-reduced-motion.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-playground-320.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-playground-zoom200.png
-  - packages/core/src/tabs/artifacts/run3/visual/visual-summary.json
-  - packages/core/src/tabs/artifacts/run4/ax-tree-all-stories.txt
-  - packages/core/src/tabs/artifacts/run4/keyboard-focus-paths.txt
-  - packages/core/src/tabs/artifacts/run4/keyboard-key-paths.txt
-  - packages/core/src/tabs/artifacts/run4/qa-focus-dark-line-md.png
-  - packages/core/src/tabs/artifacts/run4/qa-focus-dark-pill-md.png
-  - packages/core/src/tabs/artifacts/run4/qa-focus-dark-segmented-md.png
-  - packages/core/src/tabs/artifacts/run4/qa-focus-light-line-md.png
-  - packages/core/src/tabs/artifacts/run4/qa-focus-light-pill-md.png
-  - packages/core/src/tabs/artifacts/run4/qa-focus-light-segmented-md.png
-  - packages/core/src/tabs/artifacts/run4/qa-forced-colors-line.png
-  - packages/core/src/tabs/artifacts/run4/qa-forced-colors-pill.png
-  - packages/core/src/tabs/artifacts/run4/qa-forced-colors-segmented.png
-  - packages/core/src/tabs/artifacts/run4/qa-ltr-line-reference.png
-  - packages/core/src/tabs/artifacts/run4/qa-overflow-dark-320.png
-  - packages/core/src/tabs/artifacts/run4/qa-overflow-light-390.png
-  - packages/core/src/tabs/artifacts/run4/qa-panel-focus.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-3-options-md-320px-root-font-200-.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-3-options-md-320px.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-4-options-md-390px-mobile-.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-5-options-sm-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-full-width-3-options-320px.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-full-width-5-options-320px.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-in-a-240px-card.png
-  - packages/core/src/tabs/artifacts/run4/qa-reflow-segmented-long-label-30-chars-in-320px.png
-  - packages/core/src/tabs/artifacts/run4/qa-rtl-line-scrolled.png
-  - packages/core/src/tabs/artifacts/run4/qa-rtl-line.png
-  - packages/core/src/tabs/artifacts/run4/qa-text-spacing-line.png
-  - packages/core/src/tabs/artifacts/run4/qa-text-spacing-pill.png
-  - packages/core/src/tabs/artifacts/run4/qa-text-spacing-segmented.png
-  - packages/core/src/tabs/artifacts/run4/qa-touch-sticky-hover.png
-  - packages/core/src/tabs/artifacts/run4/qa3-forced-colors-dark-line.png
-  - packages/core/src/tabs/artifacts/run4/qa3-forced-colors-dark-pill.png
-  - packages/core/src/tabs/artifacts/run4/qa3-forced-colors-dark-segmented.png
-  - packages/core/src/tabs/artifacts/run4/qa3-forced-colors-light-line.png
-  - packages/core/src/tabs/artifacts/run4/qa3-forced-colors-light-pill.png
-  - packages/core/src/tabs/artifacts/run4/qa3-forced-colors-light-segmented.png
-  - packages/core/src/tabs/artifacts/run4/qa3-pill-double-ring-dark-md.png
-  - packages/core/src/tabs/artifacts/run4/qa3-pill-double-ring-light-md.png
-  - packages/core/src/tabs/artifacts/run4/qa3-pill-icon-focus.png
-  - packages/core/src/tabs/artifacts/run4/qa3-pill-icons-focus-dark.png
-  - packages/core/src/tabs/artifacts/run4/qa3-pill-icons-focus-light.png
-  - packages/core/src/tabs/artifacts/run4/qa3-pill-unselected-focus-dark.png
-  - packages/core/src/tabs/artifacts/run4/qa3-pill-unselected-focus-light.png
-  - packages/core/src/tabs/artifacts/run4/qa4-disabled-focus-dark-line.png
-  - packages/core/src/tabs/artifacts/run4/qa4-disabled-focus-dark-pill.png
-  - packages/core/src/tabs/artifacts/run4/qa4-disabled-focus-dark-segmented.png
-  - packages/core/src/tabs/artifacts/run4/qa4-disabled-focus-light-line.png
-  - packages/core/src/tabs/artifacts/run4/qa4-disabled-focus-light-pill.png
-  - packages/core/src/tabs/artifacts/run4/qa4-disabled-focus-light-segmented.png
-  - packages/core/src/tabs/artifacts/run4/qa4-line-after-wheel.png
-  - packages/core/src/tabs/artifacts/run4/qa4-segmented-3-rootfont200-320.png
-  - packages/core/src/tabs/artifacts/run4/qa4-segmented-5-320.png
-  - packages/core/src/tabs/artifacts/run4/qa4-segmented-fullbleed-320-nomargin.png
-  - packages/core/src/tabs/artifacts/run4/qa4-segmented-fullbleed-320.png
-  - packages/core/src/tabs/artifacts/run4/qa4-segmented-fullwidth-6-320.png
-  - packages/core/src/tabs/artifacts/run4/qa4-segmented-in-clipped-card.png
-  - packages/core/src/tabs/artifacts/run4/qa4-segmented-scrolled-focus-320.png
-  - packages/core/src/tabs/artifacts/run4/run4-p1.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p12.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p13.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p17.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p18.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p19.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p1b.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p2.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p20.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p21.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p23.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p2b.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p3.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p4.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p4b.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p4c.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p5.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p5b.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p6.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p7.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p8.txt
-  - packages/core/src/tabs/artifacts/run4/run4-p9.txt
-  - packages/core/src/tabs/artifacts/run4/run4-react19.txt
-  - packages/core/src/tabs/artifacts/run4/run4-story-runtime.txt
-  - packages/core/src/tabs/artifacts/run4/run4-tabs-battery.txt
-  - packages/core/src/tabs/artifacts/run4/run4-visual.txt
-  - packages/core/src/tabs/artifacts/run4/visual/visual-overview-dark-desktop.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-overview-dark-mobile.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-overview-dark-tablet.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-overview-light-desktop.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-overview-light-mobile.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-overview-light-tablet.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-overview-reduced-motion.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-playground-320.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-playground-zoom200.png
-  - packages/core/src/tabs/artifacts/run4/visual/visual-summary.json
-  - packages/core/src/tabs/artifacts/run5/ax-tree-all-stories.txt
-  - packages/core/src/tabs/artifacts/run5/keyboard-focus-paths.txt
-  - packages/core/src/tabs/artifacts/run5/keyboard-key-paths.txt
-  - packages/core/src/tabs/artifacts/run5/qa-focus-dark-line-md.png
-  - packages/core/src/tabs/artifacts/run5/qa-focus-dark-pill-md.png
-  - packages/core/src/tabs/artifacts/run5/qa-focus-dark-segmented-md.png
-  - packages/core/src/tabs/artifacts/run5/qa-focus-light-line-md.png
-  - packages/core/src/tabs/artifacts/run5/qa-focus-light-pill-md.png
-  - packages/core/src/tabs/artifacts/run5/qa-focus-light-segmented-md.png
-  - packages/core/src/tabs/artifacts/run5/qa-forced-colors-line.png
-  - packages/core/src/tabs/artifacts/run5/qa-forced-colors-pill.png
-  - packages/core/src/tabs/artifacts/run5/qa-forced-colors-segmented.png
-  - packages/core/src/tabs/artifacts/run5/qa-ltr-line-reference.png
-  - packages/core/src/tabs/artifacts/run5/qa-overflow-dark-320.png
-  - packages/core/src/tabs/artifacts/run5/qa-overflow-light-390.png
-  - packages/core/src/tabs/artifacts/run5/qa-panel-focus.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-3-options-md-320px-root-font-200-.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-3-options-md-320px.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-4-options-md-390px-mobile-.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-5-options-sm-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-full-width-3-options-320px.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-full-width-5-options-320px.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-in-a-240px-card.png
-  - packages/core/src/tabs/artifacts/run5/qa-reflow-segmented-long-label-30-chars-in-320px.png
-  - packages/core/src/tabs/artifacts/run5/qa-rtl-line-scrolled.png
-  - packages/core/src/tabs/artifacts/run5/qa-rtl-line.png
-  - packages/core/src/tabs/artifacts/run5/qa-text-spacing-line.png
-  - packages/core/src/tabs/artifacts/run5/qa-text-spacing-pill.png
-  - packages/core/src/tabs/artifacts/run5/qa-text-spacing-segmented.png
-  - packages/core/src/tabs/artifacts/run5/qa-touch-sticky-hover.png
-  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-dark-line.png
-  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-dark-pill.png
-  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-dark-segmented.png
-  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-light-line.png
-  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-light-pill.png
-  - packages/core/src/tabs/artifacts/run5/qa3-forced-colors-light-segmented.png
-  - packages/core/src/tabs/artifacts/run5/qa3-pill-double-ring-dark-md.png
-  - packages/core/src/tabs/artifacts/run5/qa3-pill-double-ring-light-md.png
-  - packages/core/src/tabs/artifacts/run5/qa3-pill-icon-focus.png
-  - packages/core/src/tabs/artifacts/run5/qa3-pill-icons-focus-dark.png
-  - packages/core/src/tabs/artifacts/run5/qa3-pill-icons-focus-light.png
-  - packages/core/src/tabs/artifacts/run5/qa3-pill-unselected-focus-dark.png
-  - packages/core/src/tabs/artifacts/run5/qa3-pill-unselected-focus-light.png
-  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-dark-line.png
-  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-dark-pill.png
-  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-dark-segmented.png
-  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-light-line.png
-  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-light-pill.png
-  - packages/core/src/tabs/artifacts/run5/qa4-disabled-focus-light-segmented.png
-  - packages/core/src/tabs/artifacts/run5/qa4-line-after-wheel.png
-  - packages/core/src/tabs/artifacts/run5/qa4-segmented-3-rootfont200-320.png
-  - packages/core/src/tabs/artifacts/run5/qa4-segmented-5-320.png
-  - packages/core/src/tabs/artifacts/run5/qa4-segmented-fullbleed-320-nomargin.png
-  - packages/core/src/tabs/artifacts/run5/qa4-segmented-fullbleed-320.png
-  - packages/core/src/tabs/artifacts/run5/qa4-segmented-fullwidth-6-320.png
-  - packages/core/src/tabs/artifacts/run5/qa4-segmented-in-clipped-card.png
-  - packages/core/src/tabs/artifacts/run5/qa4-segmented-scrolled-focus-320.png
-  - packages/core/src/tabs/artifacts/run5/qa5-diff-desktop-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-ltr-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-ltr-first-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-ltr-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-ltr-last-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-rtl-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-rtl-first-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-rtl-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-line-rtl-last-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-ltr-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-ltr-first-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-ltr-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-ltr-last-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-rtl-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-rtl-first-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-rtl-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-pill-rtl-last-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-ltr-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-ltr-first-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-ltr-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-ltr-last-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-rtl-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-rtl-first-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-rtl-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run5/qa5-focus-segmented-rtl-last-light.png
-  - packages/core/src/tabs/artifacts/run5/qa5-line-md-desktop.png
-  - packages/core/src/tabs/artifacts/run5/qa5-line-md-tablet.png
-  - packages/core/src/tabs/artifacts/run5/qa5-line-rows-tablet-light-vs-run4.png
-  - packages/core/src/tabs/artifacts/run5/qa5-line-sm-desktop.png
-  - packages/core/src/tabs/artifacts/run5/qa5-line-sm-tablet.png
-  - packages/core/src/tabs/artifacts/run5/qa5-segmented-fullbleed-320-8-fullwidth.png
-  - packages/core/src/tabs/artifacts/run5/qa5-segmented-fullbleed-320-rootfont200.png
-  - packages/core/src/tabs/artifacts/run5/qa5-segmented-fullbleed-320.png
-  - packages/core/src/tabs/artifacts/run5/run5-p1.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p12.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p13.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p17.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p18.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p19.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p1b.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p2.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p20.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p21.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p23.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p24.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p25.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p26.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p27.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p28.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p29.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p2b.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p3.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p4.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p4b.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p4c.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p5.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p5b.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p6.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p7.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p8.txt
-  - packages/core/src/tabs/artifacts/run5/run5-p9.txt
-  - packages/core/src/tabs/artifacts/run5/run5-pdiff-visual.txt
-  - packages/core/src/tabs/artifacts/run5/run5-react19.txt
-  - packages/core/src/tabs/artifacts/run5/run5-static.txt
-  - packages/core/src/tabs/artifacts/run5/run5-story-runtime.txt
-  - packages/core/src/tabs/artifacts/run5/run5-tabs-battery.txt
-  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-dark-desktop.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-dark-mobile.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-dark-tablet.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-light-desktop.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-light-mobile.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-light-tablet.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-overview-reduced-motion.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-playground-320.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-playground-zoom200.png
-  - packages/core/src/tabs/artifacts/run5/visual/visual-summary.json
-  - packages/core/src/tabs/artifacts/run6/ax-tree-all-stories.txt
-  - packages/core/src/tabs/artifacts/run6/keyboard-focus-paths.txt
-  - packages/core/src/tabs/artifacts/run6/keyboard-key-paths.txt
-  - packages/core/src/tabs/artifacts/run6/qa-focus-dark-line-md.png
-  - packages/core/src/tabs/artifacts/run6/qa-focus-dark-pill-md.png
-  - packages/core/src/tabs/artifacts/run6/qa-focus-dark-segmented-md.png
-  - packages/core/src/tabs/artifacts/run6/qa-focus-light-line-md.png
-  - packages/core/src/tabs/artifacts/run6/qa-focus-light-pill-md.png
-  - packages/core/src/tabs/artifacts/run6/qa-focus-light-segmented-md.png
-  - packages/core/src/tabs/artifacts/run6/qa-forced-colors-line.png
-  - packages/core/src/tabs/artifacts/run6/qa-forced-colors-pill.png
-  - packages/core/src/tabs/artifacts/run6/qa-forced-colors-segmented.png
-  - packages/core/src/tabs/artifacts/run6/qa-ltr-line-reference.png
-  - packages/core/src/tabs/artifacts/run6/qa-overflow-dark-320.png
-  - packages/core/src/tabs/artifacts/run6/qa-overflow-light-390.png
-  - packages/core/src/tabs/artifacts/run6/qa-panel-focus.png
-  - packages/core/src/tabs/artifacts/run6/qa-pill-selected-focus-dark.png
-  - packages/core/src/tabs/artifacts/run6/qa-pill-selected-focus-light.png
-  - packages/core/src/tabs/artifacts/run6/qa-pill-selected-nofocus-dark.png
-  - packages/core/src/tabs/artifacts/run6/qa-pill-selected-nofocus-light.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-3-options-md-320px-root-font-200-.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-3-options-md-320px.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-4-options-md-390px-mobile-.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-5-options-sm-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-5-short-options-spec-2-5-md-320px-viewport.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-full-width-3-options-320px.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-full-width-5-options-320px.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-in-a-240px-card.png
-  - packages/core/src/tabs/artifacts/run6/qa-reflow-segmented-long-label-30-chars-in-320px.png
-  - packages/core/src/tabs/artifacts/run6/qa-rtl-line-scrolled.png
-  - packages/core/src/tabs/artifacts/run6/qa-rtl-line.png
-  - packages/core/src/tabs/artifacts/run6/qa-text-spacing-line.png
-  - packages/core/src/tabs/artifacts/run6/qa-text-spacing-pill.png
-  - packages/core/src/tabs/artifacts/run6/qa-text-spacing-segmented.png
-  - packages/core/src/tabs/artifacts/run6/qa-touch-sticky-hover.png
-  - packages/core/src/tabs/artifacts/run6/qa3-forced-colors-dark-line.png
-  - packages/core/src/tabs/artifacts/run6/qa3-forced-colors-dark-pill.png
-  - packages/core/src/tabs/artifacts/run6/qa3-forced-colors-dark-segmented.png
-  - packages/core/src/tabs/artifacts/run6/qa3-forced-colors-light-line.png
-  - packages/core/src/tabs/artifacts/run6/qa3-forced-colors-light-pill.png
-  - packages/core/src/tabs/artifacts/run6/qa3-forced-colors-light-segmented.png
-  - packages/core/src/tabs/artifacts/run6/qa3-pill-double-ring-dark-md.png
-  - packages/core/src/tabs/artifacts/run6/qa3-pill-double-ring-light-md.png
-  - packages/core/src/tabs/artifacts/run6/qa3-pill-icon-focus.png
-  - packages/core/src/tabs/artifacts/run6/qa3-pill-icons-focus-dark.png
-  - packages/core/src/tabs/artifacts/run6/qa3-pill-icons-focus-light.png
-  - packages/core/src/tabs/artifacts/run6/qa3-pill-unselected-focus-dark.png
-  - packages/core/src/tabs/artifacts/run6/qa3-pill-unselected-focus-light.png
-  - packages/core/src/tabs/artifacts/run6/qa4-disabled-focus-dark-line.png
-  - packages/core/src/tabs/artifacts/run6/qa4-disabled-focus-dark-pill.png
-  - packages/core/src/tabs/artifacts/run6/qa4-disabled-focus-dark-segmented.png
-  - packages/core/src/tabs/artifacts/run6/qa4-disabled-focus-light-line.png
-  - packages/core/src/tabs/artifacts/run6/qa4-disabled-focus-light-pill.png
-  - packages/core/src/tabs/artifacts/run6/qa4-disabled-focus-light-segmented.png
-  - packages/core/src/tabs/artifacts/run6/qa4-line-after-wheel.png
-  - packages/core/src/tabs/artifacts/run6/qa4-segmented-3-rootfont200-320.png
-  - packages/core/src/tabs/artifacts/run6/qa4-segmented-5-320.png
-  - packages/core/src/tabs/artifacts/run6/qa4-segmented-fullbleed-320-nomargin.png
-  - packages/core/src/tabs/artifacts/run6/qa4-segmented-fullbleed-320.png
-  - packages/core/src/tabs/artifacts/run6/qa4-segmented-fullwidth-6-320.png
-  - packages/core/src/tabs/artifacts/run6/qa4-segmented-in-clipped-card.png
-  - packages/core/src/tabs/artifacts/run6/qa4-segmented-scrolled-focus-320.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-line-ltr-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-line-ltr-first-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-line-ltr-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-line-ltr-last-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-line-rtl-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-line-rtl-first-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-line-rtl-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-line-rtl-last-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-pill-ltr-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-pill-ltr-first-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-pill-ltr-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-pill-ltr-last-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-pill-rtl-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-pill-rtl-first-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-pill-rtl-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-pill-rtl-last-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-segmented-ltr-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-segmented-ltr-first-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-segmented-ltr-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-segmented-ltr-last-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-segmented-rtl-first-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-segmented-rtl-first-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-segmented-rtl-last-dark-sm.png
-  - packages/core/src/tabs/artifacts/run6/qa5-focus-segmented-rtl-last-light.png
-  - packages/core/src/tabs/artifacts/run6/qa5-line-md-desktop.png
-  - packages/core/src/tabs/artifacts/run6/qa5-line-md-tablet.png
-  - packages/core/src/tabs/artifacts/run6/qa5-line-sm-desktop.png
-  - packages/core/src/tabs/artifacts/run6/qa5-line-sm-tablet.png
-  - packages/core/src/tabs/artifacts/run6/qa5-segmented-fullbleed-320-8-fullwidth.png
-  - packages/core/src/tabs/artifacts/run6/qa5-segmented-fullbleed-320-rootfont200.png
-  - packages/core/src/tabs/artifacts/run6/qa5-segmented-fullbleed-320.png
-  - packages/core/src/tabs/artifacts/run6/qa6-line-rows-mobile-dark-vs-run4.png
-  - packages/core/src/tabs/artifacts/run6/qa6-line-rows-tablet-light-vs-run4.png
-  - packages/core/src/tabs/artifacts/run6/run6-p1.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p12.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p13.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p17.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p18.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p19.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p1b.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p2.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p20.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p21.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p23.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p24.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p25.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p26.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p27.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p28.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p2b.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p3.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p30.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p31.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p32.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p4.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p4b.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p4c.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p5.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p5b.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p6.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p7.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p8.txt
-  - packages/core/src/tabs/artifacts/run6/run6-p9.txt
-  - packages/core/src/tabs/artifacts/run6/run6-pdiff-visual-vs-run4.txt
-  - packages/core/src/tabs/artifacts/run6/run6-pdiff-visual-vs-run5.txt
-  - packages/core/src/tabs/artifacts/run6/run6-react19.txt
-  - packages/core/src/tabs/artifacts/run6/run6-story-runtime.txt
-  - packages/core/src/tabs/artifacts/run6/run6-tabs-battery.txt
-  - packages/core/src/tabs/artifacts/run6/visual
-  - packages/core/src/tabs/artifacts/run6/visual/visual-overview-dark-desktop.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-overview-dark-mobile.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-overview-dark-tablet.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-overview-light-desktop.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-overview-light-mobile.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-overview-light-tablet.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-overview-reduced-motion.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-playground-320.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-playground-zoom200.png
-  - packages/core/src/tabs/artifacts/run6/visual/visual-summary.json
-  - packages/core/src/tabs/artifacts/qa-scripts/p30.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p31.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p32.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/p30b.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/validate.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/pdiff6-vs4.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/pdiff6-vs5.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/crop-compare6.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/listfind.mjs
-  - packages/core/src/tabs/artifacts/qa-scripts/showfind.mjs
+  - packages/core/src/tabs/artifacts/visual-overview-light-desktop.png
+  - packages/core/src/tabs/artifacts/visual-overview-light-tablet.png
+  - packages/core/src/tabs/artifacts/visual-overview-light-mobile.png
+  - packages/core/src/tabs/artifacts/visual-overview-dark-desktop.png
+  - packages/core/src/tabs/artifacts/visual-overview-dark-tablet.png
+  - packages/core/src/tabs/artifacts/visual-overview-dark-mobile.png
+  - packages/core/src/tabs/artifacts/visual-overview-reduced-motion.png
+  - packages/core/src/tabs/artifacts/visual-playground-zoom200.png
+  - packages/core/src/tabs/artifacts/visual-playground-320.png
+  - packages/core/src/tabs/artifacts/visual-summary.json
+  - packages/core/src/tabs/artifacts/qa-scripts/p.mjs
+  - packages/core/src/tabs/artifacts/qa-scripts/p-out.txt
+  - packages/core/src/tabs/artifacts/qa-scripts/o.txt
+  - packages/core/src/tabs/artifacts/qa-scripts/o_old.txt
 findings:
   - id: tabs-qa-1
     type: bug
@@ -813,6 +207,7 @@ findings:
       - tabs-int-7
   - id: tabs-qa-10
     type: bug
+    status: resolved
     severity: minor
     category: a11y
     source: SC 2.1.1 Keyboard; APG tabs (a panel with no focusable content is a tab stop); AC tabs-int-9
@@ -822,7 +217,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tabs.ts:16
-    observed: "OPEN (run 4): unchanged, probe output identical to run 3 (run4-p2.txt D9 series). Run 3 text: OPEN (run 2): unchanged, not claimed. run2-p2.txt D9, D9b, D9c and run2-react19.txt R9 give the same results. Run 1 text: Whether the shown panel is a tab stop is decided by `panel.querySelector(FOCUSABLE)` (a closed selector list) and only when ds-tabs syncs. (a) Content the selector matches but the user cannot focus: a panel holding only a disabled button, a display:none button, an element in an `inert` subtree, or a `tabindex=\"-1\"` element gets no tab stop and nothing inside is focusable: the second Tab goes from the tab to the next control after the tablist (p2.mjs D9c). (b) Focusable content the list does not name (contenteditable, details/summary, audio or video with controls) leaves tabindex=0 on the panel as well as the inner stop: two stops. (c) Content that arrives or leaves later is not noticed: a button added to a text-only panel leaves tabindex=0 (a redundant stop); the only button removed from a panel does not give it a stop (D9, D9b; in React the same, react.mjs R9). The builder listed the closed list as open."
+    observed: "RESOLVED (run 8, tabs-log-14): re-run with fresh fixtures in Chromium (artifacts/qa-scripts/p-out.txt, section 10). A shown panel holding only a disabled button, a display:none button, a hidden button, an inert subtree, a tabindex -1 span or a visibility:hidden button is a tab stop (tabindex 0, the second Tab lands on the panel); contenteditable, details/summary, audio and video with controls, an enabled button, a tabindex 0 span give the inner control the stop and the panel none. Later changes are noticed: a button added removes the stop, the only button removed restores it, disabled, re-enabled, display set and cleared by style each flip it. Earlier text: OPEN (run 4): unchanged, probe output identical to run 3 (run4-p2.txt D9 series). Run 3 text: OPEN (run 2): unchanged, not claimed. run2-p2.txt D9, D9b, D9c and run2-react19.txt R9 give the same results. Run 1 text: Whether the shown panel is a tab stop is decided by `panel.querySelector(FOCUSABLE)` (a closed selector list) and only when ds-tabs syncs. (a) Content the selector matches but the user cannot focus: a panel holding only a disabled button, a display:none button, an element in an `inert` subtree, or a `tabindex=\"-1\"` element gets no tab stop and nothing inside is focusable: the second Tab goes from the tab to the next control after the tablist (p2.mjs D9c). (b) Focusable content the list does not name (contenteditable, details/summary, audio or video with controls) leaves tabindex=0 on the panel as well as the inner stop: two stops. (c) Content that arrives or leaves later is not noticed: a button added to a text-only panel leaves tabindex=0 (a redundant stop); the only button removed from a panel does not give it a stop (D9, D9b; in React the same, react.mjs R9). The builder listed the closed list as open."
     expected: AC tabs-int-9 (a shown panel with nothing focusable is a tab stop, one with a control is not); SC 2.1.1.
     repro: node artifacts/qa-scripts/p2.mjs (D9, D9b, D9c).
     fix: "Decide from the focusability itself: a tree walk for elements that match the list and are not disabled, hidden, inert or tabindex -1, re-run on a MutationObserver of the panels' subtrees (childList and the `disabled`, `hidden`, `inert`, `tabindex` attributes) and on slotchange; extend the list (contenteditable, summary, audio/video[controls], [tabindex]:not([tabindex=\"-1\"]))."
@@ -862,6 +257,7 @@ findings:
       - tabs-int-9
   - id: tabs-qa-13
     type: bug
+    status: resolved
     severity: minor
     category: ac
     source: "AC tabs-int-10 (tabs that come and go: the selection, roving tabindex and panels are put right again); SC 4.1.2 Name, Role, Value (dangling references)"
@@ -870,7 +266,7 @@ findings:
       mode: light
       device: desktop
       file: packages/core/src/tabs/ds-tabs.ts:198
-    observed: "OPEN (run 4): unchanged (run4-p2.txt identical to run 3). Run 3 text: PARTLY RESOLVED (run 2): (a) fixed: a removed tab’s panel loses aria-labelledby, with every tab removed no panel dangles (run2-p2.txt D2, D2b), and it comes back when the tab returns (run2-p13.txt R6). (b) duplicate values, (c) a re-valued selected tab and (d) the controlled React value left stale are unchanged (run2-p2.txt D5d, D5e, D7; run2-react19.txt R5). Run 1 text: Edge cases of authoring, all in Chromium (p2.mjs): (a) removing a tab leaves its panel with `aria-labelledby` pointing at the removed id (a dangling reference; the panel is hidden so no AT reads it; with every tab removed all four panels dangle); only `aria-controls` is cleaned. (b) Two tabs with the same value: the second can never be selected (clicking it does nothing, `changed` is false), and both panels with that value are shown, the second without `aria-labelledby` and with tabindex 0 (D7). (c) Changing the `value` attribute of the selected tab, even together with its panel in the same task, silently moves the selection to the first tab, with no event (D5d, D5e). (d) A selected tab that becomes disabled or is removed moves the selection with no `ds-change`, which is the contract (\"not when value is set from code\") but means a controlled React `value` is left stale (react.mjs R5). No development warning for duplicates, a tab with no value or a panel with no tab."
+    observed: "RESOLVED (run 8, tabs-log-14), except duplicate values (see tabs-qa-41): a panel no tab claims (orphan, or its tab removed, or every tab removed) has no aria-labelledby, no tabindex and is hidden; re-valuing the selected tab (attribute on the tab alone, tab and panel in one task, panel a task later) keeps it selected, value follows, panel shown, no ds-change (p-out.txt section 13). Earlier text: OPEN (run 4): unchanged (run4-p2.txt identical to run 3). Run 3 text: PARTLY RESOLVED (run 2): (a) fixed: a removed tab’s panel loses aria-labelledby, with every tab removed no panel dangles (run2-p2.txt D2, D2b), and it comes back when the tab returns (run2-p13.txt R6). (b) duplicate values, (c) a re-valued selected tab and (d) the controlled React value left stale are unchanged (run2-p2.txt D5d, D5e, D7; run2-react19.txt R5). Run 1 text: Edge cases of authoring, all in Chromium (p2.mjs): (a) removing a tab leaves its panel with `aria-labelledby` pointing at the removed id (a dangling reference; the panel is hidden so no AT reads it; with every tab removed all four panels dangle); only `aria-controls` is cleaned. (b) Two tabs with the same value: the second can never be selected (clicking it does nothing, `changed` is false), and both panels with that value are shown, the second without `aria-labelledby` and with tabindex 0 (D7). (c) Changing the `value` attribute of the selected tab, even together with its panel in the same task, silently moves the selection to the first tab, with no event (D5d, D5e). (d) A selected tab that becomes disabled or is removed moves the selection with no `ds-change`, which is the contract (\"not when value is set from code\") but means a controlled React `value` is left stale (react.mjs R5). No development warning for duplicates, a tab with no value or a panel with no tab."
     expected: "AC tabs-int-10: the selection and the panels are \"put right again\" after a tab is removed or re-valued; no `aria-labelledby` to a missing id (SC 4.1.2)."
     repro: node artifacts/qa-scripts/p2.mjs (D2, D5d, D5e, D7).
     fix: In sync(), clear `aria-labelledby` (and `tabindex`) on panels that no tab claims; show only the first panel of a duplicate value or warn in development; make a re-valued selected tab keep the selection (follow the tab, not the old string).
@@ -905,12 +301,13 @@ findings:
     fix: "Designer ruling: keep the disabled tab selectable by `value` (so a pre-selected disabled tab renders), or remove the unreachable tokens from AC tabs-bld-1 and the CSS."
   - id: tabs-qa-16
     type: improvement
+    status: resolved
     category: a11y
     source: SC 4.1.2 Name, Role, Value; SC 2.5.3 Label in Name; APG tabs (the tablist is labelled)
     where:
       story: With Icons
       file: packages/core/src/tabs/ds-tab.ts:250
-    observed: "OPEN (run 4): unchanged (run4-p9.txt, run4-p12.txt identical to run 3). Run 3 text: OPEN (run 2): unchanged (run2-p9.txt, run2-p12.txt). Run 1 text: Naming gaps (p9.mjs, p12.mjs): (a) an icon-only tab (a ds-icon in the icon slot and no text) is in the AX tree as `tab [focusable]` with no name; the icon wrapper is aria-hidden; axe does not flag it; nothing warns. (b) `label` is the only way to name the tablist: `aria-label` and `aria-labelledby` on the host leave `tablist` unnamed (N2, N3 in p12), although the spec says the label is for \"when no visible heading names it\", which implies a heading can. A tablist with no `label` has no name and no warning."
+    observed: "RESOLVED (run 8, tabs-log-14), as the fix suggested (warn, document, label-only): console.warn once per tab for an icon-only ds-tab with no aria-label, none for one with aria-label or text, once for a tablist with no `label`, no repeat on re-sync, silence for a labelled list of text tabs (p-out.txt section 16). The naming itself is unchanged: a heading cannot name the tablist, only `label` (documented in the slot docs and tabs.mdx). Earlier text: OPEN (run 4): unchanged (run4-p9.txt, run4-p12.txt identical to run 3). Run 3 text: OPEN (run 2): unchanged (run2-p9.txt, run2-p12.txt). Run 1 text: Naming gaps (p9.mjs, p12.mjs): (a) an icon-only tab (a ds-icon in the icon slot and no text) is in the AX tree as `tab [focusable]` with no name; the icon wrapper is aria-hidden; axe does not flag it; nothing warns. (b) `label` is the only way to name the tablist: `aria-label` and `aria-labelledby` on the host leave `tablist` unnamed (N2, N3 in p12), although the spec says the label is for \"when no visible heading names it\", which implies a heading can. A tablist with no `label` has no name and no warning."
     expected: Every tab has a name; a tablist can be named by a visible heading or by `label`.
     fix: Development warning for a tab with no text and no aria-label, and for a tablist with neither `label` nor an association; document that icon-only tabs need `aria-label` on the ds-tab; either forward `aria-label` from the host to the inner list or state that a heading must be repeated in `label`.
   - id: tabs-qa-17
@@ -935,6 +332,7 @@ findings:
     fix: "Designer: confirm the skip as a Tabs exception to R8 (and say so in the spec flags), or let arrows land on disabled tabs."
   - id: tabs-qa-19
     type: improvement
+    status: resolved
     category: drift
     source: 04 W16; 06 S3 (the spec is a parse of the 08 Spec block)
     where:
@@ -951,6 +349,7 @@ findings:
       breaking: false
   - id: tabs-qa-20
     type: improvement
+    status: resolved
     category: drift
     source: 06 S3 (the 08 Spec block must parse and pass its validation list); 04 W16
     where:
@@ -1013,12 +412,13 @@ findings:
       - tabs-a11y-5
   - id: tabs-qa-24
     type: improvement
+    status: resolved
     category: visual
     source: judgement (AC tabs-trn-1, the indicator stays under the selected tab); side effect of anchoring the indicator on the physical left (tabs-qa-3)
     where:
       story: Playground
       file: packages/core/src/tabs/ds-tabs.ts:108
-    observed: "OPEN (run 4): unchanged (run4-p13.txt R3 still prints FAIL). Run 3 text: When the direction of the page flips at runtime (LTR to RTL by setting dir on the document, a language switch) the indicator is not re-placed: the tabs reverse in the list, their sizes do not change, so neither observer fires, and the indicator stays 140.3 px away from the selected tab (settings selected, run2-p13.txt R3) until the next selection, which puts it right again. Loading in RTL and any size change are fine."
+    observed: "RESOLVED (run 8, tabs-log-14): the old R3 repro. Line, md, selected `b`: setting dir=rtl on the document, on a wrapper ancestor and on the ds-tabs host moves the indicator onto the selected tab (left 796.86, width 33.20 against the tab's 796.86 and 33.20), and back to ltr the same on each (69.94 both); no click needed (p-out.txt section 24). Pill and Segmented have no indicator element. Earlier text: OPEN (run 4): unchanged (run4-p13.txt R3 still prints FAIL). Run 3 text: When the direction of the page flips at runtime (LTR to RTL by setting dir on the document, a language switch) the indicator is not re-placed: the tabs reverse in the list, their sizes do not change, so neither observer fires, and the indicator stays 140.3 px away from the selected tab (settings selected, run2-p13.txt R3) until the next selection, which puts it right again. Loading in RTL and any size change are fine."
     expected: The indicator stays under the selected tab (AC tabs-trn-1) when the direction changes; a language switch is an ordinary event in an RTL-capable product.
     fix: Re-run placeIndicator when `dir` changes (a MutationObserver on the `dir` attribute of the ancestors), or position the indicator with logical offsets that do not depend on the direction at measure time.
   - id: tabs-qa-25
@@ -1149,22 +549,24 @@ findings:
     proposedAc: "tabs-int-11: given a user selects a tab, when a listener cancels ds-change, then value, the selected tab, the panel and the indicator are unchanged; and when value is set from code, then no event fires and the change needs no permission."
   - id: tabs-qa-34
     type: improvement
+    status: resolved
     category: rule
     source: AGENTS.md R6 (the React Tabs is controlled, ruled 2026-11-10; a Tabs that could never change tab warns in development); judgement
     where:
       story: Playground
       file: packages/react/src/Tabs/Tabs.tsx:35
-    observed: "UNCHANGED (run 5: react.mjs R7 still FAILs on the old assertion, \"uncontrolled works with no value prop\": the element shows the first tab and nothing changes; 24 PASS, the same as run 4). History: The dev warning fires only when onDsChange is missing. A Tabs with onDsChange and no `value` prop is just as inert, and says nothing: real React 19, development bundle, `<Tabs onDsChange={log}>` with two tabs: a click on the second calls the handler once and nothing changes, the element stays on a, and the console has no warning (run4-react19.txt R11: handler list [u onDsChange b], warnings []). The old uncontrolled use (no props, the tabs change by themselves) no longer exists, which is the ruling; R7 of the old probe prints FAIL for that reason."
+    observed: "RESOLVED (run 8, tabs-log-14): Tabs.test.tsx (real React 19.2.8 under happy-dom, 4 tests pass) asserts the development warning for `<Tabs onDsChange>` with no `value` and silence for a Tabs with `value`, `label` and `onDsChange`; the code gates it with isProduction() and passes `value` through. Not run in a real browser bundle. Earlier text: UNCHANGED (run 5: react.mjs R7 still FAILs on the old assertion, \"uncontrolled works with no value prop\": the element shows the first tab and nothing changes; 24 PASS, the same as run 4). History: The dev warning fires only when onDsChange is missing. A Tabs with onDsChange and no `value` prop is just as inert, and says nothing: real React 19, development bundle, `<Tabs onDsChange={log}>` with two tabs: a click on the second calls the handler once and nothing changes, the element stays on a, and the console has no warning (run4-react19.txt R11: handler list [u onDsChange b], warnings []). The old uncontrolled use (no props, the tabs change by themselves) no longer exists, which is the ruling; R7 of the old probe prints FAIL for that reason."
     expected: "A Tabs that cannot change tab warns in development (R6 line for the React Tabs: a Tabs with no onDsChange could never change tab and warns)."
     fix: Warn in development when value is undefined (and say pass value and onDsChange); consider a `defaultValue` convention or doc line for read-only tablists.
   - id: tabs-qa-35
     type: improvement
+    status: resolved
     category: a11y
     source: AGENTS.md R8 (disabled keeps keyboard focusability); APG tabs; judgement
     where:
       story: Disabled Tab
       file: packages/core/src/tabs/ds-tabs.ts:197
-    observed: "UNCHANGED (run 5, not touched by the commit). History: With every tab disabled the roving tabindex is -1 on all of them (the selected tab is the only stop and there is none: value is empty), so Tab from the page does not stop on any tab; in Chromium focus falls on the tablist's scroller itself (run4-p20.txt B11: focus path `ds-tabs#t > div`, a node with role tablist). The arrow keys then do nothing (enabledTabs is empty). R8 says a disabled control keeps keyboard focusability; with a single enabled tab it does (B12 passes)."
+    observed: "RESOLVED (run 8, tabs-log-14): all three tabs disabled. Tab from a page button lands on the first (disabled) tab; roving tabindex 0,-1,-1; ArrowRight x3, ArrowLeft, End, Home give b,c,a,c,c,a; nothing becomes selected, Enter and Space select nothing; the next Tab leaves the list, Shift+Tab returns to a tab; enabling one tab afterwards selects it and moves the stop (p-out.txt section 35). With a mix, arrows land on the disabled neighbour, which is the 2026-11-10 ruling (R8), not a regression. Earlier text: UNCHANGED (run 5, not touched by the commit). History: With every tab disabled the roving tabindex is -1 on all of them (the selected tab is the only stop and there is none: value is empty), so Tab from the page does not stop on any tab; in Chromium focus falls on the tablist's scroller itself (run4-p20.txt B11: focus path `ds-tabs#t > div`, a node with role tablist). The arrow keys then do nothing (enabledTabs is empty). R8 says a disabled control keeps keyboard focusability; with a single enabled tab it does (B12 passes)."
     expected: A tablist whose tabs are all disabled still has a tab stop on a tab (a disabled one), so a keyboard user can find and read it.
     fix: When no tab is selectable, give the first tab tabindex 0 (and let the arrows move over the disabled ones).
   - id: tabs-qa-36
@@ -1203,6 +605,7 @@ findings:
     proposedAc: "tabs-rsp-3: given a Line tablist below 1280 px wide, when it is measured, then its box is exactly as tall as its tabs and the indicator bottom equals the baseline bottom (the same at 1280 px and wider)."
   - id: tabs-qa-38
     type: improvement
+    status: accepted
     category: ux
     source: "judgement (R17: the extender is meant to enlarge the tab, as Button's does, not to take pixels from the neighbours); the Cowork ruling \"like Button\""
     where:
@@ -1215,6 +618,7 @@ findings:
     fix: "Optional: `pointer-events: none` on `.scroller` and `pointer-events: auto` on `::slotted(ds-tab)` keeps the bands to the tabs themselves (touch and wheel scrolling still start on a tab); or accept it and say so in the docs. Re-measure after tabs-qa-37 (the host overlap of that bug is separate)."
   - id: tabs-qa-39
     type: improvement
+    status: accepted
     category: visual
     source: SC 2.4.7 Focus Visible (the ring must be seen whole); AC tabs-rsp-1 (the selected tab is kept fully in view)
     where:
@@ -1222,9 +626,9 @@ findings:
       mode: light
       device: tablet
       file: packages/core/src/tabs/ds-tabs.ts:353-361
-    observed: "UNCHANGED (run 6; run6-p26.txt F1 prints the same 12 FAIL lines as run 5, all RTL, and run6-p28.txt equals run 5). Not caused by this commit (the reveal code is unchanged apart from the selector; found with a stricter measure than the 1 px tolerance the earlier probes use). In a scrolling row in a right-to-left page, End (or a click on the last tab) scrolls to an integer scrollLeft and leaves the last tab 0.84 px outside the clip on its outer side: `ds-tab[selected]` left 513.16 against the scroller's left 514 (run5-p28.txt, Line, Pill and Segmented, device scale factor 1, 2 and 3; p26 F1: 12 of 24 fixtures FAIL, all RTL). In left-to-right the last tab ends 0.16 px inside. The 3 px focus ring is drawn inside the tab (offset -3 px), so 0.84 px of its outer edge is cut at the left end of the row (`qa5-focus-pill-rtl-last-light.png`: a barely flattened outer edge); the label is untouched."
+    observed: "OPEN (run 8, tabs-log-14 claimed it fixed): not fixed in the measured sense. On the real Overflow story (Line and Pill, 834 and 390 px, device scale 1, 2, 3, LTR and RTL, End and a click on the last tab, 72 measurements, artifacts/qa-scripts/o.txt) the last tab ends 0.44 to 0.53 px outside the clip on its end side in every one (60 of 72 rows outside by more than 0.01; the rest are the first tab at the start), and the same in a clean 8-tab fixture (0.25 px at md, 0.375 at sm, p-out.txt section 39). The cause is not the reveal: scrolling the row natively to its maximum (artifacts/qa-scripts/m.mjs) leaves the tab 0.25 px out too, because scrollWidth is 772 for content that is 772.25 wide, so no scrollLeft reaches the end. Patching revealTo back to the old unrounded logic in the page (o_old.mjs, o_old.txt) gives the same numbers on every row, so the ceil and floor change has no effect here. The old RTL 0.84 px figure could not be reproduced (the p26 fixtures are gone from this checkout); what remains is under 0.6 px and symmetric. Earlier text: UNCHANGED (run 6; run6-p26.txt F1 prints the same 12 FAIL lines as run 5, all RTL, and run6-p28.txt equals run 5). Not caused by this commit (the reveal code is unchanged apart from the selector; found with a stricter measure than the 1 px tolerance the earlier probes use). In a scrolling row in a right-to-left page, End (or a click on the last tab) scrolls to an integer scrollLeft and leaves the last tab 0.84 px outside the clip on its outer side: `ds-tab[selected]` left 513.16 against the scroller's left 514 (run5-p28.txt, Line, Pill and Segmented, device scale factor 1, 2 and 3; p26 F1: 12 of 24 fixtures FAIL, all RTL). In left-to-right the last tab ends 0.16 px inside. The 3 px focus ring is drawn inside the tab (offset -3 px), so 0.84 px of its outer edge is cut at the left end of the row (`qa5-focus-pill-rtl-last-light.png`: a barely flattened outer edge); the label is untouched."
     expected: "AC tabs-rsp-1: the selected tab fully in view in LTR and RTL; the whole ring visible."
-    fix: "In revealSelected and revealTab compare and scroll with the rounded-out box (Math.ceil on the overshoot in RTL, or `scrollTo({ left: -(scrollWidth - clientWidth) })` when the tab is the last), so the end of the range is reachable. Not urgent."
+    fix: "Scrolling cannot close this; the layout has to: give the scroller 1 px of inline-end padding (or round the tab widths up, or snap the list to whole pixels) so the content width is an integer or larger than the next whole pixel, then keep the ceil/floor reveal. Not urgent (under 0.6 px). Earlier suggestion: In revealSelected and revealTab compare and scroll with the rounded-out box (Math.ceil on the overshoot in RTL, or `scrollTo({ left: -(scrollWidth - clientWidth) })` when the tab is the last), so the end of the range is reachable. Not urgent."
   - id: tabs-qa-40
     type: improvement
     category: ac
@@ -1234,9 +638,96 @@ findings:
     observed: "RESOLVED (run 6, commit a5e74ed): the battery (63/63) has a check that measures box geometry at 834 and 390 px for Line, Pill and Segmented, md and sm (verify-tabs-browser.mjs 273-287: host height against tab height plus the list padding, and the Line underline against the list bottom), and tabs.test.ts asserts `display: flow-root` on `.list`. Mutation test (run6-p31.txt): with the old rule `.list { display: block }` injected the battery formulas fail in all 8 Line and Pill fixtures (host 44 against 40 or 32, underline 2 or 6 px off) and pass Segmented, which has no margin collapse; on the built code 0 false failures. The unit test is still a CSS-text check; the battery is the geometry check. The checks added for tabs-qa-29 to -31 (battery 62/62, core 1232/1232) assert the CSS text (`padding-block: var(--_over)`, `margin-block`, `overflow-y: hidden`, `box-sizing: border-box`) and what a pointer hits, but no box geometry. None of them can see that the list is 4 or 12 px taller than its tabs and that the baseline moved away from the underline (tabs-qa-37): the battery run on the fix commit passes, the Line look is visibly wrong. The unit test cannot see it either: the rule it checks is the one that causes it."
     expected: "A fix for a layout bug is covered by a check that fails on the bug: measured geometry in a real browser (host height equals tab height; indicator bottom equals list bottom) at a width below 1280 px, for Line md and sm."
     fix: Add those two assertions to verify-tabs-browser.mjs (the touch extender check at 834 px already builds the fixture), and a note in tabs.test.ts that the margin only works in a formatting context.
+  - id: tabs-qa-41
+    type: improvement
+    status: resolved
+    category: ac
+    source: "AC tabs-int-10 (tabs that come and go: put right again); SC 4.1.2; judgement (tabs-qa-13 part b, left out of tabs-log-14)"
+    where:
+      story: Playground
+      file: packages/core/src/tabs/ds-tabs.ts
+    observed: "Two tabs with the same value: the second can never be selected, no console warning (p-out.txt section 13 info line: panels a shown with aria-labelledby of the first tab, panel b hidden; warnings []). Found in run 1 as part (b) of tabs-qa-13; tabs-log-14 fixed (a), (c) and (d)'s stale-id half and did not mention duplicates."
+    expected: "A duplicate value is reported in development (the fix text of tabs-qa-13: show only the first panel of a duplicate value or warn)."
+    fix: "console.warn once per duplicate value in warnNames (the same development-only pass), naming the value."
+
 ---
 
 # Tabs: QA report
+
+## Run 8 · 2026-12-23T20:50:00Z · trigger change (QA of tabs-log-14 in the working tree, fixes for tabs-qa-10, -13, -16, -24, -34, -35, -39; nothing committed or pushed) · verdict pass-with-improvements
+
+**Run line.** Linux headless Chromium (Playwright 1.63), working tree of branch claude/project-thread-i67mkf. Storybook built by QA to /tmp/qa-tabs-sb and served by http-server on port 6162 (killed afterwards); the visual script uses the `bun run build` output of the same tree. No VoiceOver, so nothing spoke aloud. Toast's uncommitted changes in the same tree were ignored.
+
+**Verdict: pass-with-improvements.** Six of the seven fixes hold under their original repros; tabs-qa-39 does not (still open, minor-sized, under 0.6 px) and one earlier part of tabs-qa-13 (duplicate values) is filed as tabs-qa-41. Nothing is major.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass. `bun run typecheck` 15/15, `bun run build` 8/8, forced `bun run test`: core 1492/1492, React 19 tests, theme 55/55, motion, docs-kit, studio, figma pass. The storybook workspace step printed FAIL lines of the form "no console errors ... 404 (Not Found)" in other components' batteries (select, field and others; my grep cut the list), not tabs: the tabs battery run on its own is clean. That step also shares port 6007 with other agents. Spec, AC and mini-log schema validation could not run through tools/spec-pipeline/validate.mjs (the `yaml` package does not resolve from the repo root); I validated this file's front matter against qa-report.schema.json with ajv directly (valid); the spec, ACs and mini-log were not re-validated this run. Figma drift not re-read (no Figma call this run). |
+| 2 Tree and behaviour | pass. `verify-tabs-browser.mjs` 63/63 (tree, keyboard, RTL, overflow, touch extender, forced colours, axe 0 on 10 stories in both modes, no console errors); `verify-story-runtime.mjs` 286 entries, 0 failures; `verify-sr-match.mjs` 31/31. Fix probes: artifacts/qa-scripts/p.mjs, 46/48 rows pass; the two fails are my wrong expectation (arrows land on a disabled neighbour, ruled 2026-11-10) and tabs-qa-39. |
+| 3 Visual | pass. `verify-visual.mjs tabs` 9/9, overflow 0 px, no running animation under reduced motion. I looked at overview light desktop and dark mobile: looks unchanged from run 7, labels and underline intact, disabled readable. Anti-AI look: 0 hits. |
+| 4 Screen reader | not run (Linux, no VoiceOver/Guidepup) |
+| 5 Live site | not run (no chrome tools used; the working tree is not deployed) |
+
+### The seven fixes, re-verified with their original repros
+
+| Finding | Result |
+|---|---|
+| tabs-qa-10 panel tab stop | resolved: 6 not-focusable cases give the panel the stop, 6 focusable kinds give it to the control, 5 dynamic changes flip it correctly. |
+| tabs-qa-13 orphans and re-value | resolved: orphan, removed tab and all-tabs-removed panels have no labelledby or tabindex; re-valued selected tab keeps selection in three timings, no event. Duplicates: tabs-qa-41. |
+| tabs-qa-16 naming | resolved: warnings fire once, only when due. |
+| tabs-qa-24 dir change | resolved: old R3 (flip dir at runtime) puts the Line indicator on the selected tab for document, ancestor and host. |
+| tabs-qa-34 React warning | resolved: test asserts it in real React 19 (happy-dom); no browser bundle run. |
+| tabs-qa-35 all disabled | resolved: first tab is the stop, arrows/Home/End move, nothing selected. |
+| tabs-qa-39 sub-pixel clip | **open**: still 0.25 to 0.53 px out, in LTR as well as RTL; identical with the old reveal logic patched in, because the scroll range is whole pixels (see the finding). |
+
+### Findings
+
+- **tabs-qa-39** (improvement, visual): re-opened, with a layout fix suggested (end padding on the scroller).
+- **tabs-qa-41** (improvement, ac): duplicate tab values are neither handled nor warned.
+- Resolved this run: tabs-qa-10, -13, -16, -24, -34, -35 (the builder had written `status: resolved` before the run; I verified each).
+
+### For the designer
+
+Visual acceptance of the matrix (`artifacts/visual-overview-*.png`) stays with you (DoD C36), as does screen-reader (VoiceOver) on the Mac. Nothing new needs a ruling.
+
+### What was not checked
+
+Safari, Firefox, VoiceOver, NVDA, the live site, a real browser React bundle for tabs-qa-34, Figma drift, schema validation through the repo script.
+
+---
+
+## Run 7 · 2026-12-23T18:55:00Z · trigger change (the 2026-12-02 re-read of the block, mini log tabs-log-12; no component change) · verdict pass-with-improvements
+
+**Run line.** Linux headless Chromium, repo at the working tree of branch claude/project-thread-i67mkf (nothing committed or pushed by QA). Storybook built by `bun run build` and served by QA with http-server on port 6123 (killed afterwards). No VoiceOver, so nothing spoke aloud.
+
+**Verdict: pass-with-improvements.** The 2026-12-02 change touched only the Figma block wording and the spec's `figma.readAt`; the component, stories and tests are unchanged and everything that held in run 6 still holds. No new findings.
+
+### Layers
+
+| Layer | Result |
+|---|---|
+| 1 Static | pass. `bun run typecheck` 15/15 (the first turbo run failed in `@kindling-ds/react#typecheck` before the workspace dist files were built; the run after `bun run build` and the cached rerun pass, so it is ordering, not code). `bun run build` 8/8. Core tests 1448/1448, React 13 files pass, theme 55/55. The forced root `bun run test` failed once: the storybook test step lost its Chromium (`browser.newPage: Target page, context or browser has been closed`) at 5 min 54 s, under load; theme passed alone. Spec, AC, 12 mini-log entries and this qa.md validate against their schemas. Drift: spec `figma.readAt` 2026-12-02T21:55:28Z is older than `figma-properties.json` recordedAt 2026-12-22, so no drift. |
+| 2 Tree and behaviour | pass. `verify-tabs-browser.mjs` 63/63 (tree, keyboard, RTL, overflow, touch extender, forced colours, axe 0 on 10 stories in both modes, no console errors); `verify-story-runtime.mjs` 286 entries, 0 failures (the first attempt failed 241 only because the http-server had exited; rerun with it up is clean); `verify-sr-match.mjs` 31/31. |
+| 3 Visual | pass. `verify-visual.mjs tabs` 9/9, overflow 0 px everywhere, no running animation with reduced motion. I looked at overview light desktop, dark mobile and Playground 320 px: Line baseline and underline, Pill fill, Segmented bordered selected segment, disabled labels dimmed but readable, dark holds; at 320 px the Line list scrolls inside itself ("Members" cut at the edge is the intended scroll, not page overflow). Anti-AI look: 0 hits. |
+| 4 Screen reader | not run (Linux, no VoiceOver/Guidepup) |
+| 5 Live site | not run (no chrome tools in this session) |
+
+### Findings
+
+- No new findings. Earlier open items (tabs-qa-1 to -40 as recorded in run 6) are unchanged by this run and were not re-litigated.
+
+### Notes for the caller
+
+- `packages/core/src/tabs/artifacts/` did not exist (the folder is gitignored); this run recreated it with the visual matrix only. The `qa-*.png`, `qa-scripts` and AX/keyboard dumps of runs 1 to 6 are gone from this checkout, so the artifacts list above now names only what exists.
+- Not checked: Safari and Firefox, real touch, a physical high-contrast display, Figma itself, the deployed site, the pass over keyboard focus paths beyond what the battery asserts.
+
+### For the designer
+
+Visual acceptance of the matrix (`artifacts/visual-overview-*.png`) stays with you (DoD C36), as does screen-reader (VoiceOver) on the Mac.
+
+---
 
 ## Run 6 · 2026-11-26T19:28:00Z · trigger change (QA of commit a5e74ed, the fix for tabs-qa-37; nothing pushed) · verdict pass-with-improvements
 

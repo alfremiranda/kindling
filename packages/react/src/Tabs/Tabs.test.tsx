@@ -48,6 +48,17 @@ describe('tabs-cmp-1 · the React Tabs is controlled', () => {
     await render(<Tabs value="a"><Tab value="a">A</Tab><TabPanel value="a">a</TabPanel></Tabs>);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('onDsChange'));
   });
+  it('tabs-qa-34: warns in development when value is undefined', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await render(<Tabs onDsChange={() => {}}><Tab value="a">A</Tab><TabPanel value="a">a</TabPanel></Tabs>);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('pass value'));
+    await new Promise((r) => setTimeout(r, 30)); // the core's own naming check runs a frame later
+    warn.mockClear();
+    await act(async () => root!.unmount());
+    await render(<Tabs label="x" value="a" onDsChange={() => {}}><Tab value="a">A</Tab><TabPanel value="a">a</TabPanel></Tabs>);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(warn).not.toHaveBeenCalled();
+  });
   it('onDsChange carries the value of a user selection, and a nested tablist\'s change is not the outer\'s', async () => {
     const outer = vi.fn();
     const inner = vi.fn();

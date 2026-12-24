@@ -1,3 +1,51 @@
+## 2026-12-23 · v0.2.4 · Tabs: duplicate tab values warn; spec re-read from Figma
+
+<!-- {"id":"tabs-log-16","date":"2026-12-23","version":"0.2.4","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"387:7586","stories":["Playground"],"answers":[{"entry":"tabs-log-15","answer":"tabs-qa-41 fixed: warnNames warns once per duplicate value. tabs-qa-19 and -20 resolved by a fresh Figma read of the 08 block (valid YAML; selection and precedence now in the spec; six Tab-set props added). tabs-qa-39 accepted as a minor finding (under 0.6 px)."}],"decisions":[],"open":["tabs-qa-38 (touch extender dead band)","designer: visual acceptance; VoiceOver on the Mac"]} -->
+
+**What changed.** `<ds-tabs>` warns once in development for each value two tabs share, naming it. The spec was regenerated from a new Figma read of the Tabs 08 block: icon, glyph, selected, state, tab-4 and tab-5 props, the selection note and the disabled precedence row. Property recording unchanged (Tabs set matches).
+
+**Why.** Close tabs-qa-41, -19, -20; accept -39.
+
+**Look at.** Console in the Playground with two tabs sharing a value.
+
+**QA.** Unit test added (tabs 49/49); component-qa not re-run.
+
+## 2026-12-23 · v0.2.4 · QA run 8 of tabs-log-14
+
+<!-- {"id":"tabs-log-15","date":"2026-12-23","version":"0.2.4","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"387:7586","stories":["Playground","Overflow","Overview"],"answers":[{"entry":"tabs-log-14","answer":"QA run 8: tabs-qa-10, -13, -16, -24, -34 and -35 verified fixed with their original repros (status resolved kept). tabs-qa-39 is not fixed: the last tab of a scrolling row is still 0.25 to 0.53 px outside the clip in LTR and RTL, identical with the old reveal logic, because scrollWidth is whole pixels; re-opened with a layout fix. New: tabs-qa-41 (duplicate values not warned)."}],"decisions":[],"open":["tabs-qa-39 (re-opened)","tabs-qa-41","designer: visual acceptance of the matrix; VoiceOver on the Mac"]} -->
+
+**What changed.** Nothing in the component: independent QA (trigger change) of tabs-log-14 in the working tree. Verdict **pass-with-improvements**. Typecheck, build, core 1492/1492, tabs battery 63/63, story runtime 286/0, sr matcher 31/31, visual 9/9. Six fixes hold; tabs-qa-39 re-opened (status open), tabs-qa-41 added.
+
+**Why.** Verify the seven fixes of tabs-log-14.
+
+**Look at.** `tabs.qa.md` Run 8; `artifacts/qa-scripts/p-out.txt` (fix probes) and `o.txt` against `o_old.txt` (the clip measurements).
+
+**QA.** VoiceOver, Safari, Firefox and the live site did not run.
+
+## 2026-12-23 · v0.2.4 · Tabs: seven open QA findings fixed
+
+<!-- {"id":"tabs-log-14","date":"2026-12-23","version":"0.2.4","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"387:7586","stories":["Playground","Disabled Tab","Overflow"],"answers":[{"entry":"tabs-log-13","answer":"tabs-qa-10, -13, -16, -24, -34, -35 and -39 fixed and marked resolved in tabs.qa.md; tabs-qa-19 (spec re-read) and -38 (design choice) left alone. A QA run re-checks them."}],"decisions":[],"open":["QA re-run for the seven findings","tabs-qa-19 and -38 untouched on purpose"]} -->
+
+**What changed.** (10) A shown panel is a tab stop only when nothing in it can really take focus: disabled, hidden, inert, tabindex -1 and display:none controls no longer count, summary, contenteditable and controls on audio/video do; content added, removed or toggled later is noticed (observer). (13) A panel no tab claims loses `aria-labelledby` and `tabindex`; re-valuing the selected tab's `value` keeps it selected. (16) Development warning, once, for a tab with no text and no `aria-label`, and for a tablist with no `label`; docs say an icon-only tab needs `aria-label` and that the tablist is named by `label` only. (24) A change of `dir` on the tablist or any ancestor re-places the indicator. (34) The React `Tabs` warns in development when `value` is undefined. (35) With every tab disabled the first tab is the tab stop and the arrows, Home and End move over the disabled tabs. (39) The reveal scrolls to the rounded-out box (floor on the start side, ceil on the end), so the last tab in RTL is not 0.84 px out.
+
+**Why.** Open findings from QA run 7.
+
+**Look at.** Nothing visible changes except the RTL end of a scrolling row (under 1 px).
+
+**QA.** Not re-run. Core 1492 tests, React 19, typecheck, tabs browser battery 63/63.
+
+## 2026-12-23 · v0.2.3 · QA run 7 of the 2026-12-02 block re-read
+
+<!-- {"id":"tabs-log-13","date":"2026-12-23","version":"0.2.3","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"387:7586","stories":["Overview","Playground"],"answers":[{"entry":"tabs-log-12","answer":"QA run 7 done: verdict pass-with-improvements, no new findings. Typecheck, build, core 1448, React and theme tests pass; tabs battery 63/63, story runtime 286 entries clean, sr matcher 31/31, axe 0 in both modes, visual matrix 9/9 with no overflow and reduced motion clean. VoiceOver and the live site did not run."}],"decisions":[],"open":["designer: visual acceptance of the matrix; VoiceOver on the Mac"]} -->
+
+**What changed.** Nothing in the component: independent QA after the 2026-12-02 re-read of the block. Run section added to `tabs.qa.md`; verdict pass-with-improvements, no new findings.
+
+**Why.** Trigger change (tabs-log-12 was newer than run 6).
+
+**Look at.** `artifacts/visual-overview-*.png`. Note the artifacts folder is gitignored and earlier runs' files are gone from this checkout.
+
+**QA.** pass-with-improvements. VoiceOver, Safari, Firefox and the live site did not run.
+
 ## 2026-12-02 · v0.2.3 · Tabs: the block was re-read (the disabled-tab wording)
 
 <!-- {"id": "tabs-log-12", "date": "2026-12-02", "version": "0.2.3", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "387:7586", "stories": ["Playground"], "decisions": [], "open": ["QA pending"]} -->

@@ -1,11 +1,11 @@
 ---
 component: badge
 specVersion: 0.2.0
-run: '2026-11-06T18:40:00Z'
-trigger: build
+run: '2026-12-23T18:40:00Z'
+trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 901/901
+  tests: 32/32
   axe: 0
   contrast: pass
   tokens: pass
@@ -70,6 +70,20 @@ artifacts:
   - packages/core/src/badge/artifacts/visual-summary.json
   - packages/core/src/badge/artifacts/visual-text-spacing.png
   - packages/core/src/badge/artifacts/visual-with-icon-story.png
+  - packages/core/src/badge/artifacts/run2-ax-trees.txt
+  - packages/core/src/badge/artifacts/run2-battery-badge.txt
+  - packages/core/src/badge/artifacts/run2-story-runtime.txt
+  - packages/core/src/badge/artifacts/run2-custom-icon.png
+  - packages/core/src/badge/artifacts/run2-in-context.png
+  - packages/core/src/badge/artifacts/run2-long-label.png
+  - packages/core/src/badge/artifacts/run2-playground-320.png
+  - packages/core/src/badge/artifacts/run2-playground-zoom200.png
+  - packages/core/src/badge/artifacts/run2-overview-light-desktop.png
+  - packages/core/src/badge/artifacts/run2-overview-light-tablet.png
+  - packages/core/src/badge/artifacts/run2-overview-light-mobile.png
+  - packages/core/src/badge/artifacts/run2-overview-dark-desktop.png
+  - packages/core/src/badge/artifacts/run2-overview-dark-tablet.png
+  - packages/core/src/badge/artifacts/run2-overview-dark-mobile.png
 dod:
   - C7
   - C8
@@ -169,6 +183,19 @@ findings:
     observed: 'All 20 label-on-fill pairs clear 4.5:1 in both modes (lowest 5.79:1, success-subtle in light; run1-contrast.txt) and the fills are opaque, so a card or raised surface cannot change them. The edge of a subtle badge is faint: its hairline border is 1.4 to 1.5:1 against background/default in light (neutral 1.54) and its fill is within 1.0 to 1.08:1 of the page; in dark a neutral-subtle badge on background/raised has the same colour as the surface (1.00) and is drawn by its 1.9:1 border alone. The status is in the text, so 1.4.11 is not triggered and this is how the drawing and tokens are; recorded so the designer judges it on the matrix.'
     expected: A reviewer can see where a badge ends on every surface it is used on.
     fix: None needed for the criteria. If subtle badges look too quiet on cards, badge/border/*/subtle is the lever, in Figma.
+  - id: badge-qa-7
+    status: resolved
+    type: improvement
+    category: visual
+    source: judgement · Overview story (badge-log-4)
+    where:
+      story: Overview
+      mode: light
+      device: mobile
+      file: packages/core/src/badge/badge.stories.ts
+    observed: 'Rows now line up by icon variant (four rows, five tones each at 1440 and 834 px: run2-overview-light-desktop.png), so badge-qa-4 is fixed. Two leftovers: the cells are content-sized, so the columns do not line up between the plain row and the icon row (info starts at x 114 in one and 142 in the next); and at 390 px each row wraps 4 + 1, so the danger badge sits alone under its row (run2-overview-dark-mobile.png), eight rows in place of four.'
+    expected: 'An Overview readable by row and column (badge-qa-4 expected).'
+    fix: 'Story only: a grid of five equal columns (repeat(5, max-content) or a fixed column width) with horizontal scroll, or let the tone captions sit in a header row once.'
 ---
 
 # Badge: QA report
@@ -206,4 +233,38 @@ Safari and Firefox rendering (Chromium only); a real forced-colours Windows run;
 ### Manual
 
 - `visual-matrix`: the designer looks at `visual-overview-*.png` (and the height decision).
+- `screen-reader`: parked, ruling A4.
+
+## Run 2 · 2026-12-23 · trigger change · verdict pass-with-improvements
+
+**Run line.** Storybook rebuilt by `bun run test` and served from `apps/storybook/storybook-static` on QA's own port 6117 (headless Chromium, Playwright; servers stopped at the end). Working tree uncommitted. Change under test: badge-log-4 (2026-11-09, Overview rows, empty-label warning). No VoiceOver ran, nothing spoke aloud.
+
+### Layers
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (caveat) | `bun run typecheck --force` 15/15. Root `bun run test` (forced) failed once after 11 min: `@kindling-ds/figma#test` exited 1 and the Storybook chain ended in a Node error at `verify-story-runtime.mjs:62` (a Playwright failure, log empty). Run on their own, with no other load: figma suite 92/92, Badge unit tests 32/32, Badge battery 75/75, story runtime 286 entries / 0 failures. Read as a timeout or load problem of the combined run, not a Badge failure, but the combined root test did not go green in this run. `bun run build` succeeded (turbo cache hit, the test had just rebuilt Storybook). Spec, badge-log-1 to -4 and the previous qa.md validate against their schemas. `figma.readAt` 2026-11-09T15:04:22Z is older than the Code Connect recording (2026-12-22): no drift. Spec vs the drawing: not run (no Figma tools). |
+| 2. Tree and behaviour | pass | Battery 75/75 (`run2-battery-badge.txt`), story runtime 0 failures (`run2-story-runtime.txt`). Full AX tree of all 12 stories (`run2-ax-trees.txt`): the only focusable node is the root web area; Tab path BODY, BODY, BODY in every story; a badge adds no node, its text is plain StaticText, the icon is not exposed; in the table the cells read "In stock", "Low stock", "Out of stock"; in the heading the name is "Trail runner In stock". axe 0 on all 12 stories, light and dark (battery). Empty label: an empty badge, a whitespace-only one and a second empty one each log "no text" once per element (3 warnings for 3 elements); a badge given a label the same tick, or the next tick, does not warn falsely (1 warning for the late-label case, which warns because the first update ran empty). |
+| 3. Visual, zoom, reflow | pass | All six `run2-overview-*` images looked at. Light and dark, desktop and tablet: four rows (subtle, subtle with icon, solid, solid with icon), five tones in each, no horizontal scroll at 1440, 834, 390 or 320. Dark solid badges use the light fills with dark text and read clearly; dark subtle edges are visible. Playground at 320 px: scrollWidth 320; at 200 % zoom: no clipping. Reduced motion: 0 animations. badge-qa-1 fix holds: host and painted pill agree (grid 306/306, flex 306/306, fixed table 306/306, paragraph 186/186); the unbreakable label still scrolls the page sideways at 320 px (338 to 341), as ruled (grows, never truncates). badge-qa-2 fix holds: the slotted ds-icon is 16 x 16. No clipped focus ring (nothing focuses). No anti-AI-look hit. New finding badge-qa-7. |
+| 4. Screen reader | not run (parked, ruling A4; and no macOS) | `screen-reader` stays under manual. |
+| 5. Live site | not run (no chrome tools in this session) | |
+
+### Previous findings
+
+- badge-qa-1, -2, -3: fixed in badge-log-3, checked above (layout 306/306, icon 16 x 16, badge-cmp-1 now says 28 px or more).
+- badge-qa-4 (Overview rows): fixed in badge-log-4 for desktop and tablet; leftovers recorded as badge-qa-7.
+- badge-qa-5 (empty label): fixed, the warning fires. The source comment says "dev only" but there is no environment guard, the same as Button; per element, not per page. Not a finding.
+- badge-qa-6: left open as ruled (the designer ruled it stays).
+
+### Findings
+
+One new improvement, badge-qa-7 (Overview columns and mobile wrap). No blocker, no major.
+
+### Not checked
+
+Safari and Firefox; a real forced-colours Windows run (forced colours not re-run in run 2; unchanged code); NVDA; VoiceOver; Figma size comparison; React wrapper in a rendered app; the live site; the run 1 artefact files listed in the front matter are not on disk in this checkout (only run 2 files are), so they could not be compared.
+
+### Manual
+
+- `visual-matrix`: the designer looks at `artifacts/run2-overview-*.png` (the matrix was already accepted by Cowork on 2026-11-09; this is the new row layout).
 - `screen-reader`: parked, ruling A4.

@@ -7,7 +7,7 @@
  * colours, the sliding indicator, the overflow and the accessibility tree are the browser's job:
  * apps/storybook/scripts/verify-tabs-browser.mjs checks them in Chromium.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CSSResult } from 'lit';
@@ -509,5 +509,111 @@ describe('tabs-qa fixes (run 1)', () => {
     tab(el, 'activity').remove();
     await settle(el);
     expect(orphan.hasAttribute('aria-labelledby')).toBe(false);
+  });
+});
+
+describe('tabs-qa fixes (run 7 findings)', () => {
+  const TWO = (panelA: string, extra = '') => `<ds-tab value="a">A</ds-tab><ds-tab value="b">B</ds-tab>${extra}<ds-tab-panel value="a">${panelA}</ds-tab-panel><ds-tab-panel value="b"><p>b</p></ds-tab-panel>`;
+  const tick = () => new Promise((r) => setTimeout(r, 20));
+
+  it('tabs-qa-10: a disabled, hidden, inert or tabindex -1 control does not stop the panel being a tab stop; a summary or contenteditable does', async () => {
+    for (const inner of ['<button disabled>x</button>', '<button hidden>x</button>', '<div inert><button>x</button></div>', '<div tabindex="-1">x</div>']) {
+      const el = await mount({}, { content: TWO(inner) });
+      expect(panel(el, 'a').getAttribute('tabindex'), inner).toBe('0');
+      document.body.innerHTML = '';
+    }
+    for (const inner of ['<div contenteditable="true">x</div>', '<details><summary>s</summary>x</details>']) {
+      const el = await mount({}, { content: TWO(inner) });
+      expect(panel(el, 'a').hasAttribute('tabindex'), inner).toBe(false);
+      document.body.innerHTML = '';
+    }
+  });
+  it('tabs-qa-10: content that arrives, leaves or changes later is noticed', async () => {
+    const el = await mount({}, { content: TWO('<p>text</p>') });
+    const a = panel(el, 'a');
+    expect(a.getAttribute('tabindex')).toBe('0');
+    const button = document.createElement('button');
+    a.appendChild(button);
+    await tick();
+    expect(a.hasAttribute('tabindex')).toBe(false);
+    button.disabled = true;
+    await tick();
+    expect(a.getAttribute('tabindex')).toBe('0');
+    button.disabled = false;
+    await tick();
+    expect(a.hasAttribute('tabindex')).toBe(false);
+    button.remove();
+    await tick();
+    expect(a.getAttribute('tabindex')).toBe('0');
+  });
+  it('tabs-qa-13: a panel no tab claims has no aria-labelledby and no tabindex; a re-valued selected tab keeps the selection', async () => {
+    const el = await mount({ value: 'a' }, { content: TWO('<p>a</p>', '') + '<ds-tab-panel value="orphan">o</ds-tab-panel>' });
+    const orphan = panel(el, 'orphan');
+    expect(orphan.hasAttribute('aria-labelledby')).toBe(false);
+    expect(orphan.hasAttribute('tabindex')).toBe(false);
+    tab(el, 'a').setAttribute('value', 'renamed');
+    panel(el, 'a').setAttribute('value', 'renamed');
+    await tick();
+    expect(el.value).toBe('renamed');
+    expect(selected(el)).toEqual(['renamed']);
+    expect(panel(el, 'renamed').hidden).toBe(false);
+  });
+  it('tabs-qa-16: warns once for a nameless tab and for an unnamed tablist; aria-label and label silence it', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await mount({}, { content: '<ds-tab value="a"><span slot="icon">*</span></ds-tab><ds-tab value="b" aria-label="Bee"><span slot="icon">*</span></ds-tab><ds-tab value="c">C</ds-tab>' });
+    await tick();
+    await el.updateComplete;
+    const texts = warn.mock.calls.map((c) => String(c[0]));
+    expect(texts.filter((t) => t.includes('<ds-tab value="a">')).length).toBe(1);
+    expect(texts.some((t) => t.includes('value="b"') || t.includes('value="c"'))).toBe(false);
+    expect(texts.some((t) => t.includes('tablist has no name'))).toBe(true);
+    warn.mockClear();
+    await mount({ label: 'Sections' });
+    await tick();
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+  it('tabs-qa-41: two tabs with one value warn once, naming the value', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await mount({ label: 'Sections' }, { content: '<ds-tab value="a">A</ds-tab><ds-tab value="a">Again</ds-tab><ds-tab value="b">B</ds-tab>' });
+    await tick();
+    await el.updateComplete;
+    const texts = warn.mock.calls.map((c) => String(c[0])).filter((t) => t.includes('share value'));
+    expect(texts.length).toBe(1);
+    expect(texts[0]).toContain('value="a"');
+    warn.mockRestore();
+  });
+  it('tabs-qa-24: the indicator is re-placed when dir changes on an ancestor', async () => {
+    const el = await mount();
+    const place = vi.spyOn(el as unknown as { placeIndicator: () => void }, 'placeIndicator');
+    document.documentElement.dir = 'rtl';
+    await tick();
+    document.documentElement.dir = '';
+    expect(place).toHaveBeenCalled();
+  });
+  it('tabs-qa-35: with every tab disabled the first tab is the tab stop and the arrows move over the disabled ones', async () => {
+    const el = await mount({}, { disabled: ITEMS });
+    expect(el.tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1']);
+    key(tab(el, 'overview'), 'ArrowRight');
+    expect(el.tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['-1', '0', '-1', '-1']);
+    expect(selected(el)).toEqual([]);
+    el.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body, bubbles: true }));
+    expect(el.tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1']);
+  });
+  it('tabs-qa-39: the reveal rounds outwards, so a tab at 513.16 against a clip at 514 is fully in view in RTL', async () => {
+    const el = await mount({ activation: 'manual' });
+    const scroller = el.shadowRoot!.querySelector('.scroller') as HTMLElement;
+    let sl = -300;
+    Object.defineProperties(scroller, {
+      scrollWidth: { value: 1000, configurable: true },
+      clientWidth: { value: 500, configurable: true },
+      clientLeft: { value: 0, configurable: true },
+      scrollLeft: { get: () => sl, set: (v: number) => (sl = v), configurable: true },
+    });
+    scroller.getBoundingClientRect = () => ({ left: 514, right: 1014, top: 0, bottom: 40, width: 500, height: 40, x: 514, y: 0, toJSON: () => ({}) }) as DOMRect;
+    tab(el, 'members').getBoundingClientRect = () => ({ left: 513.16, right: 613.16, top: 0, bottom: 40, width: 100, height: 40, x: 513.16, y: 0, toJSON: () => ({}) }) as DOMRect;
+    key(tab(el, 'overview'), 'End');
+    // member sits 0.84 px outside the clip: scrolls to -301 (floor of -300.84), not -300.84 truncated to -300
+    expect(sl).toBe(-301);
   });
 });

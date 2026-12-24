@@ -860,3 +860,119 @@ describe('toast-rsp-2 (narrow: the action under the text)', () => {
     expect(q(el, '.root')!.classList.contains('has-icon')).toBe(false);
   });
 });
+
+
+describe('toast-qa-2, -3, -10, -18 (QA fixes)', () => {
+  const focusWithin = (el: Element) =>
+    vi.spyOn(el, 'matches').mockImplementation((s: string) => s === ':focus-within' || HTMLElement.prototype.matches.call(el, s));
+
+  it('qa-2: a fourth toast never holds back the toast that has focus; the oldest toast without focus waits instead', async () => {
+    const toaster = document.createElement('ds-toaster') as DsToaster;
+    document.body.appendChild(toaster);
+    await toaster.updateComplete;
+    const a = toaster.show({ title: 'A', duration: 0 });
+    toaster.show({ title: 'B', duration: 0 });
+    const c = toaster.show({ title: 'C', duration: 0 });
+    focusWithin(a.element);
+    const d = toaster.show({ title: 'D', duration: 0 });
+    expect(a.element.hidden).toBe(false);
+    expect(d.element.hidden).toBe(false);
+    expect(c.element.hidden).toBe(false);
+    expect(toaster.toasts.filter((t) => t.hidden)).toHaveLength(1);
+    expect(toaster.toasts.find((t) => t.hidden)!.querySelector('[slot="title"]')!.textContent).toBe('B');
+  });
+
+  it('qa-3: focus goes back to the deep element that had it, not the shadow host the browser retargets to', async () => {
+    document.body.innerHTML = '<x-host id="h"></x-host><ds-toaster id="t"></ds-toaster>';
+    const host = document.getElementById('h')!;
+    const inner = host.attachShadow({ mode: 'open' });
+    inner.innerHTML = '<button id="one">1</button><button id="two">2</button>';
+    const two = inner.getElementById('two')!;
+    const toaster = document.getElementById('t') as DsToaster;
+    await toaster.updateComplete;
+    const { element } = toaster.show({ title: 'Saved', duration: 0 });
+    two.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+    element.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true, relatedTarget: host }));
+    focusWithin(element);
+    const focusTwo = vi.spyOn(two, 'focus');
+    const focusHost = vi.spyOn(host, 'focus');
+    element.leave('escape');
+    expect(focusTwo).toHaveBeenCalledTimes(1);
+    expect(focusHost).not.toHaveBeenCalled();
+  });
+
+  it('qa-3: entering from nowhere clears the old target, so the stale element is not focused', async () => {
+    document.body.innerHTML = '<button id="p3">p3</button><ds-toaster id="t"></ds-toaster>';
+    const p3 = document.getElementById('p3')!;
+    const toaster = document.getElementById('t') as DsToaster;
+    await toaster.updateComplete;
+    const { element } = toaster.show({ title: 'Saved', duration: 0 });
+    p3.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+    // focus leaves to nothing, then enters the toast from nowhere
+    p3.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true, relatedTarget: null }));
+    element.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true, relatedTarget: null }));
+    focusWithin(element);
+    const focus = vi.spyOn(p3, 'focus');
+    element.leave('close');
+    expect(focus).not.toHaveBeenCalled();
+  });
+
+  it('qa-10: an explicit duration of 5000 stays 5000 with an action; unset still gives 8000', async () => {
+    const withAction = (attrs: Record<string, string>) => mount(attrs, FULL);
+    expect((await withAction({ duration: '5000' })).effectiveDuration).toBe(5000);
+    expect((await withAction({})).effectiveDuration).toBe(TOAST_DURATION_WITH_ACTION);
+    const el = await withAction({});
+    (el as unknown as { duration: number | undefined }).duration = undefined;
+    expect(el.effectiveDuration).toBe(TOAST_DURATION_WITH_ACTION);
+    expect(el.duration).toBe(5000);
+    el.duration = 5000;
+    expect(el.effectiveDuration).toBe(5000);
+    const timed = await withAction({ duration: '5000' });
+    const seen = dismissals(timed);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(seen.map((x) => x.reason)).toEqual(['timeout']);
+  });
+
+  it('qa-10: a toast that is moved in the DOM keeps the time it had left', async () => {
+    const a = document.createElement('div');
+    const b = document.createElement('div');
+    document.body.append(a, b);
+    const el = await mount({ duration: '3000' }, 'Moved', a);
+    await vi.advanceTimersByTimeAsync(2000);
+    b.appendChild(el);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(el.isConnected).toBe(true);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(el.isConnected).toBe(false);
+  });
+
+  it('qa-18: a toaster inside a native dialog becomes a manual popover and is raised when the dialog opens', async () => {
+    const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+    const open = new WeakSet<Element>();
+    const show = vi.fn(function (this: Element) { open.add(this); });
+    const hide = vi.fn(function (this: Element) { open.delete(this); });
+    proto.showPopover = show;
+    proto.hidePopover = hide;
+    const realMatches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, sel: string) {
+      return sel === ':popover-open' ? open.has(this) : realMatches.call(this, sel);
+    });
+    try {
+      document.body.innerHTML = '<dialog id="d"><ds-toaster id="t"></ds-toaster></dialog><ds-toaster id="page"></ds-toaster>';
+      const toaster = document.getElementById('t') as DsToaster;
+      expect(toaster.getAttribute('popover')).toBe('manual');
+      expect(show).toHaveBeenCalledTimes(1);
+      expect(document.getElementById('page')!.hasAttribute('popover')).toBe(false);
+      // a toaster that already has popover (a ds-dialog's) is left alone
+      const own = document.createElement('ds-toaster');
+      own.setAttribute('popover', 'manual');
+      document.getElementById('d')!.appendChild(own);
+      expect(show).toHaveBeenCalledTimes(1);
+      toaster.remove();
+      expect(toaster.hasAttribute('popover')).toBe(false);
+    } finally {
+      delete proto.showPopover;
+      delete proto.hidePopover;
+    }
+  });
+});

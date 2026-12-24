@@ -31,12 +31,12 @@ const isProduction = (): boolean => {
 };
 
 export const Tabs = React.forwardRef<DsTabs, TabsProps>(function Tabs(props, ref) {
-  const { onDsChange, ...rest } = props;
+  const { onDsChange, value, ...rest } = props;
   React.useEffect(() => {
-    if (!isProduction() && !onDsChange) {
-      console.warn('<Tabs>: pass onDsChange and set value in it, or the tabs will not change (the React Tabs is controlled).');
-    }
-  }, [onDsChange]);
+    if (isProduction()) return;
+    if (!onDsChange) console.warn('<Tabs>: pass onDsChange and set value in it, or the tabs will not change (the React Tabs is controlled).');
+    else if (value === undefined) console.warn('<Tabs>: pass value (and onDsChange to set it), or the tabs will not change (the React Tabs is controlled).');
+  }, [onDsChange, value]);
   const handle = React.useCallback(
     (event: Event) => {
       if (event.target !== event.currentTarget) return;
@@ -46,7 +46,7 @@ export const Tabs = React.forwardRef<DsTabs, TabsProps>(function Tabs(props, ref
     },
     [onDsChange],
   );
-  return <TabsElement {...rest} ref={ref} onDsChange={handle} />;
+  return <TabsElement {...rest} value={value} ref={ref} onDsChange={handle} />;
 });
 
 export const Tab = createComponent({

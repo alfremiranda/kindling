@@ -394,6 +394,7 @@
   --ds-icon-foreground-default: #2e3134;
   --ds-select-background-default: #f9fafb;
   --ds-select-background-disabled: #e2e5e8;
+  --ds-select-background-hover: #f0f2f3;
   --ds-select-foreground-placeholder: #575b61;
   --ds-select-foreground-value: #2e3134;
   --ds-select-foreground-disabled: #adb1b8;
@@ -415,6 +416,7 @@
   --ds-input-background-default: #f9fafb;
   --ds-input-background-disabled: #e2e5e8;
   --ds-input-background-readonly: #f0f2f3;
+  --ds-input-background-hover: #f0f2f3;
   --ds-input-foreground-placeholder: #575b61;
   --ds-input-foreground-value: #2e3134;
   --ds-input-foreground-disabled: #adb1b8;
@@ -430,6 +432,7 @@
   --ds-textarea-background-default: #f9fafb;
   --ds-textarea-background-disabled: #e2e5e8;
   --ds-textarea-background-readonly: #f0f2f3;
+  --ds-textarea-background-hover: #f0f2f3;
   --ds-textarea-foreground-placeholder: #575b61;
   --ds-textarea-foreground-value: #2e3134;
   --ds-textarea-foreground-disabled: #adb1b8;
@@ -593,6 +596,7 @@
   --ds-avatar-status-busy: #a9131f;
   --ds-avatar-status-offline: #575b61;
   --ds-avatar-status-ring: #f9fafb;
+  --ds-avatar-status-glyph: #f9fafb;
   --ds-avatar-status-size-xs: 6;
   --ds-avatar-status-size-sm: 8;
   --ds-avatar-status-size-md: 10;
@@ -888,6 +892,7 @@
   --ds-icon-foreground-default: #f0f2f3;
   --ds-select-background-default: #1e1f22;
   --ds-select-background-disabled: #42454a;
+  --ds-select-background-hover: #2e3134;
   --ds-select-foreground-placeholder: #c9ccd1;
   --ds-select-foreground-value: #f0f2f3;
   --ds-select-foreground-disabled: #62666c;
@@ -909,6 +914,7 @@
   --ds-input-background-default: #1e1f22;
   --ds-input-background-disabled: #42454a;
   --ds-input-background-readonly: #2e3134;
+  --ds-input-background-hover: #2e3134;
   --ds-input-foreground-placeholder: #c9ccd1;
   --ds-input-foreground-value: #f0f2f3;
   --ds-input-foreground-disabled: #62666c;
@@ -924,6 +930,7 @@
   --ds-textarea-background-default: #1e1f22;
   --ds-textarea-background-disabled: #42454a;
   --ds-textarea-background-readonly: #2e3134;
+  --ds-textarea-background-hover: #2e3134;
   --ds-textarea-foreground-placeholder: #c9ccd1;
   --ds-textarea-foreground-value: #f0f2f3;
   --ds-textarea-foreground-disabled: #62666c;
@@ -1071,6 +1078,7 @@
   --ds-avatar-status-busy: #febfb9;
   --ds-avatar-status-offline: #c9ccd1;
   --ds-avatar-status-ring: #1e1f22;
+  --ds-avatar-status-glyph: #1e1f22;
   --ds-avatar-group-ring: #1e1f22;
   --ds-link-foreground-default: #b3d4ff;
   --ds-link-foreground-hover: #d4e6fe;
@@ -1262,6 +1270,7 @@
   --ds-icon-foreground-default: #2e3134;
   --ds-select-background-default: #f9fafb;
   --ds-select-background-disabled: #e2e5e8;
+  --ds-select-background-hover: #f0f2f3;
   --ds-select-foreground-placeholder: #575b61;
   --ds-select-foreground-value: #2e3134;
   --ds-select-foreground-disabled: #adb1b8;
@@ -1283,6 +1292,7 @@
   --ds-input-background-default: #f9fafb;
   --ds-input-background-disabled: #e2e5e8;
   --ds-input-background-readonly: #f0f2f3;
+  --ds-input-background-hover: #f0f2f3;
   --ds-input-foreground-placeholder: #575b61;
   --ds-input-foreground-value: #2e3134;
   --ds-input-foreground-disabled: #adb1b8;
@@ -1298,6 +1308,7 @@
   --ds-textarea-background-default: #f9fafb;
   --ds-textarea-background-disabled: #e2e5e8;
   --ds-textarea-background-readonly: #f0f2f3;
+  --ds-textarea-background-hover: #f0f2f3;
   --ds-textarea-foreground-placeholder: #575b61;
   --ds-textarea-foreground-value: #2e3134;
   --ds-textarea-foreground-disabled: #adb1b8;
@@ -1445,6 +1456,7 @@
   --ds-avatar-status-busy: #a9131f;
   --ds-avatar-status-offline: #575b61;
   --ds-avatar-status-ring: #f9fafb;
+  --ds-avatar-status-glyph: #f9fafb;
   --ds-avatar-group-ring: #f9fafb;
   --ds-link-foreground-default: #115aa9;
   --ds-link-foreground-hover: #0a4483;

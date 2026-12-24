@@ -1,11 +1,11 @@
 ---
 component: textarea
-specVersion: 0.2.0
-run: "2026-11-06T15:34:00Z"
+specVersion: 0.3.0
+run: "2026-12-23T21:00:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 772/772
+  tests: 1540/1540
   axe: 0
   contrast: pass
   tokens: pass
@@ -13,7 +13,7 @@ automated:
   devices: pass
   reducedMotion: pass
   codeConnect: pass
-manual: [screen-reader, visual-matrix]
+manual: [screen-reader, visual-matrix, live-smoke]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C7, C8, C9, C10, C11, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26, C27, C31, C32, C33]
 artifacts:
@@ -27,48 +27,13 @@ artifacts:
   - artifacts/visual-playground-zoom200.png
   - artifacts/visual-playground-320.png
   - artifacts/visual-summary.json
-  - artifacts/visual-r2-rows-light-desktop.png
-  - artifacts/visual-r2-rows-light-tablet.png
-  - artifacts/visual-r2-rows-light-320.png
-  - artifacts/visual-r2-rows-dark-320.png
-  - artifacts/visual-r2-with-counter-light-320.png
-  - artifacts/visual-r2-with-counter-dark-320.png
-  - artifacts/visual-r2-with-counter-light-zoom200.png
-  - artifacts/visual-r2-in-a-field-light-320.png
-  - artifacts/visual-r2-in-a-field-dark-320.png
-  - artifacts/visual-r2-320-overview.png
-  - artifacts/visual-r2-320-focus.png
-  - artifacts/visual-r2-playground-zoom200.png
-  - artifacts/qa-rows-320-run2.txt
-  - artifacts/qa-behaviour-run2.txt
-  - artifacts/ax-tree-all-stories-run2.json
-  - artifacts/browser-battery-textarea-run2.txt
-  - artifacts/visual-rows-light-desktop-run1-bug.png
-  - artifacts/visual-rows-light-320-run1-bug.png
-  - artifacts/visual-summary-run1.json
-  - artifacts/ax-tree-all-stories-run3.json
-  - artifacts/axe-run3.txt
-  - artifacts/qa-behaviour-run3.txt
-  - artifacts/keyboard-focus-paths-run3.txt
-  - artifacts/reflow-320-run3.txt
-  - artifacts/browser-battery-textarea-run3.txt
-  - artifacts/visual-r3-minlength-in-field-after-submit.png
-  - artifacts/visual-r3-in-a-field-light-320.png
-  - artifacts/visual-r3-in-a-field-dark-320.png
-  - artifacts/visual-r3-with-counter-light-320.png
-  - artifacts/visual-r3-with-counter-dark-320.png
-  - artifacts/visual-r3-with-counter-light-zoom200.png
-  - artifacts/visual-r3-in-a-field-light-zoom200.png
-  - artifacts/visual-r3-rows-light-320.png
-  - artifacts/visual-r3-rows-dark-320.png
-  - artifacts/visual-summary-run2.json
-  - artifacts/browser-battery-textarea-run4.txt
-  - artifacts/story-runtime-run4.txt
-  - artifacts/qa-behaviour-run4.txt
-  - artifacts/ax-tree-all-stories-run4.json
-  - artifacts/keyboard-focus-paths-run4.txt
-  - artifacts/reflow-320-run4.txt
-  - artifacts/verify-visual-run4.txt
+  - artifacts/browser-battery-textarea-run5.txt
+  - artifacts/story-runtime-run5.txt
+  - artifacts/verify-visual-run5.txt
+  - artifacts/qa-axtree-ariarefs-run5.txt
+  - artifacts/hover-light.png
+  - artifacts/hover-dark.png
+  - artifacts/hover-run6.json
 findings:
   - id: textarea-qa-2
     type: improvement
@@ -95,9 +60,86 @@ findings:
     expected: "A native textarea is focusable as soon as it is connected."
     repro: "const t = document.createElement('ds-textarea'); document.body.append(t); t.focus(); document.activeElement === t  // false; with a native textarea true"
     fix: "Optional. When there is no control yet, `this.updateComplete.then(() => this.control?.focus(options))`, or document that focus() needs the element to have rendered."
+  - id: textarea-qa-6
+    type: improvement
+    category: visual
+    status: accepted
+    source: "judgement (WCAG 1.4.11 does not apply: the border carries hover; designer ruling 2026-12-23, Tokens, field hover fill)"
+    where: { story: Hover, mode: both, device: desktop }
+    observed: "The hover fill step is faint: computed resting fill vs hover fill is 1.07:1 in light (rgb(249,250,251) to rgb(240,242,243)) and 1.26:1 in dark (rgb(30,31,34) to rgb(46,49,52)). The hover fill is the same colour as the read-only fill (light rgb(240,242,243), dark rgb(46,49,52)), so a hovered editable box and a read-only box differ only by border (hover border 17.08:1 light / 12.52:1 dark against the hover fill; read-only border 4.32:1 / 6.08:1). Evidence: artifacts/hover-run6.json, hover-light.png, hover-dark.png."
+    expected: "Hover visibly distinct from filled (select-qa-9, input-qa-3). It is distinct through the fill plus the darker border; the fill alone is subtle in light mode."
+    fix: "None required; the designer chose color/background/subtle. If the light step reads too weak in the matrix, pick a stronger alias for hover (a step darker than subtle) for all three fields together."
+    # 2026-12-24: accepted. The designer chose color/background/subtle for the hover fill (docs/rulings.md 2026-12-23); a stronger alias would change Input, Select and Textarea together, so it waits for a request.
+  - id: textarea-qa-7
+    type: improvement
+    category: rule
+    status: accepted
+    source: "docs/rulings.md 2026-12-23 Tokens: 'Read-only, error and disabled ... keep their fills'"
+    where: { story: Error, file: "packages/core/src/textarea/ds-textarea.ts:161" }
+    observed: "Read-only and disabled keep their fills under hover (unchanged, 1.00:1). Error does not: it has no fill of its own, so a hovered invalid textarea takes the hover fill (light rgb(249,250,251) to rgb(240,242,243), dark rgb(30,31,34) to rgb(46,49,52)); its error border stays (rgb(169,19,31) light, rgb(254,191,185) dark). Matches the CSS (is-invalid sets only --_bd) and the cascade in the spec."
+    expected: "The brief says error keeps its fill; error's fill is the default fill, and the ruling wording lumps it with the two states that have their own fill."
+    fix: "Confirm this is intended (error border stays, fill follows hover) and say so in the ruling, or add an error fill override. No code change if intended."
+    # 2026-12-24: accepted, as select-qa-16. The ruling of 2026-12-23 already says error keeps its border and takes the hover fill.
 ---
 
 # Textarea · QA
+
+## Run 6 (trigger: change) · verdict pass-with-improvements
+
+Run 2026-12-23 on the uncommitted working tree, Chromium through Playwright against `apps/storybook/storybook-static` served by me on 127.0.0.1:6133 and stopped afterwards. No VoiceOver was started. Change under test: textarea-log-12 (`textarea/background/hover` aliasing `color/background/subtle`, applied on `textarea:hover`, `background-color` added to the transition).
+
+| # | Layer | Result |
+|---|---|---|
+| 1 | Static | pass (see notes) |
+| 2 | Accessibility tree and behaviour | pass |
+| 3 | Visual matrix, zoom and reflow | pass for the hover change; full matrix not re-shot (run 5 stands, not affected) |
+| 4 | Screen reader | not run (no Mac / guidepup) |
+| 5 | Live site smoke | not run (no chrome extension session; change not deployed) |
+
+- Static: typecheck 15/15; build passed on the second run (first run failed at storybook#build once, not reproduced); forced `bun run test`: core 1482, react 18, motion 20, docs-kit 24, studio 14 pass, and `@kindling-ds/storybook#test` fails to launch a browser under turbo ("Failed to launch browser"), not a component failure; the same checks run directly pass below. The textarea unit tests for the new `--_bg` hover rule and transition pass.
+- Browser battery `verify-textarea-browser.mjs` 73/73 (one earlier attempt timed out waiting for the Playwright page, re-run clean); `verify-story-runtime.mjs` 286 entries, 0 failures. Both include axe and the ds-field tree on every Textarea story.
+- Hover (artifacts/hover-run6.json): token resolves #f0f2f3 light, #2e3134 dark, equal to color/background/subtle. Empty and filled hover fill: light rgb(249,250,251) to rgb(240,242,243), dark rgb(30,31,34) to rgb(46,49,52). Read-only and disabled unchanged under hover in both modes. Error keeps its border but takes the hover fill (textarea-qa-7). Transition `border-color, background-color` at 0.12s; reduced motion gives 0s.
+- Looked at hover-light.png and hover-dark.png: hover fill and border are visible, no clipping. Fill-only distinction is faint in light (textarea-qa-6).
+- Not checked: Figma 08 block drift (no Figma access in this run; spec readAt was updated by the builder), full visual matrix re-shot, forced colours.
+
+Findings: textarea-qa-6 and textarea-qa-7 (improvements, open). textarea-qa-2 accepted; textarea-qa-4 and -5 unchanged.
+
+## Run 5 (trigger: change) · verdict pass-with-improvements
+
+Run on the working tree at f5275b4, 2026-12-23, Chromium through Playwright, against `apps/storybook/storybook-static` (rebuilt by me that day) served by me on http://127.0.0.1:6121 and stopped afterwards. No VoiceOver was started. Changes under test: textarea-log-9 (spec 0.3.0) and textarea-log-10 (2026-11-26, `ariaDescribedByElements` / `ariaLabelledByElements` forwarded to the native textarea by the `AriaRefs` mixin).
+
+**Verdict: pass-with-improvements.** No new finding. The aria-refs forwarding works and does not disturb the tree. textarea-qa-4 and -5 stay open as ruled (leave); I did not re-test them.
+
+| # | Layer | Result |
+|---|---|---|
+| 1 | Static | pass (see the test-run note) |
+| 2 | Accessibility tree and behaviour | pass |
+| 3 | Visual matrix, zoom and reflow | pass |
+| 4 | Screen reader, real VoiceOver | not run (no Mac / guidepup not installed; parked, ruling A4) |
+| 5 | Live site smoke | not run (no chrome tools in this run) |
+
+### 1. Static
+- typecheck 15/15. Build: the first `bun run build` failed at `@kindling-ds/storybook#build` while other QA runs were using the shared `storybook-static`; the Storybook build alone then succeeded. Forced `bun run test` also exited 1 (figma#test and storybook#test failed under load: a Playwright navigation timeout; figma took 251 s). Each piece re-run on its own passes: core 1448/1448, figma 92/92, theme 55, docs-kit 24, motion 20, `test-storybook` 262/262 (33 suites), `verify-textarea-browser` 73/73, `verify-story-runtime` 286 entries 0 failures. Environmental, not a component failure, but the root script is not green on a loaded machine.
+- Schemas: spec, AC front matter, previous qa.md and all 10 mini-log entries validate.
+- Figma: `figma.readAt` 2026-11-09T15:45:43Z, `figma-properties.json` recorded 2026-12-22 (newer): no drift. The 08 block was not re-read (no Figma tool).
+
+### 2. Accessibility tree and behaviour
+- Full tree, 14 stories x light and dark (artifacts/qa-axtree-ariarefs-run5.txt): one focusable named textbox per control (1, Rows 4, In A Field 2, With Counter 2, Overview 33), no repeated name or description by an ancestor, no `role` or stray `aria-*` on any host, first Tab lands on the native textarea, no console errors. axe 0 in both modes (battery).
+- aria-refs, in In A Field: before, inner name "Delivery notes", description "Anything the courier should know."; after `host.ariaDescribedByElements = [span]` the inner list holds the field's own text plus "Extra hint from outside" (own description kept); cleared, the extra goes and the own description stays. On a bare ds-textarea `ariaLabelledByElements = [span]` reaches the inner element; the host gains no aria attribute. A disconnected element is dropped on the next update. The tree reads "textbox | name | own description" with the extra description appended.
+
+### 3. Visual, zoom, reflow
+`verify-visual textarea` 9/9. I viewed overview-dark-desktop, overview-light-tablet and playground-320: focus ring with gap intact, error red, flat disabled, lighter read-only, nothing clipped. 320 px: 0 px overflow on all 14 stories. Reduced motion: 0 running animations. Anti-AI look: 0 hits.
+
+## Findings (open)
+- textarea-qa-4, textarea-qa-5: improvements, unchanged, ruled leave. textarea-qa-2 accepted earlier.
+
+## Needs a human
+visual-matrix glance; screen-reader (VoiceOver on a Mac, includes checking a tooltip description is spoken); live smoke after deploy.
+
+## What I did not check
+Figma 08 block; VoiceOver/NVDA/Firefox/Safari; deployed site; React wrapper; forced colours; IME; a real `<ds-tooltip>` driving the refs (simulated with plain spans); qa-4/qa-5 re-test.
+
+---
 
 ## Run 4 (trigger: change) · verdict pass-with-improvements
 

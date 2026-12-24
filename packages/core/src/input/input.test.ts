@@ -174,7 +174,7 @@ describe('input-bld-1', () => {
       spec.tokens.filter((t: { path: string }) => t.path.startsWith('input/')).map((t: { path: string }) => `--ds-${t.path.replace(/\//g, '-')}`),
     );
     const inCss = new Set(css.match(/--ds-input-[a-z]+-[a-z]+/g) ?? []);
-    expect(inSpec.size).toBe(15);
+    expect(inSpec.size).toBe(16);
     expect([...inCss].sort()).toEqual([...inSpec].sort());
   });
 
@@ -344,6 +344,9 @@ describe('input-bld-9', () => {
 describe('input-int-1', () => {
   it('hover resolves the border to input/border/hover on the box', () => {
     expect(rule('.root:hover')).toContain('--_bd: var(--ds-input-border-hover)');
+  });
+  it('hover also fills the box with input/background/hover', () => {
+    expect(rule('.root:hover')).toContain('--_bg: var(--ds-input-background-hover)');
   });
   it('a disabled and a read-only box override it later in the cascade', () => {
     expect(ruleIndex('.root.is-readonly')).toBeGreaterThan(ruleIndex('.root:hover'));
@@ -682,7 +685,7 @@ describe('input-int-19', () => {
 describe('input-trn-1', () => {
   it('default → hover transitions the border with duration/fast and easing/standard', () => {
     const base = rule('.root');
-    expect(base).toContain('transition-property: border-color');
+    expect(base).toContain('transition-property: border-color, background-color');
     expect(base).toContain('transition-duration: var(--ds-duration-fast, 120ms)');
     expect(base).toContain('transition-timing-function: var(--ds-easing-standard, ease)');
   });

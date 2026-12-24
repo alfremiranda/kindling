@@ -54,7 +54,7 @@ import { Tabs, Tab, TabPanel } from '@kindling-ds/react';
 <ds-doc-section id="looks" heading="Looks and sizes">
   <strong>Line</strong> has a baseline and an underline that slides to the selected tab over <code>duration/fast</code> (it jumps under reduced motion). <strong>Pill</strong> fills the selected tab.
   <strong>Segmented</strong> sets 2 to 5 short options in a track, with the selected one raised; it is best for <strong>2 to 4 short options</strong>; with more than fit it scrolls inside its own track like the others, and <code>full-width</code> makes the segments equal and as wide as the container.
-  <code>md</code> and <code>sm</code> change the tab's height, padding, gap and text style. Never mix looks in one tablist. A tab can hold a <code>ds-icon</code> in its <code>icon</code> slot.
+  <code>md</code> and <code>sm</code> change the tab's height, padding, gap and text style. Never mix looks in one tablist. A tab can hold a <code>ds-icon</code> in its <code>icon</code> slot; the icon is decorative, so an icon-only tab needs <code>aria-label</code> on the <code>ds-tab</code>. A tablist is named by <code>label</code> (an <code>aria-label</code> or <code>aria-labelledby</code> on the host cannot name it, so repeat a visible heading in <code>label</code>); both gaps warn in development.
 </ds-doc-section>
 
 <Story of={TabsStories.Line} />

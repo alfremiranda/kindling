@@ -10,7 +10,7 @@
     "node": "303:2284",
     "frame": "316:2348",
     "version": "0.1.0",
-    "readAt": "2026-11-09T15:45:43Z"
+    "readAt": "2026-12-23T20:40:00Z"
   },
   "specVersion": "0.3.0",
   "status": "in-review",
@@ -398,9 +398,9 @@
       "part": "root",
       "property": "background",
       "state": "hover",
-      "path": "textarea/background/default",
+      "path": "textarea/background/hover",
       "tier": "component",
-      "aliasOf": "color/background/default",
+      "aliasOf": "color/background/subtle",
       "modeInvariant": false
     },
     {

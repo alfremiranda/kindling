@@ -1,3 +1,53 @@
+## 2026-12-24 · v0.2.1 · Textarea: qa-6 and qa-7 accepted
+
+<!-- {"id":"textarea-log-14","date":"2026-12-24","version":"0.2.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-13","answer":"textarea-qa-6 (faint light hover step, the designer's alias choice) and textarea-qa-7 (error takes the hover fill, per the ruling of 2026-12-23) accepted. No component change."}],"decisions":[],"open":[]} -->
+
+**What changed.** textarea-qa-6 (faint light hover step, the designer's alias choice) and textarea-qa-7 (error takes the hover fill, per the ruling of 2026-12-23) accepted. No component change.
+
+**Why.** Close the findings that need no design call.
+
+## 2026-12-23 · v0.2.1 · Sixth component-qa run: hover fill, pass with improvements
+
+<!-- {"id":"textarea-log-13","date":"2026-12-23","version":"0.2.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-12","answer":"hover fills the box in both modes (light 249,250,251 to 240,242,243; dark 30,31,34 to 46,49,52), read-only and disabled keep their fills, error keeps its border but takes the hover fill, the transition is 0.12s and 0s under reduced motion, browser battery 73/73"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: textarea-qa-6 (fill step faint in light, same colour as read-only) and textarea-qa-7 (error takes the hover fill, ruling wording says it keeps its fill)"}],"open":["designer: accept or strengthen the hover fill","designer: confirm error hover fill","screen-reader on a Mac","live smoke after deploy"]} -->
+
+**What changed.** QA run only; no component change.
+
+**QA.** pass-with-improvements. See textarea.qa.md run 6.
+
+---
+
+## 2026-12-23 · v0.2.0 · Textarea: hover fills the box (the shared hover pair)
+
+<!-- {"id":"textarea-log-12","date":"2026-12-23","version":"0.2.0","type":"feature","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"303:2284","stories":["Hover","Overview"],"tokens":["textarea/background/hover"],"decisions":[{"kind":"taste","status":"accepted","summary":"Alfredo chose a hover fill step over weakening the filled border; the fill aliases color/background/subtle (gray/100 light, gray/900 dark, #2e3134 in dark) and the border stays as is; Input, Select and Textarea get the same step so one hover feel"},{"kind":"tradeoff","status":"unreviewed","summary":"the fill also applies to an empty control and moves background-color over duration/fast with the border; read-only, error and disabled come later in the cascade and keep their own fill"}],"open":["Run component-qa on this change"]} -->
+
+**What changed.** New token `textarea/background/hover` (aliases `color/background/subtle`). `:hover` now sets the fill as well as the border, and `background-color` transitions with the border. Figma: variable added to Component collection, every Hover variant bound, handoff Token Row added; `textarea.spec.json` hover background re-pointed.
+
+**Why.** Hover against the filled border was 1.36:1 light and 1.13:1 dark, so hover on a filled control was hard to see (the shared hover pair).
+
+**Look at.** Storybook › Textarea › Hover and Overview, both modes.
+
+**Tokens.** One added: `textarea/background/hover`.
+
+**QA.** not run yet.
+
+---
+
+## 2026-12-23 · v0.1.5 · Fifth component-qa run: pass with improvements, aria-refs forwarding confirmed
+
+<!-- {"id":"textarea-log-11","date":"2026-12-23","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-10","answer":"the aria-refs forwarding works: external descriptions and labels reach the native textarea beside the control's own, nothing is added to the host, a disconnected element is dropped, and the tree of all 14 stories in both modes is clean"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: no new finding; textarea-qa-4 and -5 stay open as ruled"},{"kind":"tradeoff","status":"unreviewed","summary":"the root bun run test exited 1 under load (figma and storybook test timeouts while other QA runs shared the machine); each package re-run alone passes, so no finding is raised"},{"kind":"rule","status":"unreviewed","summary":"VoiceOver and the live-site smoke are not run (no Mac, no chrome tools); screen-reader and visual-matrix stay under manual"}],"open":["screen-reader on a Mac, including a tooltip description being spoken","visual-matrix acceptance is the designer's","live smoke after deploy"]} -->
+
+**What changed.** QA run 5 on Textarea; only `textarea.qa.md` and `artifacts/` changed.
+
+**Why.** Trigger: spec 0.3.0 and the aria-refs forwarding (textarea-log-9, -10).
+
+**Look at.** `artifacts/qa-axtree-ariarefs-run5.txt` and the Overview PNGs.
+
+**QA.** pass-with-improvements.
+
+**Open.** See the `open` array.
+
+---
+
 ## 2026-11-26 · v0.1.5 · Textarea: forwards ariaDescribedByElements and ariaLabelledByElements to its native element
 
 <!-- {"id": "textarea-log-10", "date": "2026-11-26", "version": "0.1.5", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.3.0", "qa": "not-run", "breaking": false, "figma": "303:2284", "stories": [], "decisions": [{"kind": "rule", "status": "accepted", "summary": "The host takes ariaDescribedByElements and ariaLabelledByElements and forwards them to its native element, next to the description or label the control already gives itself, through one shared mixin on every ds-* control (Cowork, 2026-11-10; the Tooltip's tier 2)"}], "open": ["QA pending"]} -->

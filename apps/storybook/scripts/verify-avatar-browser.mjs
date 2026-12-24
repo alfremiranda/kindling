@@ -180,6 +180,25 @@ const forced = await page.evaluate(() => { const sr = document.getElementById('f
 check('forced colours: the avatar keeps a border and the dot a system colour', forced.border === '1px' && forced.dot !== 'rgba(0, 0, 0, 0)', JSON.stringify(forced));
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'none' }] });
 
+// ---- 7b. a shape on the status dot (avatar-qa-9): md and lg only --------------------------------------------------------------------------------------------
+const shapeRows = (sizes) => sizes.flatMap((z) => ['online', 'away', 'busy', 'offline'].map((st) => `<ds-avatar size="${z}" name="Alfredo Miranda" status="${st}" data-z="${z}" data-st="${st}"></ds-avatar>`)).join('');
+const readShapes = () => page.evaluate(() => [...document.querySelectorAll('ds-avatar')].map((a) => { const d = a.shadowRoot.querySelector('.status'); const g = getComputedStyle(d, '::after'); return { z: a.dataset.z, st: a.dataset.st, content: g.content, glyph: g.backgroundColor, dot: getComputedStyle(d).backgroundColor, w: parseFloat(g.width), h: parseFloat(g.height) }; }));
+for (const theme of ['light', 'dark']) {
+  await fixture(shapeRows(['xs', 'sm', 'md', 'lg']), theme);
+  const rows = await readShapes();
+  const want = (r) => ['md', 'lg'].includes(r.z) && r.st !== 'online';
+  check(`status shapes (${theme}): away, busy and offline draw a shape at md and lg; online, xs and sm draw none`, rows.every((r) => (r.content === '""') === want(r)), JSON.stringify(rows.filter((r) => (r.content === '""') !== want(r)).map((r) => r.z + '/' + r.st)));
+  const page_bg = await page.evaluate(() => getComputedStyle(document.querySelector('ds-avatar').shadowRoot.querySelector('.status')).borderTopColor);
+  check(`status shapes (${theme}): the shape colour is avatar/status/glyph (the ring's page colour) and differs from its dot`, rows.filter(want).every((r) => norm(r.glyph) === norm(page_bg) && r.glyph !== r.dot), JSON.stringify(rows.filter(want).slice(0, 2)));
+  const lg = rows.find((r) => r.z === 'lg' && r.st === 'busy');
+  check(`status shapes (${theme}): the busy bar is a 60% by 20% bar of the 12 px dot`, Math.abs(lg.w - 7.2) < 0.2 && Math.abs(lg.h - 2.4) < 0.2, JSON.stringify(lg));
+}
+await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
+await fixture(shapeRows(['lg']));
+const forcedShapes = await readShapes();
+check('status shapes in forced colours: the shape is Canvas on a CanvasText dot, so the three non-online dots still differ from online', forcedShapes.filter((r) => r.st !== 'online').every((r) => r.content === '""' && r.glyph !== r.dot), JSON.stringify(forcedShapes.map((r) => [r.st, r.content, r.glyph, r.dot])));
+await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'none' }] });
+
 // ---- 8. every story fits 320 px ---------------------------------------------------------------------------------------------------------------------------
 {
   await page.setViewportSize({ width: 320, height: 900 });
