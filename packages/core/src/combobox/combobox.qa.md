@@ -104,6 +104,7 @@ findings:
     fix: "Use a token that exists (check theme.css) for the Kindling strip."
   - id: combobox-qa-7
     type: improvement
+    status: resolved # 2026-12-24: Safari reads the option you move to; the option active on open stays under combobox-qa-8
     category: a11y
     source: "4.1.2 Name, Role, Value; 4.1.3 Status Messages; ruling 2026-12-24 Combobox"
     where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts" }
@@ -118,7 +119,7 @@ findings:
     category: a11y
     source: "4.1.2 Name, Role, Value"
     where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts" }
-    observed: "Before the fix, VoiceOver in Chrome read 'Banana (2 of 5)' on a move but not 'Apple' on open. The fix now points ariaActiveDescendantElement at the option two frames after open; headless Chromium confirms it is set after open, but not that VoiceOver speaks it. Not heard yet."
+    observed: "Re-run 2026-12-24 (91a7ee7): STILL OPEN. The option active on open is not read: Safari with or without a value, Chrome when nothing is selected. Before the fix, VoiceOver in Chrome read 'Banana (2 of 5)' on a move but not 'Apple' on open. The fix now points ariaActiveDescendantElement at the option two frames after open; headless Chromium confirms it is set after open, but not that VoiceOver speaks it. Not heard yet."
     expected: "Chrome speaks the option active on open."
     repro: "Same VoiceOver run as combobox-qa-7, in Google Chrome; mark 'open' must contain Apple."
     fix: "Re-run VoiceOver on the Mac (planned)."
@@ -272,3 +273,13 @@ Verdict unchanged: pass. No new findings. Headless Chromium on Linux; no VoiceOv
 - Radius (computed, open story, light and dark): ds-listbox.popup border-radius 12px; ds-listbox-option 6px; trigger 6px. Rows and field unchanged.
 - Visual: verify-visual 9/9 clear, no overflow, reduced motion clean. Viewed radius-open-light (combobox) and radius-open-dark (menu): the 12px corners are clean, the inset active-row stroke on the first row is not clipped, the last row sits inside the clip with no cut corner.
 - Not checked: the other matrix images individually, Figma variable re-alias (not read from Figma), VoiceOver, live site.
+
+## 2026-12-24 · VoiceOver re-run after the fixes
+
+VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Chrome 159.0.8154.113, commit 91a7ee7 (merged as PR 39).
+
+- **Safari speaks the option you move to**: "Banana" after Arrow Down, once. Before the fix nothing was read (3 of 3).
+- Chrome reads "Banana (2 of 5)" and, with a value, "Slate (2 of 4)" on open.
+- In A Field reads its helper text ("Pick one.") in both; the preview is silent in both.
+- **Still open: the option that is active when the list opens.** Safari does not read it, with or without a value ("Slate" and "Apple" not heard). Chrome does not read it when nothing is selected ("Apple" not heard). VoiceOver only says "You are currently on a selectable list item". Setting the active option two frames after opening did not change that. The next arrow key is read.
+- 5 of 8 scenarios pass; the 3 failures are all this one gap.

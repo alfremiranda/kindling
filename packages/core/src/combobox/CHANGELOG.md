@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.2.0 · Heard by VoiceOver
+
+<!-- {"id": "combobox-log-14", "date": "2026-12-24", "version": "0.2.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Preview", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["The option that is active when the list opens is not read: Safari always, Chrome when nothing is selected"]} -->
+
+**What changed.** Nothing in the component. Safari now reads the option you move to. The option that is active on open is still not read (Safari always, Chrome with nothing selected).
+
+**Why.** Re-run after combobox-log-10.
+
 ## 2026-12-24 · v0.2.0 · One close event for every open
 
 <!-- {"id": "combobox-log-13", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: VoiceOver re-run on the Mac"]} -->

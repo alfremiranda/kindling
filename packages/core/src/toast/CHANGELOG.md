@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.1.5 · Heard by VoiceOver
+
+<!-- {"id":"toast-log-18","date":"2026-12-24","version":"0.1.5","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-17","answer":"toast-qa-12 closed: 10 of 10 Toast scenarios and a toast in a Dialog are read once in Safari and Chrome."}],"decisions":[],"open":["toast-qa-36","NVDA not run"]} -->
+
+**What changed.** Nothing in the component. VoiceOver reads every toast once in Safari and Chrome, on the page and in a Dialog.
+
+**Why.** Confirms the announcer of toast-log-13.
+
 ## 2026-12-24 · v0.1.5 · A toast above two dialogs is announced
 
 <!-- {"id":"toast-log-17","date":"2026-12-24","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster"],"decisions":[],"open":["toast-qa-12: VoiceOver re-run on the Mac","toast-qa-36: an error or a short toast shown just before a dialog opens"]} -->

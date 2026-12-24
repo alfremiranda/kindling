@@ -539,3 +539,9 @@ VoiceOver on macOS 27.0.1, driven by Guidepup 0.39 (`verify-sr.mjs`), Safari 27.
 - Open and read: pass in both browsers.
 - A toast shown while the dialog is open: heard in Chrome ("Link copied Dismiss Dismiss"), **silent in Safari in 2 of 2 tries**. The cause was the toaster's own live region, not the Dialog; it is rebuilt in toast-log-13 and has to be heard again before toast-qa-12 closes.
 - NVDA and Firefox: not run (platform).
+
+## 2026-12-24 · VoiceOver re-run after the fixes
+
+VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Chrome 159.0.8154.113, commit 91a7ee7 (merged as PR 39).
+
+- A toast shown while the dialog is open is read once in both browsers ("Link copied"), without "Dismiss". Safari was silent before (2 of 2).
