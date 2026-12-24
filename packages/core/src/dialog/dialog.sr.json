@@ -4,26 +4,23 @@
     "Safari",
     "Google Chrome"
   ],
-  "note": "Written without a VoiceOver run (cloud audit, 2026-12-19): the phrases come from the roles and names the component exposes, not from a real caption. The first real run calibrates them and the step counts. Phrases are matched as whole comma-separated parts, ignoring case.",
+  "note": "Written from the roles, names and states the component exposes; the first real run calibrates the wording and the waits. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part). toast-in-dialog is the scenario toast-qa-12 asks for: a toast shown while a dialog is open is spoken once.",
   "scenarios": [
     {
       "id": "first-pass",
       "story": "playground",
       "steps": [
         {
-          "wait": 1500
+          "wait": 2500
         },
         {
-          "press": "Tab"
-        },
-        {
-          "wait": 800
+          "tabTo": "Open dialog"
         },
         {
           "press": "Space"
         },
         {
-          "wait": 1500
+          "wait": 2500
         },
         {
           "mark": "read"
@@ -32,10 +29,96 @@
       "checks": {
         "read": {
           "must": [
-            "Invite people",
-            "dialog"
+            {
+              "text": "Invite people",
+              "within": true
+            },
+            {
+              "text": "dialog",
+              "within": true
+            }
           ],
           "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "toast-in-dialog",
+      "story": "with-toast",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Open dialog"
+        },
+        {
+          "press": "Space"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "opened"
+        },
+        {
+          "tabTo": "Copy link"
+        },
+        {
+          "mark": "on-button"
+        },
+        {
+          "press": "Space"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "mark": "toast"
+        }
+      ],
+      "checks": {
+        "opened": {
+          "must": [
+            {
+              "text": "Share project",
+              "within": true
+            },
+            {
+              "text": "dialog",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "on-button": {
+          "must": [
+            {
+              "text": "Copy link",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "toast": {
+          "must": [
+            {
+              "text": "Link copied",
+              "within": true,
+              "count": 1
+            }
+          ],
+          "mustNot": [
+            "lit$",
             "empty group"
           ]
         }
