@@ -751,9 +751,9 @@
     },
     {
       "section": "accessibility",
-      "id": "toast-a11y-6",
+      "id": "toast-a11y-9",
       "source": "a11y.role · ruling 2026-12-24",
-      "hint": "about 150 ms after it arrives the announcer gets one text entry per toast, oldest first: title, message, then the action's label, never Dismiss; the entry is gone after about 7 s; a toast is announced once in its life (not when a held-back toast returns, and by the next toaster only if it was still pending); one dismissed before that is not announced; a danger toast that stays is `role=\"alert\"` instead, and loses the role once it was shown and is then held back or moved"
+      "hint": "about 150 ms after it arrives the announcer gets one text entry per toast, oldest first: title, message, then the action's label, never Dismiss; it waits while nobody could hear it (the toaster is under a modal dialog or not shown), or while the toast has no text yet; the entry is gone after about 7 s; a toast is announced once in its life (not when a held-back toast returns, and by the next toaster only if it was still pending); one dismissed before that is not announced; a danger toast that stays is `role=\"alert\"` instead, and loses the role once it was shown and is then held back or moved"
     },
     {
       "section": "accessibility",

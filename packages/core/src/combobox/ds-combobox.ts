@@ -321,6 +321,8 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
   private typedTimer?: ReturnType<typeof setTimeout>;
   private frame = 0;
   private shown = false;
+  /** The option Safari was told last, so a key that lands where the pointer already was is still said. */
+  private told: DsListboxOption | null = null;
   /** The popup has just opened: the active option is pointed at two frames later, when its accessibility node exists. */
   private settling = 0;
   private closeReason: DsComboboxCloseReason = 'select';
@@ -350,6 +352,8 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     window.addEventListener('scroll', this.onViewport, true);
     this.addEventListener('ds-activate', this.onActivate);
     this.addEventListener('focusout', this.onFocusout);
+    // Moved while open: leaving the page closed the popup, so show it again.
+    if (this.hasUpdated && this.open && !this.shown) this.reconcile();
   }
 
   override disconnectedCallback(): void {
@@ -363,6 +367,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     cancelAnimationFrame(this.frame);
     this.settle();
     this.clearAnnouncements();
+    this.shown = false;
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
@@ -422,14 +427,18 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
 
   /** `say`: the move came from the keyboard, so Safari needs to be told (a pointer that passes over options says nothing). */
   private setActive(option: DsListboxOption | null, scroll = true, say = false): void {
-    if (this.active === option) return;
+    if (this.active === option) {
+      if (say && this.shown && option && option !== this.told) this.announce('assertive', option);
+      return;
+    }
     this.active?.removeAttribute('active');
     this.active = option;
     if (say) this.settle();
     option?.setAttribute('active', '');
     if (option && scroll) option.scrollIntoView({ block: 'nearest' });
     this.syncActiveDescendant();
-    if (say && this.shown && option) this.announce('assertive', option);
+    if (!option) this.clearAnnouncements();
+    else if (say && this.shown) this.announce('assertive', option);
   }
 
   /**
@@ -440,12 +449,14 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
   private announce(how: 'polite' | 'assertive', option: DsListboxOption): void {
     if (!isWebKit()) return;
     this.clearAnnouncements();
+    this.told = option;
     const said = document.createElement('span');
     said.textContent = option.label;
     this.renderRoot.querySelector(`.announce[aria-live='${how}']`)?.append(said);
   }
 
   private clearAnnouncements(): void {
+    this.told = null;
     this.renderRoot?.querySelectorAll('.announce').forEach((region) => region.replaceChildren());
   }
 

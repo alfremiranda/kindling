@@ -12,9 +12,14 @@ export const TOAST_MAX_VISIBLE = 3;
 const ANNOUNCE_AFTER = 150;
 /** How long the words stay in the announcer. They are gone before anyone browses into them, and after they were read. */
 const ANNOUNCE_KEEP = 7000;
+/** A toast that cannot be heard yet (the toaster is under a modal, or not shown) or has no words yet is tried again this often. */
+const ANNOUNCE_RETRY = 500;
 
-/** Every toast that has been announced, by any toaster: once in its life, also when it was held back or a closing dialog handed it on. */
-const announced = new WeakSet<DsToast>();
+/** Whether `node` is inside `ancestor`, through shadow roots and slots. */
+const within = (node: Node, ancestor: Node): boolean => {
+  for (let n: Node | null = node; n; n = (n as Element).assignedSlot ?? n.parentNode ?? (n as ShadowRoot).host ?? null) if (n === ancestor) return true;
+  return false;
+};
 
 export interface ToastAction {
   /** A verb: "Undo", "Retry", "View". */
@@ -286,20 +291,36 @@ export class DsToaster extends LitElement {
     }
     // Oldest first, the order they happened in.
     for (const t of all.reverse()) {
-      if (announced.has(t) || this.pending.has(t)) continue;
+      if (t.spoken || this.pending.has(t)) continue;
       this.pending.set(t, setTimeout(() => this.announce(t), ANNOUNCE_AFTER));
     }
   };
 
+  /** Whether a screen reader can hear the announcer now: it is rendered, and no modal dialog makes this part of the page inert. */
+  private audible(announcer: Element): boolean {
+    if (announcer.checkVisibility?.() === false) return false;
+    for (let n: Node | null = this; n; n = (n as Element).assignedSlot ?? n.parentNode ?? (n as ShadowRoot).host ?? null) {
+      if (n instanceof Element && n.hasAttribute('inert')) return false;
+    }
+    const top = hosts.filter((h) => h !== this && h.isConnected).pop();
+    const modals: Element[] = Array.from(document.querySelectorAll('dialog[open]')).filter((d) => d.matches(':modal'));
+    const root = top?.getRootNode();
+    const hosting = top?.closest('dialog') ?? (root instanceof ShadowRoot ? root.host : undefined);
+    if (hosting && hosts[hosts.length - 1] !== this) modals.push(hosting);
+    return modals.length === 0 || modals.some((m) => within(this, m));
+  }
+
   /** Says a toast once. One that was dismissed or handed to another toaster in the meantime is not this one's to say. */
   private announce(t: DsToast): void {
     this.pending.delete(t);
-    if (t.parentElement !== this || t.isLeaving || announced.has(t)) return;
-    announced.add(t);
-    if (t.isAlert) return;
+    if (t.parentElement !== this || t.isLeaving || t.spoken || t.isAlert) return;
     const text = t.announcement;
     const announcer = this.renderRoot.querySelector('.announcer');
-    if (!text || !announcer) return;
+    if (!text || !announcer || !this.audible(announcer)) {
+      this.pending.set(t, setTimeout(() => this.announce(t), ANNOUNCE_RETRY));
+      return;
+    }
+    t.spoken = true;
     const entry = document.createElement('div');
     entry.textContent = text;
     announcer.append(entry);

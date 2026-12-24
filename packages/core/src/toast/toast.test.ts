@@ -983,7 +983,7 @@ describe('toast-qa-2, -3, -10, -18 (QA fixes)', () => {
   });
 });
 
-describe('toast-a11y-6', () => {
+describe('toast-a11y-9', () => {
   const said = (host: Element): string[] => Array.from(q(host, '.announcer')!.children, (e) => e.textContent ?? '');
   const host = async (parent: HTMLElement = document.body): Promise<DsToaster> => {
     const el = document.createElement('ds-toaster') as DsToaster;
@@ -1082,5 +1082,43 @@ describe('toast-a11y-6', () => {
     await settle(50);
     el.remove();
     expect(vi.getTimerCount()).toBe(0);
+  });
+  it('a toaster under inert content waits, and says the toast when it can be heard', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    box.setAttribute('inert', '');
+    add(el, 'Opened', { duration: '0' });
+    await settle(2000);
+    expect(said(el)).toEqual([]);
+    box.removeAttribute('inert');
+    await settle(600);
+    expect(said(el)).toEqual(['Opened']);
+  });
+  it('an error on screen for a moment is spoken by its role, so holding it back or giving it a timer adds nothing', async () => {
+    const el = await host();
+    const held = add(el, 'Held', { tone: 'danger', duration: '0' });
+    const timed = add(el, 'Timed', { tone: 'danger', duration: '0' });
+    await settle(20);
+    timed.duration = 60000;
+    for (const n of ['One', 'Two', 'Three']) add(el, n, { duration: '0' });
+    await settle(1000);
+    expect(held.hidden).toBe(true);
+    expect(said(el).sort()).toEqual(['One', 'Three', 'Two']);
+  });
+  it('a toast already said does not become an alert', async () => {
+    const el = await host();
+    const t = add(el, 'Saving', { duration: '0' });
+    await settle(200);
+    t.tone = 'danger';
+    await settle(200);
+    expect(root(t).hasAttribute('role')).toBe(false);
+  });
+  it('words that arrive late are said; hidden words are not; a wrapped action is said by its label', async () => {
+    const el = await host();
+    const late = add(el, '', { duration: '0' });
+    await settle(300);
+    late.innerHTML = '<span slot="title">Failed <i aria-hidden="true">x</i><b hidden>secret</b></span><span slot="action"><button aria-label="Retry upload">Retry</button></span>';
+    await settle(600);
+    expect(said(el)).toEqual(['Failed. Retry upload']);
   });
 });

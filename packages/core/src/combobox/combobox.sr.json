@@ -4,7 +4,7 @@
     "Safari",
     "Google Chrome"
   ],
-  "note": "Written from the roles, names and states the component exposes, before its first VoiceOver run; that run calibrates the wording and the waits. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part, at least once). Focus stays on the trigger, so what is spoken for an option comes from aria-activedescendant. The disabled option (Cherry) is reached and said as dimmed.",
+  "note": "First VoiceOver run 2026-12-24 (macOS 27, Safari 27, Chrome 159): Chrome reads an option with its position (\"Banana (2 of 5)\"); Safari read none, so on WebKit the combobox says the label itself, and position, group, selected and disabled stay unspoken there. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part, at least once).",
   "scenarios": [
     {
       "id": "open-move-choose",

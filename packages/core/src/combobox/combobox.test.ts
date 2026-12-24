@@ -435,4 +435,29 @@ describe('combobox-a11y-7: Safari says the active option', () => {
     await key('ArrowDown');
     expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([[], []]);
   });
+  it('an active option that is removed is not left in the region', async () => {
+    as(SAFARI);
+    const { box, trigger, opts, key } = await build();
+    trigger.focus();
+    await key('ArrowDown');
+    await key('ArrowDown');
+    opts[1]!.remove();
+    box.shadowRoot!.querySelector('slot')!.dispatchEvent(new Event('slotchange'));
+    expect(said(box, 'assertive')).toEqual([]);
+  });
+});
+
+describe('combobox-qa-11', () => {
+  it('a combobox moved while open shows its popup again', async () => {
+    const { box } = await build();
+    box.show();
+    await box.updateComplete;
+    const popup = box.shadowRoot!.querySelector('.popup')!;
+    popup.removeAttribute('data-shown');
+    const parent = box.parentNode!;
+    box.remove();
+    parent.append(box);
+    expect(box.open).toBe(true);
+    expect(popup.hasAttribute('data-shown')).toBe(true);
+  });
 });

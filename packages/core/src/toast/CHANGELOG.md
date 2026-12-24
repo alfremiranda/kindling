@@ -1,3 +1,27 @@
+## 2026-12-24 · v0.1.5 · QA fixes: never lost, never twice
+
+<!-- {"id":"toast-log-15","date":"2026-12-24","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"decisions":[],"open":["toast-qa-12: VoiceOver re-run on the Mac","QA re-check of toast-qa-30 to toast-qa-34"]} -->
+
+**What changed.** A toast waits to be announced while nobody could hear it: under a modal dialog, in a closed dialog, or before it has any text (qa-30, qa-32). An error that was on screen as an alert is not also announced by the toaster, and a toast already announced does not become an alert (qa-31). Hidden text is left out and a wrapped action is said by its label (qa-32). The new criterion is toast-a11y-9 (qa-33). The Toast sheet's Spec text in Figma (361:5853) says the same as the code (qa-34).
+
+**Why.** Findings of QA run 6 (toast-log-14).
+
+**Look at.** toast.test.ts (toast-a11y-9).
+
+**QA.** Unit tests and the battery (110/110) pass; re-check follows.
+
+## 2026-12-24 · v0.1.5 · QA run 6 (toast-log-13: each toast is announced once)
+
+<!-- {"id":"toast-log-14","date":"2026-12-24","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-13","answer":"QA run 6 done: verdict pass-with-improvements. The normal cases are announced once, on the page and in a Dialog; edge cases are in toast-qa-30, -31 and -32."}],"decisions":[],"open":["toast-qa-12: VoiceOver re-run on the Mac","toast-qa-30 (minor): a toast behind an opening dialog is marked as announced and never said","toast-qa-31 (minor): an error that stays can be announced twice within 150 ms","toast-qa-32 (improvement): late, hidden or wrapped text in the announcement","toast-qa-33 (minor): two criteria are called toast-a11y-6","toast-qa-34 (improvement): the Figma spec block and the hand-edited spec"]} -->
+
+**What changed.** Nothing in the component: independent QA of toast-log-13, verdict **pass-with-improvements**. Toast battery 110/110, Dialog battery 50/50, Toast and Dialog unit tests 139/139, React 19/19.
+
+**Why.** toast-log-13 asked for an independent check.
+
+**Look at.** `toast.qa.md` run 6, toast-qa-30 to toast-qa-34.
+
+**QA.** VoiceOver has not heard the fix yet (toast-qa-12 stays open); the live site was not run.
+
 ## 2026-12-24 · v0.1.5 · Each toast is announced once
 
 <!-- {"id":"toast-log-13","date":"2026-12-24","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"The toaster region is no longer live; a hidden polite announcer says each toast once (design-reviewer 2026-12-24)"}],"open":["toast-qa-12: VoiceOver re-run on the Mac (message sent, Undo, danger that stays, four toasts and the return, a toast in a Dialog)"]} -->
@@ -6,7 +30,7 @@
 
 **Why.** The first VoiceOver run (2026-12-24): the first toast of the page was silent in Chrome (2 of 2), a toast in a Dialog was silent in Safari (2 of 2), and "Dismiss" was read twice.
 
-**Look at.** The Toaster story with a screen reader; toast-a11y-1 and toast-a11y-6.
+**Look at.** The Toaster story with a screen reader; toast-a11y-1 and toast-a11y-9.
 
 **QA.** Unit tests and the browser battery (110/110) pass; component QA follows.
 

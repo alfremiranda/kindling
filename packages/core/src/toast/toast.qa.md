@@ -1,11 +1,11 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-12-23T21:30:00Z'
+run: '2026-12-24T18:29:23Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1511/1511
+  tests: 158/158
   axe: 0
   contrast: pass
   tokens: pass
@@ -31,16 +31,16 @@ artifacts:
   - packages/core/src/toast/artifacts/visual-playground-320.png
   - packages/core/src/toast/artifacts/visual-overview-reduced-motion.png
   - packages/core/src/toast/artifacts/visual-summary.json
-  - packages/core/src/toast/artifacts/run4-battery-toast.txt
-  - packages/core/src/toast/artifacts/run4-story-runtime.txt
-  - packages/core/src/toast/artifacts/run4-tree-keyboard-axe.txt
-  - packages/core/src/toast/artifacts/run4-keyboard.txt
-  - packages/core/src/toast/artifacts/run4-static.txt
-  - packages/core/src/toast/artifacts/run5-battery-toast.txt
-  - packages/core/src/toast/artifacts/run5-story-runtime.txt
-  - packages/core/src/toast/artifacts/run5-fix-repros.txt
-  - packages/core/src/toast/artifacts/run5-fix-repros.mjs
-  - packages/core/src/toast/artifacts/run5-dialog-transform-corner.png
+  - packages/core/src/toast/artifacts/run6-battery-toast.txt
+  - packages/core/src/toast/artifacts/run6-battery-dialog.txt
+  - packages/core/src/toast/artifacts/run6-announce-probe.txt
+  - packages/core/src/toast/artifacts/run6-announce-probe.mjs
+  - packages/core/src/toast/artifacts/run6-inert-tree.txt
+  - packages/core/src/toast/artifacts/run6-inert-tree.mjs
+  - packages/core/src/toast/artifacts/run6-dialog-light-1200.png
+  - packages/core/src/toast/artifacts/run6-dialog-light-320.png
+  - packages/core/src/toast/artifacts/run6-dialog-dark-1200.png
+  - packages/core/src/toast/artifacts/run6-dialog-dark-320.png
 dod:
   - C8
   - C10
@@ -234,7 +234,7 @@ findings:
     where:
       story: Toaster
       file: packages/core/src/toast/ds-toaster.ts
-    observed: 'OPEN, unchanged in run 3 (artifacts/run3-tree.txt identical to run 2; VoiceOver not run).  OPEN, unchanged in run 2 (artifacts/run2-tree.txt identical to run 1; VoiceOver still parked). A toaster that toast() creates inside a dialog is created holding its first toast, the same late-live-region case; see toast-qa-23. The accessibility tree is right (artifacts/run1-tree.txt): an early toaster is region "Notifications" [live=polite] with no children; toasts are plain nodes (title, message, "Dismiss", the action) with no role; a held-back toast is out of the tree (display:none) and a fourth is in; the danger duration-0 toast is alert [live=assertive], set to alert at runtime when duration becomes 0 (6a, 6b) and back to no role for another tone (6c). What QA cannot say is how it is spoken: (1) toast() with no toaster in the page creates the toaster and the toast in one task, so the live region is created already holding its content (run1-tree.txt 4: "region created; slotted toasts at that moment: 1"), the pattern screen readers announce least reliably; the docs say mount a toaster early. (2) A held-back toast that returns goes from display:none to visible inside a polite region, which some screen readers read as a new addition: it may be announced a second time (S4). (3) The alert sits inside the polite region, so a danger toast that stays may be announced by both. (4) The announced subtree includes the action and Dismiss buttons.'
+    observed: 'OPEN (run 6). VoiceOver was heard on the designer''s Mac on 2026-12-24 (macOS 27.0.1, Safari 27.0.1, Chrome 159, Guidepup 0.39), BEFORE the fix of toast-log-13: the playground read and "danger that stays" pass in both browsers; "message sent" (the first toast of the page) was silent in Chrome in 2 of 2 tries and was not reached in Safari (a problem of the test, not a result); a toast in a Dialog was heard in Chrome as "Link copied Dismiss Dismiss" and was silent in Safari in 2 of 2 tries. toast-log-13 replaces the live region with a hidden announcer. In Chromium the mechanism is right (artifacts/run6-announce-probe.txt: the text goes in about 150 ms after arrival, into a rendered announcer, on the page and in the Dialog popover), but nobody has heard it yet: it closes only when the planned Mac re-run hears it. Worth adding to that run: a dialog that closes just after the 150 ms (B2 at 160 ms: the text was in the page for about 7 ms before the dialog''s announcer was hidden, and it is not said again on the page), which Chromium cannot judge.  Earlier text follows.  OPEN, unchanged in run 3 (artifacts/run3-tree.txt identical to run 2; VoiceOver not run).  OPEN, unchanged in run 2 (artifacts/run2-tree.txt identical to run 1; VoiceOver still parked). A toaster that toast() creates inside a dialog is created holding its first toast, the same late-live-region case; see toast-qa-23. The accessibility tree is right (artifacts/run1-tree.txt): an early toaster is region "Notifications" [live=polite] with no children; toasts are plain nodes (title, message, "Dismiss", the action) with no role; a held-back toast is out of the tree (display:none) and a fourth is in; the danger duration-0 toast is alert [live=assertive], set to alert at runtime when duration becomes 0 (6a, 6b) and back to no role for another tone (6c). What QA cannot say is how it is spoken: (1) toast() with no toaster in the page creates the toaster and the toast in one task, so the live region is created already holding its content (run1-tree.txt 4: "region created; slotted toasts at that moment: 1"), the pattern screen readers announce least reliably; the docs say mount a toaster early. (2) A held-back toast that returns goes from display:none to visible inside a polite region, which some screen readers read as a new addition: it may be announced a second time (S4). (3) The alert sits inside the polite region, so a danger toast that stays may be announced by both. (4) The announced subtree includes the action and Dismiss buttons.'
     expected: Each toast is announced once by VoiceOver in Safari and Chrome (and NVDA).
     fix: 'When the VoiceOver run is un-parked (A4): add toast.sr.json with Toaster-story scenarios (message sent, item deleted with Undo, danger that stays, four toasts and the return of the first) in Safari and Chrome. If the held-back toast is read twice, hold it back with visibility/inert and a different mechanism than display:none, or put aria-live="off" on it until it returns.'
     ac:
@@ -490,9 +490,107 @@ findings:
     expected: The docs describe the behaviour the code has (toast-log-10; AGENTS.md docs-match-code).
     fix: Replace the transform limit in toast.mdx with one sentence that a toaster inside a native dialog is raised to the top layer as a popover and stays at the viewport corner; keep the other limits (leaves with the dialog, toast() under a modal).
 
+  - id: toast-qa-30
+    type: bug
+    status: open
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-6 · SC 4.1.3 Status Messages · docs/rulings.md 2026-12-24 Toast
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toaster.ts
+    observed: 'A toast is marked as announced even when the announcer cannot be heard, and is then never said. announce() adds it to `announced` without checking that the announcer is rendered and not inert (artifacts/run6-announce-probe.txt). B4: toast() and then dialog.open = true in the same handler: the toast is in the page toaster, the text goes in at 153 ms while the page is inert behind the dialog. B5: dialog.open = true and then toast() in the same task: the same, because the dialog registers its toaster only in its next update, so the toast goes to the page toaster under the backdrop. In both the accessibility tree has no trace of the toast while the dialog is open (run6-inert-tree.txt), and after the dialog closes the toast is visible on the page with no new announcement. B7: show() on a toaster in a closed native dialog, showModal() 300 ms later: the text went into an announcer that was not rendered (height 0); the toast is visible in the dialog and never said. Awaiting dialog.updateComplete before toast() works.'
+    expected: Each toast that a person can see is announced once; an announcement that cannot be heard yet is still pending.
+    repro: 'With @kindling-ds/core loaded and a closed ds-dialog d in the page: d.open = true; toast({ title: "Opened", duration: 0 }); wait 500 ms; d.open = false. No announcement is made after the close. Or artifacts/run6-announce-probe.mjs B4, B5, B7.'
+    fix: 'In announce(), before marking the toast, check that the announcer is rendered and not behind an open modal; if it is not, keep the toast pending and try again when the dialog closes or opens. For B5 the Dialog could also register its toaster as soon as open is set.'
+    ac:
+      - toast-a11y-6
+  - id: toast-qa-31
+    type: bug
+    status: open
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-6 ("announced once in its life", "alert instead") · docs/rulings.md 2026-12-24 Toast
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toaster.ts
+    observed: 'An error that stays can be exposed twice, as an alert and as an announcer entry (artifacts/run6-announce-probe.txt). E5: a danger toast with duration 0, then three more toasts 20 ms later: role=alert is rendered visible, the toast is held back and loses the role, and at 150 ms the announcer says it as well. B6: the same when its dialog closes 50 ms after the toast (alert at 1 ms, entry at 202 ms on the page). E3: the same when its duration changes from 0 to 5000 at 50 ms. The other way round, E1 and E2: a toast that has been announced politely and then becomes danger with duration 0 gets role=alert while visible, a second announcement. When the hold-back or move comes after 150 ms (E4, B6 at 300 ms) it is right.'
+    expected: One announcement, by the alert or by the announcer, never both.
+    repro: 'toast({ tone: "danger", title: "Could not save", duration: 0 }); 20 ms later show three toasts with duration 0: the first is alert and then an announcer entry. Or artifacts/run6-announce-probe.mjs E1, E2, E3, E5, B6.'
+    fix: 'Put a toast in `announced` when it is spent as a visible alert (spendAlert), and let isAlert be false for a toast that the announcer has already said.'
+    ac:
+      - toast-a11y-6
+  - id: toast-qa-32
+    type: improvement
+    status: open
+    category: a11y
+    source: AC toast-a11y-6 · judgement
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'What is said can differ from what is shown (artifacts/run6-announce-probe.txt). (a) D1: a toast that is empty when the 150 ms are up is marked as announced with no text, so a title that is slotted at 300 ms is never said (at 1 and 100 ms it is). (b) D3: announcement uses textContent, so hidden and aria-hidden text is said ("C ***. msg hid"), and an action wrapped in another element is said by its text ("Retry") and not by the aria-label of the button inside ("Retry upload"). An aria-label on the slotted ds-button itself is used ("Undo delete").'
+    expected: 'The announcement has the text a screen reader finds in the toast, and an empty toast stays pending until it has text.'
+    fix: 'Mark the toast only when there is text, and try again on its slotchange; skip [hidden] and [aria-hidden=true] nodes; look for the aria-label on the first button or link inside the slotted action.'
+  - id: toast-qa-33
+    type: bug
+    status: open
+    severity: minor
+    category: rule
+    source: AGENTS.md R23 · kickoff/schemas/acceptance-criteria.schema.json (criterion ids) · judgement
+    where:
+      file: packages/core/src/toast/toast.ac.md
+    observed: 'Two criteria have the id toast-a11y-6: the new "each toast is announced once" and the older "the buttons show keyboard focus", in toast.ac.md (front matter and body) and in toast.spec.json. Tests, findings and coverage counts that name toast-a11y-6 are ambiguous. The validator does not check that ids are unique.'
+    expected: Every criterion has its own id, and an existing id keeps its meaning.
+    repro: "grep -n 'id: toast-a11y-6' packages/core/src/toast/toast.ac.md gives two lines."
+    fix: 'Give the new criterion the next free id (toast-a11y-9) in the spec, the ACs, the test title and later log entries. A unique-id check in tools/spec-pipeline/validate.mjs would catch the next one.'
+    ac:
+      - toast-a11y-6
+  - id: toast-qa-34
+    type: improvement
+    status: open
+    category: rule
+    source: AGENTS.md R13a · component-qa layer 1 (the spec is a parse of the Figma spec block)
+    where:
+      file: packages/core/src/toast/toast.spec.json
+    observed: 'The fix commit changed description, a11y.role and two criterion hints in toast.spec.json by hand; figma.readAt is still 2026-11-26 and toast-log-13 does not list a Figma update as open. The Figma 08 Spec block was not read in this run, but if it still has the 2026-10-29 aria-live=polite text the next read will bring the old contract back.'
+    expected: 'The Figma spec block carries the 2026-12-24 ruling, or the log says that it has to be updated.'
+    fix: 'Update the block in Figma and read it again, or record it as open in the next mini-log entry.'
 ---
 
 # Toast: QA report
+
+## Run 6 · 2026-12-24 · trigger change (QA of toast-log-13: each toast is announced once) · verdict pass-with-improvements
+
+**Run line.** Branch claude/project-thread-x3idjl at 1f155d8. Linux, headless Chromium. The existing Storybook build was served on port 6032 and not rebuilt. No VoiceOver ran, nothing spoke aloud. Nothing committed or pushed.
+
+**Verdict: pass-with-improvements.** The normal cases hold: every toast gets one entry, about 150 ms after arrival, in a rendered announcer, on the page and in a Dialog. Three edge cases break "once" (toast-qa-30, -31, -32) and there are two paperwork findings (-33, -34). None is a blocker or major. toast-qa-12 stays open until the Mac re-run.
+
+### Layers
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (limited by request) | Typecheck of core and react; Toast and Dialog unit tests 139/139; React package 19/19. Spec, ACs, mini log and this report validate. No build and no full test suite. Figma not read (toast-qa-34). |
+| 2. Tree and behaviour | pass, with findings | Toast battery 110/110 (it includes axe in both modes), Dialog battery 50/50; about 40 announcement probes (`run6-announce-probe.txt`). `verify-story-runtime` not run (by request). |
+| 3. Visual, zoom, reflow | pass | `verify-visual.mjs toast` 9/9, overflow 0 px; all nine images and four of toasts in a Dialog (1200 and 320 px, light and dark) looked at: the announcer is not visible, nothing clipped. |
+| 4. Screen reader | not run (platform: Linux) | Results from the Mac before the fix are in toast-qa-12. |
+| 5. Live site | not run (the commit was not checked as deployed) | |
+
+### Tried and held
+
+- `toast()` with no toaster (154 ms); five in one task, oldest first; the held-back toast returns with no second entry; four errors that stay in one task, one alert each.
+- Dialog: toast in an open Dialog; closing at 0, 50 and 140 ms (said once, on the page), at 160 and 200 ms (said once, in the dialog); the dialog element removed at 50 ms; nested dialogs; a native dialog with its own toaster.
+- A toaster removed at 50 ms and added again (said once after it returns); a toaster moved after it spoke (not said again).
+- React in StrictMode: re-render, reorder before and after 150 ms, changed text: one entry per toast, and an error that stayed was one alert. A React toast whose dismissal is asked for before 150 ms and refused by the app stays visible and is not said (contrived, no finding).
+- Markup toasts present before the script loads; the same text twice (two entries); entries gone after 7 s.
+- Layout: at 1200 and 320 px, LTR and RTL, the toaster box is the same before and after the entry, there is no page scroll, and the pointer passes through the announcer.
+
+### Not checked
+
+Any real screen reader after the fix, Safari, Firefox, NVDA, Figma, the live site, the full test suite, story runtime. The artifact files of runs 4 and 5 are not in this checkout, so the front matter lists only this run's files.
+
+---
 
 ## Run 5 · 2026-12-23 · trigger change (QA of toast-log-10: fixes for toast-qa-2, -3, -10, -18) · verdict pass-with-improvements
 
