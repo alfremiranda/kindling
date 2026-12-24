@@ -233,6 +233,25 @@ await open('molecules-combobox--open');
 const reflow = await page.evaluate(() => { const r = document.querySelector('ds-combobox').shadowRoot.querySelector('.popup').getBoundingClientRect(); return { fits: r.left >= 0 && r.right <= innerWidth }; });
 check('320 px: the popup stays inside the viewport', reflow.fits, JSON.stringify(reflow));
 
+// Safari says the active option itself (combobox-a11y-7): the same page under a Safari user agent, then under Chrome's own.
+const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15';
+for (const [name, userAgent] of [['Safari', SAFARI], ['Chrome', undefined]]) {
+  const uaCtx = await browser.newContext({ viewport: { width: 1200, height: 800 }, ...(userAgent ? { userAgent } : {}) });
+  const p = await uaCtx.newPage();
+  await p.goto(BASE + 'molecules-combobox--playground');
+  await p.waitForSelector('ds-combobox .trigger');
+  const said = () => p.evaluate(() => [...document.querySelector('ds-combobox').shadowRoot.querySelectorAll('.announce')].map((r) => [...r.children].map((e) => e.textContent).join('|')).join('/'));
+  const log = [await said()];
+  await p.locator('ds-combobox .trigger').focus();
+  for (const key of ['ArrowDown', 'ArrowDown', 'End', 'End']) { await p.keyboard.press(key); await p.waitForTimeout(80); log.push(await said()); }
+  await p.locator('ds-listbox-option', { hasText: 'Banana' }).hover(); await p.waitForTimeout(80);
+  log.push(await said(), await p.evaluate(() => document.querySelector('ds-combobox').shadowRoot.querySelector('.trigger').ariaActiveDescendantElement?.textContent.trim()));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(80); log.push(await said());
+  const want = userAgent ? ['/', 'Apple/', '/Banana', '/Elderberry', '/Elderberry', '/Elderberry', 'Banana', '/'] : ['/', '/', '/', '/', '/', '/', 'Banana', '/'];
+  check(`${name}: ${userAgent ? 'says the option on open and on each key, not on hover, and is empty after Escape' : 'nothing is written, the browser speaks the option itself'}`, JSON.stringify(log) === JSON.stringify(want), JSON.stringify(log));
+  await uaCtx.close();
+}
+
 check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 await browser.close();
 const failed = results.filter((r) => !r.ok).length;

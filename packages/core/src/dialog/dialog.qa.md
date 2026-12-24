@@ -531,3 +531,11 @@ VoiceOver (Safari and Chrome), NVDA, Firefox and Safari rendering (the `ariaDesc
 ### For the designer
 
 dialog-qa-12 (a toast over the footer of a tall dialog: where the dialog\'s toaster should sit, relative to the 2026-11-09 ruling), dialog-qa-15 (the Overview shows no dialog), and the two open questions in the spec (`needsHumanReview`: `data-ds-close` as the action mechanism; the description being the first `<p>`) are decisions, not builder bugs. Cowork\'s open item "Escape in the toast closes the toast first" was checked and holds (T3).
+
+## 2026-12-24 · VoiceOver run
+
+VoiceOver on macOS 27.0.1, driven by Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Chrome 159.0.8154.113, on the designer's Mac.
+
+- Open and read: pass in both browsers.
+- A toast shown while the dialog is open: heard in Chrome ("Link copied Dismiss Dismiss"), **silent in Safari in 2 of 2 tries**. The cause was the toaster's own live region, not the Dialog; it is rebuilt in toast-log-13 and has to be heard again before toast-qa-12 closes.
+- NVDA and Firefox: not run (platform).

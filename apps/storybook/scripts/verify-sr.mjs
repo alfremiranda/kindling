@@ -110,7 +110,7 @@ const CONTROL = /button|combo ?box|pop ?up|text field|\btab\b/i;
 const tabTo = async (text) => {
   let start = 0;
   const tried = [];
-  const keys = ['Tab', 'Shift+Tab', 'Tab', 'Alt+Tab', 'Alt+Shift+Tab'];
+  const keys = ['Tab', 'Shift+Tab', 'Tab', 'Alt+Tab', ...Array(4).fill('Alt+Shift+Tab')];
   for (const key of [null, ...keys, 'step in', ...keys]) {
     if (key) start = (await voiceOver.spokenPhraseLog()).length;
     if (key === 'step in') await voiceOver.interact();

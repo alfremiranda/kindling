@@ -92,7 +92,8 @@
           ],
           "mustNot": [
             "lit$",
-            "empty group"
+            "empty group",
+            "Dismiss"
           ]
         }
       }
@@ -156,6 +157,155 @@
           "mustNot": [
             "lit$",
             "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "item-deleted",
+      "story": "toaster",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Message sent"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "on-button"
+        },
+        {
+          "press": "Space"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "mark": "toast"
+        }
+      ],
+      "checks": {
+        "on-button": {
+          "must": [
+            {
+              "text": "Item deleted",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "toast": {
+          "must": [
+            {
+              "text": "Undo",
+              "within": true,
+              "count": 1
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group",
+            "Dismiss"
+          ]
+        }
+      }
+    },
+    {
+      "id": "four-and-return",
+      "story": "toaster",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Message sent"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "on-button"
+        },
+        {
+          "press": "Space"
+        },
+        {
+          "wait": 20000
+        },
+        {
+          "mark": "toast"
+        }
+      ],
+      "checks": {
+        "on-button": {
+          "must": [
+            {
+              "text": "Show four",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "toast": {
+          "must": [
+            {
+              "text": "Notification One",
+              "within": true,
+              "count": 1
+            },
+            {
+              "text": "Notification Two",
+              "within": true,
+              "count": 1
+            },
+            {
+              "text": "Notification Three",
+              "within": true,
+              "count": 1
+            },
+            {
+              "text": "Notification Four",
+              "within": true,
+              "count": 1
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group",
+            "Dismiss"
           ]
         }
       }

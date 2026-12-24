@@ -26,7 +26,7 @@ export const TOAST_DURATION_WITH_ACTION = 8000;
 /**
  * `<ds-toast>` — a brief message that confirms something the person just did, with an optional action and a close button. It
  * leaves by itself after `duration`, and the timer waits while the pointer is over it, focus is inside it, or the tab is hidden.
- * Put it in a `<ds-toaster>` (or call `toast()`), which owns the live region, the placement and the stacking. A toast never moves
+ * Put it in a `<ds-toaster>` (or call `toast()`), which owns the announcement, the placement and the stacking. A toast never moves
  * focus.
  * Generated from toast.spec.json (0.2.0) · Figma 359:5719.
  *
@@ -321,6 +321,8 @@ export class DsToast extends LitElement {
   @state() private hasTitle = false;
   @state() private hasMessage = false;
   @state() private hasAction = false;
+  /** This toast has been shown as an alert and then held back or moved: showing it again must not make it a fresh alert. */
+  @state() private alerted = false;
 
   /** What the timer is waiting for. It runs only while this is empty. */
   private paused = new Set<'hover' | 'focus' | 'hidden' | 'queued'>();
@@ -375,6 +377,7 @@ export class DsToast extends LitElement {
     super.disconnectedCallback();
     // A toast that is moved (disconnect, then connect) keeps the time it had left (toast-qa-10). The pointer and focus are not in it any more.
     if (!this.left) {
+      this.spendAlert();
       if (this.timer !== undefined) this.remaining = Math.max(0, this.remaining - (Date.now() - this.startedAt));
       this.kept = this.remaining;
     }
@@ -401,9 +404,37 @@ export class DsToast extends LitElement {
 
   /** Called by the toaster: a toast beyond the visible three waits, with its clock stopped, until there is room. */
   queue(on: boolean): void {
+    if (on) this.spendAlert();
     this.hidden = on;
     if (on) this.pause('queued');
     else this.resume('queued');
+  }
+
+  /** Whether the toast announces itself (an error that stays, until it has been shown once), so the toaster does not. */
+  get isAlert(): boolean {
+    return this.tone === 'danger' && this.duration <= 0 && !this.alerted;
+  }
+
+  /** Whether the toast has left, or asked to (a framework that owns the node may still hold it in the page). */
+  get isLeaving(): boolean {
+    return this.left;
+  }
+
+  /** What a screen reader is told when the toast arrives: title, message, then the action's label. Never the close button. */
+  get announcement(): string {
+    const tidy = (text: string | null | undefined): string => (text ?? '').replace(/\s+/g, ' ').trim();
+    const message = Array.from(this.childNodes)
+      .filter((n) => n.nodeType === Node.TEXT_NODE || (n instanceof Element && !n.getAttribute('slot')))
+      .map((n) => n.textContent ?? '')
+      .join('');
+    const action = this.slotted('action')[0];
+    const parts = [this.slotted('title').map((e) => e.textContent ?? '').join(' '), message, action?.getAttribute('aria-label') || action?.textContent].map(tidy).filter(Boolean);
+    return parts.map((part, i) => (i < parts.length - 1 && !/[.!?:;,\u2026\u3002\uff01\uff1f\u061f]$/.test(part) ? `${part}.` : part)).join(' ');
+  }
+
+  /** An alert that has been on screen has been spoken: it keeps its look and loses the role. */
+  private spendAlert(): void {
+    if (this.hasUpdated && !this.hidden && this.isAlert) this.alerted = true;
   }
 
   private clear(): void {
@@ -468,9 +499,9 @@ export class DsToast extends LitElement {
 
   protected override render(): TemplateResult {
     const glyph = TOAST_GLYPH[this.tone] ?? TOAST_GLYPH.neutral;
-    // Inside the toaster's polite region a toast is announced once with no role of its own; an error that stays until it is
-    // dismissed (its fix is the action) is role="alert".
-    const role = this.tone === 'danger' && this.duration <= 0 ? 'alert' : undefined;
+    // The toaster announces a toast once, so it has no role of its own; an error that stays until it is dismissed (its fix is the
+    // action) is role="alert" instead, until it has been shown once.
+    const role = this.isAlert ? 'alert' : undefined;
     return html`<div class=${this.icon ? 'root has-icon' : 'root'} part="root" role=${ifDefined(role)}>
       ${this.icon ? html`<span class="icon" part="icon" aria-hidden="true"><ds-icon name=${glyph} size="md"></ds-icon></span>` : nothing}
       <div class="content">

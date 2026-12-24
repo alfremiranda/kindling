@@ -4,7 +4,7 @@ spec: toast.spec.json
 specVersion: 0.2.0
 generated: "2026-11-26"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 31, testable: 29, manual: 2 }
+counts: { total: 32, testable: 30, manual: 2 }
 criteria:
   - { id: toast-bld-1, section: building, title: "every tone and the card are drawn from component tokens", given: "a toast in each of the five tones, in light and dark", when: "it is rendered", then: "the card background and border equal `toast/background` and `toast/border`, the icon colour equals `toast/icon/<tone>`, and the title, message and close button use `toast/title/foreground`, `toast/message/foreground` and `toast/close/foreground`", source: "matrix · tokens · 05 F3", testable: true, stories: ["Overview"] }
   - { id: toast-bld-2, section: building, title: "the size and spacing come from tokens", given: "any toast with a title, a message, an action and a close button", when: "it is rendered", then: "the padding is `spacing/inline/lg` inline and `spacing/inset/sm` block, the gap between the icon, the text, the action and the close button is `spacing/inline/md`, the gap between the title and the message is 2, the corners are `radius/container`, the border is `size/border/default`, the card has the `elevation/3` shadow, the tone icon is `size/icon/md` and the close button is `size/component/xs` (24) with a `size/icon/sm` icon, and everything is centred on the card's cross axis", source: "tokens · 05 F3", testable: true, stories: ["Playground"] }
@@ -23,11 +23,12 @@ criteria:
   - { id: toast-rsp-1, section: responsive, title: "long content wraps", given: "a long title and a long message with an unbroken string, in a narrow toaster", when: "it is rendered", then: "the text wraps inside the text column, the icon, the action and the close button keep their size, and nothing makes the page scroll sideways", source: "behavior · 1.4.10", testable: true, stories: ["Long Content"], wcag: ["1.4.10"] }
   - { id: toast-rsp-3, section: responsive, title: "narrow: the action under the text", given: "a toast with an action in a column under 320 px wide (a 320 px viewport gives it 288)", when: "it is rendered", then: "the action sits on its own row under the text, start-aligned with it (past the icon when there is one), and the close button stays top-right; at 320 px and wider the action stays beside the text; the Tab order stays the action, then close", source: "behavior[2] · toast-qa-6", testable: true, stories: ["Long Content"], wcag: ["1.4.10"] }
   - { id: toast-rsp-2, section: responsive, title: "placement follows the viewport", given: "the toaster at 1024 px and at 375 px wide", when: "it holds a toast", then: "from 768 px it is at the bottom-end corner, `spacing/inset/md` from the edges and `toast/width` (360) wide; below 768 px it is at the bottom-centre, as wide as the viewport less `spacing/inset/md` each side, up to 360", source: "behavior[1] · responsive", testable: true, stories: ["Toaster"], wcag: ["1.4.10"] }
-  - { id: toast-a11y-1, section: accessibility, title: "the toaster is a polite live region", given: "a toaster", when: "the accessibility tree is read", then: "it is a region named \"Notifications\" with `aria-live=\"polite\"`, it exists before the first toast, and a toast added to it is announced once and takes no role of its own", source: "a11y.role · a11y.accessibleName", testable: true, stories: ["Toaster"], wcag: ["4.1.3"] }
+  - { id: toast-a11y-1, section: accessibility, title: "the toaster is a named region with a hidden announcer", given: "a toaster", when: "the accessibility tree is read", then: "it is a region named \"Notifications\" that is not itself live; beside it, outside the region, a visually hidden `aria-live=\"polite\"`, non-atomic announcer with no role exists, empty, before the first toast; a toast takes no role of its own", source: "a11y.role · a11y.accessibleName", testable: true, stories: ["Toaster"], wcag: ["4.1.3"] }
   - { id: toast-a11y-2, section: accessibility, title: "an error that stays is an alert", given: "a danger toast with `duration` 0, and any other toast", when: "the accessibility tree is read", then: "the danger toast that never leaves has `role=\"alert\"`; every other toast has no role", source: "a11y.role", testable: true, stories: ["Error With Retry"], wcag: ["4.1.3"] }
   - { id: toast-a11y-3, section: accessibility, title: "the close button has a name and a size", given: "`closable` is on", when: "the accessibility tree is read and the box measured", then: "there is one button named \"Dismiss\" (or the `dismiss-label`), its icon is hidden from assistive technology, it is at least 24 × 24 px (2.5.8), and below 1280 px it has a transparent extender that makes its hit area 44 × 44 px", source: "a11y.keyboard · a11y.targetSize", testable: true, stories: ["Playground"], wcag: ["4.1.2", "2.5.8"] }
   - { id: toast-a11y-4, section: accessibility, title: "colour is never the only cue", given: "every tone", when: "the toast is read without its colour", then: "the title or the message states what happened in words; the icon is only reinforcement", source: "behavior · SC 1.4.1", testable: false, manual: "Read the Overview with colour removed (the browser's grayscale emulation): each toast still says what happened in words.", stories: ["Overview"], wcag: ["1.4.1"] }
   - { id: toast-a11y-5, section: accessibility, title: "contrast holds in both modes", given: "every tone in light and dark", when: "contrast is measured against the toast background", then: "the title and message are at least 4.5:1 and the icons and the close icon at least 3:1", source: "tokens · SC 1.4.3 · SC 1.4.11", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
+  - { id: toast-a11y-6, section: accessibility, title: "each toast is announced once", given: "toasts that arrive one by one, several at once, before a toaster exists, held back, dismissed at once, or handed on by a closing dialog", when: "each one is shown", then: "about 150 ms after it arrives the announcer gets one text entry per toast, oldest first: title, message, then the action's label, never Dismiss; the entry is gone after about 7 s; a toast is announced once in its life (not when a held-back toast returns, and by the next toaster only if it was still pending); one dismissed before that is not announced; a danger toast that stays is `role=\"alert\"` instead, and loses the role once it was shown and is then held back or moved", source: "a11y.role · ruling 2026-12-24", testable: true, stories: ["Toaster"], wcag: ["4.1.3"] }
   - { id: toast-a11y-6, section: accessibility, title: "the buttons show keyboard focus", given: "the close button or the action is focused with the keyboard", when: "it is rendered", then: "it has the double focus ring and the ring is clear of the toast's edge", source: "a11y.focus.ring · 05 F13a", testable: true, stories: ["With Action"], wcag: ["2.4.7", "2.4.11"] }
   - { id: toast-a11y-7, section: accessibility, title: "forced colours keep a shape", given: "forced-colors mode", when: "the toast is rendered", then: "the toast keeps a visible border (its shadow and fill are replaced), the text is in system colours and the close button keeps a border", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.11"] }
   - { id: toast-a11y-8, section: accessibility, title: "axe finds nothing", given: "every story in light and dark", when: "axe runs with contrast", then: "there are no violations", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3", "4.1.2"] }
@@ -186,10 +187,10 @@ Then from 768 px it is at the bottom-end corner, `spacing/inset/md` from the edg
 - stories: [Toaster]
 - wcag: 1.4.10
 
-### toast-a11y-1 — the toaster is a polite live region
+### toast-a11y-1 — the toaster is a named region with a hidden announcer
 Given a toaster
 When the accessibility tree is read
-Then it is a region named "Notifications" with `aria-live="polite"`, it exists before the first toast, and a toast added to it is announced once and takes no role of its own
+Then it is a region named "Notifications" that is not itself live; beside it, outside the region, a visually hidden `aria-live="polite"`, non-atomic announcer with no role exists, empty, before the first toast; a toast takes no role of its own
 - source: a11y.role · a11y.accessibleName
 - testable: true
 - stories: [Toaster]
@@ -231,6 +232,15 @@ Then the title and message are at least 4.5:1 and the icons and the close icon a
 - testable: true
 - stories: [Overview]
 - wcag: 1.4.3, 1.4.11
+
+### toast-a11y-6 — each toast is announced once
+Given toasts that arrive one by one, several at once, before a toaster exists, held back, dismissed at once, or handed on by a closing dialog
+When each one is shown
+Then about 150 ms after it arrives the announcer gets one text entry per toast, oldest first: title, message, then the action's label, never Dismiss; the entry is gone after about 7 s; a toast is announced once in its life (not when a held-back toast returns, and by the next toaster only if it was still pending); one dismissed before that is not announced; a danger toast that stays is `role="alert"` instead, and loses the role once it was shown and is then held back or moved
+- source: a11y.role · ruling 2026-12-24
+- testable: true
+- stories: [Toaster]
+- wcag: 4.1.3
 
 ### toast-a11y-6 — the buttons show keyboard focus
 Given the close button or the action is focused with the keyboard

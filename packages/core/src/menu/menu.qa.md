@@ -80,3 +80,12 @@ Verdict unchanged: pass-with-improvements (menu-qa-3 only, already fixed; no new
 - Radius (computed, open story, light and dark): div.menu border-radius 12px (overflow clip auto); ds-menu-item 6px. Rows and field unchanged.
 - Visual: verify-visual 9/9 clear, no overflow, reduced motion clean. Viewed radius-open-light (combobox) and radius-open-dark (menu): the 12px corners are clean, the inset active-row stroke on the first row is not clipped, the last row sits inside the clip with no cut corner.
 - Not checked: the other matrix images individually, Figma variable re-alias (not read from Figma), VoiceOver, live site.
+
+## 2026-12-24 · VoiceOver run
+
+VoiceOver on macOS 27.0.1, driven by Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Chrome 159.0.8154.113, on the designer's Mac.
+
+- Chrome: 2 of 2 scenarios pass ("Edit menu item (1 of 5) menu Actions", "Duplicate menu item (2 of 5)").
+- Safari, checkable rows: pass ("Show grid selected checked menu item (4 of 8)").
+- Safari, open, move and close: **not confirmed**. It failed twice: Edit and Duplicate were never heard. The cause is not known; the checkable-rows scenario moves through the same rows and passes. To be repeated on its own in the next run.
+- NVDA and Firefox: not run (platform).

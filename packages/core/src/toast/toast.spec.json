@@ -14,7 +14,7 @@
   },
   "specVersion": "0.2.0",
   "status": "in-review",
-  "description": "Toast: a brief message that confirms something the person just did, in five tones, with an optional action and a close button. It leaves by itself, never takes focus and is announced once by the toaster, the polite live region that owns its placement and stacking.",
+  "description": "Toast: a brief message that confirms something the person just did, in five tones, with an optional action and a close button. It leaves by itself, never takes focus and is announced once by the toaster, which owns its placement and stacking.",
   "props": [
     {
       "name": "tone",
@@ -413,7 +413,7 @@
   },
   "a11y": {
     "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
-    "role": "the toaster region is role=region aria-label=Notifications with aria-live=polite; toasts are announced once, never steal focus. danger + duration 0 uses role=alert",
+    "role": "the toaster region is role=region aria-label=Notifications and is not live; a visually hidden aria-live=polite announcer beside it says each toast once (title, message, action label); toasts never steal focus. danger + duration 0 uses role=alert instead, until it has been shown once",
     "accessibleName": "region: Notifications",
     "keyboard": [
       {
@@ -723,7 +723,7 @@
       "section": "accessibility",
       "id": "toast-a11y-1",
       "source": "a11y.role · a11y.accessibleName",
-      "hint": "it is a region named \"Notifications\" with `aria-live=\"polite\"`, it exists before the first toast, and a toast added to it is announced once and takes no role of its own"
+      "hint": "it is a region named \"Notifications\" that is not itself live; beside it, outside the region, a visually hidden `aria-live=\"polite\"`, non-atomic announcer with no role exists, empty, before the first toast; a toast takes no role of its own"
     },
     {
       "section": "accessibility",
@@ -748,6 +748,12 @@
       "id": "toast-a11y-5",
       "source": "tokens · SC 1.4.3 · SC 1.4.11",
       "hint": "the title and message are at least 4.5:1 and the icons and the close icon at least 3:1"
+    },
+    {
+      "section": "accessibility",
+      "id": "toast-a11y-6",
+      "source": "a11y.role · ruling 2026-12-24",
+      "hint": "about 150 ms after it arrives the announcer gets one text entry per toast, oldest first: title, message, then the action's label, never Dismiss; the entry is gone after about 7 s; a toast is announced once in its life (not when a held-back toast returns, and by the next toaster only if it was still pending); one dismissed before that is not announced; a danger toast that stays is `role=\"alert\"` instead, and loses the role once it was shown and is then held back or moved"
     },
     {
       "section": "accessibility",

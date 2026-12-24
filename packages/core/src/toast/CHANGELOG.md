@@ -1,3 +1,15 @@
+## 2026-12-24 · v0.1.5 · Each toast is announced once
+
+<!-- {"id":"toast-log-13","date":"2026-12-24","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"The toaster region is no longer live; a hidden polite announcer says each toast once (design-reviewer 2026-12-24)"}],"open":["toast-qa-12: VoiceOver re-run on the Mac (message sent, Undo, danger that stays, four toasts and the return, a toast in a Dialog)"]} -->
+
+**What changed.** The visible Notifications region is not a live region any more. A hidden announcer beside it says each toast once, about 150 ms after it arrives: title, message, then the action's label, never "Dismiss". A toast that returns after waiting, or moves on when a dialog closes, is not said again. An error that stays is still `role="alert"`, until it has been shown once. Editing a visible toast's text is not announced: show a new toast.
+
+**Why.** The first VoiceOver run (2026-12-24): the first toast of the page was silent in Chrome (2 of 2), a toast in a Dialog was silent in Safari (2 of 2), and "Dismiss" was read twice.
+
+**Look at.** The Toaster story with a screen reader; toast-a11y-1 and toast-a11y-6.
+
+**QA.** Unit tests and the browser battery (110/110) pass; component QA follows.
+
 ## 2026-12-24 · v0.1.5 · Toast with Dialog: toast-qa-23 closed
 
 <!-- {"id":"toast-log-12","date":"2026-12-24","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-11","answer":"toast-qa-23 closed: dialog.test.ts now guards that the Dialog hosts its toaster before any toast and adds no focus trap of its own (Tab is left to the browser). No component change."}],"decisions":[],"open":["toast-qa-12 (VoiceOver on a Mac; Dialog scenarios in toast.sr.json)"]} -->

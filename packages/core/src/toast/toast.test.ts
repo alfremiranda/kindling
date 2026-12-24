@@ -566,18 +566,24 @@ describe('toast-rsp-2', () => {
 });
 
 describe('toast-a11y-1', () => {
-  it('the toaster is a region named Notifications with a polite live region, and it exists before any toast', async () => {
+  it('the toaster is a region named Notifications that is not live, beside an empty polite announcer, before any toast', async () => {
     const toaster = document.createElement('ds-toaster') as DsToaster;
     document.body.appendChild(toaster);
     await toaster.updateComplete;
     const region = q(toaster, '.region')!;
     expect(region.getAttribute('role')).toBe('region');
     expect(region.getAttribute('aria-label')).toBe('Notifications');
-    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.hasAttribute('aria-live')).toBe(false);
+    const announcer = q(toaster, '.announcer')!;
+    expect(announcer.getAttribute('aria-live')).toBe('polite');
+    expect(announcer.getAttribute('aria-atomic')).toBe('false');
+    expect(announcer.hasAttribute('role')).toBe(false);
+    expect(announcer.childElementCount).toBe(0);
+    expect(region.contains(announcer)).toBe(false);
     expect(toaster.hasAttribute('role')).toBe(false);
     expect(toaster.toasts).toHaveLength(0);
   });
-  it('a toast takes no role of its own (the live region announces it)', async () => {
+  it('a toast takes no role of its own (the toaster announces it)', async () => {
     const el = await mount({ tone: 'danger' });
     expect(root(el).hasAttribute('role')).toBe(false);
     expect(root(el).hasAttribute('aria-live')).toBe(false);
@@ -974,5 +980,107 @@ describe('toast-qa-2, -3, -10, -18 (QA fixes)', () => {
       delete proto.showPopover;
       delete proto.hidePopover;
     }
+  });
+});
+
+describe('toast-a11y-6', () => {
+  const said = (host: Element): string[] => Array.from(q(host, '.announcer')!.children, (e) => e.textContent ?? '');
+  const host = async (parent: HTMLElement = document.body): Promise<DsToaster> => {
+    const el = document.createElement('ds-toaster') as DsToaster;
+    parent.appendChild(el);
+    await el.updateComplete;
+    return el;
+  };
+  const add = (parent: Element, content: string, attrs: Record<string, string> = {}): DsToast => {
+    const el = document.createElement('ds-toast') as DsToast;
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    el.innerHTML = content;
+    parent.prepend(el);
+    return el;
+  };
+  const settle = async (ms = 0): Promise<void> => {
+    await vi.advanceTimersByTimeAsync(ms);
+  };
+
+  it('toast() with no toaster: empty at first, one entry after 150 ms, gone after 7 s', async () => {
+    toast({ title: 'Message sent', message: 'We will reply soon.', duration: 0 });
+    const el = document.querySelector('ds-toaster')!;
+    await settle(100);
+    expect(said(el)).toEqual([]);
+    await settle(100);
+    expect(said(el)).toEqual(['Message sent. We will reply soon.']);
+    await settle(7000);
+    expect(said(el)).toEqual([]);
+  });
+  it('says title, message and the action label, never Dismiss', async () => {
+    const el = await host();
+    add(el, FULL);
+    add(el, '<span slot="title">Link copied</span>');
+    add(el, '<span slot="title">Gone!</span><button slot="action" aria-label="Undo delete">Undo</button>');
+    await settle(200);
+    expect(said(el).sort()).toEqual(['Gone! Undo delete', 'Item deleted. You can bring it back for 30 days. Undo', 'Link copied']);
+  });
+  it('four toasts are said once each, oldest first, and a returning one adds nothing', async () => {
+    const el = await host();
+    const all: DsToast[] = [];
+    for (const n of ['One', 'Two', 'Three', 'Four']) {
+      all.push(add(el, `<span slot="title">${n}</span>`, { duration: '0' }));
+      await settle(1);
+    }
+    await settle(200);
+    expect(all[0]!.hidden).toBe(true);
+    expect(said(el)).toEqual(['One', 'Two', 'Three', 'Four']);
+    all[3]!.leave('close');
+    await settle(200);
+    expect(all[0]!.hidden).toBe(false);
+    expect(said(el)).toHaveLength(4);
+  });
+  it('a toast dismissed before it is said is never said', async () => {
+    const el = await host();
+    const t = add(el, 'Quick');
+    await settle(50);
+    t.leave('close');
+    await settle(500);
+    expect(said(el)).toEqual([]);
+  });
+  it('a toast handed to another toaster is said there only if it was not said yet', async () => {
+    const a = await host();
+    const b = await host();
+    const spoken = add(a, 'Spoken', { duration: '0' });
+    await settle(200);
+    const waiting = add(a, 'Waiting', { duration: '0' });
+    await settle(50);
+    b.prepend(waiting);
+    b.prepend(spoken);
+    a.remove();
+    await settle(500);
+    expect(said(a)).toEqual([]);
+    expect(said(b)).toEqual(['Waiting']);
+  });
+  it('an error that stays is an alert and not an entry, and is not an alert again when it comes back or moves', async () => {
+    const a = await host();
+    const b = await host();
+    const t = add(a, 'Could not save', { tone: 'danger', duration: '0' });
+    await settle(200);
+    expect(root(t).getAttribute('role')).toBe('alert');
+    expect(said(a)).toEqual([]);
+    b.prepend(t);
+    await settle(500);
+    expect(root(t).hasAttribute('role')).toBe(false);
+    expect(said(b)).toEqual([]);
+  });
+  it('an error with a timer goes through the announcer', async () => {
+    const el = await host();
+    add(el, 'Could not save', { tone: 'danger', duration: '8000' });
+    await settle(200);
+    expect(said(el)).toEqual(['Could not save']);
+  });
+  it('a toaster that leaves the page takes no timer with it', async () => {
+    const el = await host();
+    el.append(document.createElement('span'));
+    add(el, 'Bye', { duration: '0' });
+    await settle(50);
+    el.remove();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

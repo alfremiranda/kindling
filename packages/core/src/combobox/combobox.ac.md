@@ -4,7 +4,7 @@ spec: combobox.spec.json
 specVersion: 0.1.0
 generated: "2026-12-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
-counts: { total: 25, testable: 24, manual: 1 }
+counts: { total: 26, testable: 25, manual: 1 }
 criteria:
   - { id: combobox-bld-1, section: building, title: "trigger colours come from select tokens", given: "a combobox default, filled, hover, open, error and disabled in light and dark", when: "it is rendered", then: "the fill is `select/background/default` (disabled `select/background/disabled`), the border `select/border/default`, `select/border/filled` with a value, `select/border/hover`, `select/border/focus` when open, `select/border/error` or `select/border/disabled`; the text is `select/foreground/value`, `select/foreground/placeholder` or `select/foreground/disabled`; the chevron `select/icon/default` or `select/icon/disabled`", source: "tokens", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
   - { id: combobox-bld-2, section: building, title: "size and shape", given: "`size` md and sm", when: "the trigger is rendered", then: "it is `size/component/md` (40) or `size/component/sm` (32) tall at least, `radius/control` round, padded `spacing/inline/lg` (16) or `spacing/inline/md` (12), with the text `typography/body/md` or `typography/body/sm`", source: "tokens", testable: true, stories: ["Playground", "Small"] }
@@ -25,6 +25,7 @@ criteria:
   - { id: combobox-a11y-4, section: accessibility, title: "the focus indicator", given: "keyboard focus on the trigger, and an active option", when: "they are drawn", then: "the trigger shows the double ring (`size/border/focus` in `color/action/primary/focus`, with a gap), the active option the hover fill plus an inset stroke; neither changes any size", source: "a11y.focus", testable: true, stories: ["Playground"], wcag: ["2.4.7", "2.4.11"] }
   - { id: combobox-a11y-5, section: accessibility, title: "forced colours", given: "Windows High Contrast", when: "the combobox is focused and open", then: "the focus shows a `Highlight` outline, the popup uses `Canvas` and `CanvasText`, and disabled uses `GrayText`", source: "a11y", testable: true, stories: ["Open"], wcag: ["1.4.11"] }
   - { id: combobox-a11y-6, section: accessibility, title: "reflow and zoom", given: "a 320 px viewport or 200% zoom", when: "the combobox is open", then: "it still opens inside the viewport, scrolls within `listbox/max-height` and loses no text", source: "a11y", testable: true, stories: ["Playground"], wcag: ["1.4.10"] }
+  - { id: combobox-a11y-7, section: accessibility, title: "Safari says the active option", given: "VoiceOver in Safari, which exposes the active option but does not speak it, and the same page in Chrome", when: "the combobox opens, a key or type-ahead moves the active option, the pointer passes over options, or the popup closes", then: "on WebKit only, the option active on open is written to a visually hidden polite region and each keyboard move to an assertive one: the label alone, a new node each time, nothing on hover, both emptied on close; in other browsers both stay empty; the trigger's name, value and `ariaActiveDescendantElement` are the same everywhere", source: "a11y.focus · ruling 2026-12-24", testable: true, stories: ["Playground"], wcag: ["4.1.2", "4.1.3"] }
   - { id: combobox-trn-1, section: transition, title: "motion", given: "a combobox that opens and closes", when: "it is shown", then: "the popup fades in over 120 ms and the chevron turns; under reduced motion both are instant", source: "a11y.reducedMotion", testable: true, stories: ["Open"], wcag: ["2.3.3"] }
   - { id: combobox-rsp-1, section: responsive, title: "placement", given: "a combobox near the bottom or an edge of the viewport", when: "it opens", then: "the popup flips above or to the other edge instead of leaving the viewport; in RTL it aligns to the start edge", source: "behavior", testable: true, stories: ["Near The Edge", "Right To Left"] }
   - { id: combobox-cmp-1, section: composition, title: "in a field", given: "a combobox inside `ds-field`", when: "the field sets its name and error state", then: "the label names the combobox, the helper and error text describe it, and `invalid` draws the error border", source: "props[invalid]", testable: true, stories: ["In A Field"] }
@@ -195,6 +196,15 @@ Then it still opens inside the viewport, scrolls within `listbox/max-height` and
 - testable: true
 - stories: [Playground]
 - wcag: 1.4.10
+
+### combobox-a11y-7 — Safari says the active option
+Given VoiceOver in Safari, which exposes the active option but does not speak it, and the same page in Chrome
+When the combobox opens, a key or type-ahead moves the active option, the pointer passes over options, or the popup closes
+Then on WebKit only, the option active on open is written to a visually hidden polite region and each keyboard move to an assertive one: the label alone, a new node each time, nothing on hover, both emptied on close; in other browsers both stay empty; the trigger's name, value and `ariaActiveDescendantElement` are the same everywhere
+- source: a11y.focus · ruling 2026-12-24
+- testable: true
+- stories: [Playground]
+- wcag: 4.1.2, 4.1.3
 
 ### combobox-trn-1 — motion
 Given a combobox that opens and closes

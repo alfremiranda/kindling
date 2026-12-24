@@ -196,8 +196,13 @@ await page.evaluate(() => { document.body.insertAdjacentHTML('afterbegin', '<but
 await page.click('text=Message sent');
 await page.waitForSelector('ds-toaster ds-toast');
 const region = await readTree(cdp).then((tree) => tree.filter((n) => !n.ignored && n.role === 'region').map((n) => n.name));
-const live = await page.evaluate(() => { const r = document.querySelector('ds-toaster').shadowRoot.querySelector('.region'); return [r.getAttribute('role'), r.getAttribute('aria-label'), r.getAttribute('aria-live')]; });
-check('the toaster is a region named Notifications with aria-live polite', region.includes('Notifications') && live.join() === 'region,Notifications,polite', JSON.stringify({ region, live }));
+const live = await page.evaluate(() => { const r = document.querySelector('ds-toaster').shadowRoot.querySelector('.region'); const a = r.parentNode.querySelector('.announcer'); return [r.getAttribute('role'), r.getAttribute('aria-label'), r.getAttribute('aria-live'), a.getAttribute('aria-live'), r.contains(a)]; });
+check('the toaster is a region named Notifications that is not live, with a polite announcer beside it', region.includes('Notifications') && live.join() === 'region,Notifications,,polite,false', JSON.stringify({ region, live }));
+await page.waitForTimeout(300);
+const spoken = await page.evaluate(() => { const a = document.querySelector('ds-toaster').shadowRoot.querySelector('.announcer'); const r = a.getBoundingClientRect(); return { said: [...a.children].map((e) => e.textContent), clip: getComputedStyle(a).clipPath, wide: document.documentElement.scrollWidth <= innerWidth, h: Math.round(r.height) }; });
+check('the announcer says the toast once (title, message, no Dismiss), clipped out of sight and without widening the page', JSON.stringify(spoken.said) === '["Message sent. We will reply within one business day."]' && spoken.clip.startsWith('inset(50%') && spoken.wide && spoken.h > 0, JSON.stringify(spoken));
+const inTree = (await readTree(cdp)).filter((n) => !n.ignored && n.role === 'StaticText' && n.name === 'Message sent. We will reply within one business day.').length;
+check('the announcement is in the accessibility tree', inTree === 1, String(inTree));
 check('showing a toast did not move focus: it is still on the button that was pressed', (await page.evaluate(() => document.activeElement?.localName)) === 'ds-button', await focusName());
 const toastRole = await page.evaluate(() => document.querySelector('ds-toaster ds-toast').shadowRoot.querySelector('.root').getAttribute('role'));
 check('a toast in the toaster has no role of its own', toastRole === null, String(toastRole));

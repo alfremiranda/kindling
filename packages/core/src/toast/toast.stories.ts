@@ -88,8 +88,8 @@ export const NoIcon: Story = { name: 'No Icon', args: { icon: false, title: 'Lin
 export const NotClosable: Story = { name: 'Not Closable', args: { closable: false, tone: 'info', title: 'Update available', message: 'Reload to get the latest version.' }, render: (args) => wrap(card(args)) };
 
 /**
- * `toast()` puts a toast in the page's `<ds-toaster>` (it adds one to `<body>` the first time). The toaster is a polite live
- * region named Notifications, at the bottom-end corner from 768 px wide and the bottom-centre below it; it shows the newest three
+ * `toast()` puts a toast in the page's `<ds-toaster>` (it adds one to `<body>` the first time). The toaster is a
+ * region named Notifications that announces each toast once, at the bottom-end corner from 768 px wide and the bottom-centre below it; it shows the newest three
  * with the newest on top and holds the rest. A toast never takes focus: after a button here is pressed, focus stays on it.
  */
 export const Toaster: Story = {

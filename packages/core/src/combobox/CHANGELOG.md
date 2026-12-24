@@ -1,3 +1,17 @@
+## 2026-12-24 · v0.1.0 · Safari speaks the options
+
+<!-- {"id": "combobox-log-8", "date": "2026-12-24", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "On WebKit only, the active option's label is also written to hidden live regions (design-reviewer 2026-12-24)"}], "open": ["VoiceOver re-run on the Mac: Safari options, and Chrome speaking the first option on open", "Known gap in Safari: position, group, selected and disabled are not spoken"]} -->
+
+**What changed.** In Safari the combobox says the option it opens on and each option you move to, through hidden live regions (label only, never on hover, emptied on close). Nothing changes in other browsers. The active option is pointed at two frames after the popup opens. The In A Field story shows its own helper text again.
+
+**Why.** The first VoiceOver run (Safari 27, macOS 27, 2026-12-24) never heard an option in Safari in 3 of 3 tries; Chrome read them, except the first one on open.
+
+**Look at.** Playground in Safari with VoiceOver; combobox-a11y-7.
+
+**QA.** Unit tests and the browser battery (52/52) pass; component QA follows.
+
+**Open.** See the entry's open list.
+
 ## 2026-12-22 · v0.1.0 · First build of Combobox
 
 <!-- {"id": "combobox-log-1", "date": "2026-12-22", "version": "0.1.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Small", "Groups", "Preselected", "Disabled Option", "Disabled", "Invalid", "Open", "Long List", "Right To Left", "Near The Edge", "In A Field", "Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "activedescendant focus: DOM focus stays on the combobox, the one deliberate difference from Menu (design-reviewer 2026-12-22)"}, {"kind": "rule", "status": "unreviewed", "summary": "outside click or blur closes without changing the value, Tab commits (deviates from the APG blur-commits example)"}, {"kind": "rule", "status": "unreviewed", "summary": "aria-activedescendant uses ARIA element reflection across the shadow boundary; flag element-reflection"}], "open": ["QA not run", "screen-reader and live-site layers not run"]} -->
