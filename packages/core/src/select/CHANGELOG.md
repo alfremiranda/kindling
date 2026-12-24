@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.4.0 · Select: hover row confirmed in Figma, caption count fixed
+
+<!-- {"id":"select-log-17","date":"2026-12-24","version":"0.4.0","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"214:1255","stories":[],"answers":[{"entry":"select-log-16","answer":"select-qa-17 resolved. The Select 07 Tokens table in Figma already has select/background/hover (14 rows); its caption said Thirteen and now says Fourteen (222:1443). The 08 block holds no token rows, so it needed no edit. No change in the repo code."}],"decisions":[],"open":[]} -->
+
+**What changed.** select-qa-17 resolved. The Select 07 Tokens table in Figma already has select/background/hover (14 rows); its caption said Thirteen and now says Fourteen (222:1443). The 08 block holds no token rows, so it needed no edit. No change in the repo code.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-24 · v0.4.0 · Select: Figma read for select-qa-17
 
 <!-- {"id":"select-log-16","date":"2026-12-24","version":"0.4.0","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"214:1255","stories":[],"answers":[{"entry":"select-log-15","answer":"Read the Select 08 block (223:1544): the variable select/background/hover exists, the block text has no select/background row. select-qa-17 stays open with that evidence; the designer adds the row. No change in the repo."}],"decisions":[],"open":["select-qa-17 (add the background/hover row to the Select 08 block in Figma)"]} -->
