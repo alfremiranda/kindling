@@ -156,6 +156,59 @@
           ]
         }
       }
+    },
+    {
+      "id": "open-with-voiceover",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Actions"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "act": true
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "mark": "open"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "must": [
+            {
+              "text": "Actions",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Edit",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
     }
   ]
 }

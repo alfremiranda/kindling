@@ -89,3 +89,10 @@ VoiceOver on macOS 27.0.1, driven by Guidepup 0.39 (`verify-sr.mjs`), Safari 27.
 - Safari, checkable rows: pass ("Show grid selected checked menu item (4 of 8)").
 - Safari, open, move and close: **not confirmed**. It failed twice: Edit and Duplicate were never heard. The cause is not known; the checkable-rows scenario moves through the same rows and passes. To be repeated on its own in the next run.
 - NVDA and Firefox: not run (platform).
+
+## 2026-12-24 · VoiceOver re-run after the fixes
+
+VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Chrome 159.0.8154.113, commit 91a7ee7 (merged as PR 39).
+
+- Chrome: open, move and close passes.
+- **Open: Safari does not read the first rows after opening.** Third miss of this scenario: after Enter and one Arrow Down it only repeats "Actions menu pop up button". The earlier checkable-rows scenario, which presses Arrow Down twice, was read, so rows are readable once the menu has been open for a moment. The cause is not known; it may be the same as the Combobox's option on open.

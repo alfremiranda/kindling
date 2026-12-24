@@ -101,14 +101,38 @@ describe('roles and attributes', () => {
 });
 
 describe('opening', () => {
-  it('Enter, Space and ArrowDown open with the first option active', async () => {
-    for (const k of ['Enter', ' ', 'ArrowDown']) {
+  it('with nothing selected, Enter, Space, ArrowDown, ArrowUp, a click and show() open with no active option', async () => {
+    for (const how of ['Enter', ' ', 'ArrowDown', 'ArrowUp', 'z', 'click', 'show'] as const) {
       document.body.innerHTML = '';
-      const { box, key, active, opts } = await build();
-      await key(k);
-      expect(box.open).toBe(true);
-      expect(active()).toBe(opts[0]);
+      const { box, key, trigger, active } = await build('value="gone"');
+      if (how === 'click') trigger.click();
+      else if (how === 'show') box.show();
+      else await key(how);
+      await box.updateComplete;
+      expect(box.open, how).toBe(true);
+      expect(active(), how).toBeUndefined();
     }
+  });
+  it('the next key enters the list: down, Page Down and Home at the first option, up, Page Up and End at the last', async () => {
+    for (const [k, at] of [['ArrowDown', 0], ['PageDown', 0], ['Home', 0], ['ArrowUp', 3], ['PageUp', 3], ['End', 3]] as const) {
+      document.body.innerHTML = '';
+      const { key, active, opts } = await build();
+      await key('Enter');
+      await key(k);
+      expect(active(), k).toBe(opts[at]);
+    }
+  });
+  it('with no active option Enter and Space do nothing, and Tab closes without a change', async () => {
+    const { box, key, events } = await build();
+    await key('Enter');
+    await key('Enter');
+    await key(' ');
+    expect(box.open).toBe(true);
+    expect(events.map((e) => e.type)).toEqual(['ds-open']);
+    await key('Tab');
+    expect(box.value).toBe('');
+    expect(events.map((e) => e.type)).toEqual(['ds-open', 'ds-close']);
+    expect(events[1]!.detail).toEqual({ reason: 'tab' });
   });
   it('opens on the selected option', async () => {
     const { box, key, active, opts } = await build('value="b"');
@@ -116,14 +140,10 @@ describe('opening', () => {
     expect(box.open).toBe(true);
     expect(active()).toBe(opts[1]);
   });
-  it('ArrowUp opens on the selected option, or the last', async () => {
-    const a = await build();
-    await a.key('ArrowUp');
-    expect(a.active()).toBe(a.opts[3]);
-    document.body.innerHTML = '';
-    const b = await build('value="a"');
-    await b.key('ArrowUp');
-    expect(b.active()).toBe(b.opts[0]);
+  it('ArrowUp opens on the selected option', async () => {
+    const { key, active, opts } = await build('value="c"');
+    await key('ArrowUp');
+    expect(active()).toBe(opts[2]);
   });
   it('Home and End open on the first or last option', async () => {
     const a = await build();
@@ -166,6 +186,7 @@ describe('moving the active option', () => {
     await key('ArrowDown');
     await key('ArrowDown');
     await key('ArrowDown');
+    await key('ArrowDown');
     expect(active()).toBe(opts[2]); // the disabled one is reachable
     await key('ArrowDown');
     await key('ArrowDown');
@@ -189,10 +210,12 @@ describe('moving the active option', () => {
     const { key, opts } = await build();
     await key('ArrowDown');
     await key('ArrowDown');
+    await key('ArrowDown');
     expect(opts.filter((o) => o.hasAttribute('active'))).toHaveLength(1);
   });
   it('type-ahead jumps to the next matching option and skips disabled ones', async () => {
     const { key, active, opts } = await build();
+    await key('ArrowDown');
     await key('ArrowDown');
     await key('c'); // Cherry is disabled: no jump
     expect(active()).toBe(opts[0]);
@@ -210,6 +233,7 @@ describe('moving the active option', () => {
 describe('choosing and closing', () => {
   it('Enter selects the active option, fires ds-change and closes with reason select', async () => {
     const { box, key, events } = await build();
+    await key('ArrowDown');
     await key('ArrowDown');
     await key('ArrowDown');
     await key('Enter');
@@ -254,6 +278,7 @@ describe('choosing and closing', () => {
     const { box, key, events } = await build();
     await key('ArrowDown');
     await key('ArrowDown');
+    await key('ArrowDown');
     await key('Escape');
     expect(box.open).toBe(false);
     expect(box.value).toBe('');
@@ -263,12 +288,14 @@ describe('choosing and closing', () => {
     const { box, key, events } = await build();
     await key('ArrowDown');
     await key('ArrowDown');
+    await key('ArrowDown');
     await key('Tab');
     expect(box.value).toBe('b');
     expect(events.at(-1)).toEqual({ type: 'ds-close', detail: { reason: 'tab' } });
   });
   it('a pointer press outside closes with reason outside and changes nothing', async () => {
     const { box, key, events } = await build();
+    await key('ArrowDown');
     await key('ArrowDown');
     await key('ArrowDown');
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
@@ -305,6 +332,7 @@ describe('choosing and closing', () => {
 describe('option', () => {
   it('uses its label as the default value', async () => {
     const { box, key } = await build('', '<ds-listbox-option>Plum</ds-listbox-option>');
+    await key('ArrowDown');
     await key('ArrowDown');
     await key('Enter');
     expect(box.value).toBe('Plum');
@@ -385,7 +413,7 @@ describe('combobox-a11y-7: Safari says the active option', () => {
 
   it('says the starting option politely and every keyboard move assertively, label only', async () => {
     as(SAFARI);
-    const { box, trigger, key } = await build('label="Fruit"');
+    const { box, trigger, key } = await build('label="Fruit" value="a"');
     expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([[], []]);
     trigger.focus();
     await key('ArrowDown');
@@ -394,6 +422,15 @@ describe('combobox-a11y-7: Safari says the active option', () => {
       await key(k);
       expect([said(box, 'polite'), said(box, 'assertive')], k).toEqual([[], [label]]);
     }
+  });
+  it('says nothing on open when no option is active, then the first one', async () => {
+    as(SAFARI);
+    const { box, trigger, key } = await build();
+    trigger.focus();
+    await key('ArrowDown');
+    expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([[], []]);
+    await key('ArrowDown');
+    expect(said(box, 'assertive')).toEqual(['Apple']);
   });
   it('a key that does not move says nothing new, and two options with one label are two insertions', async () => {
     as(SAFARI);
@@ -415,6 +452,7 @@ describe('combobox-a11y-7: Safari says the active option', () => {
     trigger.focus();
     await key('ArrowDown');
     await key('ArrowDown');
+    await key('ArrowDown');
     await key(k);
     expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([[], []]);
   });
@@ -422,6 +460,7 @@ describe('combobox-a11y-7: Safari says the active option', () => {
     as(SAFARI);
     const { box, trigger, key } = await build();
     trigger.focus();
+    await key('ArrowDown');
     await key('ArrowDown');
     await key('ArrowDown');
     box.remove();
@@ -433,12 +472,14 @@ describe('combobox-a11y-7: Safari says the active option', () => {
     trigger.focus();
     await key('ArrowDown');
     await key('ArrowDown');
+    await key('ArrowDown');
     expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([[], []]);
   });
   it('an active option that is removed is not left in the region', async () => {
     as(SAFARI);
     const { box, trigger, opts, key } = await build();
     trigger.focus();
+    await key('ArrowDown');
     await key('ArrowDown');
     await key('ArrowDown');
     opts[1]!.remove();

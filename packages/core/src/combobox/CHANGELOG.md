@@ -1,3 +1,41 @@
+## 2026-12-24 · v0.2.0 · QA notes closed, Safari gap accepted
+
+<!-- {"id": "combobox-log-17", "date": "2026-12-24", "version": "0.2.0", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Preselected"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "A selected option stays active on open; Safari not speaking it until the next move is an accepted known gap (design-reviewer 2026-12-24)"}], "open": []} -->
+
+**What changed.** combobox-qa-16 to -19 are resolved: the docs name the Safari gap for a selected option, combobox-a11y-7 reads one way, the Figma sheet and the spec say the same, and the VoiceOver scenarios say which checks are known gaps. combobox-qa-8 is accepted. No component code changed.
+
+## 2026-12-24 · v0.2.0 · QA: opening with no option highlighted
+
+<!-- {"id": "combobox-log-16", "date": "2026-12-24", "version": "0.2.0", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Preselected"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-8: option active on open not read", "combobox-qa-16 to combobox-qa-19: docs gap, wording of combobox-a11y-7, Figma spec block, VoiceOver scenarios for a known gap"]} -->
+
+**What changed.** Nothing in the component. QA of combobox-log-15: it behaves as ruled.
+
+**Why.** Re-run after a change.
+
+**Look at.** combobox.qa.md, first section.
+
+**QA.** Pass with improvements. VoiceOver not run (needs a Mac).
+
+## 2026-12-24 · v0.2.0 · Opens with no option highlighted when nothing is selected
+
+<!-- {"id": "combobox-log-15", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "With nothing selected the list opens with no active option; the first arrow key enters it (design-reviewer 2026-12-24)"}], "open": ["combobox-qa-8: an option reached by Home, End or a letter while opening is not read until the next move"]} -->
+
+**What changed.** With nothing selected, the list opens with no option highlighted. The first arrow key goes to the first option (up: the last); Enter and Space do nothing until an option is active, and Tab closes without a change. With a value, nothing changes.
+
+**Why.** VoiceOver never read an option made active while the list opened, so the first one was skipped in silence. Heard fixed in Safari and Chrome (run 5).
+
+**Look at.** Playground, with and without VoiceOver; combobox-int-1 to -5.
+
+**QA.** Unit tests and the battery (56/56) pass; component QA follows.
+
+## 2026-12-24 · v0.2.0 · Heard by VoiceOver
+
+<!-- {"id": "combobox-log-14", "date": "2026-12-24", "version": "0.2.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Preview", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["The option that is active when the list opens is not read: Safari always, Chrome when nothing is selected"]} -->
+
+**What changed.** Nothing in the component. Safari now reads the option you move to. The option that is active on open is still not read (Safari always, Chrome with nothing selected).
+
+**Why.** Re-run after combobox-log-10.
+
 ## 2026-12-24 · v0.2.0 · One close event for every open
 
 <!-- {"id": "combobox-log-13", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: VoiceOver re-run on the Mac"]} -->

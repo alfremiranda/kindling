@@ -230,7 +230,7 @@ findings:
     fix: 'Optional: a maximum queue length (drop the oldest held toast) or a dedupe key option on toast(); a one-time development warning for closable=false with duration 0 and no action.'
   - id: toast-qa-12
     type: improvement
-    status: open
+    status: resolved # 2026-12-24: heard once in Safari and Chrome, see the re-run at the end
     category: a11y
     source: SC 4.1.3 Status Messages · judgement · same as alert-qa-11
     link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
@@ -914,3 +914,11 @@ Default Neutral toast with title and message 360 x 65 (the battery compares this
 ### Not checked
 
 VoiceOver, NVDA, Safari and Firefox (including how they focus buttons on click, F6 and landmark navigation); a real hidden tab (headless cannot produce one: simulated, see above); touch and pen pointers; the live site; a Figma read or comparison (including the 65 px default and the 360 width); the root `bun run test` and `bun run build` and a Storybook rebuild (forbidden); a React 18 consumer (React 19 only); server rendering of the wrapper; the packaged `@ds/react` as installed from npm (the probes used `packages/react/dist`); a toaster inside another component's shadow root; `toast()` called before `document.body` exists; print.
+
+## 2026-12-24 · VoiceOver re-run after the fixes
+
+VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Chrome 159.0.8154.113, commit 91a7ee7 (merged as PR 39).
+
+- 10 of 10 Toast scenarios and both toast-in-dialog runs pass. Each toast is read once: "Message sent. We will reply within one business day.", "Item deleted. Undo", and four at once, oldest first, with nothing repeated when the held-back one returns. toast-qa-12 is closed for VoiceOver.
+- An error that stays is read by its alert role, so Chrome also reads its buttons ("... Retry Dismiss Dismiss"). Safari reads only the text. Accepted with the ruling that keeps `role="alert"`.
+- NVDA: not run (platform).

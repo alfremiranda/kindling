@@ -4,7 +4,7 @@
     "Safari",
     "Google Chrome"
   ],
-  "note": "First VoiceOver run 2026-12-24 (macOS 27, Safari 27, Chrome 159): Chrome reads an option with its position (\"Banana (2 of 5)\"); Safari read none, so on WebKit the combobox says the label itself, and position, group, selected and disabled stay unspoken there. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part, at least once).",
+  "note": "First VoiceOver run 2026-12-24 (macOS 27, Safari 27, Chrome 159): Chrome reads an option with its position (\"Banana (2 of 5)\"); Safari read none, so on WebKit the combobox says the label itself, and position, group, selected and disabled stay unspoken there. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part, at least once). Known gaps (rulings 2026-12-24), expected to fail until VoiceOver speaks them, any other failure is new: `open` in open-with-end and open-with-letter in both browsers, and the selected option (`Slate`) on open in Safari only. Keep the checks.",
   "scenarios": [
     {
       "id": "open-move-choose",
@@ -30,6 +30,15 @@
         },
         {
           "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "first-option"
         },
         {
           "press": "ArrowDown"
@@ -69,6 +78,18 @@
           ]
         },
         "open": {
+          "must": [
+            {
+              "text": "expanded",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "first-option": {
           "must": [
             {
               "text": "Apple",
@@ -254,6 +275,112 @@
             "lit$",
             "empty group",
             "image"
+          ]
+        }
+      }
+    },
+    {
+      "id": "open-with-end",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Fruit list box"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "closed"
+        },
+        {
+          "press": "End"
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "mark": "open"
+        }
+      ],
+      "checks": {
+        "closed": {
+          "must": [
+            {
+              "text": "Fruit",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Elderberry",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "open-with-letter",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Fruit list box"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "closed"
+        },
+        {
+          "press": "d"
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "mark": "open"
+        }
+      ],
+      "checks": {
+        "closed": {
+          "must": [
+            {
+              "text": "Fruit",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Date",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
           ]
         }
       }
