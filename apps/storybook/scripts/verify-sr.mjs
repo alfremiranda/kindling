@@ -118,7 +118,12 @@ const tabTo = async (text) => {
     await sleep(2500);
     const since = (await voiceOver.spokenPhraseLog()).slice(start);
     tried.push(`[${key ?? 'already'}] ${since.join(' / ')}`);
-    if (since.some((said) => CONTROL.test(said) && checkSegment([said], { must: [{ text, within: true }] }).ok)) return start;
+    if (since.some((said) => CONTROL.test(said) && checkSegment([said], { must: [{ text, within: true }] }).ok)) {
+      // Safari reads a button under the VoiceOver cursor without giving it keyboard focus, and then no key reaches it.
+      await voiceOver.perform(voiceOver.keyboardCommands.moveKeyboardFocusToCursor);
+      await sleep(800);
+      return start;
+    }
   }
   throw new Error(`Tab never reached "${text}"; ${tried.join(' ')}`);
 };

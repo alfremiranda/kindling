@@ -297,17 +297,17 @@
     "accessibleName": "aria-label from ds-field, or the label prop",
     "requiredAttrs": [
       "role=combobox with aria-haspopup=listbox, aria-expanded, aria-controls",
-      "aria-activedescendant while open",
+      "aria-activedescendant while an option is active",
       "aria-disabled when disabled, aria-invalid when invalid"
     ],
     "keyboard": [
       {
         "keys": "Enter / Space / Arrow Down on the trigger",
-        "action": "open with the selected option (or the first) active"
+        "action": "open with the selected option active; with nothing selected, with none active"
       },
       {
         "keys": "Arrow Up on the trigger",
-        "action": "open with the selected option (or the last) active"
+        "action": "open with the selected option active; with nothing selected, with none active"
       },
       {
         "keys": "Home / End on the trigger",
@@ -319,7 +319,7 @@
       },
       {
         "keys": "Arrow Down / Arrow Up (open)",
-        "action": "move the active option; clamps at the ends"
+        "action": "move the active option; clamps at the ends; with none active, go to the first or last option"
       },
       {
         "keys": "Home / End (open)",
@@ -327,11 +327,11 @@
       },
       {
         "keys": "Page Up / Page Down (open)",
-        "action": "move by 10"
+        "action": "move by 10; with none active, go to the last or first option"
       },
       {
         "keys": "Enter / Space (open)",
-        "action": "select the active option and close"
+        "action": "select the active option and close; with none active, nothing"
       },
       {
         "keys": "Escape",
@@ -339,12 +339,12 @@
       },
       {
         "keys": "Tab",
-        "action": "select the active option, close and move focus on"
+        "action": "select the active option (if any), close and move focus on"
       }
     ],
     "focus": {
       "model": "single",
-      "initial": "DOM focus stays on the combobox and the active option is exposed through aria-activedescendant; the selected option, else the first",
+      "initial": "DOM focus stays on the combobox and the active option is exposed through aria-activedescendant; the selected option, else none until a key or the pointer picks one",
       "ring": "trigger: double ring in color/action/primary/focus; options: hover fill plus an inset stroke"
     },
     "states": "default, hover, focus, open, error, disabled",

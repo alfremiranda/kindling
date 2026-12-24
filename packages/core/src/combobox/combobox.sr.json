@@ -35,6 +35,15 @@
           "press": "ArrowDown"
         },
         {
+          "wait": 2500
+        },
+        {
+          "mark": "first-option"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
           "wait": 1500
         },
         {
@@ -69,6 +78,18 @@
           ]
         },
         "open": {
+          "must": [
+            {
+              "text": "expanded",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "first-option": {
           "must": [
             {
               "text": "Apple",
@@ -254,6 +275,112 @@
             "lit$",
             "empty group",
             "image"
+          ]
+        }
+      }
+    },
+    {
+      "id": "open-with-end",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Fruit list box"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "closed"
+        },
+        {
+          "press": "End"
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "mark": "open"
+        }
+      ],
+      "checks": {
+        "closed": {
+          "must": [
+            {
+              "text": "Fruit",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Elderberry",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "open-with-letter",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Fruit list box"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "closed"
+        },
+        {
+          "press": "d"
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "mark": "open"
+        }
+      ],
+      "checks": {
+        "closed": {
+          "must": [
+            {
+              "text": "Fruit",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Date",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
           ]
         }
       }

@@ -102,7 +102,7 @@ for (const anchored of [true, false]) {
   check(`${mode}: starts closed, aria-expanded=false`, !s.open && s.expanded === 'false', JSON.stringify(s));
   await press('Enter');
   s = await state();
-  check(`${mode}: Enter opens with the first option active and focus still on the combobox`, s.open && s.active === 'Apple' && s.focusIsHost, JSON.stringify(s));
+  check(`${mode}: Enter opens with nothing selected and no option active, focus still on the combobox`, s.open && s.active === '' && s.focusIsHost, JSON.stringify(s));
   const geo = await page.evaluate(() => {
     const c = document.querySelector('ds-combobox');
     const pop = c.shadowRoot.querySelector('.popup');
@@ -113,6 +113,10 @@ for (const anchored of [true, false]) {
   check(`${mode}: popup is in the top layer just below the trigger, start-aligned and at least as wide`, geo.top && geo.below && geo.left && geo.wide, JSON.stringify(geo));
   const tree = (await readTree(cdp)).filter((n) => !n.ignored);
   check(`${mode}: one combobox, one listbox and option nodes`, tree.filter((n) => n.role === 'combobox').length === 1 && tree.filter((n) => n.role === 'listbox').length === 1 && tree.filter((n) => n.role === 'option').length >= 4, JSON.stringify(tree.filter((n) => ['combobox', 'listbox'].includes(n.role)).map((n) => [n.role, n.name])));
+  await press('Enter'); s = await state();
+  check(`${mode}: Enter with no option active does nothing`, s.open && s.value === '', JSON.stringify(s));
+  await press('ArrowDown'); s = await state();
+  check(`${mode}: the first ArrowDown enters at the first option`, s.active === 'Apple' && s.focusIsHost, JSON.stringify(s));
   await press('ArrowDown'); await press('ArrowDown');
   s = await state();
   check(`${mode}: arrows reach the disabled option and keep focus on the combobox`, s.active === 'Cherry' && s.focusIsHost, JSON.stringify(s));
@@ -243,12 +247,12 @@ for (const [name, userAgent] of [['Safari', SAFARI], ['Chrome', undefined]]) {
   const said = () => p.evaluate(() => [...document.querySelector('ds-combobox').shadowRoot.querySelectorAll('.announce')].map((r) => [...r.children].map((e) => e.textContent).join('|')).join('/'));
   const log = [await said()];
   await p.locator('ds-combobox .trigger').focus();
-  for (const key of ['ArrowDown', 'ArrowDown', 'End', 'End']) { await p.keyboard.press(key); await p.waitForTimeout(80); log.push(await said()); }
+  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'End', 'End']) { await p.keyboard.press(key); await p.waitForTimeout(80); log.push(await said()); }
   await p.locator('ds-listbox-option', { hasText: 'Banana' }).hover(); await p.waitForTimeout(80);
   log.push(await said(), await p.evaluate(() => document.querySelector('ds-combobox').shadowRoot.querySelector('.trigger').ariaActiveDescendantElement?.textContent.trim()));
   await p.keyboard.press('Escape'); await p.waitForTimeout(80); log.push(await said());
-  const want = userAgent ? ['/', 'Apple/', '/Banana', '/Elderberry', '/Elderberry', '/Elderberry', 'Banana', '/'] : ['/', '/', '/', '/', '/', '/', 'Banana', '/'];
-  check(`${name}: ${userAgent ? 'says the option on open and on each key, not on hover, and is empty after Escape' : 'nothing is written, the browser speaks the option itself'}`, JSON.stringify(log) === JSON.stringify(want), JSON.stringify(log));
+  const want = userAgent ? ['/', '/', '/Apple', '/Banana', '/Elderberry', '/Elderberry', '/Elderberry', 'Banana', '/'] : ['/', '/', '/', '/', '/', '/', '/', 'Banana', '/'];
+  check(`${name}: ${userAgent ? 'says the option on each key, not on hover, and is empty after Escape' : 'nothing is written, the browser speaks the option itself'}`, JSON.stringify(log) === JSON.stringify(want), JSON.stringify(log));
   await uaCtx.close();
 }
 

@@ -5,7 +5,7 @@ import '@kindling-ds/docs-kit';
 <Meta of={ComboboxStories} />
 
 <ds-doc-hero eyebrow="Molecules" heading="Combobox">
-  <p>A select-only combobox: a trigger that opens a list of options to choose one value. You cannot type to filter; typing jumps to the next option that starts with it. DOM focus stays on the combobox and the active option is announced with `aria-activedescendant`. Escape closes without changing the value, Tab commits the active option, and a click outside closes without changing it. Use it where `ds-select` cannot show what you need (a preview, grouping); use `ds-select` for plain lists.</p>
+  <p>A select-only combobox: a trigger that opens a list of options to choose one value. You cannot type to filter; typing jumps to the next option that starts with it. DOM focus stays on the combobox and the active option is announced with `aria-activedescendant`. With nothing selected the list opens with no option highlighted, and the first arrow key enters it; Enter there does nothing. Escape closes without changing the value, Tab commits the active option, and a click outside closes without changing it. Use it where `ds-select` cannot show what you need (a preview, grouping); use `ds-select` for plain lists.</p>
   <span slot="meta">Spec 0.1.0</span>
   <span slot="meta">Figma 647:11741</span>
 </ds-doc-hero>

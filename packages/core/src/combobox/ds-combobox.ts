@@ -28,7 +28,8 @@ const supportsAnchor = (): boolean =>
  * `ds-field`, like `ds-select`.
  * DOM focus stays on the combobox and never enters the popup: the active option is exposed with `aria-activedescendant` (ARIA element
  * reflection, which crosses the shadow boundary), and drawn with the hover fill plus an inset stroke. This is the one deliberate difference
- * from `ds-menu`, which moves focus into its rows (roving tabindex).
+ * from `ds-menu`, which moves focus into its rows (roving tabindex). With nothing selected the list opens with no active option, because
+ * VoiceOver never speaks one that is made active on open; the first arrow key enters the list.
  * The popup is script-managed (`popover="manual"`), in the top layer, `spacing/inline/sm` below the trigger, at least as wide as the trigger, placed
  * with CSS anchor positioning (script fallback). It closes with a reason: `escape`, `outside`, `select`, `tab` or `trigger`. An outside click or a
  * blur closes without changing the value (a deviation from the APG example, which commits on blur); Tab commits the active option.
@@ -476,7 +477,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
 
   // --- opening and closing ----------------------------------------------------------------------------------------------------
 
-  /** Opens the popup. `at` picks the option that starts active. */
+  /** Opens the popup. `at` picks the option that starts active; with nothing selected, `selected` starts with none, and the first arrow key enters the list. */
   show(at: 'selected' | 'first' | 'last' | 'keep' = 'selected'): void {
     if (this.disabled) return;
     this.pendingActive = at;
@@ -519,8 +520,8 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
           : this.pendingActive === 'first'
             ? first
             : this.pendingActive === 'keep'
-              ? (this.active ?? this.selectedOption ?? first)
-              : (this.selectedOption ?? first);
+              ? (this.active ?? this.selectedOption)
+              : this.selectedOption;
       this.settling = requestAnimationFrame(() => {
         this.settling = requestAnimationFrame(() => {
           this.settling = 0;
@@ -595,8 +596,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
         this.show('selected');
       } else if (key === 'ArrowUp') {
         e.preventDefault();
-        const sel = this.selectedOption;
-        this.show(sel ? 'selected' : 'last');
+        this.show('selected');
       } else if (key === 'Home') {
         e.preventDefault();
         this.show('first');
