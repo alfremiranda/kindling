@@ -4,7 +4,7 @@
     "Safari",
     "Google Chrome"
   ],
-  "note": "Written without a VoiceOver run (cloud audit, 2026-12-19): the phrases come from the roles and names the component exposes, not from a real caption. The first real run calibrates them and the step counts. Phrases are matched as whole comma-separated parts, ignoring case.",
+  "note": "Written from the roles, names and states the component exposes; the first real run calibrates the wording and the waits. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part). The Toaster scenarios are the ones toast-qa-12 asks for: each toast is spoken once. The toast shown in a dialog is in dialog.sr.json, next to its story.",
   "scenarios": [
     {
       "id": "first-pass",
@@ -32,10 +32,280 @@
       "checks": {
         "read": {
           "must": [
-            "Message sent"
+            {
+              "text": "We will reply within one business day",
+              "within": true
+            }
           ],
           "mustNot": [
             "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "message-sent",
+      "story": "toaster",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Message sent"
+        },
+        {
+          "wait": 10000
+        },
+        {
+          "mark": "on-button"
+        },
+        {
+          "press": "Space"
+        },
+        {
+          "wait": 9000
+        },
+        {
+          "mark": "toast"
+        }
+      ],
+      "checks": {
+        "on-button": {
+          "must": [
+            {
+              "text": "Message sent",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "toast": {
+          "must": [
+            {
+              "text": "We will reply within one business day",
+              "within": true,
+              "count": 1
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group",
+            "Dismiss"
+          ]
+        }
+      }
+    },
+    {
+      "id": "danger-stays",
+      "story": "toaster",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Message sent"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "on-button"
+        },
+        {
+          "press": "Space"
+        },
+        {
+          "wait": 5000
+        },
+        {
+          "mark": "toast"
+        }
+      ],
+      "checks": {
+        "on-button": {
+          "must": [
+            {
+              "text": "Save failed",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "toast": {
+          "must": [
+            {
+              "text": "Check your connection and try again",
+              "within": true,
+              "count": 1
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "item-deleted",
+      "story": "toaster",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Message sent"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "on-button"
+        },
+        {
+          "press": "Space"
+        },
+        {
+          "wait": 6000
+        },
+        {
+          "mark": "toast"
+        }
+      ],
+      "checks": {
+        "on-button": {
+          "must": [
+            {
+              "text": "Item deleted",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "toast": {
+          "must": [
+            {
+              "text": "Undo",
+              "within": true,
+              "count": 1
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group",
+            "Dismiss"
+          ]
+        }
+      }
+    },
+    {
+      "id": "four-and-return",
+      "story": "toaster",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Message sent"
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "on-button"
+        },
+        {
+          "press": "Space"
+        },
+        {
+          "wait": 20000
+        },
+        {
+          "mark": "toast"
+        }
+      ],
+      "checks": {
+        "on-button": {
+          "must": [
+            {
+              "text": "Show four",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "toast": {
+          "must": [
+            {
+              "text": "Notification One",
+              "within": true,
+              "count": 1
+            },
+            {
+              "text": "Notification Two",
+              "within": true,
+              "count": 1
+            },
+            {
+              "text": "Notification Three",
+              "within": true,
+              "count": 1
+            },
+            {
+              "text": "Notification Four",
+              "within": true,
+              "count": 1
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group",
+            "Dismiss"
           ]
         }
       }

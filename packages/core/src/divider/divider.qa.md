@@ -94,3 +94,10 @@ VoiceOver and NVDA, Firefox/WebKit, the deployed Storybook, a live Figma read. T
 ## Open for the designer (carried from the build log)
 
 - `a11y.pattern` points at MDN `hr`; `presentation-role` prop not built.
+
+## 2026-12-24 · VoiceOver run
+
+VoiceOver on macOS 27.0.1, driven by Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Chrome 159.0.8154.113, on the designer's Mac.
+
+- Pass in Safari and Chrome. Chrome reads "horizontal splitter"; Safari passes over the rule in silence, which is acceptable for a decorative rule: no text around it is lost.
+- NVDA and Firefox: not run (platform).

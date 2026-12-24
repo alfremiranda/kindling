@@ -1,3 +1,69 @@
+## 2026-12-24 · v0.2.0 · One close event for every open
+
+<!-- {"id": "combobox-log-13", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: VoiceOver re-run on the Mac"]} -->
+
+**What changed.** A combobox that closes while it is taken out of the page fires `ds-close` again, and one that is moved while open does not fire `ds-open` twice (combobox-qa-15).
+
+**Why.** Found by the QA re-check (combobox-log-12), introduced by combobox-log-11.
+
+**Look at.** combobox.test.ts (combobox-qa-11, -15).
+
+**QA.** Unit tests and the battery pass. The verdict is the re-check's; this fix was checked by its tests only.
+
+## 2026-12-24 · v0.2.0 · QA re-check of the QA fixes
+
+<!-- {"id": "combobox-log-12", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: VoiceOver re-run on the Mac", "combobox-qa-15 minor, regression: ds-close is lost when the combobox closes while leaving the page"]} -->
+
+**What changed.** Nothing in the component; QA re-check of 56e848c. combobox-qa-10 to combobox-qa-14 are resolved.
+
+**Why.** combobox-log-11 asked for a re-check.
+
+**Look at.** combobox.qa.md, combobox-qa-15.
+
+**QA.** pass-with-improvements: battery 52/52, unit tests 86/86. VoiceOver, the live site and the visual matrix were not run.
+
+**Open.** See the entry's open list.
+
+## 2026-12-24 · v0.2.0 · QA fixes: Edge on iOS, moved while open
+
+<!-- {"id": "combobox-log-11", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: VoiceOver re-run on the Mac", "QA re-check of combobox-qa-10 to combobox-qa-14"]} -->
+
+**What changed.** Edge on iOS is told the options too (qa-10). A combobox moved in the page while open shows its popup again (qa-11). The hidden text is emptied when the active option goes away, and a key that lands on the option the pointer was on is still said (qa-12). Mini-log id and the scenario note corrected (qa-13, qa-14).
+
+**Why.** Findings of the QA run of combobox-log-9.
+
+**Look at.** combobox.test.ts, webkit.test.ts.
+
+**QA.** Unit tests and the battery (52/52) pass; re-check follows.
+
+## 2026-12-24 · v0.1.0 · QA run for the Safari announcer
+
+<!-- {"id": "combobox-log-9", "date": "2026-12-24", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["combobox-qa-7 and combobox-qa-8: hear the fix with VoiceOver on the Mac, Safari and Chrome", "combobox-qa-10 minor: Edge on iOS is not recognised as WebKit", "combobox-qa-11 minor: removed and put back while open, the popup is hidden but the state says open", "combobox-qa-12 to 14 improvements: announcer edge cases, duplicate log id, stale scenario note"]} -->
+
+**What changed.** Nothing in the component; QA run only on 1f155d8.
+
+**Why.** Trigger change: Safari speaks the options.
+
+**Look at.** combobox.qa.md, findings 7 to 14.
+
+**QA.** pass-with-improvements: battery 52/52, unit tests 83/83, axe 0. The Safari path was checked in Chromium with a Safari user agent; VoiceOver has not run on the fixed code.
+
+**Open.** See the entry's open list.
+
+## 2026-12-24 · v0.2.0 · Safari speaks the options
+
+<!-- {"id": "combobox-log-10", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "On WebKit only, the active option's label is also written to hidden live regions (design-reviewer 2026-12-24)"}], "open": ["VoiceOver re-run on the Mac: Safari options, and Chrome speaking the first option on open", "Known gap in Safari: position, group, selected and disabled are not spoken"]} -->
+
+**What changed.** In Safari the combobox says the option it opens on and each option you move to, through hidden live regions (label only, never on hover, emptied on close). Nothing changes in other browsers. The active option is pointed at two frames after the popup opens. The In A Field story shows its own helper text again.
+
+**Why.** The first VoiceOver run (Safari 27, macOS 27, 2026-12-24) never heard an option in Safari in 3 of 3 tries; Chrome read them, except the first one on open.
+
+**Look at.** Playground in Safari with VoiceOver; combobox-a11y-7.
+
+**QA.** Unit tests and the browser battery (52/52) pass; component QA follows.
+
+**Open.** See the entry's open list.
+
 ## 2026-12-22 · v0.1.0 · First build of Combobox
 
 <!-- {"id": "combobox-log-1", "date": "2026-12-22", "version": "0.1.0", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Small", "Groups", "Preselected", "Disabled Option", "Disabled", "Invalid", "Open", "Long List", "Right To Left", "Near The Edge", "In A Field", "Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "activedescendant focus: DOM focus stays on the combobox, the one deliberate difference from Menu (design-reviewer 2026-12-22)"}, {"kind": "rule", "status": "unreviewed", "summary": "outside click or blur closes without changing the value, Tab commits (deviates from the APG blur-commits example)"}, {"kind": "rule", "status": "unreviewed", "summary": "aria-activedescendant uses ARIA element reflection across the shadow boundary; flag element-reflection"}], "open": ["QA not run", "screen-reader and live-site layers not run"]} -->

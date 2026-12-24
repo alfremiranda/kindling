@@ -129,7 +129,7 @@ export const Preview: Story = {
 export const InAField: Story = {
   name: 'In A Field',
   render: () =>
-    html`<div style="max-inline-size:320px;min-block-size:300px"><ds-field label="Favourite fruit" helper="Pick one.">${box({ label: '' })}</ds-field></div>`,
+    html`<div style="max-inline-size:320px;min-block-size:300px"><ds-field label="Favourite fruit" message="Pick one.">${box({ label: '' })}</ds-field></div>`,
 };
 
 export const Overview: Story = {

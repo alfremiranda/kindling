@@ -6,6 +6,7 @@ import type { DsListboxOption } from '../listbox-option/ds-listbox-option.js';
 import '../listbox-option/ds-listbox-option.js';
 import '../listbox/ds-listbox.js';
 import '../listbox/ds-listbox-group.js';
+import { isWebKit } from '../internal/webkit.js';
 
 export type DsComboboxSize = 'md' | 'sm';
 export type DsComboboxCloseReason = 'escape' | 'outside' | 'select' | 'tab' | 'trigger';
@@ -236,6 +237,17 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
         transition: none;
       }
     }
+    /* What the combobox says itself in Safari (see announce()): read, never seen. */
+    .announce {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      max-inline-size: 100%;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
     .popup[data-anchored] {
       inset: auto;
       left: auto;
@@ -309,6 +321,10 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
   private typedTimer?: ReturnType<typeof setTimeout>;
   private frame = 0;
   private shown = false;
+  /** The option Safari was told last, so a key that lands where the pointer already was is still said. */
+  private told: DsListboxOption | null = null;
+  /** The popup has just opened: the active option is pointed at two frames later, when its accessibility node exists. */
+  private settling = 0;
   private closeReason: DsComboboxCloseReason = 'select';
   private pendingActive: 'selected' | 'first' | 'last' | 'keep' = 'keep';
 
@@ -336,6 +352,11 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     window.addEventListener('scroll', this.onViewport, true);
     this.addEventListener('ds-activate', this.onActivate);
     this.addEventListener('focusout', this.onFocusout);
+    // Moved while open: leaving the page closed the popup, so show it again.
+    if (this.hasUpdated && this.open && this.shown) {
+      this.shown = false;
+      this.reconcile(true);
+    }
   }
 
   override disconnectedCallback(): void {
@@ -347,6 +368,8 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     this.removeEventListener('focusout', this.onFocusout);
     clearTimeout(this.typedTimer);
     cancelAnimationFrame(this.frame);
+    this.settle();
+    this.clearAnnouncements();
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
@@ -404,20 +427,51 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     return sel ? { text: sel.label, filled: true } : { text: this.placeholder, filled: false };
   }
 
-  private setActive(option: DsListboxOption | null, scroll = true): void {
-    if (this.active === option) return;
+  /** `say`: the move came from the keyboard, so Safari needs to be told (a pointer that passes over options says nothing). */
+  private setActive(option: DsListboxOption | null, scroll = true, say = false): void {
+    if (this.active === option) {
+      if (say && this.shown && option && option !== this.told) this.announce('assertive', option);
+      return;
+    }
     this.active?.removeAttribute('active');
     this.active = option;
+    if (say) this.settle();
     option?.setAttribute('active', '');
     if (option && scroll) option.scrollIntoView({ block: 'nearest' });
     this.syncActiveDescendant();
+    if (!option) this.clearAnnouncements();
+    else if (say && this.shown) this.announce('assertive', option);
+  }
+
+  /**
+   * Safari with VoiceOver exposes the active option but does not speak it (heard on macOS 27, 2026-12-24), so on WebKit the combobox says its
+   * label through a live region of its own: politely for the option active on open, so "expanded" is still heard, and at once for a move. Only
+   * the label: the kit ships no translated words. A new node each time, so two options with the same label are both spoken.
+   */
+  private announce(how: 'polite' | 'assertive', option: DsListboxOption): void {
+    if (!isWebKit()) return;
+    this.clearAnnouncements();
+    this.told = option;
+    const said = document.createElement('span');
+    said.textContent = option.label;
+    this.renderRoot.querySelector(`.announce[aria-live='${how}']`)?.append(said);
+  }
+
+  private clearAnnouncements(): void {
+    this.told = null;
+    this.renderRoot?.querySelectorAll('.announce').forEach((region) => region.replaceChildren());
   }
 
   /** aria-activedescendant through element reflection: the option lives in the light DOM, the trigger in this shadow root. */
   private syncActiveDescendant(): void {
     const t = this.trigger as (HTMLElement & { ariaActiveDescendantElement?: Element | null }) | null;
     if (!t || !('ariaActiveDescendantElement' in Element.prototype)) return;
-    t.ariaActiveDescendantElement = this.open && this.active ? this.active : null;
+    t.ariaActiveDescendantElement = this.open && this.active && !this.settling ? this.active : null;
+  }
+
+  private settle(): void {
+    cancelAnimationFrame(this.settling);
+    this.settling = 0;
   }
 
   // --- opening and closing ----------------------------------------------------------------------------------------------------
@@ -435,7 +489,8 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     this.open = false;
   }
 
-  private reconcile(): void {
+  /** `again`: the popup is only put back after a move in the page, so it has not opened anew. */
+  private reconcile(again = false): void {
     const popup = this.popup;
     const trigger = this.trigger;
     if (!popup || !trigger) return;
@@ -455,7 +510,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
       if (typeof popup.showPopover === 'function') popup.showPopover();
       else popup.setAttribute('data-open', '');
       if (!anchored) this.place();
-      this.dispatchEvent(new CustomEvent('ds-open', { bubbles: true, composed: true }));
+      if (!again) this.dispatchEvent(new CustomEvent('ds-open', { bubbles: true, composed: true }));
       const opts = this.options;
       const first = opts.find((o) => !o.disabled) ?? opts[0];
       const target =
@@ -466,11 +521,21 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
             : this.pendingActive === 'keep'
               ? (this.active ?? this.selectedOption ?? first)
               : (this.selectedOption ?? first);
+      this.settling = requestAnimationFrame(() => {
+        this.settling = requestAnimationFrame(() => {
+          this.settling = 0;
+          this.syncActiveDescendant();
+        });
+      });
       this.setActive(target ?? null);
+      // Opened from code without focus is a display state: nothing is said.
+      if (target && this.shadowRoot?.activeElement === trigger) this.announce('polite', target);
       this.pendingActive = 'keep';
     } else if (!this.open && this.shown) {
       this.shown = false;
+      this.settle();
       this.setActive(null);
+      this.clearAnnouncements();
       try {
         if (typeof popup.hidePopover === 'function') popup.hidePopover();
         else popup.removeAttribute('data-open');
@@ -516,7 +581,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     if (delta === 'first') next = 0;
     else if (delta === 'last') next = opts.length - 1;
     else next = Math.min(opts.length - 1, Math.max(0, i < 0 ? (delta > 0 ? 0 : opts.length - 1) : i + delta));
-    this.setActive(opts[next]!);
+    this.setActive(opts[next]!, true, true);
   }
 
   private readonly onKeydown = (e: KeyboardEvent): void => {
@@ -611,7 +676,7 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
       this.typed = char.toLowerCase();
       hit = [...opts.slice(at + 1), ...opts.slice(0, at + 1)].find((o) => !o.disabled && o.label.toLowerCase().startsWith(this.typed));
     }
-    if (hit) this.setActive(hit);
+    if (hit) this.setActive(hit, true, true);
   }
 
   // --- the popup: pointer, dismissal and placement ----------------------------------------------------------------------------
@@ -705,6 +770,8 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
         >
           <slot @slotchange=${this.onSlotChange}></slot>
         </ds-listbox>
+        <span class="announce" aria-live="polite"></span>
+        <span class="announce" aria-live="assertive"></span>
       </div>
     `;
   }

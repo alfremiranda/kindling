@@ -324,6 +324,30 @@ for (const theme of ['light', 'dark']) {
   check(`axe: zero violations on every Dialog story (${STORIES.length}), closed and open · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
 }
 
+// ---- 11. what a screen reader is told (toast-a11y-9): a toast is said by the toaster that can be heard, once ------------------------------------------------
+await open(`${PREFIX}playground`);
+const told = await page.evaluate(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const d = document.querySelector('ds-dialog');
+  const Toast = customElements.get('ds-toaster');
+  const pageToaster = document.body.appendChild(new Toast());
+  const said = (t) => [...t.shadowRoot.querySelector('.announcer').children].map((e) => e.textContent).join('|');
+  const own = () => d.shadowRoot.querySelector('ds-toaster');
+  // a plain modal dialog is open beside it (toast-qa-35)
+  const n = document.body.appendChild(document.createElement('dialog'));
+  n.showModal(); d.open = true; await d.updateComplete; await wait(50);
+  own().show({ title: 'Above', duration: 0 }); await wait(400);
+  const above = said(own());
+  own().toasts.forEach((t) => t.leave('close'));
+  d.open = false; await d.updateComplete; n.close(); n.remove(); await wait(400);
+  // the page's toast waits while the dialog covers it (toast-qa-30)
+  pageToaster.show({ title: 'Under', duration: 0 }); d.open = true; await d.updateComplete; await wait(900);
+  const during = said(pageToaster);
+  d.open = false; await d.updateComplete; await wait(900);
+  return { above, during, after: said(pageToaster) };
+});
+check('a toast in the dialog is said over another open modal; a page toast waits until the dialog closes', told.above === 'Above' && told.during === '' && told.after === 'Under', JSON.stringify(told));
+
 check('no console or page errors during the whole run', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 
 await browser.close();

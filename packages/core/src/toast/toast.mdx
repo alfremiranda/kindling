@@ -7,7 +7,7 @@ import '@kindling-ds/docs-kit';
 <ds-doc-hero eyebrow="Molecules" heading="Toast">
   <p>
     A brief message that confirms something the person just did. It comes in five tones, has an optional action and a close button, leaves
-    by itself, never takes focus and is announced once by the <strong>toaster</strong>, the live region that places and stacks it.
+    by itself, never takes focus and is announced once by the <strong>toaster</strong>, which places and stacks it.
   </p>
   <span slot="meta">Spec 0.2.0</span>
   <span slot="meta">Figma 359:5719</span>
@@ -85,12 +85,11 @@ toast({ tone: 'danger', title: 'Could not save', message: 'Check your connection
 </ds-doc-section>
 
 <ds-doc-section id="toaster" heading="The toaster">
-  The toaster is a <code>role="region"</code> named <strong>Notifications</strong> with <code>aria-live="polite"</code>. A toast added to it is
-  announced once; the toast has no role of its own. It sits at the <strong>bottom-end corner from 768 px wide and at the bottom-centre
+  The toaster is a <code>role="region"</code> named <strong>Notifications</strong>. A toast added to it is
+  announced once, by a hidden live region beside it (see Accessibility); the toast has no role of its own. It sits at the <strong>bottom-end corner from 768 px wide and at the bottom-centre
   below</strong>, above the page (<code>z/toast</code>), and lets the pointer through its empty space. It shows the <strong>newest
-  three, newest on top</strong>; older ones wait with their clocks stopped and come back as room appears. Mount your own <code>ds-toaster</code>
-  early so its live region exists before the first toast: <code>toast()</code> adds one to <code>body</code> if there is none, and some screen
-  readers miss a toast that arrives with a brand-new region. While a modal <code>dialog</code> is open the rest of the page is inert under its
+  three, newest on top</strong>; older ones wait with their clocks stopped and come back as room appears. <code>toast()</code> adds a toaster to <code>body</code> if there is none; mount your own
+  <code>ds-toaster</code> to choose its place and its <code>label</code>. While a modal <code>dialog</code> is open the rest of the page is inert under its
   backdrop, so a toast from the page's toaster is drawn under it, dimmed and out of reach: <strong>place a <code>&lt;ds-toaster&gt;</code> inside the dialog</strong>
   and call its <code>show()</code> (the Dialog component will host one). Limits of the pattern: the toast lives and leaves with the dialog (a toast shown just before the dialog closes is gone with it), the toaster is raised to the top layer, so it stays at the viewport corner whatever transform or clipping the dialog has, and <code>toast()</code> with a modal open still draws under the backdrop. Name the region and the close button for the page's language with <code>label</code> on the toaster and <code>dismiss-label</code> on the toast.
   The toaster ranks toasts by when they arrived, not by their place in the DOM, so a list that appends the newest last (a React state array) still shows the
@@ -113,6 +112,9 @@ toast({ tone: 'danger', title: 'Could not save', message: 'Check your connection
   button is a native button named "Dismiss", 24 × 24 with a 44 px hit area below 1280 px, and shows the double focus ring for keyboard focus. In
   forced colours the toast keeps a border and system text colours. It slides up and fades in over <code>duration/fast</code>; under reduced motion
   every duration is 0 and it simply appears. Pattern: WAI-ARIA APG Alert (live region).
+  Each toast is announced once: its title, its message, then its action's label, never "Dismiss". Changing the text of a toast that is already on
+  screen is <strong>not announced</strong>: show a new toast. An error that stays (<code>tone="danger"</code>, <code>duration="0"</code>) is
+  <code>role="alert"</code> and interrupts.
 </ds-doc-section>
 
 <ds-doc-section id="content" heading="Content">

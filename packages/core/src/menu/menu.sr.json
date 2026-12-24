@@ -1,0 +1,161 @@
+{
+  "component": "menu",
+  "browsers": [
+    "Safari",
+    "Google Chrome"
+  ],
+  "note": "Written from the roles, names and states the component exposes, before its first VoiceOver run; that run calibrates the wording and the waits. VoiceOver reads a web control as one run of words, so entries use `within` (whole words inside a part, at least once). The Playground has Edit, Duplicate, a disabled Archive, a divider and Delete.",
+  "scenarios": [
+    {
+      "id": "open-move-close",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Actions"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "second-row"
+        },
+        {
+          "press": "Escape"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "closed"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "must": [
+            {
+              "text": "Actions",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Edit",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "second-row": {
+          "must": [
+            {
+              "text": "Duplicate",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        },
+        "closed": {
+          "must": [
+            {
+              "text": "Actions",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "checkable-rows",
+      "story": "with-checkable-rows",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "View"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "mark": "checked-row"
+        }
+      ],
+      "checks": {
+        "checked-row": {
+          "must": [
+            {
+              "text": "Show grid",
+              "within": true
+            },
+            {
+              "anyOf": [
+                "checked",
+                "ticked"
+              ]
+            }
+          ],
+          "mustNot": [
+            "lit$",
+            "empty group"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -403,6 +403,11 @@
       "code": "element-reflection",
       "severity": "info",
       "detail": "aria-activedescendant uses ARIA element reflection (ariaActiveDescendantElement) because the options live in the light DOM and the trigger in the shadow root; browsers without it do not expose the active option."
+    },
+    {
+      "code": "safari-announcer",
+      "severity": "info",
+      "detail": "Safari with VoiceOver does not speak the active option, so on WebKit only the combobox also writes its label to hidden live regions. State, position and group are not spoken there: a known gap (ruled 2026-12-24)."
     }
   ],
   "needsToken": [],

@@ -1,11 +1,11 @@
 ---
 component: combobox
 specVersion: 0.1.0
-run: '2026-12-22T22:00:00Z'
+run: '2026-12-24T18:39:02Z'
 trigger: change
-verdict: pass
+verdict: pass-with-improvements
 automated:
-  tests: 1447/1447
+  tests: 86/86
   axe: 0
   contrast: pass
   tokens: pass
@@ -16,7 +16,7 @@ manual: [screen-reader, visual-matrix]
 aiLook:
   hits: 0
   verdict: pass
-dod: []
+dod: [C22, C31]
 artifacts:
   - packages/core/src/combobox/artifacts/visual-overview-light-desktop.png
   - packages/core/src/combobox/artifacts/visual-overview-light-tablet.png
@@ -40,6 +40,9 @@ artifacts:
   - packages/core/src/combobox/artifacts/preview-sm-open.png
   - packages/core/src/combobox/artifacts/preview-groups-open.png
   - packages/core/src/combobox/artifacts/preview-long-list-open.png
+  - packages/core/src/combobox/artifacts/qa3-safari-ltr-1200.png
+  - packages/core/src/combobox/artifacts/qa3-safari-rtl-320.png
+  - packages/core/src/combobox/artifacts/qa4-edge-probe.txt
 findings:
   - id: combobox-qa-1
     type: bug
@@ -99,9 +102,130 @@ findings:
     observed: "Re-run on bc71809: RESOLVED. The Kindling swatch now draws (literal hex), light, dark, RTL and 320 viewed (artifacts/qa2-preview-open-*.png). First run: The Kindling option draws no swatch (empty reserved area in the list). Its strip uses var(--ds-color-gray-100/300/600/900); no --ds-color-gray-* custom property exists in packages/tokens/dist, so the fills are invalid and transparent."
     expected: "Every option with preview content shows its swatch (the Kindling row is the one that demonstrates the design system's own neutral)."
     fix: "Use a token that exists (check theme.css) for the Kindling strip."
+  - id: combobox-qa-7
+    type: improvement
+    category: a11y
+    source: "4.1.2 Name, Role, Value; 4.1.3 Status Messages; ruling 2026-12-24 Combobox"
+    where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts" }
+    observed: "The Safari fix has not been heard yet. On the designer's Mac, before the fix, VoiceOver in Safari read name, value and expanded/collapsed but never an option (3 of 3 runs): a major bug at that point. In Chromium under a Safari user agent the fix writes what the ruling asks for (polite 'Apple' on open, then assertive 'Banana', 'Elderberry'), but that shows text in a live region, not speech. Logged without a severity because the fixed code has no observed failure; if the re-run still hears no option, this is a major bug."
+    expected: "VoiceOver in Safari says the option active on open and each option moved to (scenarios open-move-choose and preview-is-silent)."
+    repro: "On the Mac: bun run storybook:build, then node apps/storybook/scripts/verify-sr.mjs combobox."
+    fix: "Re-run VoiceOver on the Mac (planned); resolve only when it is heard."
+    status: open
+    ac: ["combobox-a11y-7"]
+  - id: combobox-qa-8
+    type: improvement
+    category: a11y
+    source: "4.1.2 Name, Role, Value"
+    where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts" }
+    observed: "Before the fix, VoiceOver in Chrome read 'Banana (2 of 5)' on a move but not 'Apple' on open. The fix now points ariaActiveDescendantElement at the option two frames after open; headless Chromium confirms it is set after open, but not that VoiceOver speaks it. Not heard yet."
+    expected: "Chrome speaks the option active on open."
+    repro: "Same VoiceOver run as combobox-qa-7, in Google Chrome; mark 'open' must contain Apple."
+    fix: "Re-run VoiceOver on the Mac (planned)."
+    status: open
+    ac: ["combobox-a11y-2"]
+  - id: combobox-qa-9
+    type: bug
+    severity: minor
+    category: content
+    source: "combobox-cmp-1"
+    where: { story: "In A Field", file: "packages/core/src/combobox/combobox.stories.ts" }
+    observed: "Found by VoiceOver on 2026-12-24: the story read 'Helper text' because it set a helper attribute ds-field does not have. RESOLVED in 1f155d8: the tree now exposes one combobox 'Favourite fruit', description 'Pick one.', repeated by no ancestor. Not heard again yet."
+    expected: "The field's own helper text describes the combobox."
+    repro: "Open molecules-combobox--in-a-field and read the combobox description in the accessibility tree."
+    status: resolved
+    ac: ["combobox-cmp-1"]
+  - id: combobox-qa-10
+    type: bug
+    severity: minor
+    category: a11y
+    source: "ruling 2026-12-24 Combobox (WebKit only); combobox-a11y-7"
+    where: { story: "Playground", file: "packages/core/src/internal/webkit.ts" }
+    observed: "Re-check on 56e848c: RESOLVED. With the EdgiOS user agent, ArrowDown twice writes 'Banana' to the assertive region. First run: isWebKit() is false for Edge on iOS, which is WebKit: the 'Edg' in the exclusion also matches 'EdgiOS'. With that user agent both regions stay empty after open and ArrowDown. The function's own comment says it covers every browser on iOS; the unit test covers Chrome on iOS only."
+    expected: "Every WebKit browser gets the announcer."
+    repro: "Chromium with user agent '... AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 EdgiOS/140.0.0.0 Mobile/15E148 Safari/604.1'; Playground; ArrowDown twice; read .announce."
+    fix: "Drop Edg from the exclusion (desktop and Android Edge also carry 'Chrome'), and add an EdgiOS case to webkit.test.ts."
+    status: resolved
+    ac: ["combobox-a11y-7"]
+  - id: combobox-qa-11
+    type: bug
+    severity: minor
+    category: a11y
+    source: "4.1.2 Name, Role, Value; combobox-a11y-2"
+    where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts:352-366" }
+    observed: "Re-check on 56e848c: RESOLVED. Removed and put back while open, also within the two frames: open, aria-expanded, a shown popup and the active option Apple agree. The fix loses ds-close in other cases, see combobox-qa-15. First run: Removed and put back while open, the combobox stays open=true and aria-expanded=true but the popup is not shown, and arrow keys move (and announce) options nobody can see. The stuck popup is older than this change. New with it: if removed within the two-frame wait, ariaActiveDescendantElement stays unset after reconnecting, until the next key move or render (the pending frame is cancelled and never rescheduled). Escape then reopen recovers. In Chromium a focused combobox closes by its focusout on removal; with that event suppressed it gets stuck too. WebKit's own event behaviour was not tested."
+    expected: "After reconnecting, the state and the popup agree: closed, or shown again with the active option set."
+    repro: "Playground, trigger not focused: const h = document.querySelector('ds-combobox'), p = h.parentNode; h.show(); await h.updateComplete; h.remove(); p.append(h). Read h.open (true), .popup:popover-open (no match), trigger.ariaActiveDescendantElement (null)."
+    fix: "Close on disconnect, or reconcile again in connectedCallback; add a unit test."
+    status: resolved
+    ac: ["combobox-a11y-2"]
+    proposedAc: "Given an open combobox, when it is removed from the page and put back, then aria-expanded, the popup and the active option agree."
+  - id: combobox-qa-12
+    type: improvement
+    category: a11y
+    source: "judgement; combobox-a11y-7"
+    where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts" }
+    observed: "Re-check on 56e848c: RESOLVED. (1) The region is empty after the active option is removed; (2) End, hover Apple, Home writes 'Apple'. First run: Two edge cases leave the announcer behind the active option on WebKit. (1) Removing the active option while open leaves its label in the region (active null, region 'Banana') until the next move or close. (2) If the pointer already made an option active, a key landing on that same option says nothing: End, hover Apple, Home leaves the region on 'Elderberry'."
+    expected: "The region never holds an option that is gone; a key press that lands on an option not yet spoken says it."
+    repro: "Safari user agent, Playground, focus: (1) ArrowDown twice, remove ds-listbox-option[active]; (2) ArrowDown, End, hover Apple, Home."
+    fix: "Clear the regions when setActive(null) runs; remember the last option spoken and compare with that for keyboard moves."
+    status: resolved
+    ac: ["combobox-a11y-7"]
+  - id: combobox-qa-13
+    type: improvement
+    category: rule
+    source: "R23 mini log"
+    where: { file: "packages/core/src/combobox/CHANGELOG.md" }
+    observed: "Re-check on 56e848c: RESOLVED. The Safari entry is combobox-log-10 at v0.2.0 and no id repeats. First run: The id combobox-log-8 is used twice: the 2026-12-24 Safari entry and the 2026-12-22 QA re-run for Preview. The validator does not catch duplicate ids. The Safari entry also says v0.1.0, after entries at v0.2.0."
+    expected: "One id per entry."
+    fix: "Builder: renumber the Safari entry (combobox-log-10 is free) and check its version; consider a uniqueness check in validate.mjs."
+    status: resolved
+  - id: combobox-qa-14
+    type: improvement
+    category: content
+    source: "judgement; ruling 2026-12-24 Combobox"
+    where: { file: "packages/core/src/combobox/combobox.sr.json" }
+    observed: "Re-check on 56e848c: RESOLVED. The note gives the 2026-12-24 run and the known Safari gaps, and no longer mentions Cherry. First run: The note still says it was written before the first VoiceOver run and that Cherry is 'said as dimmed'. The run has happened, and in Safari a disabled state is a known gap that is not spoken. No scenario reaches Cherry."
+    expected: "The note matches what is known."
+    fix: "Update the note with the Mac re-run."
+    status: resolved
+  - id: combobox-qa-15
+    type: bug
+    status: resolved # 2026-12-24, combobox-log-13: unit test for the event pairs
+    severity: minor
+    category: rule
+    source: "combobox-int-5; events ds-close"
+    where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts:370" }
+    observed: "REGRESSION of 56e848c. disconnectedCallback now sets shown = false, so the close step in reconcile() is skipped when the combobox closes while leaving the page. ds-close never fires and the option keeps its active attribute until the next open. Seen in Chromium, each compared with the commit before, which fired ds-close: (C5) focused and open, then moved: ends closed, events ds-open only (before: ds-close outside); (C6) focused and open, then removed for good: the same; (C7) a ds-change handler that moves the combobox: ds-open, ds-change, no ds-close (before: ds-close select); (C3, C4) hide() while it is out of the page: the same. A combobox moved while open without focus fires ds-open a second time with no ds-close between. State, aria-expanded and the popup are right in all of them."
+    expected: "Each ds-open is followed by one ds-close, and a closed combobox has no active option."
+    repro: "Playground: focus the trigger, ArrowDown, then from code document.body.append(document.querySelector('ds-combobox')). Listen for ds-open and ds-close: only ds-open fires. Or packages/core/src/combobox/artifacts/qa4-edge-probe.txt, C3 to C7."
+    fix: "Keep shown as it is on disconnect and correct it in connectedCallback only when open is still true, or run the close step (active option, ds-close) for a combobox that closed while leaving. On a re-show after a move, do not fire ds-open again. Add unit tests for the event pairs."
+    ac: ["combobox-int-5"]
 ---
 
 # Combobox QA
+
+## 2026-12-24 · Short re-check of the QA fixes (trigger change, commit 56e848c)
+
+Verdict: pass-with-improvements. combobox-qa-10 to -14 resolved with their original repros. One new minor bug, a regression of this commit: ds-close is lost when the combobox closes while leaving the page (combobox-qa-15). combobox-qa-7 and -8 stay open until VoiceOver is heard on the Mac.
+
+1. Static: pass, reduced scope. Core typecheck pass; unit tests 86/86 (combobox, listbox, listbox-option, internal); schemas valid. No build, no full suite.
+2. Tree and behaviour: pass, with the finding. Battery 52/52 on the existing Storybook build (port 6033). Ten own probes, run on this commit and on the one before it (artifacts/qa4-edge-probe.txt).
+3. Visual: not run (by request, no visual change). The image paths above are from earlier runs.
+4. Screen reader: not run (Linux).
+5. Live site: not run (outside this re-check).
+
+## 2026-12-24 · QA run for the Safari announcer (trigger change, commit 1f155d8)
+
+Verdict: pass-with-improvements. No blocker or major seen in the fixed code; two minor bugs open (combobox-qa-10, combobox-qa-11). **The fix itself has not been heard**: VoiceOver last ran before it (combobox-qa-7 and combobox-qa-8 stay open until it is heard on the Mac; no option spoken there would be a major bug and a fail). Headless Chromium on Linux; the WebKit path was driven with a Safari user agent, not in Safari.
+
+1. Static: pass, reduced scope. Core typecheck pass; unit tests 83/83 (combobox, which also covers listbox and listbox-option, and internal); schemas valid. Not run, left to CI: the full suite and the builds. Figma drift not verified: the spec's readAt is 2026-12-22, the properties file 2026-12-23, and Figma was not read.
+2. Tree and behaviour: pass, with findings. Battery 52/52, axe 0 on 14 stories in both modes. Full tree under a Safari user agent on all 14 stories: one focusable named node per control, no ancestor repeating a name or description, invalid only on Invalid and the invalid Overview cell; Tab reaches each control once. verify-story-runtime not run (left to CI).
+   - Holds: value changed while open, fast open and close, preselected, type-ahead on a closed combobox (hit, no hit, two letters), opening by mouse, disabled option, groups, preview, in a Field, opened from code without focus (silent), pointer resting where the popup opens.
+   - ariaActiveDescendantElement: set in every case tried except a reconnect inside the two-frame wait (combobox-qa-11). If animation frames never fire (simulated), it stays unset on open and the next key move sets it.
+3. Visual: pass. 9/9 without overflow, reduced motion clean; all nine images viewed (eight of them on one reduced contact sheet), nothing clipped or overlapping. With a 115-character option announced at 1200 and 320 px, LTR and RTL, page and control sizes are the same before and after, and the hidden text is not visible.
+4. Screen reader: not run on this code (Linux). Last run 2026-12-24 on the designer's Mac, BEFORE this fix, as reported to QA (macOS 27.0.1, Safari 27.0.1, Chrome 159, Guidepup 0.39; logs not seen here). Safari: name, value and expanded/collapsed, never an option (3 of 3). Chrome: "Banana (2 of 5)", but not "Apple" on open. Preview silent, as intended. In A Field: "Helper text", a story bug, now fixed (combobox-qa-9). NVDA and Firefox: not run (platform).
+5. Live site: not run (commit not deployed).
 
 ## 2026-12-22 · Re-run for the Preview fixes (trigger change, commit bc71809)
 

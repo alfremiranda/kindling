@@ -6,7 +6,7 @@
  * The geometry (anchor positioning, flip, RTL, aria-activedescendant in the accessibility tree) is the browser's job:
  * apps/storybook/scripts/verify-combobox-browser.mjs.
  */
-import { describe, it, expect, afterEach, beforeAll } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest';
 import { DsCombobox } from './ds-combobox.js';
 import { DsListboxOption } from '../listbox-option/ds-listbox-option.js';
 
@@ -373,5 +373,109 @@ describe('preview slot', () => {
     box.value = 'a';
     await box.updateComplete;
     expect(box.shadowRoot!.querySelector('.value')!.textContent!.trim()).toBe('Apple');
+  });
+});
+
+describe('combobox-a11y-7: Safari says the active option', () => {
+  const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15';
+  const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+  const as = (ua: string) => vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
+  const said = (box: DsCombobox, how: string) => Array.from(box.shadowRoot!.querySelector(`.announce[aria-live='${how}']`)!.children, (e) => e.textContent);
+  afterEach(() => vi.restoreAllMocks());
+
+  it('says the starting option politely and every keyboard move assertively, label only', async () => {
+    as(SAFARI);
+    const { box, trigger, key } = await build('label="Fruit"');
+    expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([[], []]);
+    trigger.focus();
+    await key('ArrowDown');
+    expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([['Apple'], []]);
+    for (const [k, label] of [['ArrowDown', 'Banana'], ['ArrowDown', 'Cherry'], ['End', 'Date'], ['Home', 'Apple'], ['b', 'Banana']] as const) {
+      await key(k);
+      expect([said(box, 'polite'), said(box, 'assertive')], k).toEqual([[], [label]]);
+    }
+  });
+  it('a key that does not move says nothing new, and two options with one label are two insertions', async () => {
+    as(SAFARI);
+    const { box, trigger, key } = await build('', '<ds-listbox-option value="1">Same</ds-listbox-option><ds-listbox-option value="2">Same</ds-listbox-option>');
+    trigger.focus();
+    await key('Home');
+    const region = box.shadowRoot!.querySelector(`.announce[aria-live='assertive']`)!;
+    await key('Home');
+    expect(region.childElementCount).toBe(0);
+    await key('ArrowDown');
+    const first = region.firstElementChild;
+    await key('ArrowUp');
+    expect(region.firstElementChild).not.toBe(first);
+    expect(region.textContent).toBe('Same');
+  });
+  it.each(['Escape', 'Tab', 'Enter'])('%s empties both regions', async (k) => {
+    as(SAFARI);
+    const { box, trigger, key } = await build();
+    trigger.focus();
+    await key('ArrowDown');
+    await key('ArrowDown');
+    await key(k);
+    expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([[], []]);
+  });
+  it('leaving the page empties both regions', async () => {
+    as(SAFARI);
+    const { box, trigger, key } = await build();
+    trigger.focus();
+    await key('ArrowDown');
+    await key('ArrowDown');
+    box.remove();
+    expect(said(box, 'assertive')).toEqual([]);
+  });
+  it('Chrome is never told: it speaks the option itself', async () => {
+    as(CHROME);
+    const { box, trigger, key } = await build();
+    trigger.focus();
+    await key('ArrowDown');
+    await key('ArrowDown');
+    expect([said(box, 'polite'), said(box, 'assertive')]).toEqual([[], []]);
+  });
+  it('an active option that is removed is not left in the region', async () => {
+    as(SAFARI);
+    const { box, trigger, opts, key } = await build();
+    trigger.focus();
+    await key('ArrowDown');
+    await key('ArrowDown');
+    opts[1]!.remove();
+    box.shadowRoot!.querySelector('slot')!.dispatchEvent(new Event('slotchange'));
+    expect(said(box, 'assertive')).toEqual([]);
+  });
+});
+
+describe('combobox-qa-11', () => {
+  it('a combobox moved while open shows its popup again', async () => {
+    const { box } = await build();
+    box.show();
+    await box.updateComplete;
+    const popup = box.shadowRoot!.querySelector('.popup')!;
+    popup.removeAttribute('data-shown');
+    const parent = box.parentNode!;
+    box.remove();
+    parent.append(box);
+    expect(box.open).toBe(true);
+    expect(popup.hasAttribute('data-shown')).toBe(true);
+  });
+  it('combobox-qa-15: every ds-open has one ds-close, also when it is moved or closes while leaving the page', async () => {
+    const { box, events } = await build();
+    const names = () => events.map((e) => e.type);
+    box.show();
+    await box.updateComplete;
+    const parent = box.parentNode!;
+    box.remove();
+    parent.append(box);
+    await box.updateComplete;
+    expect(names()).toEqual(['ds-open']);
+    box.remove();
+    box.hide('outside');
+    await box.updateComplete;
+    parent.append(box);
+    await box.updateComplete;
+    expect(names()).toEqual(['ds-open', 'ds-close']);
+    expect(box.querySelector('[active]')).toBeNull();
   });
 });

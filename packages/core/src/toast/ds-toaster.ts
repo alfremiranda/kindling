@@ -8,6 +8,19 @@ import { DsToast, type DsToastTone } from './ds-toast.js';
 /** At most this many toasts show at once; older ones wait (toast.spec.json behavior[1]). */
 export const TOAST_MAX_VISIBLE = 3;
 
+/** A toast is announced this long after it arrives: a live region created together with its first toast is known to the screen reader by then. */
+const ANNOUNCE_AFTER = 150;
+/** How long the words stay in the announcer. They are gone before anyone browses into them, and after they were read. */
+const ANNOUNCE_KEEP = 7000;
+/** A toast that cannot be heard yet (the toaster is under a modal, or not shown) or has no words yet is tried again this often. */
+const ANNOUNCE_RETRY = 500;
+
+/** Whether `node` is inside `ancestor`, through shadow roots and slots. */
+const within = (node: Node, ancestor: Node): boolean => {
+  for (let n: Node | null = node; n; n = (n as Element).assignedSlot ?? n.parentNode ?? (n as ShadowRoot).host ?? null) if (n === ancestor) return true;
+  return false;
+};
+
 export interface ToastAction {
   /** A verb: "Undo", "Retry", "View". */
   label: string;
@@ -35,10 +48,12 @@ export interface ToastHandle {
 }
 
 /**
- * `<ds-toaster>` — the place toasts appear. A `role="region"` named "Notifications" with `aria-live="polite"`, fixed to the
+ * `<ds-toaster>` — the place toasts appear. A `role="region"` named "Notifications", fixed to the
  * bottom-right of the viewport from 768 px wide and the bottom-centre below it. It shows at most three toasts, newest on top;
  * older ones wait with their clocks stopped and come back as room appears. It never moves focus; when a toast that held focus
  * leaves, focus goes back to where it was before it entered the toaster.
+ * A visually hidden polite live region beside it announces each toast once: title, message and the action's label. Editing a toast that is
+ * already on screen is not announced: show a new one.
  * Put one near the root of the page and call `toast()`; `toast()` adds one to `<body>` if there is none. While a modal `<dialog>` is open the rest
  * of the page is inert under its backdrop, so a toast from the page's toaster would sit under it: put a `<ds-toaster>` inside the dialog and call
  * its `show()` instead.
@@ -50,7 +65,7 @@ export interface ToastHandle {
  *
  * @slot - `<ds-toast>` elements, newest first.
  *
- * @csspart region - The live region.
+ * @csspart region - The region that holds the toasts.
  */
 export class DsToaster extends LitElement {
   static readonly tagName = 'ds-toaster';
@@ -104,6 +119,18 @@ export class DsToaster extends LitElement {
       gap: var(--_gap);
     }
 
+    /* What a screen reader is told: read, never seen. */
+    .announcer {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: 0;
+      max-inline-size: 100%;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
     ::slotted(ds-toast) {
       pointer-events: auto;
     }
@@ -121,6 +148,9 @@ export class DsToaster extends LitElement {
   private inside = false;
   private dialogObserver: MutationObserver | undefined;
   private madePopover = false;
+  /** Toasts that have arrived and are not announced yet. */
+  private pending = new Map<DsToast, ReturnType<typeof setTimeout>>();
+  private said = new Set<ReturnType<typeof setTimeout>>();
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -130,6 +160,7 @@ export class DsToaster extends LitElement {
     document.addEventListener('focusout', this.onDocFocusOut, true);
     this.inside = false;
     this.becomePopover();
+    if (this.hasUpdated) this.reflow();
   }
 
   override disconnectedCallback(): void {
@@ -140,6 +171,11 @@ export class DsToaster extends LitElement {
     this.removeEventListener('ds-dismiss', this.onDismiss);
     document.removeEventListener('focusin', this.onDocFocusIn, true);
     document.removeEventListener('focusout', this.onDocFocusOut, true);
+    this.pending.forEach((timer) => clearTimeout(timer));
+    this.pending.clear();
+    this.said.forEach((timer) => clearTimeout(timer));
+    this.said.clear();
+    this.renderRoot?.querySelector('.announcer')?.replaceChildren();
     this.dialogObserver?.disconnect();
     this.dialogObserver = undefined;
     if (this.madePopover) {
@@ -253,7 +289,49 @@ export class DsToaster extends LitElement {
       const wait = !keep.has(t);
       if (t.hidden !== wait) t.queue(wait);
     }
+    // Oldest first, the order they happened in.
+    for (const t of all.reverse()) {
+      if (t.spoken || this.pending.has(t)) continue;
+      this.pending.set(t, setTimeout(() => this.announce(t), ANNOUNCE_AFTER));
+    }
   };
+
+  /** Whether a screen reader can hear the announcer now: it is rendered, and no modal dialog makes this part of the page inert. */
+  private audible(announcer: Element): boolean {
+    if (announcer.checkVisibility?.() === false) return false;
+    for (let n: Node | null = this; n; n = (n as Element).assignedSlot ?? n.parentNode ?? (n as ShadowRoot).host ?? null) {
+      if (n instanceof Element && n.hasAttribute('inert')) return false;
+    }
+    const top = hosts.filter((h) => h.isConnected).pop();
+    // The toaster of the dialog that opened last: nothing registered is above it, and a plain dialog beside it was there first.
+    if (top === this) return true;
+    const modals: Element[] = Array.from(document.querySelectorAll('dialog[open]')).filter((d) => d.matches(':modal'));
+    const root = top?.getRootNode();
+    const hosting = top?.closest('dialog') ?? (root instanceof ShadowRoot ? root.host : undefined);
+    if (hosting) modals.push(hosting);
+    return modals.length === 0 || modals.some((m) => within(this, m));
+  }
+
+  /** Says a toast once. One that was dismissed or handed to another toaster in the meantime is not this one's to say. */
+  private announce(t: DsToast): void {
+    this.pending.delete(t);
+    if (t.parentElement !== this || t.isLeaving || t.spoken || t.isAlert) return;
+    const text = t.announcement;
+    const announcer = this.renderRoot.querySelector('.announcer');
+    if (!text || !announcer || !this.audible(announcer)) {
+      this.pending.set(t, setTimeout(() => this.announce(t), ANNOUNCE_RETRY));
+      return;
+    }
+    t.spoken = true;
+    const entry = document.createElement('div');
+    entry.textContent = text;
+    announcer.append(entry);
+    const timer = setTimeout(() => {
+      entry.remove();
+      this.said.delete(timer);
+    }, ANNOUNCE_KEEP);
+    this.said.add(timer);
+  }
 
   /** Builds a toast from options and puts it on top. */
   show(options: ToastOptions = {}): ToastHandle {
@@ -285,9 +363,10 @@ export class DsToaster extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    return html`<div class="region" part="region" role="region" aria-label=${ifDefined(this.label?.trim() || 'Notifications')} aria-live="polite">
-      <slot @slotchange=${this.reflow}></slot>
-    </div>`;
+    return html`<div class="region" part="region" role="region" aria-label=${ifDefined(this.label?.trim() || 'Notifications')}>
+        <slot @slotchange=${this.reflow}></slot>
+      </div>
+      <div class="announcer" aria-live="polite" aria-atomic="false"></div>`;
   }
 }
 
@@ -338,8 +417,7 @@ export function unregisterToastHost(host: DsToaster): void {
 
 /**
  * Shows a toast: `toast({ tone: 'success', title: 'Message sent' })`. Uses the topmost toast host (the toaster of an open
- * `<ds-dialog>`), or the page's `<ds-toaster>`, adding one to `<body>` the first time (mount your own early so its live region exists
- * before the first toast, or some screen readers miss it).
+ * `<ds-dialog>`), or the page's `<ds-toaster>`, adding one to `<body>` the first time.
  */
 export function toast(options: ToastOptions = {}): ToastHandle {
   return activeToastHost().show(options);
