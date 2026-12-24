@@ -216,27 +216,49 @@ export class DsAvatar extends LitElement {
     }
 
     /* A shape on the dot besides its colour (SC 1.4.1): away a clock hand, busy a bar, offline a hole. md and lg only: at xs (6) and sm (8) the
-       dot is too small to hold a mark. Sized in percent of the dot, so one rule serves both sizes. */
+       dot is too small to hold a mark. Sized in percent of the dot. md is bolder than lg because 10 px leaves little room for a thin stroke. */
     .status::after {
       content: none;
       position: absolute;
       background: var(--ds-avatar-status-glyph);
     }
-    :host(:not([size='xs']):not([size='sm'])) .status[data-status='away']::after {
+    :host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status[data-status='away']::after {
+      content: '';
+      inset-inline-start: 35%;
+      inset-block-start: 10%;
+      inline-size: 30%;
+      block-size: 50%;
+    }
+    :host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status[data-status='busy']::after {
+      content: '';
+      inset-inline-start: 20%;
+      inset-block-start: 35%;
+      inline-size: 60%;
+      block-size: 30%;
+    }
+    :host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status[data-status='offline']::after {
+      content: '';
+      inset-inline-start: 25%;
+      inset-block-start: 25%;
+      inline-size: 50%;
+      block-size: 50%;
+      border-radius: calc(var(--ds-radius-full, 9999) * 1px);
+    }
+    :host([size='lg']) .status[data-status='away']::after {
       content: '';
       inset-inline-start: 40%;
       inset-block-start: 20%;
       inline-size: 20%;
       block-size: 40%;
     }
-    :host(:not([size='xs']):not([size='sm'])) .status[data-status='busy']::after {
+    :host([size='lg']) .status[data-status='busy']::after {
       content: '';
       inset-inline-start: 20%;
       inset-block-start: 40%;
       inline-size: 60%;
       block-size: 20%;
     }
-    :host(:not([size='xs']):not([size='sm'])) .status[data-status='offline']::after {
+    :host([size='lg']) .status[data-status='offline']::after {
       content: '';
       inset-inline-start: 30%;
       inset-block-start: 30%;
