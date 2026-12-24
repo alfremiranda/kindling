@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.2.1 · Textarea: qa-6 and qa-7 accepted
+
+<!-- {"id":"textarea-log-14","date":"2026-12-24","version":"0.2.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-13","answer":"textarea-qa-6 (faint light hover step, the designer's alias choice) and textarea-qa-7 (error takes the hover fill, per the ruling of 2026-12-23) accepted. No component change."}],"decisions":[],"open":[]} -->
+
+**What changed.** textarea-qa-6 (faint light hover step, the designer's alias choice) and textarea-qa-7 (error takes the hover fill, per the ruling of 2026-12-23) accepted. No component change.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-23 · v0.2.1 · Sixth component-qa run: hover fill, pass with improvements
 
 <!-- {"id":"textarea-log-13","date":"2026-12-23","version":"0.2.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-12","answer":"hover fills the box in both modes (light 249,250,251 to 240,242,243; dark 30,31,34 to 46,49,52), read-only and disabled keep their fills, error keeps its border but takes the hover fill, the transition is 0.12s and 0s under reduced motion, browser battery 73/73"}],"decisions":[{"kind":"rule","status":"unreviewed","summary":"verdict pass-with-improvements: textarea-qa-6 (fill step faint in light, same colour as read-only) and textarea-qa-7 (error takes the hover fill, ruling wording says it keeps its fill)"}],"open":["designer: accept or strengthen the hover fill","designer: confirm error hover fill","screen-reader on a Mac","live smoke after deploy"]} -->

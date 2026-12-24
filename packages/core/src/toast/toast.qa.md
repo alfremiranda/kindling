@@ -400,7 +400,7 @@ findings:
     fix: Say it in toast.mdx (focus section and the toaster section). For (a), with the registry of toast-qa-15, the toaster of a modal that opens could take over the live toasts of the page toaster; otherwise document it.
   - id: toast-qa-23
     type: improvement
-    status: open
+    status: resolved
     category: a11y
     source: SC 4.1.3 Status Messages · SC 2.4.3 Focus Order · toast-qa-12 · judgement
     link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
@@ -412,6 +412,7 @@ findings:
     fix: 'In Batch C: Dialog hosts a ds-toaster from the start and registers it (toast-qa-15); its focus trap uses the live set of tabbable nodes, toaster included; add Dialog scenarios to toast.sr.json (VoiceOver, Safari and Chrome) when A4 lifts: toast shown while the dialog is open, once.'
     ac:
       - toast-a11y-1
+    # 2026-12-24: (a) the Dialog adds no trap, Tab is left to the browser so a later toast is in the order (dialog.test.ts guard); (b) ds-dialog renders its own ds-toaster from the start, registered while open (dialog-cmp-1); (c) native focus return to the opener, accepted; (d) the region reads after the dialog content, accepted. Dialog scenarios in toast.sr.json need VoiceOver on a Mac and stay with toast-qa-12.
   - id: toast-qa-24
     type: improvement
     category: content
