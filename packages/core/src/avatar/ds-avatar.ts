@@ -224,24 +224,24 @@ export class DsAvatar extends LitElement {
     }
     :host(:not([size='xs']):not([size='sm'])) .status[data-status='away']::after {
       content: '';
-      inset-inline-start: 40%;
-      inset-block-start: 20%;
-      inline-size: 20%;
-      block-size: 40%;
+      inset-inline-start: 30%;
+      inset-block-start: 10%;
+      inline-size: 40%;
+      block-size: 50%;
     }
     :host(:not([size='xs']):not([size='sm'])) .status[data-status='busy']::after {
       content: '';
       inset-inline-start: 20%;
-      inset-block-start: 40%;
+      inset-block-start: 30%;
       inline-size: 60%;
-      block-size: 20%;
+      block-size: 40%;
     }
     :host(:not([size='xs']):not([size='sm'])) .status[data-status='offline']::after {
       content: '';
-      inset-inline-start: 30%;
-      inset-block-start: 30%;
-      inline-size: 40%;
-      block-size: 40%;
+      inset-inline-start: 20%;
+      inset-block-start: 20%;
+      inline-size: 60%;
+      block-size: 60%;
       border-radius: calc(var(--ds-radius-full, 9999) * 1px);
     }
 

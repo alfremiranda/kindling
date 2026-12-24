@@ -1,3 +1,15 @@
+## 2026-12-24 · v0.1.10 · Avatar: thicker status shapes (avatar-qa-32)
+
+<!-- {"id": "avatar-log-21", "date": "2026-12-24", "version": "0.1.10", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.4.0", "qa": "pending", "breaking": false, "figma": "396:8223", "stories": ["Status", "Overview"], "decisions": ["Alfredo: thicken the md shapes"], "open": []} -->
+
+**What changed.** The shapes on the status dot are thicker: away hand 40% by 50% of the dot, busy bar 60% by 40%, offline hole 60% (were 20% by 40%, 60% by 20%, 40%). One geometry in percent, so lg is thicker too. Figma Glyph layers match.
+
+**Why.** At 1x the 2 px strokes at md were readable but small.
+
+**Look at.** Storybook `Atoms/Avatar` Status; Figma 396:8223.
+
+**QA.** pending.
+
 ## 2026-12-23 · v0.1.9 · QA run 8 of Avatar (status shapes, uncommitted tree)
 
 <!-- {"id": "avatar-log-20", "date": "2026-12-23", "version": "0.1.9", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.3.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8223", "stories": [], "decisions": [], "open": ["avatar-qa-31 battery has no shape checks", "avatar-qa-32 md glyph is 2 px", "VoiceOver and Figma drift not run"]} -->

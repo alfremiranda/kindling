@@ -191,7 +191,7 @@ for (const theme of ['light', 'dark']) {
   const page_bg = await page.evaluate(() => getComputedStyle(document.querySelector('ds-avatar').shadowRoot.querySelector('.status')).borderTopColor);
   check(`status shapes (${theme}): the shape colour is avatar/status/glyph (the ring's page colour) and differs from its dot`, rows.filter(want).every((r) => norm(r.glyph) === norm(page_bg) && r.glyph !== r.dot), JSON.stringify(rows.filter(want).slice(0, 2)));
   const lg = rows.find((r) => r.z === 'lg' && r.st === 'busy');
-  check(`status shapes (${theme}): the busy bar is a 60% by 20% bar of the 12 px dot`, Math.abs(lg.w - 7.2) < 0.2 && Math.abs(lg.h - 2.4) < 0.2, JSON.stringify(lg));
+  check(`status shapes (${theme}): the busy bar is a 60% by 40% bar of the 12 px dot`, Math.abs(lg.w - 7.2) < 0.2 && Math.abs(lg.h - 4.8) < 0.2, JSON.stringify(lg));
 }
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
 await fixture(shapeRows(['lg']));
