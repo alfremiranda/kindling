@@ -2213,11 +2213,11 @@ export declare const tokens: {
             };
             readonly sizeMd: {
                 readonly css: "--ds-avatar-status-size-md";
-                readonly value: 10;
+                readonly value: 12;
             };
             readonly sizeLg: {
                 readonly css: "--ds-avatar-status-size-lg";
-                readonly value: 12;
+                readonly value: 16;
             };
         };
         readonly group: {

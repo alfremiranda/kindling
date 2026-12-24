@@ -2214,11 +2214,11 @@ export const tokens = {
       },
       "sizeMd": {
         "css": "--ds-avatar-status-size-md",
-        "value": 10
+        "value": 12
       },
       "sizeLg": {
         "css": "--ds-avatar-status-size-lg",
-        "value": 12
+        "value": 16
       }
     },
     "group": {

@@ -1,3 +1,15 @@
+## 2026-12-24 · v0.1.11 · Avatar: a larger status dot at md and lg, away as a clock
+
+<!-- {"id": "avatar-log-25", "date": "2026-12-24", "version": "0.1.11", "type": "feature", "by": "agent", "requestedBy": "designer", "specVersion": "0.5.0", "qa": "pending", "breaking": false, "figma": "396:8223", "stories": ["Status", "Overview"], "decisions": ["Alfredo: increase the dot size so the status reads better; md 12 and lg 16 use existing primitives (size/12, size/16), a 14 would need a new primitive"], "open": ["lg instances in Figma scale the 12 px master (2.67 px strokes); the lg rule is a code grid of 2 px strokes"]} -->
+
+**What changed.** `avatar/status/size-md` 10 to 12 (`size/12`), `size-lg` 12 to 16 (`size/16`); xs and sm unchanged. The shapes sit on a grid of the dot (a twelfth at md, a sixteenth at lg), 2 px strokes: away is a clock with two hands (an L, `::before` and `::after`), busy a bar, offline a hole. Supersedes the geometry of avatar-log-23. Figma: Status master 12 px, Glyph and Glyph 2 layers, size variables re-aliased, handoff sheet at spec 0.5.0.
+
+**Why.** Alfredo asked for a bigger dot so the status reads; the shape needed room, and away read as a bar.
+
+**Look at.** Storybook `Atoms/Avatar` Status and Overview; Figma 396:8223.
+
+**QA.** pending.
+
 ## 2026-12-24 · v0.1.10 · Avatar: QA run 10 of avatar-log-23
 
 <!-- {"id": "avatar-log-24", "date": "2026-12-24", "version": "0.1.10", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.4.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8223", "stories": [], "decisions": [], "open": ["VoiceOver and Figma drift not run"]} -->

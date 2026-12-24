@@ -1485,13 +1485,13 @@
       },
       "size-md": {
         "$type": "number",
-        "$value": "{primitive.size.10}",
-        "$description": "primitive-justified: the status dot is a quarter of the avatar (10 on 40); no semantic size names a dot."
+        "$value": "{primitive.size.12}",
+        "$description": "primitive-justified: the status dot is 12 on 40 so its shape has room to read (md and lg carry a shape); no semantic size names a dot."
       },
       "size-lg": {
         "$type": "number",
-        "$value": "{primitive.spacing.12}",
-        "$description": "primitive-justified: the status dot is a quarter of the avatar (12 on 48); no semantic size names a dot."
+        "$value": "{primitive.size.16}",
+        "$description": "primitive-justified: the status dot is 16 on 48 so its shape has room to read (md and lg carry a shape); no semantic size names a dot."
       }
     },
     "group": {
