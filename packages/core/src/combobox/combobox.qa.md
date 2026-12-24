@@ -112,7 +112,6 @@ findings:
     expected: "VoiceOver in Safari says the option active on open and each option moved to (scenarios open-move-choose and preview-is-silent)."
     repro: "On the Mac: bun run storybook:build, then node apps/storybook/scripts/verify-sr.mjs combobox."
     fix: "Re-run VoiceOver on the Mac (planned); resolve only when it is heard."
-    status: open
     ac: ["combobox-a11y-7"]
   - id: combobox-qa-8
     type: improvement

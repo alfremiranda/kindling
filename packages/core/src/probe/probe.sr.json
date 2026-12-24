@@ -1,0 +1,314 @@
+{
+  "component": "probe",
+  "browsers": [
+    "Safari",
+    "Google Chrome"
+  ],
+  "note": "Temporary probe.",
+  "scenarios": [
+    {
+      "id": "after-150",
+      "story": "after-150",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Fruit"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "second"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "third"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "mustNot": [
+            "lit$"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Apple",
+              "within": true
+            }
+          ]
+        },
+        "second": {
+          "must": [
+            {
+              "text": "Banana",
+              "within": true
+            }
+          ]
+        },
+        "third": {
+          "must": [
+            {
+              "text": "Date",
+              "within": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "after-600",
+      "story": "after-600",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Fruit"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "second"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "third"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "mustNot": [
+            "lit$"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Apple",
+              "within": true
+            }
+          ]
+        },
+        "second": {
+          "must": [
+            {
+              "text": "Banana",
+              "within": true
+            }
+          ]
+        },
+        "third": {
+          "must": [
+            {
+              "text": "Date",
+              "within": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "assertive-600",
+      "story": "assertive-600",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Fruit"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "second"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "third"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "mustNot": [
+            "lit$"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Apple",
+              "within": true
+            }
+          ]
+        },
+        "second": {
+          "must": [
+            {
+              "text": "Banana",
+              "within": true
+            }
+          ]
+        },
+        "third": {
+          "must": [
+            {
+              "text": "Date",
+              "within": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "not-pointed",
+      "story": "not-pointed",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "tabTo": "Fruit"
+        },
+        {
+          "wait": 4000
+        },
+        {
+          "mark": "trigger"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "mark": "open"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "second"
+        },
+        {
+          "press": "ArrowDown"
+        },
+        {
+          "wait": 2500
+        },
+        {
+          "mark": "third"
+        }
+      ],
+      "checks": {
+        "trigger": {
+          "mustNot": [
+            "lit$"
+          ]
+        },
+        "open": {
+          "must": [
+            {
+              "text": "Apple",
+              "within": true
+            }
+          ]
+        },
+        "second": {
+          "must": [
+            {
+              "text": "Banana",
+              "within": true
+            }
+          ]
+        },
+        "third": {
+          "must": [
+            {
+              "text": "Date",
+              "within": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
