@@ -2,7 +2,7 @@
 {
   "component": "avatar",
   "specVersion": "0.3.0",
-  "run": "2026-12-24T17:30:00Z",
+  "run": "2026-12-24T18:00:00Z",
   "trigger": "change",
   "verdict": "pass-with-improvements",
   "automated": {
@@ -810,6 +810,18 @@
 ---
 
 # Avatar: QA report
+
+## Run 10 · 2026-12-24T18:00:00Z · trigger change (committed HEAD 9112986 on claude/project-thread-3xru65: md bolder status shapes, lg back to its first geometry) · verdict pass-with-improvements
+
+Linux sandbox, Playwright Chromium from /opt/pw-browsers, fresh Storybook build served on port 6150 (stopped after). No VoiceOver, no Chrome extension, nothing spoke aloud. Component code not edited.
+
+**Layers.** 1 Static: pass. typecheck 15/15, build 8/8, core vitest 1499/1499 (24 files). Not run: full `bun run test` storybook step, spec validation and Figma drift (no Figma access). 2 AX and behaviour: pass. verify-avatar-browser 49/49, axe 0 on 8 stories light and dark, verify-story-runtime 286 entries 0 failures. 3 Visual: pass. 4 VoiceOver: not run (Linux). 5 Live site: not run (no chrome).
+
+**Shapes, measured as the ::after box against the dot content box (dot 14 px with ring at md = 10 px content; 16 px at lg = 12 px content).** md: away 30 by 50 at (35, 10), busy 60 by 30, offline 50 with round hole. lg: away 19.9 by 40, busy 59.9 by 19.9, offline 40 with round hole (0.1 off from sub-pixel rounding). Online: none. Identical in light, dark, RTL, greyscale; forced colours keeps the shapes (dot CanvasText, glyph Canvas). The md selector (`:host(:not xs/sm/lg)`) does not touch lg: lg boxes are exactly the lg values above, not the md ones. Glyph colour: light #f9fafb, dark #1e1f22.
+
+Findings: none new. Remark, not a finding: at 1x the md away hand reads as a thin vertical bar and the lg one slightly thinner; both are distinct from busy by orientation. Designer may glance at it.
+
+**Needs a person.** Glance at artifacts/run10-status-shapes-*.png at 1x; VoiceOver pass; Figma 396:8223 vs spec.
 
 ## Run 9 · 2026-12-24T17:30:00Z · trigger change (committed HEAD ee5be27 on claude/project-thread-3xru65: thicker status shapes, avatar-qa-32) · verdict pass-with-improvements
 

@@ -50,14 +50,16 @@ afterEach(() => {
 });
 
 describe('avatar-qa-9 · a shape per status at md and lg', () => {
-  const md = ":host(:not([size='xs']):not([size='sm'])) .status";
+  const md = ":host(:not([size='xs']):not([size='sm']):not([size='lg'])) .status";
+  const lg = ":host([size='lg']) .status";
   it('away, busy and offline each draw a shape; online stays a plain dot', () => {
-    for (const status of ['away', 'busy', 'offline']) expect(rule(css, `${md}[data-status='${status}']::after`)).toContain("content: ''");
+    for (const status of ['away', 'busy', 'offline']) for (const sel of [md, lg]) expect(rule(css, `${sel}[data-status='${status}']::after`)).toContain("content: ''");
     expect(css).not.toContain("data-status='online']::after");
   });
   it('the shape is off at xs and sm, where the dot is 6 and 8 px', () => {
     expect(rule(css, '.status::after')).toContain('content: none');
     expect(css).toContain(":not([size='xs']):not([size='sm'])");
+    expect(css).not.toContain(":host(:not([size='xs']):not([size='sm'])) .status");
   });
 });
 

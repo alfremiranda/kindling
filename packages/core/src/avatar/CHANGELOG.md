@@ -1,3 +1,27 @@
+## 2026-12-24 · v0.1.10 · Avatar: QA run 10 of avatar-log-23
+
+<!-- {"id": "avatar-log-24", "date": "2026-12-24", "version": "0.1.10", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.4.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8223", "stories": [], "decisions": [], "open": ["VoiceOver and Figma drift not run"]} -->
+
+**What changed.** QA run 10 written to avatar.qa.md. md and lg shape geometry measured separately; lg unaffected by the md rules; battery 49/49; axe 0.
+
+**Why.** QA of avatar-log-23.
+
+**Look at.** `artifacts/run10-status-shapes-*.png`.
+
+**QA.** pass-with-improvements.
+
+## 2026-12-24 · v0.1.10 · Avatar: bolder md shapes, lg back to its first geometry (avatar-qa-32)
+
+<!-- {"id": "avatar-log-23", "date": "2026-12-24", "version": "0.1.10", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.4.0", "qa": "pending", "breaking": false, "figma": "396:8223", "stories": ["Status", "Overview"], "decisions": ["Alfredo: thicken the md shapes; coordinator: lg stays at its first geometry, md between the first and the thick one"], "open": ["Figma Glyph layers hold the md geometry; lg is a code rule (instance override in Figma)"]} -->
+
+**What changed.** md: away hand 30% by 50% of the dot, busy bar 60% by 30%, offline hole 50%. lg: back to hand 20% by 40%, bar 60% by 20%, hole 40%, now its own rule. Supersedes avatar-log-21 for lg. Figma Glyph layers (the 10 px master) hold the md geometry.
+
+**Why.** Thicker shapes at md only were asked for; the last change also thickened lg and made the away hand read as a block.
+
+**Look at.** Storybook `Atoms/Avatar` Status; Figma 396:8223.
+
+**QA.** pending.
+
 ## 2026-12-24 · v0.1.11 · QA run 9 of Avatar (HEAD ee5be27)
 
 <!-- {"id": "avatar-log-22", "date": "2026-12-24", "version": "0.1.11", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.4.0", "qa": "pass-with-improvements", "breaking": false, "figma": "396:8223", "stories": ["Status"], "decisions": [], "open": []} -->
