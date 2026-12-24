@@ -118,7 +118,7 @@ findings:
     category: a11y
     source: "4.1.2 Name, Role, Value"
     where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts" }
-    observed: "Re-run 2026-12-24 (91a7ee7): STILL OPEN. The option active on open is not read: Safari with or without a value, Chrome when nothing is selected. Before the fix, VoiceOver in Chrome read 'Banana (2 of 5)' on a move but not 'Apple' on open. The fix now points ariaActiveDescendantElement at the option two frames after open; headless Chromium confirms it is set after open, but not that VoiceOver speaks it. Not heard yet."
+    observed: "Re-run 2026-12-24 (91a7ee7): STILL OPEN, narrowed in run 5 to a list opened with End, Home or a letter, and to a selected option in Safari; opening with nothing selected is fixed. Before run 5: the option active on open is not read: Safari with or without a value, Chrome when nothing is selected. Before the fix, VoiceOver in Chrome read 'Banana (2 of 5)' on a move but not 'Apple' on open. The fix now points ariaActiveDescendantElement at the option two frames after open; headless Chromium confirms it is set after open, but not that VoiceOver speaks it. Not heard yet."
     expected: "Chrome speaks the option active on open."
     repro: "Same VoiceOver run as combobox-qa-7, in Google Chrome; mark 'open' must contain Apple."
     fix: "Re-run VoiceOver on the Mac (planned)."
@@ -282,3 +282,13 @@ VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Ch
 - In A Field reads its helper text ("Pick one.") in both; the preview is silent in both.
 - **Still open: the option that is active when the list opens.** Safari does not read it, with or without a value ("Slate" and "Apple" not heard). Chrome does not read it when nothing is selected ("Apple" not heard). VoiceOver only says "You are currently on a selectable list item". Setting the active option two frames after opening did not change that. The next arrow key is read.
 - 5 of 8 scenarios pass; the 3 failures are all this one gap.
+
+## 2026-12-24 · VoiceOver run 5, opening with no active option
+
+VoiceOver on macOS 27.0.1, Guidepup 0.39, Safari 27.0.1 and Chrome 159, commit 535c5fa.
+
+- **Opening is read in both browsers**: "expanded list Fruit 5 items", then "Apple" and "Banana" with Arrow Down (Chrome adds "(1 of 5)"), then the chosen value.
+- Open: when End or a letter opens the list, the option it lands on is not read in either browser ("You are currently on a selectable list item"). Documented as a known gap (ruling 2026-12-24).
+- Without the Safari announcements (a throwaway version), Safari read no option at all, so they stay.
+- Changing when the active option is set (150 or 600 ms, polite or assertive) made no difference in run 4.
+

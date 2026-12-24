@@ -1,3 +1,15 @@
+## 2026-12-24 · v0.2.0 · Opens with no option highlighted when nothing is selected
+
+<!-- {"id": "combobox-log-15", "date": "2026-12-24", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "652:1934", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "With nothing selected the list opens with no active option; the first arrow key enters it (design-reviewer 2026-12-24)"}], "open": ["combobox-qa-8: an option reached by Home, End or a letter while opening is not read until the next move"]} -->
+
+**What changed.** With nothing selected, the list opens with no option highlighted. The first arrow key goes to the first option (up: the last); Enter and Space do nothing until an option is active, and Tab closes without a change. With a value, nothing changes.
+
+**Why.** VoiceOver never read an option made active while the list opened, so the first one was skipped in silence. Heard fixed in Safari and Chrome (run 5).
+
+**Look at.** Playground, with and without VoiceOver; combobox-int-1 to -5.
+
+**QA.** Unit tests and the battery (56/56) pass; component QA follows.
+
 ## 2026-12-24 · v0.2.0 · Heard by VoiceOver
 
 <!-- {"id": "combobox-log-14", "date": "2026-12-24", "version": "0.2.0", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Preview", "In A Field"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["The option that is active when the list opens is not read: Safari always, Chrome when nothing is selected"]} -->
