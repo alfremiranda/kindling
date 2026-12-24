@@ -1,17 +1,18 @@
 ---
 component: combobox
 specVersion: 0.1.0
-run: '2026-12-24T18:39:02Z'
+run: '2026-12-24T21:49:02Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 86/86
+  tests: 1531/1531
   axe: 0
   contrast: pass
   tokens: pass
   modes: pass
   devices: pass
   reducedMotion: pass
+  codeConnect: pass
 manual: [screen-reader, visual-matrix]
 aiLook:
   hits: 0
@@ -43,6 +44,11 @@ artifacts:
   - packages/core/src/combobox/artifacts/qa3-safari-ltr-1200.png
   - packages/core/src/combobox/artifacts/qa3-safari-rtl-320.png
   - packages/core/src/combobox/artifacts/qa4-edge-probe.txt
+  - packages/core/src/combobox/artifacts/qa5-open-none-light.png
+  - packages/core/src/combobox/artifacts/qa5-open-none-dark.png
+  - packages/core/src/combobox/artifacts/qa5-first-light.png
+  - packages/core/src/combobox/artifacts/qa5-first-dark.png
+  - packages/core/src/combobox/artifacts/qa5-key-matrix.txt
 findings:
   - id: combobox-qa-1
     type: bug
@@ -118,11 +124,11 @@ findings:
     category: a11y
     source: "4.1.2 Name, Role, Value"
     where: { story: "Playground", file: "packages/core/src/combobox/ds-combobox.ts" }
-    observed: "Re-run 2026-12-24 (91a7ee7): STILL OPEN, narrowed in run 5 to a list opened with End, Home or a letter, and to a selected option in Safari; opening with nothing selected is fixed. Before run 5: the option active on open is not read: Safari with or without a value, Chrome when nothing is selected. Before the fix, VoiceOver in Chrome read 'Banana (2 of 5)' on a move but not 'Apple' on open. The fix now points ariaActiveDescendantElement at the option two frames after open; headless Chromium confirms it is set after open, but not that VoiceOver speaks it. Not heard yet."
-    expected: "Chrome speaks the option active on open."
+    observed: "QA on 379f83b: still open, not heard here (Linux). The ruling of 2026-12-24 accepts the Home, End and letter case as a known gap; it does not mention the selected option in Safari. Re-run 2026-12-24 (91a7ee7): STILL OPEN, narrowed in run 5 to a list opened with End, Home or a letter, and to a selected option in Safari; opening with nothing selected is fixed. Before run 5: the option active on open is not read: Safari with or without a value, Chrome when nothing is selected. Before the fix, VoiceOver in Chrome read 'Banana (2 of 5)' on a move but not 'Apple' on open. The fix now points ariaActiveDescendantElement at the option two frames after open; headless Chromium confirms it is set after open, but not that VoiceOver speaks it. Not heard yet."
+    expected: "Chrome and Safari speak the option active on open. Accepted gap: Home, End or a letter in both, a selected option in Safari."
     repro: "Same VoiceOver run as combobox-qa-7, in Google Chrome; mark 'open' must contain Apple."
-    fix: "Re-run VoiceOver on the Mac (planned)."
-    status: open
+    fix: "None for this release; listen again at each release and drop the gap when it is spoken."
+    status: accepted # known gap, rulings 2026-12-24; never heard fixed
     ac: ["combobox-a11y-2"]
   - id: combobox-qa-9
     type: bug
@@ -201,9 +207,63 @@ findings:
     repro: "Playground: focus the trigger, ArrowDown, then from code document.body.append(document.querySelector('ds-combobox')). Listen for ds-open and ds-close: only ds-open fires. Or packages/core/src/combobox/artifacts/qa4-edge-probe.txt, C3 to C7."
     fix: "Keep shown as it is on disconnect and correct it in connectedCallback only when open is still true, or run the close step (active option, ds-close) for a combobox that closed while leaving. On a re-show after a move, do not fire ds-open again. Add unit tests for the event pairs."
     ac: ["combobox-int-5"]
+  - id: combobox-qa-16
+    type: improvement
+    category: content
+    source: "judgement; combobox-qa-8; ruling 2026-12-24 Combobox"
+    where: { file: "packages/core/src/combobox/combobox.mdx:22" }
+    observed: "The Screen readers section names the gap for a list opened with Home, End or a letter, but not the other one still open in combobox-qa-8: in Safari, a selected option is not spoken when the list opens ('Slate' not heard)."
+    expected: "The docs list every known gap, or the ruling says why this one is left out."
+    fix: "Add the selected option in Safari to the known gaps."
+    status: resolved # the docs name it
+  - id: combobox-qa-17
+    type: improvement
+    category: ac
+    source: "judgement; combobox-a11y-7"
+    where: { file: "packages/core/src/combobox/combobox.ac.md:28" }
+    observed: "The new clause of combobox-a11y-7 was put in the middle of the sentence: '... is written to a visually hidden polite region, and nothing is written when none is active and each keyboard move to an assertive one'. It can be read as each keyboard move writing nothing, the opposite of the behaviour. Same text in the front matter and the body (line 203)."
+    expected: "One reading: polite for an option active on open, nothing when none is active, assertive for each keyboard move. Code, unit tests and battery already do this."
+    fix: "Move the clause: '... to a visually hidden polite region (nothing when none is active), and each keyboard move to an assertive one'."
+    status: resolved # clause moved
+    ac: ["combobox-a11y-7"]
+  - id: combobox-qa-18
+    type: improvement
+    category: drift
+    source: "R13a; QA static layer (the spec is a parse of the Figma 08 Spec block)"
+    where: { figmaNode: "652:1934", file: "packages/core/src/combobox/combobox.spec.json" }
+    observed: "This change edits a11y.requiredAttrs, a11y.keyboard and a11y.focus.initial in the spec, while figma.readAt stays 2026-12-22T16:10:00Z and nothing in the diff records a Figma update. QA did not read Figma, so whether the 08 Spec block still says 'or the first' is not verified."
+    expected: "The Figma block and the spec say the same, and readAt is the date of the read."
+    fix: "Update the 08 Spec block (and any behaviour note) in the handoff frame, then read it again into the spec."
+    status: resolved # Figma 652:1934 updated and read back 2026-12-24
+    drift: { kind: behaviour, figma: "not read; last read 2026-12-22, before this change", code: "opens with no active option when nothing is selected", proposed: "Update the 08 Spec block to the ruling of 2026-12-24 and re-read it", breaking: false }
+  - id: combobox-qa-19
+    type: improvement
+    category: content
+    source: "ruling 2026-12-24 Combobox (known gap); QA layer 4 (a scenario passes only on an exact match)"
+    where: { file: "packages/core/src/combobox/combobox.sr.json:283-388" }
+    observed: "The new scenarios open-with-end and open-with-letter require 'Elderberry' and 'Date' on open, which run 5 did not hear in either browser and the ruling accepts as a known gap. Every future run will fail on them, and the file's note does not say so, so a real regression is hard to tell apart."
+    expected: "A known gap is marked as one, so that a red run means something new."
+    fix: "Say in the note that these two are expected to fail until the gap closes, or let the runner mark a check as a known gap. Do not drop the expected phrases."
+    status: resolved # named in the note of the scenario file
 ---
 
 # Combobox QA
+
+## 2026-12-24 · QA of opening with no active option (trigger change, commit 379f83b)
+
+Verdict: pass-with-improvements. The behaviour matches the ruling of 2026-12-24 in every case tried. No bugs. Four improvements in the paperwork (combobox-qa-16 to -19); combobox-qa-8 stays open. Headless Chromium on Linux.
+
+1. Static: pass. Forced typecheck, build and tests of the packages, 20/20 tasks (core 1531, react 19, theme 55, figma 92); Storybook typecheck; Studio typecheck and 14 tests. Schemas valid for combobox, listbox and listbox-option. The Storybook package's own build and test script was not run, because it rebuilds the folder being served: its runtime, Combobox and matcher scripts were run directly, the other components' batteries and test-storybook were not. Figma was not read (combobox-qa-18).
+2. Tree and behaviour: pass. Battery 56/56 (axe 0 on 14 stories, both modes); story runtime 286 entries, 0 failures; Studio browser battery 22/22, since its pickers are comboboxes. Own checks (artifacts/qa5-key-matrix.txt):
+   - Nothing selected: Enter, Space, Arrow Down, Arrow Up, a click, show(), the open attribute and a letter with no match all open with no active option and no aria-activedescendant. The next Arrow Down, Page Down or Home goes to the first option; Arrow Up, Page Up or End to the last; a letter to its match.
+   - None active: Enter and Space leave it open with no event; Tab closes with reason tab and no ds-change; Escape closes. Reopening, or moving it in the page while open, leaves no stale option.
+   - A value that matches no option behaves as nothing selected. With a selected option it opens on it; Home and End open on the first and last.
+   - Hovering makes an option active and Enter then picks it. A pointer resting where the popup opens did not activate one.
+   - Safari user agent: both regions empty on open with none active, then 'Apple' assertive; End, a letter and a selected option go to the polite region.
+   - Full tree of all 14 stories: one focusable named node per control, no ancestor repeating a name, invalid only where intended. The open listbox shares the combobox's name, as before. Tab reaches each control once.
+3. Visual: pass. 9/9 without overflow, reduced motion clean. All nine viewed on one reduced contact sheet, and the list open with none active and with the first option active, light and dark: no row is highlighted on open, the first arrow draws fill and stroke, nothing clipped.
+4. Screen reader: not run (needs a Mac). Run 5, on commit 535c5fa, is recorded at the end of this file. The component source is the same in 379f83b. NVDA and Firefox: not run (platform).
+5. Live site: not run (not deployed).
 
 ## 2026-12-24 · Short re-check of the QA fixes (trigger change, commit 56e848c)
 
