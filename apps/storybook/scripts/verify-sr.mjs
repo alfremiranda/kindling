@@ -3,7 +3,7 @@
 // a Mac with VoiceOver automation set up, so it never runs in CI (the CI-safe half is lib/sr-match.mjs, tested by
 // verify-sr-match.mjs).
 //
-//   node apps/storybook/scripts/verify-sr.mjs <name> [--dry-run]
+//   node apps/storybook/scripts/verify-sr.mjs <name> [--only=<scenario>,…] [--dry-run]
 //
 // Reads packages/core/src/<name>/<name>.sr.json. For each browser and scenario it serves the BUILT Storybook, opens the
 // scenario's canvas-only iframe URL with `open -a` (the real browser: VoiceOver must read it, not Playwright's WebKit),
@@ -32,7 +32,8 @@ import { serveStorybook, storybookStatic } from './lib/storybook-server.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const name = process.argv[2];
 const dryRun = process.argv.includes('--dry-run');
-if (!name || !/^[a-z][a-z0-9-]*$/.test(name)) { console.error('usage: verify-sr.mjs <component-folder-name> [--dry-run]'); process.exit(2); }
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
+if (!name || !/^[a-z][a-z0-9-]*$/.test(name)) { console.error('usage: verify-sr.mjs <component-folder-name> [--only=<scenario>,…] [--dry-run]'); process.exit(2); }
 const componentDir = resolve(here, `../../../packages/core/src/${name}`);
 const scenarioFile = resolve(componentDir, `${name}.sr.json`);
 const outDir = resolve(componentDir, 'artifacts');
@@ -46,6 +47,11 @@ const index = Object.values(JSON.parse(readFileSync(resolve(storybookStatic, 'in
 const storyId = (short) => index.find((e) => e.type === 'story' && String(e.importPath).includes(`/${name}/${name}.stories`) && e.id.endsWith(`--${short}`))?.id;
 const problems = validateScenarioFile(file, new Set(index.filter((e) => e.type === 'story' && String(e.importPath).includes(`/${name}/${name}.stories`)).map((e) => e.id.split('--').pop())));
 if (problems.length) { console.error(`${name}.sr.json is malformed:\n- ${problems.join('\n- ')}`); process.exit(2); }
+if (only) {
+  const unknown = only.filter((id) => !file.scenarios.some((s) => s.id === id));
+  if (unknown.length) { console.error(`--only names scenarios that do not exist: ${unknown.join(', ')}`); process.exit(2); }
+  file.scenarios = file.scenarios.filter((s) => only.includes(s.id));
+}
 const browsers = file.browsers ?? ['Safari', 'Google Chrome'];
 if (dryRun) {
   for (const b of browsers) for (const s of file.scenarios) console.log(`${b.padEnd(14)} ${s.id.padEnd(20)} ${storyId(s.story)}  ${s.steps.length} steps, ${Object.keys(s.checks).length} checks`);
@@ -82,30 +88,39 @@ const stopVoiceOver = async () => { if (!running) return; running = false; try {
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { await stopVoiceOver(); process.exit(130); });
 process.on('exit', () => { if (running) try { execFileSync('osascript', ['-e', 'tell application "VoiceOver" to quit'], { stdio: 'ignore' }); } catch { /* best effort */ } });
 
-/** VoiceOver starts on the browser's own toolbar, tab list or the closed web area. Walk to the web area and enter it, or say that the page was never read. */
-const enterWebContent = async () => {
+/** VoiceOver starts on the browser's own toolbar, tab list or the closed web area. Walk to the web area (and step into it when asked), or say that the page was never read. */
+const enterWebContent = async (step) => {
   await voiceOver.clearSpokenPhraseLog();
   const heard = [];
   for (let i = 0; i < 12; i++) {
     if (i) await voiceOver.next();
     const now = `${await voiceOver.lastSpokenPhrase()} ${await voiceOver.itemText()}`.trim();
     heard.push(now);
-    if (/web content/i.test(now)) { await voiceOver.clearSpokenPhraseLog(); await voiceOver.interact(); await sleep(800); return; }
+    if (/web content/i.test(now)) { await voiceOver.clearSpokenPhraseLog(); if (step) { await voiceOver.interact(); await sleep(800); } return; }
   }
   throw new Error(`VoiceOver never reached the page (this says nothing about the component); heard: ${heard.join(' / ')}`);
 };
 /**
- * Moves keyboard focus until `text` is spoken. Entering the page may already have focused the control, so one Tab can leave it (Shift+Tab comes
- * back), and Safari skips buttons unless Option is held. Returns where in the log the successful press starts, so the next mark hears only that.
+ * Moves keyboard focus until `text` is spoken as a control (its role in the same utterance, so a label that merely names it does not count).
+ * Nothing is pressed when it was already announced, because one Tab more would leave the page. Safari skips buttons unless Option is held. If no
+ * key reaches it, VoiceOver steps into the page and the keys are tried once more. Returns where in the log the control was announced, so the next
+ * mark hears only that.
  */
+const CONTROL = /button|combo ?box|pop ?up|text field|\btab\b/i;
 const tabTo = async (text) => {
-  for (const keys of ['Tab', 'Shift+Tab', 'Tab', 'Alt+Tab', 'Alt+Shift+Tab']) {
-    const start = (await voiceOver.spokenPhraseLog()).length;
-    await voiceOver.press(keys);
-    await sleep(1500);
-    if (checkSegment((await voiceOver.spokenPhraseLog()).slice(start), { must: [{ text, within: true }] }).ok) return start;
+  let start = 0;
+  const tried = [];
+  const keys = ['Tab', 'Shift+Tab', 'Tab', 'Alt+Tab', 'Alt+Shift+Tab'];
+  for (const key of [null, ...keys, 'step in', ...keys]) {
+    if (key) start = (await voiceOver.spokenPhraseLog()).length;
+    if (key === 'step in') await voiceOver.interact();
+    else if (key) await voiceOver.press(key);
+    await sleep(2500);
+    const since = (await voiceOver.spokenPhraseLog()).slice(start);
+    tried.push(`[${key ?? 'already'}] ${since.join(' / ')}`);
+    if (since.some((said) => CONTROL.test(said) && checkSegment([said], { must: [{ text, within: true }] }).ok)) return start;
   }
-  throw new Error(`Tab never reached "${text}"; heard: ${(await voiceOver.spokenPhraseLog()).join(' / ')}`);
+  throw new Error(`Tab never reached "${text}"; ${tried.join(' ')}`);
 };
 
 mkdirSync(outDir, { recursive: true });
@@ -134,7 +149,8 @@ try {
         // Starting VoiceOver activates it, which takes the keyboard away from the browser: hand it back, then step into the page.
         execFileSync('open', ['-a', browser]);
         await sleep(2000);
-        await enterWebContent();
+        // A keyboard scenario tabs into the page, as a person does; stepping in with the VoiceOver cursor would already focus the first control.
+        await enterWebContent(!s.steps.some((step) => 'tabTo' in step));
         let from = 0;
         for (const step of s.steps) {
           const [kind, arg] = Object.entries(step)[0];

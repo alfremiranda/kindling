@@ -54,13 +54,16 @@
           "tabTo": "Message sent"
         },
         {
+          "wait": 10000
+        },
+        {
           "mark": "on-button"
         },
         {
           "press": "Space"
         },
         {
-          "wait": 4000
+          "wait": 9000
         },
         {
           "mark": "toast"

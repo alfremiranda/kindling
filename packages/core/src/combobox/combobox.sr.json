@@ -14,7 +14,7 @@
           "wait": 2500
         },
         {
-          "tabTo": "Fruit"
+          "tabTo": "Fruit list box"
         },
         {
           "wait": 2000
@@ -26,7 +26,7 @@
           "press": "ArrowDown"
         },
         {
-          "wait": 2000
+          "wait": 3500
         },
         {
           "mark": "open"
@@ -114,7 +114,7 @@
           "wait": 2500
         },
         {
-          "tabTo": "Fruit"
+          "tabTo": "Fruit list box"
         },
         {
           "wait": 2000
@@ -207,7 +207,7 @@
           "wait": 2500
         },
         {
-          "tabTo": "Neutral"
+          "tabTo": "Neutral list box"
         },
         {
           "wait": 2000
@@ -219,7 +219,7 @@
           "press": "ArrowDown"
         },
         {
-          "wait": 2000
+          "wait": 3500
         },
         {
           "mark": "open"
