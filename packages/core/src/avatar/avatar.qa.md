@@ -2,7 +2,7 @@
 {
   "component": "avatar",
   "specVersion": "0.3.0",
-  "run": "2026-12-23T21:00:00Z",
+  "run": "2026-12-24T17:30:00Z",
   "trigger": "change",
   "verdict": "pass-with-improvements",
   "automated": {
@@ -779,14 +779,14 @@
       "id": "avatar-qa-31",
       "type": "improvement",
       "category": "ac",
-      "status": "open",
+      "status": "resolved",
       "source": "AGENTS.md R23 / 08 Q13 (verified behaviour has a check); avatar-qa-9",
       "where": {
         "story": "Status",
         "mode": "light",
         "device": "desktop"
       },
-      "observed": "verify-avatar-browser.mjs (42/42) has no check for the new shapes: nothing asserts the ::after content at md and lg, its absence at xs and sm, the glyph colour token, or forced colours. grep of the script for 'glyph' and '::after' finds nothing. The shapes are verified in this run only by artifacts/qa-scripts/run8/shapes.mjs (computed ::after: md away 2x4 px, busy 6x2, offline 4x4; lg 2.4x4.8, 7.2x2.4, 4.8x4.8; none at xs, sm, online).",
+      "observed": "RESOLVED in run 9 (commit ee5be27): the battery now has shape checks, 49/49. Run 8: verify-avatar-browser.mjs (42/42) has no check for the new shapes: nothing asserts the ::after content at md and lg, its absence at xs and sm, the glyph colour token, or forced colours. grep of the script for 'glyph' and '::after' finds nothing. The shapes are verified in this run only by artifacts/qa-scripts/run8/shapes.mjs (computed ::after: md away 2x4 px, busy 6x2, offline 4x4; lg 2.4x4.8, 7.2x2.4, 4.8x4.8; none at xs, sm, online).",
       "expected": "The browser battery pins the behaviour it was changed for, including xs/sm absence and forced colours (glyph Canvas on a CanvasText dot).",
       "fix": "Add the checks from run8/shapes.mjs to verify-avatar-browser.mjs (pseudo-element geometry per size and status, glyph token resolves, forced colours)."
     },
@@ -794,14 +794,14 @@
       "id": "avatar-qa-32",
       "type": "improvement",
       "category": "visual",
-      "status": "open",
+      "status": "resolved",
       "source": "SC 1.4.1; 01 §4 craft",
       "where": {
         "story": "Status",
         "mode": "light",
         "device": "desktop"
       },
-      "observed": "At md the glyphs are 2 px strokes inside a 10 px dot (away hand 2x4 px). Readable on a 4x capture (qa-status-shapes-light.png) but at 1x the away hand and the offline hole are hard to tell apart from a speck.",
+      "observed": "RESOLVED in run 9 (commit ee5be27): hand 40% by 50%, bar 60% by 40%, hole 60% (4x5, 6x4 and 6x6 px at md; verified 40/50, 60/40, 60/60 at md and lg, in light, dark, RTL, greyscale, forced colours; artifacts/run9-status-shapes-*.png). Run 8: At md the glyphs are 2 px strokes inside a 10 px dot (away hand 2x4 px). Readable on a 4x capture (qa-status-shapes-light.png) but at 1x the away hand and the offline hole are hard to tell apart from a speck.",
       "expected": "A cue that sighted users can tell apart at the size it ships at.",
       "fix": "Designer glance at 1x and 2x; if weak, raise md stroke to 3 px or restrict shapes to lg."
     }
@@ -810,6 +810,16 @@
 ---
 
 # Avatar: QA report
+
+## Run 9 · 2026-12-24T17:30:00Z · trigger change (committed HEAD ee5be27 on claude/project-thread-3xru65: thicker status shapes, avatar-qa-32) · verdict pass-with-improvements
+
+Linux sandbox, Playwright Chromium from /opt/pw-browsers, fresh local Storybook build on port 6140 (stopped after). No VoiceOver, no Chrome extension, nothing spoke aloud. Component code not edited.
+
+**Layers.** 1 Static: pass. typecheck 15/15, build 8/8, core vitest 1499/1499 (24 files). Not run: the full `bun run test` storybook step, spec/Figma schema validation and Figma drift (Figma 396:8223 not re-read; no Figma access here). 2 AX and behaviour: pass. verify-avatar-browser 49/49 (includes the shape checks added since run 8: geometry, glyph token, forced colours, xs/sm absence; the busy-bar check now expects 60% by 40%), axe 0 on 8 stories in light and dark, verify-story-runtime 286 entries 0 failures. Tree unchanged (shapes are pseudo-elements). 3 Visual: pass. I measured the ::after box as a percentage of the dot content box at md (10 px) and lg (12 px): away 40 by 50 at (30, 10), busy 60 by 40 at (20, 30), offline 60 by 60 at (20, 20) with a round hole, online none, in light, dark, RTL, forced colours and greyscale (lg values differ by 0.1 to 0.2 from sub-pixel rounding). xs and sm: none. I looked at dark LTR, light RTL, light greyscale and forced colours: shapes are clearly larger than run 8, away (tall block) and busy (wide bar) differ by orientation, offline is a ring, all four distinct in greyscale and in forced colours (Canvas shape on CanvasText dot); in RTL the dot is bottom-start and the shapes stay centred; nothing clipped. 4 VoiceOver: not run (no macOS). 5 Live site: not run (not pushed, no chrome tools).
+
+Findings: avatar-qa-31 and avatar-qa-32 resolved. No new findings. Remark, not a finding: the away shape reads as a solid rectangle rather than a clock hand at 1x; it is distinguished from busy by orientation only. Designer may glance at it.
+
+**Needs a person.** Glance at artifacts/run9-status-shapes-*.png at 1x; VoiceOver pass; Figma 396:8223 vs spec.
 
 ## Run 8 · 2026-12-23T21:00:00Z · trigger change (uncommitted tree on claude/project-thread-3xru65: status dot shapes at md and lg, token avatar/status/glyph, avatar-log-19) · verdict pass-with-improvements
 
