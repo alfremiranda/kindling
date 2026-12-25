@@ -131,3 +131,17 @@
 **Look at.** menu-int-10.
 
 **QA.** To be repeated.
+
+## 2026-12-25 · v0.1.0 · QA third check for the moved menu
+
+<!-- {"id": "menu-log-12", "date": "2026-12-25", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "605:1335", "stories": ["Playground", "With Checkable Rows"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-9 minor: no row focused when a ds-open handler moves the menu", "menu-qa-10 minor: open = false reuses the previous close reason", "menu-qa-11 minor: a row clicked with the mouse is not the one focused after a move", "VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on bc713c1.
+
+**Why.** Trigger change: a menu put back in the page leaves other focus alone.
+
+**Look at.** menu.qa.md, menu-qa-9 to menu-qa-11.
+
+**QA.** pass-with-improvements: menu-qa-6, menu-qa-7 and menu-qa-8 are fixed; three minor findings.
+
+**Open.** menu-qa-9, menu-qa-10, menu-qa-11, and VoiceOver on the built component.
