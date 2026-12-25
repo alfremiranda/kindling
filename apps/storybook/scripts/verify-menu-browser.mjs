@@ -268,6 +268,76 @@ const focusedDisabled = await page.evaluate(() => {
 });
 check('menu-item-qa-3: a focused disabled row keeps the hover fill and the inset focus stroke', dis.ok && focusedDisabled.disabled && focusedDisabled.bg !== 'rgba(0, 0, 0, 0)' && /inset/.test(focusedDisabled.shadow), JSON.stringify(focusedDisabled));
 
+// menu-int-10: a menu that is moved in the page keeps working, closed or open.
+{
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await open('molecules-menu--playground');
+  const move = () => page.evaluate(() => { const d = document.createElement('div'); document.body.append(d); d.append(document.querySelector('ds-menu')); });
+  const state = async () => { await page.waitForTimeout(200); return page.evaluate(() => { const m = document.querySelector('ds-menu'); const b = m.querySelector('[slot=trigger]'); return [m.open, m.shadowRoot.querySelector('.menu').matches(':popover-open'), b.getAttribute('aria-haspopup'), b.getAttribute('aria-expanded'), document.activeElement.textContent.trim()].join('/'); }); };
+  await page.evaluate(() => { window.said = []; for (const t of ['ds-open', 'ds-close']) document.addEventListener(t, () => window.said.push(t)); });
+  const log = [];
+  await move();
+  for (const act of [() => page.click('ds-menu button'), () => page.keyboard.press('ArrowDown'), move, () => page.keyboard.press('Escape'), () => page.keyboard.press('Enter')]) { await act(); log.push(await state()); }
+  const said = await page.evaluate(() => window.said.join());
+  const want = ['true/true/menu/true/Edit', 'true/true/menu/true/Duplicate', 'true/true/menu/true/Duplicate', 'false/false/menu/false/Actions', 'true/true/menu/true/Edit'];
+  check('menu-int-10: moved closed and moved open, the trigger, the popup and the focus still work', JSON.stringify(log) === JSON.stringify(want) && said === 'ds-open,ds-close,ds-open', `${JSON.stringify(log)} ${said}`);
+}
+
+// menu-qa-6 and menu-qa-7: put back while a field is in use, the menu leaves focus there; moved by its own row, focus goes to the trigger.
+{
+  await open('molecules-menu--playground');
+  await page.click('ds-menu button');
+  await page.evaluate(() => { window.m = document.querySelector('ds-menu'); m.remove(); const f = document.createElement('input'); f.id = 'field'; document.body.append(f); });
+  await page.click('#field');
+  await page.keyboard.type('re');
+  await page.evaluate(() => { document.body.append(window.m); });
+  await page.waitForTimeout(200);
+  await page.keyboard.type('del');
+  const field = await page.evaluate(() => [document.querySelector('#field').value, document.activeElement.id, window.m.open].join('/'));
+  check('menu-qa-6: a menu put back while open leaves focus in the field being typed in', field === 'redel/field/true', field);
+  await open('molecules-menu--playground');
+  await page.evaluate(() => document.addEventListener('ds-activate', () => document.body.append(document.querySelector('ds-menu')), true));
+  await page.focus('ds-menu button');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(150);
+  const after = await page.evaluate(() => [document.activeElement.textContent.trim(), document.querySelector('ds-menu').open].join('/'));
+  check('menu-qa-7: a row that moves the menu closes it with focus on the trigger', after === 'Actions/false', after);
+}
+
+// menu-a11y-3: with a Safari user agent the popup is put into the page again on each open; name, rows, place and keyboard stay the same.
+{
+  const seen = {};
+  for (const [name, userAgent] of [['Safari', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15'], ['Chrome', undefined]]) {
+    const uaCtx = await browser.newContext({ viewport: { width: 1200, height: 800 }, ...(userAgent ? { userAgent } : {}) });
+    const p = await uaCtx.newPage();
+    p.on('pageerror', (e) => consoleErrors.push(e.message));
+    await p.goto(`${new URL(page.url()).origin}/iframe.html?viewMode=story&id=molecules-menu--with-checkable-rows`);
+    await p.waitForSelector('ds-menu button');
+    await p.evaluate(() => {
+      window.puts = 0;
+      new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.classList?.contains('menu')) window.puts++; }).observe(document.querySelector('ds-menu').shadowRoot, { childList: true });
+    });
+    const log = [];
+    const snap = async () => {
+      await p.waitForTimeout(200);
+      log.push(await p.evaluate(() => {
+        const m = document.querySelector('ds-menu');
+        const popup = m.shadowRoot.querySelector('.menu');
+        const r = popup.getBoundingClientRect();
+        return [document.activeElement.textContent.trim(), popup.matches(':popover-open'), Math.round(r.left), Math.round(r.top), popup.ariaLabelledByElements?.[0]?.textContent.trim()].join('/');
+      }));
+    };
+    await p.focus('ds-menu button');
+    for (const key of ['Enter', 'ArrowDown', 'Escape', 'ArrowUp', 'ArrowDown', 'Escape']) { await p.keyboard.press(key); await snap(); }
+    seen[name] = { log: JSON.stringify(log), puts: await p.evaluate(() => window.puts) };
+    await uaCtx.close();
+  }
+  check('menu-a11y-3: Safari puts the popup in again on each open, other browsers never', seen.Safari.puts === 2 && seen.Chrome.puts === 0, `Safari ${seen.Safari.puts}, Chrome ${seen.Chrome.puts}`);
+  check('menu-a11y-3: focus, place, name and closing are the same in both', seen.Safari.log === seen.Chrome.log && /Zoom in\/true/.test(seen.Safari.log) && /View\/false/.test(seen.Safari.log), seen.Safari.log);
+}
+
 check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 2).join(' | '));
 await browser.close();
 const failed = results.filter((r) => !r.ok).length;

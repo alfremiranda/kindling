@@ -22,11 +22,13 @@ criteria:
   - { id: menu-int-7, section: interaction, title: "open from code does not move focus", given: "`open` set from code (a forced-open story, a controlled menu)", when: "the menu shows", then: "focus stays where it was; only a user open (trigger click or key) moves focus to a row", source: "behavior", testable: true, stories: ["Open"] }
   - { id: menu-int-8, section: interaction, title: "every row disabled", given: "a menu whose rows are all disabled", when: "it opens from the keyboard", then: "focus goes to the menu itself (`tabindex=\"-1\"`) so it is not lost", source: "behavior", testable: true, stories: ["Playground"], wcag: ["2.4.3"] }
   - { id: menu-int-9, section: interaction, title: "the trigger is cleaned up", given: "a menu with a ds-* trigger", when: "the menu is removed or the trigger is unwired", then: "`aria-haspopup` and `aria-expanded` leave the trigger and the inner button in its shadow root", source: "behavior", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
+  - { id: menu-int-10, section: interaction, title: "moved in the page", given: "a menu, closed or open, on a trigger that works", when: "it is moved in the page (a re-sorted list, a keyed re-order), or `open` changes while it is out of the page", then: "its trigger still opens and closes it by click and keyboard, with `aria-haspopup` and `aria-expanded` set; a menu moved while open is shown again, with no second `ds-open`, and focus goes back to the row that had it unless something else has focus by then; a menu moved as it closes still gives focus to the trigger; a menu opened while out of the page is shown when it is back", source: "a11y.keyboard · menu-qa-4", testable: true, stories: ["Playground"], wcag: ["2.1.1", "4.1.2"] }
   - { id: menu-trn-1, section: transition, title: "fade and reduced motion", given: "the menu opens", when: "with and without `prefers-reduced-motion`", then: "it fades in over `duration/fast`, and with reduced motion it appears with no fade", source: "a11y.reducedMotion", testable: true, stories: ["Playground"], wcag: ["2.3.3"] }
   - { id: menu-rsp-1, section: responsive, title: "narrow viewport and zoom", given: "a menu at 320 px and at 200% zoom", when: "it opens", then: "it stays inside the viewport with a margin and scrolls inside itself when taller; the page never scrolls sideways", source: "1.4.10", testable: true, stories: ["Near The Edge"], wcag: ["1.4.10"] }
   - { id: menu-rsp-2, section: responsive, title: "RTL", given: "the page is right-to-left", when: "the menu opens", then: "it aligns to the trigger's start edge (the right), indicators sit at the right and shortcuts at the left", source: "content.rtl", testable: true, stories: ["Right To Left"] }
   - { id: menu-a11y-1, section: accessibility, title: "no automated violations", given: "every story in light and dark", when: "axe runs with the menu open", then: "there are no violations", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3", "4.1.2"] }
   - { id: menu-a11y-2, section: accessibility, title: "forced colours", given: "Windows High Contrast", when: "the menu is open", then: "the surface has a `CanvasText` border on `Canvas` and no shadow", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.11"] }
+  - { id: menu-a11y-3, section: accessibility, title: "Safari reads the rows", given: "VoiceOver in Safari, and the same page in Chrome", when: "the menu opens, focus moves to another row, and it is closed and opened again", then: "VoiceOver reads each row with its position (\"Edit, 1 of 5, menu Actions\"); on WebKit the popup element is put into the page again before each show, in the same place, because Safari stays silent on a menu that was already there; in other browsers it is left alone; focus, name, placement and events are the same everywhere", source: "a11y.focus · VoiceOver run 2026-12-24", testable: true, stories: ["Playground", "With Checkable Rows"], wcag: ["4.1.2"] }
   - { id: menu-cnt-1, section: content, title: "what goes in a menu", given: "a menu is being written", when: "it is reviewed", then: "it holds actions, not navigation; rows are short verb phrases; related rows are grouped and separated; there are no submenus or icons in v1", source: "content.note", testable: false, manual: "Whether a menu is the right pattern for a task is a product decision.", stories: ["Overview"] }
   - { id: menu-cmp-1, section: composition, title: "in context", given: "a menu on a card header and one in a table row", when: "each is open", then: "the popup is not clipped by an `overflow: hidden` ancestor and the trigger keeps its own look", source: "behavior · composition", testable: true, stories: ["In Context"] }
 ---
@@ -167,6 +169,15 @@ Then `aria-haspopup` and `aria-expanded` leave the trigger and the inner button 
 - stories: [Playground]
 - wcag: 4.1.2
 
+### menu-int-10 — moved in the page
+Given a menu, closed or open, on a trigger that works
+When it is moved in the page (a re-sorted list, a keyed re-order), or `open` changes while it is out of the page
+Then its trigger still opens and closes it by click and keyboard, with `aria-haspopup` and `aria-expanded` set; a menu moved while open is shown again, with no second `ds-open`, and focus goes back to the row that had it unless something else has focus by then; a menu moved as it closes still gives focus to the trigger; a menu opened while out of the page is shown when it is back
+- source: a11y.keyboard · menu-qa-4
+- testable: true
+- stories: [Playground]
+- wcag: 2.1.1, 4.1.2
+
 ### menu-trn-1 — fade and reduced motion
 Given the menu opens
 When with and without `prefers-reduced-motion`
@@ -210,6 +221,15 @@ Then the surface has a `CanvasText` border on `Canvas` and no shadow
 - testable: true
 - stories: [Overview]
 - wcag: 1.4.11
+
+### menu-a11y-3 — Safari reads the rows
+Given VoiceOver in Safari, and the same page in Chrome
+When the menu opens, focus moves to another row, and it is closed and opened again
+Then VoiceOver reads each row with its position ("Edit, 1 of 5, menu Actions"); on WebKit the popup element is put into the page again before each show, in the same place, because Safari stays silent on a menu that was already there; in other browsers it is left alone; focus, name, placement and events are the same everywhere
+- source: a11y.focus · VoiceOver run 2026-12-24
+- testable: true
+- stories: [Playground, With Checkable Rows]
+- wcag: 4.1.2
 
 ### menu-cnt-1 — what goes in a menu
 Given a menu is being written

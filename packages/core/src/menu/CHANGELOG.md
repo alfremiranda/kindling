@@ -71,3 +71,77 @@
 **QA.** pass: computed popup radius 12px, rows 6px, no clipping, batteries green.
 
 **Open.** VoiceOver and live-site layers not run.
+
+## 2026-12-24 · v0.1.0 · Safari reads the rows
+
+<!-- {"id": "menu-log-7", "date": "2026-12-24", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground", "With Checkable Rows"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "tradeoff", "status": "unreviewed", "summary": "On WebKit the popup element is taken out and put back before each show, because VoiceOver in Safari is silent on a menu that was already in the page; found by comparing versions, the cause inside Safari is not known"}], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** In Safari, and in every browser on iOS, the popup is put into the page again each time the menu opens. Nothing else changes: focus, name, placement, events and other browsers are the same.
+
+**Why.** VoiceOver in Safari said nothing when a menu without a labelled group opened or when focus moved in it. Compared on the Mac: this makes it read every row with its position.
+
+**Look at.** Playground and With Checkable Rows in Safari with VoiceOver; menu-a11y-3.
+
+**QA.** Unit tests 38/38 and the browser battery 52/52; component QA follows.
+
+## 2026-12-25 · v0.1.0 · QA run for the Safari re-insertion
+
+<!-- {"id": "menu-log-8", "date": "2026-12-25", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "605:1335", "stories": ["Playground", "With Checkable Rows"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-4: a moved menu has a dead trigger (older than this change)", "menu-qa-5: popup scroll position on open from code", "VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on 112640d.
+
+**Why.** Trigger change: the popup is put into the page again on each open in WebKit.
+
+**Look at.** menu.qa.md, menu-qa-4 and menu-qa-5.
+
+**QA.** fail: a menu moved in the page no longer opens (menu-qa-4, older than this change). The re-insertion showed no functional regression with a Safari user agent.
+
+**Open.** menu-qa-4, menu-qa-5, and VoiceOver on the built component.
+
+## 2026-12-24 · v0.1.0 · A moved menu keeps working
+
+<!-- {"id": "menu-log-9", "date": "2026-12-24", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "A menu moved while open is shown again with focus back on its row and no second ds-open, as Combobox does"}, {"kind": "tradeoff", "status": "unreviewed", "summary": "menu-qa-5 accepted: in Safari a long menu opened from code starts at the top instead of its last scroll position"}], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** Moving a menu in the page (a re-sorted list, a keyed re-order) no longer leaves its trigger dead (menu-qa-4, there since the first build). Moved while open, it is shown again and focus goes back to its row. Opened while out of the page, it is shown once it is back instead of throwing an error.
+
+**Look at.** menu-int-10.
+
+**QA.** To be repeated.
+
+## 2026-12-25 · v0.1.0 · QA re-run for the moved menu
+
+<!-- {"id": "menu-log-10", "date": "2026-12-25", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "605:1335", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-6 major: a menu moved while open takes focus from a text field", "menu-qa-7 minor: focus lost when a row action moves the menu", "menu-qa-8 minor: typed text survives a move", "VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on c45be1c.
+
+**Why.** Trigger change: a menu moved in the page is wired and shown again.
+
+**Look at.** menu.qa.md, menu-qa-6 to menu-qa-8.
+
+**QA.** fail: menu-qa-4 is fixed, but a menu moved or put back while open takes focus from a field the person is typing in (menu-qa-6).
+
+**Open.** menu-qa-6, menu-qa-7, menu-qa-8, and VoiceOver on the built component.
+
+## 2026-12-24 · v0.1.0 · A moved menu leaves other focus alone
+
+<!-- {"id": "menu-log-11", "date": "2026-12-24", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** A menu put back in the page while open takes focus only when nothing else has it (menu-qa-6). Moved as it closes, focus still goes to the trigger, and a menu with every row disabled gets its own focus back (menu-qa-7). Letters typed before a move are forgotten (menu-qa-8).
+
+**Look at.** menu-int-10.
+
+**QA.** To be repeated.
+
+## 2026-12-25 · v0.1.0 · QA third check for the moved menu
+
+<!-- {"id": "menu-log-12", "date": "2026-12-25", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "605:1335", "stories": ["Playground", "With Checkable Rows"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-9 minor: no row focused when a ds-open handler moves the menu", "menu-qa-10 minor: open = false reuses the previous close reason", "menu-qa-11 minor: a row clicked with the mouse is not the one focused after a move", "VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on bc713c1.
+
+**Why.** Trigger change: a menu put back in the page leaves other focus alone.
+
+**Look at.** menu.qa.md, menu-qa-9 to menu-qa-11.
+
+**QA.** pass-with-improvements: menu-qa-6, menu-qa-7 and menu-qa-8 are fixed; three minor findings.
+
+**Open.** menu-qa-9, menu-qa-10, menu-qa-11, and VoiceOver on the built component.

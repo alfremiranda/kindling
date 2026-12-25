@@ -1,11 +1,11 @@
 ---
 component: menu
 specVersion: 0.1.0
-run: '2026-12-22T20:50:00Z'
+run: '2026-12-25T00:36:05Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 1409/1409
+  tests: 1541/1541
   axe: 0
   contrast: pass
   tokens: pass
@@ -36,6 +36,16 @@ artifacts:
   - packages/core/src/menu/artifacts/qa-extra-battery.mjs.txt
   - packages/core/src/menu/artifacts/radius-open-light.png
   - packages/core/src/menu/artifacts/radius-open-dark.png
+  - packages/core/src/menu/artifacts/safari-ua-checkable-light.png
+  - packages/core/src/menu/artifacts/safari-ua-checkable-dark.png
+  - packages/core/src/menu/artifacts/qa-reinsert-battery.mjs.txt
+  - packages/core/src/menu/artifacts/qa-reinsert-log.txt
+  - packages/core/src/menu/artifacts/qa-move-battery.mjs.txt
+  - packages/core/src/menu/artifacts/qa-move-log.txt
+  - packages/core/src/menu/artifacts/qa-move-edges.mjs.txt
+  - packages/core/src/menu/artifacts/qa-move-typing.mjs.txt
+  - packages/core/src/menu/artifacts/qa-close-focus.mjs.txt
+  - packages/core/src/menu/artifacts/qa-close-focus-log.txt
 findings:
   - id: menu-qa-3
     type: improvement
@@ -46,6 +56,102 @@ findings:
     expected: "A visual-matrix story shows every state legibly; two forced-open menus should not cover each other."
     repro: "Open http://127.0.0.1:6007/iframe.html?viewMode=story&id=molecules-menu--overview at 1440x900."
     fix: "Space the two Overview triggers at least a popup width apart (about 260 px, or stack them in separate columns or rows with min-block-size for the popup) so each open menu is fully visible. Story layout only; the component is right."
+    status: resolved
+  - id: menu-qa-4
+    type: bug
+    severity: major
+    category: a11y
+    source: "2.1.1 Keyboard; 4.1.2 Name, Role, Value; AGENTS.md R15"
+    where: { story: Playground, file: packages/core/src/menu/ds-menu.ts }
+    observed: "Not caused by menu-a11y-3: the same in both user agents, and this code is unchanged by commit 112640d. After a ds-menu is moved in the page, its trigger is dead: a click, Enter and Arrow Down leave open=false and the popup hidden, and aria-haspopup and aria-expanded are gone (null). Moved while open, open stays true with the popup hidden. disconnectedCallback calls unwireTrigger(), and nothing wires the trigger again on reconnect because slotchange does not fire (artifacts/qa-move-log.txt)."
+    expected: "A menu that is moved (a re-sorted list or table, a keyed re-order in a framework) still opens by click and keyboard, exposes aria-haspopup and aria-expanded, and its open property matches what is shown."
+    repro: "Playground: in the console run document.body.append(document.querySelector('ds-menu')), then click Actions or press Enter on it."
+    fix: "In connectedCallback, when hasUpdated, wire the trigger again (onTriggerSlot). On disconnect, or on reconnect, bring open and shown back in line with the popup. Add a unit test for moved closed and moved open."
+    ac: [menu-int-10]
+    proposedAc: "Given a ds-menu, closed or open, when it is moved in the page, then its trigger still opens and closes it by click and keyboard, with aria-haspopup and aria-expanded set, and open matches what is shown."
+    status: resolved
+  - id: menu-qa-5
+    type: improvement
+    category: ux
+    source: "judgement; menu-a11y-3 (the same everywhere)"
+    where: { file: packages/core/src/menu/ds-menu.ts }
+    observed: "The one difference the re-insertion makes: a menu long enough to scroll, scrolled to 300, closed and opened from code (open = true, no row focused) starts at 0 with a Safari user agent and at 300 with Chrome's (Chromium engine, artifacts/qa-reinsert-log.txt). A person opening it focuses a row, which scrolls into view the same in both."
+    expected: "The same everywhere, or the difference is accepted."
+    fix: "Probably accept: starting at the top is reasonable. Otherwise reset scrollTop on every open in all browsers."
+    status: accepted
+  - id: menu-qa-6
+    type: bug
+    severity: major
+    category: a11y
+    source: "menu-int-10 (focus back on the row that had it); menu-int-7 (only a user open moves focus to a row); 2.4.3 Focus Order"
+    where: { story: Playground, file: packages/core/src/menu/ds-menu.ts }
+    observed: "New in c45be1c, the same in both user agents. A menu moved or put back while open takes focus away from wherever the person is now. Two cases with real keys: (1) open the menu, the app removes it, click a text field and type 're', the app puts the menu back, type 'del' and Enter; (2) the same with the menu still in the page, a script focusing the field, then a re-sort. In both the field holds only 're', focus jumped to the Edit row, 'del' went to typeahead and Enter ran the Delete row (activated: Delete). rowFocused stays true once any row has had focus, and connectedCallback then calls focusItem without looking at where focus is (artifacts/qa-move-log.txt). It needs an open menu and focus that left it without a click outside or Tab while the menu was in the page; clicking the field while the menu is in the page closes it and is fine."
+    expected: "Focus goes back to a row only if the menu lost it through the move. If something else has focus, the menu is shown again without taking it."
+    repro: "node artifacts/qa-move-typing.mjs.txt (copied to an .mjs file) with storybook-static served on port 6051. By hand in Playground: open the menu, then in one console line: m = document.querySelector('ds-menu'); i = document.body.appendChild(document.createElement('input')); i.focus(); document.body.append(m); document.activeElement"
+    fix: "In reconcile, use `back` only when nothing else has focus (document.activeElement is the body or null; mind a menu inside another shadow root). Add a unit test and a battery check with a focused input. Consider the same guard for a menu opened while out of the page (pendingFocus)."
+    ac: [menu-int-7, menu-int-10]
+    status: resolved
+  - id: menu-qa-7
+    type: bug
+    severity: minor
+    category: a11y
+    source: "docs/rulings.md 2026-12-21 Menu (focus returns to the trigger on all but outside); 2.4.3 Focus Order"
+    where: { story: Playground, file: packages/core/src/menu/ds-menu.ts }
+    observed: "A menu moved in the same tick it closes leaves focus on the page body, not on the trigger: a row action such as 'Move up' whose ds-activate handler, on the menu or above it, re-orders the list at once. The close runs after the move, when the row has already lost focus, so hadFocus is false. The same with hide('escape') and a move in the same tick. With the listener on the row itself, or with no move, focus returns to the trigger. If every row is disabled, focus on the menu itself is also lost by a move while open. A move after the close has finished drops focus from the trigger, which is ordinary browser behaviour and the app's job."
+    expected: "After a row action, focus is on the trigger."
+    repro: "Playground: document.addEventListener('ds-activate', () => document.body.append(document.querySelector('ds-menu'))), then open the menu and press Enter on Edit; document.activeElement is the body."
+    fix: "Remember that a row (or the menu itself) had focus when the menu left the page, and use that for hadFocus when the close runs; still leave focus alone if something else has it (menu-qa-6)."
+    ac: [menu-int-10]
+    status: resolved
+  - id: menu-qa-8
+    type: bug
+    severity: minor
+    category: ux
+    source: "judgement; the typeahead resets after 500 ms"
+    where: { story: Playground, file: packages/core/src/menu/ds-menu.ts }
+    observed: "disconnectedCallback clears the typeahead timer but not the typed text. Type 'a', move the open menu within 500 ms, wait 900 ms, type 'e': the search is for 'ae', and focus stays on Alpha instead of going to Echo. Without the move it goes to Echo. One key press is lost, then it recovers."
+    expected: "Typed text does not outlive its 500 ms."
+    repro: "artifacts/qa-move-edges.mjs.txt, staleTypeahead and staleTypeahead_control."
+    fix: "Set typed to an empty string where the timer is cleared in disconnectedCallback."
+    ac: []
+    proposedAc: "Given letters typed in an open menu, when the menu is moved in the page, then the typed text is forgotten and the next letter starts a new search."
+    status: resolved
+  - id: menu-qa-9
+    type: bug
+    severity: minor
+    category: a11y
+    source: "menu-int-1 (Enter opens with focus on the first enabled row); menu-int-10; 2.1.1 Keyboard"
+    where: { story: Playground, file: packages/core/src/menu/ds-menu.ts }
+    observed: "New in bc713c1, the same in both user agents. When a ds-open handler moves the menu at once, the menu shows but focus is on the page body, so Arrow Down and Escape do nothing. In c45be1c focus went to the first row (moveInOpenHandler: Alpha before, BODY now). ds-open is sent before focus moves to a row; the move runs reconcile(true) inside it, where tookFocus is still false, so no row is focused, and pendingFocus is set to none, so the outer run does not focus one either. Tab goes to the trigger, from where the menu can be closed, so the person is not stuck."
+    expected: "Focus on the first enabled row, as when the menu is not moved."
+    repro: "Playground: m = document.querySelector('ds-menu'); m.addEventListener('ds-open', () => document.body.append(m), { once: true }); then press Enter on Actions; document.activeElement is the body. Also moveInOpenHandler in artifacts/qa-move-edges.mjs.txt."
+    fix: "In the moved branch, give focus when pendingFocus is not none or tookFocus is true (still only when focus is free), and keep pendingFocus when it was not used. Add a unit test."
+    ac: [menu-int-1, menu-int-10]
+    status: open
+  - id: menu-qa-10
+    type: bug
+    severity: minor
+    category: a11y
+    source: "menu-int-4 (reasons and focus); menu-int-6; docs/rulings.md 2026-12-21 Menu (focus returns to the trigger on all but outside)"
+    where: { story: Playground, file: packages/core/src/menu/ds-menu.ts }
+    observed: "Not caused by bc713c1; there since the first build. Closing with open = false reuses the reason of the previous close, because closeReason is never reset. After an earlier click outside: open by click, then open = false gives reason outside and leaves focus on the body, not the trigger. After an earlier Tab: a menu opened and closed from code while a text field has focus gives reason tab and moves focus from the field to the trigger (artifacts/qa-close-focus-log.txt, outsideThen_userOpen_codeClose and tabThen_codeOpen_field_codeClose). hide() with a reason is not affected."
+    expected: "Each close stands on its own: focus returns to the trigger if the menu had it, and is left alone if a field has it."
+    repro: "Playground: open Actions by click, click an empty area, open it again, then run document.querySelector('ds-menu').open = false in a script; document.activeElement is the body and ds-close says outside."
+    fix: "Reset closeReason to its default when the menu opens. Add a unit test for both cases."
+    ac: [menu-int-4, menu-int-6]
+    status: open
+  - id: menu-qa-11
+    type: bug
+    severity: minor
+    category: a11y
+    source: "menu-int-10 (focus goes back to the row that had it); menu-int-2 (one row has tabindex 0 and DOM focus sits on it)"
+    where: { story: With Checkable Rows, file: packages/core/src/menu/ds-menu.ts }
+    observed: "Not caused by bc713c1. A mouse click on a checkbox row gives it focus without focusItem, so tabindex 0 stays on the first row. If the menu is then moved while open, focus goes to the first row (Alpha), not the clicked one (Gamma). In a menu opened from code, tookFocus is also never set by the click, so focus is lost to the body (artifacts/qa-close-focus-log.txt, clickedCheckboxRow_moved and codeOpen_clickedCheckboxRow_moved)."
+    expected: "Focus back on the clicked row."
+    repro: "artifacts/qa-close-focus.mjs.txt, the two clickedCheckboxRow cases."
+    fix: "Update tabindex and tookFocus from a focusin on the rows, whatever gave them focus."
+    ac: [menu-int-2, menu-int-10]
+    status: open
 ---
 
 # Menu · QA
@@ -96,3 +202,46 @@ VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Ch
 
 - Chrome: open, move and close passes.
 - **Open: Safari does not read the first rows after opening.** Third miss of this scenario: after Enter and one Arrow Down it only repeats "Actions menu pop up button". The earlier checkable-rows scenario, which presses Arrow Down twice, was read, so rows are readable once the menu has been open for a moment. The cause is not known; it may be the same as the Combobox's option on open.
+
+## 2026-12-24 · VoiceOver runs 5 to 7, Safari and the silent menu
+
+Safari 27.0.1, macOS 27.0.1, Guidepup 0.39. Run 6 also logged the page's own events; run 7 (commit baa8d87) compared throwaway versions.
+
+- The menu did open and focus did move to Edit and Duplicate while VoiceOver said only the trigger: a real gap, not the test.
+- Read: a menu with a labelled group ("Edit selected menu item (1 of 6) menu Actions"), a plain-HTML menu with none of our code, and **the popup put into the page again just before it is shown** ("Edit selected menu item (1 of 4) menu Actions", "Duplicate selected menu item (2 of 4)").
+- Not read: the menu as built without a group, focus moved 50 to 800 ms later, no popover, the role as an attribute on the rows. A live region said only the second row, without its position.
+- Applied: the re-insertion, on WebKit only (menu-a11y-3). Why Safari needs it is not known.
+- Still to do: hear the built component itself with `verify-sr.mjs menu`.
+
+## 2026-12-25 · QA run for the Safari re-insertion (trigger change, commit 112640d)
+
+**Verdict: fail**, on one major bug that was there before this change (menu-qa-4: a menu moved in the page has a dead trigger). The re-insertion itself showed no functional regression; its one difference is minor (menu-qa-5). Headless Chromium on Linux, with a Safari user agent to switch the WebKit path on. **This is not the WebKit engine:** Playwright's WebKit is not installed here.
+
+1. Static: pass. Typecheck, forced build and forced unit suites pass (core 1533/1533); test-storybook 262/262. Spec, criteria, this report and the mini log validate. Figma was not read live.
+2. Tree and behaviour: pass on the existing checks (verify-menu-browser 52/52, axe zero violations in both modes, verify-story-runtime 286 entries, 0 failures, verify-sr-match 34/34); menu-qa-4 found by the extra checks. 27 scenarios and all 9 stories compared between the two user agents: 35 of 36 identical. Covered: slotchange and trigger wiring over repeated opens, changed trigger, ds-button trigger, name, size changes and re-render, rows added, open from code and initially, focus elsewhere, page and popup scroll, fade, move and remove, several and nested menus, groups and radio scope, dialog, script placement, keyboard path and tree. slotchange fires once per open and only re-syncs the rows; the rows are not reconnected.
+3. Visual, zoom, reflow: pass, 9/9, no overflow, no running animation with reduced motion. All images looked at, plus the menu open with a Safari user agent in light and dark, at 200 % and at 320 px: focus stroke complete, nothing clipped.
+4. Screen reader: not run (needs a Mac). The history above stands; the built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
+5. Live site: not run (not applicable, the commit is not deployed).
+
+## 2026-12-25 · QA re-run for the moved menu (trigger change, commit c45be1c)
+
+**Verdict: fail**, on menu-qa-6 (major, new in this commit): a menu that is moved or put back while open takes focus from a text field, and the keys typed next go to its rows. menu-qa-4 is fixed. menu-qa-5 is accepted (menu-log-9, the builder's call). Two minor findings: menu-qa-7 and menu-qa-8. Only what this commit can affect was checked. Headless Chromium on Linux with a Safari and a Chrome user agent; **not the WebKit engine**.
+
+1. Static: pass. Typecheck 15/15, core unit tests 1537/1537. Not repeated: forced build of everything, test-storybook. Figma not read.
+2. Tree and behaviour: **fail** (menu-qa-6). verify-menu-browser 53/53, with axe zero violations on 16 stories in both modes. The move battery passes in both user agents, moved closed and moved open. Reinsert battery: 35 of 36 the same, the one difference is menu-qa-5. The 36 edge cases gave the same result in both user agents, with no page errors. Working: 30 moves in one tick and 10 over frames, a move in the same tick as opening, in the ds-open and ds-close handlers, removed and put back a second later, opened, closed and re-opened while out of the page, never in the page before, a ds-button trigger (inner button included), a trigger swapped while out, a moved wrapper, nested menus, a re-sorted list, script placement, moveBefore. Every ds-open has one ds-close, listeners are not doubled, and a menu opened from code does not take focus. Not repeated: verify-story-runtime.
+3. Visual, zoom, reflow: not repeated, no style changed; the results for 112640d stand.
+4. Screen reader: not run (needs a Mac). The built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
+5. Live site: not run (not applicable, the commit is not deployed).
+
+## 2026-12-25 · QA third check for the moved menu (trigger change, commit bc713c1)
+
+**Verdict: pass-with-improvements.** menu-qa-6 (major), menu-qa-7 and menu-qa-8 are fixed. Three minor findings: menu-qa-9 is new in this commit; menu-qa-10 and menu-qa-11 were there before. Only what this commit can affect was checked. Headless Chromium on Linux with a Safari and a Chrome user agent; **not the WebKit engine**.
+
+1. Static: pass. Typecheck 15/15 (forced), core unit tests 1541/1541. This report and the mini log validate. Not repeated: storybook build (the served build holds this code), test-storybook. Figma not read.
+2. Tree and behaviour: pass, with menu-qa-9 to menu-qa-11. verify-menu-browser 55/55, axe zero violations on 16 stories in both modes. Typing battery: the field keeps "redel" and no row runs, in all six runs. Move battery: all states right. Edge battery: 36 cases, no difference between user agents, no page errors; moveInOpenHandler got worse (menu-qa-9). Reinsert battery: 35 of 36 the same, the one difference is the accepted menu-qa-5. Not repeated: verify-story-runtime.
+   - Normal closing, 28 cases with real mouse and keys, compared with the old focus rule: escape, tab, shift+tab, select, trigger and outside give the same focus and reason as before. A click on an empty area leaves focus on the body, also when code closes the menu afterwards. A menu opened from code and never entered does not give focus to the trigger. A row that opens a dialog or focuses a field, in a shadow root too, keeps that focus.
+   - The new rule changes the result only where the menu had focus and it was dropped: a blurred row, a focused row removed from the page, or an outside click the page hid from the menu. Focus then goes to the trigger, which agrees with the 2026-12-21 ruling.
+   - The changed mutation test is sound. Its mutant reports exactly one mismatch, "Escape returns focus". The old mutant now reports none, because the component recovers a blurred focus, so it no longer stood for a fault. Four mutants of the component in a scratch copy (no recovery on close, no guard on a move, focus never returned, typed text kept) are each caught.
+3. Visual, zoom, reflow: not repeated, no style changed; the results for 112640d stand.
+4. Screen reader: not run (needs a Mac). The built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
+5. Live site: not run (not applicable, the commit is not deployed).

@@ -7,7 +7,7 @@
  * apps/storybook/scripts/verify-menu-browser.mjs. The keyboard map and the close behaviour are mutation-checked: the same table is
  * run against subclasses with the map broken, and must report mismatches.
  */
-import { describe, it, expect, afterEach, beforeAll } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CSSResult } from 'lit';
@@ -165,7 +165,7 @@ describe('menu-bld / menu-int: keyboard map', () => {
         const orig = (this as unknown as { onMenuKeydown: (e: KeyboardEvent) => void }).onMenuKeydown;
         (this as unknown as { onMenuKeydown: (e: KeyboardEvent) => void }).onMenuKeydown = (e) => {
           if (e.key === 'Escape') {
-            this.open = false;
+            this.hide('outside'); // the one reason that gives no focus back
             (document.activeElement as HTMLElement).blur();
             return;
           }
@@ -387,5 +387,167 @@ describe('menu-rev-9 / trigger type', () => {
     await tick(menu);
     console.warn = orig;
     expect(warns.filter((w) => /<ds-menu>/.test(w))).toHaveLength(0);
+  });
+});
+
+describe('menu-a11y-3 / Safari reads the rows', () => {
+  const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15';
+  const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+  /** Opens, closes and opens again; returns what happened to the popup, in order. */
+  const run = async (ua: string) => {
+    const spy = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
+    try {
+      const { menu, trigger, items, events } = build();
+      await tick(menu);
+      const root = menu.shadowRoot!;
+      const popup = root.querySelector<HTMLElement>('.menu')!;
+      const place = [...root.children].indexOf(popup);
+      const log: string[] = [];
+      const [remove, show] = [popup.remove.bind(popup), popup.showPopover.bind(popup)];
+      popup.remove = () => { log.push('out'); remove(); };
+      popup.showPopover = () => { log.push(popup.isConnected ? 'shown' : 'shown while out'); show(); };
+      trigger.click();
+      await tick(menu);
+      expect(document.activeElement).toBe(items[0]);
+      expect([...root.children].indexOf(popup)).toBe(place);
+      menu.hide('escape');
+      await tick(menu);
+      menu.show('last');
+      await tick(menu);
+      expect(document.activeElement).toBe(items[3]);
+      expect(events).toEqual(['open', 'close:escape', 'open']);
+      return log;
+    } finally {
+      spy.mockRestore();
+    }
+  };
+  it('on WebKit the popup is put in again before each show; same place, focus and events', async () => {
+    expect(await run(SAFARI)).toEqual(['out', 'shown', 'out', 'shown']);
+  });
+  it('in other browsers it is left alone', async () => {
+    expect(await run(CHROME)).toEqual(['shown', 'shown']);
+  });
+});
+
+describe('menu-int-10 / moved in the page', () => {
+  it('moved while closed: the trigger still opens it, by click and by Arrow Down', async () => {
+    const { menu, trigger, items } = build();
+    await tick(menu);
+    document.body.prepend(menu);
+    await tick(menu);
+    expect([trigger.getAttribute('aria-haspopup'), trigger.getAttribute('aria-expanded')]).toEqual(['menu', 'false']);
+    trigger.click();
+    await tick(menu);
+    expect(menu.open).toBe(true);
+    expect(document.activeElement).toBe(items[0]);
+    menu.hide('escape');
+    await tick(menu);
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    await tick(menu);
+    expect(menu.open).toBe(true);
+  });
+  it('moved while open: shown again, focus back on its row, and one ds-open with one ds-close', async () => {
+    const { menu, trigger, items, events } = build();
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    const popup = menu.shadowRoot!.querySelector('.menu')!;
+    popup.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); // happy-dom does not route a slotted row's key through the shadow tree
+    expect(document.activeElement).toBe(items[1]);
+    menu.remove();
+    popup.removeAttribute('data-shown'); // a browser hides a popover that leaves the page
+    document.body.append(menu);
+    await tick(menu);
+    expect(popup.hasAttribute('data-shown')).toBe(true);
+    expect(document.activeElement).toBe(items[1]);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    trigger.click();
+    await tick(menu);
+    expect(events).toEqual(['open', 'close:trigger']);
+  });
+  it('opened from code and moved: shown again without taking focus', async () => {
+    const { menu, items } = build();
+    await tick(menu);
+    menu.open = true;
+    await tick(menu);
+    document.body.prepend(menu);
+    await tick(menu);
+    expect(menu.shadowRoot!.querySelector('.menu')!.hasAttribute('data-shown')).toBe(true);
+    expect(items).not.toContain(document.activeElement);
+  });
+  it('opened while out of the page: shown once it is back; closed while out: stays closed', async () => {
+    const { menu, items, events } = build();
+    await tick(menu);
+    menu.remove();
+    menu.show();
+    await tick(menu);
+    expect(events).toEqual([]);
+    document.body.append(menu);
+    await tick(menu);
+    expect(events).toEqual(['open']);
+    expect(document.activeElement).toBe(items[0]);
+    menu.remove();
+    menu.open = false;
+    await tick(menu);
+    document.body.append(menu);
+    await tick(menu);
+    expect(events.filter((e) => e.startsWith('close'))).toHaveLength(1);
+    expect(menu.shadowRoot!.querySelector('.menu')!.hasAttribute('data-shown')).toBe(false);
+  });
+  it('never takes focus from a field in use (menu-qa-6): moved, and opened while out of the page', async () => {
+    const { menu, trigger } = build();
+    document.body.insertAdjacentHTML('beforeend', '<input>');
+    const input = document.querySelector('input')!;
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    menu.remove();
+    input.focus();
+    document.body.append(menu);
+    await tick(menu);
+    expect([menu.open, document.activeElement === input]).toEqual([true, true]);
+    menu.hide('select');
+    await tick(menu);
+    expect(document.activeElement).toBe(input);
+    menu.remove();
+    menu.show();
+    await tick(menu);
+    document.body.append(menu);
+    await tick(menu);
+    expect([menu.open, document.activeElement === input]).toEqual([true, true]);
+  });
+  it('moved as it closes, focus still goes to the trigger (menu-qa-7)', async () => {
+    const { menu, trigger, items } = build();
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    items[0]!.click();
+    items[0]!.blur(); // a browser drops the focus of an element that leaves the page
+    document.body.prepend(menu);
+    await tick(menu);
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+  it('every row disabled: the menu itself gets its focus back (menu-qa-7)', async () => {
+    const { menu, trigger } = build(undefined, `<ds-menu-item disabled>One</ds-menu-item>`);
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    menu.remove();
+    document.body.append(menu);
+    await tick(menu);
+    expect(menu.shadowRoot!.activeElement).toBe(menu.shadowRoot!.querySelector('.menu'));
+  });
+  it('letters typed before the move are forgotten (menu-qa-8)', async () => {
+    const { menu, trigger, items } = build();
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    key(items[0]!, 'd');
+    expect(active()).toBe('Duplicate');
+    document.body.append(document.createElement('hr'), menu); // happy-dom ignores a move to the same place
+    await tick(menu);
+    key(items[1]!, 'e');
+    expect(active()).toBe('Edit');
   });
 });
