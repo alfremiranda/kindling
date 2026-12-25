@@ -283,6 +283,29 @@ check('menu-item-qa-3: a focused disabled row keeps the hover fill and the inset
   check('menu-int-10: moved closed and moved open, the trigger, the popup and the focus still work', JSON.stringify(log) === JSON.stringify(want) && said === 'ds-open,ds-close,ds-open', `${JSON.stringify(log)} ${said}`);
 }
 
+// menu-qa-6 and menu-qa-7: put back while a field is in use, the menu leaves focus there; moved by its own row, focus goes to the trigger.
+{
+  await open('molecules-menu--playground');
+  await page.click('ds-menu button');
+  await page.evaluate(() => { window.m = document.querySelector('ds-menu'); m.remove(); const f = document.createElement('input'); f.id = 'field'; document.body.append(f); });
+  await page.click('#field');
+  await page.keyboard.type('re');
+  await page.evaluate(() => { document.body.append(window.m); });
+  await page.waitForTimeout(200);
+  await page.keyboard.type('del');
+  const field = await page.evaluate(() => [document.querySelector('#field').value, document.activeElement.id, window.m.open].join('/'));
+  check('menu-qa-6: a menu put back while open leaves focus in the field being typed in', field === 'redel/field/true', field);
+  await open('molecules-menu--playground');
+  await page.evaluate(() => document.addEventListener('ds-activate', () => document.body.append(document.querySelector('ds-menu')), true));
+  await page.focus('ds-menu button');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(150);
+  const after = await page.evaluate(() => [document.activeElement.textContent.trim(), document.querySelector('ds-menu').open].join('/'));
+  check('menu-qa-7: a row that moves the menu closes it with focus on the trigger', after === 'Actions/false', after);
+}
+
 // menu-a11y-3: with a Safari user agent the popup is put into the page again on each open; name, rows, place and keyboard stay the same.
 {
   const seen = {};

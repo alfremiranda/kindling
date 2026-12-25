@@ -107,3 +107,27 @@
 **Look at.** menu-int-10.
 
 **QA.** To be repeated.
+
+## 2026-12-25 · v0.1.0 · QA re-run for the moved menu
+
+<!-- {"id": "menu-log-10", "date": "2026-12-25", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "605:1335", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-6 major: a menu moved while open takes focus from a text field", "menu-qa-7 minor: focus lost when a row action moves the menu", "menu-qa-8 minor: typed text survives a move", "VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on c45be1c.
+
+**Why.** Trigger change: a menu moved in the page is wired and shown again.
+
+**Look at.** menu.qa.md, menu-qa-6 to menu-qa-8.
+
+**QA.** fail: menu-qa-4 is fixed, but a menu moved or put back while open takes focus from a field the person is typing in (menu-qa-6).
+
+**Open.** menu-qa-6, menu-qa-7, menu-qa-8, and VoiceOver on the built component.
+
+## 2026-12-24 · v0.1.0 · A moved menu leaves other focus alone
+
+<!-- {"id": "menu-log-11", "date": "2026-12-24", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** A menu put back in the page while open takes focus only when nothing else has it (menu-qa-6). Moved as it closes, focus still goes to the trigger, and a menu with every row disabled gets its own focus back (menu-qa-7). Letters typed before a move are forgotten (menu-qa-8).
+
+**Look at.** menu-int-10.
+
+**QA.** To be repeated.

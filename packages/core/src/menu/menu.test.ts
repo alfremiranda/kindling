@@ -165,7 +165,7 @@ describe('menu-bld / menu-int: keyboard map', () => {
         const orig = (this as unknown as { onMenuKeydown: (e: KeyboardEvent) => void }).onMenuKeydown;
         (this as unknown as { onMenuKeydown: (e: KeyboardEvent) => void }).onMenuKeydown = (e) => {
           if (e.key === 'Escape') {
-            this.open = false;
+            this.hide('outside'); // the one reason that gives no focus back
             (document.activeElement as HTMLElement).blur();
             return;
           }
@@ -493,5 +493,61 @@ describe('menu-int-10 / moved in the page', () => {
     await tick(menu);
     expect(events.filter((e) => e.startsWith('close'))).toHaveLength(1);
     expect(menu.shadowRoot!.querySelector('.menu')!.hasAttribute('data-shown')).toBe(false);
+  });
+  it('never takes focus from a field in use (menu-qa-6): moved, and opened while out of the page', async () => {
+    const { menu, trigger } = build();
+    document.body.insertAdjacentHTML('beforeend', '<input>');
+    const input = document.querySelector('input')!;
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    menu.remove();
+    input.focus();
+    document.body.append(menu);
+    await tick(menu);
+    expect([menu.open, document.activeElement === input]).toEqual([true, true]);
+    menu.hide('select');
+    await tick(menu);
+    expect(document.activeElement).toBe(input);
+    menu.remove();
+    menu.show();
+    await tick(menu);
+    document.body.append(menu);
+    await tick(menu);
+    expect([menu.open, document.activeElement === input]).toEqual([true, true]);
+  });
+  it('moved as it closes, focus still goes to the trigger (menu-qa-7)', async () => {
+    const { menu, trigger, items } = build();
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    items[0]!.click();
+    items[0]!.blur(); // a browser drops the focus of an element that leaves the page
+    document.body.prepend(menu);
+    await tick(menu);
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+  it('every row disabled: the menu itself gets its focus back (menu-qa-7)', async () => {
+    const { menu, trigger } = build(undefined, `<ds-menu-item disabled>One</ds-menu-item>`);
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    menu.remove();
+    document.body.append(menu);
+    await tick(menu);
+    expect(menu.shadowRoot!.activeElement).toBe(menu.shadowRoot!.querySelector('.menu'));
+  });
+  it('letters typed before the move are forgotten (menu-qa-8)', async () => {
+    const { menu, trigger, items } = build();
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    key(items[0]!, 'd');
+    expect(active()).toBe('Duplicate');
+    document.body.append(document.createElement('hr'), menu); // happy-dom ignores a move to the same place
+    await tick(menu);
+    key(items[1]!, 'e');
+    expect(active()).toBe('Edit');
   });
 });
