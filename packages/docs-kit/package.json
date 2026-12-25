@@ -1,6 +1,6 @@
 {
   "name": "@kindling-ds/docs-kit",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Kindling docs-kit: framework-neutral Lit custom elements for component docs-page chrome (hero, section, table, …), shared with the Foundations pages so every Storybook Docs page matches. Consumed from packages/*/src/<name>.mdx.",
   "license": "MIT",
   "type": "module",
