@@ -84,3 +84,26 @@
 
 **QA.** Unit tests 38/38 and the browser battery 52/52; component QA follows.
 
+## 2026-12-25 · v0.1.0 · QA run for the Safari re-insertion
+
+<!-- {"id": "menu-log-8", "date": "2026-12-25", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "fail", "breaking": false, "figma": "605:1335", "stories": ["Playground", "With Checkable Rows"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-4: a moved menu has a dead trigger (older than this change)", "menu-qa-5: popup scroll position on open from code", "VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on 112640d.
+
+**Why.** Trigger change: the popup is put into the page again on each open in WebKit.
+
+**Look at.** menu.qa.md, menu-qa-4 and menu-qa-5.
+
+**QA.** fail: a menu moved in the page no longer opens (menu-qa-4, older than this change). The re-insertion showed no functional regression with a Safari user agent.
+
+**Open.** menu-qa-4, menu-qa-5, and VoiceOver on the built component.
+
+## 2026-12-24 · v0.1.0 · A moved menu keeps working
+
+<!-- {"id": "menu-log-9", "date": "2026-12-24", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "A menu moved while open is shown again with focus back on its row and no second ds-open, as Combobox does"}, {"kind": "tradeoff", "status": "unreviewed", "summary": "menu-qa-5 accepted: in Safari a long menu opened from code starts at the top instead of its last scroll position"}], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** Moving a menu in the page (a re-sorted list, a keyed re-order) no longer leaves its trigger dead (menu-qa-4, there since the first build). Moved while open, it is shown again and focus goes back to its row. Opened while out of the page, it is shown once it is back instead of throwing an error.
+
+**Look at.** menu-int-10.
+
+**QA.** To be repeated.

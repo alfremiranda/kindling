@@ -155,6 +155,10 @@ export class DsMenu extends LitElement {
     window.addEventListener('resize', this.onViewport);
     window.addEventListener('scroll', this.onViewport, true);
     this.addEventListener('ds-activate', this.onActivate);
+    if (!this.hasUpdated) return;
+    // Moved in the page: leaving let go of the trigger, and slotchange does not fire on the way back. The browser also hid the popup.
+    this.onTriggerSlot();
+    if (this.open) this.reconcile(true);
   }
 
   override disconnectedCallback(): void {
@@ -197,11 +201,19 @@ export class DsMenu extends LitElement {
   private pendingFocus: 'first' | 'last' | 'none' = 'none';
   private closeReason: DsMenuCloseReason = 'select';
   private shown = false;
+  /** Focus has been on a row since the menu opened, so it goes back there when the menu is moved while open. */
+  private rowFocused = false;
 
-  private reconcile(): void {
+  /** Brings the popup in line with `open`. `moved`: the menu was put elsewhere in the page while open, so it is shown again with no new `ds-open`. */
+  private reconcile(moved = false): void {
     const popup = this.popup;
     if (!popup) return;
-    if (this.open && !this.shown) {
+    // Out of the page there is nothing to show; connectedCallback asks again.
+    if (this.open && !this.isConnected) return;
+    if (this.open && (!this.shown || moved)) {
+      const again = this.shown;
+      const back = again && this.rowFocused ? this.items.find((r) => r.getAttribute('tabindex') === '0') : undefined;
+      if (!again) this.rowFocused = false;
       this.shown = true;
       this.syncItems();
       const anchored = DsMenu.anchorPositioning && supportsAnchor() && !!this.trigger;
@@ -213,12 +225,13 @@ export class DsMenu extends LitElement {
         popup.style.removeProperty('left');
         popup.style.removeProperty('top');
       }
+      if (again) this.hidePopup(popup);
       if (isWebKit()) this.reinsert(popup);
       if (typeof popup.showPopover === 'function') popup.showPopover();
       else popup.setAttribute('data-open', '');
       this.setExpanded(true);
       if (!anchored) this.place();
-      this.dispatchEvent(new CustomEvent('ds-open', { bubbles: true, composed: true }));
+      if (!again) this.dispatchEvent(new CustomEvent('ds-open', { bubbles: true, composed: true }));
       const rows = this.items;
       const enabled = rows.filter((r) => !r.disabled);
       const target = this.pendingFocus === 'last' ? enabled[enabled.length - 1] : enabled[0];
@@ -226,24 +239,28 @@ export class DsMenu extends LitElement {
         // Every row disabled: focus goes to the menu itself (tabindex -1) so it is not lost.
         if (target) this.focusItem(target);
         else popup.focus({ preventScroll: true });
-      }
+      } else if (back) this.focusItem(back);
       this.pendingFocus = 'none';
     } else if (!this.open && this.shown) {
       this.shown = false;
       const popup = this.popup!;
       const hadFocus = this.contains(this.deepActive()) || popup.contains(this.deepActive());
-      if (typeof popup.hidePopover === 'function') {
-        try {
-          popup.hidePopover();
-        } catch {
-          /* already hidden */
-        }
-      } else popup.removeAttribute('data-open');
+      this.hidePopup(popup);
       this.setExpanded(false);
       // Back to the trigger after Escape, an action and Tab (so the browser's Tab moves on from there). Not after a click elsewhere.
       if (this.closeReason !== 'outside' && (hadFocus || this.closeReason === 'tab')) this.trigger?.focus({ preventScroll: true });
       this.dispatchEvent(new CustomEvent('ds-close', { detail: { reason: this.closeReason }, bubbles: true, composed: true }));
     }
+  }
+
+  private hidePopup(popup: HTMLElement): void {
+    if (typeof popup.hidePopover === 'function') {
+      try {
+        popup.hidePopover();
+      } catch {
+        /* already hidden */
+      }
+    } else popup.removeAttribute('data-open');
   }
 
   /**
@@ -358,6 +375,7 @@ export class DsMenu extends LitElement {
   };
 
   private focusItem(item: DsMenuItem): void {
+    this.rowFocused = true;
     for (const row of this.items) row.setAttribute('tabindex', row === item ? '0' : '-1');
     item.focus({ preventScroll: false });
   }

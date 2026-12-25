@@ -268,6 +268,21 @@ const focusedDisabled = await page.evaluate(() => {
 });
 check('menu-item-qa-3: a focused disabled row keeps the hover fill and the inset focus stroke', dis.ok && focusedDisabled.disabled && focusedDisabled.bg !== 'rgba(0, 0, 0, 0)' && /inset/.test(focusedDisabled.shadow), JSON.stringify(focusedDisabled));
 
+// menu-int-10: a menu that is moved in the page keeps working, closed or open.
+{
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await open('molecules-menu--playground');
+  const move = () => page.evaluate(() => { const d = document.createElement('div'); document.body.append(d); d.append(document.querySelector('ds-menu')); });
+  const state = async () => { await page.waitForTimeout(200); return page.evaluate(() => { const m = document.querySelector('ds-menu'); const b = m.querySelector('[slot=trigger]'); return [m.open, m.shadowRoot.querySelector('.menu').matches(':popover-open'), b.getAttribute('aria-haspopup'), b.getAttribute('aria-expanded'), document.activeElement.textContent.trim()].join('/'); }); };
+  await page.evaluate(() => { window.said = []; for (const t of ['ds-open', 'ds-close']) document.addEventListener(t, () => window.said.push(t)); });
+  const log = [];
+  await move();
+  for (const act of [() => page.click('ds-menu button'), () => page.keyboard.press('ArrowDown'), move, () => page.keyboard.press('Escape'), () => page.keyboard.press('Enter')]) { await act(); log.push(await state()); }
+  const said = await page.evaluate(() => window.said.join());
+  const want = ['true/true/menu/true/Edit', 'true/true/menu/true/Duplicate', 'true/true/menu/true/Duplicate', 'false/false/menu/false/Actions', 'true/true/menu/true/Edit'];
+  check('menu-int-10: moved closed and moved open, the trigger, the popup and the focus still work', JSON.stringify(log) === JSON.stringify(want) && said === 'ds-open,ds-close,ds-open', `${JSON.stringify(log)} ${said}`);
+}
+
 // menu-a11y-3: with a Safari user agent the popup is put into the page again on each open; name, rows, place and keyboard stay the same.
 {
   const seen = {};

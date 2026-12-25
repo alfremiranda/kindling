@@ -428,3 +428,70 @@ describe('menu-a11y-3 / Safari reads the rows', () => {
     expect(await run(CHROME)).toEqual(['shown', 'shown']);
   });
 });
+
+describe('menu-int-10 / moved in the page', () => {
+  it('moved while closed: the trigger still opens it, by click and by Arrow Down', async () => {
+    const { menu, trigger, items } = build();
+    await tick(menu);
+    document.body.prepend(menu);
+    await tick(menu);
+    expect([trigger.getAttribute('aria-haspopup'), trigger.getAttribute('aria-expanded')]).toEqual(['menu', 'false']);
+    trigger.click();
+    await tick(menu);
+    expect(menu.open).toBe(true);
+    expect(document.activeElement).toBe(items[0]);
+    menu.hide('escape');
+    await tick(menu);
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    await tick(menu);
+    expect(menu.open).toBe(true);
+  });
+  it('moved while open: shown again, focus back on its row, and one ds-open with one ds-close', async () => {
+    const { menu, trigger, items, events } = build();
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    const popup = menu.shadowRoot!.querySelector('.menu')!;
+    popup.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); // happy-dom does not route a slotted row's key through the shadow tree
+    expect(document.activeElement).toBe(items[1]);
+    menu.remove();
+    popup.removeAttribute('data-shown'); // a browser hides a popover that leaves the page
+    document.body.append(menu);
+    await tick(menu);
+    expect(popup.hasAttribute('data-shown')).toBe(true);
+    expect(document.activeElement).toBe(items[1]);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    trigger.click();
+    await tick(menu);
+    expect(events).toEqual(['open', 'close:trigger']);
+  });
+  it('opened from code and moved: shown again without taking focus', async () => {
+    const { menu, items } = build();
+    await tick(menu);
+    menu.open = true;
+    await tick(menu);
+    document.body.prepend(menu);
+    await tick(menu);
+    expect(menu.shadowRoot!.querySelector('.menu')!.hasAttribute('data-shown')).toBe(true);
+    expect(items).not.toContain(document.activeElement);
+  });
+  it('opened while out of the page: shown once it is back; closed while out: stays closed', async () => {
+    const { menu, items, events } = build();
+    await tick(menu);
+    menu.remove();
+    menu.show();
+    await tick(menu);
+    expect(events).toEqual([]);
+    document.body.append(menu);
+    await tick(menu);
+    expect(events).toEqual(['open']);
+    expect(document.activeElement).toBe(items[0]);
+    menu.remove();
+    menu.open = false;
+    await tick(menu);
+    document.body.append(menu);
+    await tick(menu);
+    expect(events.filter((e) => e.startsWith('close'))).toHaveLength(1);
+    expect(menu.shadowRoot!.querySelector('.menu')!.hasAttribute('data-shown')).toBe(false);
+  });
+});

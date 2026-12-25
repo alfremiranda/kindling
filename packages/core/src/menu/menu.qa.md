@@ -1,11 +1,11 @@
 ---
 component: menu
 specVersion: 0.1.0
-run: '2026-12-22T20:50:00Z'
+run: '2026-12-25T00:21:30Z'
 trigger: change
-verdict: pass-with-improvements
+verdict: fail
 automated:
-  tests: 1409/1409
+  tests: 1533/1533
   axe: 0
   contrast: pass
   tokens: pass
@@ -36,6 +36,12 @@ artifacts:
   - packages/core/src/menu/artifacts/qa-extra-battery.mjs.txt
   - packages/core/src/menu/artifacts/radius-open-light.png
   - packages/core/src/menu/artifacts/radius-open-dark.png
+  - packages/core/src/menu/artifacts/safari-ua-checkable-light.png
+  - packages/core/src/menu/artifacts/safari-ua-checkable-dark.png
+  - packages/core/src/menu/artifacts/qa-reinsert-battery.mjs.txt
+  - packages/core/src/menu/artifacts/qa-reinsert-log.txt
+  - packages/core/src/menu/artifacts/qa-move-battery.mjs.txt
+  - packages/core/src/menu/artifacts/qa-move-log.txt
 findings:
   - id: menu-qa-3
     type: improvement
@@ -46,6 +52,29 @@ findings:
     expected: "A visual-matrix story shows every state legibly; two forced-open menus should not cover each other."
     repro: "Open http://127.0.0.1:6007/iframe.html?viewMode=story&id=molecules-menu--overview at 1440x900."
     fix: "Space the two Overview triggers at least a popup width apart (about 260 px, or stack them in separate columns or rows with min-block-size for the popup) so each open menu is fully visible. Story layout only; the component is right."
+    status: resolved
+  - id: menu-qa-4
+    type: bug
+    severity: major
+    category: a11y
+    source: "2.1.1 Keyboard; 4.1.2 Name, Role, Value; AGENTS.md R15"
+    where: { story: Playground, file: packages/core/src/menu/ds-menu.ts }
+    observed: "Not caused by menu-a11y-3: the same in both user agents, and this code is unchanged by commit 112640d. After a ds-menu is moved in the page, its trigger is dead: a click, Enter and Arrow Down leave open=false and the popup hidden, and aria-haspopup and aria-expanded are gone (null). Moved while open, open stays true with the popup hidden. disconnectedCallback calls unwireTrigger(), and nothing wires the trigger again on reconnect because slotchange does not fire (artifacts/qa-move-log.txt)."
+    expected: "A menu that is moved (a re-sorted list or table, a keyed re-order in a framework) still opens by click and keyboard, exposes aria-haspopup and aria-expanded, and its open property matches what is shown."
+    repro: "Playground: in the console run document.body.append(document.querySelector('ds-menu')), then click Actions or press Enter on it."
+    fix: "In connectedCallback, when hasUpdated, wire the trigger again (onTriggerSlot). On disconnect, or on reconnect, bring open and shown back in line with the popup. Add a unit test for moved closed and moved open."
+    ac: []
+    proposedAc: "Given a ds-menu, closed or open, when it is moved in the page, then its trigger still opens and closes it by click and keyboard, with aria-haspopup and aria-expanded set, and open matches what is shown."
+    status: open
+  - id: menu-qa-5
+    type: improvement
+    category: ux
+    source: "judgement; menu-a11y-3 (the same everywhere)"
+    where: { file: packages/core/src/menu/ds-menu.ts }
+    observed: "The one difference the re-insertion makes: a menu long enough to scroll, scrolled to 300, closed and opened from code (open = true, no row focused) starts at 0 with a Safari user agent and at 300 with Chrome's (Chromium engine, artifacts/qa-reinsert-log.txt). A person opening it focuses a row, which scrolls into view the same in both."
+    expected: "The same everywhere, or the difference is accepted."
+    fix: "Probably accept: starting at the top is reasonable. Otherwise reset scrollTop on every open in all browsers."
+    status: open
 ---
 
 # Menu · QA
@@ -106,3 +135,13 @@ Safari 27.0.1, macOS 27.0.1, Guidepup 0.39. Run 6 also logged the page's own eve
 - Not read: the menu as built without a group, focus moved 50 to 800 ms later, no popover, the role as an attribute on the rows. A live region said only the second row, without its position.
 - Applied: the re-insertion, on WebKit only (menu-a11y-3). Why Safari needs it is not known.
 - Still to do: hear the built component itself with `verify-sr.mjs menu`.
+
+## 2026-12-25 · QA run for the Safari re-insertion (trigger change, commit 112640d)
+
+**Verdict: fail**, on one major bug that was there before this change (menu-qa-4: a menu moved in the page has a dead trigger). The re-insertion itself showed no functional regression; its one difference is minor (menu-qa-5). Headless Chromium on Linux, with a Safari user agent to switch the WebKit path on. **This is not the WebKit engine:** Playwright's WebKit is not installed here.
+
+1. Static: pass. Typecheck, forced build and forced unit suites pass (core 1533/1533); test-storybook 262/262. Spec, criteria, this report and the mini log validate. Figma was not read live.
+2. Tree and behaviour: pass on the existing checks (verify-menu-browser 52/52, axe zero violations in both modes, verify-story-runtime 286 entries, 0 failures, verify-sr-match 34/34); menu-qa-4 found by the extra checks. 27 scenarios and all 9 stories compared between the two user agents: 35 of 36 identical. Covered: slotchange and trigger wiring over repeated opens, changed trigger, ds-button trigger, name, size changes and re-render, rows added, open from code and initially, focus elsewhere, page and popup scroll, fade, move and remove, several and nested menus, groups and radio scope, dialog, script placement, keyboard path and tree. slotchange fires once per open and only re-syncs the rows; the rows are not reconnected.
+3. Visual, zoom, reflow: pass, 9/9, no overflow, no running animation with reduced motion. All images looked at, plus the menu open with a Safari user agent in light and dark, at 200 % and at 320 px: focus stroke complete, nothing clipped.
+4. Screen reader: not run (needs a Mac). The history above stands; the built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
+5. Live site: not run (not applicable, the commit is not deployed).

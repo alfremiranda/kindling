@@ -22,6 +22,7 @@ criteria:
   - { id: menu-int-7, section: interaction, title: "open from code does not move focus", given: "`open` set from code (a forced-open story, a controlled menu)", when: "the menu shows", then: "focus stays where it was; only a user open (trigger click or key) moves focus to a row", source: "behavior", testable: true, stories: ["Open"] }
   - { id: menu-int-8, section: interaction, title: "every row disabled", given: "a menu whose rows are all disabled", when: "it opens from the keyboard", then: "focus goes to the menu itself (`tabindex=\"-1\"`) so it is not lost", source: "behavior", testable: true, stories: ["Playground"], wcag: ["2.4.3"] }
   - { id: menu-int-9, section: interaction, title: "the trigger is cleaned up", given: "a menu with a ds-* trigger", when: "the menu is removed or the trigger is unwired", then: "`aria-haspopup` and `aria-expanded` leave the trigger and the inner button in its shadow root", source: "behavior", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
+  - { id: menu-int-10, section: interaction, title: "moved in the page", given: "a menu, closed or open, on a trigger that works", when: "it is moved in the page (a re-sorted list, a keyed re-order), or `open` changes while it is out of the page", then: "its trigger still opens and closes it by click and keyboard, with `aria-haspopup` and `aria-expanded` set; a menu moved while open is shown again, with focus back on the row that had it and no second `ds-open`; a menu opened while out of the page is shown when it is back", source: "a11y.keyboard · menu-qa-4", testable: true, stories: ["Playground"], wcag: ["2.1.1", "4.1.2"] }
   - { id: menu-trn-1, section: transition, title: "fade and reduced motion", given: "the menu opens", when: "with and without `prefers-reduced-motion`", then: "it fades in over `duration/fast`, and with reduced motion it appears with no fade", source: "a11y.reducedMotion", testable: true, stories: ["Playground"], wcag: ["2.3.3"] }
   - { id: menu-rsp-1, section: responsive, title: "narrow viewport and zoom", given: "a menu at 320 px and at 200% zoom", when: "it opens", then: "it stays inside the viewport with a margin and scrolls inside itself when taller; the page never scrolls sideways", source: "1.4.10", testable: true, stories: ["Near The Edge"], wcag: ["1.4.10"] }
   - { id: menu-rsp-2, section: responsive, title: "RTL", given: "the page is right-to-left", when: "the menu opens", then: "it aligns to the trigger's start edge (the right), indicators sit at the right and shortcuts at the left", source: "content.rtl", testable: true, stories: ["Right To Left"] }
@@ -167,6 +168,15 @@ Then `aria-haspopup` and `aria-expanded` leave the trigger and the inner button 
 - testable: true
 - stories: [Playground]
 - wcag: 4.1.2
+
+### menu-int-10 — moved in the page
+Given a menu, closed or open, on a trigger that works
+When it is moved in the page (a re-sorted list, a keyed re-order), or `open` changes while it is out of the page
+Then its trigger still opens and closes it by click and keyboard, with `aria-haspopup` and `aria-expanded` set; a menu moved while open is shown again, with focus back on the row that had it and no second `ds-open`; a menu opened while out of the page is shown when it is back
+- source: a11y.keyboard · menu-qa-4
+- testable: true
+- stories: [Playground]
+- wcag: 2.1.1, 4.1.2
 
 ### menu-trn-1 — fade and reduced motion
 Given the menu opens
