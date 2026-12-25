@@ -7,7 +7,7 @@
  * apps/storybook/scripts/verify-menu-browser.mjs. The keyboard map and the close behaviour are mutation-checked: the same table is
  * run against subclasses with the map broken, and must report mismatches.
  */
-import { describe, it, expect, afterEach, beforeAll } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CSSResult } from 'lit';
@@ -387,5 +387,44 @@ describe('menu-rev-9 / trigger type', () => {
     await tick(menu);
     console.warn = orig;
     expect(warns.filter((w) => /<ds-menu>/.test(w))).toHaveLength(0);
+  });
+});
+
+describe('menu-a11y-3 / Safari reads the rows', () => {
+  const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15';
+  const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+  /** Opens, closes and opens again; returns what happened to the popup, in order. */
+  const run = async (ua: string) => {
+    const spy = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua);
+    try {
+      const { menu, trigger, items, events } = build();
+      await tick(menu);
+      const root = menu.shadowRoot!;
+      const popup = root.querySelector<HTMLElement>('.menu')!;
+      const place = [...root.children].indexOf(popup);
+      const log: string[] = [];
+      const [remove, show] = [popup.remove.bind(popup), popup.showPopover.bind(popup)];
+      popup.remove = () => { log.push('out'); remove(); };
+      popup.showPopover = () => { log.push(popup.isConnected ? 'shown' : 'shown while out'); show(); };
+      trigger.click();
+      await tick(menu);
+      expect(document.activeElement).toBe(items[0]);
+      expect([...root.children].indexOf(popup)).toBe(place);
+      menu.hide('escape');
+      await tick(menu);
+      menu.show('last');
+      await tick(menu);
+      expect(document.activeElement).toBe(items[3]);
+      expect(events).toEqual(['open', 'close:escape', 'open']);
+      return log;
+    } finally {
+      spy.mockRestore();
+    }
+  };
+  it('on WebKit the popup is put in again before each show; same place, focus and events', async () => {
+    expect(await run(SAFARI)).toEqual(['out', 'shown', 'out', 'shown']);
+  });
+  it('in other browsers it is left alone', async () => {
+    expect(await run(CHROME)).toEqual(['shown', 'shown']);
   });
 });

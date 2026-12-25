@@ -1,5 +1,6 @@
 import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
+import { isWebKit } from '../internal/webkit.js';
 import type { DsMenuItem } from '../menu-item/ds-menu-item.js';
 import '../menu-item/ds-menu-item.js';
 import './ds-menu-group.js';
@@ -212,6 +213,7 @@ export class DsMenu extends LitElement {
         popup.style.removeProperty('left');
         popup.style.removeProperty('top');
       }
+      if (isWebKit()) this.reinsert(popup);
       if (typeof popup.showPopover === 'function') popup.showPopover();
       else popup.setAttribute('data-open', '');
       this.setExpanded(true);
@@ -242,6 +244,17 @@ export class DsMenu extends LitElement {
       if (this.closeReason !== 'outside' && (hadFocus || this.closeReason === 'tab')) this.trigger?.focus({ preventScroll: true });
       this.dispatchEvent(new CustomEvent('ds-close', { detail: { reason: this.closeReason }, bubbles: true, composed: true }));
     }
+  }
+
+  /**
+   * VoiceOver in Safari stays silent on the rows of a menu that was already in the page when it is shown: focus moves, nothing is said. Put in
+   * again just before it is shown, every row is read with its position (heard 2026-12-24, Safari 27). The rows are light DOM and do not move.
+   */
+  private reinsert(popup: HTMLElement): void {
+    const root = popup.parentNode;
+    const next = popup.nextSibling;
+    popup.remove();
+    root?.insertBefore(popup, next);
   }
 
   private deepActive(): Element | null {

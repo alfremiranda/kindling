@@ -96,3 +96,13 @@ VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Ch
 
 - Chrome: open, move and close passes.
 - **Open: Safari does not read the first rows after opening.** Third miss of this scenario: after Enter and one Arrow Down it only repeats "Actions menu pop up button". The earlier checkable-rows scenario, which presses Arrow Down twice, was read, so rows are readable once the menu has been open for a moment. The cause is not known; it may be the same as the Combobox's option on open.
+
+## 2026-12-24 · VoiceOver runs 5 to 7, Safari and the silent menu
+
+Safari 27.0.1, macOS 27.0.1, Guidepup 0.39. Run 6 also logged the page's own events; run 7 (commit baa8d87) compared throwaway versions.
+
+- The menu did open and focus did move to Edit and Duplicate while VoiceOver said only the trigger: a real gap, not the test.
+- Read: a menu with a labelled group ("Edit selected menu item (1 of 6) menu Actions"), a plain-HTML menu with none of our code, and **the popup put into the page again just before it is shown** ("Edit selected menu item (1 of 4) menu Actions", "Duplicate selected menu item (2 of 4)").
+- Not read: the menu as built without a group, focus moved 50 to 800 ms later, no popover, the role as an attribute on the rows. A live region said only the second row, without its position.
+- Applied: the re-insertion, on WebKit only (menu-a11y-3). Why Safari needs it is not known.
+- Still to do: hear the built component itself with `verify-sr.mjs menu`.

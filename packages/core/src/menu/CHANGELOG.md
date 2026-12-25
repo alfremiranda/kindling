@@ -71,3 +71,16 @@
 **QA.** pass: computed popup radius 12px, rows 6px, no clipping, batteries green.
 
 **Open.** VoiceOver and live-site layers not run.
+
+## 2026-12-24 · v0.1.0 · Safari reads the rows
+
+<!-- {"id": "menu-log-7", "date": "2026-12-24", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground", "With Checkable Rows"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "tradeoff", "status": "unreviewed", "summary": "On WebKit the popup element is taken out and put back before each show, because VoiceOver in Safari is silent on a menu that was already in the page; found by comparing versions, the cause inside Safari is not known"}], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** In Safari, and in every browser on iOS, the popup is put into the page again each time the menu opens. Nothing else changes: focus, name, placement, events and other browsers are the same.
+
+**Why.** VoiceOver in Safari said nothing when a menu without a labelled group opened or when focus moved in it. Compared on the Mac: this makes it read every row with its position.
+
+**Look at.** Playground and With Checkable Rows in Safari with VoiceOver; menu-a11y-3.
+
+**QA.** Unit tests 38/38 and the browser battery 52/52; component QA follows.
+
