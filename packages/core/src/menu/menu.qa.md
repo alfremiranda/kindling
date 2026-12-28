@@ -1,19 +1,19 @@
 ---
 component: menu
 specVersion: 0.1.0
-run: '2026-12-28T17:21:51Z'
+run: '2026-12-28T19:42:23Z'
 trigger: change
-verdict: pass
+verdict: pass-with-improvements
 automated:
-  tests: 1548/1548
+  tests: 58/58
   axe: 0
   contrast: pass
   tokens: pass
   modes: pass
-  devices: pass
+  devices: skipped
   reducedMotion: pass
-  codeConnect: pass
-manual: [screen-reader, visual-matrix]
+  codeConnect: skipped
+manual: [visual-matrix]
 aiLook:
   hits: 0
   verdict: pass
@@ -50,6 +50,13 @@ artifacts:
   - packages/core/src/menu/artifacts/qa-focus-fixes-log.txt
   - packages/core/src/menu/artifacts/qa-same-tick.mjs.txt
   - packages/core/src/menu/artifacts/qa-same-tick-log.txt
+  - packages/core/src/menu/artifacts/border-subtle-open-light.png
+  - packages/core/src/menu/artifacts/border-subtle-open-dark.png
+  - packages/core/src/menu/artifacts/border-subtle-overview-light.png
+  - packages/core/src/menu/artifacts/border-subtle-overview-dark.png
+  - packages/core/src/menu/artifacts/border-subtle-open-light-forced.png
+  - packages/core/src/menu/artifacts/border-subtle-open-dark-forced.png
+  - packages/core/src/menu/artifacts/border-subtle-log.txt
 findings:
   - id: menu-qa-3
     type: improvement
@@ -179,6 +186,16 @@ findings:
     fix: "In onRowFocus, ignore a row whose closest ds-menu is not this one (or limit items to own rows). Or accept, as nesting is not supported."
     ac: [menu-int-10]
     status: resolved
+  - id: menu-qa-14
+    type: improvement
+    category: ac
+    source: "docs/rulings.md 2026-12-28 Popup surfaces (decorative, exempt from 1.4.11, quote the real ratio)"
+    where: { story: Overview, file: packages/core/src/menu/menu.ac.md }
+    observed: "menu-bld-1 still lists wcag 1.4.11 for the surface and its border (menu.ac.md lines 9 and 43, and its source tools/spec-pipeline/ac_menu.py line 3). The border is now 1.21:1 light and 1.71:1 dark against the page. No Menu criterion says it is decorative. The same tag was removed from listbox-bld-1."
+    expected: "No criterion ties the decorative border to 1.4.11."
+    fix: "Remove 1.4.11 from menu-bld-1 in ac_menu.py and menu.ac.md, and state the exemption with the real ratios, as listbox-a11y-2 does. Keep 1.4.11 on menu-a11y-2 (forced colours)."
+    ac: [menu-bld-1]
+    status: resolved
 ---
 
 # Menu · QA
@@ -307,3 +324,13 @@ VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome o
 
 - Pass 3/3 in both browsers: open, move and close; checkable rows; open with VoiceOver's own click. Safari reads "Edit selected menu item (1 of 5) menu Actions" and "Show grid selected checked menu item (4 of 8)", Chrome the same without "selected". The Safari fix of menu-a11y-3 is heard on the built component, and Menu Item is covered here.
 - NVDA and Firefox: not run (platform).
+
+## 2026-12-28 · QA run for the lighter border (trigger change, commit 7515cd1)
+
+**Verdict: pass-with-improvements.** The border is right; one improvement in the criteria, menu-qa-14. Only the border change was checked. `tests` in the front matter is now the browser battery, as the unit tests were not run. Headless Chromium on Linux.
+
+1. Static: partial pass. Token build check up to date, tokens validate with 0 failures; in tokens.css only `menu/border` and `listbox/border` differ from the previous commit. Spec, criteria, this report and the mini log validate. Not run (nothing they cover changed): typecheck, build, core unit tests. Figma not read.
+2. Tree and behaviour: pass. verify-menu-browser 58/58, axe zero violations on 16 Menu and Menu Item stories in both modes, and on Groups with the menu open. Border 1px, #e2e5e8 light and #42454a dark, in Open and Overview; 1.21:1 and 1.71:1 against the page; radius 12 and elevation/3 as before. Forced colours: 1px system-colour border, no shadow, 21:1 in light and dark.
+3. Visual: pass for open menus in light, dark and forced colours (both). In light the shadow and the thin line mark the edge, in dark the lighter fill does; nothing clipped. The separator inside the menu is now slightly stronger than the outer edge, in both modes; not a finding. Not run (no size or layout changed): tablet and mobile, 200 % zoom. Older pictures in artifacts/ show the previous border.
+4. Screen reader (VoiceOver): not run (no name, role or text changed; Linux). NVDA, Firefox: not run (platform).
+5. Live site: not run (the commit is not deployed).

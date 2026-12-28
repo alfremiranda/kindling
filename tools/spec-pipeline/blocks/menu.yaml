@@ -2,7 +2,7 @@ component: ds-menu
 figmaNode: "597:11980"
 partSet: "597:792"
 version: 0.1.0
-status: in-review
+status: ready-for-dev
 owner: Alfredo Miranda
 
 props:
@@ -78,4 +78,4 @@ links:
 flags:
   - { severity: info, code: primitive-justified, detail: "menu/min-width aliases primitive size/240 (same as tooltip/max-width)." }
   - { severity: info, code: gap, detail: No submenus, no leading icons, no scrolling for long menus in v1. }
-  - { severity: info, code: decision, detail: "Group label and separator contrast: group label 4.85:1 light, 6.13:1 dark; separator is decorative (exempt). In light, color/background/raised equals the page, so the border (4.64:1) carries the edge." }
+  - { severity: info, code: decision, detail: "Group label and separator contrast: group label 4.85:1 light, 6.13:1 dark; separator is decorative (exempt). In light, color/background/raised equals the page, so elevation/3 and a decorative border (1.21:1 light, 1.71:1 dark, exempt from 1.4.11) mark the edge." }

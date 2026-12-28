@@ -1,7 +1,7 @@
 component: ds-menu-item
 figmaNode: "597:792"
 version: 0.1.0
-status: in-review
+status: ready-for-dev
 owner: Alfredo Miranda
 
 props:

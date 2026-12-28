@@ -1,7 +1,7 @@
 name: Tooltip
 tag: <prefix>-tooltip
 specVersion: 0.3.0
-status: in-review
+status: ready-for-dev
 figmaNode: "378:7284"
 
 props:

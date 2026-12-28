@@ -4,7 +4,7 @@ copied verbatim from Figma 605:1335 and 602:12160) and the canvas facts below. R
 import json, sys, os
 
 ROOT = os.environ.get('ROOT') or os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-READ_AT = os.environ.get('READ_AT', '2026-12-21T23:50:00Z')
+READ_AT = os.environ.get('READ_AT', '2026-12-22T00:10:54Z')
 FIGMA = {'fileKey': 'llucUVF9uhsKKOhCMVuSpx', 'version': '0.1.0', 'readAt': READ_AT}
 
 ITEM_IDS = {
@@ -39,7 +39,7 @@ item = {
  '$schema': 'https://kindling.dev/schemas/component-spec.schema.json',
  'name': 'MenuItem', 'tag': 'ds-menu-item', 'className': 'DsMenuItem', 'folder': 'menu-item', 'layer': 'molecule',
  'figma': {**FIGMA, 'node': '597:792', 'frame': '602:12160'},
- 'specVersion': '0.1.0', 'status': 'in-review',
+ 'specVersion': '0.1.0', 'status': 'ready-for-dev',
  'description': 'Menu Item: one row of a Menu. Action, danger, checkbox or radio; md or sm; default, hover, focus, active, disabled. Role menuitem, menuitemcheckbox or menuitemradio through ElementInternals; roving tabindex is kept by the menu; fires ds-activate.',
  'props': [
   {'name': 'type', 'figmaProperty': 'Type', 'type': 'enum', 'values': ['action', 'danger', 'checkbox', 'radio'], 'default': 'action', 'note': 'sets the role: menuitem, menuitem, menuitemcheckbox, menuitemradio'},
@@ -124,7 +124,7 @@ menu = {
  '$schema': 'https://kindling.dev/schemas/component-spec.schema.json',
  'name': 'Menu', 'tag': 'ds-menu', 'className': 'DsMenu', 'folder': 'menu', 'layer': 'molecule',
  'figma': {**FIGMA, 'node': '597:11980', 'frame': '605:1335'},
- 'specVersion': '0.1.0', 'status': 'in-review',
+ 'specVersion': '0.1.0', 'status': 'ready-for-dev',
  'description': 'Menu: a popover list of actions opened from a trigger button (APG Menu Button). The popup is role=menu in the top layer, placed with CSS anchor positioning (script fallback), with a roving tabindex over its Menu Item rows, typeahead, and exact close reasons.',
  'props': [
   {'name': 'size', 'figmaProperty': 'Size', 'type': 'enum', 'values': ['md', 'sm'], 'default': 'md', 'note': 'sets the height of every row'},
@@ -148,11 +148,11 @@ menu = {
  'anatomy': [{'part': 'menu', 'role': 'root'}, {'part': 'Menu Item', 'role': 'container'}],
  'tokens': [
   tok('menu', 'background', 'all', 'menu/background', 'color/background/raised'),
-  tok('menu', 'border', 'all', 'menu/border', 'color/border/default'),
+  tok('menu', 'border', 'all', 'menu/border', 'color/border/subtle'),
   tok('menu', 'width', 'all', 'menu/min-width', 'size/240', True),
   tok('menu', 'padding', 'all', 'menu/padding', 'spacing/inline/xs'),
   tok('menu', 'gap', 'all', 'menu/gap', 'spacing/stack/2xs'),
-  tok('menu', 'radius', 'all', 'menu/radius', 'radius/surface'),
+  tok('menu', 'radius', 'all', 'menu/radius', 'radius/container'),
   tok('Group label', 'foreground', 'all', 'menu/group-label/foreground', 'color/foreground/subtle'),
  ],
  'typography': {'strategy': 'text-style', 'bindings': {'groupLabel': 'typography/label/sm', 'rows': 'see Menu Item'}},

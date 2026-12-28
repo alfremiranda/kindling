@@ -1,7 +1,7 @@
 component: ds-divider
 figmaNode: "600:11133"
 version: 0.1.0
-status: in-review
+status: ready-for-dev
 owner: Alfredo Miranda
 
 props:

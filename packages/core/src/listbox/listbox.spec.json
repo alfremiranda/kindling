@@ -77,7 +77,7 @@
       "property": "border",
       "path": "listbox/border",
       "tier": "component",
-      "aliasOf": "color/border/default",
+      "aliasOf": "color/border/subtle",
       "modeInvariant": false,
       "variant": "all"
     },

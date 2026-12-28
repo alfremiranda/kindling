@@ -25,3 +25,45 @@
 **QA.** Not run for this change beyond the browser batteries.
 
 **Open.** None.
+
+## 2026-12-28 · v0.1.2 · Listbox border lighter
+
+<!-- {"id": "listbox-log-3", "date": "2026-12-28", "version": "0.1.2", "type": "tokens", "by": "designer", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "647:1947", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "accepted", "summary": "listbox/border aliases color/border/subtle; the edge of the popup is decorative and exempt from WCAG 1.4.11"}], "open": []} -->
+
+**What changed.** `listbox/border` aliases `color/border/subtle` (gray 200 light, gray 800 dark) instead of `color/border/default`. The Combobox list shows it too. The field's own border is unchanged.
+
+**Why.** The designer changed the variable in Figma. Cards, dialogs and toasts already use the same edge.
+
+**Look at.** Listbox Overview and Open, and an open Combobox, light and dark.
+
+**QA.** Not run yet for this change.
+
+**Open.** None.
+
+## 2026-12-28 · v0.1.2 · QA run for the lighter border
+
+<!-- {"id": "listbox-log-4", "date": "2026-12-28", "version": "0.1.2", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "647:1947", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["listbox-qa-1"]} -->
+
+**What changed.** Nothing in the component; QA run only on 7515cd1.
+
+**Why.** Trigger change: the border now aliases `color/border/subtle`.
+
+**Look at.** listbox.qa.md, the last section.
+
+**QA.** pass-with-improvements: the border is right in light, dark and forced colours. listbox-a11y-2 names a story without a group label.
+
+**Open.** listbox-qa-1.
+
+## 2026-12-28 · v0.1.2 · listbox-qa-1 closed
+
+<!-- {"id":"listbox-log-5","date":"2026-12-28","version":"0.1.2","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.1.0","qa":"pass","breaking":false,"stories":[],"answers":[{"entry":"listbox-log-4","answer":"listbox-a11y-2 names the Groups story, and the Combobox battery opens that list so axe measures the group labels in light and dark."}],"decisions":[],"open":[]} -->
+
+**What changed.** Nothing in the component. listbox-a11y-2 names the Groups story, and the Combobox battery opens that list so axe measures the group labels in light and dark.
+
+**Why.** listbox-qa-1, from the QA run of the lighter border.
+
+**Look at.** listbox.ac.md.
+
+**QA.** pass: the finding is closed.
+
+**Open.** None.

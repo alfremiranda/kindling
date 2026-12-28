@@ -21,7 +21,7 @@ criteria:
   - { id: combobox-int-8, section: interaction, title: "from code", given: "the `open` attribute", when: "it is set or removed", then: "the popup shows or hides, `aria-expanded` follows, and focus does not move", source: "props[open]", testable: true, stories: ["Open"] }
   - { id: combobox-a11y-1, section: accessibility, title: "roles and names", given: "a combobox", when: "the accessibility tree is read", then: "the trigger is one `combobox` node with `aria-haspopup=\"listbox\"`, `aria-expanded` and `aria-controls`, named by `aria-label` (from `ds-field` or the `label` prop); the popup is a `listbox`; options are `option` nodes with their text as name", source: "a11y.role", testable: true, stories: ["Overview"], wcag: ["4.1.2"] }
   - { id: combobox-a11y-2, section: accessibility, title: "focus stays on the combobox", given: "an open combobox", when: "keys move the active option", then: "DOM focus stays on the trigger the whole time and `aria-activedescendant` points at the active option, and is unset while none is active; the popup never takes focus", source: "a11y.focus", testable: true, stories: ["Open"], wcag: ["2.4.3", "4.1.2"] }
-  - { id: combobox-a11y-3, section: accessibility, title: "contrast", given: "each state in light and dark", when: "axe runs", then: "text keeps 4.5:1 and the border, chevron, focus ring and check keep 3:1 against the surface they touch; disabled is exempt", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
+  - { id: combobox-a11y-3, section: accessibility, title: "contrast", given: "each state in light and dark", when: "axe runs", then: "text keeps 4.5:1 and the trigger border, chevron, focus ring and check keep 3:1 against the surface they touch; the popup border is decorative and disabled is exempt", source: "a11y", testable: true, stories: ["Overview"], wcag: ["1.4.3", "1.4.11"] }
   - { id: combobox-a11y-4, section: accessibility, title: "the focus indicator", given: "keyboard focus on the trigger, and an active option", when: "they are drawn", then: "the trigger shows the double ring (`size/border/focus` in `color/action/primary/focus`, with a gap), the active option the hover fill plus an inset stroke; neither changes any size", source: "a11y.focus", testable: true, stories: ["Playground"], wcag: ["2.4.7", "2.4.11"] }
   - { id: combobox-a11y-5, section: accessibility, title: "forced colours", given: "Windows High Contrast", when: "the combobox is focused and open", then: "the focus shows a `Highlight` outline, the popup uses `Canvas` and `CanvasText`, and disabled uses `GrayText`", source: "a11y", testable: true, stories: ["Open"], wcag: ["1.4.11"] }
   - { id: combobox-a11y-6, section: accessibility, title: "reflow and zoom", given: "a 320 px viewport or 200% zoom", when: "the combobox is open", then: "it still opens inside the viewport, scrolls within `listbox/max-height` and loses no text", source: "a11y", testable: true, stories: ["Playground"], wcag: ["1.4.10"] }
@@ -164,7 +164,7 @@ Then DOM focus stays on the trigger the whole time and `aria-activedescendant` p
 ### combobox-a11y-3 — contrast
 Given each state in light and dark
 When axe runs
-Then text keeps 4.5:1 and the border, chevron, focus ring and check keep 3:1 against the surface they touch; disabled is exempt
+Then text keeps 4.5:1 and the trigger border, chevron, focus ring and check keep 3:1 against the surface they touch; the popup border is decorative and disabled is exempt
 - source: a11y
 - testable: true
 - stories: [Overview]

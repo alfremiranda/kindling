@@ -111,7 +111,7 @@
       "variant": "all",
       "path": "menu/border",
       "tier": "component",
-      "aliasOf": "color/border/default",
+      "aliasOf": "color/border/subtle",
       "modeInvariant": false
     },
     {

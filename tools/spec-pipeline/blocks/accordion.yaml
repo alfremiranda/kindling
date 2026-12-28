@@ -2,7 +2,7 @@ name: Accordion
 tag: <prefix>-accordion
 elements: [<prefix>-accordion, <prefix>-accordion-item]
 specVersion: 0.1.0
-status: in-review
+status: ready-for-dev
 figmaNode: "573:275"
 figmaNodes: { item: "573:202" }
 

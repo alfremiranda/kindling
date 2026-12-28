@@ -1,7 +1,7 @@
 name: Card
 tag: <prefix>-card
 specVersion: 0.2.0
-status: in-review
+status: ready-for-dev
 figmaNode: "366:6223"
 
 props:
