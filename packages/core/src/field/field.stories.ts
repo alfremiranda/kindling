@@ -100,6 +100,13 @@ export const WithoutMessage: Story = {
   render: (args) => field(args),
 };
 
+/** The default: no `message` given, so there is no message row and the control has no description. Nothing reserves space for one. */
+export const NoMessage: Story = {
+  name: 'No Message',
+  args: { label: 'Country', message: '' },
+  render: (args) => field(args),
+};
+
 /** The label keeps its colour: it is still the accessible name, and the control keeps keyboard focus (R8). */
 export const DisabledControl: Story = {
   name: 'Disabled Control',

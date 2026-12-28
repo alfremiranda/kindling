@@ -590,6 +590,13 @@
       }
     },
     {
+      "name": "No Message",
+      "kind": "state",
+      "args": {
+        "message": ""
+      }
+    },
+    {
       "name": "Disabled Control",
       "kind": "composition"
     },
