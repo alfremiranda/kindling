@@ -17,13 +17,13 @@ From today Claude Code runs Kindling end to end: design in Figma, build, QA, and
 
 ## 2. Where things stand
 
-- **Components:** all 19 built (the 18 below plus Accordion, 2026-12-17), QA'd, pushed (head `f08536c`, 2026-12-11): Icon, Button, Select, Field, Input, Textarea, Checkbox, Radio, Switch, Badge, Alert, Toast, Card, Dialog, Tooltip, Tabs, Avatar, Link. npm scope `@kindling-ds` applied (element prefix stays `ds-`). Nothing published.
+- **Components:** all 19 built (the 18 below plus Accordion, 2026-12-17), QA'd, pushed (head `f08536c`, 2026-12-11): Icon, Button, Select, Field, Input, Textarea, Checkbox, Radio, Switch, Badge, Alert, Toast, Card, Dialog, Tooltip, Tabs, Avatar, Link. npm scope `@kindling-ds` applied (element prefix stays `ds-`). First npm release 2026-12-28.
 - **Open on components:**
   - storybook-deploy red on `f08536c` (GitHub "No artifacts named github-pages"; three attempts). The previous red, on 2026-11-27, cleared on the next push.
   - After the deploy is green: Alfredo re-listens to **Avatar · Group** with VoiceOver (expect "Marta Lima, image, 3 of 5", "2 more, image"). All other screen-reader checks for this release passed on 2026-12-10.
   - `avatar.sr.json` to write (avatar-qa-27). Card leftovers logged as improvements.
-- **Theme engine:** `@kindling-ds/theme` versioned 0.1.0 (not published), presets approved.
-- **npm:** org `kindling-ds`, owner alfremiranda, 2FA on. `PUBLISH_PACKAGES` unset, no token — publishing is Alfredo's call.
+- **Theme engine:** `@kindling-ds/theme` 0.1.1 on npm, presets approved.
+- **npm:** first release 2026-12-28 (core, react, tokens 0.5.0; motion 0.3.0; docs-kit 0.2.3; theme 0.1.1). Org `kindling-ds`, npm owner `alfredomiranda`, 2FA on. `PUBLISH_PACKAGES=true` is set, so **merging the "Version Packages" PR publishes**: every release needs Alfredo's OK. The release workflow no longer uses a token: link the packages on npm right before the next release, by `docs/npm-publishing.md`.
 
 ## 3. Figma map (file `llucUVF9uhsKKOhCMVuSpx`)
 

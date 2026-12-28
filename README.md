@@ -6,6 +6,15 @@
 
 Kindling is a GitHub template. Use it, open your copy with an agent that reads `AGENTS.md` (Claude Code is the reference), run the `kickoff` interview, and get a named design system: tokens synced from Figma, Web Components + React wrappers, Storybook, acceptance criteria, accessibility QA, motion, light/dark modes, desktop/tablet/mobile — plus **Lumen**, a small fictional product that proves it all works.
 
+## Use the packages
+
+```sh
+npm install @kindling-ds/core @kindling-ds/tokens    # Web Components
+npm install @kindling-ds/react @kindling-ds/tokens   # React
+```
+
+The [core](packages/core/README.md) and [React](packages/react/README.md) READMEs show the first component. All six packages are [on npm](https://www.npmjs.com/org/kindling-ds).
+
 ## Five-minute start
 
 ```sh
