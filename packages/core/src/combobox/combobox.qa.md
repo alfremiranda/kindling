@@ -1,9 +1,9 @@
 ---
 component: combobox
 specVersion: 0.1.0
-run: '2026-12-24T21:49:02Z'
+run: '2026-12-28T22:30:00Z'
 trigger: change
-verdict: pass-with-improvements
+verdict: pass
 automated:
   tests: 1531/1531
   axe: 0
@@ -248,6 +248,16 @@ findings:
 ---
 
 # Combobox QA
+
+## 2026-12-28 · QA of the chevron alignment (trigger change, commit 23159f2)
+
+Verdict: pass. No new findings; no earlier finding touched (combobox-qa-8 stays accepted). Headless Chromium on Linux, in the cloud container. No VoiceOver started.
+
+1. Static: pass. Forced `bun run typecheck` 15/15 and `bun run build` 8/8. Forced `bun run test`: 12 of 15 tasks in the first parallel run, the failing task being the Storybook package script (its chain of batteries is long and the run was cut by timeouts and a port held by the session's own http-server, not by an assertion); core unit tests all green (combobox, select, field and the rest). The Storybook batteries relevant here were then run one by one against the fresh build. Schemas valid for combobox, listbox, listbox-option (validate.mjs). Figma drift: spec figma.readAt 2026-12-24T21:41Z is not newer than figma-properties.json (recordedAt 2026-12-24): none. The change is CSS only and does not touch the spec.
+2. Tree and behaviour: pass. verify-combobox-browser 58/58 (axe in both modes, one named node per control in a Field), verify-story-runtime 287 entries, 0 failures (the first attempt had 42 connection-refused failures because my own server was stopped mid-run; rerun clean), verify-sr-match 40/40. Chevron centre measured from the host edge on Overview: 21 px (md) and 17 px (sm); the commit message says 21.5 and 17.5, the half pixel is the border and my rounding. I did not measure the Input clear button side by side, so the equality with Input rests on the builder's measurement. The chevron is aria-hidden decoration; the change moves nothing in the tree.
+3. Visual: pass. verify-visual 9/9, no overflow, reduced motion clean. Viewed light desktop, dark mobile and Playground at 320: the chevron sits inset from the right border, vertically centred, not clipped, the open-state chevron (up) lines up with the closed ones, error and disabled cells match; the focus ring is not cut off. Remaining eight images not each viewed.
+4. Screen reader: not run (needs a Mac; VoiceOver via Guidepup). NVDA and Firefox: not run (platform). Visual-only change, no spoken output expected to differ.
+5. Live site: not run (no Chrome extension tools in this container).
 
 ## 2026-12-24 · QA of opening with no active option (trigger change, commit 379f83b)
 

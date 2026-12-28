@@ -1,3 +1,17 @@
+## 2026-12-28 · v0.2.0 · Combobox: chevron centred under Input's clear button
+
+<!-- {"id": "combobox-log-18", "date": "2026-12-28", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "652:1934", "stories": [], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Chevron centre = Input clear-button centre (gap + half of size/component/xs), not the text inset"}], "open": ["Figma: move the chevron in the Select and Combobox masters to the same centre line"]} -->
+
+**What changed.** The chevron now sits on the same centre line as Input's clear (x) button at every size: its gap plus half of `size/component/xs`, less half the icon. Select was 4 to 12px further in, Combobox 4 to 7px.
+
+**Why.** Alfredo, testing Kindling in a small flow: the x and the chevron should align, and moving the chevron looked better than moving the x.
+
+**Look at.** Storybook › Combobox › Overview, both modes, next to Input.
+
+**QA.** pass. VoiceOver and live site not run.
+
+**Open.** Figma master not yet updated.
+
 ## 2026-12-24 · v0.2.0 · QA notes closed, Safari gap accepted
 
 <!-- {"id": "combobox-log-17", "date": "2026-12-24", "version": "0.2.0", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "652:1934", "stories": ["Playground", "Preselected"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "A selected option stays active on open; Safari not speaking it until the next move is an accepted known gap (design-reviewer 2026-12-24)"}], "open": []} -->
@@ -197,5 +211,19 @@
 **Look at.** artifacts/qa2-preview-open-light.png.
 
 **QA.** pass: both findings resolved; battery 50/50, axe 0, trigger and AX value read 'Slate'.
+
+**Open.** VoiceOver and live-site layers not run.
+
+## 2026-12-28 · v0.2.0 · QA run for the chevron alignment
+
+<!-- {"id": "combobox-log-14", "date": "2026-12-28", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "647:11741", "stories": ["Overview"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["screen-reader and live-site layers not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on 23159f2.
+
+**Why.** Trigger change: the chevron margin now centres it under Input's clear button.
+
+**Look at.** artifacts/visual-overview-light-desktop.png (chevron inset from the border, aligned across cells).
+
+**QA.** pass: battery 58/58, story runtime 287/0, axe clean, visual 9/9 no overflow; no new findings.
 
 **Open.** VoiceOver and live-site layers not run.
