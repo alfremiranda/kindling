@@ -1,7 +1,7 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-12-24T18:39:02Z'
+run: '2026-12-28T17:30:00Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -44,6 +44,10 @@ artifacts:
   - packages/core/src/toast/artifacts/run7-announce-probe.txt
   - packages/core/src/toast/artifacts/run7-edge-probe.mjs
   - packages/core/src/toast/artifacts/run7-edge-probe.txt
+  - packages/core/src/toast/artifacts/run8-t8-probe.mjs
+  - packages/core/src/toast/artifacts/run8-t8-probe.txt
+  - packages/core/src/toast/artifacts/run8-battery-toast.txt
+  - packages/core/src/toast/artifacts/run8-battery-dialog.txt
 dod:
   - C8
   - C10
@@ -589,10 +593,30 @@ findings:
     fix: 'Hear T6 on the Mac first. If it is silent, let the toaster give the alert role only when it is audible. For T8, consider pausing the clock while the toast waits.'
     ac:
       - toast-a11y-9
+    # 2026-12-28: T8 fixed (toast-log-19): a toast waiting to be heard keeps its clock stopped. T6 (an error that stays, shown just before a dialog opens) still needs a VoiceOver listen on the Mac, so the finding stays open.
 ---
 
 # Toast: QA report
 
+## Run 8 · 2026-12-28 · trigger change (toast-log-19, uncommitted working tree on claude/project-thread-i67mkf) · verdict pass-with-improvements
+
+**Run line.** Linux, headless Chromium, Storybook rebuilt from the working tree and served on port 6041. No VoiceOver ran, nothing spoke aloud.
+
+**Verdict: pass-with-improvements.** T8 of toast-qa-36 is fixed and verified in a real browser. T6 is untouched by design and stays open (needs a VoiceOver listen), so toast-qa-36 stays open. No new findings.
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass, with one unexplained failure | Typecheck 15/15, build 8/8. Core unit tests Toast + Dialog 144/144 (new test toast-qa-36 included; hover, focus, hidden and queued pause tests unchanged and green). The forced `bun run test` finished 14 of 15 tasks: the `@kindling-ds/storybook#test` task exited 1 and its log was cut to the tail, so the cause was not read (not shown to relate to Toast). Its parts were run one by one instead: story runtime 286 entries, 0 failures. test-storybook and the other component batteries were not run separately. |
+| 2. Tree and behaviour | pass | Toast battery 110/110 (axe both modes included), Dialog battery 51/51 (`run8-battery-*.txt`). T8 repro below. |
+| 3. Visual | not run (by request: no visual change) | |
+| 4. Screen reader | not run (platform: Linux) | |
+| 5. Live site | not run (uncommitted change, not deployed) | |
+
+**T8 repro** (`run8-t8-probe.mjs`, `.txt`): a `ds-toaster` on the page, a native modal `dialog` opened, a toast with duration 5000 added while the page is inert. After 8 s under the dialog: toast still connected, announcer empty. Dialog closed: at +0.6 s the toast is still there and its text is in the announcer once; at +4.1 s still there; at +5.9 s gone. So it waits while unheard, is said once, then runs its full 5 s. Before the change this toast would have left at 5 s unsaid.
+
+**Not checked.** T6 (error that stays, shown just before a dialog opens; whether a screen reader speaks it), VoiceOver, NVDA, Safari, Firefox, the live site, visual matrix, Figma. Hold on the test-storybook / storybook#test exit 1 above: not diagnosed.
+
+---
 ## Run 7 · 2026-12-24 · trigger change (short re-check of toast-log-15, commit 56e848c) · verdict pass-with-improvements
 
 **Verdict: pass-with-improvements.** All original repros of toast-qa-30 to -33 now give the right result. toast-qa-34 stays open because Figma was not read. One new minor bug, a regression of this commit in one dialog combination (toast-qa-35), and one improvement (toast-qa-36). toast-qa-12 stays open until the Mac re-run.

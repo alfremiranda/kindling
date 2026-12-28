@@ -319,9 +319,12 @@ export class DsToaster extends LitElement {
     const text = t.announcement;
     const announcer = this.renderRoot.querySelector('.announcer');
     if (!text || !announcer || !this.audible(announcer)) {
+      // A toast that cannot be heard yet keeps its time: the clock stops until it has been said (toast-qa-36).
+      if (text) t.hold(true);
       this.pending.set(t, setTimeout(() => this.announce(t), ANNOUNCE_RETRY));
       return;
     }
+    t.hold(false);
     t.spoken = true;
     const entry = document.createElement('div');
     entry.textContent = text;
