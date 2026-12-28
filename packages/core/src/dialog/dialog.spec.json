@@ -13,7 +13,7 @@
     "readAt": "2026-11-26T17:27:48Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Dialog: a modal for a task or a decision that needs an answer before the person continues, in three widths and two intents (default and destructive). A native dialog opened with showModal, with a fixed header and footer around a scrolling body, focus moved in and returned, and the topmost toast host while it is open.",
   "props": [
     {

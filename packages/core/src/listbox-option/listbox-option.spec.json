@@ -13,7 +13,7 @@
     "frame": "654:2668"
   },
   "specVersion": "0.1.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Listbox Option: one option row of a Listbox or Combobox. Role option through ElementInternals; aria-selected shows a trailing check; disabled stays reachable by arrows. Never takes DOM focus: the combobox points at it with aria-activedescendant. Active draws the hover fill plus an inset stroke.",
   "props": [
     {

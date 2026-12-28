@@ -13,7 +13,7 @@
     "readAt": "2026-11-09T18:15:28Z"
   },
   "specVersion": "0.3.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Form field wrapper: label, required marker, one control, one message line.",
   "props": [
     {

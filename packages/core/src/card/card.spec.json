@@ -13,7 +13,7 @@
     "readAt": "2026-12-11T16:05:51Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Card: a grouping surface for related content: optional 16:9 media, a title and a description, a body slot and one or two footer actions, outlined or elevated. Not interactive by itself; a clickable card is one link stretched over it.",
   "props": [
     {

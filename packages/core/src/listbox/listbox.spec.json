@@ -13,7 +13,7 @@
     "frame": "653:2350"
   },
   "specVersion": "0.1.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Listbox: the popup surface of a Combobox. Role listbox through ElementInternals; holds Listbox Option rows and optional groups; scrolls past listbox/max-height. Never focused: the combobox keeps DOM focus.",
   "props": [
     {

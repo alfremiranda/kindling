@@ -13,7 +13,7 @@
     "readAt": "2026-11-09T14:56:20Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Alert: an inline message in five tones (neutral, info, success, warning, danger) with an optional title, one or two actions and a dismiss button. Read in order with the page; announced only when inserted after load; never auto-dismisses and never takes focus.",
   "props": [
     {

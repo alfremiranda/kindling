@@ -13,7 +13,7 @@
     "frame": "605:1335"
   },
   "specVersion": "0.1.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Menu: a popover list of actions opened from a trigger button (APG Menu Button). The popup is role=menu in the top layer, placed with CSS anchor positioning (script fallback), with a roving tabindex over its Menu Item rows, typeahead, and exact close reasons.",
   "props": [
     {

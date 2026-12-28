@@ -13,7 +13,7 @@
     "frame": "602:12160"
   },
   "specVersion": "0.1.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Menu Item: one row of a Menu. Action, danger, checkbox or radio; md or sm; default, hover, focus, active, disabled. Role menuitem, menuitemcheckbox or menuitemradio through ElementInternals; roving tabindex is kept by the menu; fires ds-activate.",
   "props": [
     {

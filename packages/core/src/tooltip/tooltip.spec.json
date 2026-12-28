@@ -13,7 +13,7 @@
     "readAt": "2026-12-02T21:30:00Z"
   },
   "specVersion": "0.3.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Tooltip: a short plain-text hint for a trigger, shown on hover and focus, hoverable and dismissible with Escape (WCAG 1.4.13). The host is role=tooltip and lives in the top layer (popover=manual); it flips and shifts to stay in view. The trigger gets aria-describedby, or, for an icon-only trigger, aria-labelledby.",
   "props": [
     {

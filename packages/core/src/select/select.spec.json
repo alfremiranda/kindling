@@ -13,7 +13,7 @@
     "readAt": "2026-12-23T20:40:00Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Styled native select trigger. Renders the control only — label, helper text and error message belong to ds-field.",
   "props": [
     {

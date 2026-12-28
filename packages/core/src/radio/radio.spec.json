@@ -13,7 +13,7 @@
     "readAt": "2026-11-09T15:04:22Z"
   },
   "specVersion": "0.3.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Radio: one option of a set, a native <input type=radio> visually hidden under a drawn circle, inside a <label> whose whole row is the hit area. Used inside ds-field group mode; the component groups radios of one name itself (single selection, one tab stop, arrow keys).",
   "props": [
     {

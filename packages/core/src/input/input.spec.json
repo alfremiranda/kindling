@@ -13,7 +13,7 @@
     "readAt": "2026-12-23T20:40:00Z"
   },
   "specVersion": "0.3.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Single-line text input: native <input> with an optional leading icon and a clear button. Label, helper text, error message and required marker belong to ds-field.",
   "props": [
     {

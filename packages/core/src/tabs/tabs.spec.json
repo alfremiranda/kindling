@@ -13,7 +13,7 @@
     "readAt": "2026-12-23T21:25:30Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Tabs: a set of tabs that show one panel at a time, in three looks (line, pill, segmented) and two sizes. ds-tabs holds ds-tab and ds-tab-panel; it follows the WAI-ARIA tabs pattern with a roving tabindex, arrow, Home and End keys, automatic or manual activation, and a sliding underline for Line.",
   "props": [
     {
