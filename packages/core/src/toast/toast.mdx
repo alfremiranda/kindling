@@ -114,7 +114,7 @@ toast({ tone: 'danger', title: 'Could not save', message: 'Check your connection
   every duration is 0 and it simply appears. Pattern: WAI-ARIA APG Alert (live region).
   Each toast is announced once: its title, its message, then its action's label, never "Dismiss". Changing the text of a toast that is already on
   screen is <strong>not announced</strong>: show a new toast. An error that stays (<code>tone="danger"</code>, <code>duration="0"</code>) is
-  <code>role="alert"</code> and interrupts.
+  <code>role="alert"</code> and interrupts; one that arrives under an open dialog is announced when the dialog closes.
 </ds-doc-section>
 
 <ds-doc-section id="content" heading="Content">

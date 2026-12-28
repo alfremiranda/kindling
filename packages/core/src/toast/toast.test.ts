@@ -1110,6 +1110,37 @@ describe('toast-a11y-9', () => {
     await settle(3000);
     expect(t.isConnected).toBe(false);
   });
+  it('toast-qa-36: an error that stays, shown where nobody can hear it, is said once when it can be heard', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    const t = add(el, 'Upload failed', { tone: 'danger', duration: '0' });
+    box.setAttribute('inert', '');
+    await settle(3000);
+    expect(said(el)).toEqual([]);
+    expect(root(t).hasAttribute('role')).toBe(false);
+    box.removeAttribute('inert');
+    await settle(600);
+    expect(said(el)).toEqual(['Upload failed']);
+    await settle(8000);
+    el.reflow();
+    await settle(600);
+    expect(said(el)).toEqual([]);
+    expect(t.isConnected).toBe(true);
+    expect(root(t).hasAttribute('role')).toBe(false);
+  });
+  it('toast-qa-36: an error already heard is not said again after a dialog, even when another toast arrives under it', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    const t = add(el, 'Upload failed', { tone: 'danger', duration: '0' });
+    await settle(300);
+    box.setAttribute('inert', '');
+    add(el, 'Saved', { duration: '0' });
+    await settle(1000);
+    box.removeAttribute('inert');
+    await settle(600);
+    expect(said(el)).toEqual(['Saved']);
+    expect(root(t).getAttribute('role')).toBe('alert');
+  });
   it('an error on screen for a moment is spoken by its role, so holding it back or giving it a timer adds nothing', async () => {
     const el = await host();
     const held = add(el, 'Held', { tone: 'danger', duration: '0' });

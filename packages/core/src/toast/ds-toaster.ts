@@ -315,10 +315,17 @@ export class DsToaster extends LitElement {
   /** Says a toast once. One that was dismissed or handed to another toaster in the meantime is not this one's to say. */
   private announce(t: DsToast): void {
     this.pending.delete(t);
-    if (t.parentElement !== this || t.isLeaving || t.spoken || t.isAlert) return;
-    const text = t.announcement;
+    if (t.parentElement !== this || t.isLeaving || t.spoken) return;
     const announcer = this.renderRoot.querySelector('.announcer');
-    if (!text || !announcer || !this.audible(announcer)) {
+    const audible = !!announcer && this.audible(announcer);
+    if (t.isAlert) {
+      // An alert speaks for itself. Shown where nobody could hear it, it stays silent when the page comes back, so it is said here instead (toast-qa-36).
+      if (audible && !t.hidden) t.alertHeard = true;
+      if (audible || t.hidden || t.alertHeard) return;
+      t.deferAlert();
+    }
+    const text = t.announcement;
+    if (!text || !announcer || !audible) {
       // A toast that cannot be heard yet keeps its time: the clock stops until it has been said (toast-qa-36).
       if (text) t.hold(true);
       this.pending.set(t, setTimeout(() => this.announce(t), ANNOUNCE_RETRY));

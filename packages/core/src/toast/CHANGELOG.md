@@ -1,3 +1,13 @@
+## 2026-12-28 · v0.1.5 · An error behind a dialog is said when the dialog closes
+
+<!-- {"id":"toast-log-21","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-20","answer":"T6 of toast-qa-36 was heard on the Mac: silent in Safari and in Chrome. An error that stays, shown in the same moment a dialog opens, was not spoken when the dialog closed. Fixed: it gives up role=alert and goes through the announcer when it can be heard."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","NVDA not run"]} -->
+
+**What changed.** An error that stays (`tone="danger"`, `duration="0"`) that arrives while a modal dialog keeps the page from being heard is no longer `role="alert"`; the toaster's announcer says it once when the dialog closes. An error that was already heard is not repeated.
+
+**Why.** VoiceOver run of 2026-12-28: Safari and Chrome both returned to the button behind the dialog and never said the error.
+
+**QA.** Unit tests of Toast and Dialog 146/146, Toast browser battery 111/111, Dialog 51/51. Component QA and a second listen are next.
+
 ## 2026-12-28 · v0.1.5 · QA run 8: T8 verified
 
 <!-- {"id":"toast-log-20","date":"2026-12-28","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-19","answer":"T8 verified in headless Chromium: a 5 s toast under a modal dialog open 8 s is still there, is said once when the dialog closes, and leaves after its full 5 s. Toast battery 110/110, Dialog 51/51, unit 144/144."}],"decisions":[],"open":["toast-qa-36 (T6 needs a VoiceOver listen)","NVDA not run","storybook#test task exited 1 in the forced full run, not diagnosed"]} -->

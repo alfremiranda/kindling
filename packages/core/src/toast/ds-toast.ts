@@ -325,6 +325,10 @@ export class DsToast extends LitElement {
   @state() spoken = false;
   /** It is, or was, on screen as an alert. The role stays until the toast is held back, moved or stops being an alert. */
   private alerting = false;
+  /** Whether the alert arrived where nobody could hear it, so the toaster says it later instead (toast-qa-36). */
+  @state() private unheard = false;
+  /** Set by the toaster once the alert was on screen where it could be heard: it is never said again. */
+  alertHeard = false;
 
   /** What the timer is waiting for. It runs only while this is empty. */
   private paused = new Set<'hover' | 'focus' | 'hidden' | 'queued' | 'unheard'>();
@@ -423,7 +427,13 @@ export class DsToast extends LitElement {
 
   /** Whether the toast announces itself (an error that stays, until it has been shown once), so the toaster does not. */
   get isAlert(): boolean {
-    return this.tone === 'danger' && this.duration <= 0 && !this.spoken;
+    return this.tone === 'danger' && this.duration <= 0 && !this.spoken && !this.unheard;
+  }
+
+  /** Called by the toaster: this alert arrived while a modal dialog kept it from being heard. A role is not spoken when the page comes back, so the toaster says it then. */
+  deferAlert(): void {
+    this.alerting = false;
+    this.unheard = true;
   }
 
   /** Whether the toast has left, or asked to (a framework that owns the node may still hold it in the page). */
