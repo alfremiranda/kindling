@@ -66,7 +66,7 @@ const meta: Meta<Args> = {
     label: 'Label',
     size: 'md',
     required: false,
-    message: 'Helper text',
+    message: 'Choose where we ship your order.',
     showMessage: true,
     invalid: false,
   },

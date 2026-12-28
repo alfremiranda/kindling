@@ -1,3 +1,15 @@
+## 2026-12-28 · v0.3.8 · A field shows no message until someone writes one
+
+<!-- {"id":"field-log-29","date":"2026-12-28","version":"0.3.8","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"stories":["Playground"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"message defaults to empty, not 'Helper text'. The row and the control's description already render only when there is text, so nothing else changes. The Figma Message layer keeps 'Helper text' as sample text."}],"open":["Other placeholder defaults, listed not changed: ds-select label 'Choose an option', ds-combobox placeholder 'Choose an option'"]} -->
+
+**What changed.** `message` defaults to empty. A field with no message shows no row and gives its control no description. An `invalid` field with no message still marks the control invalid but says nothing; write a message for the error.
+
+**Why.** Every field in the test flow showed the literal words "Helper text", and screen readers announced them.
+
+**Look at.** The Playground story: set `message` to see the row appear. Spec, AC field-bld-4 and tests now say empty.
+
+**QA.** Core tests pass (1558). component-qa: pass-with-improvements (Chromium; VoiceOver and visual matrix not run). Open: the Playground args always carry a message, so no story shows the empty default.
+
 ## 2026-11-09 · v0.3.7 · The Group story carries the required-label control (field-qa-43)
 
 <!-- {"id":"field-log-28","date":"2026-11-09","version":"0.3.7","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"253:2041","stories":["Group"],"decisions":[{"kind":"rule","status":"unreviewed","summary":"field-qa-43: the Group story takes the requiredLabel arg, so the control changes the hidden word of its required field"}],"open":["field-qa-44: no AC or battery check names required-label (the spec, the docs and a unit test do)"]} -->
