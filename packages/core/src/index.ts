@@ -51,4 +51,4 @@ export * from './listbox-option/index.js';
 export * from './listbox/index.js';
 export * from './combobox/index.js';
 export { prefix, tokens, cssVar, px } from '@kindling-ds/tokens';
-export const KINDLING_CORE_VERSION = '0.4.0';
+export const KINDLING_CORE_VERSION = '0.5.0';
