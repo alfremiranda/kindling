@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.2.5 · VoiceOver scenario written
+
+<!-- {"id":"button-log-10","date":"2026-12-24","version":"0.2.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"8:1054","stories":[],"answers":[{"entry":"button-log-9","answer":"Added button.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->
+
+**What changed.** Added button.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-23 · v0.2.5 · QA run after aria-refs forwarding: pass-with-improvements
 
 <!-- {"id": "button-log-9", "date": "2026-12-23", "version": "0.2.5", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "8:1054", "stories": [], "decisions": [], "open": ["button-qa-7: the AriaRefs contract added in button-log-8 has no AC, test or spec mention for Button", "Screen reader (Guidepup) and live-site smoke not run in this environment", "button-qa-3, qa-4, qa-6 stay open"]} -->

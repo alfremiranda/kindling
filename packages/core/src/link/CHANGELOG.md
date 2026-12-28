@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.1.9 · VoiceOver scenario written
+
+<!-- {"id":"link-log-14","date":"2026-12-24","version":"0.1.9","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"403:8598","stories":[],"answers":[{"entry":"link-log-13","answer":"Added link.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->
+
+**What changed.** Added link.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-02 · v0.1.9 · Link: contrast figures rounded down
 
 <!-- {"id": "link-log-13", "date": "2026-12-02", "version": "0.1.9", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "403:8598", "stories": [], "decisions": [], "open": ["QA pending"]} -->

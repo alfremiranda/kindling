@@ -1,0 +1,50 @@
+{
+  "component": "badge",
+  "browsers": [
+    "Safari",
+    "Google Chrome"
+  ],
+  "note": "Written without a VoiceOver run (2026-12-28, ahead of the next Mac session): the phrases come from the roles, names and states the component exposes, not from a real caption. Entries use `within` (whole words inside a part) and `anyOf` where the wording differs between Safari and Chrome. The first real run calibrates the phrases and the waits; the mustNot entries are the part that must not change.",
+  "scenarios": [
+    {
+      "id": "read-in-place",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 2500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "read"
+        }
+      ],
+      "checks": {
+        "read": {
+          "must": [
+            {
+              "text": "In stock",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "button",
+            "link",
+            "alert",
+            "empty group"
+          ]
+        }
+      }
+    }
+  ]
+}

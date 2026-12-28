@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.1.8 · VoiceOver scenario written
+
+<!-- {"id":"card-log-16","date":"2026-12-24","version":"0.1.8","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"366:6223","stories":[],"answers":[{"entry":"card-log-15","answer":"Added card.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->
+
+**What changed.** Added card.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-11 · v0.1.8 · Card: spec re-read from Figma
 
 <!-- {"id": "card-log-15", "date": "2026-12-11", "version": "0.1.8", "type": "docs", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "not-run", "breaking": false, "figma": "366:6223", "stories": [], "decisions": [], "open": []} -->

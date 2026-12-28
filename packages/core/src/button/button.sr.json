@@ -1,0 +1,83 @@
+{
+  "component": "button",
+  "browsers": [
+    "Safari",
+    "Google Chrome"
+  ],
+  "note": "Written without a VoiceOver run (2026-12-28, ahead of the next Mac session): the phrases come from the roles, names and states the component exposes, not from a real caption. Entries use `within` (whole words inside a part) and `anyOf` where the wording differs between Safari and Chrome. The first real run calibrates the phrases and the waits; the mustNot entries are the part that must not change.",
+  "scenarios": [
+    {
+      "id": "tab-in",
+      "story": "playground",
+      "steps": [
+        {
+          "wait": 1500
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "mark": "read"
+        }
+      ],
+      "checks": {
+        "read": {
+          "must": [
+            {
+              "text": "Save changes",
+              "within": true
+            },
+            {
+              "text": "button",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "dimmed",
+            "group",
+            "empty group"
+          ]
+        }
+      }
+    },
+    {
+      "id": "disabled",
+      "story": "disabled",
+      "steps": [
+        {
+          "wait": 1500
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "wait": 1000
+        },
+        {
+          "mark": "read"
+        }
+      ],
+      "checks": {
+        "read": {
+          "must": [
+            {
+              "text": "Save changes",
+              "within": true
+            },
+            {
+              "text": "dimmed",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "group",
+            "empty group"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.1.2 · VoiceOver scenario written
+
+<!-- {"id":"badge-log-7","date":"2026-12-24","version":"0.1.2","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"342:4568","stories":[],"answers":[{"entry":"badge-log-6","answer":"Added badge.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->
+
+**What changed.** Added badge.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-23 · v0.1.2 · Badge Overview: five equal columns (badge-qa-7)
 
 <!-- {"id":"badge-log-6","date":"2026-12-23","version":"0.1.2","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"stories":["Overview"],"answers":[{"entry":"badge-log-5","answer":"badge-qa-7 fixed: one grid of five columns per emphasis, so the plain and icon rows share columns"}],"decisions":[],"open":[]} -->
