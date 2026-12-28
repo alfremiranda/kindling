@@ -404,6 +404,7 @@ export class DsToast extends LitElement {
   protected override willUpdate(changed: PropertyValues): void {
     // An alert that becomes an ordinary toast while it is on screen has been spoken too, if anyone could hear it.
     if (this.alerting && !this.isAlert) this.spendAlert();
+    else this.checkAlert();
     // A new duration (or an action that arrives later) restarts the clock. This includes a duration set after the element connected but
     // before its first update, which is when a framework sets properties.
     if (changed.has('duration') || changed.has('hasAction')) {
@@ -415,7 +416,10 @@ export class DsToast extends LitElement {
   /** Called by the toaster: a toast beyond the visible three waits, with its clock stopped, until there is room. */
   queue(on: boolean): void {
     if (on) this.spendAlert();
-    else if (this.hasUpdated && this.isAlert) this.alerting = true;
+    else if (this.hasUpdated) {
+      this.checkAlert();
+      if (this.isAlert) this.alerting = true;
+    }
     this.hidden = on;
     if (on) this.pause('queued');
     else this.resume('queued');
@@ -429,7 +433,12 @@ export class DsToast extends LitElement {
 
   /** Whether the toast announces itself (an error that stays, until it has been shown once), so the toaster does not. */
   get isAlert(): boolean {
-    return this.tone === 'danger' && this.duration <= 0 && !this.spoken && !this.unheard;
+    return this.tone === 'danger' && this.duration <= 0 && !this.spoken && !this.unheard && !this.isWaiting;
+  }
+
+  /** An alert that would appear where nobody can hear it never takes the role: the toaster says it instead (toast-qa-36, -40). */
+  private checkAlert(): void {
+    if (this.isAlert && !this.alerting && !this.hidden && this.canBeHeard?.() === false) this.unheard = true;
   }
 
   /** Called by the toaster: this alert arrived while a modal dialog kept it from being heard. A role is not spoken when the page comes back, so the toaster says it then. */

@@ -1182,6 +1182,34 @@ describe('toast-a11y-9', () => {
     await settle(700);
     expect(t.isConnected).toBe(false);
   });
+  it('toast-qa-39: a waiting toast that becomes an error after the dialog closed never takes the role, and is said once', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    box.setAttribute('inert', '');
+    const t = add(el, 'Uploading', { duration: '5000' });
+    await settle(750);
+    box.removeAttribute('inert');
+    await settle(50);
+    t.tone = 'danger';
+    t.duration = 0;
+    await settle(50);
+    expect(root(t).hasAttribute('role')).toBe(false);
+    await settle(600);
+    expect(said(el)).toEqual(['Uploading']);
+    t.duration = 500;
+    await settle(700);
+    expect(t.isConnected).toBe(false);
+  });
+  it('toast-qa-40: an error that appears under a dialog is said even if the dialog closes within 150 ms', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    box.setAttribute('inert', '');
+    el.show({ title: 'Upload failed', tone: 'danger', duration: 0 });
+    await settle(30);
+    box.removeAttribute('inert');
+    await settle(300);
+    expect(said(el)).toEqual(['Upload failed']);
+  });
   it('an error on screen for a moment is spoken by its role, so holding it back or giving it a timer adds nothing', async () => {
     const el = await host();
     const held = add(el, 'Held', { tone: 'danger', duration: '0' });

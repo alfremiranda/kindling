@@ -326,8 +326,7 @@ export class DsToaster extends LitElement {
     const audible = this.canBeHeard();
     if (t.isAlert) {
       // An alert speaks for itself. Shown where nobody could hear it, it stays silent when the page comes back, so it is said here instead (toast-qa-36).
-      // So is a toast that was already waiting when it became an error (toast-qa-38).
-      if (audible && !t.hidden && !t.isWaiting) t.alertHeard = true;
+      if (audible && !t.hidden) t.alertHeard = true;
       if (t.hidden || t.alertHeard) return;
       t.deferAlert();
     }

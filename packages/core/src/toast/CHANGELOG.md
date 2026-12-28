@@ -1,3 +1,21 @@
+## 2026-12-28 · v0.1.5 · Errors under a dialog go straight to the announcer
+
+<!-- {"id":"toast-log-23","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pending","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-22","answer":"toast-qa-40 fixed: an error that would appear under a dialog never takes role=alert, so it is said however soon the dialog closes. toast-qa-39 fixed for a waiting toast; accepted for an error moved within 150 ms on an open page (said twice rather than never)."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","NVDA not run"]} -->
+
+**What changed.** Whether an error can be heard is decided when it appears, not 150 ms later: under a dialog it never becomes `role="alert"`, and the announcer says it once the dialog closes. A toast that is already waiting stays with the announcer when it turns into an error.
+
+**Why.** toast-qa-39 and toast-qa-40.
+
+**QA.** Unit tests of Toast and Dialog 151/151, Toast browser battery 111/111, Dialog 51/51, the run 9 and run 10 probes re-run.
+
+## 2026-12-28 · v0.1.5 · QA run 10: toast-qa-37 and -38 resolved
+
+<!-- {"id":"toast-log-22","date":"2026-12-28","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-21","answer":"toast-qa-37 and toast-qa-38 are resolved with their original repros in headless Chromium. New, both minor: toast-qa-39 (regression: an error moved in its first 150 ms on an open page, or a waiting toast that becomes an error just after the dialog closed, is put out by its role and by the announcer) and toast-qa-40 (older: an error whose dialog closes before the toaster has looked is not said, and in one case its clock stays stopped)."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","toast-qa-39","toast-qa-40","NVDA not run"]} -->
+
+**What changed.** Nothing in the component; QA run 10 recorded in toast.qa.md.
+
+**Why.** Check toast-log-21.
+
 ## 2026-12-28 · v0.1.5 · An error behind a dialog is said when the dialog closes
 
 <!-- {"id":"toast-log-21","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-20","answer":"T6 of toast-qa-36 was heard on the Mac: silent in Safari and in Chrome. An error that stays, shown in the same moment a dialog opens, was not spoken when the dialog closed. Fixed: it gives up role=alert and goes through the announcer when it can be heard. Component QA run 9 found toast-qa-37 (an error held back, moved or changed in its first 150 ms) and toast-qa-38 (a waiting toast that becomes an error); both fixed here."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","NVDA not run"]} -->
