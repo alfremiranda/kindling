@@ -26,6 +26,13 @@ jobs:
       - run: bun run build --filter='./packages/*'
       - run: bun run typecheck
       - run: bun run test --filter='./packages/*'
+      # The packages as npm would receive them, installed in an empty project: a workspace range or a missing file fails here.
+      - run: node scripts/release.mjs --pack "$RUNNER_TEMP/packed"
+      - run: |
+          mkdir "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/packed/*.tgz react@19 react-dom@19
+          node --input-type=module -e "for (const p of ['tokens', 'motion', 'motion/layout', 'theme']) await import('@kindling-ds/' + p); for (const p of ['core', 'core/button', 'react', 'docs-kit', 'tokens/tokens.css']) import.meta.resolve('@kindling-ds/' + p);"
   studio:
     name: studio · typecheck + unit + browser checks (Studio handoff sheet, rulings 2026-12-11 · Studio)
     runs-on: ubuntu-latest

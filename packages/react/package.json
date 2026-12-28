@@ -1,11 +1,25 @@
 {
   "name": "@kindling-ds/react",
   "version": "0.4.0",
-  "description": "Thin React wrappers around @kindling-ds/core Web Components (@lit/react). Generated per component by build-figma-component.",
+  "description": "React components for Kindling: thin wrappers around @kindling-ds/core.",
   "license": "MIT",
+  "homepage": "https://alfremiranda.github.io/kindling/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfremiranda/kindling.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/alfremiranda/kindling/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.stories.*"
   ],
   "exports": {
     ".": {

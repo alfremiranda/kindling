@@ -3,6 +3,18 @@
   "version": "0.4.0",
   "description": "Kindling design tokens — DTCG source synced from Figma, built with Style Dictionary v4",
   "license": "MIT",
+  "homepage": "https://alfremiranda.github.io/kindling/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfremiranda/kindling.git",
+    "directory": "packages/tokens"
+  },
+  "bugs": {
+    "url": "https://github.com/alfremiranda/kindling/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "files": [
     "dist",

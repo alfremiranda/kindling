@@ -3,9 +3,23 @@
   "version": "0.2.2",
   "description": "Kindling motion presets on Motion (motion/mini + spring, WAAPI only): state · enter · exit · emphasis · expand · collapse · overlay · indicator · sequence · skeleton · page, plus layout() FLIP behind @kindling-ds/motion/layout. Token-driven, reduced-motion contract from 09-motion-guide §4.",
   "license": "MIT",
+  "homepage": "https://alfremiranda.github.io/kindling/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfremiranda/kindling.git",
+    "directory": "packages/motion"
+  },
+  "bugs": {
+    "url": "https://github.com/alfremiranda/kindling/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.stories.*"
   ],
   "exports": {
     ".": {

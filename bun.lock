@@ -73,11 +73,11 @@
       "name": "@kindling-ds/core",
       "version": "0.4.0",
       "dependencies": {
-        "@kindling-ds/docs-kit": "workspace:*",
         "@kindling-ds/tokens": "workspace:*",
         "lit": "^3.3.0",
       },
       "devDependencies": {
+        "@kindling-ds/docs-kit": "workspace:*",
         "@storybook/web-components-vite": "^10.6.0",
         "@types/node": "^26.5.0",
         "axe-core": "^4.13.0",
