@@ -1,3 +1,19 @@
+## 2026-12-28 · v0.4.0 · Select: chevron centred under Input's clear button
+
+<!-- {"id": "select-log-18", "date": "2026-12-28", "version": "0.4.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.2.0", "qa": "pass-with-improvements", "breaking": false, "figma": "214:1255", "stories": [], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Chevron centre = Input clear-button centre (gap + half of size/component/xs), not the text inset"}], "open": []} -->
+
+**What changed.** The chevron now sits on the same centre line as Input's clear (x) button at every size: its gap plus half of `size/component/xs`, less half the icon. Select was 4 to 12px further in, Combobox 4 to 7px.
+
+**Why.** Alfredo, testing Kindling in a small flow: the x and the chevron should align, and moving the chevron looked better than moving the x.
+
+**Look at.** Storybook › Select › Overview, both modes, next to Input.
+
+**QA.** pass-with-improvements. VoiceOver and live site not run.
+
+**Figma.** Masters updated to match: the chevron sits in a 24px slot (`size/component/xs`) and the box's right padding is `spacing/inline/xs` (small) or `spacing/inline/sm` (medium, large). Measured chevron centre from the edge: 17 / 21 / 21 px. No new token. Handoff-sheet wording not re-read.
+
+**Open.** None.
+
 ## 2026-12-24 · v0.4.0 · Select: hover row confirmed in Figma, caption count fixed
 
 <!-- {"id":"select-log-17","date":"2026-12-24","version":"0.4.0","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"214:1255","stories":[],"answers":[{"entry":"select-log-16","answer":"select-qa-17 resolved. The Select 07 Tokens table in Figma already has select/background/hover (14 rows); its caption said Thirteen and now says Fourteen (222:1443). The 08 block holds no token rows, so it needed no edit. No change in the repo code."}],"decisions":[],"open":[]} -->
@@ -280,5 +296,17 @@
 **Look at.** select.qa.md; Figma 08 block for select/background/hover.
 
 **QA.** pass-with-improvements. VoiceOver and live site not run.
+
+**Open.** select-qa-17.
+
+## select-log-QA · 2026-12-28 · component-qa run (trigger change, commit 23159f2)
+
+**What.** Checked the chevron now centred under Input's clear button: 17 / 21 / 21 px from the edge at sm / md / lg, equal to Input's clear button. Batteries: select 60/60, runtime 287/0, combobox 58/58, input 60/60, field 61/61, core 1558/1558.
+
+**Why.** Chevron and clear x should share a vertical line.
+
+**Look at.** select.qa.md; artifacts/visual-overview-*.png.
+
+**QA.** pass-with-improvements. VoiceOver and live site not run. Storybook test-runner errors in this container (environment).
 
 **Open.** select-qa-17.

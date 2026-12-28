@@ -1,11 +1,11 @@
 ---
 component: select
 specVersion: 0.2.0
-run: "2026-12-23T22:00:00Z"
+run: "2026-12-28T22:30:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 141/141
+  tests: 1558/1558
   axe: 0
   contrast: pass
   tokens: pass
@@ -204,6 +204,18 @@ findings:
 ---
 
 # Select — QA report
+
+## This run — component-qa, 2026-12-28T22:30Z, trigger change, commit 23159f2 (change under test: the chevron's inset-inline-end now centres it under Input's clear button)
+
+**Verdict: pass-with-improvements** (no new findings; select-qa-17 stays open from before). Run in a cloud container (Linux, headless Chromium).
+
+- Static: pass. typecheck 15/15, build 8/8 (forced); `@ds/core` vitest 1558/1558. Spec/AC schemas and Figma drift not re-validated this run (no Figma access; the commit touches neither spec nor tokens).
+- Browser: pass. select battery 60/60 (axe 0 on 11 stories, both modes), story runtime 287 entries / 0 failures, combobox 58/58, input 60/60, field 61/61, run against the built Storybook.
+- Harness note, not a component finding: `bun run test` for `@kindling-ds/storybook` fails in this container because `test-storybook` throws "Cannot access 'StorybookTestRunnerError' before initialization" on every story. The batteries pass when run directly. Environment issue; not checked on a normal machine.
+- Alignment measured in Chromium (Select Overview vs Input Overview clear buttons): chevron centre from the host's right edge is 17 / 21 / 21 px for sm / md / lg; Input's clear button centre is 17 / 21 / 21 px. Equal at all three sizes (the 0.5 px gap to the builder's figures is the box reference). RTL not measured.
+- Visual: 9/9 clear, no horizontal overflow, no running animation under reduced motion. Viewed: light desktop, dark mobile, Playground at 320. Chevron inside padding, no clipping, ring uncut, no AI-look hits. Other captures produced, not individually viewed.
+- Screen reader (VoiceOver/Guidepup): not run (needs macOS). Live site (Chrome extension): not run (no chrome tools). NVDA/Firefox: not run (platform).
+- Manual left: screen-reader, visual-matrix, live-site.
 
 ## This run — component-qa, 2026-12-23T22:00Z, trigger change, uncommitted working tree (re-run after the builder's fix of select-qa-15 and decisions on -16 and -17)
 
