@@ -1,6 +1,6 @@
 ## 2026-12-28 · v0.2.0 · Combobox: chevron centred under Input's clear button
 
-<!-- {"id": "combobox-log-18", "date": "2026-12-28", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "652:1934", "stories": [], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Chevron centre = Input clear-button centre (gap + half of size/component/xs), not the text inset"}], "open": ["Figma: move the chevron in the Select and Combobox masters to the same centre line"]} -->
+<!-- {"id": "combobox-log-18", "date": "2026-12-28", "version": "0.2.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "652:1934", "stories": [], "decisions": [{"kind": "rule", "status": "unreviewed", "summary": "Chevron centre = Input clear-button centre (gap + half of size/component/xs), not the text inset"}], "open": []} -->
 
 **What changed.** The chevron now sits on the same centre line as Input's clear (x) button at every size: its gap plus half of `size/component/xs`, less half the icon. Select was 4 to 12px further in, Combobox 4 to 7px.
 
@@ -10,7 +10,9 @@
 
 **QA.** pass. VoiceOver and live site not run.
 
-**Open.** Figma master not yet updated.
+**Figma.** Masters updated to match: the chevron sits in a 24px slot (`size/component/xs`) and the box's right padding is `spacing/inline/xs` (small) or `spacing/inline/sm` (medium, large). Measured chevron centre from the edge: 17 / 21 / 21 px. No new token. Handoff-sheet wording not re-read.
+
+**Open.** None.
 
 ## 2026-12-24 · v0.2.0 · QA notes closed, Safari gap accepted
 
