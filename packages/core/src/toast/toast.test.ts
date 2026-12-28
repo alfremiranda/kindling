@@ -1094,6 +1094,22 @@ describe('toast-a11y-9', () => {
     await settle(600);
     expect(said(el)).toEqual(['Opened']);
   });
+  it('toast-qa-36: a toast waiting to be heard keeps its time, then leaves after its full duration once said', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    box.setAttribute('inert', '');
+    const t = add(el, 'Opened', { duration: '5000' });
+    await settle(8000);
+    expect(t.isConnected).toBe(true);
+    expect(said(el)).toEqual([]);
+    box.removeAttribute('inert');
+    await settle(600);
+    expect(said(el)).toEqual(['Opened']);
+    await settle(3000);
+    expect(t.isConnected).toBe(true);
+    await settle(3000);
+    expect(t.isConnected).toBe(false);
+  });
   it('an error on screen for a moment is spoken by its role, so holding it back or giving it a timer adds nothing', async () => {
     const el = await host();
     const held = add(el, 'Held', { tone: 'danger', duration: '0' });

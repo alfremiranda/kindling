@@ -1,3 +1,19 @@
+## 2026-12-28 · v0.1.5 · QA run 8: T8 verified
+
+<!-- {"id":"toast-log-20","date":"2026-12-28","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-19","answer":"T8 verified in headless Chromium: a 5 s toast under a modal dialog open 8 s is still there, is said once when the dialog closes, and leaves after its full 5 s. Toast battery 110/110, Dialog 51/51, unit 144/144."}],"decisions":[],"open":["toast-qa-36 (T6 needs a VoiceOver listen)","NVDA not run","storybook#test task exited 1 in the forced full run, not diagnosed"]} -->
+
+**What changed.** Nothing in the component; QA run 8 recorded in toast.qa.md.
+
+**Why.** Check toast-log-19.
+
+## 2026-12-24 · v0.1.5 · A toast waits to be heard before its clock runs
+
+<!-- {"id":"toast-log-19","date":"2026-12-24","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-18","answer":"toast-qa-36 (T8): a toast that cannot be heard yet, because a modal dialog makes its toaster inert, keeps its clock stopped until it has been said; then it leaves after its full duration. New DsToast.hold(on), called by the toaster. Test added (toast 144/144 with dialog). T6 (an error that stays, shown just before a dialog opens) needs a VoiceOver listen and stays open."}],"decisions":[],"open":["toast-qa-36 (T6 needs a VoiceOver listen)","NVDA not run"]} -->
+
+**What changed.** toast-qa-36 (T8): a toast that cannot be heard yet, because a modal dialog makes its toaster inert, keeps its clock stopped until it has been said; then it leaves after its full duration. New DsToast.hold(on), called by the toaster. Test added (toast 144/144 with dialog). T6 (an error that stays, shown just before a dialog opens) needs a VoiceOver listen and stays open.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-24 · v0.1.5 · Heard by VoiceOver
 
 <!-- {"id":"toast-log-18","date":"2026-12-24","version":"0.1.5","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-17","answer":"toast-qa-12 closed: 10 of 10 Toast scenarios and a toast in a Dialog are read once in Safari and Chrome."}],"decisions":[],"open":["toast-qa-36","NVDA not run"]} -->

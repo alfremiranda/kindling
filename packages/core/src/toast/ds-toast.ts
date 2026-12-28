@@ -327,7 +327,7 @@ export class DsToast extends LitElement {
   private alerting = false;
 
   /** What the timer is waiting for. It runs only while this is empty. */
-  private paused = new Set<'hover' | 'focus' | 'hidden' | 'queued'>();
+  private paused = new Set<'hover' | 'focus' | 'hidden' | 'queued' | 'unheard'>();
   private timer: ReturnType<typeof setTimeout> | undefined;
   private startedAt = 0;
   private remaining = 0;
@@ -415,6 +415,12 @@ export class DsToast extends LitElement {
     else this.resume('queued');
   }
 
+  /** Called by the toaster: while no screen reader can hear the announcer (a modal dialog makes this part of the page inert) the clock waits, so the toast does not leave unsaid (toast-qa-36). */
+  hold(on: boolean): void {
+    if (on) this.pause('unheard');
+    else if (this.paused.has('unheard')) this.resume('unheard');
+  }
+
   /** Whether the toast announces itself (an error that stays, until it has been shown once), so the toaster does not. */
   get isAlert(): boolean {
     return this.tone === 'danger' && this.duration <= 0 && !this.spoken;
@@ -464,7 +470,7 @@ export class DsToast extends LitElement {
     this.timer = setTimeout(() => this.leave('timeout'), this.remaining);
   }
 
-  private pause(why: 'hover' | 'focus' | 'hidden' | 'queued'): void {
+  private pause(why: 'hover' | 'focus' | 'hidden' | 'queued' | 'unheard'): void {
     if (this.timer !== undefined) {
       this.remaining = Math.max(0, this.remaining - (Date.now() - this.startedAt));
       this.clear();
@@ -472,7 +478,7 @@ export class DsToast extends LitElement {
     this.paused.add(why);
   }
 
-  private resume(why: 'hover' | 'focus' | 'hidden' | 'queued'): void {
+  private resume(why: 'hover' | 'focus' | 'hidden' | 'queued' | 'unheard'): void {
     this.paused.delete(why);
     this.schedule();
   }
