@@ -1,11 +1,11 @@
 ---
 component: menu
 specVersion: 0.1.0
-run: '2026-12-28T17:09:46Z'
+run: '2026-12-28T17:21:51Z'
 trigger: change
-verdict: pass-with-improvements
+verdict: pass
 automated:
-  tests: 1545/1545
+  tests: 1548/1548
   axe: 0
   contrast: pass
   tokens: pass
@@ -48,6 +48,8 @@ artifacts:
   - packages/core/src/menu/artifacts/qa-close-focus-log.txt
   - packages/core/src/menu/artifacts/qa-focus-fixes.mjs.txt
   - packages/core/src/menu/artifacts/qa-focus-fixes-log.txt
+  - packages/core/src/menu/artifacts/qa-same-tick.mjs.txt
+  - packages/core/src/menu/artifacts/qa-same-tick-log.txt
 findings:
   - id: menu-qa-3
     type: improvement
@@ -165,7 +167,7 @@ findings:
     repro: "codeOpen_arrowOnTrigger, thenReopenedFromCode_fieldFocus_typing, thenMoved and openHandlerMoveBefore in artifacts/qa-focus-fixes.mjs.txt. By hand in Playground: document.querySelector('ds-menu').open = true, focus Actions, press Arrow Down."
     fix: "In show(), when the menu is already shown, focus the asked row at once instead of storing it; and set pendingFocus to none when the menu closes. Add a unit test for each."
     ac: [menu-int-1, menu-int-7]
-    status: open
+    status: resolved
   - id: menu-qa-13
     type: improvement
     category: a11y
@@ -176,7 +178,7 @@ findings:
     repro: "nested_innerClosed_outerMoved in artifacts/qa-focus-fixes.mjs.txt."
     fix: "In onRowFocus, ignore a row whose closest ds-menu is not this one (or limit items to own rows). Or accept, as nesting is not supported."
     ac: [menu-int-10]
-    status: open
+    status: resolved
 ---
 
 # Menu · QA
@@ -280,6 +282,21 @@ Safari 27.0.1, macOS 27.0.1, Guidepup 0.39. Run 6 also logged the page's own eve
    - Earlier batteries: move, all states right. Edges, 36 cases, no difference between user agents, no page errors; moveInOpenHandler now ends on Alpha. Typing, the field keeps "redel" in all six runs. Close-focus, the only changes are the intended ones: the reason is select, and focus is right, after an earlier outside, Tab or Escape; the clicked row gets focus back. Reinsert, 35 of 36 the same, the one difference is the accepted menu-qa-5.
    - New cases, 31, the same in both user agents, no page errors (artifacts/qa-focus-fixes-log.txt). Right: a disabled row clicked, then arrows or a move; a row focused from code; a row focused in the moment of closing and in a ds-close handler (focus still ends on the trigger); a ds-open handler that focuses a row, moves the menu once or twice, removes it for a while, or closes it; a field in use is not robbed by a move.
    - Not raised: hide('outside') and show() in the same tick, from code, keep the reason outside for the next open = false, because the menu never closed in between. No click or key does this.
+3. Visual, zoom, reflow: not repeated, no style changed; the results for 112640d stand.
+4. Screen reader: not run (needs a Mac). The built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
+5. Live site: not run (not applicable, the commit is not deployed).
+
+## 2026-12-28 · QA run for show() on an open menu (trigger change, commit 64036c2)
+
+**Verdict: pass.** menu-qa-12 and menu-qa-13 are fixed, no new finding. Only what this commit can affect was checked. Headless Chromium on Linux with a Safari and a Chrome user agent; **not the WebKit engine**.
+
+1. Static: pass. Typecheck 15/15 (forced). Core unit tests 1548/1548 when run alone; in a first run, in parallel with the browser batteries, one Alert axe test ran over its 5 s limit. This report and the mini log validate. Not repeated: storybook build (the served build holds this code), test-storybook, the other packages' tests. Figma not read.
+2. Tree and behaviour: pass. verify-menu-browser 58/58, axe zero violations in both modes. Not repeated: verify-story-runtime.
+   - Earlier batteries, compared with the logs of 8c6ebc5: move, typing and close-focus the same. Focus-fixes and edges differ only in the show() and nested cases. Reinsert 35 of 36 the same, the one difference is the accepted menu-qa-5; run in parallel with others, the count of animation ends also differed once, not in two runs alone.
+   - New: every order of one to three calls of show(), show('last'), hide(), open = true and open = false in one tick, from five starting states, outside any handler, in ds-open, in ds-close, out of the page, and out and back in the same tick: 3875 cases per user agent, the same in both, no page errors (artifacts/qa-same-tick-log.txt). open, popup, aria-expanded and the order of events are right in all. 1022 cases break one of the battery's focus rules, 1474 in 8c6ebc5; none is new. They are the cases below.
+   - With real keys: Arrow Down and Arrow Up on the trigger of a menu opened from code, then Escape, Tab, Enter or a move; all rows disabled; a ds-button trigger; an app button that calls show(); a ds-open handler that moves the menu with moveBefore. All right.
+   - By design: a menu out of the page leaves focus where the person is when it comes back (menu-qa-6), and cannot give focus to a trigger that is out of the page.
+   - Not raised, no click or key does these: show() and a close in the same tick on a closed menu (or while it is out of the page) never opens it, but the request stays, and the next open from code moves focus to a row (older than this commit). show('last') on an open menu that is out of the page goes back to the row that had focus, not the last one (older too). Open menus inside each other, moved: focus goes to the outer menu's row, before to the inner's (nesting is not supported).
 3. Visual, zoom, reflow: not repeated, no style changed; the results for 112640d stand.
 4. Screen reader: not run (needs a Mac). The built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
 5. Live site: not run (not applicable, the commit is not deployed).

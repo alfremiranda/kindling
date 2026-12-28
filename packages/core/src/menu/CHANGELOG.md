@@ -179,3 +179,17 @@
 **Look at.** menu-int-1, menu-int-10.
 
 **QA.** Follows.
+
+## 2026-12-28 · v0.1.0 · QA run for show() on an open menu
+
+<!-- {"id": "menu-log-16", "date": "2026-12-28", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "605:1335", "stories": ["Playground", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on 64036c2.
+
+**Why.** Trigger change: arrow keys on the trigger of a menu opened from code.
+
+**Look at.** menu.qa.md, the last section.
+
+**QA.** pass: menu-qa-12 and menu-qa-13 are fixed; no new finding.
+
+**Open.** VoiceOver on the built component.
