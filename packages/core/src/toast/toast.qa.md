@@ -589,7 +589,7 @@ findings:
       - toast-a11y-9
   - id: toast-qa-36
     type: improvement
-    status: open
+    status: resolved
     category: a11y
     source: AC toast-a11y-9 · judgement
     where:
@@ -602,6 +602,7 @@ findings:
       - toast-a11y-9
     # 2026-12-28: T8 fixed (toast-log-19): a toast waiting to be heard keeps its clock stopped. T6 (an error that stays, shown just before a dialog opens) still needs a VoiceOver listen on the Mac, so the finding stays open.
     # 2026-12-28, run 9: T6 was heard on the Mac: silent in Safari and Chrome. Fixed in 6501f2d (toast-log-21) and verified headless: the error is put in the announcer once after the dialog closes. Open until VoiceOver is heard saying it.
+    # 2026-12-28: T6 heard on the Mac after the fix, in Safari and Chrome, once each. Closed.
   - id: toast-qa-37
     type: bug
     status: resolved # 2026-12-28, run 10, commit 826e023: B2, B3, G, H, L2 and M1 are each said once (artifacts/run10-run9-repros.txt)
@@ -1067,3 +1068,10 @@ VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Ch
 - 10 of 10 Toast scenarios and both toast-in-dialog runs pass. Each toast is read once: "Message sent. We will reply within one business day.", "Item deleted. Undo", and four at once, oldest first, with nothing repeated when the held-back one returns. toast-qa-12 is closed for VoiceOver.
 - An error that stays is read by its alert role, so Chrome also reads its buttons ("... Retry Dismiss Dismiss"). Safari reads only the text. Accepted with the ruling that keeps `role="alert"`.
 - NVDA: not run (platform).
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass in both browsers: an error that stays, four at once, and a toast in a Dialog (Dialog run, before the fix below). toast-qa-36 T6: before the fix both browsers were silent after the dialog closed; after it (commit 7b49b2a) both say "Upload button. Upload failed. The file is too large.", once. The timing cases of toast-qa-37 to -40 were checked in headless Chromium only.
+- NVDA and Firefox: not run (platform).

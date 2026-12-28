@@ -428,3 +428,10 @@ The Chrome tools are present, but the build is not committed, so https://alfremi
 ### What I did not check
 
 The Figma `08 · Spec` block against the spec (no Figma tool here); the React wrapper at runtime (no tests exist for any wrapper); VoiceOver, NVDA and Firefox; Safari and WebKit rendering (Chromium only); the deployed site; forced-colors mode; IME input.
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Read correctly in both browsers: "Delivery notes Leave it at the front desk… text entry area". Chrome passed. In Safari the same words were spoken, but the runner did not know "text entry area" as a control and stopped with an error, so its Safari scenario has not had a passing run; the runner and the scenario now accept the phrase.
+- NVDA and Firefox: not run (platform).

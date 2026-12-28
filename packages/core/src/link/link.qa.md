@@ -852,3 +852,10 @@ The evidence, expected behaviour, repro and fix for each are in the front matter
 ### What was not checked
 
 Safari, Firefox and WebKit (only Chromium is installed here; delegatesFocus, the slotted text decoration, `box-decoration-break` and forced colours on Windows were not checked in them); VoiceOver, NVDA and JAWS (what is spoken for the external link and for "visited", and whether the hidden words are read once); the live deployed site; Figma itself (the Figma MCP was not connected); a real :visited colour (headless Chromium does not record same-document visits); real Windows High Contrast (the Chromium emulation maps Highlight to a dark blue); the browser's native link context menu and drag preview; IME and RTL keyboard handling beyond layout.
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass 2/2 in both browsers: "link View all invoices" and "link Read the changelog (opens in a new tab)". The scenario now tabs to the link and reads only that.
+- NVDA and Firefox: not run (platform).

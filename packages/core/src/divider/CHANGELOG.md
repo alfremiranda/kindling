@@ -25,3 +25,11 @@
 **QA.** pass-with-improvements; two improvements (no browser battery in the repo; Figma recording timestamp precision). VoiceOver and live-site smoke: not run.
 
 **Open.** See the entry's open list.
+
+## 2026-12-28 · v0.1.0 · Heard by VoiceOver
+
+<!-- {"id":"divider-log-3","date":"2026-12-28","version":"0.1.0","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"pass-with-improvements","breaking":false,"stories":[],"answers":[{"entry":"divider-log-2","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component. Pass in both. Chrome says "horizontal splitter", Safari passes over the rule in silence; the text on both sides is read. The first try in Chrome was cut short by another app taking the focus and was repeated.
+
+**Why.** The designer asked for the missing VoiceOver tests.

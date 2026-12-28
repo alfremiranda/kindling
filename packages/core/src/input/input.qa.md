@@ -164,9 +164,10 @@ findings:
     ac: [input-trn-1, input-a11y-12]
   - id: input-qa-7
     type: improvement
+    status: resolved
     category: a11y
     source: "08 §5 screen reader · 12 C29"
-    observed: "Open, unchanged in run 4 (VoiceOver parked by the designer until after launch, ruling A4). There is no input.sr.json, so verify-sr.mjs has nothing to run for Input once the live VoiceOver layer is released. The accessibility tree through Chromium is clean (28 of 28 story x theme combinations, below) but what VoiceOver says is unrecorded."
+    observed: "RESOLVED 2026-12-28: input.sr.json exists and passes in Safari and Chrome. Earlier text: Open, unchanged in run 4 (VoiceOver parked by the designer until after launch, ruling A4). There is no input.sr.json, so verify-sr.mjs has nothing to run for Input once the live VoiceOver layer is released. The accessibility tree through Chromium is clean (28 of 28 story x theme combinations, below) but what VoiceOver says is unrecorded."
     expected: "A scenario file with must / mustNot phrases, Field's as the reference: Tab into a labelled input, Tab to Clear and activate it (focus returns to the input), a filled input in a Field in error, a disabled input."
     fix: "Write input.sr.json before the held layer is run. Suggested mustNot: group, a second 'Email' for the host, 'invalid data' before submit."
   - id: input-qa-8
@@ -1050,3 +1051,10 @@ Commit under test: `999d30b` (local; `origin/main` is `99cebcd`). Run on macOS, 
 ### Not checked
 
 The 33 Figma variant ids against component set 294:1822 (no Figma tools in this session); Code Connect Tier 2; the React wrapper's runtime behaviour; Firefox and Safari; autofill, IME and a real mobile keyboard; text spacing with a user stylesheet (SC 1.4.12); 400 % zoom; `forced-colors`; the form-state restore callback; the pairing with `ds-field`'s counter (not built yet); two inputs closer than 12 px (the F28 extenders would overlap; the Field gaps in the stories are larger).
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass in both browsers: Safari "Email edit text" with the value, Chrome "Email ana@company.com menu pop up edit text with autofill menu". The first run read only the label; the scenario now tabs to the field.
+- NVDA and Firefox: not run (platform).

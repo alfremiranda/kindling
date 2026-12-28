@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.1.8 · Heard by VoiceOver
+
+<!-- {"id":"card-log-17","date":"2026-12-28","version":"0.1.8","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"366:6223","stories":[],"answers":[{"entry":"card-log-16","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component. Pass in both browsers: "heading level 3 Kindling Pro", the description, "Upgrade button". Safari also names the article first ("Kindling Pro article"), so the title is heard twice, by design. Only the Playground was heard, not the clickable card.
+
+**Why.** The designer asked for the missing VoiceOver tests.
+
 ## 2026-12-24 · v0.1.8 · VoiceOver scenario written
 
 <!-- {"id":"card-log-16","date":"2026-12-24","version":"0.1.8","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"366:6223","stories":[],"answers":[{"entry":"card-log-15","answer":"Added card.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->

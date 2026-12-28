@@ -101,3 +101,10 @@ VoiceOver on macOS 27.0.1, driven by Guidepup 0.39 (`verify-sr.mjs`), Safari 27.
 
 - Pass in Safari and Chrome. Chrome reads "horizontal splitter"; Safari passes over the rule in silence, which is acceptable for a decorative rule: no text around it is lost.
 - NVDA and Firefox: not run (platform).
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass in both. Chrome says "horizontal splitter", Safari passes over the rule in silence; the text on both sides is read. The first try in Chrome was cut short by another app taking the focus and was repeated.
+- NVDA and Firefox: not run (platform).

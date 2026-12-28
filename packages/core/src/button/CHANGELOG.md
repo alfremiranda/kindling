@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.2.5 · Heard by VoiceOver
+
+<!-- {"id":"button-log-11","date":"2026-12-28","version":"0.2.5","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"8:1054","stories":[],"answers":[{"entry":"button-log-10","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component; its VoiceOver scenario file was corrected. Pass 2/2 in both browsers: "Save changes button", and disabled "Save changes dimmed button", reached with Tab. The first run failed because the scenario pressed Tab once too often and left the page; the scenario was corrected, the component was not changed.
+
+**Why.** The designer asked for the missing VoiceOver tests.
+
 ## 2026-12-24 · v0.2.5 · VoiceOver scenario written
 
 <!-- {"id":"button-log-10","date":"2026-12-24","version":"0.2.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"8:1054","stories":[],"answers":[{"entry":"button-log-9","answer":"Added button.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->

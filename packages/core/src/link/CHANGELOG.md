@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.1.9 · Heard by VoiceOver
+
+<!-- {"id":"link-log-15","date":"2026-12-28","version":"0.1.9","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"403:8598","stories":[],"answers":[{"entry":"link-log-14","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component; its VoiceOver scenario file was corrected. Pass 2/2 in both browsers: "link View all invoices" and "link Read the changelog (opens in a new tab)". The scenario now tabs to the link and reads only that.
+
+**Why.** The designer asked for the missing VoiceOver tests.
+
 ## 2026-12-24 · v0.1.9 · VoiceOver scenario written
 
 <!-- {"id":"link-log-14","date":"2026-12-24","version":"0.1.9","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"403:8598","stories":[],"answers":[{"entry":"link-log-13","answer":"Added link.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->

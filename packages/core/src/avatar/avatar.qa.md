@@ -675,9 +675,10 @@
         "device": "desktop",
         "file": "packages/core/src/avatar/ds-avatar-group.ts:206"
       },
-      "observed": "UNVERIFIED RISK, needs VoiceOver. The \"N more\" tile has exactly the tree shape that VoiceOver read as \"empty group\" before avatar-log-12: `<span class=\"overflow\" role=\"listitem\" aria-label=\"2 more\"><span aria-hidden=\"true\">+2</span></span>`, which Chromium exposes as `listitem \"2 more\"` with no child node (run5-ax-tree-all-stories.txt, Group: `listitem \"2 more\"` after the four `listitem` > `image` pairs; q14 \"5 tiles named N more, no child node, no image\" PASS in all four theme/direction cases). In the 2026-12-10 spot check the tile \"was not reached\", so nobody has heard it. If VoiceOver treats it like the old avatar items it will say \"2 more, empty group, (5 of 5)\"; I could not check (VoiceOver not run, Playwright WebKit not installed).",
+      "observed": "RESOLVED 2026-12-28: VoiceOver reads the tile as \"2 more image 5 of 5\" in Safari and Chrome. UNVERIFIED RISK, needs VoiceOver. The \"N more\" tile has exactly the tree shape that VoiceOver read as \"empty group\" before avatar-log-12: `<span class=\"overflow\" role=\"listitem\" aria-label=\"2 more\"><span aria-hidden=\"true\">+2</span></span>`, which Chromium exposes as `listitem \"2 more\"` with no child node (run5-ax-tree-all-stories.txt, Group: `listitem \"2 more\"` after the four `listitem` > `image` pairs; q14 \"5 tiles named N more, no child node, no image\" PASS in all four theme/direction cases). In the 2026-12-10 spot check the tile \"was not reached\", so nobody has heard it. If VoiceOver treats it like the old avatar items it will say \"2 more, empty group, (5 of 5)\"; I could not check (VoiceOver not run, Playwright WebKit not installed).",
       "expected": "The counter is spoken as \"2 more\" with a role a listener understands, the same way the avatars now say \"Marta Lima, image, 3 of 5\" (designer spot check, expected phrases).",
-      "fix": "Check the tile in the next VoiceOver pass first (it is the one item of the Group story nobody has heard). If it says \"empty group\", give it the same shape as the avatars: keep `role=listitem` on the tile and put the name on an inner `role=\"img\"` (or visible text) instead of `aria-label` on the item, e.g. `<span class=\"overflow\" role=\"listitem\"><span role=\"img\" aria-label=\"2 more\"><span aria-hidden=\"true\">+2</span></span></span>`."
+      "fix": "Check the tile in the next VoiceOver pass first (it is the one item of the Group story nobody has heard). If it says \"empty group\", give it the same shape as the avatars: keep `role=listitem` on the tile and put the name on an inner `role=\"img\"` (or visible text) instead of `aria-label` on the item, e.g. `<span class=\"overflow\" role=\"listitem\"><span role=\"img\" aria-label=\"2 more\"><span aria-hidden=\"true\">+2</span></span></span>`.",
+      "status": "resolved"
     },
     {
       "id": "avatar-qa-24",
@@ -741,9 +742,10 @@
       "where": {
         "file": "packages/core/src/avatar/avatar.sr.json"
       },
-      "observed": "There is no avatar.sr.json, so the real-VoiceOver layer can never run for Avatar and the failure of 2026-12-10 (\"empty group\", anonymous image avatar), which only a screen reader could hear, has no guard of its own: the new battery checks the Chromium tree, not what VoiceOver says. Alfredo's hand spot check is the only VoiceOver coverage Avatar has had in five QA runs.",
+      "observed": "RESOLVED 2026-12-28: avatar.sr.json exists and passes in Safari and Chrome. There is no avatar.sr.json, so the real-VoiceOver layer can never run for Avatar and the failure of 2026-12-10 (\"empty group\", anonymous image avatar), which only a screen reader could hear, has no guard of its own: the new battery checks the Chromium tree, not what VoiceOver says. Alfredo's hand spot check is the only VoiceOver coverage Avatar has had in five QA runs.",
       "expected": "A scenario for Group (and Status) in the shape of Field's, so `verify-sr.mjs avatar` can run on the designer's Mac.",
-      "fix": "Add avatar.sr.json: Group, steps to move onto the first, third and last item; `must` \"Marta Lima\" then \"image\" once each, `mustNot` \"empty group\" and \"group\"; the tile \"2 more\" once, `mustNot` \"empty group\"; Status \"Alfredo Miranda, online\" once. Validate with `verify-sr.mjs avatar --dry-run`."
+      "fix": "Add avatar.sr.json: Group, steps to move onto the first, third and last item; `must` \"Marta Lima\" then \"image\" once each, `mustNot` \"empty group\" and \"group\"; the tile \"2 more\" once, `mustNot` \"empty group\"; Status \"Alfredo Miranda, online\" once. Validate with `verify-sr.mjs avatar --dry-run`.",
+      "status": "resolved"
     },
     {
       "id": "avatar-qa-28",
@@ -1144,3 +1146,10 @@ Commit `a8c19af` (Avatar and AvatarGroup) plus the later fix `d9f08d4` (Avatar s
 
 - Designer: the visual matrix (artifacts/visual-*.png and the qa-*.png close-ups); decisions on avatar-qa-3 (how initials should behave at large text), avatar-qa-7 (clickable avatars in a group), avatar-qa-9 (a visible second cue for status).
 - A VoiceOver pass (Safari and Chrome): Playground, Status, Decorative, Group. Specifically what VoiceOver says for a group `listitem` that has only an aria-label and no text (the avatars lose the `img` role there, an open question in the spec).
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass 2/2 in both browsers. Each person is read once by name and place ("Marta Lima image 3 of 5"), the tile as "2 more image 5 of 5", and each status after the name ("Alfredo Miranda, away image"). Nobody hears "empty group". The scenario file was corrected: it expected comma-separated parts and forbade the word "group", which is in the page title.
+- NVDA and Firefox: not run (platform).

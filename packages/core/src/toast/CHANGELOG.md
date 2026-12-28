@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.1.5 · Heard by VoiceOver
+
+<!-- {"id":"toast-log-24","date":"2026-12-28","version":"0.1.5","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-23","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component. Pass in both browsers: an error that stays, four at once, and a toast in a Dialog (Dialog run, before the fix below). toast-qa-36 T6: before the fix both browsers were silent after the dialog closed; after it (commit 7b49b2a) both say "Upload button. Upload failed. The file is too large.", once. The timing cases of toast-qa-37 to -40 were checked in headless Chromium only.
+
+**Why.** The designer asked for the missing VoiceOver tests.
+
 ## 2026-12-28 · v0.1.5 · Errors under a dialog go straight to the announcer
 
 <!-- {"id":"toast-log-23","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-22","answer":"toast-qa-40 fixed: an error that would appear under a dialog never takes role=alert, so it is said however soon the dialog closes. toast-qa-39 fixed for a waiting toast; accepted for an error moved within 150 ms on an open page (said twice rather than never)."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","NVDA not run"]} -->

@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.2.1 · Heard by VoiceOver
+
+<!-- {"id":"textarea-log-16","date":"2026-12-28","version":"0.2.1","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-15","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28. The Safari scenario stopped with a runner error after the field was read; not re-run."}],"decisions":[],"open":["Safari scenario: one passing run","NVDA not run"]} -->
+
+**What changed.** Nothing in the component; its VoiceOver scenario file was corrected. Read correctly in both browsers: "Delivery notes Leave it at the front desk… text entry area". Chrome passed. In Safari the same words were spoken, but the runner did not know "text entry area" as a control and stopped with an error, so its Safari scenario has not had a passing run; the runner and the scenario now accept the phrase.
+
+**Why.** The designer asked for the missing VoiceOver tests.
+
 ## 2026-12-24 · v0.2.1 · VoiceOver scenario written
 
 <!-- {"id":"textarea-log-15","date":"2026-12-24","version":"0.2.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-14","answer":"Added textarea.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->

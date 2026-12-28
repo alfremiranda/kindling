@@ -33,6 +33,7 @@
             {
               "anyOf": [
                 "edit text",
+                "text entry area",
                 "text area",
                 "text field"
               ]

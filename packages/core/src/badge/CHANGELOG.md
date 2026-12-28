@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.1.2 · Heard by VoiceOver
+
+<!-- {"id":"badge-log-8","date":"2026-12-28","version":"0.1.2","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"342:4568","stories":[],"answers":[{"entry":"badge-log-7","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component. Pass in both browsers: "In stock" is read as plain text.
+
+**Why.** The designer asked for the missing VoiceOver tests.
+
 ## 2026-12-24 · v0.1.2 · VoiceOver scenario written
 
 <!-- {"id":"badge-log-7","date":"2026-12-24","version":"0.1.2","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"342:4568","stories":[],"answers":[{"entry":"badge-log-6","answer":"Added badge.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->
