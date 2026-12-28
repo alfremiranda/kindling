@@ -14,6 +14,14 @@ import '@kindling-ds/docs-kit';
   <span slot="meta">3 sizes · 6 states</span>
 </ds-doc-hero>
 
+<ds-doc-section id="native-list" heading="The open list is the system's">
+  <p>
+    Select is a native <code>&lt;select&gt;</code>, so the browser or operating system draws the open list. It follows the
+    platform (phone pickers, typeahead, keyboard) but not your theme's colours or corners. When the list must match the theme,
+    use <code>ds-combobox</code>, which draws its own options.
+  </p>
+</ds-doc-section>
+
 <Canvas of={SelectStories.Playground} />
 <Controls of={SelectStories.Playground} />
 
