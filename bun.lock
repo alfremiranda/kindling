@@ -10,6 +10,18 @@
         "typescript": "^5.9.0",
       },
     },
+    "apps/figma-plugin": {
+      "name": "@kindling-ds/figma-plugin",
+      "version": "0.0.0",
+      "dependencies": {
+        "@kindling-ds/theme": "workspace:*",
+      },
+      "devDependencies": {
+        "@figma/plugin-typings": "^1.110.0",
+        "typescript": "^5.9.0",
+        "vitest": "^5.0.0",
+      },
+    },
     "apps/storybook": {
       "name": "@kindling-ds/storybook",
       "version": "0.0.0",
@@ -71,7 +83,7 @@
     },
     "packages/core": {
       "name": "@kindling-ds/core",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@kindling-ds/tokens": "workspace:*",
         "lit": "^3.3.0",
@@ -88,7 +100,7 @@
     },
     "packages/docs-kit": {
       "name": "@kindling-ds/docs-kit",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@kindling-ds/tokens": "workspace:*",
         "lit": "^3.3.0",
@@ -102,7 +114,7 @@
     },
     "packages/motion": {
       "name": "@kindling-ds/motion",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "dependencies": {
         "@kindling-ds/tokens": "workspace:*",
         "motion": "^13.0.0",
@@ -115,7 +127,7 @@
     },
     "packages/react": {
       "name": "@kindling-ds/react",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@kindling-ds/core": "workspace:*",
         "@lit/react": "^1.0.8",
@@ -136,7 +148,7 @@
     },
     "packages/theme": {
       "name": "@kindling-ds/theme",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@kindling-ds/tokens": "workspace:*",
         "motion": "^13.0.0",
@@ -149,7 +161,7 @@
     },
     "packages/tokens": {
       "name": "@kindling-ds/tokens",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "devDependencies": {
         "motion": "^13.0.0",
         "style-dictionary": "^4.4.0",
@@ -346,6 +358,8 @@
 
     "@figma/code-connect": ["@figma/code-connect@2.0.1", "", { "dependencies": { "boxen": "5.1.1", "chalk": "^4.1.2", "commander": "^11.1.0", "compare-versions": "^6.1.0", "cross-spawn": "^7.0.3", "dotenv": "^16.3.1", "esbuild-wasm": "0.27.5", "fast-fuzzy": "^1.12.0", "find-up": "^5.0.0", "glob": "^11.0.4", "jsdom": "^24.1.1", "lodash": "4.18.1", "minimatch": "^9.0.3", "ora": "^5.4.1", "parse5": "^7.1.2", "prettier": "^2.8.8", "prompts": "^2.4.2", "strip-ansi": "^6.0.0", "ts-morph": "^27.0.0", "typescript": "6.0.3", "undici": "^7.19.1", "zod": "3.25.58", "zod-validation-error": "^3.2.0" }, "bin": { "figma": "bin/figma" } }, "sha512-1V1Y74vOdnp+AR+bBngnxanB3ocpVJ6oHYt2v3p7PdmstlZ/i0b0wXCqAYBR2mI72e33QUj/O0Q5VIDYP4RGoQ=="],
 
+    "@figma/plugin-typings": ["@figma/plugin-typings@1.143.0", "", {}, "sha512-7oP0XwTiuAuQPRNmuPX4PeRP5fjLMnRZ6Ed7Ybr61JoW9Os04Eml/XqYE3kyvohcFQfYXsRK5sqCLaKzc8qnZg=="],
+
     "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@5.3.0", "", {}, "sha512-vBbuwDEo9AkrqADMXOrlAR3DFcJi4/JxeuU43FoiQERnNwsfXNnvxvReZG02cQKmyk4DZkZdBZX3oTDvy2zBAw=="],
 
     "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.0", "", {}, "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="],
@@ -457,6 +471,8 @@
     "@kindling-ds/docs-kit": ["@kindling-ds/docs-kit@workspace:packages/docs-kit"],
 
     "@kindling-ds/figma": ["@kindling-ds/figma@workspace:figma"],
+
+    "@kindling-ds/figma-plugin": ["@kindling-ds/figma-plugin@workspace:apps/figma-plugin"],
 
     "@kindling-ds/motion": ["@kindling-ds/motion@workspace:packages/motion"],
 

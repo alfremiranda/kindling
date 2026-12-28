@@ -1,0 +1,21 @@
+{
+  "name": "@kindling-ds/figma-plugin",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Kindling Theme: a Figma plugin that applies a Kindling theme code to a copy of the Kindling library by changing variable values only. Never published to npm; submitted to the Figma Community by hand.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit && bun run scripts/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "echo 'lint: Phase 4' && exit 0"
+  },
+  "dependencies": {
+    "@kindling-ds/theme": "workspace:*"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.110.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.0"
+  }
+}

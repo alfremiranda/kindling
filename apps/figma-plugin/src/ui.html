@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  body { font: 12px/1.5 Inter, system-ui, sans-serif; margin: 0; padding: 16px; color: var(--figma-color-text, #222); }
+  h1 { font-size: 14px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; color: var(--figma-color-text-secondary, #666); }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  textarea { width: 100%; box-sizing: border-box; height: 120px; font: 11px/1.4 ui-monospace, monospace; padding: 8px; border: 1px solid var(--figma-color-border, #ccc); border-radius: 6px; background: var(--figma-color-bg, #fff); color: inherit; }
+  button { font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--figma-color-border, #ccc); background: var(--figma-color-bg, #fff); color: inherit; cursor: pointer; }
+  button.primary { background: var(--figma-color-bg-brand, #0d99ff); border-color: transparent; color: var(--figma-color-text-onbrand, #fff); }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, textarea:focus-visible { outline: 2px solid var(--figma-color-border-brand, #0d99ff); outline-offset: 2px; }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  #out { margin-top: 12px; }
+  #out ul { margin: 6px 0 0; padding-left: 16px; color: var(--figma-color-text-secondary, #666); }
+  .bad { color: var(--figma-color-text-danger, #f24822); }
+</style>
+<h1>Kindling Theme</h1>
+<p>Paste the theme code from Kindling Studio. It restyles this copy of the Kindling library. Names and components are never changed, and Undo (Cmd/Ctrl Z) brings back the previous look.</p>
+<label for="code">Theme code</label>
+<textarea id="code" spellcheck="false" aria-describedby="out"></textarea>
+<div class="row"><button id="preview">Preview changes</button><button id="apply" class="primary" disabled>Apply theme</button></div>
+<div id="out" role="status" aria-live="polite"></div>
+<script>
+  const $ = (id) => document.getElementById(id), out = $('out');
+  const send = (type) => parent.postMessage({ pluginMessage: { type, code: $('code').value } }, '*');
+  const text = (el, t) => { el.textContent = t; return el; };
+  $('code').addEventListener('input', () => { $('apply').disabled = true; });
+  $('preview').addEventListener('click', () => send('preview'));
+  $('apply').addEventListener('click', () => send('apply'));
+  onmessage = (e) => {
+    const m = e.data.pluginMessage; if (!m) return;
+    out.textContent = '';
+    if (m.type === 'error') { out.appendChild(text(document.createElement('div'), m.message)).className = 'bad'; return; }
+    if (m.type === 'applied') { out.appendChild(text(document.createElement('div'), `Applied "${m.name}": ${m.summary}. Undo brings back the previous look.`)); $('apply').disabled = true; return; }
+    out.appendChild(text(document.createElement('div'), `"${m.name}" changes ${m.summary}.`));
+    if (m.blockers.length) { const u = document.createElement('ul'); u.className = 'bad'; m.blockers.forEach((b) => u.appendChild(text(document.createElement('li'), b))); out.appendChild(u); $('apply').disabled = true; return; }
+    if (m.notes && m.notes.length) { const u = document.createElement('ul'); m.notes.forEach((b) => u.appendChild(text(document.createElement('li'), b))); out.appendChild(u); }
+    if (m.sample.length) { const u = document.createElement('ul'); m.sample.forEach((s) => u.appendChild(text(document.createElement('li'), s))); out.appendChild(u); }
+    $('apply').disabled = m.count === 0;
+  };
+</script>

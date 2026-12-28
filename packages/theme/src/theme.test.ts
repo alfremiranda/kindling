@@ -201,6 +201,16 @@ describe('outputs', () => {
     expect(p.layoutOverrides.length).toBeGreaterThan(0);
     for (const v of p.variables) expect(v.name).not.toMatch(/^primitive/);
   });
+  it('toFigmaVariables full lists every variable a theme can change, identical in shape for any theme', () => {
+    const a = toFigmaVariables(generateTheme(), undefined, { full: true });
+    const b = toFigmaVariables(generateTheme({ preset: 'playful' }), undefined, { full: true });
+    expect(a.variables.map((v) => v.name)).toEqual(b.variables.map((v) => v.name));
+    expect(a.semanticOverrides.map((o) => o.name)).toEqual(b.semanticOverrides.map((o) => o.name));
+    expect(a.layoutOverrides.map((o) => o.name)).toEqual(b.layoutOverrides.map((o) => o.name));
+    expect(a.variables.length).toBeGreaterThan(80);
+    expect(a.semanticOverrides).toHaveLength(7);
+    expect(a.variables.find((v) => v.name === 'color/brand/600')).toBeDefined();
+  });
 });
 
 describe('theme code', () => {
