@@ -1210,6 +1210,21 @@ describe('toast-a11y-9', () => {
     await settle(300);
     expect(said(el)).toEqual(['Upload failed']);
   });
+  it('toast-qa-42: a waiting toast taken out of its toaster speaks for itself again, and its clock runs', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    box.setAttribute('inert', '');
+    const t = add(el, 'Uploading', { duration: '0' });
+    const timed = add(el, 'Timed', { duration: '1000' });
+    await settle(700);
+    document.body.append(t, timed);
+    t.tone = 'danger';
+    await settle(100);
+    expect(root(t).getAttribute('role')).toBe('alert');
+    await settle(1500);
+    expect(timed.isConnected).toBe(false);
+    t.remove();
+  });
   it('an error on screen for a moment is spoken by its role, so holding it back or giving it a timer adds nothing', async () => {
     const el = await host();
     const held = add(el, 'Held', { tone: 'danger', duration: '0' });

@@ -329,8 +329,8 @@ export class DsToast extends LitElement {
   @state() private unheard = false;
   /** @internal Set by the toaster once the alert was on screen where it could be heard: it is never said again. */
   alertHeard = false;
-  /** @internal Set by the toaster: whether a screen reader can hear this part of the page now. */
-  canBeHeard: (() => boolean) | undefined;
+  /** Whether a screen reader can hear this part of the page now. */
+  private canBeHeard: (() => boolean) | undefined;
 
   /** What the timer is waiting for. It runs only while this is empty. */
   private paused = new Set<'hover' | 'focus' | 'hidden' | 'queued' | 'unheard'>();
@@ -374,6 +374,12 @@ export class DsToast extends LitElement {
     this.addEventListener('keydown', this.onKeydown);
     this.addEventListener('click', this.onHostClick);
     document.addEventListener('visibilitychange', this.onVisibility);
+    // Outside a toaster nobody else says it: it speaks for itself again, and its clock does not wait (toast-qa-42).
+    if (this.parentElement?.localName !== 'ds-toaster') {
+      this.canBeHeard = undefined;
+      this.unheard = false;
+      this.paused.delete('unheard');
+    }
     if (document.hidden) this.paused.add('hidden');
     if (this.hidden) this.paused.add('queued');
     this.remaining = this.kept ?? this.effectiveDuration;
@@ -434,6 +440,13 @@ export class DsToast extends LitElement {
   /** Whether the toast announces itself (an error that stays, until it has been shown once), so the toaster does not. */
   get isAlert(): boolean {
     return this.tone === 'danger' && this.duration <= 0 && !this.spoken && !this.unheard && !this.isWaiting;
+  }
+
+  /** Called by the toaster that holds this toast. An alert that rendered before its toaster was ready is checked now (toast-qa-41). */
+  listenWith(canBeHeard: () => boolean): void {
+    const first = !this.canBeHeard;
+    this.canBeHeard = canBeHeard;
+    if (first && this.alerting && this.isAlert && !this.alertHeard && !canBeHeard()) this.deferAlert();
   }
 
   /** An alert that would appear where nobody can hear it never takes the role: the toaster says it instead (toast-qa-36, -40). */

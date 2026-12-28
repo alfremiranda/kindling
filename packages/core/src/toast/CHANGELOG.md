@@ -1,3 +1,21 @@
+## 2026-12-28 · v0.1.5 · Two rare cases of an unheard error
+
+<!-- {"id":"toast-log-26","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-25","answer":"toast-qa-41 fixed: an error that renders before its toaster is ready is checked when the toaster takes it. toast-qa-42 fixed: a toast taken out of its toaster speaks for itself again and its clock runs."}],"decisions":[],"open":["toast-qa-39 (remainder): an error moved within 150 ms on an open page is put out twice","NVDA not run"]} -->
+
+**What changed.** An error that arrives together with its toaster under a dialog is said when the dialog closes. A waiting toast that is taken out of its toaster gets its role back when it is an error, and its clock runs.
+
+**Why.** toast-qa-41 and toast-qa-42.
+
+**QA.** Unit tests of Toast and Dialog 152/152; the probes of QA runs 9 to 11 re-run.
+
+## 2026-12-28 · v0.1.5 · QA run 11: toast-qa-40 resolved
+
+<!-- {"id":"toast-log-25","date":"2026-12-28","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-23","answer":"toast-qa-40 is resolved, and toast-qa-39 for a waiting toast (S1, S4), in headless Chromium. The rest of toast-qa-39 (an error moved within 150 ms on an open page is put out twice) has no designer ruling, so it is open, not accepted. New, both minor: toast-qa-41 (older: a toaster that enters the page with its error under a dialog that closes at once does not say it) and toast-qa-42 (regression: a toast that leaves its toaster unsaid gets no role when it becomes an error)."}],"decisions":[],"open":["toast-qa-39: designer to accept the double or not","toast-qa-41","toast-qa-42","NVDA not run"]} -->
+
+**What changed.** Nothing in the component; QA run 11 recorded in toast.qa.md.
+
+**Why.** Check toast-log-23.
+
 ## 2026-12-28 · v0.1.5 · Heard by VoiceOver
 
 <!-- {"id":"toast-log-24","date":"2026-12-28","version":"0.1.5","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-23","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->

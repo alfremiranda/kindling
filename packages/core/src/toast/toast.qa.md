@@ -1,11 +1,11 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-12-28T18:28:00Z'
+run: '2026-12-28T19:12:58Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 149/149
+  tests: 151/151
   axe: 0
   contrast: pass
   tokens: pass
@@ -55,6 +55,12 @@ artifacts:
   - packages/core/src/toast/artifacts/run10-alert-probe.mjs
   - packages/core/src/toast/artifacts/run10-alert-probe.txt
   - packages/core/src/toast/artifacts/run10-alert-probe-before.txt
+  - packages/core/src/toast/artifacts/run11-run9-repros.txt
+  - packages/core/src/toast/artifacts/run11-run10-repros.txt
+  - packages/core/src/toast/artifacts/run11-alert-probe.mjs
+  - packages/core/src/toast/artifacts/run11-alert-probe.txt
+  - packages/core/src/toast/artifacts/run11-alert-probe-before.txt
+  - packages/core/src/toast/artifacts/run11-ssr.txt
 dod:
   - C8
   - C10
@@ -637,7 +643,7 @@ findings:
       - toast-a11y-9
   - id: toast-qa-39
     type: bug
-    status: accepted
+    status: open # run 11: S1 and S4 resolved; Q1, Q2 and Q8 remain and wait for the designer (was set to accepted without a ruling)
     severity: minor
     category: a11y
     source: AC toast-a11y-9 ("each toast is announced once") · AC toast-a11y-6 · SC 4.1.3 Status Messages
@@ -653,9 +659,10 @@ findings:
       - toast-a11y-9
       - toast-a11y-6
     # 2026-12-28, builder (toast-log-23): fixed for a waiting toast that becomes an error (S1, S4: it never takes the role, said once). Accepted for an error that is moved within 150 ms of arriving on an open page (Q1, Q2, Q8): it cannot tell a move from a dialog handing it on, and an error heard twice is better than one never heard.
+    # 2026-12-28, run 11, commit bcb4675: S1 and S4 verified: no role, said once (artifacts/run11-run10-repros.txt). Q1, Q2 and Q8 are still put out twice, as the builder says. That is a builder decision; docs/rulings.md has no ruling for it, so the status is open until the designer accepts it. Whether both are spoken was not heard.
   - id: toast-qa-40
     type: bug
-    status: resolved
+    status: resolved # run 11, commit bcb4675: S2, S3, U1 and U2 are said once and the clock runs (artifacts/run11-run10-repros.txt). A neighbour is toast-qa-41
     severity: minor
     category: a11y
     source: AC toast-a11y-9 · SC 4.1.3 Status Messages
@@ -670,9 +677,66 @@ findings:
     ac:
       - toast-a11y-9
     # 2026-12-28, builder (toast-log-23): fixed: an alert that would appear where nobody can hear it never takes the role, and a waiting toast stays with the announcer. S2, S3, U1 and U2 are said once with the run 10 probe, and the clock runs again.
+  - id: toast-qa-41
+    type: bug
+    status: resolved
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'A remainder of toast-qa-40, not a regression (the previous commit gives the same). When a toaster and its error enter the page together under a native modal dialog that closes about 30 ms later, the error takes role=alert while the page is inert and is never put in the announcer (artifacts/run11-alert-probe.txt: P1 as markup, P3 with React). The likely cause: the toast renders before the first reflow() of the toaster gives it canBeHeard, so checkAlert() cannot decide; by the 150 ms look the page can be heard and the alert counts as heard. If the dialog stays open past that look it works (P1, 700 ms). An error added to a toaster that is already there works, also from React (V1, V2), and so does toast() that has to create the toaster (P2).'
+    expected: 'The error is said once when the dialog has closed.'
+    repro: 'On a page with <dialog id=n>, <div id=r> and no toaster: n.showModal(); r.innerHTML = "<ds-toaster><ds-toast tone=danger duration=0><span slot=title>E</span></ds-toast></ds-toaster>"; wait 30 ms; n.close(); wait 1.2 s: role=alert is on and the announcer is empty.'
+    fix: 'When reflow() first gives a toast canBeHeard, let a toast that already has the role check it at once, and defer if the page cannot be heard.'
+    ac:
+      - toast-a11y-9
+    # 2026-12-28, builder (toast-log-26): fixed; the run 11 probe gives the expected result, and the other probes of runs 9 to 11 are unchanged.
+  - id: toast-qa-42
+    type: bug
+    status: resolved
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-6 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'REGRESSION of bcb4675, in a rare use: a toast that leaves its toaster unsaid and stands alone in the page no longer gets role=alert when it becomes an error that stays, and nothing else says it (artifacts/run11-alert-probe.txt; the previous commit gives the role, run11-alert-probe-before.txt). P6: it was waiting under a dialog, and isWaiting stays true for good. P4: its toaster was removed, and the canBeHeard it keeps from that toaster answers false. Older, same cause (P5): such a waiting toast keeps its clock stopped, so a 1 s toast is still there 2.5 s after the dialog closed.'
+    expected: 'A toast with no toaster speaks for itself (role=alert) and its clock runs.'
+    repro: 'P6: n.showModal(); const h = t.show({ title: "I", duration: 0 }); wait 700 ms; document.body.append(h.element); n.close(); wait 100 ms; h.element.tone = "danger"; wait 900 ms: no role, spoken is false. P5: the same with duration 1000 and no tone change: still connected after 2.5 s.'
+    fix: 'When a toast connects outside a toaster, clear canBeHeard, unheard and the unheard pause.'
+    ac:
+      - toast-a11y-6
+      - toast-a11y-9
+    # 2026-12-28, builder (toast-log-26): fixed; the run 11 probe gives the expected result, and the other probes of runs 9 to 11 are unchanged.
 ---
 
 # Toast: QA report
+
+## Run 11 · 2026-12-28 · trigger change (re-check of toast-qa-39 and -40, commit bcb4675 on claude/project-thread-x3idjl) · verdict pass-with-improvements
+
+**Run line.** Linux, headless Chromium. Scope: this commit only. QA started no VoiceOver.
+
+**Verdict: pass-with-improvements.** toast-qa-40 is resolved. toast-qa-39 is resolved for S1 and S4; its remainder (an error moved within 150 ms on an open page is put out twice) is described correctly, but no designer ruling accepts it, so it is open again. Two new minor findings: toast-qa-41 (older) and toast-qa-42 (a regression in a rare use).
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (limited by request) | Unit tests Toast + Dialog 151/151 and typecheck as reported by the builder, not repeated. Full suite, build and Figma: not run. |
+| 2. Tree and behaviour | pass, with findings | Toast battery 111/111 and Dialog battery 51/51: the builder's results, not repeated. The builder's output of the run 9 and run 10 probes, read by QA (`run11-run9-repros.txt`, `run11-run10-repros.txt`); 31 new probes by QA (`run11-alert-probe.mjs`, `.txt`), also on the previous commit (`run11-alert-probe-before.txt`). Roles and announcer text are read from the DOM. |
+| 3. Visual | not run (no visual change) | |
+| 4. Screen reader | not run by QA (platform: Linux) | T6 was heard on the Mac today on 7b49b2a, same component code (last section). The timings of toast-qa-37 to -42 were not heard. |
+| 5. Live site | not run (outside this scope) | |
+
+**Tried and held.** Open page: an error keeps its role with `show()`, `toast()` that creates the toaster, an element appended by hand, markup, a toaster filled before it is in the page, and no toaster at all. Under a dialog that closes after 0 to 300 ms: an error appended by hand or by React is said once. Four errors at once, with room before or after the close: each is said or has its role once. Clocks run again after the close. A heard error is not repeated after a dialog and a re-render. Server side (`run11-ssr.txt`): `willUpdate()` and `render()` run in Node and an error has its role; this is not a full server render with hydration.
+
+**Not checked.** VoiceOver by QA, NVDA, Safari, Firefox, the live site, the visual matrix, Figma, hydration.
+
+**Loose end.** The `artifacts` list names four `run8-*` files that are not in the folder; `artifacts/` is ignored by git (.gitignore line 18), so these files exist only on the machine that made them.
+
+---
 
 ## Run 10 · 2026-12-28 · trigger change (re-check of toast-qa-37 and -38, commit 826e023 on claude/project-thread-x3idjl) · verdict pass-with-improvements
 

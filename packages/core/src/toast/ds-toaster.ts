@@ -287,7 +287,7 @@ export class DsToaster extends LitElement {
     for (const t of all) if (keep.size < TOAST_MAX_VISIBLE) keep.add(t);
     for (const t of all) {
       const wait = !keep.has(t);
-      t.canBeHeard = this.canBeHeard;
+      t.listenWith(this.canBeHeard);
       if (t.hidden !== wait) t.queue(wait);
     }
     // Oldest first, the order they happened in.
