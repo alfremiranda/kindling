@@ -1,7 +1,7 @@
 name: Radio
 tag: <prefix>-radio
 specVersion: 0.2.0
-status: in-review
+status: ready-for-dev
 figmaNode: "327:3663"
 
 props:

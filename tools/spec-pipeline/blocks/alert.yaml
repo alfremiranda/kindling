@@ -1,7 +1,7 @@
 name: Alert
 tag: <prefix>-alert
 specVersion: 0.2.0
-status: in-review
+status: ready-for-dev
 figmaNode: "348:5185"
 
 props:

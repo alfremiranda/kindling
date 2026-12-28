@@ -2313,7 +2313,7 @@ export const tokens = {
         },
         "border": {
             "css": "--ds-menu-border",
-            "value": "#6d7279"
+            "value": "#e2e5e8"
         },
         "minWidth": {
             "css": "--ds-menu-min-width",
@@ -2415,7 +2415,7 @@ export const tokens = {
         },
         "border": {
             "css": "--ds-listbox-border",
-            "value": "#6d7279"
+            "value": "#e2e5e8"
         },
         "minWidth": {
             "css": "--ds-listbox-min-width",

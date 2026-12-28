@@ -201,3 +201,17 @@
 **What changed.** Nothing in the component. Pass 3/3 in both browsers: open, move and close; checkable rows; open with VoiceOver's own click. Safari reads "Edit selected menu item (1 of 5) menu Actions" and "Show grid selected checked menu item (4 of 8)", Chrome the same without "selected". The Safari fix of menu-a11y-3 is heard on the built component, and Menu Item is covered here.
 
 **Why.** The designer asked for the missing VoiceOver tests.
+
+## 2026-12-28 · v0.1.1 · Menu border lighter
+
+<!-- {"id":"menu-log-18","date":"2026-12-28","version":"0.1.1","type":"tokens","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"not-run","breaking":false,"figma":"597:11980","stories":["Overview"],"tokens":{"added":[],"removed":[],"renamed":[]},"decisions":[{"kind":"rule","status":"accepted","summary":"menu/border aliases color/border/subtle, as listbox/border; the edge of the popup is decorative and exempt from WCAG 1.4.11"}],"open":[]} -->
+
+**What changed.** `menu/border` aliases `color/border/subtle` (gray 200 light, gray 800 dark) instead of `color/border/default`, in Figma and in code.
+
+**Why.** The designer made the Listbox border lighter and chose the same edge for the Menu.
+
+**Look at.** The Menu Overview, light and dark.
+
+**QA.** Not run yet for this change.
+
+**Open.** None.

@@ -1,7 +1,7 @@
 name: Badge
 tag: <prefix>-badge
 specVersion: 0.2.0
-status: in-review
+status: ready-for-dev
 figmaNode: "342:4568"
 
 props:

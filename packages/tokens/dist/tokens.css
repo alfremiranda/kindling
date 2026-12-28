@@ -618,7 +618,7 @@
   --ds-accordion-contained-background: #f9fafb;
   --ds-accordion-contained-border: #e2e5e8;
   --ds-menu-background: #f9fafb;
-  --ds-menu-border: #6d7279;
+  --ds-menu-border: #e2e5e8;
   --ds-menu-min-width: 240;
   --ds-menu-padding: 4;
   --ds-menu-gap: 2;
@@ -639,7 +639,7 @@
   --ds-divider-color: #0000001f;
   --ds-divider-thickness: 1;
   --ds-listbox-background: #f9fafb;
-  --ds-listbox-border: #6d7279;
+  --ds-listbox-border: #e2e5e8;
   --ds-listbox-min-width: 240;
   --ds-listbox-max-height: 360;
   --ds-listbox-padding: 4;
@@ -1092,7 +1092,7 @@
   --ds-accordion-contained-background: #2e3134;
   --ds-accordion-contained-border: #42454a;
   --ds-menu-background: #2e3134;
-  --ds-menu-border: #adb1b8;
+  --ds-menu-border: #42454a;
   --ds-menu-item-foreground-default: #f0f2f3;
   --ds-menu-item-foreground-disabled: #62666c;
   --ds-menu-item-foreground-danger: #febfb9;
@@ -1103,7 +1103,7 @@
   --ds-menu-group-label-foreground: #adb1b8;
   --ds-divider-color: #ffffff29;
   --ds-listbox-background: #2e3134;
-  --ds-listbox-border: #adb1b8;
+  --ds-listbox-border: #42454a;
   --ds-listbox-option-foreground-default: #f0f2f3;
   --ds-listbox-option-foreground-disabled: #62666c;
   --ds-listbox-option-background-active: #ffffff14;
@@ -1470,7 +1470,7 @@
   --ds-accordion-contained-background: #f9fafb;
   --ds-accordion-contained-border: #e2e5e8;
   --ds-menu-background: #f9fafb;
-  --ds-menu-border: #6d7279;
+  --ds-menu-border: #e2e5e8;
   --ds-menu-item-foreground-default: #2e3134;
   --ds-menu-item-foreground-disabled: #adb1b8;
   --ds-menu-item-foreground-danger: #a9131f;
@@ -1481,7 +1481,7 @@
   --ds-menu-group-label-foreground: #6a6f76;
   --ds-divider-color: #0000001f;
   --ds-listbox-background: #f9fafb;
-  --ds-listbox-border: #6d7279;
+  --ds-listbox-border: #e2e5e8;
   --ds-listbox-option-foreground-default: #2e3134;
   --ds-listbox-option-foreground-disabled: #adb1b8;
   --ds-listbox-option-background-active: #0000000a;

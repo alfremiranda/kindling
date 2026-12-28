@@ -25,3 +25,17 @@
 **QA.** Not run for this change beyond the browser batteries.
 
 **Open.** None.
+
+## 2026-12-28 · v0.1.2 · Listbox border lighter
+
+<!-- {"id": "listbox-log-3", "date": "2026-12-28", "version": "0.1.2", "type": "tokens", "by": "designer", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "647:1947", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [{"kind": "rule", "status": "accepted", "summary": "listbox/border aliases color/border/subtle; the edge of the popup is decorative and exempt from WCAG 1.4.11"}], "open": []} -->
+
+**What changed.** `listbox/border` aliases `color/border/subtle` (gray 200 light, gray 800 dark) instead of `color/border/default`. The Combobox list shows it too. The field's own border is unchanged.
+
+**Why.** The designer changed the variable in Figma. Cards, dialogs and toasts already use the same edge.
+
+**Look at.** Listbox Overview and Open, and an open Combobox, light and dark.
+
+**QA.** Not run yet for this change.
+
+**Open.** None.

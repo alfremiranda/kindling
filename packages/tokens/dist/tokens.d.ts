@@ -2314,7 +2314,7 @@ export declare const tokens: {
         };
         readonly border: {
             readonly css: "--ds-menu-border";
-            readonly value: "#6d7279";
+            readonly value: "#e2e5e8";
         };
         readonly minWidth: {
             readonly css: "--ds-menu-min-width";
@@ -2416,7 +2416,7 @@ export declare const tokens: {
         };
         readonly border: {
             readonly css: "--ds-listbox-border";
-            readonly value: "#6d7279";
+            readonly value: "#e2e5e8";
         };
         readonly minWidth: {
             readonly css: "--ds-listbox-min-width";
