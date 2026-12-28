@@ -188,10 +188,14 @@ export class DsMenu extends LitElement {
 
   // --- opening and closing ----------------------------------------------------------------------------------------------------
 
-  /** Opens the menu and moves focus to a row. */
+  /** Opens the menu and moves focus to a row. Already open (from code, say), it only moves the focus. */
   show(focus: 'first' | 'last' | 'none' = 'first'): void {
-    this.pendingFocus = focus;
     this.open = true;
+    this.pendingFocus = focus;
+    if (!this.shown || !this.isConnected) return;
+    this.closeReason = 'select';
+    if (focus !== 'none') this.focusRow(focus);
+    this.pendingFocus = 'none';
   }
 
   /** Closes the menu. Focus goes back to the trigger unless it was a click outside. */
@@ -237,22 +241,16 @@ export class DsMenu extends LitElement {
       this.setExpanded(true);
       if (!anchored) this.place();
       if (!again) this.dispatchEvent(new CustomEvent('ds-open', { bubbles: true, composed: true }));
-      const rows = this.items;
-      const enabled = rows.filter((r) => !r.disabled);
-      let target: DsMenuItem | undefined = this.pendingFocus === 'last' ? enabled[enabled.length - 1] : enabled[0];
-      if (again && this.tookFocus) target = rows.find((r) => r.getAttribute('tabindex') === '0') ?? target;
       // Put back in the page, the menu never takes focus from what the person is using now. Still pending while shown: a `ds-open` handler moved it.
-      if (moved ? this.focusIsFree() && (this.tookFocus || this.pendingFocus !== 'none') : this.pendingFocus !== 'none') {
-        // Every row disabled: focus goes to the menu itself (tabindex -1) so it is not lost.
-        if (target) this.focusItem(target);
-        else {
-          this.tookFocus = true;
-          popup.focus({ preventScroll: true });
-        }
-      }
+      const pending = this.pendingFocus;
+      const free = !moved || this.focusIsFree() || (pending !== 'none' && !!this.trigger?.matches(':focus-within'));
+      const current = again && this.tookFocus ? this.items.find((r) => r.getAttribute('tabindex') === '0') : undefined;
+      if (free && current) this.focusItem(current);
+      else if (free && (pending !== 'none' || (again && this.tookFocus))) this.focusRow(pending);
       this.pendingFocus = 'none';
     } else if (!this.open && this.shown) {
       this.shown = false;
+      this.pendingFocus = 'none';
       const popup = this.popup!;
       // Moved in the same moment it closes (a "Move up" row that sorts the list), the menu has already lost the focus it had.
       const hadFocus = this.contains(this.deepActive()) || popup.contains(this.deepActive()) || (this.tookFocus && this.focusIsFree());
@@ -261,6 +259,17 @@ export class DsMenu extends LitElement {
       // Back to the trigger after Escape, an action and Tab (so the browser's Tab moves on from there). Not after a click elsewhere.
       if (this.closeReason !== 'outside' && (hadFocus || this.closeReason === 'tab')) this.trigger?.focus({ preventScroll: true });
       this.dispatchEvent(new CustomEvent('ds-close', { detail: { reason: this.closeReason }, bubbles: true, composed: true }));
+    }
+  }
+
+  /** Focus on the first or last enabled row. With every row disabled it goes to the menu itself (tabindex -1), so it is not lost. */
+  private focusRow(which: 'first' | 'last' | 'none'): void {
+    const enabled = this.items.filter((r) => !r.disabled);
+    const target = which === 'last' ? enabled[enabled.length - 1] : enabled[0];
+    if (target) this.focusItem(target);
+    else {
+      this.tookFocus = true;
+      this.popup?.focus({ preventScroll: true });
     }
   }
 
@@ -403,7 +412,7 @@ export class DsMenu extends LitElement {
 
   /** A mouse click focuses a row without asking the menu. */
   private readonly onRowFocus = (e: Event): void => {
-    const row = this.items.find((r) => r === e.target);
+    const row = this.items.find((r) => r === e.target && r.closest('ds-menu') === this); // a menu inside this one keeps its own row
     if (this.open && row) this.rove(row);
   };
 

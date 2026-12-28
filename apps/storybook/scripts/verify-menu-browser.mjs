@@ -323,6 +323,19 @@ check('menu-item-qa-3: a focused disabled row keeps the hover fill and the inset
   check('menu-qa-11: a checkbox row clicked with the mouse gets focus back after a move', clicked === 'Show rulers', clicked);
 }
 
+// menu-qa-12: a menu opened from code, then Arrow Down on its trigger.
+{
+  await open('molecules-menu--playground');
+  await page.evaluate(() => { document.querySelector('ds-menu').open = true; });
+  await page.waitForTimeout(150);
+  await page.focus('ds-menu button');
+  await page.keyboard.press('ArrowDown');
+  const on = [await page.evaluate(() => document.activeElement.textContent.trim())];
+  await page.keyboard.press('ArrowDown');
+  on.push(await page.evaluate(() => document.activeElement.textContent.trim()));
+  check('menu-qa-12: opened from code, Arrow Down on the trigger goes into the menu', on.join() === 'Edit,Duplicate', on.join());
+}
+
 // menu-a11y-3: with a Safari user agent the popup is put into the page again on each open; name, rows, place and keyboard stay the same.
 {
   const seen = {};

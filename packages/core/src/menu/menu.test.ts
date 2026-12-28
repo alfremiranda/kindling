@@ -610,3 +610,47 @@ describe('menu-int-4 / each close stands on its own (menu-qa-10)', () => {
     expect(document.activeElement).toBe(input);
   });
 });
+
+describe('menu-int-1 / show() on a menu that is already open (menu-qa-12)', () => {
+  const fromCode = async () => {
+    const b = build();
+    await tick(b.menu);
+    b.menu.open = true;
+    await tick(b.menu);
+    b.trigger.focus();
+    return b;
+  };
+  it('opened from code, Arrow Down and Arrow Up on the trigger go to the first and the last row', async () => {
+    for (const [k, i] of [['ArrowDown', 0], ['ArrowUp', 3]] as const) {
+      const { menu, trigger, items, events } = await fromCode();
+      key(trigger, k);
+      await tick(menu);
+      expect(document.activeElement).toBe(items[i]);
+      expect(events).toEqual(['open']);
+      menu.remove();
+    }
+  });
+  it('that request does not come back at the next opening from code', async () => {
+    const { menu, trigger } = await fromCode();
+    document.body.insertAdjacentHTML('beforeend', '<input>');
+    const input = document.querySelector('input')!;
+    key(trigger, 'ArrowDown');
+    menu.open = false;
+    await tick(menu);
+    input.focus();
+    menu.open = true;
+    await tick(menu);
+    expect(document.activeElement).toBe(input);
+  });
+});
+
+describe('menu-int-10 / a menu inside a menu (menu-qa-13)', () => {
+  it('the outer menu keeps its own current row', async () => {
+    const { menu, items } = build(undefined, `<ds-menu-item>One</ds-menu-item><ds-menu-item>Two</ds-menu-item><ds-menu><button slot="trigger">More</button><ds-menu-item>Inner</ds-menu-item></ds-menu>`);
+    await tick(menu);
+    menu.show();
+    await tick(menu);
+    items[2]!.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+    expect(items[0]!.getAttribute('tabindex')).toBe('0');
+  });
+});
