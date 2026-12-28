@@ -287,6 +287,7 @@ export class DsToaster extends LitElement {
     for (const t of all) if (keep.size < TOAST_MAX_VISIBLE) keep.add(t);
     for (const t of all) {
       const wait = !keep.has(t);
+      t.canBeHeard = this.canBeHeard;
       if (t.hidden !== wait) t.queue(wait);
     }
     // Oldest first, the order they happened in.
@@ -312,16 +313,22 @@ export class DsToaster extends LitElement {
     return modals.length === 0 || modals.some((m) => within(this, m));
   }
 
+  private canBeHeard = (): boolean => {
+    const announcer = this.renderRoot?.querySelector('.announcer');
+    return !!announcer && this.audible(announcer);
+  };
+
   /** Says a toast once. One that was dismissed or handed to another toaster in the meantime is not this one's to say. */
   private announce(t: DsToast): void {
     this.pending.delete(t);
     if (t.parentElement !== this || t.isLeaving || t.spoken) return;
     const announcer = this.renderRoot.querySelector('.announcer');
-    const audible = !!announcer && this.audible(announcer);
+    const audible = this.canBeHeard();
     if (t.isAlert) {
       // An alert speaks for itself. Shown where nobody could hear it, it stays silent when the page comes back, so it is said here instead (toast-qa-36).
-      if (audible && !t.hidden) t.alertHeard = true;
-      if (audible || t.hidden || t.alertHeard) return;
+      // So is a toast that was already waiting when it became an error (toast-qa-38).
+      if (audible && !t.hidden && !t.isWaiting) t.alertHeard = true;
+      if (t.hidden || t.alertHeard) return;
       t.deferAlert();
     }
     const text = t.announcement;

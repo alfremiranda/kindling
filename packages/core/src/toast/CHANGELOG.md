@@ -1,12 +1,12 @@
 ## 2026-12-28 · v0.1.5 · An error behind a dialog is said when the dialog closes
 
-<!-- {"id":"toast-log-21","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-20","answer":"T6 of toast-qa-36 was heard on the Mac: silent in Safari and in Chrome. An error that stays, shown in the same moment a dialog opens, was not spoken when the dialog closed. Fixed: it gives up role=alert and goes through the announcer when it can be heard."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","NVDA not run"]} -->
+<!-- {"id":"toast-log-21","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-20","answer":"T6 of toast-qa-36 was heard on the Mac: silent in Safari and in Chrome. An error that stays, shown in the same moment a dialog opens, was not spoken when the dialog closed. Fixed: it gives up role=alert and goes through the announcer when it can be heard. Component QA run 9 found toast-qa-37 (an error held back, moved or changed in its first 150 ms) and toast-qa-38 (a waiting toast that becomes an error); both fixed here."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","NVDA not run"]} -->
 
-**What changed.** An error that stays (`tone="danger"`, `duration="0"`) that arrives while a modal dialog keeps the page from being heard is no longer `role="alert"`; the toaster's announcer says it once when the dialog closes. An error that was already heard is not repeated.
+**What changed.** An error that stays (`tone="danger"`, `duration="0"`) that arrives while a modal dialog keeps the page from being heard is no longer `role="alert"`; the toaster's announcer says it once when the dialog closes. An error that was already heard is not repeated. The same holds for an error that is held back, moved or changed in its first moments, or handed on by a dialog that closes at once (toast-qa-37), and for a waiting toast that becomes an error (toast-qa-38).
 
 **Why.** VoiceOver run of 2026-12-28: Safari and Chrome both returned to the button behind the dialog and never said the error.
 
-**QA.** Unit tests of Toast and Dialog 146/146, Toast browser battery 111/111, Dialog 51/51. Component QA and a second listen are next.
+**QA.** Unit tests of Toast and Dialog 149/149, Toast browser battery 111/111, Dialog 51/51. Component QA and a second listen are next.
 
 ## 2026-12-28 · v0.1.5 · QA run 8: T8 verified
 

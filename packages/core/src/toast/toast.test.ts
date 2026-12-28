@@ -1141,6 +1141,47 @@ describe('toast-a11y-9', () => {
     expect(said(el)).toEqual(['Saved']);
     expect(root(t).getAttribute('role')).toBe('alert');
   });
+  it('toast-qa-37: an error held back, moved or changed at once under a dialog is still said when it can be heard', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    box.setAttribute('inert', '');
+    const changed = add(el, 'Changed', { tone: 'danger', duration: '0' });
+    add(el, 'Held', { tone: 'danger', duration: '0' });
+    await settle(50);
+    changed.tone = 'warning';
+    for (const n of ['One', 'Two', 'Three']) add(el, n, { duration: '0' });
+    await settle(50);
+    box.append(el);
+    await settle(1000);
+    box.removeAttribute('inert');
+    await settle(700);
+    expect(said(el).sort()).toEqual(['Changed', 'Held', 'One', 'Three', 'Two']);
+  });
+  it('toast-qa-37: an error handed on by a dialog that closes at once is said by the next toaster', async () => {
+    const a = await host();
+    const b = await host();
+    const t = add(a, 'Upload failed', { tone: 'danger', duration: '0' });
+    await settle(50);
+    b.prepend(t);
+    await settle(500);
+    expect(said(b)).toEqual(['Upload failed']);
+  });
+  it('toast-qa-38: a waiting toast that becomes an error just before it can be heard is said, and its clock runs again', async () => {
+    const box = document.body.appendChild(document.createElement('div'));
+    const el = await host(box);
+    box.setAttribute('inert', '');
+    const t = add(el, 'Uploading', { duration: '5000' });
+    await settle(750);
+    t.tone = 'danger';
+    t.duration = 0;
+    await settle(20);
+    box.removeAttribute('inert');
+    await settle(700);
+    expect(said(el)).toEqual(['Uploading']);
+    t.duration = 500;
+    await settle(700);
+    expect(t.isConnected).toBe(false);
+  });
   it('an error on screen for a moment is spoken by its role, so holding it back or giving it a timer adds nothing', async () => {
     const el = await host();
     const held = add(el, 'Held', { tone: 'danger', duration: '0' });

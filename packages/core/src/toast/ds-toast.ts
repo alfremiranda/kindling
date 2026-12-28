@@ -327,8 +327,10 @@ export class DsToast extends LitElement {
   private alerting = false;
   /** Whether the alert arrived where nobody could hear it, so the toaster says it later instead (toast-qa-36). */
   @state() private unheard = false;
-  /** Set by the toaster once the alert was on screen where it could be heard: it is never said again. */
+  /** @internal Set by the toaster once the alert was on screen where it could be heard: it is never said again. */
   alertHeard = false;
+  /** @internal Set by the toaster: whether a screen reader can hear this part of the page now. */
+  canBeHeard: (() => boolean) | undefined;
 
   /** What the timer is waiting for. It runs only while this is empty. */
   private paused = new Set<'hover' | 'focus' | 'hidden' | 'queued' | 'unheard'>();
@@ -383,7 +385,7 @@ export class DsToast extends LitElement {
     super.disconnectedCallback();
     // A toast that is moved (disconnect, then connect) keeps the time it had left (toast-qa-10). The pointer and focus are not in it any more.
     if (!this.left) {
-      this.spendAlert();
+      this.spendAlert(true);
       if (this.timer !== undefined) this.remaining = Math.max(0, this.remaining - (Date.now() - this.startedAt));
       this.kept = this.remaining;
     }
@@ -400,8 +402,8 @@ export class DsToast extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues): void {
-    // An alert that becomes an ordinary toast while it is on screen has been spoken too.
-    if (this.alerting && !this.isAlert) this.spoken = true;
+    // An alert that becomes an ordinary toast while it is on screen has been spoken too, if anyone could hear it.
+    if (this.alerting && !this.isAlert) this.spendAlert();
     // A new duration (or an action that arrives later) restarts the clock. This includes a duration set after the element connected but
     // before its first update, which is when a framework sets properties.
     if (changed.has('duration') || changed.has('hasAction')) {
@@ -436,6 +438,11 @@ export class DsToast extends LitElement {
     this.unheard = true;
   }
 
+  /** Whether the toaster is waiting to say this toast, with its clock stopped. */
+  get isWaiting(): boolean {
+    return this.paused.has('unheard');
+  }
+
   /** Whether the toast has left, or asked to (a framework that owns the node may still hold it in the page). */
   get isLeaving(): boolean {
     return this.left;
@@ -459,9 +466,14 @@ export class DsToast extends LitElement {
     return parts.map((part, i) => (i < parts.length - 1 && !/[.!?:;,\u2026\u3002\uff01\uff1f\u061f]$/.test(part) ? `${part}.` : part)).join(' ');
   }
 
-  /** An alert that has been on screen has been spoken: it keeps its look and loses the role. */
-  private spendAlert(): void {
-    if (this.alerting) this.spoken = true;
+  /**
+   * An alert that has been on screen has been spoken: it keeps its look and loses the role. One that nobody could hear, or that is moved before
+   * the toaster counted it as heard (a dialog that closes at once hands it on), is left for the toaster to say (toast-qa-37).
+   */
+  private spendAlert(moved = false): void {
+    if (!this.alerting) return;
+    if (!this.canBeHeard || this.alertHeard || (!moved && this.canBeHeard())) this.spoken = true;
+    else this.deferAlert();
   }
 
   protected override updated(): void {
