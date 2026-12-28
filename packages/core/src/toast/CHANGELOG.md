@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.1.5 · QA run 12: toast-qa-41 and -42 resolved
+
+<!-- {"id":"toast-log-27","date":"2026-12-28","version":"0.1.5","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pass-with-improvements","breaking":false,"figma":"361:5853","stories":[],"answers":[{"entry":"toast-log-26","answer":"toast-qa-41 and toast-qa-42 are resolved with their original repros in headless Chromium. New, minor: toast-qa-43 (regression in a very rare use: an error waiting under a dialog that is taken out of its toaster and put back while the dialog is open is not said)."}],"decisions":[],"open":["toast-qa-39: designer to accept the double or not","toast-qa-43","NVDA not run"]} -->
+
+**What changed.** Nothing in the component; QA run 12 recorded in toast.qa.md.
+
+**Why.** Check toast-log-26.
+
 ## 2026-12-28 · v0.1.5 · Two rare cases of an unheard error
 
 <!-- {"id":"toast-log-26","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-25","answer":"toast-qa-41 fixed: an error that renders before its toaster is ready is checked when the toaster takes it. toast-qa-42 fixed: a toast taken out of its toaster speaks for itself again and its clock runs."}],"decisions":[],"open":["toast-qa-39 (remainder): an error moved within 150 ms on an open page is put out twice","NVDA not run"]} -->

@@ -1,11 +1,11 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-12-28T19:12:58Z'
+run: '2026-12-28T19:18:39Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 151/151
+  tests: 152/152
   axe: 0
   contrast: pass
   tokens: pass
@@ -61,6 +61,10 @@ artifacts:
   - packages/core/src/toast/artifacts/run11-alert-probe.txt
   - packages/core/src/toast/artifacts/run11-alert-probe-before.txt
   - packages/core/src/toast/artifacts/run11-ssr.txt
+  - packages/core/src/toast/artifacts/run12-run11-repros.txt
+  - packages/core/src/toast/artifacts/run12-move-probe.mjs
+  - packages/core/src/toast/artifacts/run12-move-probe.txt
+  - packages/core/src/toast/artifacts/run12-move-probe-before.txt
 dod:
   - C8
   - C10
@@ -679,7 +683,7 @@ findings:
     # 2026-12-28, builder (toast-log-23): fixed: an alert that would appear where nobody can hear it never takes the role, and a waiting toast stays with the announcer. S2, S3, U1 and U2 are said once with the run 10 probe, and the clock runs again.
   - id: toast-qa-41
     type: bug
-    status: resolved
+    status: resolved # verified in run 12, commit e857af0 (artifacts/run12-run11-repros.txt)
     severity: minor
     category: a11y
     source: AC toast-a11y-9 · SC 4.1.3 Status Messages
@@ -696,7 +700,7 @@ findings:
     # 2026-12-28, builder (toast-log-26): fixed; the run 11 probe gives the expected result, and the other probes of runs 9 to 11 are unchanged.
   - id: toast-qa-42
     type: bug
-    status: resolved
+    status: resolved # verified in run 12, commit e857af0 (artifacts/run12-run11-repros.txt)
     severity: minor
     category: a11y
     source: AC toast-a11y-6 · SC 4.1.3 Status Messages
@@ -712,9 +716,45 @@ findings:
       - toast-a11y-6
       - toast-a11y-9
     # 2026-12-28, builder (toast-log-26): fixed; the run 11 probe gives the expected result, and the other probes of runs 9 to 11 are unchanged.
+  - id: toast-qa-43
+    type: bug
+    status: open
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'REGRESSION of e857af0, in a very rare use: an error waiting under a modal dialog that is taken out of its toaster, stands alone while the dialog is still open, and is put back in a toaster before the dialog closes is never said (artifacts/run12-move-probe.txt C2; the previous commit says it once, run12-move-probe-before.txt). Standing alone it takes role=alert in the inert page; when it leaves again, spendAlert(true) finds no canBeHeard and marks it spoken. Out and back in one task works (C3), and so does a direct move to another toaster (B2). Read from the DOM, not heard.'
+    expected: 'The error is said once when the dialog has closed.'
+    repro: 'With <dialog id=n> and <ds-toaster id=t>: n.showModal(); const h = t.show({ title: "E", tone: "danger", duration: 0 }); wait 700 ms; document.body.append(h.element); wait 100 ms; t.append(h.element); wait 300 ms; n.close(); wait 1.2 s: no role, spoken is true and the announcer is empty.'
+    fix: 'Optional: no component or React code path does this. A standalone alert should count as spoken only if it was not in an inert part of the page when it got its role.'
+    ac:
+      - toast-a11y-9
 ---
 
 # Toast: QA report
+
+## Run 12 · 2026-12-28 · trigger change (re-check of toast-qa-41 and -42, commit e857af0) · verdict pass-with-improvements
+
+**Run line.** Linux, headless Chromium. Scope: this commit only. No VoiceOver ran, nothing spoke aloud.
+
+**Verdict: pass-with-improvements.** toast-qa-41 (P1, P3) and toast-qa-42 (P4, P5, P6) are resolved with their run 11 repros. One new minor finding, a regression in a very rare use: toast-qa-43. toast-qa-39 (remainder) is unchanged and open.
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (limited by request) | Unit tests Toast + Dialog 152/152 and typecheck as reported by the builder, not repeated. Full suite, build and Figma: not run. |
+| 2. Tree and behaviour | pass, with one finding | Toast battery 111/111 and Dialog battery 51/51: the builder's results, not repeated. The run 11 repros re-run by QA (`run12-run11-repros.txt`); the builder's output of the run 9 and 10 probes matches run 11 apart from times. 21 new probes (`run12-move-probe.mjs`, `.txt`), also on the previous code (`run12-move-probe-before.txt`): only C1 (now better) and C2 (toast-qa-43) differ. Roles and announcer text are read from the DOM. |
+| 3. Visual | not run (no visual change) | |
+| 4. Screen reader | not run (platform: Linux) | |
+| 5. Live site | not run (outside this scope) | |
+
+**Tried and held.** Moves between two toasters, on an open page and while waiting under a dialog, clocks included. A toaster removed and put back, with a heard or a waiting error. An error in an open ds-dialog that closes after 30 or 700 ms, with and without a page toaster. React mounting a toaster with its error, with and without StrictMode, and a Toast alone. Markup that is there before the script. A heard error is not said again after a move.
+
+**Not checked.** VoiceOver, NVDA, Safari, Firefox, the live site, the visual matrix, Figma, hydration.
+
+---
 
 ## Run 11 · 2026-12-28 · trigger change (re-check of toast-qa-39 and -40, commit bcb4675 on claude/project-thread-x3idjl) · verdict pass-with-improvements
 
