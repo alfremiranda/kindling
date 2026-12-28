@@ -6,7 +6,7 @@ generated: "2026-12-22"
 sections: [building, interaction, transition, responsive, accessibility, content, composition]
 counts: { total: 23, testable: 22, manual: 1 }
 criteria:
-  - { id: menu-bld-1, section: building, title: "the surface uses menu tokens", given: "a menu in light and dark", when: "it is open", then: "the surface is `menu/background`, the border `menu/border` at `size/border/default`, the radius `menu/radius`, the padding `menu/padding`, the gap between rows `menu/gap`, the width at least `menu/min-width` and the shadow `elevation/3`", source: "tokens", testable: true, stories: ["Overview"], wcag: ["1.4.11"] }
+  - { id: menu-bld-1, section: building, title: "the surface uses menu tokens", given: "a menu in light and dark", when: "it is open", then: "the surface is `menu/background`, the border `menu/border` at `size/border/default`, the radius `menu/radius`, the padding `menu/padding`, the gap between rows `menu/gap`, the width at least `menu/min-width` and the shadow `elevation/3`; the border is decorative (`color/border/subtle`, 1.21:1 light and 1.71:1 dark against the page) and exempt from 1.4.11", source: "tokens", testable: true, stories: ["Overview"], wcag: [] }
   - { id: menu-bld-2, section: building, title: "size reaches every row", given: "`size` md and sm", when: "the menu is open", then: "every row, including rows added later, takes that size (32 or 24 px)", source: "props[size]", testable: true, stories: ["Small"] }
   - { id: menu-bld-3, section: building, title: "the popup", given: "a menu with a button in the trigger slot", when: "it is open", then: "the popup is `role=\"menu\"` in the top layer (`popover`), named by the trigger, and the trigger has `aria-haspopup=\"menu\"` and `aria-expanded` that follow the state; the closed menu is not in the tab order or the accessibility tree", source: "a11y", testable: true, stories: ["Playground"], wcag: ["4.1.2"] }
   - { id: menu-bld-4, section: building, title: "placement", given: "a trigger with room below, one near the bottom edge and one near the end edge", when: "the menu opens", then: "it sits below the trigger aligned to its start edge; above it when there is no room below; on the trigger's other edge when it would overflow the viewport; with and without CSS anchor positioning", source: "behavior", testable: true, stories: ["Near The Edge"] }
@@ -36,11 +36,10 @@ criteria:
 ### menu-bld-1 — the surface uses menu tokens
 Given a menu in light and dark
 When it is open
-Then the surface is `menu/background`, the border `menu/border` at `size/border/default`, the radius `menu/radius`, the padding `menu/padding`, the gap between rows `menu/gap`, the width at least `menu/min-width` and the shadow `elevation/3`
+Then the surface is `menu/background`, the border `menu/border` at `size/border/default`, the radius `menu/radius`, the padding `menu/padding`, the gap between rows `menu/gap`, the width at least `menu/min-width` and the shadow `elevation/3`; the border is decorative (`color/border/subtle`, 1.21:1 light and 1.71:1 dark against the page) and exempt from 1.4.11
 - source: tokens
 - testable: true
 - stories: [Overview]
-- wcag: 1.4.11
 
 ### menu-bld-2 — size reaches every row
 Given `size` md and sm

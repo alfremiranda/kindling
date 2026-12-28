@@ -91,6 +91,13 @@ for (const theme of ['light', 'dark']) {
     for (const v of res.violations) bad.push(`${id}: ${v.id} (${v.nodes.length})`);
   }
   check(`axe: zero violations on every Combobox story (${STORIES.length}) · ${theme}`, bad.length === 0, bad.slice(0, 4).join(' | '));
+
+  // The list with group labels opened, so axe measures them on the popup (listbox-a11y-2).
+  await open('molecules-combobox--groups', theme);
+  await page.locator('ds-combobox').first().click();
+  const groups = await analyze('#storybook-root');
+  const measured = groups.passes.filter((p) => p.id === 'color-contrast').flatMap((p) => p.nodes).filter((n) => JSON.stringify(n.target).includes('ds-listbox-group')).length;
+  check(`axe: open list with group labels, labels measured · ${theme}`, groups.violations.length === 0 && measured > 0, `violations ${groups.violations.map((v) => v.id).join(',') || 'none'}, labels ${measured}`);
 }
 
 // The behaviour battery, in both positioning modes.

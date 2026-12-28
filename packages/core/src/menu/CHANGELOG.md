@@ -215,3 +215,31 @@
 **QA.** Not run yet for this change.
 
 **Open.** None.
+
+## 2026-12-28 · v0.1.1 · QA run for the lighter border
+
+<!-- {"id": "menu-log-19", "date": "2026-12-28", "version": "0.1.1", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "597:11980", "stories": ["Overview", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-14"]} -->
+
+**What changed.** Nothing in the component; QA run only on 7515cd1.
+
+**Why.** Trigger change: the border now aliases `color/border/subtle`.
+
+**Look at.** menu.qa.md, the last section.
+
+**QA.** pass-with-improvements: the border is right in light, dark and forced colours. menu-bld-1 still cites 1.4.11.
+
+**Open.** menu-qa-14.
+
+## 2026-12-28 · v0.1.1 · menu-qa-14 closed
+
+<!-- {"id":"menu-log-20","date":"2026-12-28","version":"0.1.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.1.0","qa":"pass","breaking":false,"stories":[],"answers":[{"entry":"menu-log-19","answer":"menu-bld-1 no longer cites WCAG 1.4.11 and says the border is decorative, with the real ratios."}],"decisions":[],"open":[]} -->
+
+**What changed.** Nothing in the component. menu-bld-1 no longer cites WCAG 1.4.11 and says the border is decorative, with the real ratios.
+
+**Why.** menu-qa-14, from the QA run of the lighter border.
+
+**Look at.** menu.ac.md.
+
+**QA.** pass: the finding is closed.
+
+**Open.** None.
