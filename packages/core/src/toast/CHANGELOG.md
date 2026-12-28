@@ -1,6 +1,6 @@
 ## 2026-12-28 · v0.1.5 · Errors under a dialog go straight to the announcer
 
-<!-- {"id":"toast-log-23","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"pending","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-22","answer":"toast-qa-40 fixed: an error that would appear under a dialog never takes role=alert, so it is said however soon the dialog closes. toast-qa-39 fixed for a waiting toast; accepted for an error moved within 150 ms on an open page (said twice rather than never)."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","NVDA not run"]} -->
+<!-- {"id":"toast-log-23","date":"2026-12-28","version":"0.1.5","type":"fix","by":"agent","requestedBy":"qa","specVersion":"0.2.0","qa":"not-run","breaking":false,"figma":"361:5853","stories":["Toaster"],"answers":[{"entry":"toast-log-22","answer":"toast-qa-40 fixed: an error that would appear under a dialog never takes role=alert, so it is said however soon the dialog closes. toast-qa-39 fixed for a waiting toast; accepted for an error moved within 150 ms on an open page (said twice rather than never)."}],"decisions":[],"open":["toast-qa-36: hear the fix with VoiceOver","NVDA not run"]} -->
 
 **What changed.** Whether an error can be heard is decided when it appears, not 150 ms later: under a dialog it never becomes `role="alert"`, and the announcer says it once the dialog closes. A toast that is already waiting stays with the announcer when it turns into an error.
 
