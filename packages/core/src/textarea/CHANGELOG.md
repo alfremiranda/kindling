@@ -1,3 +1,11 @@
+## 2026-12-24 · v0.2.1 · VoiceOver scenario written
+
+<!-- {"id":"textarea-log-15","date":"2026-12-24","version":"0.2.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-14","answer":"Added textarea.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->
+
+**What changed.** Added textarea.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed.
+
+**Why.** Close the findings that need no design call.
+
 ## 2026-12-24 · v0.2.1 · Textarea: qa-6 and qa-7 accepted
 
 <!-- {"id":"textarea-log-14","date":"2026-12-24","version":"0.2.1","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-13","answer":"textarea-qa-6 (faint light hover step, the designer's alias choice) and textarea-qa-7 (error takes the hover fill, per the ruling of 2026-12-23) accepted. No component change."}],"decisions":[],"open":[]} -->
