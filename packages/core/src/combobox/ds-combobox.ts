@@ -190,6 +190,8 @@ export class DsCombobox extends AriaRefs(LitElement, '.trigger') {
     }
     .chevron {
       flex: none;
+      /* centred under the Input's clear button: its gap plus half its box, less half the icon (the box padding is already there) */
+      margin-inline-end: calc(var(--_gap) + calc(var(--ds-size-component-xs, 24) * 1px) / 2 - var(--_ico) / 2 - var(--_pad));
       inline-size: var(--_ico);
       block-size: var(--_ico);
       color: var(--_ic);
