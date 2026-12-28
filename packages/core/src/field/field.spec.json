@@ -51,8 +51,8 @@
     {
       "name": "message",
       "type": "string",
-      "default": "Helper text",
-      "note": "one slot: helper text, or the error message while invalid",
+      "default": "",
+      "note": "one slot: helper text, or the error message while invalid. Empty by default: no row, no description",
       "figmaProperty": "Message"
     },
     {
@@ -590,6 +590,13 @@
       }
     },
     {
+      "name": "No Message",
+      "kind": "state",
+      "args": {
+        "message": ""
+      }
+    },
+    {
       "name": "Disabled Control",
       "kind": "composition"
     },
@@ -641,7 +648,7 @@
       "section": "building",
       "id": "field-bld-4",
       "source": "props[].default",
-      "hint": "no props given → size=md, label=\"Label\", message=\"Helper text\", show-message=true, required/invalid=false, for=\"\""
+      "hint": "no props given → size=md, label=\"Label\", message=\"\", show-message=true, required/invalid=false, for=\"\""
     },
     {
       "section": "building",

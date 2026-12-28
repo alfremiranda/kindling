@@ -167,7 +167,7 @@ describe('field-bld-2', () => {
   });
 
   it('the error icon is a ds-icon at size sm (size/icon/sm)', async () => {
-    const icon = root(await mount({ invalid: '' })).querySelector('ds-icon.icon')!;
+    const icon = root(await mount({ invalid: '', message: 'Choose a country' })).querySelector('ds-icon.icon')!;
     expect(icon.getAttribute('size')).toBe('sm');
     expect(icon.getAttribute('name')).toBe('alert-circle');
   });
@@ -200,16 +200,30 @@ describe('field-bld-4', () => {
     await el.updateComplete;
     expect(el.size).toBe('md');
     expect(el.label).toBe('Label');
-    expect(el.message).toBe('Helper text');
+    expect(el.message).toBe('');
     expect(el.showMessage).toBe(true);
     expect(el.required).toBe(false);
     expect(el.invalid).toBe(false);
     expect(el.for).toBe('');
   });
 
+  it('shows no message row and gives the control no description until someone writes a message', async () => {
+    const el = await mount({}, TEXTAREA(null));
+    const area = ctl(el) as DsTextarea;
+    expect(root(el).querySelector('.message')).toBeNull();
+    expect(root(el).querySelector('.status')).toBeNull();
+    expect(root(el).textContent).not.toContain('Helper text');
+    expect(area.ariaDescription ?? '').toBe('');
+        el.message = 'Use your work address.';
+    await el.updateComplete;
+    expect(root(el).querySelector('.message')!.textContent).toContain('Use your work address.');
+    await area.updateComplete;
+    expect(area.ariaDescription).toBe('Use your work address.');
+  });
+
   it('the defaults match field.spec.json props[].default', () => {
     const byName = Object.fromEntries(spec.props.map((p: { name: string; default: unknown }) => [p.name, p.default]));
-    expect(byName).toMatchObject({ size: 'md', label: 'Label', required: false, message: 'Helper text', 'show-message': true, invalid: false, for: '' });
+    expect(byName).toMatchObject({ size: 'md', label: 'Label', required: false, message: '', 'show-message': true, invalid: false, for: '' });
   });
 });
 
@@ -249,7 +263,7 @@ describe('field-int-1 / field-cmp-4', () => {
   });
 
   it('there is never more than one message node', async () => {
-    const el = await mount({ invalid: '' });
+    const el = await mount({ invalid: '', message: 'Choose a country' });
     expect(root(el).querySelectorAll('.message')).toHaveLength(1);
     expect(root(el).querySelectorAll('[part~="message"]')).toHaveLength(1);
   });
@@ -321,7 +335,7 @@ describe('field-int-3 / field-a11y-5', () => {
   });
 
   it('the alert-circle icon is aria-hidden', async () => {
-    expect(root(await mount({ invalid: '' })).querySelector('ds-icon')!.getAttribute('aria-hidden')).toBe('true');
+    expect(root(await mount({ invalid: '', message: 'Choose a country' })).querySelector('ds-icon')!.getAttribute('aria-hidden')).toBe('true');
   });
 });
 
@@ -342,7 +356,7 @@ describe('field-int-4', () => {
 
 describe('field-int-5', () => {
   it('the label, asterisk, message and icon have no tabindex and are not natively focusable', async () => {
-    const el = await mount({ required: '', invalid: '' });
+    const el = await mount({ required: '', invalid: '', message: 'Choose a country' });
     for (const node of root(el).querySelectorAll('label, .required, .message, .message-text, ds-icon, .label-row, .root')) {
       expect(node.hasAttribute('tabindex'), node.className || node.tagName).toBe(false);
       expect(['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA']).not.toContain(node.tagName);
@@ -468,7 +482,7 @@ describe('field-a11y-10', () => {
 
 describe('field-cmp-1', () => {
   it('root, label and message are public parts; the asterisk and the icon are internal', async () => {
-    const el = await mount({ required: '', invalid: '' });
+    const el = await mount({ required: '', invalid: '', message: 'Choose a country' });
     const parts = Array.from(root(el).querySelectorAll('[part]')).map((n) => n.getAttribute('part')).sort();
     expect(parts).toEqual(['label', 'message', 'root']); // no counter on this field
     expect(root(el).querySelector('.required')!.hasAttribute('part')).toBe(false);
@@ -479,7 +493,7 @@ describe('field-cmp-1', () => {
 
 describe('field-cmp-2', () => {
   it('renders one label, the default slot and one message node', async () => {
-    const el = await mount();
+    const el = await mount({ message: 'Choose a country' });
     expect(root(el).querySelectorAll('label')).toHaveLength(1);
     expect(root(el).querySelectorAll('slot')).toHaveLength(1);
     expect(root(el).querySelector('slot')!.hasAttribute('name')).toBe(false);
@@ -879,7 +893,7 @@ describe('field-int-15', () => {
 
 describe('field-int-16', () => {
   it('over the limit: error line, "Shorten by n characters", counter over, control invalid; back under clears all', async () => {
-    const { el, area } = await mountCounter({}, 60, 'x'.repeat(74));
+    const { el, area } = await mountCounter({ message: 'Helper text' }, 60, 'x'.repeat(74));
     expect(messageEl(el)!.textContent).toContain('Shorten by 14 characters');
     expect(messageEl(el)!.querySelector('ds-icon')).not.toBeNull();
     expect(root(el).querySelector('.root')!.classList.contains('is-over')).toBe(true);
@@ -1005,7 +1019,7 @@ describe('field-a11y-15', () => {
 // field-int-18 — the counter follows the control when its value or limit is set from code (field-qa-18)
 describe('field-int-18', () => {
   it('a value set from code (a reset, a controlled value) is counted, and clears the error', async () => {
-    const { el, area } = await mountCounter({}, 10, 'x'.repeat(14));
+    const { el, area } = await mountCounter({ message: 'Helper text' }, 10, 'x'.repeat(14));
     expect(counterEl(el)!.textContent).toBe('14 / 10');
     expect(area.hasAttribute('invalid')).toBe(true);
     area.value = '';

@@ -66,7 +66,7 @@ const meta: Meta<Args> = {
     label: 'Label',
     size: 'md',
     required: false,
-    message: 'Helper text',
+    message: 'Choose where we ship your order.',
     showMessage: true,
     invalid: false,
   },
@@ -97,6 +97,13 @@ export const Error: Story = { args: { invalid: true, label: 'Country', message: 
 export const WithoutMessage: Story = {
   name: 'Without Message',
   args: { showMessage: false, label: 'Country' },
+  render: (args) => field(args),
+};
+
+/** The default: no `message` given, so there is no message row and the control has no description. Nothing reserves space for one. */
+export const NoMessage: Story = {
+  name: 'No Message',
+  args: { label: 'Country', message: '' },
   render: (args) => field(args),
 };
 

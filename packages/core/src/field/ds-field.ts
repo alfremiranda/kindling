@@ -88,7 +88,7 @@ function afterTask(fn: () => void): void {
  * @attr {string} label - The visible label, and the control's accessible name.
  * @attr {string} required-label - The visually hidden word a required checkbox group adds to its legend. Default `required`; set it to the page's language.
  * @attr {boolean} required - Shows the asterisk and sets `required` and `aria-required` on the control, which enforces it.
- * @attr {string} message - Helper text, or the error message while `invalid`. One node, one description.
+ * @attr {string} message - Helper text, or the error message while `invalid`. Empty by default: no row and no description. One node, one description.
  * @attr {boolean} show-message - `false` removes the message row entirely. Default true. Over the counter's limit the error
  *   line is shown anyway: it hides helper text, never an error.
  * @attr {boolean} invalid - Error state: message colour, alert-circle icon, `invalid` on the control.
@@ -259,7 +259,7 @@ export class DsField extends LitElement {
   requiredLabel = 'required';
 
   @property()
-  message = 'Helper text';
+  message = '';
 
   // An HTML boolean attribute cannot default to true and be switched off by leaving it out, so this one reads the
   // string "false" as false. React sets the property (`showMessage={false}`), which needs no attribute at all.
