@@ -1,5 +1,29 @@
 # @ds/docs-kit
 
+## 0.2.3
+
+### Patch Changes
+
+- ffc4e62: The packages are ready for npm: each has a README, a licence and links to the source, and leaves out tests and stories. Core no longer depends on docs-kit.
+- Updated dependencies [77b983b]
+- Updated dependencies [027db23]
+- Updated dependencies [94c0fb6]
+- Updated dependencies [2ff3820]
+- Updated dependencies [dba8bb1]
+- Updated dependencies [1b36a8f]
+- Updated dependencies [e23b8b4]
+- Updated dependencies [c8f210f]
+- Updated dependencies [584de12]
+- Updated dependencies [429a5ff]
+- Updated dependencies [ffc4e62]
+- Updated dependencies [f587239]
+- Updated dependencies [bce0195]
+- Updated dependencies [a481156]
+- Updated dependencies [4ae3b86]
+- Updated dependencies [6111b73]
+- Updated dependencies [4b8221e]
+  - @kindling-ds/tokens@0.5.0
+
 ## 0.2.2
 
 ### Patch Changes
