@@ -11,9 +11,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with: { bun-version: "1.4.2" }
+      # npm trusted publishing: npm accepts this workflow through its GitHub identity (id-token above), with no token stored here.
+      # It needs npm 11.5.1 or later, which Node 24 brings.
+      - uses: actions/setup-node@v6
+        with: { node-version: "24", package-manager-cache: false }
       - run: bun install --frozen-lockfile
       # Publishing is opt-in: the template ships with the placeholder `@ds` scope, which must never reach npm.
-      # A fork sets its real scope (kickoff skill), then adds the repository variable PUBLISH_PACKAGES=true.
+      # A fork sets its real scope (kickoff skill), adds this workflow as a trusted publisher of each package on npm
+      # (docs/npm-publishing.md), then adds the repository variable PUBLISH_PACKAGES=true.
       # Until then this job only opens the "Version Packages" PR.
       - name: Create release PR or publish
         uses: changesets/action@v1
@@ -22,4 +27,3 @@ jobs:
           publish: ${{ vars.PUBLISH_PACKAGES == 'true' && 'bun run release' || '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

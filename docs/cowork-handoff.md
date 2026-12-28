@@ -23,7 +23,7 @@ From today Claude Code runs Kindling end to end: design in Figma, build, QA, and
   - After the deploy is green: Alfredo re-listens to **Avatar · Group** with VoiceOver (expect "Marta Lima, image, 3 of 5", "2 more, image"). All other screen-reader checks for this release passed on 2026-12-10.
   - `avatar.sr.json` to write (avatar-qa-27). Card leftovers logged as improvements.
 - **Theme engine:** `@kindling-ds/theme` 0.1.1 on npm, presets approved.
-- **npm:** first release 2026-12-28 (core, react, tokens 0.5.0; motion 0.3.0; docs-kit 0.2.3; theme 0.1.1). Org `kindling-ds`, npm owner `alfredomiranda`, 2FA on. `PUBLISH_PACKAGES=true` is set, so **merging the "Version Packages" PR publishes**: every release needs Alfredo's OK. The `NPM_TOKEN` secret expires on 2027-01-04 and npm is retiring that kind of token; set up trusted publishing before the next release.
+- **npm:** first release 2026-12-28 (core, react, tokens 0.5.0; motion 0.3.0; docs-kit 0.2.3; theme 0.1.1). Org `kindling-ds`, npm owner `alfredomiranda`, 2FA on. `PUBLISH_PACKAGES=true` is set, so **merging the "Version Packages" PR publishes**: every release needs Alfredo's OK. The release workflow no longer uses a token: link the packages on npm right before the next release, by `docs/npm-publishing.md`.
 
 ## 3. Figma map (file `llucUVF9uhsKKOhCMVuSpx`)
 
