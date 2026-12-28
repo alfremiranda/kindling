@@ -268,3 +268,10 @@ Safari and Firefox; a real forced-colours Windows run (forced colours not re-run
 
 - `visual-matrix`: the designer looks at `artifacts/run2-overview-*.png` (the matrix was already accepted by Cowork on 2026-11-09; this is the new row layout).
 - `screen-reader`: parked, ruling A4.
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass in both browsers: "In stock" is read as plain text.
+- NVDA and Firefox: not run (platform).

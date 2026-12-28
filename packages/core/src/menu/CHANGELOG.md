@@ -193,3 +193,11 @@
 **QA.** pass: menu-qa-12 and menu-qa-13 are fixed; no new finding.
 
 **Open.** VoiceOver on the built component.
+
+## 2026-12-28 · v0.1.0 · Heard by VoiceOver
+
+<!-- {"id":"menu-log-17","date":"2026-12-28","version":"0.1.0","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.1.0","qa":"pass","breaking":false,"figma":"605:1335","stories":[],"answers":[{"entry":"menu-log-16","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component. Pass 3/3 in both browsers: open, move and close; checkable rows; open with VoiceOver's own click. Safari reads "Edit selected menu item (1 of 5) menu Actions" and "Show grid selected checked menu item (4 of 8)", Chrome the same without "selected". The Safari fix of menu-a11y-3 is heard on the built component, and Menu Item is covered here.
+
+**Why.** The designer asked for the missing VoiceOver tests.

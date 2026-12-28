@@ -4,20 +4,20 @@
     "Safari",
     "Google Chrome"
   ],
-  "note": "Written without a VoiceOver run (2026-12-28, ahead of the next Mac session): the phrases come from the roles, names and states the component exposes, not from a real caption. Entries use `within` (whole words inside a part) and `anyOf` where the wording differs between Safari and Chrome. The first real run calibrates the phrases and the waits; the mustNot entries are the part that must not change.",
+  "note": "Calibrated on the VoiceOver run of 2026-12-28: a bare Tab left the page (one control in the story) and landed on the browser's toolbar, so the scenario tabs until the control is announced with its role, and reads only that. Entries use `within` (whole words inside a part) and `anyOf` where Safari and Chrome word it differently. The mustNot entries are the part that must not change.",
   "scenarios": [
     {
       "id": "tab-in",
       "story": "playground",
       "steps": [
         {
-          "wait": 1500
+          "wait": 2500
         },
         {
-          "press": "Tab"
+          "tabTo": "Delivery notes"
         },
         {
-          "wait": 1000
+          "wait": 2000
         },
         {
           "mark": "read"
@@ -33,6 +33,7 @@
             {
               "anyOf": [
                 "edit text",
+                "text entry area",
                 "text area",
                 "text field"
               ]

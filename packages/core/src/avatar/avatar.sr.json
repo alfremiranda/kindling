@@ -1,32 +1,85 @@
 {
   "component": "avatar",
-  "browsers": ["Safari", "Google Chrome"],
-  "note": "Guards the VoiceOver failure of 2026-12-10 (Alfredo, Safari): avatars in a group read as 'empty group' and a picture avatar had no name (avatar-qa-27). Avatars are not focusable, so the scenarios move with VoiceOver's own next (VO-Right), not Tab. Phrases are matched as whole comma-separated parts, ignoring case, each the stated number of times. Nobody has run these steps yet: how many VO-Right presses reach the first item (one for the list, or straight onto 'Alfredo Miranda') is an assumption, so the first real run calibrates the step counts; the mustNot 'empty group' is the part that must never change. Expected after the fix (f08536c): 'Marta Lima, image, 3 of 5' and the tile '2 more, image'.",
+  "browsers": [
+    "Safari",
+    "Google Chrome"
+  ],
+  "note": "Guards the VoiceOver failure of 2026-12-10 (Safari): avatars in a group read as 'empty group' and a picture avatar had no name (avatar-qa-27). Avatars are not focusable, so the scenarios move with VoiceOver's own next, not Tab. Calibrated on the run of 2026-12-28: VoiceOver reads a row as one run of words ('Marta Lima image 3 of 5'), so entries use `within`; the page title it reads first contains the word 'group', so only 'empty group' is forbidden.",
   "scenarios": [
     {
       "id": "group-first-row",
       "story": "group",
       "steps": [
-        { "wait": 1500 },
-        { "next": true },
-        { "next": true },
-        { "next": true },
-        { "next": true },
-        { "next": true },
-        { "wait": 800 },
-        { "mark": "avatars" },
-        { "next": true },
-        { "wait": 800 },
-        { "mark": "tile" }
+        {
+          "wait": 2500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "avatars"
+        }
       ],
       "checks": {
         "avatars": {
-          "must": ["Alfredo Miranda", "Ana Souza", "Marta Lima", "Joao Pires", { "text": "image", "count": 4 }],
-          "mustNot": ["empty group", "group"]
-        },
-        "tile": {
-          "must": ["2 more"],
-          "mustNot": ["empty group", "group"]
+          "must": [
+            {
+              "text": "Alfredo Miranda image 1 of 5",
+              "within": true
+            },
+            {
+              "text": "Ana Souza image 2 of 5",
+              "within": true
+            },
+            {
+              "text": "Marta Lima image 3 of 5",
+              "within": true
+            },
+            {
+              "text": "Joao Pires image 4 of 5",
+              "within": true
+            },
+            {
+              "text": "2 more image 5 of 5",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "empty group"
+          ]
         }
       }
     },
@@ -34,18 +87,60 @@
       "id": "status",
       "story": "status",
       "steps": [
-        { "wait": 1500 },
-        { "next": true },
-        { "next": true },
-        { "next": true },
-        { "next": true },
-        { "wait": 800 },
-        { "mark": "statuses" }
+        {
+          "wait": 2500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "next": true
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "mark": "statuses"
+        }
       ],
       "checks": {
         "statuses": {
-          "must": ["online", "away", "busy", "offline", { "text": "Alfredo Miranda", "count": 4 }],
-          "mustNot": ["empty group"]
+          "must": [
+            {
+              "text": "online image",
+              "within": true
+            },
+            {
+              "text": "away image",
+              "within": true
+            },
+            {
+              "text": "busy image",
+              "within": true
+            },
+            {
+              "text": "offline image",
+              "within": true
+            }
+          ],
+          "mustNot": [
+            "empty group"
+          ]
         }
       }
     }

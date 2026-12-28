@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.5.0 · Heard by VoiceOver
+
+<!-- {"id":"input-log-26","date":"2026-12-28","version":"0.5.0","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"300:2009","stories":[],"answers":[{"entry":"input-log-24","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component; its VoiceOver scenario file was corrected. Pass in both browsers: Safari "Email edit text" with the value, Chrome "Email ana@company.com menu pop up edit text with autofill menu". The first run read only the label; the scenario now tabs to the field.
+
+**Why.** The designer asked for the missing VoiceOver tests.
+
 ## 2026-12-24 · v0.5.0 · VoiceOver scenario written
 
 <!-- {"id":"input-log-24","date":"2026-12-24","version":"0.5.0","type":"docs","by":"agent","requestedBy":"qa","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"300:2009","stories":[],"answers":[{"entry":"input-log-23","answer":"Added input.sr.json, a VoiceOver scenario written from the roles and names the component exposes, so the next Mac session covers it. Nothing in the component changed."}],"decisions":[],"open":["VoiceOver run on the Mac to calibrate the phrases"]} -->

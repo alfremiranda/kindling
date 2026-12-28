@@ -1,3 +1,11 @@
+## 2026-12-28 · v0.1.11 · Heard by VoiceOver
+
+<!-- {"id":"avatar-log-27","date":"2026-12-28","version":"0.1.11","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.5.0","qa":"pass-with-improvements","breaking":false,"figma":"396:8223","stories":[],"answers":[{"entry":"avatar-log-26","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28."}],"decisions":[],"open":["NVDA not run"]} -->
+
+**What changed.** Nothing in the component; its VoiceOver scenario file was corrected. Pass 2/2 in both browsers. Each person is read once by name and place ("Marta Lima image 3 of 5"), the tile as "2 more image 5 of 5", and each status after the name ("Alfredo Miranda, away image"). Nobody hears "empty group". The scenario file was corrected: it expected comma-separated parts and forbade the word "group", which is in the page title.
+
+**Why.** The designer asked for the missing VoiceOver tests.
+
 ## 2026-12-24 · v0.1.11 · QA run 11 of the larger status dot (avatar-log-25)
 
 <!-- {"id": "avatar-log-26", "date": "2026-12-24", "version": "0.1.11", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.5.0", "qa": "pass", "breaking": false, "figma": "396:8223", "stories": ["Status", "Group", "Overview"], "answers": [{"entry": "avatar-log-25", "answer": "QA run 11: verdict pass. Dot 12 px at md and 16 px at lg, ring 2 px, a quarter of the box off the corner at every size, circle and square, LTR and RTL; shapes on the grid with whole-pixel strokes; RTL clock still an L; greyscale and forced colours distinct; dot contrast 6.1:1 light and 10.2:1 dark; groups show every dot on top and unclipped; battery 51/51, story runtime 0 failures, axe 0, core tests 1499/1499."}], "decisions": [], "open": ["VoiceOver and the live site did not run (Linux sandbox)", "root bun run test exits 1 at the storybook step in the sandbox (test-storybook runner), the browser batteries pass when run by hand"]} -->

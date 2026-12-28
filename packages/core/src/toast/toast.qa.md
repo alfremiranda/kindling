@@ -1,11 +1,11 @@
 ---
 component: toast
 specVersion: 0.2.0
-run: '2026-12-28T17:30:00Z'
+run: '2026-12-28T19:18:39Z'
 trigger: change
 verdict: pass-with-improvements
 automated:
-  tests: 143/143
+  tests: 152/152
   axe: 0
   contrast: pass
   tokens: pass
@@ -48,6 +48,23 @@ artifacts:
   - packages/core/src/toast/artifacts/run8-t8-probe.txt
   - packages/core/src/toast/artifacts/run8-battery-toast.txt
   - packages/core/src/toast/artifacts/run8-battery-dialog.txt
+  - packages/core/src/toast/artifacts/run9-alert-probe.mjs
+  - packages/core/src/toast/artifacts/run9-alert-probe.txt
+  - packages/core/src/toast/artifacts/run9-alert-probe-before.txt
+  - packages/core/src/toast/artifacts/run10-run9-repros.txt
+  - packages/core/src/toast/artifacts/run10-alert-probe.mjs
+  - packages/core/src/toast/artifacts/run10-alert-probe.txt
+  - packages/core/src/toast/artifacts/run10-alert-probe-before.txt
+  - packages/core/src/toast/artifacts/run11-run9-repros.txt
+  - packages/core/src/toast/artifacts/run11-run10-repros.txt
+  - packages/core/src/toast/artifacts/run11-alert-probe.mjs
+  - packages/core/src/toast/artifacts/run11-alert-probe.txt
+  - packages/core/src/toast/artifacts/run11-alert-probe-before.txt
+  - packages/core/src/toast/artifacts/run11-ssr.txt
+  - packages/core/src/toast/artifacts/run12-run11-repros.txt
+  - packages/core/src/toast/artifacts/run12-move-probe.mjs
+  - packages/core/src/toast/artifacts/run12-move-probe.txt
+  - packages/core/src/toast/artifacts/run12-move-probe-before.txt
 dod:
   - C8
   - C10
@@ -582,7 +599,7 @@ findings:
       - toast-a11y-9
   - id: toast-qa-36
     type: improvement
-    status: open
+    status: resolved
     category: a11y
     source: AC toast-a11y-9 · judgement
     where:
@@ -594,9 +611,218 @@ findings:
     ac:
       - toast-a11y-9
     # 2026-12-28: T8 fixed (toast-log-19): a toast waiting to be heard keeps its clock stopped. T6 (an error that stays, shown just before a dialog opens) still needs a VoiceOver listen on the Mac, so the finding stays open.
+    # 2026-12-28, run 9: T6 was heard on the Mac: silent in Safari and Chrome. Fixed in 6501f2d (toast-log-21) and verified headless: the error is put in the announcer once after the dialog closes. Open until VoiceOver is heard saying it.
+    # 2026-12-28: T6 heard on the Mac after the fix, in Safari and Chrome, once each. Closed.
+  - id: toast-qa-37
+    type: bug
+    status: resolved # 2026-12-28, run 10, commit 826e023: B2, B3, G, H, L2 and M1 are each said once (artifacts/run10-run9-repros.txt)
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 ("each toast is announced once") · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'An error that stays is marked as spoken as soon as it has rendered with its role, before the toaster has checked (at 150 ms) whether anyone could hear it. If it is held back, moved or changed in that window it loses the role and never reaches the announcer (artifacts/run9-alert-probe.txt; not a regression, HEAD~1 also never says it). B2: four errors 30 ms apart under a modal dialog: E2, E3 and E4 are said after it closes, E1 never. B3: an error, then three infos 50 ms later: the infos are said, the error never. H: toast() in an open ds-dialog that closes 0, 50 or 100 ms later: the error moves to the page with no role (at 0 ms the role existed for 1 ms) and an empty announcer, while an info toast in the same place is said (H3). G and L2: the toaster is moved, or React reorders the list, 50 to 60 ms after arrival under a dialog. M1: the error becomes a 5 s warning 60 ms after arrival under a dialog: it leaves while the dialog is still open, never said; an info toast waits and is said (M2). Whether a screen reader catches the short-lived alert in H was not heard.'
+    expected: 'An error that nobody could hear yet is still pending: whoever holds it next says it once, like any other toast.'
+    repro: 'With <ds-toaster id=t> and <dialog id=n>: n.showModal(); then t.show({ title: "E" + i, tone: "danger", duration: 0 }) for i = 1 to 4, 30 ms apart; wait 1 s; n.close(); wait 1 s. The announcer has E2, E3, E4 and not E1. For H: open a ds-dialog, then toast({ title: "E", tone: "danger", duration: 0 }); dialog.open = false.'
+    fix: 'spendAlert() and willUpdate() should set spoken only when the alert could be heard, and otherwise set unheard so the announcer says it. alertHeard alone is too late (150 ms): the existing test "an error on screen for a moment is spoken by its role" holds one back after 20 ms on an open page, so the audible check has to be made at that moment. Listen to H on the Mac before choosing how a moved error behaves.'
+    ac:
+      - toast-a11y-9
+  - id: toast-qa-38
+    type: bug
+    status: resolved # 2026-12-28, run 10, commit 826e023: D1 is said once and a later duration runs (artifacts/run10-run9-repros.txt). The neighbouring case is toast-qa-40
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toaster.ts
+    observed: 'A toast waiting under a dialog ("Uploading") that becomes an error that stays shortly before the dialog closes is not said (artifacts/run9-alert-probe.txt D1; the same in HEAD~1). It gets role=alert while the page is inert, and the next retry (every 500 ms) finds the page audible, takes the alert for heard and returns. That return also skips hold(false), so the clock stays stopped for good: given duration = 500 afterwards, the toast is still there 1.5 s later. If the dialog stays open past the next retry it works (D2).'
+    expected: 'The error is said once when the dialog closes, and a duration given later runs.'
+    repro: 'n.showModal(); const h = t.show({ title: "Uploading" }); wait 750 ms; h.element.tone = "danger"; h.element.duration = 0; wait 20 ms; n.close(); wait 1.2 s: the announcer is empty. Then h.element.duration = 500; wait 1.5 s: h.element.isConnected is true.'
+    fix: 'In announce(), an alert that has already been waiting (it was held, or an earlier try found the page not audible) goes through deferAlert() and the announcer instead of being taken for heard. That path also calls hold(false).'
+    ac:
+      - toast-a11y-9
+  - id: toast-qa-39
+    type: bug
+    status: open # run 11: S1 and S4 resolved; Q1, Q2 and Q8 remain and wait for the designer (was set to accepted without a ruling)
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 ("each toast is announced once") · AC toast-a11y-6 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'REGRESSION of 826e023: an error can now be put out twice where the page can be heard, once as role=alert and once in the announcer (artifacts/run10-alert-probe.txt; the previous commit used only the role, run10-alert-probe-before.txt). (Q1, Q2, Q8) No dialog at all: an error that is moved in its first 150 ms (its toaster is re-appended, it goes to another toaster, or React reorders the list) has role=alert for about 50 ms and is then said by the announcer. (S1) A toast that waited under a dialog and becomes an error 50 ms after the dialog closed has role=alert on the open page for 350 ms and is then said by the announcer. (S4) The same for a waiting toast that was held back, became an error, and gets room after the dialog closed. Not affected: errors that are not moved, errors held back or given a timer on an open page (Q4, Q5), a React list that puts a new error first (Q9). Whether a screen reader really speaks both was not heard.'
+    expected: 'An error on a page that can be heard is announced once, by its role or by the announcer, not both.'
+    repro: 'Q1, on a page with <ds-toaster id=t> and no dialog: t.show({ title: "E", tone: "danger", duration: 0 }); wait 50 ms; document.body.append(t); wait 900 ms: role=alert was on, and the announcer got "E". S1: n.showModal(); const h = t.show({ title: "Uploading" }); wait 750 ms; n.close(); wait 50 ms; h.element.tone = "danger"; h.element.duration = 0; wait 1.2 s.'
+    fix: 'For S1 and S4: a toast that is already waiting to be said should not take role=alert at all (isAlert false while it waits); the announcer says it. For Q1, Q2 and Q8: a move between places that can be heard is ambiguous, so listen on the Mac to an alert that lives 50 ms, then either accept the double or defer only when the alert leaves a dialog.'
+    ac:
+      - toast-a11y-9
+      - toast-a11y-6
+    # 2026-12-28, builder (toast-log-23): fixed for a waiting toast that becomes an error (S1, S4: it never takes the role, said once). Accepted for an error that is moved within 150 ms of arriving on an open page (Q1, Q2, Q8): it cannot tell a move from a dialog handing it on, and an error heard twice is better than one never heard.
+    # 2026-12-28, run 11, commit bcb4675: S1 and S4 verified: no role, said once (artifacts/run11-run10-repros.txt). Q1, Q2 and Q8 are still put out twice, as the builder says. That is a builder decision; docs/rulings.md has no ruling for it, so the status is open until the designer accepts it. Whether both are spoken was not heard.
+  - id: toast-qa-40
+    type: bug
+    status: resolved # run 11, commit bcb4675: S2, S3, U1 and U2 are said once and the clock runs (artifacts/run11-run10-repros.txt). A neighbour is toast-qa-41
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'What counts is whether the page can be heard when the toaster or spendAlert() looks, not when the role appeared, so an alert that appeared under a dialog is still lost if the dialog closes before that look (artifacts/run10-alert-probe.txt; not a regression, the previous commit gives the same). (S2) A waiting toast becomes an error under the dialog, the dialog closes, and 50 ms later the toast gets duration 1000: never said, and its clock stays stopped (still there 3 s later), because spendAlert() marks it spoken and announce() then returns before hold(false). (S3) The same when three new toasts hold it back 50 ms after the close; a duration given later does not run either. (U1) An error under a native dialog that closes 30 or 100 ms later keeps its role and is never put in the announcer. (U2) The same with three infos after the close: the infos are said, the error is not. That such an alert is silent follows from the Mac run of T6 (toast-qa-36); these timings were not heard.'
+    expected: 'An error whose role appeared where nobody could hear it is said once when it can be, and a toast that no longer waits has a running clock.'
+    repro: 'S2: n.showModal(); const h = t.show({ title: "Uploading" }); wait 750 ms; h.element.tone = "danger"; h.element.duration = 0; wait 20 ms; n.close(); wait 50 ms; h.element.duration = 1000; wait 3 s: the announcer is empty and h.element.isConnected is true. U1: n.showModal(); t.show({ title: "E", tone: "danger", duration: 0 }); wait 30 ms; n.close(); wait 1.2 s: the announcer is empty.'
+    fix: 'Record whether the page could be heard at the moment the role appears (updated() and queue(false)), and use that in spendAlert() and announce(). Not giving a waiting toast the role (toast-qa-39) also closes S2 and S3. As a safety net, release the hold whenever a toast becomes spoken.'
+    ac:
+      - toast-a11y-9
+    # 2026-12-28, builder (toast-log-23): fixed: an alert that would appear where nobody can hear it never takes the role, and a waiting toast stays with the announcer. S2, S3, U1 and U2 are said once with the run 10 probe, and the clock runs again.
+  - id: toast-qa-41
+    type: bug
+    status: resolved # verified in run 12, commit e857af0 (artifacts/run12-run11-repros.txt)
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'A remainder of toast-qa-40, not a regression (the previous commit gives the same). When a toaster and its error enter the page together under a native modal dialog that closes about 30 ms later, the error takes role=alert while the page is inert and is never put in the announcer (artifacts/run11-alert-probe.txt: P1 as markup, P3 with React). The likely cause: the toast renders before the first reflow() of the toaster gives it canBeHeard, so checkAlert() cannot decide; by the 150 ms look the page can be heard and the alert counts as heard. If the dialog stays open past that look it works (P1, 700 ms). An error added to a toaster that is already there works, also from React (V1, V2), and so does toast() that has to create the toaster (P2).'
+    expected: 'The error is said once when the dialog has closed.'
+    repro: 'On a page with <dialog id=n>, <div id=r> and no toaster: n.showModal(); r.innerHTML = "<ds-toaster><ds-toast tone=danger duration=0><span slot=title>E</span></ds-toast></ds-toaster>"; wait 30 ms; n.close(); wait 1.2 s: role=alert is on and the announcer is empty.'
+    fix: 'When reflow() first gives a toast canBeHeard, let a toast that already has the role check it at once, and defer if the page cannot be heard.'
+    ac:
+      - toast-a11y-9
+    # 2026-12-28, builder (toast-log-26): fixed; the run 11 probe gives the expected result, and the other probes of runs 9 to 11 are unchanged.
+  - id: toast-qa-42
+    type: bug
+    status: resolved # verified in run 12, commit e857af0 (artifacts/run12-run11-repros.txt)
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-6 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'REGRESSION of bcb4675, in a rare use: a toast that leaves its toaster unsaid and stands alone in the page no longer gets role=alert when it becomes an error that stays, and nothing else says it (artifacts/run11-alert-probe.txt; the previous commit gives the role, run11-alert-probe-before.txt). P6: it was waiting under a dialog, and isWaiting stays true for good. P4: its toaster was removed, and the canBeHeard it keeps from that toaster answers false. Older, same cause (P5): such a waiting toast keeps its clock stopped, so a 1 s toast is still there 2.5 s after the dialog closed.'
+    expected: 'A toast with no toaster speaks for itself (role=alert) and its clock runs.'
+    repro: 'P6: n.showModal(); const h = t.show({ title: "I", duration: 0 }); wait 700 ms; document.body.append(h.element); n.close(); wait 100 ms; h.element.tone = "danger"; wait 900 ms: no role, spoken is false. P5: the same with duration 1000 and no tone change: still connected after 2.5 s.'
+    fix: 'When a toast connects outside a toaster, clear canBeHeard, unheard and the unheard pause.'
+    ac:
+      - toast-a11y-6
+      - toast-a11y-9
+    # 2026-12-28, builder (toast-log-26): fixed; the run 11 probe gives the expected result, and the other probes of runs 9 to 11 are unchanged.
+  - id: toast-qa-43
+    type: bug
+    status: open
+    severity: minor
+    category: a11y
+    source: AC toast-a11y-9 · SC 4.1.3 Status Messages
+    link: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+    where:
+      story: Toaster
+      file: packages/core/src/toast/ds-toast.ts
+    observed: 'REGRESSION of e857af0, in a very rare use: an error waiting under a modal dialog that is taken out of its toaster, stands alone while the dialog is still open, and is put back in a toaster before the dialog closes is never said (artifacts/run12-move-probe.txt C2; the previous commit says it once, run12-move-probe-before.txt). Standing alone it takes role=alert in the inert page; when it leaves again, spendAlert(true) finds no canBeHeard and marks it spoken. Out and back in one task works (C3), and so does a direct move to another toaster (B2). Read from the DOM, not heard.'
+    expected: 'The error is said once when the dialog has closed.'
+    repro: 'With <dialog id=n> and <ds-toaster id=t>: n.showModal(); const h = t.show({ title: "E", tone: "danger", duration: 0 }); wait 700 ms; document.body.append(h.element); wait 100 ms; t.append(h.element); wait 300 ms; n.close(); wait 1.2 s: no role, spoken is true and the announcer is empty.'
+    fix: 'Optional: no component or React code path does this. A standalone alert should count as spoken only if it was not in an inert part of the page when it got its role.'
+    ac:
+      - toast-a11y-9
 ---
 
 # Toast: QA report
+
+## Run 12 · 2026-12-28 · trigger change (re-check of toast-qa-41 and -42, commit e857af0) · verdict pass-with-improvements
+
+**Run line.** Linux, headless Chromium. Scope: this commit only. No VoiceOver ran, nothing spoke aloud.
+
+**Verdict: pass-with-improvements.** toast-qa-41 (P1, P3) and toast-qa-42 (P4, P5, P6) are resolved with their run 11 repros. One new minor finding, a regression in a very rare use: toast-qa-43. toast-qa-39 (remainder) is unchanged and open.
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (limited by request) | Unit tests Toast + Dialog 152/152 and typecheck as reported by the builder, not repeated. Full suite, build and Figma: not run. |
+| 2. Tree and behaviour | pass, with one finding | Toast battery 111/111 and Dialog battery 51/51: the builder's results, not repeated. The run 11 repros re-run by QA (`run12-run11-repros.txt`); the builder's output of the run 9 and 10 probes matches run 11 apart from times. 21 new probes (`run12-move-probe.mjs`, `.txt`), also on the previous code (`run12-move-probe-before.txt`): only C1 (now better) and C2 (toast-qa-43) differ. Roles and announcer text are read from the DOM. |
+| 3. Visual | not run (no visual change) | |
+| 4. Screen reader | not run (platform: Linux) | |
+| 5. Live site | not run (outside this scope) | |
+
+**Tried and held.** Moves between two toasters, on an open page and while waiting under a dialog, clocks included. A toaster removed and put back, with a heard or a waiting error. An error in an open ds-dialog that closes after 30 or 700 ms, with and without a page toaster. React mounting a toaster with its error, with and without StrictMode, and a Toast alone. Markup that is there before the script. A heard error is not said again after a move.
+
+**Not checked.** VoiceOver, NVDA, Safari, Firefox, the live site, the visual matrix, Figma, hydration.
+
+---
+
+## Run 11 · 2026-12-28 · trigger change (re-check of toast-qa-39 and -40, commit bcb4675 on claude/project-thread-x3idjl) · verdict pass-with-improvements
+
+**Run line.** Linux, headless Chromium. Scope: this commit only. QA started no VoiceOver.
+
+**Verdict: pass-with-improvements.** toast-qa-40 is resolved. toast-qa-39 is resolved for S1 and S4; its remainder (an error moved within 150 ms on an open page is put out twice) is described correctly, but no designer ruling accepts it, so it is open again. Two new minor findings: toast-qa-41 (older) and toast-qa-42 (a regression in a rare use).
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (limited by request) | Unit tests Toast + Dialog 151/151 and typecheck as reported by the builder, not repeated. Full suite, build and Figma: not run. |
+| 2. Tree and behaviour | pass, with findings | Toast battery 111/111 and Dialog battery 51/51: the builder's results, not repeated. The builder's output of the run 9 and run 10 probes, read by QA (`run11-run9-repros.txt`, `run11-run10-repros.txt`); 31 new probes by QA (`run11-alert-probe.mjs`, `.txt`), also on the previous commit (`run11-alert-probe-before.txt`). Roles and announcer text are read from the DOM. |
+| 3. Visual | not run (no visual change) | |
+| 4. Screen reader | not run by QA (platform: Linux) | T6 was heard on the Mac today on 7b49b2a, same component code (last section). The timings of toast-qa-37 to -42 were not heard. |
+| 5. Live site | not run (outside this scope) | |
+
+**Tried and held.** Open page: an error keeps its role with `show()`, `toast()` that creates the toaster, an element appended by hand, markup, a toaster filled before it is in the page, and no toaster at all. Under a dialog that closes after 0 to 300 ms: an error appended by hand or by React is said once. Four errors at once, with room before or after the close: each is said or has its role once. Clocks run again after the close. A heard error is not repeated after a dialog and a re-render. Server side (`run11-ssr.txt`): `willUpdate()` and `render()` run in Node and an error has its role; this is not a full server render with hydration.
+
+**Not checked.** VoiceOver by QA, NVDA, Safari, Firefox, the live site, the visual matrix, Figma, hydration.
+
+**Loose end.** The `artifacts` list names four `run8-*` files that are not in the folder; `artifacts/` is ignored by git (.gitignore line 18), so these files exist only on the machine that made them.
+
+---
+
+## Run 10 · 2026-12-28 · trigger change (re-check of toast-qa-37 and -38, commit 826e023 on claude/project-thread-x3idjl) · verdict pass-with-improvements
+
+**Run line.** Linux, headless Chromium. Scope: this commit only. No VoiceOver ran, nothing spoke aloud.
+
+**Verdict: pass-with-improvements.** toast-qa-37 and toast-qa-38 are resolved with their original repros. The commit adds one minor regression: in narrow timings an error on a page that can be heard is put out twice (toast-qa-39). A neighbour of toast-qa-38 remains, older than this commit: an error lost and a clock that stays stopped (toast-qa-40). toast-qa-36 stays open until the fix is heard on the Mac.
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (limited by request) | Unit tests Toast + Dialog 149/149 and typecheck as reported by the builder, not repeated. Full suite, build and Figma: not run. |
+| 2. Tree and behaviour | pass, with findings | Toast battery 111/111 and Dialog battery 51/51 (axe included): the builder's logs, not repeated. The run 9 repros on this commit (`run10-run9-repros.txt`); 19 new probes (`run10-alert-probe.mjs`, `.txt`), also on the previous commit (`run10-alert-probe-before.txt`). Roles and announcer text are read from the DOM. |
+| 3. Visual | not run (no visual change) | |
+| 4. Screen reader | not run (platform: Linux) | A Mac listen is planned. |
+| 5. Live site | not run (outside this scope) | |
+
+**Tried and held.** Open page, no dialog: a plain error, four errors at once, an error held back or given a timer after 50 ms, an error moved after 400 ms, an info that becomes an error, a React list that puts a new error first: role only, nothing in the announcer. Under a dialog: a heard error that is then moved is not repeated; a waiting toast that becomes an error and then a 1 s success is said once and leaves (the previous commit left it there); a waiting timed toast whose toaster is moved is said and leaves; a dismissed error is not said.
+
+**For the Mac listen, besides T6.** toast-qa-37 H (an error in a ds-dialog that closes 50 or 100 ms later has its role in the open dialog, then is said on the page: possible double) and toast-qa-39 Q1 and S1.
+
+**Not checked.** VoiceOver, NVDA, Safari, Firefox, the live site, the visual matrix, Figma.
+
+---
+
+## Run 9 · 2026-12-28 · trigger change (toast-log-21, commit 6501f2d on claude/project-thread-x3idjl) · verdict pass-with-improvements
+
+**Run line.** Linux, headless Chromium. Scope: this commit only. No VoiceOver ran, nothing spoke aloud.
+
+**Verdict: pass-with-improvements.** The stated case works: an error that stays, shown as a modal dialog opens, is put in the announcer once after the dialog closes. No regression found. Two minor bugs remain where an error is still never said (toast-qa-37, toast-qa-38); both are older than this commit. toast-qa-36 stays open until the fix is heard on the Mac.
+
+| Layer | Result | Evidence |
+|---|---|---|
+| 1. Static | pass (limited by request) | Unit tests Toast + Dialog 146/146 as reported by the builder, not repeated. Core compiled with no type errors in a copy. React typecheck, the full suite and Figma: not run. |
+| 2. Tree and behaviour | pass, with findings | Toast battery 111/111 and Dialog battery 51/51 (axe included) as reported by the builder, not repeated. New: 33 probes on a bundle of this commit (`run9-alert-probe.mjs`, `.txt`), the failing ones also on HEAD~1 (`run9-alert-probe-before.txt`). |
+| 3. Visual | not run (no visual change) | |
+| 4. Screen reader | not run (platform: Linux) | A Mac listen is planned. |
+| 5. Live site | not run (outside this scope) | |
+
+**Tried and held** (said once, after the dialog closed): dialog opened in the same task, and 50 or 100 ms after the error; ds-dialog and native dialog; stacked native dialogs; nested ds-dialogs closed one by one or together; four errors in one task (the held one takes its alert role when there is room); a held-back error that returns under a dialog; a waiting error that becomes a 1 s success (waits, is said, then leaves); text that arrives late; the toaster moved after 150 ms; a toaster not shown and then shown; React StrictMode with re-renders while waiting. A dismissed error is not said. An error on an open page keeps its alert role and adds nothing to the announcer.
+
+**For the Mac listen.** The 150 ms check is a guess at what VoiceOver has managed to say. A dialog that opens 100 ms after the error makes the announcer say it again (possible double); one that opens at 200 ms counts it as heard and never repeats it (possible silence if the dialog cuts it off). Listen to both, and to an error in a ds-dialog that closes in the same moment (toast-qa-37, H).
+
+**Known limit, unchanged.** A toaster in native dialog A with dialog B opened over it still counts as audible (T4 of toast-qa-35), so its error stays silent (probe N).
+
+**Not checked.** VoiceOver, NVDA, Safari, Firefox, the live site, the visual matrix, Figma.
+
+---
 
 ## Run 8 · 2026-12-28 · trigger change (toast-log-19, uncommitted working tree on claude/project-thread-i67mkf) · verdict pass-with-improvements
 
@@ -946,3 +1172,10 @@ VoiceOver on macOS 27.0.1, Guidepup 0.39 (`verify-sr.mjs`), Safari 27.0.1 and Ch
 - 10 of 10 Toast scenarios and both toast-in-dialog runs pass. Each toast is read once: "Message sent. We will reply within one business day.", "Item deleted. Undo", and four at once, oldest first, with nothing repeated when the held-back one returns. toast-qa-12 is closed for VoiceOver.
 - An error that stays is read by its alert role, so Chrome also reads its buttons ("... Retry Dismiss Dismiss"). Safari reads only the text. Accepted with the ruling that keeps `role="alert"`.
 - NVDA: not run (platform).
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass in both browsers: an error that stays, four at once, and a toast in a Dialog (Dialog run, before the fix below). toast-qa-36 T6: before the fix both browsers were silent after the dialog closed; after it (commit 7b49b2a) both say "Upload button. Upload failed. The file is too large.", once. The timing cases of toast-qa-37 to -40 were checked in headless Chromium only.
+- NVDA and Firefox: not run (platform).

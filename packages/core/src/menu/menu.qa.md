@@ -300,3 +300,10 @@ Safari 27.0.1, macOS 27.0.1, Guidepup 0.39. Run 6 also logged the page's own eve
 3. Visual, zoom, reflow: not repeated, no style changed; the results for 112640d stand.
 4. Screen reader: not run (needs a Mac). The built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
 5. Live site: not run (not applicable, the commit is not deployed).
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass 3/3 in both browsers: open, move and close; checkable rows; open with VoiceOver's own click. Safari reads "Edit selected menu item (1 of 5) menu Actions" and "Show grid selected checked menu item (4 of 8)", Chrome the same without "selected". The Safari fix of menu-a11y-3 is heard on the built component, and Menu Item is covered here.
+- NVDA and Firefox: not run (platform).

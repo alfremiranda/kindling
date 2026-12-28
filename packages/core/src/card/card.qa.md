@@ -887,3 +887,10 @@ VoiceOver (Safari and Chrome), NVDA, Firefox, Safari rendering of `ElementIntern
 ### For the designer
 
 card-qa-6 (1 px shift between variants, which of the two to keep), card-qa-8 (the card boundary is 1.1 to 1.7:1 in every combination; whether a card counts as a component whose edge must reach 3:1), card-qa-13 (hover state for clickable cards) and the open `needsHumanReview` in the spec (the stretched-link CSS: documented recipe versus an `href` prop) are design calls, not builder bugs. Note that card-qa-5 and card-qa-9 change the documented CSS.
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass in both browsers: "heading level 3 Kindling Pro", the description, "Upgrade button". Safari also names the article first ("Kindling Pro article"), so the title is heard twice, by design. Only the Playground was heard, not the clickable card.
+- NVDA and Firefox: not run (platform).

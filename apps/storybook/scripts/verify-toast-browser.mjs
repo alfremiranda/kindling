@@ -299,6 +299,25 @@ const modalTab = await page.evaluate(() => document.activeElement?.localName);
 check('a toaster inside a modal dialog shows its toast above the backdrop, and Tab reaches it', modalToast.inside && modalToast.visibleOnTop && modalTab === 'ds-toast', JSON.stringify({ modalToast, modalTab }));
 await page.evaluate(() => document.getElementById('dlg')?.close());
 
+// ---- 8b2. an error that stays, shown just before a modal dialog opens, is said once the dialog closes (toast-qa-36) ----------------------------------------------
+await withToaster();
+await page.evaluate(() => {
+  document.body.insertAdjacentHTML('beforeend', '<ds-toaster id="page3"></ds-toaster><dialog id="dlg3"><button>Close</button></dialog>');
+});
+await page.evaluate(() => document.getElementById('page3').updateComplete);
+await page.evaluate(() => {
+  document.getElementById('page3').show({ title: 'Upload failed', tone: 'danger', duration: 0 });
+  document.getElementById('dlg3').showModal();
+});
+const errorState = () => page.evaluate(() => { const r = document.getElementById('page3'); return { said: Array.from(r.shadowRoot.querySelector('.announcer').children, (e) => e.textContent), role: r.querySelector('ds-toast').shadowRoot.querySelector('.root').getAttribute('role') }; });
+await page.waitForTimeout(1200);
+const underModal = await errorState();
+await page.evaluate(() => document.getElementById('dlg3').close());
+await page.waitForTimeout(900);
+const afterModal = await errorState();
+check('an error that stays, shown under a modal dialog, is said once when the dialog closes', underModal.said.length === 0 && afterModal.said.join() === 'Upload failed' && afterModal.role === null, JSON.stringify({ underModal, afterModal }));
+await page.evaluate(() => { document.getElementById('dlg3').remove(); document.getElementById('page3').remove(); });
+
 // ---- 8c. a toaster inside a transformed modal dialog sits at the viewport corner (toast-qa-18: it becomes a popover) -------------------------------------------
 await withToaster();
 await page.evaluate(() => {

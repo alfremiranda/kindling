@@ -106,7 +106,7 @@ const enterWebContent = async (step) => {
  * key reaches it, VoiceOver steps into the page and the keys are tried once more. Returns where in the log the control was announced, so the next
  * mark hears only that.
  */
-const CONTROL = /button|combo ?box|pop ?up|text field|\btab\b/i;
+const CONTROL = /button|combo ?box|pop ?up|text field|edit text|text area|text entry area|\blink\b|\btab\b/i;
 const tabTo = async (text) => {
   let start = 0;
   const tried = [];

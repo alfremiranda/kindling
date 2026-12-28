@@ -104,3 +104,10 @@ Two real defects were found by this pass and fixed before this report: the exten
 ## Not checked
 
 Code Connect rendering in Dev Mode (not verifiable on this plan; the tokenless check is wired since `button-log-5`, `button-qa-4`), whether Figma's Size default now reads Medium, the Figma `12 · Changelog` headline, and the React wrapper's runtime behaviour (it typechecks; no test renders it — `createComponent` is the same call Icon uses). The Figma `08 · Spec` block still carries the pre-review wording of `behavior[2]`, `precedence[0]` and the target-size note; the repo's spec now differs from it until that is pushed.
+
+## 2026-12-28 · VoiceOver run
+
+VoiceOver on macOS, driven by Guidepup (`verify-sr.mjs`), in Safari and Chrome on the designer's Mac.
+
+- Pass 2/2 in both browsers: "Save changes button", and disabled "Save changes dimmed button", reached with Tab. The first run failed because the scenario pressed Tab once too often and left the page; the scenario was corrected, the component was not changed.
+- NVDA and Firefox: not run (platform).
