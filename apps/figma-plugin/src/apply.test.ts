@@ -86,6 +86,18 @@ describe('plan and apply', () => {
   });
 });
 
+describe('colours that differ by one step', () => {
+  it('a file whose floats are not k/255 still changes when the target is one 8-bit step away, and not when it is the same hex', () => {
+    const file = fakeFile();
+    const v = file[0].variables.find((x) => x.name === 'color/gray/50')!;
+    v.valuesByMode['M-value'] = { r: 0.9879, g: 0.9751, b: 0.9885, a: 1 }; // reads as #fcf9fc in hex
+    const same = plan({ version: 1, collection: 'Primitives', variables: [{ name: 'color/gray/50', type: 'COLOR', value: '#fcf9fc' }], semanticOverrides: [], layoutOverrides: [] }, file);
+    expect(same.changes).toEqual([]);
+    const next = plan({ version: 1, collection: 'Primitives', variables: [{ name: 'color/gray/50', type: 'COLOR', value: '#fcf8fc' }], semanticOverrides: [], layoutOverrides: [] }, file);
+    expect(next.changes).toHaveLength(1);
+  });
+});
+
 describe('values', () => {
   it('reads and writes hex with and without opacity', () => {
     expect(toHex(parseHex('#e11d48')!)).toBe('#e11d48');

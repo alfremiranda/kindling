@@ -51,6 +51,7 @@ async function check(code: string): Promise<{ p: Plan; name: string; blockers: s
   if (p.missing.length) blockers.push(`This file is missing ${p.missing.length} Kindling variable${p.missing.length === 1 ? '' : 's'} (for example ${p.missing[0]}). Run the plugin in a duplicate of the Kindling library.`);
   if (p.mismatched.length) blockers.push(`This file differs from the Kindling library: ${p.mismatched[0]}.`);
   const available = await figma.listAvailableFontsAsync();
+  status('Loading the fonts your file uses…');
   const absent = await loadFileFonts();
   if (absent.length) blockers.push(`This file uses fonts that are not available on this computer: ${absent.slice(0, 3).join(', ')}${absent.length > 3 ? ' and more' : ''}.`);
   const weights = await weightsUsed();
@@ -64,13 +65,17 @@ async function check(code: string): Promise<{ p: Plan; name: string; blockers: s
   return { p, name, blockers, notes, load };
 }
 
+const status = (text: string) => figma.ui.postMessage({ type: 'status', text });
+
 figma.ui.onmessage = async (msg: ToCode) => {
   try {
+    status('Reading your file…');
     const { p, name, blockers, notes, load } = await check(msg.code);
     if (msg.type === 'preview' || blockers.length) {
       figma.ui.postMessage({ type: 'preview', name, summary: summarise(p), count: p.changes.length, blockers, notes, sample: p.changes.slice(0, 8).map((c) => `${c.variable} (${c.mode}): ${c.from} → ${c.to}`) });
       return;
     }
+    status('Applying your theme…');
     for (const f of load) await figma.loadFontAsync(f);
     let n = 0;
     for (let attempt = 0; ; attempt++) {

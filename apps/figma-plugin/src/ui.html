@@ -14,6 +14,12 @@
   .row { display: flex; gap: 8px; margin-top: 12px; }
   #out { margin-top: 12px; }
   #out ul { margin: 6px 0 0; padding-left: 16px; color: var(--figma-color-text-secondary, #666); }
+  .loader { display: none; align-items: center; gap: 10px; margin-top: 12px; color: var(--figma-color-text-secondary, #666); }
+  .loader.on { display: flex; }
+  /* #mark is the loading mark. It is a plain ring for now; swap the <svg> for the bonfire mark and keep the .spin class on it. */
+  .spin { animation: spin 0.9s linear infinite; transform-origin: 50% 50%; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   .bad { color: var(--figma-color-text-danger, #f24822); }
 </style>
 <h1>Kindling Theme</h1>
@@ -21,16 +27,24 @@
 <label for="code">Theme code</label>
 <textarea id="code" spellcheck="false" aria-describedby="out"></textarea>
 <div class="row"><button id="preview">Preview changes</button><button id="apply" class="primary" disabled>Apply theme</button></div>
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <svg id="mark" class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+  <span id="loaderText"></span>
+</div>
 <div id="out" role="status" aria-live="polite"></div>
 <script>
   const $ = (id) => document.getElementById(id), out = $('out');
-  const send = (type) => parent.postMessage({ pluginMessage: { type, code: $('code').value } }, '*');
+  const busy = (text) => { out.textContent = ''; $('loaderText').textContent = text; $('loader').classList.add('on'); $('preview').disabled = true; $('apply').disabled = true; $('code').readOnly = true; };
+  const idle = () => { $('loader').classList.remove('on'); $('preview').disabled = false; $('code').readOnly = false; };
+  const send = (type) => { busy(type === 'apply' ? 'Applying your theme…' : 'Reading your file…'); setTimeout(() => parent.postMessage({ pluginMessage: { type, code: $('code').value } }, '*'), 30); };
   const text = (el, t) => { el.textContent = t; return el; };
   $('code').addEventListener('input', () => { $('apply').disabled = true; });
   $('preview').addEventListener('click', () => send('preview'));
   $('apply').addEventListener('click', () => send('apply'));
   onmessage = (e) => {
     const m = e.data.pluginMessage; if (!m) return;
+    if (m.type === 'status') { $('loaderText').textContent = m.text; return; }
+    idle();
     out.textContent = '';
     if (m.type === 'error') { out.appendChild(text(document.createElement('div'), m.message)).className = 'bad'; return; }
     if (m.type === 'applied') { out.appendChild(text(document.createElement('div'), `Applied "${m.name}": ${m.summary}. Undo brings back the previous look.`)); $('apply').disabled = true; return; }
