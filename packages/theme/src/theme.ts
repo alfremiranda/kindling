@@ -293,7 +293,10 @@ export function toDTCG(theme: Theme): TokenSources {
 
 /**
  * What the Figma plugin (Phase 3) applies: the Primitive variables that differ from Kindling's, in Figma's own naming,
- * and the Semantic literals a theme replaced. Stub: the shape is the contract, the plugin consumes it.
+ * and the Semantic literals a theme replaced. The shape is the contract, the plugin consumes it.
+ * By default only what differs from Kindling is listed; `{ full: true }` lists every variable a theme can change, which is
+ * what the plugin applies so that a theme can also be switched back (Kindling's own shadows are aliases, not literals).
+ * A semantic mode value is a hex colour (`#rrggbb` or `#rrggbbaa`), a font name, or an alias written `{primitive.color.gray.400}`.
  */
 export interface FigmaVariablesPayload {
   /** bumped when the shape changes */
@@ -307,14 +310,15 @@ export interface FigmaVariablesPayload {
   layoutOverrides: Array<{ name: string; type: 'FLOAT'; modes: Record<string, number> }>;
 }
 
-export function toFigmaVariables(theme: Theme, base: TokenSources = defaultSources): FigmaVariablesPayload {
+export function toFigmaVariables(theme: Theme, base: TokenSources = defaultSources, options: { full?: boolean } = {}): FigmaVariablesPayload {
+  const full = options.full === true;
   const variables: FigmaVariablesPayload['variables'] = [];
   const walk = (a: Tree, b: Tree, path: string[]) => {
     for (const [k, v] of Object.entries(a)) {
       if (k.startsWith('$')) continue;
       if (isObj(v) && '$value' in v) {
         const old = (b[k] as Tree).$value;
-        if (v.$value !== old && typeof v.$value !== 'object') variables.push({ name: [...path, k].join('/'), type: v.$type === 'color' ? 'COLOR' : 'FLOAT', value: v.$value as string | number });
+        if ((full || v.$value !== old) && typeof v.$value !== 'object') variables.push({ name: [...path, k].join('/'), type: v.$type === 'color' ? 'COLOR' : 'FLOAT', value: v.$value as string | number });
       } else if (isObj(v)) walk(v, b[k] as Tree, [...path, k]);
     }
   };
@@ -326,14 +330,14 @@ export function toFigmaVariables(theme: Theme, base: TokenSources = defaultSourc
     const p = path.split('/');
     const now = modesOf(node(theme.sources.semantic, p)) as Record<string, string>;
     const was = modesOf(node(base.semantic, p)) as Record<string, string>;
-    if (JSON.stringify(now) !== JSON.stringify(was)) semanticOverrides.push({ name: path, type, modes: now });
+    if (full || JSON.stringify(now) !== JSON.stringify(was)) semanticOverrides.push({ name: path, type, modes: now });
   }
   const layoutOverrides: FigmaVariablesPayload['layoutOverrides'] = [];
   const lh = (theme.sources.layout.typography as Tree)['line-height'] as Tree;
   const lhBase = (base.layout.typography as Tree)['line-height'] as Tree;
   for (const [k, tok] of Object.entries(lh)) {
     const now = modesOf(tok as Tree) as Record<string, number>;
-    if (JSON.stringify(now) !== JSON.stringify(modesOf(lhBase[k] as Tree))) layoutOverrides.push({ name: `typography/line-height/${k}`, type: 'FLOAT', modes: now });
+    if (full || JSON.stringify(now) !== JSON.stringify(modesOf(lhBase[k] as Tree))) layoutOverrides.push({ name: `typography/line-height/${k}`, type: 'FLOAT', modes: now });
   }
   return { version: 1, collection: 'Primitives', variables, semanticOverrides, layoutOverrides };
 }

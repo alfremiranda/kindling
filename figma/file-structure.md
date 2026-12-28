@@ -10,6 +10,6 @@
 | `Lumen` | the example product's screens, `<Screen> / <Device> / <Mode>` |
 | `Archive` | anything replaced; ignored by every skill (03 N17) |
 
-**Variable collections:** `Primitives` (`value`) · `Semantic` (`light`, `dark`) · `Component` (`value`) · `Layout` (`desktop`, `tablet`, `mobile`) · `Motion` (`default`, `reduced`). Styles: Text (`typography/<style>/<size>`), Effect (`elevation/0–5`, `elevation/inner`, `effect/blur/sm|md`), gradient fills only when the brand owns one.
+**Variable collections:** `Primitives` (`value`) · `Semantic` (`light`, `dark`) · `Component` (`value`) · `Layout` (`desktop`, `tablet`, `mobile`) · `Motion` (`steady`, `reduced`, `lively`). Styles: Text (`typography/<style>/<size>`), Effect (`elevation/0–5`, `elevation/inner`, `effect/blur/sm|md`), gradient fills only when the brand owns one.
 
 Naming, scopes and code syntax: 03-naming-conventions.md §1, N5b, §6. Audit of the current file: `kickoff/PHASE1-FIGMA-AUDIT.md`.

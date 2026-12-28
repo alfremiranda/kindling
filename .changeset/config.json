@@ -8,6 +8,7 @@
   "ignore": [
     "@kindling-ds/storybook",
     "@kindling-ds/studio",
-    "@kindling-ds/figma"
+    "@kindling-ds/figma",
+    "@kindling-ds/figma-plugin"
   ]
 }
