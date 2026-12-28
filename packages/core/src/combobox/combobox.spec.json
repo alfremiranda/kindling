@@ -13,7 +13,7 @@
     "frame": "652:1934"
   },
   "specVersion": "0.1.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Combobox: the select-only combobox (APG). A trigger that opens a Listbox of Listbox Options to choose one value; no filtering. DOM focus stays on the combobox and the active option is exposed with aria-activedescendant. Popup is script-managed (popover=manual) with exact close reasons.",
   "props": [
     {

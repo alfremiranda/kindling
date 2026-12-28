@@ -3,9 +3,23 @@
   "version": "0.1.0",
   "description": "Kindling theme engine — pure TypeScript, no Node APIs, deterministic: a ThemeConfig regenerates the Primitives and the token graph is resolved to CSS, DTCG and Figma variables. Runs in the browser.",
   "license": "MIT",
+  "homepage": "https://alfremiranda.github.io/kindling/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfremiranda/kindling.git",
+    "directory": "packages/theme"
+  },
+  "bugs": {
+    "url": "https://github.com/alfremiranda/kindling/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.stories.*"
   ],
   "exports": {
     ".": {

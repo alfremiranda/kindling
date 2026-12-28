@@ -13,7 +13,7 @@
     "readAt": "2026-12-21T23:30:00Z"
   },
   "specVersion": "0.1.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Divider: a thin rule that separates groups of content or controls, horizontal or vertical. A native <hr>: decorative, no name, not focusable, no events. Thickness is one token (divider/thickness); length comes from layout.",
   "props": [
     {

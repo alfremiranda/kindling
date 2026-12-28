@@ -3,9 +3,23 @@
   "version": "0.2.2",
   "description": "Kindling docs-kit: framework-neutral Lit custom elements for component docs-page chrome (hero, section, table, …), shared with the Foundations pages so every Storybook Docs page matches. Consumed from packages/*/src/<name>.mdx.",
   "license": "MIT",
+  "homepage": "https://alfremiranda.github.io/kindling/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfremiranda/kindling.git",
+    "directory": "packages/docs-kit"
+  },
+  "bugs": {
+    "url": "https://github.com/alfremiranda/kindling/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.stories.*"
   ],
   "exports": {
     ".": {

@@ -17,8 +17,8 @@
     "storybook": "bun run --filter @kindling-ds/storybook dev",
     "storybook:build": "bun run --filter @kindling-ds/storybook build",
     "changeset": "changeset",
-    "version": "changeset version",
-    "release": "turbo run build --filter='./packages/*' && changeset publish"
+    "version": "changeset version && node scripts/sync-version.mjs",
+    "release": "turbo run build --filter='./packages/*' && node scripts/release.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.0",

@@ -13,7 +13,7 @@
     "readAt": "2026-11-09T15:04:22Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Switch: a setting that applies at once. A native <input type=checkbox role=switch> visually hidden under a drawn track and thumb, inside a <label> whose whole row is the hit area; the label sits at the end or the start of the row.",
   "props": [
     {

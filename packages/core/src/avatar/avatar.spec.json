@@ -13,7 +13,7 @@
     "readAt": "2026-12-24T19:00:00Z"
   },
   "specVersion": "0.5.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Avatar: a picture, the initials or an icon that stands for a person or a team, in four sizes, as a circle or a square, with an optional status dot. The type is derived (image once loaded, else initials, else the user icon). It is an image named by the name and the status; ds-avatar-group stacks them with a +N tile.",
   "props": [
     {

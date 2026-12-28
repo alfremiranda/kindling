@@ -13,7 +13,7 @@
     "readAt": "2026-11-26T17:27:48Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Toast: a brief message that confirms something the person just did, in five tones, with an optional action and a close button. It leaves by itself, never takes focus and is announced once by the toaster, which owns its placement and stacking.",
   "props": [
     {

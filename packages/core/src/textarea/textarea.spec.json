@@ -13,7 +13,7 @@
     "readAt": "2026-12-23T20:40:00Z"
   },
   "specVersion": "0.3.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Multi-line text input: a native <textarea> with a vertical resize grip and a state matrix bound to component tokens. Label, helper text, error message, required marker and character counter belong to ds-field.",
   "props": [
     {

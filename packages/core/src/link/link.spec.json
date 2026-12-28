@@ -13,7 +13,7 @@
     "readAt": "2026-11-26T17:57:22Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Link: a link that goes somewhere, inline in running text (always underlined) or standalone (the label text style), with an external variant that opens a new tab and says so. A native anchor in the shadow root with delegated focus; with no href it is plain text.",
   "props": [
     {

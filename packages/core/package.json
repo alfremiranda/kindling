@@ -1,11 +1,25 @@
 {
   "name": "@kindling-ds/core",
   "version": "0.4.0",
-  "description": "Kindling Web Components (Lit). Built from Figma specs by build-figma-component; component runtime consumes @kindling-ds/tokens only, docs pages (<name>.mdx) consume @kindling-ds/docs-kit.",
+  "description": "Kindling Web Components (Lit): 25 accessible, themeable components in light and dark.",
   "license": "MIT",
+  "homepage": "https://alfremiranda.github.io/kindling/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfremiranda/kindling.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/alfremiranda/kindling/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.stories.*"
   ],
   "exports": {
     ".": {
@@ -25,10 +39,10 @@
   },
   "dependencies": {
     "lit": "^3.3.0",
-    "@kindling-ds/tokens": "workspace:*",
-    "@kindling-ds/docs-kit": "workspace:*"
+    "@kindling-ds/tokens": "workspace:*"
   },
   "devDependencies": {
+    "@kindling-ds/docs-kit": "workspace:*",
     "@storybook/web-components-vite": "^10.6.0",
     "@types/node": "^26.5.0",
     "axe-core": "^4.13.0",

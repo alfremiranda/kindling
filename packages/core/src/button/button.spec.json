@@ -13,7 +13,7 @@
     "readAt": "2026-09-19T21:16:57Z"
   },
   "specVersion": "0.2.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Button — triggers an action. One primary per view (01 U1).",
   "props": [
     {

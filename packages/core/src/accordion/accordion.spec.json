@@ -13,7 +13,7 @@
     "readAt": "2026-12-17T22:00:23Z"
   },
   "specVersion": "0.1.0",
-  "status": "in-review",
+  "status": "ready-for-dev",
   "description": "Accordion: a stack of headers that each show or hide their own panel, in two looks (divided, contained) and two sizes. ds-accordion holds ds-accordion-item; it follows the WAI-ARIA accordion pattern (a button in a heading, aria-expanded, a named region) and animates the panel with the expand and collapse presets, reduced under prefers-reduced-motion.",
   "props": [
     {
