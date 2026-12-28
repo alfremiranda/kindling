@@ -206,7 +206,8 @@ export class DsSelect extends AriaRefs(LitElement, 'select') {
 
     .chevron {
       position: absolute;
-      inset-inline-end: var(--_pad);
+      /* centred under the Input's clear button: its gap plus half its box, less half the icon */
+      inset-inline-end: calc(var(--_gap) + calc(var(--ds-size-component-xs, 24) * 1px) / 2 - var(--_ico) / 2 + var(--_bw));
       inset-block-start: 50%;
       translate: 0 -50%;
       pointer-events: none;
