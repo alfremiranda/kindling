@@ -145,3 +145,51 @@
 **QA.** pass-with-improvements: menu-qa-6, menu-qa-7 and menu-qa-8 are fixed; three minor findings.
 
 **Open.** menu-qa-9, menu-qa-10, menu-qa-11, and VoiceOver on the built component.
+
+## 2026-12-28 · v0.1.0 · Three small focus fixes
+
+<!-- {"id": "menu-log-13", "date": "2026-12-28", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground", "With Checkable Rows"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** A menu moved by its own `ds-open` handler has focus on its first row (menu-qa-9). Closing with `open = false` no longer repeats the reason, or the focus rule, of the close before (menu-qa-10). A row clicked with the mouse is the menu's current row, so arrows and a move continue from it (menu-qa-11).
+
+**Look at.** menu-int-4, menu-int-10.
+
+**QA.** Follows.
+
+## 2026-12-28 · v0.1.0 · QA run for the three focus fixes
+
+<!-- {"id": "menu-log-14", "date": "2026-12-28", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "605:1335", "stories": ["Playground", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["menu-qa-12 minor: show() on an open menu does nothing, then moves focus later", "menu-qa-13 improvement: an outer menu follows the rows of a menu inside it", "VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on 8c6ebc5.
+
+**Why.** Trigger change: close reason, mouse-focused row, and focus when moved while opening.
+
+**Look at.** menu.qa.md, menu-qa-12 and menu-qa-13.
+
+**QA.** pass-with-improvements: menu-qa-9, menu-qa-10 and menu-qa-11 are fixed; one minor finding and one improvement.
+
+**Open.** menu-qa-12, menu-qa-13, and VoiceOver on the built component.
+
+## 2026-12-28 · v0.1.0 · Arrow keys on the trigger of an open menu
+
+<!-- {"id": "menu-log-15", "date": "2026-12-28", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** With the menu opened from code, Arrow Down and Arrow Up on its trigger, and `show()`, move focus to a row instead of doing nothing (menu-qa-12). A menu inside a menu no longer changes the outer menu's current row (menu-qa-13; nesting is still not supported).
+
+**Look at.** menu-int-1, menu-int-10.
+
+**QA.** Follows.
+
+## 2026-12-28 · v0.1.0 · QA run for show() on an open menu
+
+<!-- {"id": "menu-log-16", "date": "2026-12-28", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass", "breaking": false, "figma": "605:1335", "stories": ["Playground", "Open"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["VoiceOver on the built component not run"]} -->
+
+**What changed.** Nothing in the component; QA run only on 64036c2.
+
+**Why.** Trigger change: arrow keys on the trigger of a menu opened from code.
+
+**Look at.** menu.qa.md, the last section.
+
+**QA.** pass: menu-qa-12 and menu-qa-13 are fixed; no new finding.
+
+**Open.** VoiceOver on the built component.

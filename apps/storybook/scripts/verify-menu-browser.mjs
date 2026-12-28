@@ -306,6 +306,36 @@ check('menu-item-qa-3: a focused disabled row keeps the hover fill and the inset
   check('menu-qa-7: a row that moves the menu closes it with focus on the trigger', after === 'Actions/false', after);
 }
 
+// menu-qa-9 and menu-qa-11: moved by a ds-open handler, focus is on the first row; moved after a mouse click on a checkbox row, on that row.
+{
+  await open('molecules-menu--with-checkable-rows');
+  await page.evaluate(() => { const m = document.querySelector('ds-menu'); m.addEventListener('ds-open', () => document.body.append(m), { once: true }); });
+  await page.focus('ds-menu button');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  const at = () => page.evaluate(() => document.activeElement.textContent.trim());
+  const first = await at();
+  await page.click('ds-menu-item[type=checkbox] >> nth=1');
+  await page.evaluate(() => { const d = document.createElement('div'); document.body.append(d); d.append(document.querySelector('ds-menu')); });
+  await page.waitForTimeout(200);
+  const clicked = await at();
+  check('menu-qa-9: a menu moved by its ds-open handler has focus on its first row', first === 'Zoom in', first);
+  check('menu-qa-11: a checkbox row clicked with the mouse gets focus back after a move', clicked === 'Show rulers', clicked);
+}
+
+// menu-qa-12: a menu opened from code, then Arrow Down on its trigger.
+{
+  await open('molecules-menu--playground');
+  await page.evaluate(() => { document.querySelector('ds-menu').open = true; });
+  await page.waitForTimeout(150);
+  await page.focus('ds-menu button');
+  await page.keyboard.press('ArrowDown');
+  const on = [await page.evaluate(() => document.activeElement.textContent.trim())];
+  await page.keyboard.press('ArrowDown');
+  on.push(await page.evaluate(() => document.activeElement.textContent.trim()));
+  check('menu-qa-12: opened from code, Arrow Down on the trigger goes into the menu', on.join() === 'Edit,Duplicate', on.join());
+}
+
 // menu-a11y-3: with a Safari user agent the popup is put into the page again on each open; name, rows, place and keyboard stay the same.
 {
   const seen = {};

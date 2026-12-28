@@ -1,11 +1,11 @@
 ---
 component: menu
 specVersion: 0.1.0
-run: '2026-12-25T00:36:05Z'
+run: '2026-12-28T17:21:51Z'
 trigger: change
-verdict: pass-with-improvements
+verdict: pass
 automated:
-  tests: 1541/1541
+  tests: 1548/1548
   axe: 0
   contrast: pass
   tokens: pass
@@ -46,6 +46,10 @@ artifacts:
   - packages/core/src/menu/artifacts/qa-move-typing.mjs.txt
   - packages/core/src/menu/artifacts/qa-close-focus.mjs.txt
   - packages/core/src/menu/artifacts/qa-close-focus-log.txt
+  - packages/core/src/menu/artifacts/qa-focus-fixes.mjs.txt
+  - packages/core/src/menu/artifacts/qa-focus-fixes-log.txt
+  - packages/core/src/menu/artifacts/qa-same-tick.mjs.txt
+  - packages/core/src/menu/artifacts/qa-same-tick-log.txt
 findings:
   - id: menu-qa-3
     type: improvement
@@ -127,7 +131,7 @@ findings:
     repro: "Playground: m = document.querySelector('ds-menu'); m.addEventListener('ds-open', () => document.body.append(m), { once: true }); then press Enter on Actions; document.activeElement is the body. Also moveInOpenHandler in artifacts/qa-move-edges.mjs.txt."
     fix: "In the moved branch, give focus when pendingFocus is not none or tookFocus is true (still only when focus is free), and keep pendingFocus when it was not used. Add a unit test."
     ac: [menu-int-1, menu-int-10]
-    status: open
+    status: resolved
   - id: menu-qa-10
     type: bug
     severity: minor
@@ -139,7 +143,7 @@ findings:
     repro: "Playground: open Actions by click, click an empty area, open it again, then run document.querySelector('ds-menu').open = false in a script; document.activeElement is the body and ds-close says outside."
     fix: "Reset closeReason to its default when the menu opens. Add a unit test for both cases."
     ac: [menu-int-4, menu-int-6]
-    status: open
+    status: resolved
   - id: menu-qa-11
     type: bug
     severity: minor
@@ -151,7 +155,30 @@ findings:
     repro: "artifacts/qa-close-focus.mjs.txt, the two clickedCheckboxRow cases."
     fix: "Update tabindex and tookFocus from a focusin on the rows, whatever gave them focus."
     ac: [menu-int-2, menu-int-10]
-    status: open
+    status: resolved
+  - id: menu-qa-12
+    type: bug
+    severity: minor
+    category: a11y
+    source: "menu-int-7 (open from code leaves focus where it was); menu-int-1 (Arrow Down goes to the first row); 2.1.1 Keyboard; 2.4.3 Focus Order"
+    where: { story: Open, file: packages/core/src/menu/ds-menu.ts }
+    observed: "There before 8c6ebc5; this commit adds one more effect. show() on a menu that is already open only stores pendingFocus: open does not change, so nothing uses or clears it. Three effects, with real keys: (1) a menu opened from code, focus on its trigger: Arrow Down does nothing, focus stays on the trigger. (2) After that key, the menu is closed and opened again from code while the person types in a field: focus leaves the field for a row and the next letters go to typeahead (typed 're' then 'del': the field holds 're', focus is on Delta). Same in 927a33c. (3) After that key, the menu is moved: focus goes to the first row; in 927a33c it went to the body. A menu moved by its ds-open handler with moveBefore ends in state (1) too, because the trigger keeps focus: Arrow Down and Escape do nothing, Enter or a click closes it (same in 927a33c)."
+    expected: "Arrow Down on the trigger of an open menu goes to a row, and a request for focus never outlives the open it was made for."
+    repro: "codeOpen_arrowOnTrigger, thenReopenedFromCode_fieldFocus_typing, thenMoved and openHandlerMoveBefore in artifacts/qa-focus-fixes.mjs.txt. By hand in Playground: document.querySelector('ds-menu').open = true, focus Actions, press Arrow Down."
+    fix: "In show(), when the menu is already shown, focus the asked row at once instead of storing it; and set pendingFocus to none when the menu closes. Add a unit test for each."
+    ac: [menu-int-1, menu-int-7]
+    status: resolved
+  - id: menu-qa-13
+    type: improvement
+    category: a11y
+    source: "menu-int-10; menu.spec.json (no submenus in v1, so a menu inside a menu is not a supported use)"
+    where: { file: packages/core/src/menu/ds-menu.ts }
+    observed: "New in 8c6ebc5. focusin bubbles, and items also returns the rows of a ds-menu inside this one. Focus on an inner row makes it the outer menu's current row: all outer rows get tabindex -1. Open the inner menu, close it with Escape, move the outer one: focus is lost to the body, because the row it aims at is hidden. In 927a33c it went to Alpha, the first outer row."
+    expected: "A menu follows only its own rows."
+    repro: "nested_innerClosed_outerMoved in artifacts/qa-focus-fixes.mjs.txt."
+    fix: "In onRowFocus, ignore a row whose closest ds-menu is not this one (or limit items to own rows). Or accept, as nesting is not supported."
+    ac: [menu-int-10]
+    status: resolved
 ---
 
 # Menu · QA
@@ -242,6 +269,34 @@ Safari 27.0.1, macOS 27.0.1, Guidepup 0.39. Run 6 also logged the page's own eve
    - Normal closing, 28 cases with real mouse and keys, compared with the old focus rule: escape, tab, shift+tab, select, trigger and outside give the same focus and reason as before. A click on an empty area leaves focus on the body, also when code closes the menu afterwards. A menu opened from code and never entered does not give focus to the trigger. A row that opens a dialog or focuses a field, in a shadow root too, keeps that focus.
    - The new rule changes the result only where the menu had focus and it was dropped: a blurred row, a focused row removed from the page, or an outside click the page hid from the menu. Focus then goes to the trigger, which agrees with the 2026-12-21 ruling.
    - The changed mutation test is sound. Its mutant reports exactly one mismatch, "Escape returns focus". The old mutant now reports none, because the component recovers a blurred focus, so it no longer stood for a fault. Four mutants of the component in a scratch copy (no recovery on close, no guard on a move, focus never returned, typed text kept) are each caught.
+3. Visual, zoom, reflow: not repeated, no style changed; the results for 112640d stand.
+4. Screen reader: not run (needs a Mac). The built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
+5. Live site: not run (not applicable, the commit is not deployed).
+
+## 2026-12-28 · QA run for the three focus fixes (trigger change, commit 8c6ebc5)
+
+**Verdict: pass-with-improvements.** menu-qa-9, menu-qa-10 and menu-qa-11 are fixed. One minor finding, menu-qa-12, mostly older than this commit, and one improvement, menu-qa-13, new in it but only for a menu inside a menu, which v1 does not support. Only what this commit can affect was checked. Headless Chromium on Linux with a Safari and a Chrome user agent; **not the WebKit engine**.
+
+1. Static: pass. Typecheck 15/15 (forced), core unit tests 1545/1545. This report and the mini log validate. Not repeated: storybook build (the served build holds this code), test-storybook, the other packages' tests. Figma not read.
+2. Tree and behaviour: pass, with menu-qa-12 and menu-qa-13. verify-menu-browser 57/57, axe zero violations on 16 stories in both modes. Not repeated: verify-story-runtime.
+   - Earlier batteries: move, all states right. Edges, 36 cases, no difference between user agents, no page errors; moveInOpenHandler now ends on Alpha. Typing, the field keeps "redel" in all six runs. Close-focus, the only changes are the intended ones: the reason is select, and focus is right, after an earlier outside, Tab or Escape; the clicked row gets focus back. Reinsert, 35 of 36 the same, the one difference is the accepted menu-qa-5.
+   - New cases, 31, the same in both user agents, no page errors (artifacts/qa-focus-fixes-log.txt). Right: a disabled row clicked, then arrows or a move; a row focused from code; a row focused in the moment of closing and in a ds-close handler (focus still ends on the trigger); a ds-open handler that focuses a row, moves the menu once or twice, removes it for a while, or closes it; a field in use is not robbed by a move.
+   - Not raised: hide('outside') and show() in the same tick, from code, keep the reason outside for the next open = false, because the menu never closed in between. No click or key does this.
+3. Visual, zoom, reflow: not repeated, no style changed; the results for 112640d stand.
+4. Screen reader: not run (needs a Mac). The built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
+5. Live site: not run (not applicable, the commit is not deployed).
+
+## 2026-12-28 · QA run for show() on an open menu (trigger change, commit 64036c2)
+
+**Verdict: pass.** menu-qa-12 and menu-qa-13 are fixed, no new finding. Only what this commit can affect was checked. Headless Chromium on Linux with a Safari and a Chrome user agent; **not the WebKit engine**.
+
+1. Static: pass. Typecheck 15/15 (forced). Core unit tests 1548/1548 when run alone; in a first run, in parallel with the browser batteries, one Alert axe test ran over its 5 s limit. This report and the mini log validate. Not repeated: storybook build (the served build holds this code), test-storybook, the other packages' tests. Figma not read.
+2. Tree and behaviour: pass. verify-menu-browser 58/58, axe zero violations in both modes. Not repeated: verify-story-runtime.
+   - Earlier batteries, compared with the logs of 8c6ebc5: move, typing and close-focus the same. Focus-fixes and edges differ only in the show() and nested cases. Reinsert 35 of 36 the same, the one difference is the accepted menu-qa-5; run in parallel with others, the count of animation ends also differed once, not in two runs alone.
+   - New: every order of one to three calls of show(), show('last'), hide(), open = true and open = false in one tick, from five starting states, outside any handler, in ds-open, in ds-close, out of the page, and out and back in the same tick: 3875 cases per user agent, the same in both, no page errors (artifacts/qa-same-tick-log.txt). open, popup, aria-expanded and the order of events are right in all. 1022 cases break one of the battery's focus rules, 1474 in 8c6ebc5; none is new. They are the cases below.
+   - With real keys: Arrow Down and Arrow Up on the trigger of a menu opened from code, then Escape, Tab, Enter or a move; all rows disabled; a ds-button trigger; an app button that calls show(); a ds-open handler that moves the menu with moveBefore. All right.
+   - By design: a menu out of the page leaves focus where the person is when it comes back (menu-qa-6), and cannot give focus to a trigger that is out of the page.
+   - Not raised, no click or key does these: show() and a close in the same tick on a closed menu (or while it is out of the page) never opens it, but the request stays, and the next open from code moves focus to a row (older than this commit). show('last') on an open menu that is out of the page goes back to the row that had focus, not the last one (older too). Open menus inside each other, moved: focus goes to the outer menu's row, before to the inner's (nesting is not supported).
 3. Visual, zoom, reflow: not repeated, no style changed; the results for 112640d stand.
 4. Screen reader: not run (needs a Mac). The built component has still to be heard with `verify-sr.mjs menu`. NVDA, Firefox: not run (platform).
 5. Live site: not run (not applicable, the commit is not deployed).
