@@ -550,4 +550,63 @@ describe('menu-int-10 / moved in the page', () => {
     key(items[1]!, 'e');
     expect(active()).toBe('Edit');
   });
+  it('moved by its own ds-open handler, focus is still on the first row (menu-qa-9)', async () => {
+    const { menu, trigger, items, events } = build();
+    await tick(menu);
+    menu.addEventListener('ds-open', () => document.body.append(document.createElement('hr'), menu), { once: true });
+    trigger.click();
+    await tick(menu);
+    expect(document.activeElement).toBe(items[0]);
+    expect(events).toEqual(['open']);
+  });
+  it('a row focused by the mouse is the row that gets focus back (menu-qa-11)', async () => {
+    for (const how of ['trigger', 'code']) {
+      const { menu, trigger, items } = build(undefined, `<ds-menu-item>One</ds-menu-item><ds-menu-item type="checkbox">Two</ds-menu-item>`);
+      await tick(menu);
+      if (how === 'code') menu.open = true;
+      else trigger.click();
+      await tick(menu);
+      items[1]!.focus(); // what a mouse press does
+      expect(items.map((i) => i.getAttribute('tabindex'))).toEqual(['-1', '0']);
+      items[1]!.blur(); // a browser drops the focus of an element that leaves the page
+      document.body.append(document.createElement('hr'), menu);
+      await tick(menu);
+      expect(document.activeElement, how).toBe(items[1]);
+      menu.remove();
+    }
+  });
+});
+
+describe('menu-int-4 / each close stands on its own (menu-qa-10)', () => {
+  it('open = false after an outside click gives focus back to the trigger', async () => {
+    const { menu, trigger, events } = build();
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    menu.hide('outside');
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    menu.open = false;
+    await tick(menu);
+    expect(events.filter((e) => e.startsWith('close'))).toEqual(['close:outside', 'close:select']);
+    expect(document.activeElement).toBe(trigger);
+  });
+  it('open = false after a Tab leaves a field in use alone', async () => {
+    const { menu, trigger, events } = build();
+    document.body.insertAdjacentHTML('beforeend', '<input>');
+    const input = document.querySelector('input')!;
+    await tick(menu);
+    trigger.click();
+    await tick(menu);
+    menu.hide('tab');
+    await tick(menu);
+    input.focus();
+    menu.open = true;
+    await tick(menu);
+    menu.open = false;
+    await tick(menu);
+    expect(events.at(-1)).toBe('close:select');
+    expect(document.activeElement).toBe(input);
+  });
 });

@@ -145,3 +145,13 @@
 **QA.** pass-with-improvements: menu-qa-6, menu-qa-7 and menu-qa-8 are fixed; three minor findings.
 
 **Open.** menu-qa-9, menu-qa-10, menu-qa-11, and VoiceOver on the built component.
+
+## 2026-12-28 · v0.1.0 · Three small focus fixes
+
+<!-- {"id": "menu-log-13", "date": "2026-12-28", "version": "0.1.0", "type": "fix", "by": "agent", "requestedBy": "designer", "specVersion": "0.1.0", "qa": "not-run", "breaking": false, "figma": "605:1335", "stories": ["Playground", "With Checkable Rows"], "tokens": {"added": [], "removed": [], "renamed": []}, "decisions": [], "open": ["Hear the built component in Safari and Chrome"]} -->
+
+**What changed.** A menu moved by its own `ds-open` handler has focus on its first row (menu-qa-9). Closing with `open = false` no longer repeats the reason, or the focus rule, of the close before (menu-qa-10). A row clicked with the mouse is the menu's current row, so arrows and a move continue from it (menu-qa-11).
+
+**Look at.** menu-int-4, menu-int-10.
+
+**QA.** Follows.

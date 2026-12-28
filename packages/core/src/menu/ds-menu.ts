@@ -155,6 +155,7 @@ export class DsMenu extends LitElement {
     window.addEventListener('resize', this.onViewport);
     window.addEventListener('scroll', this.onViewport, true);
     this.addEventListener('ds-activate', this.onActivate);
+    this.addEventListener('focusin', this.onRowFocus);
     if (!this.hasUpdated) return;
     // Moved in the page: leaving let go of the trigger, and slotchange does not fire on the way back. The browser also hid the popup.
     this.onTriggerSlot();
@@ -167,6 +168,7 @@ export class DsMenu extends LitElement {
     window.removeEventListener('resize', this.onViewport);
     window.removeEventListener('scroll', this.onViewport, true);
     this.removeEventListener('ds-activate', this.onActivate);
+    this.removeEventListener('focusin', this.onRowFocus);
     this.unwireTrigger();
     clearTimeout(this.typedTimer);
     this.typed = '';
@@ -213,7 +215,10 @@ export class DsMenu extends LitElement {
     if (this.open && !this.isConnected) return;
     if (this.open && (!this.shown || moved)) {
       const again = this.shown;
-      if (!again) this.tookFocus = false;
+      if (!again) {
+        this.tookFocus = false;
+        this.closeReason = 'select'; // each close stands on its own: `open = false` never repeats the reason of the one before
+      }
       this.shown = true;
       this.syncItems();
       const anchored = DsMenu.anchorPositioning && supportsAnchor() && !!this.trigger;
@@ -236,8 +241,8 @@ export class DsMenu extends LitElement {
       const enabled = rows.filter((r) => !r.disabled);
       let target: DsMenuItem | undefined = this.pendingFocus === 'last' ? enabled[enabled.length - 1] : enabled[0];
       if (again && this.tookFocus) target = rows.find((r) => r.getAttribute('tabindex') === '0') ?? target;
-      // Put back in the page, the menu never takes focus from what the person is using now.
-      if (moved ? this.focusIsFree() && (again ? this.tookFocus : this.pendingFocus !== 'none') : this.pendingFocus !== 'none') {
+      // Put back in the page, the menu never takes focus from what the person is using now. Still pending while shown: a `ds-open` handler moved it.
+      if (moved ? this.focusIsFree() && (this.tookFocus || this.pendingFocus !== 'none') : this.pendingFocus !== 'none') {
         // Every row disabled: focus goes to the menu itself (tabindex -1) so it is not lost.
         if (target) this.focusItem(target);
         else {
@@ -386,10 +391,21 @@ export class DsMenu extends LitElement {
   };
 
   private focusItem(item: DsMenuItem): void {
-    this.tookFocus = true;
-    for (const row of this.items) row.setAttribute('tabindex', row === item ? '0' : '-1');
+    this.rove(item);
     item.focus({ preventScroll: false });
   }
+
+  /** `item` is the row focus is on: the only one with `tabindex="0"`, and where focus goes back to after a move. */
+  private rove(item: DsMenuItem): void {
+    this.tookFocus = true;
+    for (const row of this.items) row.setAttribute('tabindex', row === item ? '0' : '-1');
+  }
+
+  /** A mouse click focuses a row without asking the menu. */
+  private readonly onRowFocus = (e: Event): void => {
+    const row = this.items.find((r) => r === e.target);
+    if (this.open && row) this.rove(row);
+  };
 
   private readonly onActivate = (e: Event): void => {
     const row = e.target as DsMenuItem;
