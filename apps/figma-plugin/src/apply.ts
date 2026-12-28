@@ -65,7 +65,9 @@ export function aliasTarget(v: string): string | null {
 
 const isAlias = (v: unknown): v is Alias => typeof v === 'object' && v !== null && (v as Alias).type === 'VARIABLE_ALIAS';
 const isRgba = (v: unknown): v is Rgba => typeof v === 'object' && v !== null && 'r' in v;
-const sameColor = (a: Rgba, b: Rgba) => Math.abs(a.r - b.r) < 0.003 && Math.abs(a.g - b.g) < 0.003 && Math.abs(a.b - b.b) < 0.003 && Math.abs(a.a - b.a) < 0.003;
+// Same colour means the same 8-bit value in every channel: a file's floats need not be k/255 (a tolerance would hide a one-step change).
+const q = (x: number) => Math.round(x * 255);
+const sameColor = (a: Rgba, b: Rgba) => q(a.r) === q(b.r) && q(a.g) === q(b.g) && q(a.b) === q(b.b) && q(a.a) === q(b.a);
 
 export function plan(payload: FigmaVariablesPayload, collections: CollectionLike[]): Plan {
   const out: Plan = { changes: [], missing: [], mismatched: [], fonts: [], unchanged: 0 };

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import {
-  generateTheme, resolveConfig, toCSS, toDTCG, toFigmaVariables, toThemeCode, parseThemeCode, themeConfigSchema, themeCodeSchema,
+  generateTheme, resolveConfig, toCSS, toDTCG, toFigmaVariables, toThemeCode, toShortCode, parseThemeCode, themeConfigSchema, themeCodeSchema,
   resolveTokens, defaultSources, PRESETS, PRESET_IDS, RADII, ThemeConfigError, type PresetId,
 } from './index.js';
 
@@ -227,10 +227,24 @@ describe('theme code', () => {
     expect(back.name).toBe('Mine');
     expect(toCSS(back.theme)).toBe(toCSS(theme));
   });
+  it.each(PRESET_IDS)('reads the short flat code Studio copies (%s), also with a changed status colour', (preset) => {
+    const theme = generateTheme({ preset: preset as PresetId, status: { danger: '#aa0000' } });
+    const { preset: _p, ...config } = theme.config;
+    const short = toShortCode({ ...config } as typeof theme.config);
+    expect(JSON.parse(short).status).toEqual({ danger: '#AA0000' });
+    const back = parseThemeCode(short);
+    expect(back.theme.config).toMatchObject(config);
+    expect(toCSS(back.theme)).toBe(toCSS(generateTheme(config)));
+    expect(toFigmaVariables(back.theme, undefined, { full: true })).toEqual(toFigmaVariables(generateTheme(config), undefined, { full: true }));
+  });
+  it('rejects a short code with corners that are not one of the set', () => {
+    expect(() => parseThemeCode('{"kindling":"theme/1","corners":7}')).toThrow(/corners must be one of/);
+  });
   it('rejects what is not a theme code', () => {
     expect(() => parseThemeCode('{')).toThrow(/not valid JSON/);
     expect(() => parseThemeCode({ kindling: 'theme/2' })).toThrow(/theme\/1/);
-    expect(() => parseThemeCode({ kindling: 'theme/1' })).toThrow(/no config/);
+    expect(parseThemeCode({ kindling: 'theme/1' }).theme.config).toMatchObject(generateTheme().config); // the short form with nothing set is the default theme
+    expect(() => parseThemeCode({ kindling: 'theme/1', config: 5 })).toThrow(/no config/);
     const code = toThemeCode(generateTheme({ accent: '#7c3aed' }));
     expect(() => parseThemeCode({ ...code, primitives: { ...code.primitives, brand: code.primitives.gray } })).toThrow(/do not match/);
   });
