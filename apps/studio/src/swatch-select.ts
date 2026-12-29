@@ -9,6 +9,7 @@ type Combobox = HTMLElement & { value: string; label: string; preview: boolean }
 export function swatchSelect(host: HTMLElement, { label, items, value, preview, onPick }: Options) {
   const box = document.createElement('ds-combobox') as Combobox;
   box.className = 'pick';
+  box.setAttribute('size', 'sm'); // matches the other Studio controls (--ds-size-component-sm)
   box.label = document.getElementById(label)?.textContent?.trim() ?? '';
   host.replaceChildren(box);
   let cur = value;
@@ -22,7 +23,7 @@ export function swatchSelect(host: HTMLElement, { label, items, value, preview, 
         o.setAttribute('value', it[0]);
         if (it[2]) o.style.fontFamily = it[2];
         const pv = preview(it, false);
-        o.innerHTML = pv ? `<span slot="preview" class="pv">${pv}</span>${it[1]}` : it[1];
+        o.innerHTML = pv ? `<span slot="preview" class="pv" style="display:block;width:100%;height:100%">${pv}</span>${it[1]}` : it[1];
         return o;
       }),
     );
