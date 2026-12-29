@@ -777,6 +777,10 @@
       "full": {
         "$type": "number",
         "$value": 9999
+      },
+      "multiline": {
+        "$type": "number",
+        "$value": 6
       }
     },
     "size": {

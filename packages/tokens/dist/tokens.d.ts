@@ -520,6 +520,10 @@ export declare const tokens: {
             readonly css: "--ds-radius-indicator";
             readonly value: 4;
         };
+        readonly controlMultiline: {
+            readonly css: "--ds-radius-control-multiline";
+            readonly value: 6;
+        };
     };
     readonly size: {
         readonly component: {

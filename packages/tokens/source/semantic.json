@@ -1353,6 +1353,19 @@
           }
         }
       }
+    },
+    "control-multiline": {
+      "$type": "number",
+      "$value": "{primitive.radius.multiline}",
+      "$description": "Corner radius for tall, multi-line controls (Textarea). Never a pill: capped at radius/container by the theme.",
+      "$extensions": {
+        "kindling": {
+          "modes": {
+            "light": "{primitive.radius.multiline}",
+            "dark": "{primitive.radius.multiline}"
+          }
+        }
+      }
     }
   },
   "size": {

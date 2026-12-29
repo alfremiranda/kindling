@@ -121,6 +121,7 @@
   --ds-primitive-radius-16: 16;
   --ds-primitive-radius-24: 24;
   --ds-primitive-radius-full: 9999;
+  --ds-primitive-radius-multiline: 6;
   --ds-primitive-size-1: 1;
   --ds-primitive-size-2: 2;
   --ds-primitive-size-3: 3;
@@ -274,6 +275,7 @@
   --ds-radius-surface: 16;
   --ds-radius-full: 9999;
   --ds-radius-indicator: 4;
+  --ds-radius-control-multiline: 6;
   --ds-size-component-xs: 24;
   --ds-size-component-sm: 32;
   --ds-size-component-md: 40;

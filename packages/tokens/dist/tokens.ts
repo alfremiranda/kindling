@@ -520,6 +520,10 @@ export const tokens = {
     "indicator": {
       "css": "--ds-radius-indicator",
       "value": 4
+    },
+    "controlMultiline": {
+      "css": "--ds-radius-control-multiline",
+      "value": 6
     }
   },
   "size": {

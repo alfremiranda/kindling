@@ -105,6 +105,7 @@
   --radius-surface: var(--ds-radius-surface);
   --radius-full: var(--ds-radius-full);
   --radius-indicator: var(--ds-radius-indicator);
+  --radius-control-multiline: var(--ds-radius-control-multiline);
   --font-sans: var(--ds-typography-family-sans);
   --font-display: var(--ds-typography-family-display);
   --font-mono: var(--ds-typography-family-mono);

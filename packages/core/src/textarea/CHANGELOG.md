@@ -1,3 +1,21 @@
+## 2026-12-29 · v0.2.1 · QA run 7: corner token
+
+<!-- {"id":"textarea-log-18","date":"2026-12-29","version":"0.2.1","type":"docs","by":"qa","requestedBy":"qa","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-17","answer":"Verified: with radius/control 9999 and radius/control-multiline 20 the Textarea computes 20px corners on an 88px box. Tests, axe and visual matrix pass. VoiceOver and live smoke not run."}],"decisions":[],"open":["textarea-qa-8: log 17 lacks decisions and open","VoiceOver and live smoke not run"]} -->
+
+**What changed.** QA only: run 7 of the radius/control-multiline change. Verdict pass-with-improvements.
+
+## 2026-12-29 · v0.2.1 · Textarea stays a rounded box under Playful
+
+<!-- {"id":"textarea-log-17","date":"2026-12-29","version":"0.2.1","type":"fix","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"not-run","breaking":false,"figma":"303:2284","stories":[],"answers":[],"decisions":[],"open":["Alert, Toast, Dialog and Accordion item still use radius/control and can pill under Playful"]} -->
+
+**What changed.** The corners now use the new semantic token `radius/control-multiline` (alias of the new primitive `radius/multiline`) instead of `radius/control`. The theme engine sets it to the control radius capped at the container radius: 0, 4, 6, 10 and 20 for none, sm, md, lg and full. Default look unchanged (6). In both Figma files the 39 corner bindings of the Textarea set were moved to the new token.
+
+**Why.** Under Playful, `radius/control` is 9999, so the Textarea became a capsule (reported on the Figma copy). Single-line controls keep their pills.
+
+**Look at.** Textarea under Playful in Figma: a rounded box, 20 px corners.
+
+**Open.** Alert, Toast, Dialog and Accordion item also use `radius/control` and are tall; their Figma bindings are not yet checked.
+
 ## 2026-12-28 · v0.2.1 · Heard by VoiceOver
 
 <!-- {"id":"textarea-log-16","date":"2026-12-28","version":"0.2.1","type":"docs","by":"agent","requestedBy":"designer","specVersion":"0.3.0","qa":"pass-with-improvements","breaking":false,"figma":"303:2284","stories":[],"answers":[{"entry":"textarea-log-15","answer":"Heard by VoiceOver in Safari and Chrome on 2026-12-28. The Safari scenario stopped with a runner error after the field was read; not re-run."}],"decisions":[],"open":["Safari scenario: one passing run","NVDA not run"]} -->

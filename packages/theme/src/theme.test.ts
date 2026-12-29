@@ -99,6 +99,10 @@ describe('radius', () => {
     expect(RADII.none.indicator).toBe(0);
     for (const r of Object.values(RADII)) expect(r.indicator).toBeLessThanOrEqual(4);
   });
+  it('radius/control-multiline is the control radius capped at the container radius, so a Textarea is never a pill', () => {
+    for (const [id, r] of Object.entries(RADII)) expect(px(toCSS(generateTheme({ radius: id as never })), 'radius-control-multiline')).toBe(Math.min(r.values[0], r.values[1]));
+    expect(px(toCSS(generateTheme({ radius: 'full' })), 'radius-control-multiline')).toBe(20);
+  });
   it('radius/full (pills) is untouched by every radius', () => {
     for (const id of Object.keys(RADII)) expect(px(toCSS(generateTheme({ radius: id as never })), 'radius-full')).toBe(9999);
   });
@@ -118,6 +122,7 @@ describe('radius', () => {
     expect(consumers('12')).toEqual(['radius/container']);
     expect(consumers('16')).toEqual(['radius/surface']);
     expect(consumers('4')).toEqual(['radius/indicator']);
+    expect(consumers('multiline')).toEqual(['radius/control-multiline']);
   });
 });
 
