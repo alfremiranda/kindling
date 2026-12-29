@@ -1,3 +1,19 @@
+## 2026-12-29 · v0.1.0 · Accordion: QA run (focus ring radius change)
+
+<!-- {"id": "accordion-log-8", "date": "2026-12-29", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "stories": ["Playground", "Overview"], "decisions": [], "open": ["accordion-qa-5: forced root bun run test fails in storybook#test when PLAYWRIGHT_BROWSERS_PATH is not passed through turbo; every step passes when run directly", "VoiceOver rerun and live-site smoke not run"]} -->
+
+**What was checked.** Typecheck, build, accordion browser battery (92/92), story runtime (287 entries, 0 failures), test-storybook (263/263), screen-reader matcher (40/40), visual matrix (9/9, no overflow). Focus ring: 3 px, focus colour, unclipped, light and dark, at 900 px and 320 px; with a forced pill override (control 9999, multiline 20) the ring stays a rounded box (20 px), not a capsule. Screenshots in artifacts/ring-*.png.
+
+**Not run.** VoiceOver (no Mac), live-site smoke (no Chrome extension), NVDA.
+
+## 2026-12-29 · v0.1.0 · Focus ring stays a rounded box under Playful
+
+<!-- {"id":"accordion-log-7","date":"2026-12-29","version":"0.1.0","type":"fix","by":"agent","requestedBy":"designer","qa":"not-run","breaking":false,"stories":[],"answers":[],"decisions":[],"open":[]} -->
+
+**What changed.** The header's focus ring uses `radius/control-multiline` instead of `radius/control`; Figma's Accordion Item focus-ring corners (8 variants, both files) moved too. Default look unchanged (6).
+
+**Why.** Under Playful `radius/control` is 9999, so the ring around a header that can wrap became a capsule.
+
 ## 2026-12-23 · v0.1.0 · Accordion: QA run
 
 <!-- {"id": "accordion-log-6", "date": "2026-12-23", "version": "0.1.0", "type": "docs", "by": "agent", "requestedBy": "qa", "specVersion": "0.1.0", "qa": "pass-with-improvements", "breaking": false, "figma": "573:275", "stories": ["Playground", "Divided", "Contained", "Sizes", "Multiple", "Disabled Item", "Overview"], "decisions": [], "open": ["accordion-qa-4: figma code-connect registry test times out at 5 s under load (not accordion-specific)", "VoiceOver rerun on a Mac and live-site smoke not run"]} -->
