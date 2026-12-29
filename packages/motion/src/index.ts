@@ -45,7 +45,12 @@ export function scheme(scope?: Element | null): Scheme {
   return v === 'lively' ? 'lively' : 'steady';
 }
 // tokens are read where the animation runs, so a scheme set on a subtree (`data-motion-scheme`) is honoured
-const msIn = (token: DurationToken, scope?: Element | null): number => parseFloat(cssValue(`--${P}-duration-${token}`, scope)) || 0;
+/** A duration read back from computed style: '460ms', or '.46s' once a build minifies the CSS. Always milliseconds out. */
+export function toMs(v: string): number {
+  const x = parseFloat(v) || 0;
+  return /s\s*$/.test(v) && !/ms\s*$/.test(v) ? x * 1000 : x;
+}
+const msIn = (token: DurationToken, scope?: Element | null): number => toMs(cssValue(`--${P}-duration-${token}`, scope));
 const easeIn = (token: EasingToken, scope?: Element | null): string => cssValue(`--${P}-easing-${token}`, scope) || 'ease';
 const ms = (token: DurationToken): number => msIn(token);
 const ease = (token: EasingToken): string => easeIn(token);

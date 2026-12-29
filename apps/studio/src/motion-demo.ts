@@ -1,5 +1,5 @@
 /* The Motion artboard: duration and easing tokens, and the @kindling-ds/motion presets, driven by the live tokens. */
-import { enter, exit, emphasis, sequence } from '@kindling-ds/motion';
+import { enter, exit, emphasis, sequence, toMs } from '@kindling-ds/motion';
 
 export type Scheme = 'steady' | 'lively';
 export const NOTES: Record<Scheme, string> = {
@@ -26,7 +26,7 @@ export function initMotionDemo(board: HTMLElement) {
   let scheme: Scheme = 'steady';
   const mot = q('.mot');
   const T = (name: string) => getComputedStyle(mot).getPropertyValue(name).trim();
-  const ms = (n: string) => parseFloat(T(`--ds-duration-${n}`)) || 0;
+  const ms = (n: string) => toMs(T(`--ds-duration-${n}`));
   const reducedNow = () => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Lively's own recipes (our design, not the shared presets; timing and curves come from the Lively token mode): travel + a pop of scale, on the spring and overshoot curves. */
   const lively = (el: HTMLElement, kind: 'enter' | 'exit' | 'emphasis') => {

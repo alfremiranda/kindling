@@ -13,7 +13,7 @@ vi.mock('motion/mini', () => ({
   },
 }));
 
-import { state, reduced, recipe, enter, exit, sequence, emphasis, springOptions } from './index.js';
+import { toMs, state, reduced, recipe, enter, exit, sequence, emphasis, springOptions } from './index.js';
 
 const TOKENS: Record<string, string> = {
   '--ds-duration-fast': '120ms', '--ds-duration-base': '200ms', '--ds-duration-slow': '320ms', '--ds-duration-deliberate': '480ms', '--ds-duration-stagger': '30ms',
@@ -168,5 +168,22 @@ describe('Lively scheme', () => {
   it('enter() reads the scheme from the element it animates', async () => {
     await enter(lively(), { from: 'bottom' });
     expect(calls.at(-1)!.keyframes.transform).toEqual(['translateY(28px) scale(0.86)', 'none']);
+  });
+});
+
+describe('toMs()', () => {
+  it('reads ms and the seconds a minified build writes back', () => {
+    expect(toMs('460ms')).toBe(460);
+    expect(toMs('.46s')).toBeCloseTo(460);
+    expect(toMs('1s')).toBe(1000);
+    expect(toMs('0ms')).toBe(0);
+    expect(toMs('')).toBe(0);
+  });
+  it('presets get real milliseconds when tokens come back in seconds', () => {
+    installTokens({ ...TOKENS, '--ds-duration-base': '.2s' });
+    const el = document.createElement('div');
+    document.body.append(el);
+    enter(el);
+    expect(calls.at(-1)!.options.duration).toBeCloseTo(0.2);
   });
 });
