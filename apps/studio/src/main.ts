@@ -14,6 +14,7 @@ import type { PartialThemeConfig, Theme, StatusId } from '@kindling-ds/theme';
 import { BOARDS } from './artboards';
 import { initMotionDemo } from './motion-demo';
 import { contrast } from './contrast';
+import { openPicker } from './color-picker';
 import { themeProps } from './css-blocks';
 import type { Props } from './css-blocks';
 import { swatchSelect } from './swatch-select';
@@ -155,8 +156,11 @@ function render() {
   if (document.activeElement !== $('tname')) $('tname').value = S.name || '';
 
   const sb = $('status');
-  sb.innerHTML = STATUS_IDS.map((k) => `<div class="grp"><span class="lab">${STATUS_NAMES[k][0]}</span><label class="cf"><span class="sw"><i style="background:${c.status[k]}"></i><input type="color" data-st="${k}" value="${c.status[k]}" aria-label="${STATUS_NAMES[k][0]} colour"></span><input type="text" data-sth="${k}" value="${c.status[k].slice(1).toUpperCase()}" maxlength="7" spellcheck="false" aria-label="${STATUS_NAMES[k][0]} hex"></label></div>`).join('');
-  sb.querySelectorAll('[data-st]').forEach((i: HTMLInputElement) => i.addEventListener('input', (e: Event) => setStatus(i.dataset.st as StatusId, (e.target as HTMLInputElement).value)));
+  sb.innerHTML = STATUS_IDS.map((k) => `<div class="grp"><span class="lab">${STATUS_NAMES[k][0]}</span><label class="cf"><span class="sw"><i style="background:${c.status[k]}"></i><button type="button" class="swbtn" data-st="${k}" aria-haspopup="dialog" aria-label="${STATUS_NAMES[k][0]} colour"></button></span><input type="text" data-sth="${k}" value="${c.status[k].slice(1).toUpperCase()}" maxlength="7" spellcheck="false" aria-label="${STATUS_NAMES[k][0]} hex"></label></div>`).join('');
+  sb.querySelectorAll('[data-st]').forEach((i: HTMLElement) => i.addEventListener('click', () => {
+    const k = i.dataset.st as StatusId;
+    openPicker(i, S.config.status[k], themeOf(S.config).ramps.gray[0]!, STATUS_NAMES[k][0], (v) => setStatus(k, v));
+  }));
   sb.querySelectorAll('[data-sth]').forEach((i: HTMLInputElement) => i.addEventListener('change', (e: Event) => {
     const v = '#' + (e.target as HTMLInputElement).value.replace('#', '');
     if (/^#[0-9a-fA-F]{6}$/.test(v)) setStatus(i.dataset.sth as StatusId, v);
@@ -174,7 +178,6 @@ function render() {
     b.innerHTML = `<span class="chipline" aria-hidden="true">${[n[1], n[7], a[3], a[6], a[8]].map((x) => `<i style="background:${x}"></i>`).join('')}</span><span class="nm"><span>${name}</span><span class="aa" style="font-family:'${PRESETS[k as keyof typeof PRESETS].fonts.heading}'" aria-hidden="true">Aa</span></span>`;
   });
 
-  $('pick').value = c.accent;
   $('swFill').style.background = c.accent;
   if (document.activeElement !== $('hex')) $('hex').value = c.accent.replace('#', '');
   const used = theme.ramps.brand[6]!;
@@ -235,7 +238,7 @@ const download = (name: string, text: string, type: string) => {
 const perr = (m: string) => { $('pasteErr').innerHTML = m ? `<ds-icon name="alert-circle" size="sm"></ds-icon><span>${m}</span>` : ''; };
 
 /* ===== wiring ===== */
-$('pick').addEventListener('input', (e: any) => update({ accent: e.target.value.toLowerCase() }));
+$('pick').addEventListener('click', () => openPicker($('pick'), S.config.accent, themeOf(S.config).ramps.gray[0]!, 'Accent', (v) => update({ accent: v })));
 $('hex').addEventListener('input', (e: any) => {
   const v = '#' + e.target.value.replace('#', '').trim();
   if (/^#[0-9a-fA-F]{6}$/.test(v)) update({ accent: v.toLowerCase() });
