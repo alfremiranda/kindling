@@ -9,6 +9,7 @@ type Combobox = HTMLElement & { value: string; label: string; preview: boolean }
 export function swatchSelect(host: HTMLElement, { label, items, value, preview, onPick }: Options) {
   const box = document.createElement('ds-combobox') as Combobox;
   box.className = 'pick';
+  box.setAttribute('size', 'sm'); // matches the other Studio controls (--ds-size-component-sm)
   box.label = document.getElementById(label)?.textContent?.trim() ?? '';
   host.replaceChildren(box);
   let cur = value;
