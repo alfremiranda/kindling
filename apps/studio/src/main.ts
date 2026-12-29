@@ -139,7 +139,7 @@ let lastSum = '';
 
 const neutralBars = (k: string) => {
   const r = themeOf({ ...S.config, neutral: k as any }).ramps.gray;
-  return `<span class="bars" aria-hidden="true">${[1, 4, 7, 10].map((i) => `<i style="background:${r[i]}"></i>`).join('')}</span>`;
+  return `<span class="bars" aria-hidden="true" style="display:flex;width:100%;height:100%;border-radius:2px;overflow:hidden">${[1, 4, 7, 10].map((i) => `<i style="flex:1;background:${r[i]}"></i>`).join('')}</span>`;
 };
 const NS = swatchSelect($('neutral'), { label: 'lNeut', value: S.config.neutral, items: () => NEUTRAL_IDS.map((k): Item => [k, NEUTRAL_NAMES[k]!]), preview: (it) => neutralBars(it[0]), onPick: (k) => update({ neutral: k as any }) });
 const fontItems = (): Item[] => FONTS.map((f) => [f, f, `'${f}'`]);
