@@ -193,3 +193,8 @@ export function pickStyles(styles: string[], weights: number[]): { load: string[
   }
   return { load: [...load], approximated };
 }
+
+/** A code copied from a chat or a document can arrive inside ``` fences or with curly quotes. */
+export function cleanCode(text: string): string {
+  return text.trim().replace(/^```[a-z]*\s*|\s*```$/gi, '').replace(/[\u201c\u201d]/g, '"');
+}

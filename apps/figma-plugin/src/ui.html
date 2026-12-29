@@ -5,6 +5,7 @@
   :root { --f0:#2563EB;--f1:#5B4BE8;--f2:#7C3AED;--f3:#3D56F0;--f4:#C042D8;--f5:#F0569B;--f6:#FF9A8B;--fb:#4B35D6; --wood: #1B1B1F; --muted: var(--figma-color-text-secondary, #666); --line: var(--figma-color-border, #ddd); --ease: cubic-bezier(.2,.8,.2,1); }
   .figma-dark { --f0:#4C82FF;--f1:#7565F5;--f2:#7C3AED;--f3:#5B74FF;--f4:#C042D8;--f5:#F0569B;--f6:#FF9A8B;--fb:#6A57F0; --wood: #F5F5F5; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; }
   body { font: 12px/1.5 Inter, system-ui, sans-serif; margin: 0; color: var(--figma-color-text, #222); overflow: hidden; }
   .view { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow: auto; visibility: hidden; opacity: 0; transform: translateY(10px); transition: opacity .18s, transform .32s var(--ease), visibility 0s .18s; }
@@ -103,8 +104,8 @@
   <div class="after">
     <h2 id="doneTitle" tabindex="-1">Theme applied</h2>
     <ul class="chips" id="doneChips"></ul>
-    <p>Undo (Cmd/Ctrl Z) brings back the previous look.</p>
-    <div class="actions"><button id="again">Try another code</button><button id="close" class="primary">Close</button></div>
+    <p id="undoNote" role="status"></p>
+    <div class="actions"><button id="undo">Undo</button><button id="again">New code</button><button id="close" class="primary">Close</button></div>
   </div>
 </section>
 <script>
@@ -114,6 +115,12 @@
   const fill = (list, items) => { $(list).textContent = ''; items.forEach((t) => item(list, t)); $(list).hidden = !items.length; };
   const show = (id, focus) => { for (const v of document.querySelectorAll('.view')) { v.classList.toggle('on', v.id === id); v.inert = v.id !== id; } if (focus) setTimeout(() => $(focus).focus({ preventScroll: true }), 120); };
   const progress = (n) => { $('fill').style.transform = `scaleX(${n})`; $('bar').setAttribute('aria-valuenow', Math.round(n * 100)); };
+  const UNDO_HINT = 'Undo (Cmd/Ctrl Z) brings back the previous look.';
+  let steps = 0; // applies that can still be undone
+  // Figma's own Cmd/Ctrl Z does not reach it while this window has focus, so pass it on.
+  const undo = () => { if (!steps) return; steps--; post({ type: 'undo' }); $('undo').hidden = !steps; $('undoNote').textContent = 'The previous look is back.'; if ($('work').classList.contains('on')) { $('doneTitle').textContent = 'Undone'; $('doneChips').hidden = true; } };
+  addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && e.target.tagName !== 'TEXTAREA' && steps) { e.preventDefault(); undo(); } });
+  $('undo').addEventListener('click', undo);
   let waitTimer = 0, applying = false, startedAt = 0;
   // Reading takes a moment: the button only says so if it takes long enough to notice, so nothing flashes.
   const waiting = (on) => { clearTimeout(waitTimer); $('preview').disabled = on || !$('code').value.trim(); $('code').readOnly = on; if (on) waitTimer = setTimeout(() => { $('preview').classList.add('wait'); $('previewLabel').textContent = 'Reading your file…'; }, 250); else { $('preview').classList.remove('wait'); $('previewLabel').textContent = 'Preview changes'; } };
@@ -150,6 +157,7 @@
     if (m.type === 'error') { applying = false; $('startError').textContent = m.message; show('start', 'code'); return; }
     if (m.type === 'applied' && applying) {
       applying = false; progress(1); fill('doneChips', m.summary.split(', '));
+      steps++; $('undo').hidden = false; $('undoNote').textContent = UNDO_HINT; $('doneTitle').textContent = 'Theme applied';
       // long enough for the fire to catch, so it never flashes past
       setTimeout(() => { $('work').classList.add('done'); $('doneTitle').focus({ preventScroll: true }); }, Math.max(350, 1800 - (Date.now() - startedAt)));
     }

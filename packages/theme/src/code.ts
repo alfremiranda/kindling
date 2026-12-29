@@ -20,6 +20,8 @@ export function toThemeCode(theme: Theme, name = 'My theme'): ThemeCode {
   return { kindling: THEME_CODE_VERSION, name, config: theme.config, primitives: theme.ramps };
 }
 
+const nameOf = (name: unknown): string => (typeof name === 'string' && name.trim() ? name : 'My theme');
+
 const cornerValue = (r: RadiusId): number | 'full' => (r === 'full' ? 'full' : RADII[r].values[0]);
 
 /**
@@ -69,7 +71,7 @@ export function parseThemeCode(input: string | unknown): { theme: Theme; name: s
   if (code.config === undefined) {
     // the short flat form: what Studio copies
     const theme = generateTheme(resolveConfig(configFromShortCode(raw as Record<string, any>)));
-    return { theme, name: typeof code.name === 'string' ? code.name : 'My theme' };
+    return { theme, name: nameOf(code.name) };
   }
   if (typeof code.config !== 'object' || code.config === null) throw new ThemeConfigError('the theme code has no config');
   const config = resolveConfig(code.config);
@@ -77,7 +79,7 @@ export function parseThemeCode(input: string | unknown): { theme: Theme; name: s
   if (code.primitives && JSON.stringify(code.primitives) !== JSON.stringify(theme.ramps)) {
     throw new ThemeConfigError('the ramps in the theme code do not match what its config generates; edit the config, not the ramps');
   }
-  return { theme, name: typeof code.name === 'string' ? code.name : 'My theme' };
+  return { theme, name: nameOf(code.name) };
 }
 
 const hex = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' } as const;

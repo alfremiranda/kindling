@@ -65,7 +65,7 @@ export class ThemeConfigError extends Error {}
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const hex6 = (v: string, what: string): string => {
-  const h = v.trim().toLowerCase();
+  const h = typeof v === 'string' ? v.trim().toLowerCase() : '';
   const full = /^#[0-9a-f]{3}$/.test(h) ? '#' + [...h.slice(1)].map((c) => c + c).join('') : h;
   if (!HEX.test(full)) throw new ThemeConfigError(`${what} must be a hex colour like #2171cc, got "${v}"`);
   return full;

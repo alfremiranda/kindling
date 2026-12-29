@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateTheme, toFigmaVariables, type FigmaVariablesPayload } from '@kindling-ds/theme';
-import { aliasTarget, apply, parseHex, pickStyles, plan, summarise, toHex, unloadedFonts, weightOf, type CollectionLike, type VarLike, type VarValue } from './apply.js';
+import { aliasTarget, apply, cleanCode, parseHex, pickStyles, plan, summarise, toHex, unloadedFonts, weightOf, type CollectionLike, type VarLike, type VarValue } from './apply.js';
 
 // A stand-in for a Kindling copy in Figma: the default theme written as variables, the way the real file holds it.
 function fakeFile(): CollectionLike[] {
@@ -149,5 +149,11 @@ describe('writing is all or nothing', () => {
     try { await apply(p, file); } catch (e) { message = (e as Error).message; }
     expect(snapshot(file)).toBe(before);
     expect(unloadedFonts(message)).toEqual([{ family: 'IBM Plex Sans', style: 'Regular' }, { family: 'Noto Sans Arabic', style: 'Medium' }]);
+  });
+});
+
+describe('cleanCode', () => {
+  it('accepts a code pasted with fences or curly quotes', () => {
+    expect(cleanCode('```json\n{\u201ckindling\u201d:\u201ctheme/1\u201d}\n```')).toBe('{"kindling":"theme/1"}');
   });
 });
