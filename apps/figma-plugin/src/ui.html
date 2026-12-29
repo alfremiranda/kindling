@@ -16,19 +16,21 @@
   #out ul { margin: 6px 0 0; padding-left: 16px; color: var(--figma-color-text-secondary, #666); }
   .loader { display: none; align-items: center; gap: 10px; margin-top: 12px; color: var(--figma-color-text-secondary, #666); }
   .loader.on { display: flex; }
-  /* #mark is the loading mark. It is a plain ring for now; swap the <svg> for the bonfire mark and keep the .spin class on it. */
-  .spin { animation: spin 0.9s linear infinite; transform-origin: 50% 50%; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  /* The bonfire mark. build.mjs inlines src/brand/*.svg at its brand comments; Figma sets .figma-dark on the root. */
+  h1 { display: flex; align-items: center; gap: 6px; }
+  h1 svg { height: 20px; width: auto; }
+  .loader .mark svg { display: block; height: 56px; width: auto; }
+  .on-dark, .figma-dark .on-light { display: none; }
+  .figma-dark .on-dark { display: contents; }
   .bad { color: var(--figma-color-text-danger, #f24822); }
 </style>
-<h1>Kindling Theme</h1>
+<h1><span class="on-light" aria-hidden="true"><!-- @brand small-dusk-light --></span><span class="on-dark" aria-hidden="true"><!-- @brand small-dusk-dark --></span>Kindling Theme</h1>
 <p>Paste the theme code from Kindling Studio. It restyles this copy of the Kindling library. Names and components are never changed, and Undo (Cmd/Ctrl Z) brings back the previous look.</p>
 <label for="code">Theme code</label>
 <textarea id="code" spellcheck="false" aria-describedby="out"></textarea>
 <div class="row"><button id="preview">Preview changes</button><button id="apply" class="primary" disabled>Apply theme</button></div>
 <div class="loader" id="loader" role="status" aria-live="polite">
-  <svg id="mark" class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+  <span class="mark" aria-hidden="true"><span class="on-light"><!-- @brand loading --></span><span class="on-dark"><!-- @brand loading-dark --></span></span>
   <span id="loaderText"></span>
 </div>
 <div id="out" role="status" aria-live="polite"></div>
