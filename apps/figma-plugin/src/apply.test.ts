@@ -31,7 +31,7 @@ const snapshot = (c: CollectionLike[]) => JSON.stringify(c.map((x) => x.variable
 const payloadFor = (cfg?: Parameters<typeof generateTheme>[0]) => toFigmaVariables(generateTheme(cfg), undefined, { full: true });
 
 describe('plan and apply', () => {
-  it('the default theme on a default file changes nothing', () => {
+  it('the default theme on a default file changes nothing', async () => {
     const p = plan(payloadFor(), fakeFile());
     expect(p.changes).toEqual([]);
     expect(p.missing).toEqual([]);
@@ -39,44 +39,44 @@ describe('plan and apply', () => {
     expect(summarise(p)).toMatch(/already has this theme/);
   });
 
-  it('a theme changes values, then planning again finds nothing left, and no variable is added, removed or renamed', () => {
+  it('a theme changes values, then planning again finds nothing left, and no variable is added, removed or renamed', async () => {
     const file = fakeFile();
     const before = file.flatMap((c) => c.variables.map((v) => `${c.name}/${v.name}/${v.id}`));
     const p = plan(payloadFor({ preset: 'playful', scale: 105 }), file);
     expect(p.changes.length).toBeGreaterThan(30);
     expect(p.fonts.sort()).toEqual(['DM Sans', 'Fraunces']);
     expect(summarise(p)).toMatch(/colours?, .*sizes?, 2 fonts/);
-    expect(apply(p, file)).toBe(p.changes.length);
+    expect(await apply(p, file)).toBe(p.changes.length);
     expect(plan(payloadFor({ preset: 'playful', scale: 105 }), file).changes).toEqual([]);
     expect(file.flatMap((c) => c.variables.map((v) => `${c.name}/${v.name}/${v.id}`))).toEqual(before);
   });
 
-  it('switching back to the default restores the file exactly, shadows included', () => {
+  it('switching back to the default restores the file exactly, shadows included', async () => {
     const file = fakeFile();
     const original = snapshot(file);
-    apply(plan(payloadFor({ preset: 'enterprise', accent: '#e11d48' }), file), file);
+    await apply(plan(payloadFor({ preset: 'enterprise', accent: '#e11d48' }), file), file);
     expect(snapshot(file)).not.toBe(original);
-    apply(plan(payloadFor(), file), file);
+    await apply(plan(payloadFor(), file), file);
     expect(snapshot(file)).toBe(original);
   });
 
-  it('writes shadows as colours with opacity, and keeps the other mode untouched when only one changes', () => {
+  it('writes shadows as colours with opacity, and keeps the other mode untouched when only one changes', async () => {
     const file = fakeFile();
-    apply(plan(payloadFor({ shadow: 'strong' }), file), file);
+    await apply(plan(payloadFor({ shadow: 'strong' }), file), file);
     const strong = file[1].variables.find((v) => v.name === 'color/shadow/strong')!;
     const light = strong.valuesByMode['M-light'];
     expect(light).toMatchObject({ a: expect.any(Number) });
     expect((light as { a: number }).a).toBeLessThan(1);
   });
 
-  it('refuses a file that is not a Kindling copy and reports what is missing, without touching it', () => {
+  it('refuses a file that is not a Kindling copy and reports what is missing, without touching it', async () => {
     const file = fakeFile();
     file[0].variables = file[0].variables.filter((v) => v.name !== 'color/brand/600');
     const p = plan(payloadFor({ accent: '#e11d48' }), file);
     expect(p.missing).toContain('Primitives/color/brand/600');
   });
 
-  it('reports a type or mode mismatch instead of writing', () => {
+  it('reports a type or mode mismatch instead of writing', async () => {
     const file = fakeFile();
     file[0].variables.find((v) => v.name === 'radius/6')!.resolvedType = 'COLOR';
     file[1].modes = file[1].modes.filter((m) => m.name !== 'dark');
@@ -87,7 +87,7 @@ describe('plan and apply', () => {
 });
 
 describe('colours that differ by one step', () => {
-  it('a file whose floats are not k/255 still changes when the target is one 8-bit step away, and not when it is the same hex', () => {
+  it('a file whose floats are not k/255 still changes when the target is one 8-bit step away, and not when it is the same hex', async () => {
     const file = fakeFile();
     const v = file[0].variables.find((x) => x.name === 'color/gray/50')!;
     v.valuesByMode['M-value'] = { r: 0.9879, g: 0.9751, b: 0.9885, a: 1 }; // reads as #fcf9fc in hex
@@ -99,12 +99,12 @@ describe('colours that differ by one step', () => {
 });
 
 describe('values', () => {
-  it('reads and writes hex with and without opacity', () => {
+  it('reads and writes hex with and without opacity', async () => {
     expect(toHex(parseHex('#e11d48')!)).toBe('#e11d48');
     expect(toHex(parseHex('#00000068')!)).toBe('#00000068');
     expect(parseHex('red')).toBeNull();
   });
-  it('turns an alias string into a Figma variable name', () => {
+  it('turns an alias string into a Figma variable name', async () => {
     expect(aliasTarget('{primitive.color.gray.400}')).toBe('color/gray/400');
     expect(aliasTarget('#ffffff')).toBeNull();
     expect(aliasTarget('DM Sans')).toBeNull();
@@ -115,17 +115,17 @@ describe('fonts, with the style names Figma really lists', () => {
   const dmSans = ['9pt Italic', '9pt Regular', 'Black', 'Bold', 'Italic', 'Light', 'Medium', 'Regular', 'SemiBold', 'SemiBold Italic', 'Thin'];
   const fraunces = ['Black', 'Bold', 'Italic', 'Light', 'Regular', 'SemiBold', 'SemiBold Italic', 'Thin'];
   const inter = ['Bold', 'Medium', 'Regular', 'Semi Bold', 'Semi Bold Italic'];
-  it('reads weights from names with or without a space, and skips italics and optical sizes', () => {
+  it('reads weights from names with or without a space, and skips italics and optical sizes', async () => {
     expect(weightOf('Semi Bold')).toBe(600);
     expect(weightOf('SemiBold')).toBe(600);
     expect(weightOf('SemiBold Italic')).toBeNull();
     expect(weightOf('9pt Regular')).toBeNull();
   });
-  it('finds the three weights the Kindling file uses in a family that names them without a space', () => {
+  it('finds the three weights the Kindling file uses in a family that names them without a space', async () => {
     expect(pickStyles(dmSans, [400, 500, 600])).toEqual({ load: expect.arrayContaining(['Regular', 'Medium', 'SemiBold']), approximated: [] });
     expect(pickStyles(inter, [400, 500, 600]).load).toEqual(expect.arrayContaining(['Regular', 'Medium', 'Semi Bold']));
   });
-  it('says so when a family has no 500, and loads the weights either side', () => {
+  it('says so when a family has no 500, and loads the weights either side', async () => {
     const r = pickStyles(fraunces, [400, 500, 600]);
     expect(r.approximated).toEqual([{ weight: 500, use: ['Regular', 'SemiBold'] }]);
     expect(r.load).toEqual(expect.arrayContaining(['Regular', 'SemiBold']));
@@ -133,7 +133,7 @@ describe('fonts, with the style names Figma really lists', () => {
 });
 
 describe('writing is all or nothing', () => {
-  it('puts every value back when a write throws, and reads the fonts Figma names in the error', () => {
+  it('puts every value back when a write throws, and reads the fonts Figma names in the error', async () => {
     const file = fakeFile();
     const before = snapshot(file);
     const p = plan(payloadFor({ preset: 'playful', scale: 105 }), file);
@@ -146,7 +146,7 @@ describe('writing is all or nothing', () => {
       };
     }
     let message = '';
-    try { apply(p, file); } catch (e) { message = (e as Error).message; }
+    try { await apply(p, file); } catch (e) { message = (e as Error).message; }
     expect(snapshot(file)).toBe(before);
     expect(unloadedFonts(message)).toEqual([{ family: 'IBM Plex Sans', style: 'Regular' }, { family: 'Noto Sans Arabic', style: 'Medium' }]);
   });

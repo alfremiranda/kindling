@@ -133,8 +133,9 @@ export function plan(payload: FigmaVariablesPayload, collections: CollectionLike
 /**
  * Writes a plan, all or nothing: if any write throws, every value written so far is put back and the error is rethrown.
  * Call it only when `missing` and `mismatched` are empty. Returns how many values it wrote.
+ * `step` runs after each write; code.ts uses it to let the panel repaint and to report progress.
  */
-export function apply(p: Plan, collections: CollectionLike[]): number {
+export async function apply(p: Plan, collections: CollectionLike[], step?: (done: number, total: number) => Promise<void> | void): Promise<number> {
   const all = new Map(collections.flatMap((c) => c.variables).map((v) => [v.id, v]));
   const done: Array<{ v: VarLike; modeId: string; old: VarValue }> = [];
   try {
@@ -142,6 +143,7 @@ export function apply(p: Plan, collections: CollectionLike[]): number {
       const v = all.get(ch.varId)!;
       done.push({ v, modeId: ch.modeId, old: v.valuesByMode[ch.modeId] });
       v.setValueForMode(ch.modeId, ch.value);
+      if (step) await step(done.length, p.changes.length);
     }
   } catch (e) {
     for (const d of done.reverse()) { try { d.v.setValueForMode(d.modeId, d.old); } catch { /* keep restoring the rest */ } }
