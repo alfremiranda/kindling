@@ -194,6 +194,8 @@ function render() {
   NS.set(c.neutral); NS.redraw(); FH.set(c.fonts.heading); FB.set(c.fonts.body);
   group($('radii'), RADIUS_IDS.map((k) => [k, RADIUS_LABEL(k)]), c.radius, (k) => update({ radius: k as any }), (b, k, v) => { b.textContent = v; b.setAttribute('aria-label', (k === 'full' ? 'Full' : v + ' px') + ' corners'); });
   $('sVal').textContent = c.scale + '%';
+  $('sDown').setAttribute('aria-disabled', String(c.scale <= 90));
+  $('sUp').setAttribute('aria-disabled', String(c.scale >= 110));
 
   const cs = checks(props);
   const bad = cs.reduce((n, x) => n + x.v.filter((r) => r < x.min).length, 0);
@@ -305,5 +307,7 @@ await placeDialogs();
 $('shareTip').open = true;
 await $('shareTip').updateComplete;
 await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+// Below 1600 px the open panel would sit over the Dashboard artboard, so it starts collapsed there.
+if (innerWidth < 1600) $('ckToggle').setAttribute('aria-expanded', 'false');
 $('ckToggle').addEventListener('click', (e: Event) => { const b = e.currentTarget as HTMLElement; b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); });
 for (const id of ['insp', 'checks', 'modesw']) $(id).showPopover();
