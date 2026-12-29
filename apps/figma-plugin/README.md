@@ -6,7 +6,7 @@ Paste a theme code from Kindling Studio, preview what will change, apply it. Eve
 
 **Safe by construction:** it refuses a file that is not a Kindling copy (missing variables, wrong types or modes) and names what is missing; writes all or nothing; is a single undo step; makes no network calls (`networkAccess: none`).
 
-**Fonts:** weights are matched by number, not by style name. If a family lacks a weight the preview says so. Before applying, it loads every font the file uses.
+**Fonts:** weights are matched by number, not by style name. If a family lacks a weight the preview says so. Apply (not Preview) loads every font the file uses.
 
 ## Build and try it
 
@@ -23,4 +23,4 @@ Needs two-step login on the Figma account and the desktop app. Listing: name, ta
 
 ## Files
 
-`src/apply.ts` the pure logic (plan, apply, fonts) · `src/code.ts` the Figma side · `src/ui.html` the panel · `src/apply.test.ts` tests against a fake Kindling file · `src/brand/` the bonfire mark (header mark and the animated loader `kindling-fire.js`), inlined into the panel by the build.
+`src/apply.ts` the pure logic (plan, apply, fonts) · `src/code.ts` the Figma side · `src/ui.html` the panel · `src/apply.test.ts` tests against a fake Kindling file · `src/brand/` the bonfire mark (header mark and the burning bonfire `fire.html`, moved by CSS transform and opacity only so it keeps running while Figma is busy), inlined into the panel by the build.
