@@ -23,4 +23,4 @@ Needs two-step login on the Figma account and the desktop app. Listing: name, ta
 
 ## Files
 
-`src/apply.ts` the pure logic (plan, apply, fonts) · `src/code.ts` the Figma side · `src/ui.html` the panel · `src/apply.test.ts` tests against a fake Kindling file.
+`src/apply.ts` the pure logic (plan, apply, fonts) · `src/code.ts` the Figma side · `src/ui.html` the panel · `src/apply.test.ts` tests against a fake Kindling file · `src/brand/` the bonfire mark (header and loading animation, light and dark), inlined into the panel by the build.
