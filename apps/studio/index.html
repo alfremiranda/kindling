@@ -79,8 +79,8 @@
   </aside>
 
   <aside class="float checks" id="checks" popover="manual" aria-label="Checks">
-    <div class="ihead"><b>Checks</b><span class="cksum" id="ckSum"></span></div>
-    <div class="ckb">
+    <button type="button" class="ihead ckt" id="ckToggle" aria-expanded="true" aria-controls="ckBody"><b>Checks</b><span class="cksum" id="ckSum"></span><ds-icon name="chevron-down" size="sm" aria-hidden="true"></ds-icon></button>
+    <div class="ckb" id="ckBody">
       <div class="sec-h" style="margin-bottom:8px">Contrast <span class="muted" style="font-weight:400">WCAG 2.2 AA</span></div>
       <div class="ck"><span></span><span class="h" style="text-align:left">Pair</span><span class="h">Light</span><span class="h">Dark</span></div>
       <div id="ckRows"></div>
