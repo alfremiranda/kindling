@@ -1,10 +1,10 @@
 /// <reference types="@figma/plugin-typings" />
 import { generateTheme, parseThemeCode, toFigmaVariables, ThemeConfigError } from '@kindling-ds/theme';
-import { apply, unloadedFonts, pickStyles, plan, summarise, type CollectionLike, type Plan, type VarLike, type VarValue } from './apply.js';
+import { apply, cleanCode, unloadedFonts, pickStyles, plan, summarise, type CollectionLike, type Plan, type VarLike, type VarValue } from './apply.js';
 
 figma.showUI(__html__, { width: 360, height: 480, themeColors: true });
 
-type ToCode = { type: 'preview' | 'apply'; code: string } | { type: 'close' };
+type ToCode = { type: 'preview' | 'apply'; code: string } | { type: 'close' } | { type: 'undo' };
 
 // Figma runs this code on the thread that also draws: pause now and then so the panel keeps painting.
 const breathe = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -48,7 +48,7 @@ async function loadFileFonts(): Promise<string[]> {
 }
 
 async function check(code: string, loadFonts: boolean): Promise<{ p: Plan; name: string; blockers: string[]; notes: string[]; load: Array<{ family: string; style: string }> }> {
-  const { theme, name } = parseThemeCode(code);
+  const { theme, name } = parseThemeCode(cleanCode(code));
   const notes: string[] = [];
   const load: Array<{ family: string; style: string }> = [];
   const { list } = await collections();
@@ -75,29 +75,32 @@ const status = (text: string, progress: number) => figma.ui.postMessage({ type: 
 
 figma.ui.onmessage = async (msg: ToCode) => {
   if (msg.type === 'close') { figma.closePlugin(); return; }
+  if (msg.type === 'undo') { figma.triggerUndo(); return; }
   try {
     if (msg.type === 'apply') { status('Reading your file', 0.05); await breathe(); }
     const { p, name, blockers, notes, load } = await check(msg.code, msg.type === 'apply');
     if (msg.type === 'preview' || blockers.length) {
-      figma.ui.postMessage({ type: 'preview', name, summary: summarise(p), count: p.changes.length, blockers, notes, sample: p.changes.filter((c) => c.from.startsWith('#') && c.to.startsWith('#')).slice(0, 8).map((c) => ({ name: c.variable, from: c.from, to: c.to })) });
+      figma.ui.postMessage({ type: 'preview', name, summary: summarise(p), count: p.changes.length, blockers, notes, sample: p.changes.filter((c) => c.from.startsWith('#') && c.to.startsWith('#')).sort((a, b) => Number(b.variable.startsWith('color/brand/')) - Number(a.variable.startsWith('color/brand/'))).slice(0, 8).map((c) => ({ name: c.variable, from: c.from, to: c.to })) });
       return;
     }
     status('Applying your theme', 0.5);
     await breathe();
     for (const f of load) await figma.loadFontAsync(f);
     let n = 0;
+    figma.commitUndo(); // each Apply is its own undo step
     for (let attempt = 0; ; attempt++) {
       const { list } = await collections();
       const step = async (done: number, total: number) => { if (done % 8 && done < total) return; status('Applying your theme', 0.5 + 0.5 * (done / total)); await breathe(); };
-      try { n = await apply(plan(toFigmaVariables(parseThemeCode(msg.code).theme, undefined, { full: true }), list), list, step); break; } catch (e) {
+      try { n = await apply(plan(toFigmaVariables(parseThemeCode(cleanCode(msg.code)).theme, undefined, { full: true }), list), list, step); break; } catch (e) {
         // all or nothing: apply() has put every value back. Load the font Figma names and try again.
         const more = unloadedFonts(e instanceof Error ? e.message : String(e));
         if (!more.length || attempt >= 8) throw e;
         for (const f of more) await figma.loadFontAsync(f);
       }
     }
+    figma.commitUndo();
     figma.ui.postMessage({ type: 'applied', name, count: n, summary: summarise(p) });
   } catch (e) {
-    figma.ui.postMessage({ type: 'error', message: e instanceof ThemeConfigError ? e.message : 'Something went wrong. Nothing was changed.' });
+    figma.ui.postMessage({ type: 'error', message: !(e instanceof ThemeConfigError) ? 'Something went wrong. Nothing was changed.' : /JSON|must have "kindling"|must be an object/.test(e.message) ? 'That isn’t a Kindling theme code. In Kindling Studio, copy the theme code and paste all of it here.' : `This theme code has a problem: ${e.message}.` });
   }
 };
