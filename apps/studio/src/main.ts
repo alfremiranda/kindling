@@ -86,7 +86,9 @@ async function placeDialogs() {
     const n = d.shadowRoot?.querySelector('dialog');
     if (!n) continue;
     n.setAttribute('open', '');
-    Object.assign(n.style, { position: 'absolute', inset: '0', margin: 'auto', height: 'fit-content', zIndex: '1' });
+    // In a component cell the caption sits on top: keep the dialog below it instead of centring over it.
+    const inCell = !!d.closest('.cell');
+    Object.assign(n.style, { position: 'absolute', inset: inCell ? '40px 0 0 0' : '0', margin: 'auto', height: 'fit-content', zIndex: '1' });
   }
   $('fSet').setAttribute('inert', '');
 }
