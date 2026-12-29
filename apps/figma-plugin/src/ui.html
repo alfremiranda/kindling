@@ -14,12 +14,11 @@
   .row { display: flex; gap: 8px; margin-top: 12px; }
   #out { margin-top: 12px; }
   #out ul { margin: 6px 0 0; padding-left: 16px; color: var(--figma-color-text-secondary, #666); }
-  .loader { display: none; align-items: center; gap: 10px; margin-top: 12px; color: var(--figma-color-text-secondary, #666); }
+  .loader { display: none; flex-direction: column; align-items: center; gap: 8px; padding-top: 12px; margin-top: 12px; color: var(--figma-color-text-secondary, #666); }
   .loader.on { display: flex; }
   /* The bonfire mark. build.mjs inlines src/brand/*.svg at its brand comments; Figma sets .figma-dark on the root. */
   h1 { display: flex; align-items: center; gap: 6px; }
   h1 svg { height: 20px; width: auto; }
-  .loader .mark svg { display: block; height: 56px; width: auto; }
   .on-dark, .figma-dark .on-light { display: none; }
   .figma-dark .on-dark { display: contents; }
   .bad { color: var(--figma-color-text-danger, #f24822); }
@@ -30,23 +29,35 @@
 <textarea id="code" spellcheck="false" aria-describedby="out"></textarea>
 <div class="row"><button id="preview">Preview changes</button><button id="apply" class="primary" disabled>Apply theme</button></div>
 <div class="loader" id="loader" role="status" aria-live="polite">
-  <span class="mark" aria-hidden="true"><span class="on-light"><!-- @brand loading --></span><span class="on-dark"><!-- @brand loading-dark --></span></span>
+  <div id="fire" aria-hidden="true"></div>
   <span id="loaderText"></span>
 </div>
 <div id="out" role="status" aria-live="polite"></div>
+<!-- @script kindling-fire -->
 <script>
   const $ = (id) => document.getElementById(id), out = $('out');
-  const busy = (text) => { out.textContent = ''; $('loaderText').textContent = text; $('loader').classList.add('on'); $('preview').disabled = true; $('apply').disabled = true; $('code').readOnly = true; };
-  const idle = () => { $('loader').classList.remove('on'); $('preview').disabled = false; $('code').readOnly = false; };
-  const send = (type) => { busy(type === 'apply' ? 'Applying your theme…' : 'Reading your file…'); setTimeout(() => parent.postMessage({ pluginMessage: { type, code: $('code').value } }, '*'), 30); };
+  let fire = null;
+  // Reading is usually quick, so it shows the still logo; applying takes seconds, so the bonfire burns.
+  const busy = (text, burn) => {
+    out.textContent = ''; $('loaderText').textContent = text; $('loader').classList.add('on');
+    const theme = document.documentElement.classList.contains('figma-dark') ? 'dark' : 'light';
+    fire = kindlingFire($('fire'), { theme, size: 96, manual: !burn });
+    if (!burn) fire.render(kindlingFire.INTRO, 1);
+    $('preview').disabled = true; $('apply').disabled = true; $('code').readOnly = true;
+  };
+  const idle = async () => {
+    if (fire) { await fire.finish(); fire.stop(); fire = null; }
+    $('loader').classList.remove('on'); $('preview').disabled = false; $('code').readOnly = false;
+  };
+  const send = (type) => { busy(type === 'apply' ? 'Applying your theme…' : 'Reading your file…', type === 'apply'); setTimeout(() => parent.postMessage({ pluginMessage: { type, code: $('code').value } }, '*'), 30); };
   const text = (el, t) => { el.textContent = t; return el; };
   $('code').addEventListener('input', () => { $('apply').disabled = true; });
   $('preview').addEventListener('click', () => send('preview'));
   $('apply').addEventListener('click', () => send('apply'));
-  onmessage = (e) => {
+  onmessage = async (e) => {
     const m = e.data.pluginMessage; if (!m) return;
     if (m.type === 'status') { $('loaderText').textContent = m.text; return; }
-    idle();
+    await idle();
     out.textContent = '';
     if (m.type === 'error') { out.appendChild(text(document.createElement('div'), m.message)).className = 'bad'; return; }
     if (m.type === 'applied') { out.appendChild(text(document.createElement('div'), `Applied "${m.name}": ${m.summary}. Undo brings back the previous look.`)); $('apply').disabled = true; return; }
