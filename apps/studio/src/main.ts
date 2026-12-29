@@ -300,4 +300,5 @@ await placeDialogs();
 $('shareTip').open = true;
 await $('shareTip').updateComplete;
 await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+$('ckToggle').addEventListener('click', (e: Event) => { const b = e.currentTarget as HTMLElement; b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); });
 for (const id of ['insp', 'checks', 'modesw']) $(id).showPopover();
