@@ -173,7 +173,7 @@ button,input,textarea{font:inherit;color:inherit}
 .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .col2{display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:280px}
 .icons{display:flex;gap:14px;color:var(--ds-color-foreground-default)}
-.cell.dlg{height:236px}
+.cell.dlg{height:276px}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
