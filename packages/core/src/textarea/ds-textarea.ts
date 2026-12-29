@@ -78,7 +78,7 @@ export class DsTextarea extends AriaRefs(LitElement, 'textarea') {
          wrapper is the only place px appears. */
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
-      --_rad: calc(var(--ds-radius-control, 6) * 1px);
+      --_rad: calc(var(--ds-radius-control-multiline, 6) * 1px);
       --_touch: calc(var(--ds-size-touch-target, 44) * 1px);
       --_pad-sm: calc(var(--ds-spacing-inline-md, 12) * 1px);
       --_pad-md: calc(var(--ds-spacing-inline-lg, 16) * 1px);

@@ -1,7 +1,7 @@
 ---
 component: textarea
 specVersion: 0.3.0
-run: "2026-12-23T21:00:00Z"
+run: "2026-12-29T16:00:00Z"
 trigger: change
 verdict: pass-with-improvements
 automated:
@@ -13,7 +13,7 @@ automated:
   devices: pass
   reducedMotion: pass
   codeConnect: pass
-manual: [screen-reader, visual-matrix, live-smoke]
+manual: [screen-reader, visual-matrix]
 aiLook: { hits: 0, verdict: pass, codes: [] }
 dod: [C7, C8, C9, C10, C11, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26, C27, C31, C32, C33]
 artifacts:
@@ -34,6 +34,10 @@ artifacts:
   - artifacts/hover-light.png
   - artifacts/hover-dark.png
   - artifacts/hover-run6.json
+  - artifacts/pill-check-20.png
+  - artifacts/browser-battery-textarea-run7.txt
+  - artifacts/story-runtime-run7.txt
+  - artifacts/verify-visual-run7.txt
 findings:
   - id: textarea-qa-2
     type: improvement
@@ -80,9 +84,37 @@ findings:
     expected: "The brief says error keeps its fill; error's fill is the default fill, and the ruling wording lumps it with the two states that have their own fill."
     fix: "Confirm this is intended (error border stays, fill follows hover) and say so in the ruling, or add an error fill override. No code change if intended."
     # 2026-12-24: accepted, as select-qa-16. The ruling of 2026-12-23 already says error keeps its border and takes the hover fill.
+  - id: textarea-qa-8
+    type: improvement
+    category: rule
+    status: open
+    source: "kickoff/schemas/mini-log.schema.json (required: decisions, open); AGENTS.md R23"
+    where: { file: "packages/core/src/textarea/CHANGELOG.md (textarea-log-17)" }
+    observed: "The entry's JSON comment has no decisions and no open arrays, and stories is []. The prose has an Open paragraph (Alert, Toast, Dialog, Accordion item still on radius/control) that is not in the machine-readable record."
+    expected: "Every mini-log entry validates against mini-log.schema.json."
+    fix: "Add decisions: [] and open: [the four components] to the JSON, and qa: pass-with-improvements once this run is accepted."
 ---
 
 # Textarea · QA
+
+## Run 7 (trigger: change) · verdict pass-with-improvements
+
+Run 2026-12-29 on the uncommitted working tree (branch claude/project-thread-2hfpu2), cloud container, headless Chromium (/opt/pw-browsers) against the rebuilt `storybook-static` served by me on 127.0.0.1:6007 and stopped afterwards. No VoiceOver. Change under test: corner radius from `radius/control` to the new `radius/control-multiline`.
+
+| # | Layer | Result |
+|---|---|---|
+| 1 | Static | pass (one record finding, textarea-qa-8) |
+| 2 | Accessibility tree and behaviour | pass |
+| 3 | Visual matrix, zoom and reflow | pass |
+| 4 | Screen reader | not run (no Mac / guidepup) |
+| 5 | Live site smoke | not run (no chrome extension in this run; change not deployed) |
+
+- Static: typecheck 16/16; build ok. Forced `bun run test`: core 1558, react 19, motion 20, docs-kit 24, figma-plugin 13, studio 14 passed. The Storybook step of that script failed only because Playwright looked in /root/.cache/ms-playwright; with PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers test-storybook passed 33 suites / 263 tests. `dist` has `--ds-radius-control-multiline: 6` and `--radius-control-multiline`. Tokens `--check` could not be run (the script has no such flag; `tokens:build` ran and produced no new files beyond the existing working-tree changes). Figma 08 block and the 39 re-bound corners not read (no Figma access).
+- Browser battery 73/73 (incl. axe 14 stories x light and dark, 320 px reflow, one named textbox per control); story runtime 287 entries 0 failures.
+- Visual 9/9, 0 px overflow, reduced motion clear. I looked at overview-light-desktop and overview-dark-mobile: corners 6 px, same as before, focus ring and error intact, nothing clipped.
+- Pill check (artifacts/pill-check-20.png): on atoms-textarea--playground I set `--ds-radius-control: 9999` and `--ds-radius-control-multiline: 20` on the root. The inner textarea (88 px tall) computes border-radius 20px: a rounded box, not a capsule. Default values both 6. Not checked: Input under the same override (expected pill, out of scope), a full Playful theme applied through the theme engine.
+
+Findings: textarea-qa-8 (new, improvement, open). Earlier findings unchanged.
 
 ## Run 6 (trigger: change) · verdict pass-with-improvements
 

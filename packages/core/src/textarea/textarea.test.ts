@@ -212,8 +212,8 @@ describe('textarea-bld-2..4', () => {
 });
 
 describe('textarea-bld-5', () => {
-  it('the corners are radius/control and the border is size/border/default', () => {
-    expect(css).toContain('--_rad: calc(var(--ds-radius-control, 6) * 1px)');
+  it('the corners are radius/control-multiline (never a pill under a theme) and the border is size/border/default', () => {
+    expect(css).toContain('--_rad: calc(var(--ds-radius-control-multiline, 6) * 1px)');
     expect(css).toContain('--_bw: calc(var(--ds-size-border-default, 1) * 1px)');
     expect(rule('textarea')).toContain('border-radius: var(--_rad)');
   });

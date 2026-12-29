@@ -211,6 +211,8 @@ export function generateTheme(input: PartialThemeConfig = {}, base: TokenSources
   setPrimitive(sources, 'radius.12', r.values[1]);
   setPrimitive(sources, 'radius.16', r.values[2]);
   setPrimitive(sources, 'radius.4', r.indicator);
+  // tall, multi-line controls (Textarea) never become pills: the control radius capped at the container radius
+  setPrimitive(sources, 'radius.multiline', Math.min(r.values[0], r.values[1]));
 
   // ---- scale
   const s = config.scale / 100;
