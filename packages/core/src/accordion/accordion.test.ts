@@ -62,6 +62,8 @@ describe('accordion-bld-2 · dimensions come from tokens', () => {
     expect(itemCss).toContain('calc(var(--ds-spacing-inline-md, 12) * 1px)');
     expect(itemCss).toContain('calc(var(--ds-spacing-inline-sm, 8) * 1px)');
     expect(itemCss).toContain('calc(var(--ds-radius-container, 8) * 1px)');
+    // the focus ring sits on a header that can wrap, so a theme's pill radius must not reach it
+    expect(itemCss).toContain('--_ring-rad: calc(var(--ds-radius-control-multiline, 6) * 1px)');
     expect(itemCss).toMatch(/min-block-size:\s*var\(--_h\)/);
     expect(itemCss).not.toMatch(/\bheight:\s*\d/); // R10: min-height on the inner element, never a fixed height
   });

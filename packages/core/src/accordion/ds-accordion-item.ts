@@ -54,7 +54,7 @@ export class DsAccordionItem extends AriaRefs(LitElement, 'button') {
       --_bw: calc(var(--ds-size-border-default, 1) * 1px);
       --_bw-focus: calc(var(--ds-size-border-focus, 3) * 1px);
       --_rad: 0px;
-      --_ring-rad: calc(var(--ds-radius-control, 6) * 1px);
+      --_ring-rad: calc(var(--ds-radius-control-multiline, 6) * 1px);
 
       --_fg: var(--ds-accordion-header-foreground-default);
       --_chev: var(--ds-accordion-chevron-foreground-default);
