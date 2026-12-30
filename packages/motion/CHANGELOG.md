@@ -1,5 +1,13 @@
 # @ds/motion
 
+## 0.3.1
+
+### Patch Changes
+
+- 5e1565d: Presets no longer collapse to a blink when the CSS has been minified. A minified build writes `460ms` as `.46s`, and the presets read that as 0.46 ms; they now read the unit. Also exports `toMs()`.
+- Updated dependencies [0a42e5c]
+  - @kindling-ds/tokens@0.5.1
+
 ## 0.3.0
 
 ### Minor Changes

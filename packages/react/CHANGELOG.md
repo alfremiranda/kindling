@@ -1,5 +1,16 @@
 # @ds/react
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [4528e6c]
+- Updated dependencies [ac9a3ea]
+- Updated dependencies [5adefb6]
+- Updated dependencies [b696ee5]
+- Updated dependencies [0a42e5c]
+  - @kindling-ds/core@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes
