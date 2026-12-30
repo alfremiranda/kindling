@@ -1,5 +1,11 @@
 # @ds/tokens
 
+## 0.5.1
+
+### Patch Changes
+
+- 0a42e5c: Textarea no longer turns into a pill under a theme with fully round corners (Playful). New token `radius/control-multiline`, the control radius capped at the container radius, drives Textarea's corners; buttons and inputs keep their pills. The theme engine sets the new `radius/multiline` primitive for every corner choice.
+
 ## 0.5.0
 
 ### Minor Changes

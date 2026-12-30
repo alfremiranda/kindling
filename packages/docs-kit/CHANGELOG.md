@@ -1,5 +1,12 @@
 # @ds/docs-kit
 
+## 0.2.4
+
+### Patch Changes
+
+- Updated dependencies [0a42e5c]
+  - @kindling-ds/tokens@0.5.1
+
 ## 0.2.3
 
 ### Patch Changes

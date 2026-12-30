@@ -1,5 +1,19 @@
 # @ds/theme
 
+## 0.2.0
+
+### Minor Changes
+
+- 1ab0752: `toFigmaVariables(theme, base, { full: true })` lists every variable a theme can change, not only what differs from Kindling, so the Kindling Theme Figma plugin can switch a file from one theme to another and back (Kindling's own shadows are links to alpha primitives, not literals). Without the option nothing changes.
+- 44103a9: `parseThemeCode` now also reads the short flat theme code that Kindling Studio's Copy button writes (`accent`, `neutral`, `corners`, `shadows`, `scale`, `fonts`, optional `status`), not only the full form with `config`. New `toShortCode(config)` writes it. Studio and the Kindling Theme Figma plugin now accept each other's codes.
+
+### Patch Changes
+
+- 3fe0fad: A theme code with a non-text colour now fails with a readable ThemeConfigError, and an empty name falls back to "My theme".
+- 0a42e5c: Textarea no longer turns into a pill under a theme with fully round corners (Playful). New token `radius/control-multiline`, the control radius capped at the container radius, drives Textarea's corners; buttons and inputs keep their pills. The theme engine sets the new `radius/multiline` primitive for every corner choice.
+- Updated dependencies [0a42e5c]
+  - @kindling-ds/tokens@0.5.1
+
 ## 0.1.1
 
 ### Patch Changes

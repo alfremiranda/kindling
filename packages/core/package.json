@@ -1,6 +1,6 @@
 {
   "name": "@kindling-ds/core",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Kindling Web Components (Lit): 25 accessible, themeable components in light and dark.",
   "license": "MIT",
   "homepage": "https://alfremiranda.github.io/kindling/",

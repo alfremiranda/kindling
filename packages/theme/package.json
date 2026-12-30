@@ -1,6 +1,6 @@
 {
   "name": "@kindling-ds/theme",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Kindling theme engine — pure TypeScript, no Node APIs, deterministic: a ThemeConfig regenerates the Primitives and the token graph is resolved to CSS, DTCG and Figma variables. Runs in the browser.",
   "license": "MIT",
   "homepage": "https://alfremiranda.github.io/kindling/",

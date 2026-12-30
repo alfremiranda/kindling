@@ -1,5 +1,17 @@
 # @ds/core
 
+## 0.5.1
+
+### Patch Changes
+
+- 4528e6c: Accordion item: the focus ring on a header that can wrap no longer becomes a capsule under a theme with fully round corners (it uses radius/control-multiline).
+- ac9a3ea: Select and Combobox: the chevron now sits on the same centre line as Input's clear (x) button, at every size.
+- 5adefb6: Field: the message is empty by default, so a field shows no "Helper text" row (and gives its control no description) until you write a message.
+- b696ee5: Select docs: say the open list is drawn by the browser, and point to Combobox for a list that follows the theme.
+- 0a42e5c: Textarea no longer turns into a pill under a theme with fully round corners (Playful). New token `radius/control-multiline`, the control radius capped at the container radius, drives Textarea's corners; buttons and inputs keep their pills. The theme engine sets the new `radius/multiline` primitive for every corner choice.
+- Updated dependencies [0a42e5c]
+  - @kindling-ds/tokens@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes
