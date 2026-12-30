@@ -36,6 +36,9 @@
   summary::before { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .2s var(--ease); }
   details[open] summary::before { transform: rotate(135deg); }
   summary:focus-visible { outline: 2px solid var(--figma-color-border-brand, #0d99ff); outline-offset: -2px; border-radius: 8px; }
+  /* the open group's header stays at the top while its rows scroll (-16px cancels the view's padding) */
+  details[open] summary { position: sticky; top: -16px; z-index: 1; background: var(--figma-color-bg, #fff); border-bottom: 1px solid var(--line); border-radius: 7px 7px 0 0; margin-bottom: 4px; }
+  .figma-dark details[open] summary { background: var(--figma-color-bg, #2c2c2c); }
   summary svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   summary b { margin-left: auto; color: var(--muted); }
   details ul { list-style: none; margin: 0; padding: 0 0 6px; }
