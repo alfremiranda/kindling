@@ -36,6 +36,7 @@
   summary::before { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .2s var(--ease); }
   details[open] summary::before { transform: rotate(135deg); }
   summary:focus-visible { outline: 2px solid var(--figma-color-border-brand, #0d99ff); outline-offset: -2px; border-radius: 8px; }
+  summary svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   summary b { margin-left: auto; color: var(--muted); }
   details ul { list-style: none; margin: 0; padding: 0 0 6px; }
   details li { display: flex; align-items: center; gap: 6px; padding: 3px 10px; }
@@ -131,6 +132,8 @@
   const undo = () => { if (!steps) return; steps--; post({ type: 'undo' }); $('undo').hidden = !steps; $('undoNote').textContent = 'The previous look is back.'; if ($('work').classList.contains('on')) { $('doneTitle').textContent = 'Undone'; $('doneChips').hidden = true; } };
   addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && e.target.tagName !== 'TEXTAREA' && steps) { e.preventDefault(); undo(); } });
   $('undo').addEventListener('click', undo);
+  // Lucide icons (ISC), the set Kindling's own Icon uses.
+  const ICONS = {'Colours': '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>', 'Fonts': '<path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/>', 'Type sizes and line heights': '<path d="m15 16 2.536-7.328a1.02 1.02 1 0 1 1.928 0L22 16"/><path d="M15.697 14h5.606"/><path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16"/><path d="M3.304 13h6.392"/>', 'Corners': '<path d="M21 11a8 8 0 0 0-8-8"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>', 'Spacing': '<rect width="13" height="7" x="8" y="3" rx="1"/><path d="m2 9 3 3-3 3"/><rect width="13" height="7" x="8" y="14" rx="1"/>', 'Component sizes': '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>', 'Other': '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>'};
   let waitTimer = 0, applying = false, startedAt = 0;
   // Reading takes a moment: the button only says so if it takes long enough to notice, so nothing flashes.
   const waiting = (on) => { clearTimeout(waitTimer); $('preview').disabled = on || !$('code').value.trim(); $('code').readOnly = on; if (on) waitTimer = setTimeout(() => { $('preview').classList.add('wait'); $('previewLabel').textContent = 'Reading your file…'; }, 250); else { $('preview').classList.remove('wait'); $('previewLabel').textContent = 'Preview changes'; } };
@@ -157,6 +160,7 @@
     groups.forEach((g, i) => {
       const box = document.createElement('details'), head = document.createElement('summary'), count = document.createElement('b'), list = document.createElement('ul');
       box.open = false; box.style.animationDelay = `${.12 + i * .04}s`;
+      head.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[g.label] || ICONS.Other}</svg>`);
       head.append(g.label); count.textContent = g.rows.length; head.appendChild(count);
       for (const r of g.rows) {
         const li = document.createElement('li'), name = document.createElement('span');
