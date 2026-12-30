@@ -78,6 +78,8 @@
   #work .during, #work .after { display: flex; flex-direction: column; align-items: center; gap: 10px; align-self: stretch; }
   #work .after, #work.done .during { display: none; }
   #work.done .after { display: flex; animation: rise .4s .1s var(--ease) both; }
+  #work .actions { flex-wrap: wrap; }
+  #work .actions #undo { order: 1; flex-basis: 100%; }
   #work.done .actions { margin-top: 8px; align-self: stretch; }
   @keyframes turn { to { transform: rotate(360deg); } }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
