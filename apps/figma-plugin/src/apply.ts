@@ -77,7 +77,7 @@ export function plan(payload: FigmaVariablesPayload, collections: CollectionLike
   const prim = byName(primitives);
   const describe = (v: VarValue | undefined): string => {
     if (v === undefined) return 'nothing';
-    if (isAlias(v)) return 'a link to another variable';
+    if (isAlias(v)) return 'linked';
     if (isRgba(v)) return toHex(v);
     return String(v);
   };
@@ -197,4 +197,30 @@ export function pickStyles(styles: string[], weights: number[]): { load: string[
 /** A code copied from a chat or a document can arrive inside ``` fences or with curly quotes. */
 export function cleanCode(text: string): string {
   return text.trim().replace(/^```[a-z]*\s*|\s*```$/gi, '').replace(/[\u201c\u201d]/g, '"');
+}
+
+export interface Group {
+  label: string;
+  rows: Array<{ name: string; from: string; to: string }>;
+}
+const GROUPS: Array<[string, (variable: string) => boolean]> = [
+  ['Colours', (v) => v.startsWith('color/')],
+  ['Fonts', (v) => v.startsWith('typography/family/')],
+  ['Type sizes and line heights', (v) => v.startsWith('typography/')],
+  ['Corners', (v) => v.startsWith('radius/')],
+  ['Spacing', (v) => v.startsWith('spacing/')],
+  ['Component sizes', (v) => v.startsWith('size/')],
+  ['Other', () => true],
+];
+/** Every change, grouped for the preview: one row per variable (its first changed mode), accent colours first. */
+export function groupChanges(p: Plan): Group[] {
+  const seen = new Set<string>();
+  const groups = GROUPS.map(([label]) => ({ label, rows: [] as Group['rows'] }));
+  const brandFirst = [...p.changes].sort((a, b) => Number(b.variable.startsWith('color/brand/')) - Number(a.variable.startsWith('color/brand/')));
+  for (const c of brandFirst) {
+    if (seen.has(c.variable)) continue;
+    seen.add(c.variable);
+    groups[GROUPS.findIndex(([, is]) => is(c.variable))].rows.push({ name: c.variable, from: c.from, to: c.to });
+  }
+  return groups.filter((g) => g.rows.length);
 }

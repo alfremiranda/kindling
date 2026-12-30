@@ -1,6 +1,6 @@
 /// <reference types="@figma/plugin-typings" />
 import { generateTheme, parseThemeCode, toFigmaVariables, ThemeConfigError } from '@kindling-ds/theme';
-import { apply, cleanCode, unloadedFonts, pickStyles, plan, summarise, type CollectionLike, type Plan, type VarLike, type VarValue } from './apply.js';
+import { apply, cleanCode, groupChanges, unloadedFonts, pickStyles, plan, summarise, type CollectionLike, type Plan, type VarLike, type VarValue } from './apply.js';
 
 figma.showUI(__html__, { width: 360, height: 480, themeColors: true });
 
@@ -80,7 +80,7 @@ figma.ui.onmessage = async (msg: ToCode) => {
     if (msg.type === 'apply') { status('Reading your file', 0.05); await breathe(); }
     const { p, name, blockers, notes, load } = await check(msg.code, msg.type === 'apply');
     if (msg.type === 'preview' || blockers.length) {
-      figma.ui.postMessage({ type: 'preview', name, summary: summarise(p), count: p.changes.length, blockers, notes, sample: p.changes.filter((c) => c.from.startsWith('#') && c.to.startsWith('#')).sort((a, b) => Number(b.variable.startsWith('color/brand/')) - Number(a.variable.startsWith('color/brand/'))).slice(0, 8).map((c) => ({ name: c.variable, from: c.from, to: c.to })) });
+      figma.ui.postMessage({ type: 'preview', name, summary: summarise(p), count: p.changes.length, blockers, notes, groups: groupChanges(p) });
       return;
     }
     status('Applying your theme', 0.5);
