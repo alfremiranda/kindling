@@ -22,15 +22,26 @@
   button:disabled { opacity: .45; cursor: default; }
   button:focus-visible, textarea:focus-visible { outline: 2px solid var(--figma-color-border-brand, #0d99ff); outline-offset: 2px; }
   .actions { display: flex; gap: 8px; margin-top: auto; }
+  #review .actions { position: sticky; bottom: -16px; margin-bottom: -16px; padding: 12px 0 16px; background: var(--figma-color-bg, #fff); }
+  .figma-dark #review .actions { background: var(--figma-color-bg, #2c2c2c); }
   .actions button { flex: 1; }
   .dot { display: none; width: 12px; height: 12px; margin-right: 8px; vertical-align: -2px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: turn .8s linear infinite; }
   .wait .dot { display: inline-block; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
   .chips li { padding: 2px 10px; border-radius: 99px; background: var(--figma-color-bg-secondary, #f2f2f2); font-weight: 600; }
-  .swatches { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
-  .swatches li { display: flex; align-items: center; gap: 6px; padding: 5px 10px; animation: rise .35s var(--ease) both; }
-  .swatches i { width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1px #8884; }
-  .swatches span { margin-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .groups { display: flex; flex-direction: column; gap: 6px; }
+  details { border: 1px solid var(--line); border-radius: 8px; flex: none; animation: rise .35s var(--ease) both; }
+  summary { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-weight: 600; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .2s var(--ease); }
+  details[open] summary::before { transform: rotate(135deg); }
+  summary:focus-visible { outline: 2px solid var(--figma-color-border-brand, #0d99ff); outline-offset: -2px; border-radius: 8px; }
+  summary b { margin-left: auto; color: var(--muted); }
+  details ul { list-style: none; margin: 0; padding: 0 0 6px; }
+  details li { display: flex; align-items: center; gap: 6px; padding: 3px 10px; }
+  details li i { flex: none; width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1px #8884; }
+  details li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  details li em { margin-left: auto; font-style: normal; white-space: nowrap; }
   .notes { margin: 0; padding-left: 16px; color: var(--muted); }
   .bad { color: var(--figma-color-text-danger, #c4320a); }
   .on-dark, .figma-dark .on-light { display: none; }
@@ -88,9 +99,8 @@
 <section class="view" id="review" aria-labelledby="reviewTitle">
   <h2 id="reviewTitle" tabindex="-1"></h2>
   <p id="reviewText"></p>
-  <ul class="chips" id="chips"></ul>
   <ul class="notes bad" id="blockers"></ul>
-  <ul class="swatches" id="swatches" aria-label="Sample of colour changes, before and after"></ul>
+  <div class="groups" id="groups"></div>
   <ul class="notes" id="notes"></ul>
   <div class="actions"><button id="back">Back</button><button id="apply" class="primary">Apply theme</button></div>
 </section>
@@ -139,13 +149,26 @@
   const review = (m) => {
     const blocked = m.blockers.length > 0, nothing = !blocked && m.count === 0;
     $('reviewTitle').textContent = blocked ? 'This theme can’t be applied yet' : nothing ? 'Already applied' : `Ready to apply “${m.name}”`;
-    $('reviewText').textContent = blocked ? '' : nothing ? 'This file already has this theme.' : 'These values will change.';
+    $('reviewText').textContent = blocked ? '' : nothing ? 'This file already has this theme.' : 'Open a group to see each change. Text styles and components follow these values.';
     $('reviewText').hidden = blocked;
-    fill('chips', blocked || nothing ? [] : m.summary.split(', '));
     fill('blockers', m.blockers); fill('notes', m.notes || []);
-    $('swatches').textContent = '';
-    (blocked ? [] : m.sample).forEach((s, i) => { const li = item('swatches'); li.style.animationDelay = `${.12 + i * .04}s`; for (const c of [s.from, '→', s.to]) { if (c === '→') { li.append(c); continue; } const sw = document.createElement('i'); sw.style.background = c; sw.title = c; li.appendChild(sw); } const n = document.createElement('span'); n.textContent = s.name; li.appendChild(n); });
-    $('swatches').hidden = blocked || !m.sample.length;
+    const groups = blocked ? [] : m.groups;
+    $('groups').textContent = ''; $('groups').hidden = !groups.length;
+    groups.forEach((g, i) => {
+      const box = document.createElement('details'), head = document.createElement('summary'), count = document.createElement('b'), list = document.createElement('ul');
+      box.open = false; box.style.animationDelay = `${.12 + i * .04}s`;
+      head.append(g.label); count.textContent = g.rows.length; head.appendChild(count);
+      for (const r of g.rows) {
+        const li = document.createElement('li'), name = document.createElement('span');
+        name.textContent = r.name; name.title = r.name;
+        if (r.from.startsWith('#') && r.to.startsWith('#')) {
+          [r.from, r.to].forEach((c, n) => { const sw = document.createElement('i'); sw.style.background = c; sw.title = c; if (n) li.append('→'); li.append(sw); });
+          li.append(name);
+        } else { const v = document.createElement('em'); v.textContent = `${r.from} → ${r.to}`; li.append(name, v); }
+        list.appendChild(li);
+      }
+      box.append(head, list); $('groups').appendChild(box);
+    });
     $('apply').hidden = blocked || nothing;
     show('review', 'reviewTitle');
   };
